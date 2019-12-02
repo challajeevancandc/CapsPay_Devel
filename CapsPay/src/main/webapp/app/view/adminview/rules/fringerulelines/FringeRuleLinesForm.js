@@ -220,9 +220,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				fieldLabel : 'Pension Gross',
 				inputValue : 1,
 				uncheckedValue : 0,
-				width : '30%',
-				maxWidth : 120,
-				margin : '0 0 0 10',
+				margin : '0 0 0 20',
 				reference : 'includePGCheckBox',
 				name : 'isIncludePensionGross',
 				listeners : {
@@ -239,6 +237,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				listeners : {
 					change : 'isIncludePensionUnitsChange'
 				}
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Training Trust',
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10',
+				reference : 'trainingTrustChk',
+				name : 'isTrainingTrust'
 			}]
 		}]
 	}, {

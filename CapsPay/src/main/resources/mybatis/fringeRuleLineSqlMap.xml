@@ -105,6 +105,7 @@
 		        Is_Include_Expenses AS includeExpense,
 		        Is_Include_Pension_Gross AS isIncludePensionGross,
 		        Is_Include_Pension_Units AS isIncludePensionUnits,
+		        Is_Training_Trust AS isTrainingTrust,
 		        Is_Deleted AS deleted,
 		        Update_Count AS updateCount,
 		        Updated_On AS updateDatetime,

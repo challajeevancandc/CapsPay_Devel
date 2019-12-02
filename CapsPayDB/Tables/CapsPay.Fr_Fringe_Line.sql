@@ -24,7 +24,8 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Include_Pension_Gross] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Include_Pension_Gross] DEFAULT ((0)),
-[Is_Include_Pension_Units] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Include_Pension_Units] DEFAULT ((0))
+[Is_Include_Pension_Units] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Include_Pension_Units] DEFAULT ((0)),
+[Is_Training_Trust] [bit] NULL CONSTRAINT [DF_Fr_Fringe_Line_Is_Training_Trust] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Line] ADD CONSTRAINT [PK_Fr_Fringe_Line] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Line_Id]) ON [PRIMARY]

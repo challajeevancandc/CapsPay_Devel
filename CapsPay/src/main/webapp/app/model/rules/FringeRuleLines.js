@@ -70,7 +70,10 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'isIncludePensionUnits',
 		type : 'int'
-	},{
+	}, {
+		name : 'isTrainingTrust',
+		type : 'int'
+	}, {
 		name : 'fringeType',
 		type : 'string'
 	}, {

@@ -1,5 +1,6 @@
 package com.capspay.service.client.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -13,11 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.client.ClientTrainingTrustLimitMetDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
+import com.capspay.model.client.ClientTrainingTrustLimitMet;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.utils.ApplicationConstants;
@@ -151,6 +154,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				client.setCreateDate(new Date());
 			} else {
 				client.setUpdateCount(clientDto.getUpdateCount() + 1);
+				clientDao.deleteClientTrainingTrustLimitMetList(clientDto.getClientId(), clientDto.getUpdateUser());
 			}
 			
 			if (client.getDiskFormatId() == null || client.getDiskFormatId() == 0) {
@@ -210,15 +214,31 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			} else {
 				client.setIsAllowSpecialCharacterTKValues(clientDto.getIsAllowSpecialCharacterTKValues());
 			}
-			
-			
-
 			client.setUpdateDatetime(new Date());
 			client = this.clientDao.saveOrUpdateClient(client);
 			if (client.getDeleted() == 1) {
 				clientDao.deleteClientUser(client.getClientId());
 			}
 			BeanUtils.copyProperties(client, clientDto);
+			
+			if (clientDto.getClientTrainingTrustLimitMetDtoList() != null && !clientDto.getClientTrainingTrustLimitMetDtoList().isEmpty()) {
+				List<ClientTrainingTrustLimitMetDto> clientTrainingTrustLimitMetDtoList = new ArrayList<ClientTrainingTrustLimitMetDto>();
+				for (ClientTrainingTrustLimitMetDto clientTrainingTrustLimitMetDto : clientDto.getClientTrainingTrustLimitMetDtoList()) {
+					ClientTrainingTrustLimitMet clientTrainingTrustLimitMet = new ClientTrainingTrustLimitMet();
+					if (clientTrainingTrustLimitMetDto.getClientId() == null || clientTrainingTrustLimitMetDto.getClientId() < 1) {
+						clientTrainingTrustLimitMetDto.setClientId(client.getClientId());
+					}
+					BeanUtils.copyProperties(clientTrainingTrustLimitMetDto, clientTrainingTrustLimitMet);
+					clientTrainingTrustLimitMet.setUpdateCount(0);
+					clientTrainingTrustLimitMet.setUpdateDatetime(new Date());
+					clientTrainingTrustLimitMet.setDeleted(0);
+					clientTrainingTrustLimitMet.setUpdateUser(clientDto.getUpdateUser());
+					clientTrainingTrustLimitMet = clientDao.saveClientTrainingTrustLimitMet(clientTrainingTrustLimitMet);
+					BeanUtils.copyProperties(clientTrainingTrustLimitMet, clientTrainingTrustLimitMetDto);
+					clientTrainingTrustLimitMetDtoList.add(clientTrainingTrustLimitMetDto);
+				}
+				clientDto.setClientTrainingTrustLimitMetDtoList(clientTrainingTrustLimitMetDtoList);
+			}
 			return clientDto;
 		} catch (Exception e) {
 			e.printStackTrace();

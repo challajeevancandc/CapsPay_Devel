@@ -73,7 +73,15 @@
 					ISNULL(t1.CC_ProdCo, 0) AS ccProdCo,
 					pcl.Am_Customer_Num AS clientParent,
 					t1.AKA_Name AS akaName,
-					t1.is_Allow_Special_Character_TK_Values AS isAllowSpecialCharacterTKValues
+					t1.is_Allow_Special_Character_TK_Values AS isAllowSpecialCharacterTKValues,
+					STUFF((SELECT DISTINCT
+		                         CONCAT(',', ttl.training_trust_limit_met)
+		                  FROM   Capspay.cl_client_training_trust_limit_met ttl
+		                  JOIN   Capspay.cl_client cl ON cl.client_id = ttl.client_id
+		                                                                AND cl.is_deleted = 0
+		                  WHERE  ttl.is_deleted = 0
+		                         AND ttl.client_id = t1.client_id
+		                  FOR XML PATH('')), 1, 1, '') AS trainingTrustLimitMetList
           FROM      capspay.cl_client t1 WITH ( NOLOCK )
           			LEFT JOIN capspay.cl_project_special_rule psr WITH ( NOLOCK ) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
           			LEFT JOIN capspay.cl_client_type clt WITH ( NOLOCK ) ON t1.client_type_id = clt.client_type_id AND clt.is_deleted = 0
@@ -240,4 +248,14 @@
 		       AND (#{ccProdCo} IS NULL
 		             OR cc_prodco = #{ccProdCo}) 
     </select>
+    
+    <update id="deleteClientTrainingTrustLimitMetList" parameterType="java.util.Map">
+	    UPDATE  capspay.cl_client_training_trust_limit_met
+		SET     is_deleted = 1,
+		        update_count = update_count + 1,
+		        updated_on = GETDATE(),
+		        updated_by = #{updateUser}
+		WHERE   client_id = #{clientId}
+				AND is_deleted = 0;
+	</update>
 </mapper>

@@ -21,6 +21,7 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
+import com.capspay.model.client.ClientTrainingTrustLimitMet;
 
 /**
  * DB layer for cl_client(Clients) table
@@ -137,6 +138,22 @@ public class ClientDaoImpl implements ClientDao {
 		params.put("clientId", clientId);
 		prodCoNumbers = sessionTemplate.selectList("clientSqlMap.getProdCoNumbers", params);
 		return prodCoNumbers;
+	}
+	
+	@Override
+	public ClientTrainingTrustLimitMet saveClientTrainingTrustLimitMet(ClientTrainingTrustLimitMet clientTrainingTrustLimitMet) {
+		logger.info("ClientDaoImpl -> saveClientTrainingTrustLimitMet");
+		clientTrainingTrustLimitMet = entityManager.merge(clientTrainingTrustLimitMet);
+		return clientTrainingTrustLimitMet;
+	}
+	
+	@Override
+	public void deleteClientTrainingTrustLimitMetList(Integer clientId,Integer updateUser) {
+		logger.info("ClientDaoImpl -> deleteClientTrainingTrustLimitMetList");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		param.put("updateUser", updateUser);
+		sessionTemplate.update("clientSqlMap.deleteClientTrainingTrustLimitMetList",param);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

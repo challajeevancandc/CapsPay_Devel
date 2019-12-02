@@ -22,6 +22,7 @@ AS
                           t1.is_incl_gross AS includeGross,
 						  t1.Is_Include_Pension_Gross AS isIncludePensionGross,
 		                  t1.Is_Include_Pension_Units AS isIncludePensionUnits,
+						  t1.Is_Training_Trust AS isTrainingTrust,
                           t1.is_incl_holiday AS includeHoliday,
                           t1.is_incl_vacation AS includeVacation,
                           t1.is_incl_travel_day AS includeTravelday,

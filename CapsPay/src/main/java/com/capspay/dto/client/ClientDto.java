@@ -1,6 +1,7 @@
 package com.capspay.dto.client;
 
 import java.io.Serializable;
+import java.util.List;
 
 public class ClientDto implements Serializable {
 	
@@ -77,6 +78,9 @@ public class ClientDto implements Serializable {
 	private Integer isAllowSpecialCharacterTKValues;
 	
 	private String message;
+	
+	private String trainingTrustLimitMetList;
+	private List<ClientTrainingTrustLimitMetDto> clientTrainingTrustLimitMetDtoList;
 
 	public Integer getClientId() {
 		return clientId;
@@ -637,6 +641,23 @@ public class ClientDto implements Serializable {
 
 	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
 		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
+	}
+
+	public String getTrainingTrustLimitMetList() {
+		return trainingTrustLimitMetList;
+	}
+
+	public void setTrainingTrustLimitMetList(String trainingTrustLimitMetList) {
+		this.trainingTrustLimitMetList = trainingTrustLimitMetList;
+	}
+
+	public List<ClientTrainingTrustLimitMetDto> getClientTrainingTrustLimitMetDtoList() {
+		return clientTrainingTrustLimitMetDtoList;
+	}
+
+	public void setClientTrainingTrustLimitMetDtoList(
+			List<ClientTrainingTrustLimitMetDto> clientTrainingTrustLimitMetDtoList) {
+		this.clientTrainingTrustLimitMetDtoList = clientTrainingTrustLimitMetDtoList;
 	}
 
 }

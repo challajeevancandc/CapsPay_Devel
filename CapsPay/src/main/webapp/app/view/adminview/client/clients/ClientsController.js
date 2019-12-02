@@ -82,6 +82,11 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			// Getting the current form object
 			me.currentForm = me.lookupReference('clientsForm');
 			var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+			if (!Ext.isEmpty(selectedRecord.get('trainingTrustLimitMetList'))) {
+				selectedRecord.data.trainingTrustLimitMet = selectedRecord.get('trainingTrustLimitMetList').split(",");
+			} else {
+				selectedRecord.data.trainingTrustLimitMet = null;
+			}
 			if (selectedRecord.get('clientParentId') > 0) {
 				me.getClientList(eorCombo.getValue(), '', selectedRecord.get('clientParentId'), true, selectedRecord);
 			} else {
@@ -267,6 +272,21 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		delete formFieldValues.producerName;
 		delete formFieldValues.majorClientNumber;
 		delete formFieldValues.majorClientName;
+		
+		delete formFieldValues.trainingTrustLimitMet;
+		delete formFieldValues.clientTrainingTrustLimitMetId;
+		//For Client Training Trust Limit Met Dto List
+		var clientTrainingTrustLimitMetDtoList = [];
+		var trainingTrustLimitMetSelectorFieldList = me.lookupReference('trainingTrustLimitMetCmb').getValue();
+		if (trainingTrustLimitMetSelectorFieldList.length != 0) {
+			for (var i = 0; i < trainingTrustLimitMetSelectorFieldList.length; i++ ) {
+				clientTrainingTrustLimitMetForm = me.lookupReference('clientTrainingTrustLimitMetForm').getValues();
+				clientTrainingTrustLimitMetForm.clientId = me.lookupReference('txtClientId').getValue();
+				clientTrainingTrustLimitMetForm.trainingTrustLimitMet = trainingTrustLimitMetSelectorFieldList[i];
+				clientTrainingTrustLimitMetDtoList.push(clientTrainingTrustLimitMetForm);
+			}
+			formFieldValues.clientTrainingTrustLimitMetDtoList = clientTrainingTrustLimitMetDtoList;
+		}
 
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
@@ -285,6 +305,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		selectedRecord.createDate = null;
+		delete selectedRecord.trainingTrustLimitMet;
 		me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
 	},
 

@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 	{
 		xtype : 'customtextfield',
 		fieldLabel : 'Client Id',
+		reference : 'txtClientId',
 		hidden : true,
 		name : 'clientId'
 	}, {
@@ -382,6 +383,37 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				reference : 'isAllowSpecialCharacterTKValues',
 				name : 'isAllowSpecialCharacterTKValues'
 			},{
+				xtype : 'combo',
+				fieldLabel : 'Training Trust Limit Met',
+				labelWidth : 140,
+				selectOnFocus : true,
+				valueField : 'trainingTrustLimitMet',
+				multiSelect : true,
+				displayField : 'trainingTrustLimitMet',
+				queryMode : 'local',
+				bind : {
+					store : '{trainingTrustLimitMetList}'
+				},
+				name : 'trainingTrustLimitMet',
+				reference : 'trainingTrustLimitMetCmb',
+				maxWidth : 225,
+				listConfig : {
+					minWidth : 80,
+					getInnerTpl : function() {
+						return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {trainingTrustLimitMet} </div>';
+					}
+				}
+			}, {
+				xtype : 'form',
+				border : false,
+				reference : 'clientTrainingTrustLimitMetForm',
+				items : [{
+					xtype : 'customtextfield',
+					fieldLabel : 'clientTrainingTrustLimitMet Id',
+					name : 'clientTrainingTrustLimitMetId',
+					hidden : true
+				}]
+			}, {
 				xtype : 'container',
 				width : '100%',
 				maxWidth : 470,
@@ -867,39 +899,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					readOnly : true,
 					reference : 'majorClientNameField',
 					name : 'majorClientName'
-				}]
-			}, {
-				xtype : 'fieldcontainer',
-				layout : {
-					type : 'hbox',
-					align : 'stretch',
-					pack : 'start'
-				},
-				defaults : {
-					labelWidth : 160,
-					width : '50%'
-				},
-				items : [{
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'TrainingTrustLimitYear',
-					margin : '0 30 0 0',
-					valueField : 'value',
-					multiSelect : true,
-					displayField : 'trainingTrustLimitMetYear',
-					queryMode : 'local',
-					bind : {
-						store : '{trainingTrustLimitYearList}'
-					},
-					name : 'trainingTrustLimitYear',
-					reference : 'trainingTrustLimitYearCmb',
-					maxWidth : 250,
-					listConfig : {
-						minWidth : 80,
-						getInnerTpl : function() {
-							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {trainingTrustLimitMetYear} </div>';
-						}
-					}
 				}]
 			}]
 		}]

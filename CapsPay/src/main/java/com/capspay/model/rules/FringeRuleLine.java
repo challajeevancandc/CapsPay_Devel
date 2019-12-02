@@ -80,6 +80,9 @@ public class FringeRuleLine implements Serializable {
 	
 	@Column(name = "Is_Include_Pension_Units")
 	private Integer isIncludePensionUnits;
+	
+	@Column(name = "Is_Training_Trust")
+	private Integer isTrainingTrust;
 
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
@@ -292,4 +295,13 @@ public class FringeRuleLine implements Serializable {
 	public void setIsIncludePensionUnits(Integer isIncludePensionUnits) {
 		this.isIncludePensionUnits = isIncludePensionUnits;
 	}
+
+	public Integer getIsTrainingTrust() {
+		return isTrainingTrust;
+	}
+
+	public void setIsTrainingTrust(Integer isTrainingTrust) {
+		this.isTrainingTrust = isTrainingTrust;
+	}
+	
 }

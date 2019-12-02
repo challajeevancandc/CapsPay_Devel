@@ -286,124 +286,83 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 				}
 			}
 		},
-		trainingTrustLimitYearList : {
-			fields : ['trainingTrustLimitYear', 'trainingTrustLimitMetYear'],
+		trainingTrustLimitMetList : {
+			fields : ['trainingTrustLimitMet'],
 			data : [{
-				"trainingTrustLimitYear" : "2014",
-				"trainingTrustLimitMetYear" : "2014"
+				"trainingTrustLimitMet" : "2014"
 			}, {
-				"trainingTrustLimitYear" : "2015",
-				"trainingTrustLimitMetYear" : "2015"
+				"trainingTrustLimitMet" : "2015"
 			}, {
-				"trainingTrustLimitYear" : "2016",
-				"trainingTrustLimitMetYear" : "2016"
+				"trainingTrustLimitMet" : "2016"
 			}, {
-				"trainingTrustLimitYear" : "2017",
-				"trainingTrustLimitMetYear" : "2017"
+				"trainingTrustLimitMet" : "2017"
 			}, {
-				"trainingTrustLimitYear" : "2018",
-				"trainingTrustLimitMetYear" : "2018"
+				"trainingTrustLimitMet" : "2018"
 			}, {
-				"trainingTrustLimitYear" : "2019",
-				"trainingTrustLimitMetYear" : "2019"
+				"trainingTrustLimitMet" : "2019"
 			}, {
-				"trainingTrustLimitYear" : "2020",
-				"trainingTrustLimitMetYear" : "2020"
+				"trainingTrustLimitMet" : "2020"
 			}, {
-				"trainingTrustLimitYear" : "2020",
-				"trainingTrustLimitMetYear" : "2020"
+				"trainingTrustLimitMet" : "2021"
 			}, {
-				"trainingTrustLimitYear" : "2021",
-				"trainingTrustLimitMetYear" : "2021"
+				"trainingTrustLimitMet" : "2022"
 			}, {
-				"trainingTrustLimitYear" : "2022",
-				"trainingTrustLimitMetYear" : "2022"
+				"trainingTrustLimitMet" : "2023"
 			}, {
-				"trainingTrustLimitYear" : "2023",
-				"trainingTrustLimitMetYear" : "2023"
+				"trainingTrustLimitMet" : "2024"
 			}, {
-				"trainingTrustLimitYear" : "2024",
-				"trainingTrustLimitMetYear" : "2024"
+				"trainingTrustLimitMet" : "2025"
 			}, {
-				"trainingTrustLimitYear" : "2025",
-				"trainingTrustLimitMetYear" : "2025"
+				"trainingTrustLimitMet" : "2026"
 			}, {
-				"trainingTrustLimitYear" : "2026",
-				"trainingTrustLimitMetYear" : "2026"
+				"trainingTrustLimitMet" : "2027"
 			}, {
-				"trainingTrustLimitYear" : "2027",
-				"trainingTrustLimitMetYear" : "2027"
+				"trainingTrustLimitMet" : "2028"
 			}, {
-				"trainingTrustLimitYear" : "2028",
-				"trainingTrustLimitMetYear" : "2028"
+				"trainingTrustLimitMet" : "2029"
 			}, {
-				"trainingTrustLimitYear" : "2029",
-				"trainingTrustLimitMetYear" : "2029"
+				"trainingTrustLimitMet" : "2030"
 			}, {
-				"trainingTrustLimitYear" : "2030",
-				"trainingTrustLimitMetYear" : "2030"
+				"trainingTrustLimitMet" : "2031"
 			}, {
-				"trainingTrustLimitYear" : "2031",
-				"trainingTrustLimitMetYear" : "2031"
+				"trainingTrustLimitMet" : "2032"
 			}, {
-				"trainingTrustLimitYear" : "2032",
-				"trainingTrustLimitMetYear" : "2032"
+				"trainingTrustLimitMet" : "2033"
 			}, {
-				"trainingTrustLimitYear" : "2033",
-				"trainingTrustLimitMetYear" : "2033"
+				"trainingTrustLimitMet" : "2034"
 			}, {
-				"trainingTrustLimitYear" : "2034",
-				"trainingTrustLimitMetYear" : "2034"
+				"trainingTrustLimitMet" : "2035"
 			}, {
-				"trainingTrustLimitYear" : "2035",
-				"trainingTrustLimitMetYear" : "2035"
+				"trainingTrustLimitMet" : "2036"
 			}, {
-				"trainingTrustLimitYear" : "2036",
-				"trainingTrustLimitMetYear" : "2036"
+				"trainingTrustLimitMet" : "2037"
 			}, {
-				"trainingTrustLimitYear" : "2037",
-				"trainingTrustLimitMetYear" : "2037"
+				"trainingTrustLimitMet" : "2038"
 			}, {
-				"trainingTrustLimitYear" : "2038",
-				"trainingTrustLimitMetYear" : "2038"
+				"trainingTrustLimitMet" : "2039"
 			}, {
-				"trainingTrustLimitYear" : "2039",
-				"trainingTrustLimitMetYear" : "2039"
+				"trainingTrustLimitMet" : "2040"
 			}, {
-				"trainingTrustLimitYear" : "2040",
-				"trainingTrustLimitMetYear" : "2040"
+				"trainingTrustLimitMet" : "2041"
 			}, {
-				"trainingTrustLimitYear" : "2041",
-				"trainingTrustLimitMetYear" : "2041"
+				"trainingTrustLimitMet" : "2042"
 			}, {
-				"trainingTrustLimitYear" : "2042",
-				"trainingTrustLimitMetYear" : "2042"
+				"trainingTrustLimitMet" : "2043"
 			}, {
-				"trainingTrustLimitYear" : "2043",
-				"trainingTrustLimitMetYear" : "2043"
+				"trainingTrustLimitMet" : "2044"
 			}, {
-				"trainingTrustLimitYear" : "2044",
-				"trainingTrustLimitMetYear" : "2044"
+				"trainingTrustLimitMet" : "2045"
 			}, {
-				"trainingTrustLimitYear" : "2045",
-				"trainingTrustLimitMetYear" : "2045"
+				"trainingTrustLimitMet" : "2046"
 			}, {
-				"trainingTrustLimitYear" : "2046",
-				"trainingTrustLimitMetYear" : "2046"
+				"trainingTrustLimitMet" : "2047"
 			}, {
-				"trainingTrustLimitYear" : "2047",
-				"trainingTrustLimitMetYear" : "2047"
+				"trainingTrustLimitMet" : "2048"
 			}, {
-				"trainingTrustLimitYear" : "2048",
-				"trainingTrustLimitMetYear" : "2048"
+				"trainingTrustLimitMet" : "2049"
 			}, {
-				"trainingTrustLimitYear" : "2049",
-				"trainingTrustLimitMetYear" : "2049"
-			}, {
-				"trainingTrustLimitYear" : "2050",
-				"trainingTrustLimitMetYear" : "2050"
+				"trainingTrustLimitMet" : "2050"
 			}]
 		}
-
 	}
 });

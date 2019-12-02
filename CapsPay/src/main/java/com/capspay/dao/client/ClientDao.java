@@ -8,6 +8,7 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
+import com.capspay.model.client.ClientTrainingTrustLimitMet;
 
 public interface ClientDao {
 	
@@ -32,4 +33,8 @@ public interface ClientDao {
 	void deleteClientUser(Integer clientId);
 	
 	List<ClientProdCoHierarchyDto> getProdCoNumbers(final Integer clientId, final Long ccProdCo);
+	
+	ClientTrainingTrustLimitMet saveClientTrainingTrustLimitMet(ClientTrainingTrustLimitMet clientTrainingTrustLimitMet);
+	
+	void deleteClientTrainingTrustLimitMetList(Integer clientId,Integer updateUser);
 }

@@ -30,6 +30,7 @@ public class FringeRuleLineDto implements Serializable {
 	private Integer includeExpense;
 	private Integer isIncludePensionGross;
 	private Integer isIncludePensionUnits;
+	private Integer isTrainingTrust;
 	private Integer deleted;
 	private Integer updateCount = 0;
 	private Date updateDatetime = new Date();
@@ -390,4 +391,13 @@ public class FringeRuleLineDto implements Serializable {
 	public void setIsIncludePensionUnits(Integer isIncludePensionUnits) {
 		this.isIncludePensionUnits = isIncludePensionUnits;
 	}
+
+	public Integer getIsTrainingTrust() {
+		return isTrainingTrust;
+	}
+
+	public void setIsTrainingTrust(Integer isTrainingTrust) {
+		this.isTrainingTrust = isTrainingTrust;
+	}
+	
 }
