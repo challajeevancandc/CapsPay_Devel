@@ -1851,7 +1851,8 @@ AS
                       proj.proj_name AS job_name,
                       overide_job_name AS job_client,
                       proj.job_number AS client_job_number,
-                      lkp.description AS marital_status_fed,
+                      CASE WHEN eor_w4_fed.is_fwt_exempt = 1
+                           AND eor_w4_fed.exempt_expiry >= ps_reprint.pay_date THEN 'Exempt' ELSE lkp.description end AS marital_status_fed,
                       COALESCE(su_lookup_filing_status.description, state_filing_status.statetaxitem) AS marital_status_state,
                       NULL AS rec_studio,
                       grs.work_states AS work_state,

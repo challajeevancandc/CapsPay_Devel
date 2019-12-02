@@ -814,11 +814,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Client Job #]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="98582c97-bf6d-4a25-995f-aec1c01a3618" x="257" y="21" width="50" height="9"/>
+				<reportElement uuid="98582c97-bf6d-4a25-995f-aec1c01a3618" x="257" y="21" width="72" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Marital Status]]></text>
+				<text><![CDATA[Federal Filing Status]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="1021ead2-c014-46e3-9505-b0c7e1c71505" x="307" y="3" width="78" height="9"/>
@@ -828,7 +828,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{batch_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5a259ff6-09d2-446c-a004-27c921066d0e" x="307" y="21" width="141" height="9"/>
+				<reportElement uuid="5a259ff6-09d2-446c-a004-27c921066d0e" x="329" y="21" width="247" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
@@ -867,14 +867,14 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Fed Allow]]></text>
+				<text><![CDATA[Extra Withholding]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6b9329b3-3925-46a1-be43-64c92e66b7f9" x="448" y="3" width="41" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{fed_allowance}]]></textFieldExpression>
+				<textFieldExpression><![CDATA["$"+$F{fed_additional_wh}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="42bbab84-c9de-40af-b12a-a5ab22e3a573" x="489" y="3" width="40" height="9"/>
