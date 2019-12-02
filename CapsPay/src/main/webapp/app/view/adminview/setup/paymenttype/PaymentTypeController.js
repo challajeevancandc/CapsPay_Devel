@@ -36,5 +36,5 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeController', {
 		if (newValue) {
 			me.lookupReference('isPtNonWorkedHours').setValue(false);
 		}
-	},
+	}
 });
