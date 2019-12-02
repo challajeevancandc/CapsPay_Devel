@@ -1922,7 +1922,7 @@ AS
                                                        AND etype.is_deleted = 0
           WHERE      ig.is_deleted = 0
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
-                     AND fed.eor_employee_w4_fed_id = (SELECT Eor_Employee_W4_Fed_Id FROM #emp_fed_id)
+                     AND fed.eor_employee_w4_fed_id in (SELECT Eor_Employee_W4_Fed_Id FROM #emp_fed_id)
                      AND w4.eor_employee_w4_state_id = (SELECT TOP(1) eor_employee_w4_state_id
                                                         FROM   Capspay.Eo_Eor_Employee_W4_State t3
                                                         WHERE  t3.eor_employee_id = emp.eor_employee_id

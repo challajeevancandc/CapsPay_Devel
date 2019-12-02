@@ -11,9 +11,12 @@ AS
 	  IF OBJECT_ID('tempdb..#fedemployeelist') IS NOT NULL
             BEGIN
                 WITH eor_employee_w4_fed
-                     AS (SELECT     TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
+                     AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+						 JOIN (
+						 SELECT     
                                               iemp_w4_fed.eor_employee_id,
-                                              iemp_w4_fed.effective_date
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          INNER JOIN #fedemployeelist fedemp ON fedemp.eor_employee_id = iemp_w4_fed.eor_employee_id
                          WHERE      iemp_w4_fed.is_deleted = 0
@@ -24,12 +27,15 @@ AS
                                                     WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
                                                            AND ifed.is_current_w4_federal = 1
                                                            AND ifed.is_deleted = 0)
-                         ORDER      BY
-                           iemp_w4_fed.effective_date DESC
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
                          UNION
-                         SELECT     TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
+                         SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+						 JOIN (
+						 SELECT     
                                               iemp_w4_fed.eor_employee_id,
-                                              iemp_w4_fed.effective_date
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          INNER JOIN #fedemployeelist fedemp ON fedemp.eor_employee_id = iemp_w4_fed.eor_employee_id
                          WHERE      iemp_w4_fed.is_deleted = 0
@@ -37,12 +43,15 @@ AS
                                     AND YEAR(fedemp.as_of_date) < 2020
                                     AND iemp_w4_fed.is_current_w4_federal = 0
                                     AND iemp_w4_fed.is_latest = 1
-                         ORDER      BY
-                           iemp_w4_fed.effective_date DESC
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
                          UNION
-                         SELECT     TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
+                         SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+						 JOIN (
+						 SELECT     
                                               iemp_w4_fed.eor_employee_id,
-                                              iemp_w4_fed.effective_date
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          INNER JOIN #fedemployeelist fedemp ON fedemp.eor_employee_id = iemp_w4_fed.eor_employee_id
                          WHERE      iemp_w4_fed.is_deleted = 0
@@ -50,12 +59,15 @@ AS
                                     AND YEAR(fedemp.as_of_date) >= 2020
                                     AND iemp_w4_fed.is_current_w4_federal = 1
                                     AND iemp_w4_fed.is_latest = 1
-                         ORDER      BY
-                           iemp_w4_fed.effective_date DESC
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
                          UNION
-                         SELECT     TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
+                         SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+						 JOIN (
+						 SELECT     
                                               iemp_w4_fed.eor_employee_id,
-                                              iemp_w4_fed.effective_date
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM       CapsPay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
                          INNER JOIN #fedemployeelist fedemp ON fedemp.eor_employee_id = iemp_w4_fed.eor_employee_id
                          WHERE      iemp_w4_fed.is_deleted = 0
@@ -66,8 +78,8 @@ AS
                                                     WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
                                                            AND ifed.is_current_w4_federal = 1
                                                            AND ifed.is_deleted = 0)
-                         ORDER      BY
-                           iemp_w4_fed.effective_date DESC)
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date)
                 SELECT *
                 FROM   eor_employee_w4_fed;
             END;
@@ -133,9 +145,12 @@ AS
                OR @P_Batch_Id IS NOT NULL)
             BEGIN ;
                 WITH eor_employee_w4_fed_ig
-                     AS (SELECT TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
-                                          iemp_w4_fed.eor_employee_id,
-                                          iemp_w4_fed.effective_date
+                     AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+					     JOIN (
+					 
+						SELECT   iemp_w4_fed.eor_employee_id,
+                                 MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM   CapsPay.Pr_Invoice_Group ig
                          JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                           AND inv.is_deleted = 0
@@ -158,12 +173,15 @@ AS
                                                 WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
                                                        AND ifed.is_current_w4_federal = 1
                                                        AND ifed.is_deleted = 0)
-                         ORDER  BY
-                           iemp_w4_fed.effective_date DESC
+                         GROUP BY
+                           iemp_w4_fed.Eor_Employee_Id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.effective_date = fed.Effective_Date
                          UNION
-                         SELECT TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
-                                          iemp_w4_fed.eor_employee_id,
-                                          iemp_w4_fed.effective_date
+						 SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+					     JOIN (
+					 
+						SELECT   iemp_w4_fed.eor_employee_id,
+                                 MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM   CapsPay.Pr_Invoice_Group ig
                          JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                           AND inv.is_deleted = 0
@@ -183,12 +201,15 @@ AS
                                 AND YEAR(@P_Pay_Date) < 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 0
                                 AND iemp_w4_fed.is_latest = 1
-                         ORDER  BY
-                           iemp_w4_fed.effective_date DESC
+                         GROUP BY
+                           iemp_w4_fed.Eor_Employee_Id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.effective_date = fed.Effective_Date
                          UNION
-                         SELECT TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
-                                          iemp_w4_fed.eor_employee_id,
-                                          iemp_w4_fed.effective_date
+						 SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+					     JOIN (
+					 
+						SELECT   iemp_w4_fed.eor_employee_id,
+                                 MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM   CapsPay.Pr_Invoice_Group ig
                          JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                           AND inv.is_deleted = 0
@@ -208,12 +229,15 @@ AS
                                 AND YEAR(@P_Pay_Date) >= 2020
                                 AND iemp_w4_fed.is_current_w4_federal = 1
                                 AND iemp_w4_fed.is_latest = 1
-                         ORDER  BY
-                           iemp_w4_fed.effective_date DESC
+                         GROUP BY
+                           iemp_w4_fed.Eor_Employee_Id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.effective_date = fed.Effective_Date
                          UNION
-                         SELECT TOP ( 1 ) iemp_w4_fed.eor_employee_w4_fed_id,
-                                          iemp_w4_fed.eor_employee_id,
-                                          iemp_w4_fed.effective_date
+						 SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM CapsPay.Eo_Eor_Employee_W4_Fed fed
+					     JOIN (
+					 
+						SELECT   iemp_w4_fed.eor_employee_id,
+                                 MAX(iemp_w4_fed.effective_date) AS effective_date
                          FROM   CapsPay.Pr_Invoice_Group ig
                          JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                           AND inv.is_deleted = 0
@@ -236,8 +260,8 @@ AS
                                                 WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
                                                        AND ifed.is_current_w4_federal = 1
                                                        AND ifed.is_deleted = 0)
-                         ORDER  BY
-                           iemp_w4_fed.effective_date DESC)
+                         GROUP BY
+                           iemp_w4_fed.Eor_Employee_Id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.effective_date = fed.Effective_Date)
                 SELECT *
                 FROM   eor_employee_w4_fed_ig;
             END;
