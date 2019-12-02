@@ -1075,7 +1075,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									},
 									valueField : 'filingStatus',
 									displayField : 'filingStatusDesc',
-									value : '1',
+									value : '5',
 									queryMode : 'local',
 									name : 'currentW4FederalFilingStatus',
 									reference : 'cmbCurrentFilingStatus',
