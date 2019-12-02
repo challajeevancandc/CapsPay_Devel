@@ -236,7 +236,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
-			text : 'Is PT Non Worked Hours',
+			text : 'Non Worked Hours',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'isPtNonWorkedHours',
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
-			text : 'Is PT Worked Hours',
+			text : 'Worked Hours',
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'isPtWorkedHours',
