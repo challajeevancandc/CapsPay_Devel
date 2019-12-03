@@ -333,6 +333,15 @@ AS
                  AND tcg.is_deleted = 0
                  AND tch.batch_id = @P_Batch_Id;
 
+
+		-- update tc expences with max workdate
+		UPDATE CapsPay.Tc_Expense SET Expense_Date = (SELECT MAX(work_end_date) as workEndDate
+													FROM   CapsPay.Tc_Timecard_Gross
+													WHERE  timecard_header_id = @P_Timecard_Header_Id
+														   AND is_deleted = 0
+													GROUP  BY
+													  timecard_header_id ) WHERE Tc_Expense.Timecard_Header_Id = @P_Timecard_Header_Id
+
           EXEC Capspay.usp_htg_update_timecard_header_totals
             @P_Timecard_Header_Id;
       END TRY
