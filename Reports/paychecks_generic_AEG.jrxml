@@ -4,8 +4,18 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
+<<<<<<< HEAD
 	<property name="ireport.x" value="19"/>
 	<property name="ireport.y" value="662"/>
+=======
+<<<<<<< HEAD
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="518"/>
+=======
+	<property name="ireport.x" value="19"/>
+	<property name="ireport.y" value="662"/>
+>>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
+>>>>>>> 0a17899e6... #8129 paycheck report changes are done.
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -825,7 +835,15 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Client Job #]]></text>
 			</staticText>
 			<staticText>
+<<<<<<< HEAD
 				<reportElement uuid="cb34361a-f47d-4593-9c75-dc57a38ffb96" x="249" y="21" width="75" height="9"/>
+=======
+<<<<<<< HEAD
+				<reportElement uuid="cb34361a-f47d-4593-9c75-dc57a38ffb96" x="249" y="21" width="55" height="9"/>
+=======
+				<reportElement uuid="cb34361a-f47d-4593-9c75-dc57a38ffb96" x="249" y="21" width="75" height="9"/>
+>>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
+>>>>>>> 0a17899e6... #8129 paycheck report changes are done.
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
@@ -839,7 +857,15 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{batch_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
+<<<<<<< HEAD
 				<reportElement uuid="7e3769e8-1ee0-477b-ab62-c26de6e44019" x="327" y="21" width="249" height="9"/>
+=======
+<<<<<<< HEAD
+				<reportElement uuid="7e3769e8-1ee0-477b-ab62-c26de6e44019" x="304" y="21" width="79" height="9"/>
+=======
+				<reportElement uuid="7e3769e8-1ee0-477b-ab62-c26de6e44019" x="327" y="21" width="249" height="9"/>
+>>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
+>>>>>>> 0a17899e6... #8129 paycheck report changes are done.
 				<textElement>
 					<font size="7"/>
 				</textElement>
@@ -874,14 +900,30 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
 			</textField>
 			<staticText>
+<<<<<<< HEAD
 				<reportElement uuid="4074d64d-7cff-4136-aa0b-f2dfd0818629" x="384" y="3" width="63" height="9"/>
+=======
+<<<<<<< HEAD
+				<reportElement uuid="4074d64d-7cff-4136-aa0b-f2dfd0818629" x="384" y="3" width="38" height="9"/>
+=======
+				<reportElement uuid="4074d64d-7cff-4136-aa0b-f2dfd0818629" x="384" y="3" width="63" height="9"/>
+>>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
+>>>>>>> 0a17899e6... #8129 paycheck report changes are done.
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Fed Allow]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
+<<<<<<< HEAD
 				<reportElement uuid="e262c2f8-8e3e-47f2-a7cb-6eafaa5f20f6" x="447" y="3" width="41" height="9"/>
+=======
+<<<<<<< HEAD
+				<reportElement uuid="e262c2f8-8e3e-47f2-a7cb-6eafaa5f20f6" x="423" y="3" width="65" height="9"/>
+=======
+				<reportElement uuid="e262c2f8-8e3e-47f2-a7cb-6eafaa5f20f6" x="447" y="3" width="41" height="9"/>
+>>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
+>>>>>>> 0a17899e6... #8129 paycheck report changes are done.
 				<textElement>
 					<font size="7"/>
 				</textElement>
