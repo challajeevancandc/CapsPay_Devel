@@ -3586,7 +3586,9 @@ AS
                                      billing_client_name,
                                      work_site_employer_address,
                                      productioncompany,
-                                     controlling_employer_address)
+                                     controlling_employer_address,
+									 worked_hours,
+									 non_worked_hours)
                         SELECT idclient,
                                invoice_group_id,
                                finalized_date,
@@ -3710,7 +3712,9 @@ AS
                                billing_client_name,
                                work_site_employer_address,
                                productioncompany,
-                               controlling_employer_address
+                               controlling_employer_address,
+							   t.worked_hours,
+							   t.non_worked_hours
                         FROM   #tworkingclone t
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
 						 AND er.pay_sheet_id=t.pay_sheet_id
