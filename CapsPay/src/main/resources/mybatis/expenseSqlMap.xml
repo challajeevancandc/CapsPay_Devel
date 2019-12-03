@@ -328,15 +328,5 @@
 		          AND expns.is_deleted = 0
 		          AND tce.project_employee_expense_id IS NULL 
 	</select>
-	
-	<select id="getMaxWorkEndDateByTimecardId" parameterType="java.lang.Long" resultType="com.capspay.dto.setup.TimecardWorkendDateDetails">
-		SELECT MAX(work_end_date) as workEndDate,
-		       timecard_header_id as timcardHeaderId
-		FROM   CapsPay.Tc_Timecard_Gross
-		WHERE  timecard_header_id = #{timecardHeaderId}
-		       AND is_deleted = 0
-		GROUP  BY
-		  timecard_header_id 
-    </select>
 		
 </mapper>
