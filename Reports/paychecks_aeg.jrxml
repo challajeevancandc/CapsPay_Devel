@@ -3,33 +3,9 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="195"/>
-	<property name="ireport.y" value="480"/>
-=======
-<<<<<<< HEAD
-	<property name="ireport.zoom" value="1.500000000000006"/>
-	<property name="ireport.x" value="109"/>
-	<property name="ireport.y" value="570"/>
-=======
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="195"/>
-	<property name="ireport.y" value="480"/>
->>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
->>>>>>> 0a17899e6... #8129 paycheck report changes are done.
-=======
-	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
->>>>>>> 63e0e0379... #8129 checkstub changes
-=======
-	<property name="ireport.zoom" value="1.5"/>
-	<property name="ireport.x" value="195"/>
-	<property name="ireport.y" value="480"/>
->>>>>>> 5990d5efd... #8129 checkstubchanges
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -847,27 +823,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Client Job #]]></text>
 			</staticText>
 			<staticText>
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="249" y="21" width="75" height="9"/>
-=======
-<<<<<<< HEAD
-				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="249" y="21" width="51" height="9"/>
-=======
-				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="249" y="21" width="75" height="9"/>
->>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
->>>>>>> 0a17899e6... #8129 paycheck report changes are done.
-=======
-				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="249" y="21" width="64" height="9"/>
->>>>>>> 63e0e0379... #8129 checkstub changes
-=======
-				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="249" y="21" width="75" height="9"/>
->>>>>>> 5990d5efd... #8129 checkstubchanges
+				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="249" y="21" width="60" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Federal Filing Status]]></text>
+				<text><![CDATA[Marital Status]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="cf8b2779-a302-4867-a20a-36a81e04ddcb" x="309" y="3" width="69" height="9"/>
@@ -877,23 +837,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{batch_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
-				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="324" y="21" width="252" height="9"/>
-=======
-<<<<<<< HEAD
-				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="300" y="21" width="78" height="9"/>
-=======
-				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="324" y="21" width="252" height="9"/>
->>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
->>>>>>> 0a17899e6... #8129 paycheck report changes are done.
-=======
-				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="313" y="21" width="263" height="9"/>
->>>>>>> 63e0e0379... #8129 checkstub changes
-=======
-				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="324" y="21" width="252" height="9"/>
->>>>>>> 5990d5efd... #8129 checkstubchanges
+				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="309" y="21" width="133" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
@@ -928,50 +872,18 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
 			</textField>
 			<staticText>
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="379" y="3" width="63" height="9"/>
-=======
-<<<<<<< HEAD
-				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="379" y="3" width="45" height="9"/>
-=======
-				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="379" y="3" width="63" height="9"/>
->>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
->>>>>>> 0a17899e6... #8129 paycheck report changes are done.
-=======
-				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="379" y="3" width="61" height="9"/>
->>>>>>> 63e0e0379... #8129 checkstub changes
-=======
-				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="379" y="3" width="63" height="9"/>
->>>>>>> 5990d5efd... #8129 checkstubchanges
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Extra Withholding]]></text>
+				<text><![CDATA[Fed Allow]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-<<<<<<< HEAD
-<<<<<<< HEAD
-<<<<<<< HEAD
 				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="443" y="3" width="47" height="9"/>
-=======
-<<<<<<< HEAD
-				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="425" y="3" width="65" height="9"/>
-=======
-				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="443" y="3" width="47" height="9"/>
->>>>>>> 8604d4fc9... #8129 paycheck report changes are done.
->>>>>>> 0a17899e6... #8129 paycheck report changes are done.
-=======
-				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="440" y="3" width="50" height="9"/>
->>>>>>> 63e0e0379... #8129 checkstub changes
-=======
-				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="443" y="3" width="47" height="9"/>
->>>>>>> 5990d5efd... #8129 checkstubchanges
 				<textElement>
 					<font size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{fed_additional_wh}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{fed_allowance}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="f167ee90-52bd-45ad-bc14-9ab0cad76b87" x="490" y="3" width="39" height="9"/>
