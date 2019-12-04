@@ -153,7 +153,8 @@ CREATE TABLE #tworking_pp
            controlling_employer_address  VARCHAR(255),
            is_lastpage                   BIT,
 		   worked_hours					 DECIMAL(9,2),
-		   non_worked_hours				 DECIMAL(9,2)
+		   non_worked_hours				 DECIMAL(9,2),
+		   is_reissue_prior_year_check   BIT
         );
 
 EXECUTE CapsPay.rp_print_pr_checks

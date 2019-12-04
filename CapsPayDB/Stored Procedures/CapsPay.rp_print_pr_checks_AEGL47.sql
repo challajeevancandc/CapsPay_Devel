@@ -4653,7 +4653,8 @@ AS
              controlling_employer_address,
              is_lastpage,
 			 worked_hours,
-			 non_worked_hours
+			 non_worked_hours,
+			 0 AS is_reissue_prior_year_check
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
       ORDER  BY
