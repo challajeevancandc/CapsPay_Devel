@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="175"/>
+	<property name="ireport.y" value="58"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -818,7 +818,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Federal Filing Status]]></text>
+				<text><![CDATA[Marital Status]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="cf8b2779-a302-4867-a20a-36a81e04ddcb" x="307" y="3" width="78" height="9"/>
@@ -867,7 +867,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Extra Withholding]]></text>
+				<text><![CDATA[Fed Allow]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="448" y="3" width="40" height="9"/>
