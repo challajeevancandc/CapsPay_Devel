@@ -845,6 +845,13 @@ AS
                                                          AND Fr.is_deleted = 0
                  INNER JOIN Capspay.Fr_Fringe_Line fl ON Fr.fr_fringe_rule_id = Fl.fr_fringe_rule_id
                                                          AND Fl.is_deleted = 0
+														 AND (ISNULL(fl.Is_Training_Trust,0)=0 OR (ISNULL(Is_Training_Trust,0)=1
+														 AND NOT EXISTS (SELECT 1
+														 FROM CapsPay.Cl_Client_Training_Trust_Limit_Met clttl 
+														 WHERE clttl.Client_Id = tcg.Client_Id
+															   AND clttl.Is_Deleted=0
+															   AND YEAR(tcg.Work_Start_Date) IN (clttl.Training_Trust_Limit_Met)
+															   AND YEAR(tcg.Work_End_Date) IN (clttl.Training_Trust_Limit_Met))))
                  INNER JOIN Capspay.Fr_Fringe_Line_Detail frd ON Fl.fr_fringe_line_id = Frd.fr_fringe_line_id
                                                                  AND ( ( ( Frd.multiplier_code != 'STNGHWG' )
                                                                          AND ( Frd.multiplier_code != 'STSCHWG' ) )
