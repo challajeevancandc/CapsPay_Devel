@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7e6db9ac-f471-476e-a3ad-8f996068978c">
 	<property name="ireport.zoom" value="2.143588810000006"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="449"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
@@ -10,6 +10,7 @@
 	<parameter name="pcheck_page" class="java.lang.Integer"/>
 	<parameter name="pCheckType" class="java.lang.String"/>
 	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
+	<parameter name="pis_reissue_prior_year_check" class="java.lang.Boolean"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_washington $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 18, $P{pcheck_page}]]>
 	</queryString>
@@ -89,11 +90,11 @@
 				<text><![CDATA[Description]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="1c5ff975-4a68-4ba9-8176-e4bb0533e990" x="483" y="0" width="38" height="11"/>
+				<reportElement uuid="1c5ff975-4a68-4ba9-8176-e4bb0533e990" x="484" y="0" width="43" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<text><![CDATA[Hours]]></text>
+				<text><![CDATA[Hours/Units]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="5e209ded-20e7-4db0-8253-dd64e7bcd784" x="438" y="0" width="45" height="11"/>
@@ -103,7 +104,7 @@
 				<text><![CDATA[Rate]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="3e090cb3-bca2-47fa-a7f1-d77998e2c24b" x="522" y="0" width="47" height="11"/>
+				<reportElement uuid="3e090cb3-bca2-47fa-a7f1-d77998e2c24b" x="527" y="0" width="42" height="11"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
@@ -154,7 +155,7 @@
 				<textFieldExpression><![CDATA[$F{union_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="0f7bd5dd-031a-4dd0-887f-fe11228fb47e" x="483" y="0" width="38" height="9">
+				<reportElement uuid="0f7bd5dd-031a-4dd0-887f-fe11228fb47e" x="484" y="0" width="42" height="9">
 					<printWhenExpression><![CDATA[(!$F{is_hide_rate})]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -172,7 +173,7 @@
 				<textFieldExpression><![CDATA[$F{rate}]]></textFieldExpression>
 			</textField>
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="11a0c52d-3af2-4579-b4fc-2f23507238a0" x="522" y="0" width="47" height="9"/>
+				<reportElement uuid="11a0c52d-3af2-4579-b4fc-2f23507238a0" x="527" y="0" width="42" height="9"/>
 				<textElement textAlignment="Right">
 					<font fontName="Arial" size="7"/>
 				</textElement>
@@ -201,7 +202,7 @@
 			</textField>
 		</band>
 		<band height="15" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="54ec331e-12fb-4511-a473-fbe59afe18a2" x="0" y="5" width="569" height="10"/>
 				<textElement>
@@ -211,7 +212,7 @@
 			</textField>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="25740abe-93fc-4590-aa44-9613f47c4a97" x="112" y="1" width="102" height="9"/>
 				<textElement>
@@ -235,7 +236,7 @@
 			</textField>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="ad2f1d25-8d77-4952-acb2-02a9d948ef78" x="1" y="0" width="99" height="10"/>
 				<textElement verticalAlignment="Middle">
@@ -266,7 +267,7 @@
 			</textField>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="cbd7c080-b2ad-4a8a-a98b-3023a0750e36" x="0" y="0" width="112" height="10"/>
 				<textElement verticalAlignment="Middle">

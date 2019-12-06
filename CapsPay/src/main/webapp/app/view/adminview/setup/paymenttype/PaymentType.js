@@ -236,6 +236,24 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
+			text : 'Non Worked Hours',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isPtNonWorkedHours',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
+			text : 'Worked Hours',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isPtWorkedHours',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
 			text : 'Show Hours',
 			minWidth : 100,
 			hidden : true,
