@@ -701,7 +701,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 				
 		List<ExpenseDto> expenseList = checkExistingProjectEmployeeExpenses(crewTimecardDto);
-		
 		if (crewTimecardDto.getExpenseList() != null) {
 			crewTimecardDto.getExpenseList().addAll(expenseList);
 		} else {
@@ -1100,7 +1099,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		logger.info("CrewTimecardServiceImpl -> checkExistingProjectEmployeeExpenses");
 		List<ProjectEmployeeExpenseDto> projEmpExpenseList = expenseDao.getExpenseListByProjEmp(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getOccupationId(), crewTimecardDto.getTimecardHeaderId());
 		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
-		
+		String date = expenseDao.gettimecardWorkendDateDetails(crewTimecardDto.getTimecardHeaderId());
 		if (!projEmpExpenseList.isEmpty() && projEmpExpenseList != null) {
 			for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projEmpExpenseList) {
 				ExpenseDto expenseDto = new ExpenseDto();
@@ -1118,7 +1117,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				expenseDto.setExpenseRate(projectEmployeeExpenseDto.getExpenseRate());
 				expenseDto.setExpenseQuantity(projectEmployeeExpenseDto.getExpenseQuantity());
 				expenseDto.setExpenseTaxable(projectEmployeeExpenseDto.getExpenseTaxable());	
-				expenseDto.setExpenseDate(crewTimecardDto.getTimecardDayList().get(0).getGridDate());
+				if(date != null) {
+					expenseDto.setExpenseDate(date);
+				}  else {
+					expenseDto.setExpenseDate(crewTimecardDto.getTimecardDayList().get(0).getGridDate());
+				}
 				expenseDto.setLocationId(crewTimecardDto.getLocationId());
 				expenseDto.setProjectLocationId(crewTimecardDto.getProjectLocationId());
 				expenseDto.setExpenseCode(projectEmployeeExpenseDto.getExpenseCode());

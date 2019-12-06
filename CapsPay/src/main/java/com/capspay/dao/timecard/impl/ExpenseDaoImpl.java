@@ -172,5 +172,13 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		
 		return sessionTemplate.selectList("expenseSqlMap.getExpenseListByProjEmp", params);
 	}	
+	@Override
+	public String gettimecardWorkendDateDetails(Long timecardHeaderId) {
+		List<String> result   = sessionTemplate.selectList("expenseSqlMap.getMaxWorkEndDateByTimecardId", timecardHeaderId);
+		if(result != null && !result.isEmpty()) {
+			return result.get(0);
+		}
+		return null;
+	}
 
 }

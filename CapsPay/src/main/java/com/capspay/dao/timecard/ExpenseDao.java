@@ -33,4 +33,6 @@ public interface ExpenseDao {
 	void deleteAllExpenseForTimecard (Long timecardHeaderId, Integer updateUser);
 	
 	List<ProjectEmployeeExpenseDto> getExpenseListByProjEmp (Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId);
+
+	String gettimecardWorkendDateDetails(Long timecardHeaderId);
 }
