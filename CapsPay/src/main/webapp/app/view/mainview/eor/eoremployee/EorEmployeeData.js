@@ -1064,7 +1064,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
-									fieldLabel : 'Filing Status',
+									fieldLabel : '(1c) Filing Status',
 									forceSelection : true,
 									maxWidth : 320,
 									bind : {
@@ -1089,7 +1089,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									style : 'visibility : hidden'
 								}, {
 									xtype : 'checkbox',
-									fieldLabel : 'Multiple Jobs',
+									fieldLabel : '(2) Multiple Jobs',
 									reference : 'nfMultipleJobs',
 									inputValue : 1,
 									uncheckedValue : 0,
@@ -1128,28 +1128,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 								},
 								items : [{
 									xtype : 'customnumberfield',
-									fieldLabel : 'Dependent Amounts',
+									fieldLabel : '(3) Dependent Amounts',
 									maxWidth : 220,
 									reference : 'nfCurrentDependentAmount',
 									name : 'currentW4FederalDependentAmounts',
 									tabIndex : 20
 								}, {
 									xtype : 'customnumberfield',
-									fieldLabel : 'Other Income',
+									fieldLabel : '(4a) Other Income',
 									maxWidth : 220,
 									reference : 'nfCurrentOtherIncome',
 									name : 'currentW4FederalOtherIncome',
 									tabIndex : 20
 								}, {
 									xtype : 'customnumberfield',
-									fieldLabel : 'Deductions',
+									fieldLabel : '(4b) Deductions',
 									maxWidth : 220,
 									reference : 'nfCurrentDeductions',
 									name : 'currentW4FederalDeductions',
 									tabIndex : 20
 								}, {
 									xtype : 'customnumberfield',
-									fieldLabel : 'Extra Withholding',
+									fieldLabel : '(4c) Extra Withholding',
 									maxWidth : 220,
 									reference : 'nfExtraWithholding',
 									name : 'currentW4FederalExtraWithholding',
