@@ -67,7 +67,7 @@ AS
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
             INNER JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
-            WHERE       ig.is_checks_printed = 1
+            WHERE       ig.Is_Finalized = 1
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
@@ -110,7 +110,7 @@ AS
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
             INNER JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
             WHERE      ps.file_reference_id IS NULL
-                       AND (ig.is_checks_printed = 1
+                       AND (ig.Is_Finalized = 1
                              OR ps.is_override = 1)
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
