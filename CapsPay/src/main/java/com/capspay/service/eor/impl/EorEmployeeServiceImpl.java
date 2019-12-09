@@ -642,6 +642,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 					Date today = Calendar.getInstance().getTime();
 					String effctiveDate = df.format(today);
+					int year = Calendar.getInstance().get(Calendar.YEAR);
+					if (year < 2020) {
+						effctiveDate = "2020-01-01";
+					}
+					
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeCurrentW4Federal);
 
 					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() != null) {

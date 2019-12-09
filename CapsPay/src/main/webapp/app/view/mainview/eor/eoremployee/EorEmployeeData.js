@@ -1082,14 +1082,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									listeners : {
 										select : 'onCurrentFilingComboSelect'
 									},
-									tabIndex : 16
+									tabIndex : 19
 								}, {
-									xtype : 'customnumberfield',
-									fieldLabel : 'Extra Withholding',
-									maxWidth : 210,
-									reference : 'nfExtraWithholding',
-									name : 'currentW4FederalExtraWithholding',
-									tabIndex : 17
+									xtype : 'displayfield',
+									fieldLabel : 'Blank',
+									style : 'visibility : hidden'
 								}, {
 									xtype : 'checkbox',
 									fieldLabel : 'Multiple Jobs',
@@ -1097,7 +1094,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									inputValue : 1,
 									uncheckedValue : 0,
 									name : 'currentW4FederalIsMultipleJobs',
-									tabIndex : 18
+									tabIndex : 19
 								}, {
 									xtype : 'checkbox',
 									fieldLabel : 'Fwt Exempt',
@@ -1110,6 +1107,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 										change : 'onSelectCurrentFwtExpirty'
 									},
 									tabIndex : 19
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Blank',
+									style : 'visibility : hidden'
 								}, {
 									xtype : 'displayfield',
 									fieldLabel : 'Effective Date',
@@ -1131,21 +1132,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									maxWidth : 220,
 									reference : 'nfCurrentDependentAmount',
 									name : 'currentW4FederalDependentAmounts',
-									tabIndex : 16
+									tabIndex : 20
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : 'Other Income',
 									maxWidth : 220,
 									reference : 'nfCurrentOtherIncome',
 									name : 'currentW4FederalOtherIncome',
-									tabIndex : 17
+									tabIndex : 20
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : 'Deductions',
 									maxWidth : 220,
 									reference : 'nfCurrentDeductions',
 									name : 'currentW4FederalDeductions',
-									tabIndex : 18
+									tabIndex : 20
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Extra Withholding',
+									maxWidth : 220,
+									reference : 'nfExtraWithholding',
+									name : 'currentW4FederalExtraWithholding',
+									tabIndex : 20
 								}, {
 									xtype : 'datefield',
 									fieldLabel : 'Exempt Expiry',
@@ -1153,7 +1161,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									format : Helper.getDefaultDateFormat(),
 									reference : 'dtCurrentExemptExpiry',
 									name : 'currentW4FederalExemptExpiry',
-									tabIndex : 19
+									tabIndex : 20
 								}, {
 									xtype : 'displayfield',
 									fieldLabel : 'Update UserId',
@@ -1179,7 +1187,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									uncheckedValue : 0,
 									reference : 'cbCurrentSuiResState',
 									name : 'currentW4FederalIsSuiResState',
-									tabIndex : 17
+									tabIndex : 21
 								}, {
 									xtype : 'checkbox',
 									fieldLabel : 'Specify Sui State',
@@ -1187,7 +1195,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									uncheckedValue : 0,
 									reference : 'cbCurrentSpecifySuiState',
 									name : 'currentW4FederalIsSpecifySuiState',
-									tabIndex : 18
+									tabIndex : 21
 								}, {
 									xtype : 'combo',
 									selectOnFocus : true,
@@ -1204,7 +1212,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									},
 									reference : 'cmbCurrentSuiState',
 									name : 'currentW4FederalSuiState',
-									tabIndex : 19
+									tabIndex : 21
+								}, {
+									xtype : 'displayfield',
+									fieldLabel : 'Blank',
+									style : 'visibility : hidden'
 								}, {
 									xtype : 'displayfield',
 									fieldLabel : 'Last Updated Date',
@@ -1302,7 +1314,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				maxWidth : 1000,
 				height : '20',
 				name : 'note',
-				tabIndex : 20
+				tabIndex : 22
 			}, {
 				xtype : 'container',
 				layout : 'hbox',
