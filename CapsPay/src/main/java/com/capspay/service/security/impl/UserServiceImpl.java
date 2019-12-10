@@ -278,7 +278,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public boolean getUserSecurityAccess(Integer securityUserId) {
 		List<String> roles = userDao.getUserRoleNames(securityUserId);
-		if(roles != null && roles.contains(ApplicationConstants.USER_ADMIN)) {
+		if(roles != null && roles.contains(ApplicationConstants.SECURITY_ROLE)) {
 			return true;
 		}
 		return false;
