@@ -130,6 +130,13 @@ public class UserDaoImpl implements UserDao {
 		sessionTemplate.update("userSqlMap.deleteProjectUser", projectId);
 	}
 	
+	@Override
+	public List<String> getUserRoleNames(Integer securityUserId) {
+		logger.info("UserDaoImpl -> getUserRoleNames");
+		List<String> result = sessionTemplate.selectList("userSqlMap.getUserRoleNames", securityUserId);
+		return result;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

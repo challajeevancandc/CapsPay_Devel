@@ -274,4 +274,13 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 
 		return filterParams;
 	}
+	
+	@Override
+	public boolean getUserSecurityAccess(Integer securityUserId) {
+		List<String> roles = userDao.getUserRoleNames(securityUserId);
+		if(roles != null && roles.contains(ApplicationConstants.USER_ADMIN)) {
+			return true;
+		}
+		return false;
+	}
 }

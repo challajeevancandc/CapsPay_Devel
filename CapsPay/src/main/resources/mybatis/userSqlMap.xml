@@ -318,5 +318,11 @@
 		WHERE client_id = #{clientId}
 	</update>
 
+	<select id="getUserRoleNames" parameterType="java.lang.Integer" resultType="java.lang.String">
+			SELECT     DISTINCT sr.Role_Name
+			FROM       CapsPay.Sys_Security_Role AS sr
+			INNER JOIN CapsPay.Sys_Security_User_Role AS ur ON ur.security_role_id = sr.security_role_id
+			WHERE      ur.security_user_id = #{securityUserId} AND sr.Is_Deleted=0 AND ur.Is_Deleted=0
+		</select>
 </mapper>
 

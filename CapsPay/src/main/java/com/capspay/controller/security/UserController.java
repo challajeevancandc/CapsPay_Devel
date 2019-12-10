@@ -72,9 +72,10 @@ public class UserController extends ErrorHandlingController {
 	@RequestMapping(value = "/userController/saveOrUpdateUserRoles", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	SecurityUserDto saveOrUpdateUserRoles(@RequestBody SecurityUserDto securityUserDto, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 		logger.info("UserController -> saveOrUpdateUserRoles");
-		if(userDto != null && userDto.isAdmin()== true) {
+		UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
+		boolean userAccess = this.userService.getUserSecurityAccess(userDto.getSecurityUserId());
+		if(userDto != null && (userDto.isAdmin()== true || userAccess == true)) {
 			securityUserDto = encodeClass(SecurityUserDto.class, securityUserDto);
 			return this.userService.saveOrUpdateUserRoles(securityUserDto);
 		} else {
