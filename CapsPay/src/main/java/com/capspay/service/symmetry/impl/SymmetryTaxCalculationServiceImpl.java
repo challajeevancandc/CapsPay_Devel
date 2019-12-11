@@ -15,6 +15,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -1762,6 +1763,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		boolean isPittsBurghPayrollExpenseTax = false; 
 		boolean isNyMcmt = false; 
 		boolean isNjWaterFrontPayrollTax = false; 
+		int year = Calendar.getInstance().get(Calendar.YEAR);
 		
 		for (TaxItem tax : taxList) {
 			
@@ -1815,7 +1817,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						cpSdiGross = cpSdiGrossDto.getTaxes();
 					}
 					//set wages REG when res is CA for SDI tax
-					if (gtnData.getResStateCode().equals("06") && isResident && gtnData.getIsNoWorkInResidentState() == 1 && gtnData.getEorId() == 1) {
+					if (gtnData.getResStateCode().equals("06") && isResident && gtnData.getIsNoWorkInResidentState() == 1 && gtnData.getEorId() == 1 && year >= 2020) {
 						// SET regular wages for SDI
 						if (gtnData.getIsSupplementalPay() == 0) {
 							ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), Money.zero());
@@ -1900,7 +1902,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA_SC")) {
 					//Employer SUI Surcharge - will follow SUTA State
 					loadSutaSurChargeTaxes(ste, gtnData, stateCode, localTaxCode);
-				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA") && gtnData.getResStateCode().equals("06") && isResident && gtnData.getIsNoWorkInResidentState() == 1 && gtnData.getEorId() == 1) {
+				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA") && gtnData.getResStateCode().equals("06") && isResident && gtnData.getIsNoWorkInResidentState() == 1 && gtnData.getEorId() == 1 && year >= 2020) {
 					// set wages SUTA Gross when res is CA for SUTA tax
 					GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
 					
