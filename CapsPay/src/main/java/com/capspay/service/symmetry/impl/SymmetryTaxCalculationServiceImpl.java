@@ -13,6 +13,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_OR_TRANSIT;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
+import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Date;
@@ -27,6 +28,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -67,6 +70,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	@Autowired
 	STEObjectPool steObjectPool;
+	
+	@Autowired
+	EorEmployeeDao eorEmployeeDao;
 	
 	@Override
 	public List<GtnCalculatedTaxData> calculateTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
@@ -1248,6 +1254,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						taxData.setIsCourtesyTax(0);
 					}
 				}
+				
+				// This method is used to calculate 8% flat tax for Oregon state W4 not submitted users
+				if(taxId.startsWith("41-000-0000-SIT")) {
+					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
+					// yes no changes No then calculate 8%flat tax on taxable wage
+					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty() ) {
+						BigDecimal percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
+						if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
+							taxCalculation.setGrossWages(new Money(nonresStateTaxableWages));
+							taxCalculation.setGrossSubjectWages(new Money(nonresStateTaxableWages));
+							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(nonresStateTaxableWages).setScale(2, BigDecimal.ROUND_DOWN);
+						} 
+						
+						Money money = new Money(percentageTax);
+						taxCalculation.setTaxAmt(money);
+					}
+				}
+				
 				
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());

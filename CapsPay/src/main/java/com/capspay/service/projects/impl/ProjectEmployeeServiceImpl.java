@@ -600,14 +600,13 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 					if (timecardHeader.getTimecardHeaderId() != null && timecardHeader.getTimecardHeaderId() > 0) {
 						projectEmployeeDao.deleteExistTimecardExpenses(timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser());
 						if (projectEmployeeExpenseList != null && !projectEmployeeExpenseList.isEmpty()) {
-							
-							
+
 							for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projectEmployeeExpenseList) {
 								
 								ExpenseDto timecardExpenseDto = new ExpenseDto();
 								BeanUtils.copyProperties(projectEmployeeExpenseDto, timecardExpenseDto);
 								timecardExpenseDto.setTimecardHeaderId(timecardHeader.getTimecardHeaderId());
-								timecardExpenseDto.setExpenseDate(timecardHeader.getStartOfWeek());
+								timecardExpenseDto.setExpenseDate(date);
 								timecardExpenseDto.setLocationId(timecardHeader.getLocationId());
 								timecardExpenseDto.setUpdateCount(0);
 								timecardExpenseDto.setUpdateUser(timecardHeader.getUpdateUser());

@@ -158,4 +158,5 @@ public interface EorEmployeeDao {
 	void updateEorEmployeeCurrentW4Federal(Integer eorEmployeeId);
 	
 	EorEmployeeCurrentW4Federal saveOrUpdateEorEmployeeCurrentW4Federal(EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal);
+	List<EorEmployeeW4StateParamDto> getOregonW4EmpDetails(Integer eorEmployeeId);
 }

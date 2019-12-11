@@ -864,5 +864,19 @@
 		ORDER BY prtt.description,
 				 empht.effective_date;
   	</select>
+  	<select id="getOregonW4EmpDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeW4StateParamDto">
+		SELECT   
+		          t1.eor_employee_w4_state_id AS eorEmployeeW4StateId,
+		          t1.effective_date AS effectiveDate,
+		          t1.created_on AS createDatetime,
+		          t1.[state] AS state,
+		          t1.value AS paramValue,
+		          t1.eor_employee_id AS eorEmployeeId,
+		          t1.is_deleted AS deleted,
+		          t1.update_count AS updateCount,
+		          t1.updated_on AS updateDatetime
+		FROM      capspay.eo_eor_employee_w4_state t1 
+		WHERE t1.State = 'OR' AND t1.Eor_Employee_Id=#{eorEmployeeId} and t1.is_deleted=0 
+  	</select>
 </mapper>
 

@@ -579,6 +579,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return eorEmployeeCurrentW4Federal;
     }
 	
+	@Override
+	public List<EorEmployeeW4StateParamDto> getOregonW4EmpDetails(Integer eorEmployeeId) {
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getOregonW4EmpDetails", eorEmployeeId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
