@@ -701,6 +701,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 				
 		List<ExpenseDto> expenseList = checkExistingProjectEmployeeExpenses(crewTimecardDto);
+		
+		
 		if (crewTimecardDto.getExpenseList() != null) {
 			crewTimecardDto.getExpenseList().addAll(expenseList);
 		} else {
@@ -1098,6 +1100,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	public List<ExpenseDto> checkExistingProjectEmployeeExpenses(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> checkExistingProjectEmployeeExpenses");
 		List<ProjectEmployeeExpenseDto> projEmpExpenseList = expenseDao.getExpenseListByProjEmp(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getOccupationId(), crewTimecardDto.getTimecardHeaderId());
+		
 		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
 		String date = expenseDao.gettimecardWorkendDateDetails(crewTimecardDto.getTimecardHeaderId());
 		if (!projEmpExpenseList.isEmpty() && projEmpExpenseList != null) {
@@ -1130,6 +1133,18 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				expenseList.add(expenseDto);
 			}
 		}
+		if(expenseList.isEmpty()) {
+			List<ExpenseDto> projectEmpExpences =  expenseDao.getTimecardExpenseList(crewTimecardDto.getTimecardHeaderId(), null);
+			for (ExpenseDto expenseDto : projectEmpExpences) {
+				if(expenseDto.getProjectEmployeeExpenseId() != null && expenseDto.getProjectEmployeeExpenseId() > 0) {
+					expenseDto.setExpenseDate(date);
+					expenseList.add(expenseDto);
+				}
+				
+			}
+			expenseList.addAll(projectEmpExpences);
+		}
+				
 		return expenseList;
 	}
 }
