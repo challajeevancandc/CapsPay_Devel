@@ -1255,10 +1255,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 				
-				// This method is used to calculate 8% flat tax for Oregon state W4 not submitted users
+				// This condition is used to calculate 8% flat tax for Oregon state W4 not submitted users
 				if(taxId.startsWith("41-000-0000-SIT")) {
 					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
-					// yes no changes No then calculate 8%flat tax on taxable wage
 					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty() ) {
 						BigDecimal percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
 						if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
