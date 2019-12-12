@@ -374,6 +374,13 @@ public class LoginServiceImpl implements LoginService {
 		// Get Securables
 		userDto.setUserSecurables(loginDao.getSecurablesByUserName(userDto.getUserId()));
 	}
+
+
+	@Override
+	public UserDto getUserByUserName(String userId) {
+		UserDto userDto = loginDao.getUserByUserName(userId);
+		return userDto;
+	}
 	
 	
 }

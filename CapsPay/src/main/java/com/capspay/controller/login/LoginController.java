@@ -15,6 +15,7 @@ import javax.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -155,6 +156,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public @ResponseBody
 	SystemSecurityQuestionDto getSecurityQuestionsForUser(final String userId) throws Exception {
 		logger.info("LoginController -> getSystemSecurityQuestionList");
+		//check user id exist or not
+		UserDto userDto = loginService.getUserByUserName(userId);
+		if(userDto == null) {
+			throw new UsernameNotFoundException("Invalid user details");
+		}
 		return loginService.getSecurityQuestionsForUser(userId);
 	}
 	
