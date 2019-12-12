@@ -1357,20 +1357,31 @@ public class SubmitReportController extends ErrorHandlingController {
 	
 
 	@RequestMapping(value = "/submitReportController/fetchFileFromFMS", method = RequestMethod.POST)
-	public @ResponseBody String fetchFileFromFMS(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, Integer eorEmployeeId, HttpServletRequest request, HttpServletResponse response) throws Exception {
+	public @ResponseBody Map<String, String> fetchFileFromFMS(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, Integer eorEmployeeId, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> fetchFileFromFMS");
+		Map<String, String> result = new HashMap<String, String>();
+		result.put("isFMSFile", "true");
 		try {
 			String fileReferenceId = this.fetchFileReferenceIdByCheckNumber(checkNumber, eorEmployeeId);
 			System.out.println("fileReferenceId : "  + fileReferenceId);
 			if(fileReferenceId == null) {
 				//generate report and get file ref id
+				
 				fileReferenceId = automateCheckStubService.processCheckstubGenerateAutomation(checkNumber, eorEmployeeId);
-				if(fileReferenceId == null) {
-					throw new Exception("File generation failed due to internal error");
+				if(fileReferenceId != null && fileReferenceId.contains(ApplicationConstants.CAPS_FILE)) {
+					result.put("isFMSFile", "false");
+					result.put("auditReportId", fileReferenceId.split("#")[1]);
+					return result;
+				} else {
+					if(fileReferenceId == null) {
+						throw new Exception("File generation failed due to internal error");
+					}
 				}
+				
 			} 
 			String url = uploadAPIService.getPreSignedURLByReferenceID(fileReferenceId);
-			return url;
+			result.put("url", url);
+			return result;
 		}catch (Exception e) {
 			throw new Exception("File generation failed due to internal error");
 		}

@@ -57,7 +57,16 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 			params : paramsObject,
 			success : function(response) {
 				try {
-					me.sendAjaxRequestforDisplayReportFromFMS(response.responseText);
+					var result = Ext.decode(response.responseText);
+					if(result.isFMSFile == 'false'){
+						var param = {
+								auditReportId : result.auditReportId,
+								userId : Helper.getLoginUserId()
+								};
+								me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
+					} else {
+						me.sendAjaxRequestforDisplayReportFromFMS(result.url);
+					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

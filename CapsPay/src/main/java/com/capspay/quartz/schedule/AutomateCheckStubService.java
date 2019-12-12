@@ -179,15 +179,19 @@ public class AutomateCheckStubService {
 				fileDetailsVo.setProjectOrganizationId(Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
 				fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
 				Map<String, Object> map = prepareUploadMetaData(checkstubFmsDto);
-				String fileId = UploadAPIService.uploadCall(fileDetailsVo, map);
+				if(checkstubFmsDto.getIsSentToGL() != null && checkstubFmsDto.getIsSentToGL() == true) {
+					String fileId = UploadAPIService.uploadCall(fileDetailsVo, map);
+					if(resultFile.exists()) {
+						resultFile.delete();
+					}
+					if(jprintFile.exists()) {
+						jprintFile.delete();
+					}
+					return fileId;
+				} else {
+					return ApplicationConstants.CAPS_FILE + "#" + reportMap.get("reportAuditId");
+				}
 
-				if(resultFile.exists()) {
-					resultFile.delete();
-				}
-				if(jprintFile.exists()) {
-					jprintFile.delete();
-				}
-				return fileId;
 			}
 			//}
 		} catch (Exception e) {

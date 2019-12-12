@@ -38,6 +38,8 @@ public class CheckstubFmsDto {
 	private String weekEndingDate;
 	private String prodcoName;
 	private String projectTitle;
+	private Boolean isSentToGL;
+	
 	
 	public Long getCheckNumber() {
 		return checkNumber;
@@ -197,6 +199,11 @@ public class CheckstubFmsDto {
 	public void setProjectTitle(String projectTitle) {
 		this.projectTitle = projectTitle;
 	}
-	
+	public Boolean getIsSentToGL() {
+		return isSentToGL;
+	}
+	public void setIsSentToGL(Boolean isSentToGL) {
+		this.isSentToGL = isSentToGL;
+	}
 	
 }
