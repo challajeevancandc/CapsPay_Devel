@@ -289,18 +289,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 		trainingTrustLimitMetList : {
 			fields : ['trainingTrustLimitMet'],
 			data : [{
-				"trainingTrustLimitMet" : "2014"
-			}, {
-				"trainingTrustLimitMet" : "2015"
-			}, {
-				"trainingTrustLimitMet" : "2016"
-			}, {
-				"trainingTrustLimitMet" : "2017"
-			}, {
-				"trainingTrustLimitMet" : "2018"
-			}, {
-				"trainingTrustLimitMet" : "2019"
-			}, {
 				"trainingTrustLimitMet" : "2020"
 			}, {
 				"trainingTrustLimitMet" : "2021"
