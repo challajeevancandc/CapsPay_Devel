@@ -1483,7 +1483,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	// Load state taxes and its miscellaneous parameter
 	private void loadStateWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
-		
+		int year = Calendar.getInstance().get(Calendar.YEAR);
 		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
 			for (GtnStateGrossDataDetails stateGrossDto : gtnData.getStateGrossDetails()) {
 				// Sit Taxes for Regular pay
@@ -1508,7 +1508,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadStateMiscellaneousParams(ste, gtnData, stateGrossDto.getStateCode());
 				
 				// Load SUTA wages for regular pay
-				loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+				if (gtnData.getEorId() == 1 && year <= 2019) {
+					loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+				} else if (gtnData.getEorId() != 1) { 
+					loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+				}
 			}
 			
 			if (gtnData.getIsNoWorkInResidentState() == 1) {
@@ -1561,7 +1565,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				
 				// Load SUTA wages for supplemental pay
-				loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+				if (gtnData.getEorId() == 1 && year <= 2019) {
+					loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+				} else if (gtnData.getEorId() != 1) { 
+					loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+				}
 			}
 			
 			if (gtnData.getIsNoWorkInResidentState() == 1) {
@@ -1824,15 +1832,14 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						} else {
 							ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUPPLEMENTAL, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), Money.zero());
 						}
+						ste.setSDI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), new Money(cpSdiGross), null, null, gtnData.getIsExemptSdi() == 1);
 					}
 					
-					ste.setSDI(stateCode + DEFAULT_TAX_CODE, 
-							//Money.zero(),
-							getMoney(ytdStateTaxAmount), 
-							new Money(cpSdiGross),
-							null, 
-							null, 
-							gtnData.getIsExemptSdi() == 1);	
+					if (gtnData.getEorId() == 1 && year <= 2019) {
+						ste.setSDI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), new Money(cpSdiGross), null, null, gtnData.getIsExemptSdi() == 1);
+					} else if(gtnData.getEorId() != 1) {
+						ste.setSDI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), new Money(cpSdiGross), null, null, gtnData.getIsExemptSdi() == 1);	
+					}
 					
 				} else if (localTaxCode.startsWith("-000-0000-ER_SDI")) {
 					// Employer Disability Insurance (SDI) - will follow SUTA State
@@ -1897,7 +1904,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (ytdStateGrossDto != null) {
 						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
 					}
-					ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
+					if (gtnData.getEorId() == 1 && year <= 2019) {
+						ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
+					} else if(gtnData.getEorId() != 1) {
+						ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);	
+					}
 					
 				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA_SC")) {
 					//Employer SUI Surcharge - will follow SUTA State
