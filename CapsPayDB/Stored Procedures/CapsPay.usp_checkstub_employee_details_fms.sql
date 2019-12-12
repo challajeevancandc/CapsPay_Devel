@@ -19,7 +19,7 @@ AS
            firstname      VARCHAR(50),
            lastname       VARCHAR(50),
            workstartdate  DATE,
-           workenddate    DATE,
+           workEndDate    DATE,
            taxyear        SMALLINT,
            checkamount    DECIMAL(18, 2),
            checkgross     DECIMAL(20, 6),
@@ -29,10 +29,13 @@ AS
            checkstatus    VARCHAR(50),
            prodconame     VARCHAR(100),
            projecttitle   VARCHAR(50),
-           weekendingdate DATE,
-		   File_Reference_Id VARCHAR(200),
+           weekEndingDate DATE,
+		   fileRefId VARCHAR(200),
 		   Fms_File_Uploaded_On	DATETIME	NULL,
-		   Is_Override	BIT	NULL
+		   isOverride	BIT	NULL,
+		   Is_Display_Check BIT	NULL,
+		   Check_Effective_Date DATETIME NULL,
+		   isSentToGL BIT	NULL
         );
       IF (@P_Check_Number IS NOT NULL OR @P_SSN IS NOT NULL OR @P_Start_Date IS NOT NULL)
         BEGIN
@@ -58,22 +61,26 @@ AS
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        GETDATE() AS weekEndingDate,
-					   ps.File_Reference_Id,
+					   ps.File_Reference_Id AS fileRefId,
 					   ps.Fms_File_Uploaded_On,
-					   ps.Is_Override
+					   ps.Is_Override AS isOverride,
+					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 ELSE 1 END Is_Display_Check,
+					   ps.ECAD AS Check_Effective_Date,
+					   ig.Is_Sent_To_Accounting AS isSentToGL
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
-            INNER JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
-            WHERE       ig.is_checks_printed = 1
+            LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
+            WHERE       ig.Is_Checks_Printed = 1
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
                        AND (@P_Check_Number IS NULL OR ps.check_number = @P_Check_Number)
 					   AND (@P_SSN IS NULL OR ps.Ssn=@P_SSN)
 					   AND (@P_Start_Date IS NULL OR ps.Pay_Date BETWEEN @P_Start_Date AND @P_End_Date)
+					   AND ps.Pay_Date>='12/05/2019'
         END;
       ELSE
         BEGIN
@@ -100,26 +107,30 @@ AS
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
                        GETDATE() AS weekEndingDate,
-					   ps.File_Reference_Id,
+					   ps.File_Reference_Id AS fileRefId,
 					   ps.Fms_File_Uploaded_On,
-					   ps.Is_Override
+					   ps.Is_Override AS isOverride,
+					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 ELSE 1 END Is_Display_Check,
+					   ps.ECAD AS Check_Effective_Date,
+					   ig.Is_Sent_To_Accounting AS isSentToGL
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
-            INNER JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
+            LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
             WHERE      ps.file_reference_id IS NULL
-                       AND (ig.is_checks_printed = 1
+                       AND (ig.Is_Sent_To_Accounting = 1
                              OR ps.is_override = 1)
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
-                       AND pp.is_deleted = 0;
+                       AND pp.is_deleted = 0
+					   AND ps.Pay_Date>='12/05/2019';
 
             UPDATE Rs
             SET    rs.workstartdate = a.work_start_date,
-                   rs.workenddate = a.work_end_date,
-                   rs.weekendingdate = DATEADD(DAY, 7 - DATEPART(WEEKDAY, a.work_end_date), a.work_end_date)
+                   rs.workEndDate = a.work_end_date,
+                   rs.weekEndingDate = DATEADD(DAY, 7 - DATEPART(WEEKDAY, a.work_end_date), a.work_end_date)
             FROM   #tmp_results rs
                    JOIN (SELECT res.paysheetid,
                                 MIN(tcg.work_start_date) AS Work_Start_Date,
@@ -178,3 +189,4 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross') IS NOT NULL
         DROP TABLE #tmp_gross;
   END;
+  

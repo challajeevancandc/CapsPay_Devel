@@ -62,8 +62,8 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 						var param = {
 								auditReportId : result.auditReportId,
 								userId : Helper.getLoginUserId()
-								};
-								me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
+						};
+						me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
 					} else {
 						me.sendAjaxRequestforDisplayReportFromFMS(result.url);
 					}
