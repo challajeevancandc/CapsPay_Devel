@@ -1828,9 +1828,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (gtnData.getResStateCode().equals("06") && isResident && gtnData.getIsNoWorkInResidentState() == 1 && gtnData.getEorId() == 1 && year >= 2020) {
 						// SET regular wages for SDI
 						if (gtnData.getIsSupplementalPay() == 0) {
-							ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), Money.zero());
+							ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), Money.zero(), Money.zero(), Money.zero(), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())));
 						} else {
-							ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUPPLEMENTAL, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), Money.zero());
+							ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUPPLEMENTAL, getHours(gtnData.getFedHours()), Money.zero(), Money.zero(), Money.zero(), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())));
 						}
 						ste.setSDI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), new Money(cpSdiGross), null, null, gtnData.getIsExemptSdi() == 1);
 					}
