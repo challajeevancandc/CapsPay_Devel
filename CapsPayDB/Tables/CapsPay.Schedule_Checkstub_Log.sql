@@ -2,7 +2,7 @@ SET ANSI_PADDING ON
 GO
 
 CREATE TABLE [CapsPay].[Schedule_Checkstub_Log](
-	[Audit_Id] [SMALLINT] IDENTITY(1,1) NOT NULL,
+	[Audit_Id] [bigint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[Check_Number] [VARCHAR](20) NULL,
 	[Error_Message] [VARCHAR](1000) NULL,
 	[Is_Deleted] [BIT] NULL,
