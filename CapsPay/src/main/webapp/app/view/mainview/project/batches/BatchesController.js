@@ -953,6 +953,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('tbDeleteBtn').hide();
 				me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 			}
+			
+			var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
+			if(processingOfficeCmb.getRawValue().indexOf("NY") == 0) {
+				var offset = -5.0;
+				var clientDate = new Date(selectedRecord.data.arrivalDate);
+				var utc = clientDate.getTime() + (clientDate.getTimezoneOffset() * 60000);
+				var serverDate = new Date(utc + (3600000*offset));
+				console.log(serverDate.toLocaleString());
+				
+				me.lookupReference('txtArrivalDate').setValue(serverDate);
+			}
 			me.lookupReference('shootDaysCmb').clearValue();
 			var batchDefaultStore = me.getStore('batchDefaultListStore');
 			batchDefaultStore.getProxy().setExtraParams({
