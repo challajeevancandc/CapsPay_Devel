@@ -5,7 +5,11 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
+<<<<<<< HEAD
 	<property name="ireport.y" value="336"/>
+=======
+	<property name="ireport.y" value="190"/>
+>>>>>>> 9e2c6cc1b... #8036 report changes
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -806,7 +810,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Client Job #]]></text>
 			</staticText>
 			<staticText>
+<<<<<<< HEAD
 				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="257" y="21" width="50" height="9"/>
+=======
+				<reportElement uuid="5d278975-6244-4ec2-a69c-9b36984e7b52" x="257" y="21" width="72" height="9"/>
+>>>>>>> 9e2c6cc1b... #8036 report changes
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
@@ -820,7 +828,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{batch_number}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
+<<<<<<< HEAD
 				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="307" y="21" width="78" height="9"/>
+=======
+				<reportElement uuid="6c8636a4-f49f-4af5-aef1-605d6140d882" x="329" y="21" width="247" height="9"/>
+>>>>>>> 9e2c6cc1b... #8036 report changes
 				<textElement>
 					<font size="7"/>
 				</textElement>
@@ -855,18 +867,30 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
 			</textField>
 			<staticText>
+<<<<<<< HEAD
 				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="385" y="3" width="38" height="9"/>
+=======
+				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="385" y="3" width="63" height="9"/>
+>>>>>>> 9e2c6cc1b... #8036 report changes
 				<textElement>
 					<font size="6" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Fed Allow]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
+<<<<<<< HEAD
 				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="423" y="3" width="65" height="9"/>
 				<textElement>
 					<font size="7"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{fed_allowance}]]></textFieldExpression>
+=======
+				<reportElement uuid="0df9c952-525e-402e-bfac-767b099ae38d" x="448" y="3" width="40" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA["$"+$F{fed_additional_wh}]]></textFieldExpression>
+>>>>>>> 9e2c6cc1b... #8036 report changes
 			</textField>
 			<staticText>
 				<reportElement uuid="f167ee90-52bd-45ad-bc14-9ab0cad76b87" x="489" y="3" width="40" height="9"/>
