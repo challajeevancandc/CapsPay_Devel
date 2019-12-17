@@ -67,5 +67,9 @@ public class DateUtil {
 		long diffMinutes = diff / (60 * 1000);
 		return diffMinutes;
 	}
-
+	
+	public static int getYear(String strDate) throws ParseException {
+		Date date = sdf.parse(strDate);
+		return Integer.parseInt(new SimpleDateFormat("yyyy").format(date));
+	}
 }

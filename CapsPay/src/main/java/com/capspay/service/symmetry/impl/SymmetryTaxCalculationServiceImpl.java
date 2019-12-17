@@ -14,6 +14,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -1483,7 +1484,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	
 	// Load state taxes and its miscellaneous parameter
 	private void loadStateWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
-		int year = Calendar.getInstance().get(Calendar.YEAR);
+		int year = 0;
+		try {
+			year = DateUtil.getYear(gtnData.getPayDate());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
 			for (GtnStateGrossDataDetails stateGrossDto : gtnData.getStateGrossDetails()) {
 				// Sit Taxes for Regular pay
@@ -1771,7 +1777,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		boolean isPittsBurghPayrollExpenseTax = false; 
 		boolean isNyMcmt = false; 
 		boolean isNjWaterFrontPayrollTax = false; 
-		int year = Calendar.getInstance().get(Calendar.YEAR);
+		int year = 0;
+		try {
+			year = DateUtil.getYear(gtnData.getPayDate());
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		
 		for (TaxItem tax : taxList) {
 			
