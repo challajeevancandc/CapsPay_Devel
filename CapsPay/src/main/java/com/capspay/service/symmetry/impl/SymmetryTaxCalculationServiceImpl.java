@@ -1518,7 +1518,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					//res not CA
 					if (!gtnData.getResStateCode().equals("06")) {
 						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
-					} else if (year <= 2019 || gtnData.getResStateCode().equals("06")) {
+					} else if (year <= 2019) {
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
+					}  else if (year >= 2020 && gtnData.getResStateCode().equals("06") && stateGrossDto.getStateCode().equals("06")) {
 						loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
 					}
 				} else {
@@ -1580,7 +1582,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					//res not CA
 					if (!gtnData.getResStateCode().equals("06")) {
 						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
-					} else if (year <= 2019 || gtnData.getResStateCode().equals("06")) {
+					} else if (year <= 2019) {
+						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
+					} else if (year >= 2020 && gtnData.getResStateCode().equals("06") && stateGrossDto.getStateCode().equals("06")) {
 						loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
 					}
 				} else {
@@ -1859,7 +1863,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (gtnData.getEorId() == 1) {
 						if (!gtnData.getResStateCode().equals("06")) {
 							ste.setSDI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), new Money(cpSdiGross), null, null, gtnData.getIsExemptSdi() == 1);
-						} else if (year <= 2019 || gtnData.getResStateCode().equals("06")) {
+						} else if (year <= 2019) {
+							ste.setSDI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), new Money(cpSdiGross), null, null, gtnData.getIsExemptSdi() == 1);
+						} else if (year >= 2020 && gtnData.getResStateCode().equals("06") && stateCode.equals("06")) {
 							ste.setSDI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), new Money(cpSdiGross), null, null, gtnData.getIsExemptSdi() == 1);
 						}
 					} else {
@@ -1932,7 +1938,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (gtnData.getEorId() == 1) {
 						if (!gtnData.getResStateCode().equals("06")) {
 							ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
-						} else if (year <= 2019 || gtnData.getResStateCode().equals("06")) {
+						} else if (year <= 2019) {
+							ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
+						} else if (year >= 2020 && gtnData.getResStateCode().equals("06") && stateCode.equals("06")) {
 							ste.setSUI(stateCode + DEFAULT_TAX_CODE, getMoney(ytdStateTaxAmount), null, null, false);
 						}
 					} else {
