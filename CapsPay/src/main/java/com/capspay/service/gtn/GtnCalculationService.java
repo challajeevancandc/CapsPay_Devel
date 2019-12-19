@@ -44,7 +44,7 @@ public interface GtnCalculationService {
 
 	boolean loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) throws Exception;
 
-	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state);
+	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state) throws Exception;
 	
 	void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment);
 

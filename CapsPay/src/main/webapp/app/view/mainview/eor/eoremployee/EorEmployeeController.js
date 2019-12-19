@@ -5175,6 +5175,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'TWOEARNERPERCENT':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
+				case '2020_W4':
+					fields = me.createRadioField(paramsList[i], i);
+					break;
 
 				default:
 					console.log('REPORT PARAMETER NOT FOUND!');

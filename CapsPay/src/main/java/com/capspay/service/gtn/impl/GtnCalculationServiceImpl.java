@@ -320,16 +320,43 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode, final String state) {
+	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode, final String state) throws Exception {
 		logger.info("loadStateW4Info - Started");
+		int year = 0;
 		if (stateHasSwt(stateCode)) {
 			List<GtnStateW4Dto> stateW4List = null;
 			List<GtnStateW4Dto> currentFedW4List = null;
 			
 			if (gtnData.getIsAdjustOrigFedStateW4() == 1 && StringUtils.isNotBlank(gtnData.getOrigW4PayDate())) {
 				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getOrigW4PayDate());
+				year = DateUtil.getYear(gtnData.getOrigW4PayDate());
 			} else {
 				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getPayDate());
+				year = DateUtil.getYear(gtnData.getPayDate());
+			}
+			//Add 2020_W4 param with default value FALSE for ND state when Pay date is 2019
+			if (!stateW4List.isEmpty() && state.equals("ND") && year >= 2020) {
+				boolean nd2020W4 = true;
+				for (GtnStateW4Dto stateW4Dto : stateW4List) {
+					if (stateW4Dto.getInternalParmName().equalsIgnoreCase("2020_W4")) {
+						nd2020W4 = false;
+						break;
+					}
+				}
+				if ((stateW4List.get(0).getW4Source().equals("EOR FEDERAL") || stateW4List.get(0).getW4Source().equals("EOR STATE")) && nd2020W4) {
+					GtnStateW4Dto ndStateW4Dto = new GtnStateW4Dto();
+					ndStateW4Dto.setState("ND");
+					ndStateW4Dto.setStateNum("38");
+					ndStateW4Dto.setInternalParmName("2020_W4");
+					ndStateW4Dto.setParmValue("FALSE");
+					ndStateW4Dto.setStateW4EffectiveDate("2020-01-01 00:00:00.000");
+					if (stateW4List.get(0).getW4Source().equals("EOR FEDERAL") && nd2020W4) {
+						ndStateW4Dto.setW4Source("EOR FEDERAL");
+					} else {
+						ndStateW4Dto.setW4Source("EOR STATE");
+					}
+					stateW4List.add(ndStateW4Dto);
+				}
 			}
 			
 			for (GtnStateW4Dto gtnStateW4Dto : stateW4List) {
