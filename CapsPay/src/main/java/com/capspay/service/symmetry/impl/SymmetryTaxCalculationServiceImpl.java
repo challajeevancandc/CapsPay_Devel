@@ -14,9 +14,7 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -1873,27 +1871,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					
 				} else if (localTaxCode.startsWith("-000-0000-ER_SDI")) {
-					// Employer Disability Insurance (SDI) - will follow SUTA State
-					GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
-					BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
-					if (ytdStateGrossDto != null) {
-						ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+					if (gtnData.getEorId() == 1) {
+						if (!gtnData.getResStateCode().equals("06")) {
+							loadEmployerSDITaxes(ste, gtnData, stateCode, localTaxCode);
+						} else if (year <= 2019) {
+							loadEmployerSDITaxes(ste, gtnData, stateCode, localTaxCode);
+						} else if (year >= 2020 && gtnData.getResStateCode().equals("06") && gtnData.getIsNoWorkInResidentState() == 0) {
+							loadEmployerSDITaxes(ste, gtnData, stateCode, localTaxCode);
+						}
+					} else {
+						loadEmployerSDITaxes(ste, gtnData, stateCode, localTaxCode);
 					}
-					
-					if (stateCode.equals("34")) {
-						ste.setSDIEmployerExt(stateCode + DEFAULT_TAX_CODE, 
-								SDITaxType.NEW_JERSEY_SDI,
-								new Rate(0.005),	
-								Money.zero(), getMoney(ytdStateTaxAmount),
-								gtnData.getIsExemptSdi() == 1);	
-					} else if (stateCode.equals("72")) {
-						ste.setSDIEmployerExt(stateCode + DEFAULT_TAX_CODE, 
-								SDITaxType.PUERTO_RICO_SDI,
-								new Rate(0.00),	
-								Money.zero(), getMoney(ytdStateTaxAmount),
-								gtnData.getIsExemptSdi() == 1);	
-					}
-					
 				} else if ((localTaxCode.startsWith("-000-0000-FLI") || (localTaxCode.startsWith("-000-0000-ER_FLI") && stateCode.equals("11")))
 						&& (gtnData.getIsFLIProcess() != 2 || stateCode.equals("53") || stateCode.equals("34"))) {
 					// Employee Family Leave Insurance (FLI) - will follow SUTA State
@@ -2137,6 +2125,29 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 			}
 			
+		}
+	}
+	
+	private void loadEmployerSDITaxes(STEPayrollCalculator ste, GtnGrossData gtnData, String stateCode, String localTaxCode) throws STEException {
+		// Employer Disability Insurance (SDI) - will follow SUTA State
+		GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
+		BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
+		if (ytdStateGrossDto != null) {
+			ytdStateTaxAmount = ytdStateGrossDto.getTaxes();
+		}
+		
+		if (stateCode.equals("34")) {
+			ste.setSDIEmployerExt(stateCode + DEFAULT_TAX_CODE, 
+					SDITaxType.NEW_JERSEY_SDI,
+					new Rate(0.005),	
+					Money.zero(), getMoney(ytdStateTaxAmount),
+					gtnData.getIsExemptSdi() == 1);	
+		} else if (stateCode.equals("72")) {
+			ste.setSDIEmployerExt(stateCode + DEFAULT_TAX_CODE, 
+					SDITaxType.PUERTO_RICO_SDI,
+					new Rate(0.00),	
+					Money.zero(), getMoney(ytdStateTaxAmount),
+					gtnData.getIsExemptSdi() == 1);	
 		}
 	}
 	
