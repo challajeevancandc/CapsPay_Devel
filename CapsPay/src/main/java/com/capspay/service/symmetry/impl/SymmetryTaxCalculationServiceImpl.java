@@ -1145,7 +1145,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			
 			BigDecimal nonTaxableStateWages = BigDecimal.ZERO;
-			
+			int origonStatew4NotSubmittedDataSize = 0;
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
 				
 				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
@@ -1256,6 +1256,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				
 				// This condition is used to calculate 8% flat tax for Oregon state W4 not submitted users
+				
 				if(taxId.startsWith("41-000-0000-SIT")) {
 					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
 					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty() ) {
@@ -1268,6 +1269,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 						Money money = new Money(percentageTax);
 						taxCalculation.setTaxAmt(money);
+					} else {
+						origonStatew4NotSubmittedDataSize = eorEmployeeW4StateParamDtos.size();
 					}
 				}
 				
@@ -1309,7 +1312,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if (residentStateTax.getTaxAmount().subtract(nonresStateTaxAmount).compareTo(BigDecimal.ZERO) > 0) {
 						residentStateTax.setTaxAmount(residentStateTax.getTaxAmount().subtract(nonresStateTaxAmount));
 					} else {
-						
+						if(origonStatew4NotSubmittedDataSize == 0) {
+							residentStateTax.setTaxAmount(BigDecimal.valueOf(0));
+						}
 					}
 				}
 			}
