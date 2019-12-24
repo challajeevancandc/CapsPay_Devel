@@ -328,8 +328,6 @@ public class GtnGrossData implements Serializable {
 	
 	private BigDecimal totalNonTaxableStateWages = BigDecimal.ZERO;
 	
-	private BigDecimal totalTaxableStateWages = BigDecimal.ZERO;
-	
 	private BigDecimal totalPaWages = BigDecimal.ZERO;
 	
 	private BigDecimal totalNjWages = BigDecimal.ZERO;
@@ -2168,14 +2166,6 @@ public class GtnGrossData implements Serializable {
 
 	public void setIsCurrentW4Federal(int isCurrentW4Federal) {
 		this.isCurrentW4Federal = isCurrentW4Federal;
-	}
-
-	public BigDecimal getTotalTaxableStateWages() {
-		return totalTaxableStateWages;
-	}
-
-	public void setTotalTaxableStateWages(BigDecimal totalTaxableStateWages) {
-		this.totalTaxableStateWages = totalTaxableStateWages;
 	}
 	
 }

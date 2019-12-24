@@ -127,8 +127,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
 					gtnData.setNumberOfNonWhStates(gtnData.getNumberOfNonWhStates() + 1);
 					gtnData.setTotalNonTaxableStateWages(gtnData.getTotalNonTaxableStateWages().add(locationGrossDetail.getWages()));
-				} else {
-					gtnData.setTotalTaxableStateWages(gtnData.getTotalTaxableStateWages().add(locationGrossDetail.getWages()));
 				}
 				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode());
 			}
@@ -1940,7 +1938,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA_SC")) {
 					//Employer SUI Surcharge - will follow SUTA State
 					loadSutaSurChargeTaxes(ste, gtnData, stateCode, localTaxCode);
-				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA") && gtnData.getResStateCode().equals("06") && isResident && gtnData.getEorId() == 1 && year >= 2020) {
+				} else if (localTaxCode.startsWith("-000-0000-ER_SUTA") && gtnData.getResStateCode().equals("06") && isResident && gtnData.getIsNoWorkInResidentState() == 1 && gtnData.getEorId() == 1 && year >= 2020) {
 					// set wages SUTA Gross when res is CA for SUTA tax
 					GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
 					
@@ -1949,7 +1947,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						ytdSutaGross = ytdSutaGrossDto.getCalculatedOn();
 					}
 					// Load SUTA wages for regular pay
-					ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getTotalTaxableStateWages()), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
+					ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
 					ste.setUnemploymentExt(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), Money.zero(), gtnData.getIsExemptSuta() == 1);
 				} else if (gtnData.getIsExemptSuta() == 0
 						&& (!localCode.startsWith(DEFAULT_TAX_CODE) || localTaxCode.contains("ER_TRANS")
