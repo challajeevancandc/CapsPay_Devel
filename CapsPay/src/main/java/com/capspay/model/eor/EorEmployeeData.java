@@ -87,6 +87,9 @@ public class EorEmployeeData implements Serializable {
 	
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
+	
+	@Column(name = "Is_Completed_I9_Received")
+	private Integer isCompletedI9Received;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -270,6 +273,14 @@ public class EorEmployeeData implements Serializable {
 
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
+	}
+
+	public Integer getIsCompletedI9Received() {
+		return isCompletedI9Received;
+	}
+
+	public void setIsCompletedI9Received(Integer isCompletedI9Received) {
+		this.isCompletedI9Received = isCompletedI9Received;
 	}
 
 }

@@ -294,9 +294,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						},
 						tabIndex : 9
 					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						style : 'visibility : hidden'
+						xtype : 'checkbox',
+						fieldLabel : 'Completed I9 Received',
+						reference : 'completedI9ReceivedCb',
+						name : 'isCompletedI9Received',
+						inputValue : 1,
+						uncheckedValue : 0,
+						labelWidth : 130,
+						listeners : {
+							change : 'onSelectCompleteI9Received'
+						},
+						tabIndex : 10
 					}, {
 						xtype : 'displayfield',
 						margin : '5 0 0 0',

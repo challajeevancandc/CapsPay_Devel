@@ -375,5 +375,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	}, {
 		name : 'isEmployeePaid',
 		type : 'int'
+	}, {
+		name : 'isCompletedI9Received',
+		type : 'int'
 	}]
 });

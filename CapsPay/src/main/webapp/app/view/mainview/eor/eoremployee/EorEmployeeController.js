@@ -557,6 +557,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
 		}
+		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
+			me.lookupReference('completedI9ReceivedCb').setValue(true);
+			me.lookupReference('eorEmployeeI9').tab.hide();
+		}
 	},
 
 	checkIsUserAuthorizedEorEmployeeData : function() {
@@ -836,6 +840,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.onClearEorEmployeeMinorTrustFundBtnClick();
 			me.onClearEorEmployeeMinorTrustFundNoteBtnClick();
 		}
+		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
+			me.lookupReference('completedI9ReceivedCb').setValue(true);
+			me.lookupReference('eorEmployeeI9').tab.hide();
+		}
 	},
 
 	onEorEmployeeDeleteBtnClick : function() {
@@ -948,7 +956,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeTabPanel.setActiveTab(me.lookupReference('eorEmployeeData'), true);
 		me.lookupReference('txtSSN').focus();
 		me.getStore('stateComboList').filter('iso', 'US');
-		me.getStore('stateComboMailingList').filter('iso', 'US');
+		me.getStore('stateComboMailingList').filter('iso', 'US');		
+		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
+			me.lookupReference('completedI9ReceivedCb').setValue(true);
+			me.lookupReference('eorEmployeeI9').tab.hide();
+		}
 	},
 
 	loadEorEmployeeData : function(selectedRecord) {
@@ -1168,7 +1180,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			homeDepartment : record.homeDepartment,
 			rehireDate : record.rehireDate,
 			clientTermDate1 : record.clientTermDate1,
-			clientTermDate2 : record.clientTermDate2
+			clientTermDate2 : record.clientTermDate2,
+			isCompletedI9Received : record.isCompletedI9Received
 		};
 	},
 
@@ -3071,6 +3084,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		me.getStore('stateComboList').filter('iso', 'US');
 		me.getStore('stateComboMailingList').filter('iso', 'US');
+		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
+			me.lookupReference('completedI9ReceivedCb').setValue(true);
+			me.lookupReference('eorEmployeeI9').tab.hide();
+		}
 	},
 
 	isHireBrithEqual : function() {
@@ -3456,6 +3473,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
 				rfLookIRSStatus.enable();
+			}
+		}
+	},
+	
+	// to display I9 tab when employee completed i9 flag is unchecked
+	onSelectCompleteI9Received : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		var i9Tab = me.lookupReference('eorEmployeeI9');
+		if (newValue) {
+			if (i9Tab != undefined) {
+				i9Tab.tab.hide();
+			}
+		} else {
+			if (i9Tab != undefined) {
+				i9Tab.tab.show();
 			}
 		}
 	},

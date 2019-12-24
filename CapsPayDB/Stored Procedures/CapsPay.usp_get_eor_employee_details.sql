@@ -131,8 +131,9 @@ AS
                       Cur_Emp_w4_fed_usr.[user_id] AS currentW4FederalUserId,
                       Cur_Emp_w4_fed.updated_on AS currentW4FederalUpdateDatetime,
 					  Cur_Emp_w4_fed.is_current_w4_federal AS isCurrentW4Federal,
-				  COALESCE(emp.Is_Direct_Deposit,0) AS isDirectDeposit,
-				  IIF(ps.Pay_Sheet_Id IS NOT NULL,1,0) AS isEmployeePaid
+					  COALESCE(emp.Is_Direct_Deposit,0) AS isDirectDeposit,
+					  IIF(ps.Pay_Sheet_Id IS NOT NULL,1,0) AS isEmployeePaid,
+					  COALESCE(emp.Is_Completed_I9_Received,0) AS isCompletedI9Received
 
       FROM            Capspay.Eo_Eor_Employee_Master Emp_m
       INNER JOIN      Capspay.Eo_Eor_Employee Emp ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id

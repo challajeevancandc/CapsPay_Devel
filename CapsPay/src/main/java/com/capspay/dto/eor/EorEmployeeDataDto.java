@@ -146,6 +146,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isEmployeePaid;
 	
 	private Integer isDirectDeposit = 0;
+	private Integer isCompletedI9Received;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -1172,6 +1173,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsEmployeePaid(Integer isEmployeePaid) {
 		this.isEmployeePaid = isEmployeePaid;
+	}
+
+	public Integer getIsCompletedI9Received() {
+		return isCompletedI9Received;
+	}
+
+	public void setIsCompletedI9Received(Integer isCompletedI9Received) {
+		this.isCompletedI9Received = isCompletedI9Received;
 	}
 
 }
