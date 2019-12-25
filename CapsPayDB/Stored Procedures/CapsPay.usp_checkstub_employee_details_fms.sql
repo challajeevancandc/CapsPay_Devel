@@ -125,7 +125,9 @@ AS
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
-					   AND ps.Pay_Date>='12/05/2019';
+					   AND ps.Pay_Date<'12/05/2019'
+					   AND ps.pay_date>='01/01/2018'					   
+
 
             UPDATE Rs
             SET    rs.workstartdate = a.work_start_date,
@@ -182,6 +184,7 @@ AS
 	  
       SELECT *
       FROM   #tmp_results
+	  ORDER BY paydate DESC
 
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
         DROP TABLE #tmp_results;
