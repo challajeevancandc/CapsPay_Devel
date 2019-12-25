@@ -125,9 +125,13 @@ public class UploadAPIService {
 					FMSMeta = new FMSMeta();
 					FMSMeta.setKey(metadata.getId());
 					if(key.equals("WORKSTARTDATE") || key.equals("WORKENDDATE")) {
-						SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
-						String strDate = formatter.format(map.get(key));  
-						FMSMeta.setVal(strDate);
+						try {
+							SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
+							String strDate = formatter.format(map.get(key));  
+							FMSMeta.setVal(strDate);
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
 					} else {
 						FMSMeta.setVal(map.get(key));
 					}

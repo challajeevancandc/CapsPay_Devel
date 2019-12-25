@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -58,6 +59,8 @@ public class AutomateCheckStubService {
 
 	@Autowired
 	EmailService emailService;
+	
+	
 
 	public String processCheckstubGenerateAutomation()  {
 		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
@@ -67,16 +70,23 @@ public class AutomateCheckStubService {
 			int hour = DateUtil.getHour24HourFormat();
 			Calendar c1 = Calendar.getInstance();
 			boolean isHoliday = false;
-			if (c1.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || 
-					c1.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY){
-				isHoliday = true;
-			}
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			String environmentName = "";
+			if("PROD".equals(serverEnvironment)) {
+				environmentName =serverEnvironment;
+				if (c1.get(Calendar.DAY_OF_WEEK) == Calendar.SATURDAY || 
+						c1.get(Calendar.DAY_OF_WEEK) == Calendar.SUNDAY){
+					isHoliday = true;
+				}
 
-			if(hour >= 4  && hour < 20 && isHoliday == false) {
-				System.out.println("Schedular process terminated ");
-				return null;
+				if(hour >= 4  && hour < 20 && isHoliday == false) {
+					System.out.println("Schedular process terminated ");
+					return null;
+				}
 			}
-
+			
+			
 
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			List<CheckstubFmsDto>  checkstubList = null;
@@ -90,11 +100,13 @@ public class AutomateCheckStubService {
 						//System.out.println(checkstubFmsDto.toString());
 						System.out.println("hour    :  " + hour + " isHoliday : " + isHoliday);
 						hour = DateUtil.getHour24HourFormat();
-
-						if(hour >= 4  && hour < 20 && isHoliday == false) {
-							System.out.println("Schedular process terminated ");
-							return null;
+						if("PROD".equals(serverEnvironment)) {
+							if(hour >= 4  && hour < 20 && isHoliday == false) {
+								System.out.println("Schedular process terminated ");
+								return null;
+							}
 						}
+						
 						Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 						if (reportMap.containsKey("ERROR")) {
 							throw new Exception(reportMap.get("ERROR").toString());
@@ -111,7 +123,7 @@ public class AutomateCheckStubService {
 						fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
 						fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
 						fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
-						Map<String, Object> map = prepareUploadMetaData(checkstubFmsDto);
+						Map<String, Object> map = prepareUploadMetaData1(checkstubFmsDto);
 						responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
 						if(resultFile.exists()) {
 							resultFile.delete();
@@ -119,7 +131,9 @@ public class AutomateCheckStubService {
 						if(jprintFile.exists()) {
 							jprintFile.delete();
 						}
+						
 					} catch (Exception e) {
+						e.printStackTrace();
 						if(e.getMessage() != null && !e.getMessage().isEmpty()) {
 							errorMessagesList.append(e.getMessage()).append(" \n");
 							ScheduleCheckstubLog fmsErrorLog = new ScheduleCheckstubLog();
@@ -137,7 +151,8 @@ public class AutomateCheckStubService {
 				if(errorMessagesList.length() > 0) {
 					SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 					Date date  = new Date();
-					String subject = "Errored: Upload Check Stub to FMS - " + format.format(date); 
+					System.out.println("environmentName : " + environmentName);
+					String subject = "Errored: Upload Check Stub to FMS - "+ environmentName + " " + format.format(date); 
 					emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
 				}
 			}
@@ -145,7 +160,15 @@ public class AutomateCheckStubService {
 			e.printStackTrace();
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date  = new Date();
-			String subject = "Errored: Upload Check Stub to FMS - " + format.format(date); 
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			String environmentName = "";
+			if(!"PROD".equals(serverEnvironment)) {
+				environmentName =serverEnvironment;
+			}
+			
+			System.out.println("environmentName : " + environmentName);
+			String subject = "Errored: Upload Check Stub to FMS - " + environmentName + ""+ format.format(date); 
 			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject, "Schedule job failed due to Error : " + e.getLocalizedMessage());;
 		}
 		return null;
@@ -258,6 +281,41 @@ public class AutomateCheckStubService {
 		map.put("WEEK_ENDING_DATE", checkstubFmsDto.getWeekEndingDate() == null ? checkstubFmsDto.getWorkEndDate():checkstubFmsDto.getWeekEndingDate());
 		map.put("PRODCO_NAME", checkstubFmsDto.getProdcoName() == null ? "": checkstubFmsDto.getProdcoName() );
 		map.put("PROJECT_TITLE", checkstubFmsDto.getProjectTitle()  == null ? "": checkstubFmsDto.getProjectTitle() );
+		return map;
+	}
+	
+	//For Prod metadata setup
+	private Map<String, Object> prepareUploadMetaData1(CheckstubFmsDto checkstubFmsDto){
+		Map<String, Object> map = new HashMap<>();
+		map.put("152", checkstubFmsDto.getSsn());
+		map.put("51", checkstubFmsDto.getFirstName() == null ? "" : checkstubFmsDto.getFirstName() );
+		map.put("52", checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
+		map.put("148", checkstubFmsDto.getEmployeeId());
+		map.put("147", checkstubFmsDto.getEorId());
+		map.put("221", checkstubFmsDto.getWorkStartDate());
+		map.put("220", checkstubFmsDto.getWorkEndDate());
+		map.put("227", checkstubFmsDto.getPayDate());
+		map.put("226", checkstubFmsDto.getCheckNumber());
+		map.put("222", checkstubFmsDto.getIsVoided() == null?0: checkstubFmsDto.getIsVoided());
+		map.put("223", "");
+		map.put("224", checkstubFmsDto.getCheckAmount());
+		map.put("225", checkstubFmsDto.getTaxYear());
+		map.put("146", checkstubFmsDto.getClientId());
+		map.put("145", checkstubFmsDto.getProjectId());
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
+		String strDate = formatter.format(new Date());  
+		map.put("180", strDate);
+		map.put("228", checkstubFmsDto.getCheckNumber());
+		map.put("229", checkstubFmsDto.getFirstName() + " , " + checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
+		map.put("230", "");
+		map.put("231", checkstubFmsDto.getPayDate());
+		map.put("232", checkstubFmsDto.getCheckStatus());
+		map.put("233", checkstubFmsDto.getClearDate() == null ? "" : checkstubFmsDto.getClearDate());
+		map.put("235", checkstubFmsDto.getCheckGross() == null ? 0 : checkstubFmsDto.getCheckGross());
+		map.put("234", checkstubFmsDto.getCheckAmount());
+		map.put("236", checkstubFmsDto.getWeekEndingDate() == null ? checkstubFmsDto.getWorkEndDate():checkstubFmsDto.getWeekEndingDate());
+		map.put("237", checkstubFmsDto.getProdcoName() == null ? "": checkstubFmsDto.getProdcoName() );
+		map.put("58", checkstubFmsDto.getProjectTitle()  == null ? "": checkstubFmsDto.getProjectTitle() );
 		return map;
 	}
 
