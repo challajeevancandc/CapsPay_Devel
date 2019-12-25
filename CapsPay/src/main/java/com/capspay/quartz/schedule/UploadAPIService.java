@@ -120,7 +120,7 @@ public class UploadAPIService {
 			FMSMeta FMSMeta = null;
 			String key = null;
 			for(Metadata metadata : metadataResponseVO.getResult().getItems()) {
-				key = metadata.getName().toUpperCase();
+				key = metadata.getId().toUpperCase();
 				if(map.containsKey(key)) {
 					FMSMeta = new FMSMeta();
 					FMSMeta.setKey(metadata.getId());
