@@ -85,7 +85,7 @@ AS
       ELSE
         BEGIN
             INSERT INTO #tmp_results
-            SELECT     DISTINCT TOP 10000
+            SELECT     DISTINCT TOP 3000
                        ps.check_number AS checkNumber,
                        ig.eor_id AS eorId,
                        ps.ssn AS ssn,
