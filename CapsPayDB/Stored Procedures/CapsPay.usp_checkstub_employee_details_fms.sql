@@ -80,7 +80,6 @@ AS
                        AND (@P_Check_Number IS NULL OR ps.check_number = @P_Check_Number)
 					   AND (@P_SSN IS NULL OR ps.Ssn=@P_SSN)
 					   AND (@P_Start_Date IS NULL OR ps.Pay_Date BETWEEN @P_Start_Date AND @P_End_Date)
-					   AND ps.Pay_Date>='12/05/2019'
         END;
       ELSE
         BEGIN
