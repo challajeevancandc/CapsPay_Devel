@@ -4752,7 +4752,7 @@ AS
              work_state,
              residence_state,
              fed_allowance,
-             ISNULL(fed_additional_wh,0) AS fed_additional_wh,
+             fed_additional_wh,
              state_allowance,
              state_additional_wh,
              pay_frequency,
