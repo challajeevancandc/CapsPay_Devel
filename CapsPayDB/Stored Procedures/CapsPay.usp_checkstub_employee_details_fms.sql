@@ -60,11 +60,12 @@ AS
                        iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
-                       GETDATE() AS weekEndingDate,
+                       CONVERT(DATE, NULL) AS weekEndingDate,
 					   ps.File_Reference_Id AS fileRefId,
 					   ps.Fms_File_Uploaded_On,
 					   ps.Is_Override AS isOverride,
-					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 ELSE 1 END Is_Display_Check,
+					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
+					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
 					   ps.ECAD AS Check_Effective_Date,
 					   ig.Is_Sent_To_Accounting AS isSentToGL
             FROM       CapsPay.Pr_Invoice_Group ig
@@ -73,10 +74,13 @@ AS
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
             LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
-            WHERE       ig.Is_Checks_Printed = 1
+			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+            WHERE       ig.Is_Sent_To_Accounting = 1
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
+					   AND ps.Check_Number IS NOT NULL
                        AND (@P_Check_Number IS NULL OR ps.check_number = @P_Check_Number)
 					   AND (@P_SSN IS NULL OR ps.Ssn=@P_SSN)
 					   AND (@P_Start_Date IS NULL OR ps.Pay_Date BETWEEN @P_Start_Date AND @P_End_Date)
@@ -105,11 +109,12 @@ AS
                        iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
                        tca.production_company_name AS prodcoName,
                        proj.proj_name AS projectTitle,
-                       GETDATE() AS weekEndingDate,
+                       CONVERT(DATE, NULL) AS weekEndingDate,
 					   ps.File_Reference_Id AS fileRefId,
 					   ps.Fms_File_Uploaded_On,
 					   ps.Is_Override AS isOverride,
-					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 ELSE 1 END Is_Display_Check,
+					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
+					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
 					   ps.ECAD AS Check_Effective_Date,
 					   ig.Is_Sent_To_Accounting AS isSentToGL
             FROM       CapsPay.Pr_Invoice_Group ig
@@ -118,15 +123,17 @@ AS
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
             INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
             LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
+			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
             WHERE      ps.file_reference_id IS NULL
                        AND (ig.Is_Sent_To_Accounting = 1
                              OR ps.is_override = 1)
                        AND ps.is_deleted = 0
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
-					   AND ps.Pay_Date<'12/05/2019'
-					   AND ps.pay_date>='01/01/2018'					   
-
+					   AND ps.Pay_Date>='12/05/2019'			   
+					   AND ps.Check_Number IS NOT NULL;
+        END;
 
             UPDATE Rs
             SET    rs.workstartdate = a.work_start_date,
@@ -143,7 +150,10 @@ AS
                                                                  AND tcg.is_deleted = 0
                          GROUP  BY
                           res.paysheetid) AS a ON a.paysheetid = rs.paysheetid;
-        END;
+
+			UPDATE #tmp_results
+			SET weekEndingDate=paydate
+			WHERE weekEndingDate IS NULL;
 
       SELECT tmp_tcg.pay_sheet_id AS pay_sheet_id,
              SUM(tmp_tcg.pay_amount) AS pay_amount
