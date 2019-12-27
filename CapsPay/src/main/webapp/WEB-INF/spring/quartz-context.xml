@@ -67,7 +67,7 @@
    
  <bean id="cronTriggerEvery4hours"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="checkStubJobDetails" />
-        <property name="cronExpression" value="0 0 0/4 1/1 * ? *" />
+        <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
     </bean>
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
