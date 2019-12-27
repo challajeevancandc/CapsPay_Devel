@@ -227,7 +227,7 @@ public class AutomateCheckStubService {
 	private Map<String, String> checkStubReport(Integer isCheckStub, String userName, CheckstubFmsDto checkstubFmsDto) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		Integer reportId = 0;
-		reportId = submitReportService.getCheckStubReportId(checkstubFmsDto.getClientId().intValue());
+		reportId = submitReportService.getCheckStubReportId(checkstubFmsDto.getProjectId().intValue());
 		Map<String, String> params = new HashMap<String, String>();
 		if(reportId == null) {
 			return params;
