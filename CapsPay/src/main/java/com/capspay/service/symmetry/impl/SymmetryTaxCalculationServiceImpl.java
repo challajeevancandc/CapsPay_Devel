@@ -1138,6 +1138,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxAmount = BigDecimal.ZERO;
+		BigDecimal nonresStateTaxAmountForOR = BigDecimal.ZERO;
 		int i = -1;
 		int resStateTaxPos = -1;
 		String resTaxCode = null;
@@ -1162,7 +1163,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
 			    }
-				
 				boolean isValidTax = true;
 				String taxDescription = EMPTY_STRING;
 				int pos = -1;
@@ -1251,6 +1251,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					} else {
 						nonresStateTaxableWages = nonresStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						nonresStateTaxAmount = nonresStateTaxAmount.add(taxCalculation.getTaxAmt().toBigDecimal());
+						nonresStateTaxAmountForOR = this.calculateNonresStateTaxAmountForOR(taxId, nonresStateTaxAmountForOR, taxCalculation.getTaxAmt().toBigDecimal());
+						
 						taxData.setIsCourtesyTax(0);
 					}
 				}
@@ -1306,8 +1308,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				// Fix for OR SIT Taxes
 				if (residentStateTax.getTaxId().startsWith("41")) {
-					if (residentStateTax.getTaxAmount().subtract(nonresStateTaxAmount).compareTo(BigDecimal.ZERO) > 0) {
-						residentStateTax.setTaxAmount(residentStateTax.getTaxAmount().subtract(nonresStateTaxAmount));
+					//BigDecimal residenceTaxSubtractionAmount = this.checkResidenceTaxSubtractionStatus(nonResidentStateTaxMap);
+					if (residentStateTax.getTaxAmount().subtract(nonresStateTaxAmountForOR).compareTo(BigDecimal.ZERO) > 0) {
+						residentStateTax.setTaxAmount(residentStateTax.getTaxAmount().subtract(nonresStateTaxAmountForOR));
 					} else {
 						
 					}
@@ -1320,6 +1323,29 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		return calculatedTaxes;
 	}
 	
+	private BigDecimal calculateNonresStateTaxAmountForOR(String taxId, BigDecimal nonresStateTaxAmountForOR, BigDecimal actualTaxAmount) {
+		//System.out.println(nonresStateTaxAmountForOR);		
+		if(taxId.startsWith("06") || taxId.startsWith("18")
+				|| taxId.startsWith("23") || taxId.startsWith("27")
+				|| taxId.startsWith("29") || taxId.startsWith("34") 
+				|| taxId.startsWith("49") || taxId.startsWith("54")
+				// The below states are for ALL case
+				/*|| taxId.startsWith("09") || taxId.startsWith("10")
+				|| taxId.startsWith("20") || taxId.startsWith("24") 
+				|| taxId.startsWith("25") || taxId.startsWith("31")
+				|| taxId.startsWith("36") || taxId.startsWith("44")
+				|| taxId.startsWith("50") || taxId.startsWith("51") */
+				) {
+					if(nonresStateTaxAmountForOR.intValue() <=0 ) {
+						nonresStateTaxAmountForOR = actualTaxAmount;
+					} else {
+						nonresStateTaxAmountForOR.add(actualTaxAmount);
+					}
+				}
+				//System.out.println(nonresStateTaxAmountForOR);
+		return nonresStateTaxAmountForOR;
+	}
+
 	private List<GtnCalculatedTaxData> retrieveFLITaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
 		
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
