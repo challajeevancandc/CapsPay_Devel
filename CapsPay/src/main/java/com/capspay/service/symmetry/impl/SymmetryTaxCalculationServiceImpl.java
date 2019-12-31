@@ -41,6 +41,7 @@ import com.capspay.dto.gtn.GtnStateW4Dto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
@@ -1130,25 +1131,26 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	}
 	
 	private List<GtnCalculatedTaxData> retrieveTaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {
-		
+
 		List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
-		
+
 		ArrayList<TaxCalculation> symmetryTaxList = ste.getTaxCalcList();
-		
+
 		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxAmount = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxAmountForOR = BigDecimal.ZERO;
+		boolean  ORstateW4Status = false;
 		int i = -1;
 		int resStateTaxPos = -1;
 		String resTaxCode = null;
-		
+
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
-			
+
 			BigDecimal nonTaxableStateWages = BigDecimal.ZERO;
-			
+
 			for (TaxCalculation taxCalculation : symmetryTaxList) {
-				
+
 				// Don't process if POP & HEAD Taxes. POP and Head taxes are processed separately
 				// OR dont process if eor employee has set up for  - specify SUTA state / Sui resisdent state  
 				if ((taxCalculation.getUniqueTaxID().contains("ER_EHT-") 
@@ -1162,7 +1164,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 										|| (taxCalculation.getUniqueTaxID().contains("SDI-") && !taxCalculation.getUniqueTaxID().startsWith("53"))
 										|| taxCalculation.getUniqueTaxID().contains("FLI-")))) {
 					continue;
-			    }
+				}
 				boolean isValidTax = true;
 				String taxDescription = EMPTY_STRING;
 				int pos = -1;
@@ -1179,11 +1181,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (pos > 0) {
 					taxId = taxId.substring(0, pos);
 				}
-			
+
 				if (taxCalculation.getLocationCode().length() > 11) {
 
 					int pos2 = taxCalculation.getLocationCode().substring(7).indexOf(HYPHEN);
-					
+
 					if (pos2 > 0) {
 						taxCalculation.setLocationCode(taxCalculation.getLocationCode().substring(0, 7 + pos2));
 					}
@@ -1194,12 +1196,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				String payType = EMPTY_STRING;
 				String calcBy = PERCENTAGE_CALCULATION;
 				BigDecimal percent = BigDecimal.ZERO;
-				
+
 				// Check whether caps allows this tax or not
-				
+
 				if (!taxId.contains("MEDI2")) {
 					isValidTax = gtnData.getApplicableTaxList().containsKey(taxId);
-					
+
 					if (!isValidTax) {
 						continue;
 					}
@@ -1210,7 +1212,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 					taxDescription = "Medicare";
 				}
-				
+
 				if (taxId.equals("00-000-0000-ER_FUTA-000")) {
 					//FUTA Tax found that's not totally exceeded Wage Base 
 					gtnData.setHasFutaTaxes(1);
@@ -1229,11 +1231,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else if (taxId.contains("ER_HCSO") || taxId.startsWith("53-000-0000-")) {
 					calcBy = HOURLY_CALCULATION;
 				}
-				
+
 				GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
 				i++;
 				if (taxId.endsWith("-000-0000-SIT-000")) {
-					
+
 					if (!GtnServiceHelper.stateHasSwt(taxId.substring(0, 2))) {
 						if (taxCalculation.getGrossSubjectWages().toBigDecimal().compareTo(BigDecimal.ZERO) > 0) {
 							nonTaxableStateWages= nonTaxableStateWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());	
@@ -1242,7 +1244,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						}
 						taxData.setIsCourtesyTax(0);
 					}
-					
+
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
 						resStateTaxableWages = resStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						resStateTaxPos= i;
@@ -1251,12 +1253,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					} else {
 						nonresStateTaxableWages = nonresStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						nonresStateTaxAmount = nonresStateTaxAmount.add(taxCalculation.getTaxAmt().toBigDecimal());
-						nonresStateTaxAmountForOR = this.calculateNonresStateTaxAmountForOR(taxId, nonresStateTaxAmountForOR, taxCalculation.getTaxAmt().toBigDecimal());
-						
+						if(taxId.startsWith("41-000-0000-SIT")) {
+							ORstateW4Status = true;
+						}
 						taxData.setIsCourtesyTax(0);
 					}
 				}
-				
+
 				// This condition is used to calculate 8% flat tax for Oregon state W4 not submitted users
 				if(taxId.startsWith("41-000-0000-SIT")) {
 					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
@@ -1267,13 +1270,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							taxCalculation.setGrossSubjectWages(new Money(nonresStateTaxableWages));
 							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(nonresStateTaxableWages).setScale(2, BigDecimal.ROUND_DOWN);
 						} 
-						
+
 						Money money = new Money(percentageTax);
 						taxCalculation.setTaxAmt(money);
 					}
 				}
-				
-				
+
+
 				taxData.setTaxId(taxId);
 				taxData.setTaxGeoCode(taxCalculation.getLocationCode());
 				taxData.setTaxGrossWages(taxCalculation.getGrossWages().toBigDecimal());
@@ -1289,61 +1292,40 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				logger.info("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
 				calculatedTaxes.add(taxData);
 			}
-			
+
 			// changed the home state calculation logic based on new tax team
 			// If employee is resident of CA and working in different states. The SIT should calculate on their actual wages worked on that state.
 			if (gtnData.getIsBilling() == 0 && resStateTaxPos != -1 && !calculatedTaxes.isEmpty() && GtnServiceHelper.stateWithAllSwt(resTaxCode)) {
 				BigDecimal correctTaxable = resStateTaxableWages.subtract(nonresStateTaxableWages);
-				
+
 				/*
 				 * if (correctTaxable.compareTo(BigDecimal.ZERO) < 0) { correctTaxable =
 				 * resStateTaxableWages; } else { correctTaxable =
 				 * correctTaxable.add(nonTaxableStateWages); }
 				 */
-				
+
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
 				residentStateTax.setTaxGrossWages(correctTaxable);
-				
-				// Fix for OR SIT Taxes
-				if (residentStateTax.getTaxId().startsWith("41")) {
-					//BigDecimal residenceTaxSubtractionAmount = this.checkResidenceTaxSubtractionStatus(nonResidentStateTaxMap);
-					if (residentStateTax.getTaxAmount().subtract(nonresStateTaxAmountForOR).compareTo(BigDecimal.ZERO) > 0) {
-						residentStateTax.setTaxAmount(residentStateTax.getTaxAmount().subtract(nonresStateTaxAmountForOR));
-					} else {
-						
-					}
+
+				// As per #7826 changes are adding
+				if (ORstateW4Status) {
+					String stateNum = residentStateTax.getTaxId().substring(0, 1);
+					// Difference or ALL credit types
+					if(GtnServiceHelper.getStateCreditType(stateNum).equals(ApplicationConstants.CREDIT_TYPE_DIFFERENCE)
+							|| GtnServiceHelper.getStateCreditType(stateNum).equals(ApplicationConstants.CREDIT_TYPE_ALL)) {
+						if (residentStateTax.getTaxAmount().subtract(nonresStateTaxAmount).compareTo(BigDecimal.ZERO) > 0) {
+							residentStateTax.setTaxAmount(residentStateTax.getTaxAmount().subtract(nonresStateTaxAmountForOR));
+						} else {
+							residentStateTax.setTaxAmount(BigDecimal.ZERO);
+						}
+					} 
 				}
 			}
-			
-			
 		}
 		gtnData.setCalculatedTaxes(calculatedTaxes);
 		return calculatedTaxes;
-	}
-	
-	private BigDecimal calculateNonresStateTaxAmountForOR(String taxId, BigDecimal nonresStateTaxAmountForOR, BigDecimal actualTaxAmount) {
-		//System.out.println(nonresStateTaxAmountForOR);		
-		if(taxId.startsWith("06") || taxId.startsWith("18")
-				|| taxId.startsWith("23") || taxId.startsWith("27")
-				|| taxId.startsWith("29") || taxId.startsWith("34") 
-				|| taxId.startsWith("49") || taxId.startsWith("54")
-				// The below states are for ALL case
-				/*|| taxId.startsWith("09") || taxId.startsWith("10")
-				|| taxId.startsWith("20") || taxId.startsWith("24") 
-				|| taxId.startsWith("25") || taxId.startsWith("31")
-				|| taxId.startsWith("36") || taxId.startsWith("44")
-				|| taxId.startsWith("50") || taxId.startsWith("51") */
-				) {
-					if(nonresStateTaxAmountForOR.intValue() <=0 ) {
-						nonresStateTaxAmountForOR = actualTaxAmount;
-					} else {
-						nonresStateTaxAmountForOR.add(actualTaxAmount);
-					}
-				}
-				//System.out.println(nonresStateTaxAmountForOR);
-		return nonresStateTaxAmountForOR;
 	}
 
 	private List<GtnCalculatedTaxData> retrieveFLITaxes(STEPayrollCalculator ste, GtnGrossData gtnData) {

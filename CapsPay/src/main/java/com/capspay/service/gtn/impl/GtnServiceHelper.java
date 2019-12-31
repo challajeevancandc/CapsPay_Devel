@@ -450,6 +450,42 @@ public class GtnServiceHelper {
 		
 	}
 	
+	public static String getStateCreditType(String stateCode) {
+		
+		if(stateCode.equals("09") 
+				|| stateCode.equals("10") 
+				|| stateCode.equals("20") 
+				|| stateCode.equals("24") 
+				|| stateCode.equals("25") 
+				|| stateCode.equals("31") 
+				|| stateCode.equals("36") 
+				|| stateCode.equals("44") 
+				|| stateCode.equals("50") 
+				|| stateCode.equals("51")) {
+			return ApplicationConstants.CREDIT_TYPE_ALL;
+		} 
+		
+		if (stateCode.equals("06") 
+				|| stateCode.equals("18") 
+				|| stateCode.equals("23") 
+				|| stateCode.equals("27") 
+				|| stateCode.equals("29") 
+				|| stateCode.equals("34") 
+				|| stateCode.equals("49") 
+				|| stateCode.equals("54")) {
+			return ApplicationConstants.CREDIT_TYPE_DIFFERENCE;
+		}
+		
+		if (stateCode.equals("15") 
+				|| stateCode.equals("17") 
+				|| stateCode.equals("26") 
+				|| stateCode.equals("41") 
+				|| stateCode.equals("55")) {
+			return ApplicationConstants.CREDIT_TYPE_FULL;
+		}
+		return ApplicationConstants.CREDIT_TYPE_NONE;
+	}
+	
 	public static boolean stateWithAllSwt(String stateCode) {
 		boolean rc = true;
 		if ((stateCode.equals("01")) 		//Alabama

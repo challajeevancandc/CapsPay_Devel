@@ -91,4 +91,9 @@ public class ApplicationConstants {
 	public static final String USER_INFO = "USER_INFO";
 	public static final Integer FLAT_8_PERCENTAGE = 8;
 	public static final String  CAPS_FILE="CAPS_FILE";
+	public static final String  CREDIT_TYPE_FULL="full";
+	public static final String  CREDIT_TYPE_DIFFERENCE="difference";
+	public static final String  CREDIT_TYPE_ALL="all";
+	public static final String  CREDIT_TYPE_NONE="none";
+	
 }
