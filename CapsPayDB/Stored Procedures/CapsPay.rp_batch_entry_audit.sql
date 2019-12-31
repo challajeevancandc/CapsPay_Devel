@@ -2547,7 +2547,9 @@ AS
                                           END)) AS
                  corp_address,
                  Emp_type.description AS employee_type,
-                 W4lu.description AS filing_status,
+                 --W4lu.description AS filing_status,
+				 CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= Ig.pay_date THEN 'Exempt' ELSE W4lu.description end AS filing_status,
                  W4_fed.num_allowances AS num_allowances,
                  W4_fed.additional_wh AS additional_wh,
                  -- --3166
@@ -2680,6 +2682,8 @@ AS
                                            AND Inv.is_deleted = 0
       LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
                                                 AND Ig.is_deleted = 0
+      --LEFT JOIN  CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #beakeys.Pay_Sheet_Id
+						--						AND ps.Is_Deleted = 0
       INNER JOIN Capspay.Ax_Office ofc ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = Ofc.office_id
       INNER JOIN #beaagg ON #beakeys.aggregate_by = #beaagg.aggregate_by
       INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
@@ -2705,6 +2709,7 @@ AS
                                                           AND W4_effective.eor_employee_id = W4_fed.eor_employee_id
                                                           AND W4_effective.max_effective_date = W4_fed.effective_date
                                                           AND W4_fed.is_deleted = 0 --  address (perm)
+														  --AND w4_fed.Eor_Employee_W4_Fed_Id = ps.Eor_Employee_W4_Fed_Id
       LEFT JOIN  (SELECT     Pcg.timecard_header_id,
                              Eor_emp_addr_max.eor_employee_id,
                              MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date

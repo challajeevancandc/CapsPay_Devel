@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.818181818181823"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="263"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -914,26 +914,12 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="13">
-				<staticText>
-					<reportElement uuid="0e119ed9-34fc-4ae9-a6a2-32f6f38094d1" x="201" y="1" width="42" height="11"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-					</textElement>
-					<text><![CDATA[Allowances:]]></text>
-				</staticText>
-				<textField>
-					<reportElement uuid="9f95b1fa-e317-421d-b0c2-e28edbedae60" x="70" y="1" width="134" height="11"/>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="9f95b1fa-e317-421d-b0c2-e28edbedae60" x="70" y="1" width="190" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{filing_status}]]></textFieldExpression>
-				</textField>
-				<textField>
-					<reportElement uuid="1ad35072-99b5-4cdb-90c7-020f27431419" x="247" y="1" width="24" height="11"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7" isBold="true"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{num_allowances}]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement uuid="9630a48d-cd1b-46d0-b061-63cf0c9c26f8" x="0" y="1" width="70" height="11"/>

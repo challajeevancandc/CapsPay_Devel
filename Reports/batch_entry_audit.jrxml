@@ -970,26 +970,12 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textField>
 			</band>
 			<band height="24">
-				<staticText>
-					<reportElement uuid="00d577c3-55ac-4a09-bd43-9f8c17f0f9d6" x="201" y="1" width="42" height="11"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-					</textElement>
-					<text><![CDATA[Exemptions:]]></text>
-				</staticText>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="44a1af3a-4917-4d2d-850b-35f6168cab83" x="70" y="1" width="134" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{filing_status}]]></textFieldExpression>
-				</textField>
-				<textField isBlankWhenNull="true">
-					<reportElement uuid="04b2e526-b1db-48f6-a95a-4463d8de1952" x="244" y="1" width="24" height="11"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7" isBold="true"/>
-					</textElement>
-					<textFieldExpression><![CDATA[$F{num_allowances}]]></textFieldExpression>
 				</textField>
 				<staticText>
 					<reportElement uuid="58cab61d-e8c0-4227-98a7-095bb07356f9" x="0" y="1" width="70" height="11"/>
