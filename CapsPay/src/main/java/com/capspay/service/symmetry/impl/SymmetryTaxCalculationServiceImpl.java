@@ -134,6 +134,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
 					gtnData.setNumberOfNonWhStates(gtnData.getNumberOfNonWhStates() + 1);
 					gtnData.setTotalNonTaxableStateWages(gtnData.getTotalNonTaxableStateWages().add(locationGrossDetail.getWages()));
+				} else {
+					gtnData.setTotalTaxableStateWages(gtnData.getTotalTaxableStateWages().add(locationGrossDetail.getWages()));
 				}
 				ste.setTaxList(locationGrossDetail.getLocationCode(), gtnData.getResLocationCode().equals(locationGrossDetail.getLocationCode()), locationGrossDetail.getMunicipalityCode(), locationGrossDetail.getSchoolDistrictCode());
 			}
@@ -1266,9 +1268,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty() ) {
 						BigDecimal percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
 						if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
-							taxCalculation.setGrossWages(new Money(nonresStateTaxableWages));
-							taxCalculation.setGrossSubjectWages(new Money(nonresStateTaxableWages));
-							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(nonresStateTaxableWages).setScale(2, BigDecimal.ROUND_DOWN);
+							taxCalculation.setGrossWages(new Money(gtnData.getTotalTaxableStateWages()));
+							taxCalculation.setGrossSubjectWages(new Money(gtnData.getTotalTaxableStateWages()));
+							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(gtnData.getTotalTaxableStateWages()).setScale(2, BigDecimal.ROUND_DOWN);
 						} 
 
 						Money money = new Money(percentageTax);
