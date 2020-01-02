@@ -190,6 +190,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLines', {
 			minWidth : 70,
 			hidden : true,
 			dataIndex : 'inUse'
+		}, {
+			text : 'Min Amt Daily',
+			minWidth : 80,
+			width : 90,
+			hidden : true,
+			renderer : Ext.util.Format.numberRenderer('0.00'),
+			// flex : 1,
+			dataIndex : 'minAmtDaily'
 		}],
 		bind : {
 			store : '{fringeRuleLinesList}'

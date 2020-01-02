@@ -151,6 +151,7 @@ public class FringeRuleDetailDto implements Serializable {
 	private BigDecimal fringeDayAmount = BigDecimal.ZERO;
 	private Integer locationId;
 	private String geocode;
+	private BigDecimal minAmtDaily = BigDecimal.ZERO; 
 
 	public Integer getContractId() {
 		return contractId;
@@ -1207,5 +1208,14 @@ public class FringeRuleDetailDto implements Serializable {
 	public void setTimecardGrossId(Long timecardGrossId) {
 		this.timecardGrossId = timecardGrossId;
 	}
+
+	public BigDecimal getMinAmtDaily() {
+		return minAmtDaily;
+	}
+
+	public void setMinAmtDaily(BigDecimal minAmtDaily) {
+		this.minAmtDaily = minAmtDaily;
+	}
+	
 	
 }

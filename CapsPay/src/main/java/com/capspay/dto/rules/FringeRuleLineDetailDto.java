@@ -32,6 +32,7 @@ public class FringeRuleLineDetailDto implements Serializable {
 	
 	private String vendorName;
 	private String vendorNumber;
+	private BigDecimal minAmtDaily;
 	
 
 	public Integer getFringeLineDetailId() {
@@ -209,4 +210,13 @@ public class FringeRuleLineDetailDto implements Serializable {
 	public void setExpiryDate(String expiryDate) {
 		this.expiryDate = expiryDate;
 	}
+
+	public BigDecimal getMinAmtDaily() {
+		return minAmtDaily;
+	}
+
+	public void setMinAmtDaily(BigDecimal minAmtDaily) {
+		this.minAmtDaily = minAmtDaily;
+	}
+	
 }

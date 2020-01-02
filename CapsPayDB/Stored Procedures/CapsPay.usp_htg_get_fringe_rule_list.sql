@@ -835,6 +835,7 @@ AS
                  Tcg.tk8value,
                  Tcg.tk9value,
                  Tcg.tk10value,
+				 frd.Min_Amt_daily AS minAmtDaily,
                  Row_number()
                    OVER(
                      ORDER BY Tcg.client_id, Tcg.employee_id, Tcg.ssn, Tcg.batch_id, Tcg.start_of_week, Tcg.timecard_header_id, Tcg.work_start_date, Tcg.work_end_date, COALESCE(Tcg.timecard_day_id, 999999999), Fr.fr_fringe_rule_id, Ft.calc_order, Fl.fr_fringe_line_id, Fl.pay_type_code, Tcg.schedule_occupation_id, Tcg.pay_type_code, Tcg.multiplier) AS rowNum

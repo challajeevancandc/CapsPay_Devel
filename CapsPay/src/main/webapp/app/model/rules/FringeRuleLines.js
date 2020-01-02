@@ -138,6 +138,9 @@ Ext.define('CapsPay.model.rules.FringeRuleLines', {
 	}, {
 		name : 'inUse',
 		type : 'int'
+	}, {
+		name : 'minAmtDaily',
+		type : 'float'
 	}]
 
 });

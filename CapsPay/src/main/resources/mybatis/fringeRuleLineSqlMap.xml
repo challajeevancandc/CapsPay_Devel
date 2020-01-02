@@ -32,7 +32,8 @@
 			t1.updated_on AS updateDatetime,
 			t1.updated_by AS  updateUser,
 			COALESCE(t2.vendor_name, '') AS vendorName,
-			COALESCE(t2.am_vendor_no, '') AS vendorNumber
+			COALESCE(t2.am_vendor_no, '') AS vendorNumber,
+			iif(t1.Min_Amt_Daily IS NULL, 0, t1.Min_Amt_Daily) AS minAmtDaily
 		FROM	capspay.fr_fringe_line_detail t1
 		LEFT JOIN capspay.pr_vendor t2 ON t1.pr_vendor_id = t2.pr_vendor_id
 		WHERE     t1.is_deleted = 0

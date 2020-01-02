@@ -54,6 +54,8 @@ public class FringeRuleLineDto implements Serializable {
 	private Integer inUse;
 		
 	private List<FringeRuleLineDetailDto> fringeRuleLineDetailDto;
+	
+	private BigDecimal minAmtDaily ;
 
 	public Integer getFringeLineId() {
 		return fringeLineId;
@@ -398,6 +400,14 @@ public class FringeRuleLineDto implements Serializable {
 
 	public void setIsTrainingTrust(Integer isTrainingTrust) {
 		this.isTrainingTrust = isTrainingTrust;
+	}
+
+	public BigDecimal getMinAmtDaily() {
+		return minAmtDaily;
+	}
+
+	public void setMinAmtDaily(BigDecimal minAmtDaily) {
+		this.minAmtDaily = minAmtDaily;
 	}
 	
 }

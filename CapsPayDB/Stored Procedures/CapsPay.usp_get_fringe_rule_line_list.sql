@@ -61,7 +61,8 @@ AS
                               1
                             ELSE
                               0
-                          END AS inUse
+                          END AS inUse,
+						 t3.Min_Amt_Daily AS minAmtDaily
           FROM            CapsPay.Fr_Fringe_Line t1
           INNER JOIN      CapsPay.Fr_Fringe_Type t2 ON t1.fr_fringe_type_id = t2.fr_fringe_type_id
           INNER JOIN      CapsPay.Fr_Fringe_Line_Detail t3 ON t3.fr_fringe_line_id = t1.fr_fringe_line_id

@@ -72,6 +72,8 @@ public class FringeDto implements Serializable {
 	private BigDecimal fringeQuantity;
 
 	private BigDecimal fringeAmount;
+	
+	private BigDecimal minAmountDaily;
 
 	public Long getTimecardFringeId() {
 		return timecardFringeId;
@@ -330,6 +332,11 @@ public class FringeDto implements Serializable {
 		this.fringeAmount = fringeAmount;
 	}
 
-	
-	
+	public BigDecimal getMinAmountDaily() {
+		return minAmountDaily;
+	}
+
+	public void setMinAmountDaily(BigDecimal minAmountDaily) {
+		this.minAmountDaily = minAmountDaily;
+	}
 }

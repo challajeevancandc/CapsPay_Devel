@@ -127,6 +127,15 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
+		
+		if(me.formFieldValues.fringeRuleLineDetailDto.length > 0) {
+			for(var i=0; i < me.formFieldValues.fringeRuleLineDetailDto.length; i ++ ) {
+				if(me.formFieldValues.fringeRuleLineDetailDto[i].capDaily != 0 && me.formFieldValues.fringeRuleLineDetailDto[i].capDaily < me.formFieldValues.fringeRuleLineDetailDto[i].minAmtDaily) {
+					Helper.showMessage('Information', 'Min amount daily field should not be greater than Cap Daily', null, Ext.MessageBox.INFO);
+					return;
+				}
+			}
+		}
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (me.formFieldValues.fringeLineId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
 				if (me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()) {
@@ -265,6 +274,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 	save : function(controller) {
 		var me = controller;
 		if (me.currentForm.isValid()) {
+			
 			// update the record
 			if (me.formFieldValues.fringeLineId != null && me.formFieldValues.fringeLineId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);

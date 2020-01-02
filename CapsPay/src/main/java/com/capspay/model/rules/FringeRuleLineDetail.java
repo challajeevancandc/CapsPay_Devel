@@ -78,6 +78,9 @@ public class FringeRuleLineDetail implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Min_Amt_Daily")
+	private BigDecimal minAmtDaily;
 
 	public Integer getFringeLineDetailId() {
 		return fringeLineDetailId;
@@ -237,5 +240,13 @@ public class FringeRuleLineDetail implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public BigDecimal getMinAmtDaily() {
+		return minAmtDaily;
+	}
+
+	public void setMinAmtDaily(BigDecimal minAmtDaily) {
+		this.minAmtDaily = minAmtDaily;
 	}
 }

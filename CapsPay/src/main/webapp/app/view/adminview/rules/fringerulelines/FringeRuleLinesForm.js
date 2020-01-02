@@ -423,7 +423,14 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 130,
 				margin : '0 0 0 10',
 				name : 'capAnnualPerClient'
-			}]
+			}, {
+				xtype : 'customnumberfield',
+				fieldLabel : 'Min Amt Daily',
+				width : '20%',
+				maxWidth : 120,
+				margin : '0 0 0 10',
+				name : 'minAmtDaily'
+			},]
 		}]
 	}, {
 		xtype : 'container',

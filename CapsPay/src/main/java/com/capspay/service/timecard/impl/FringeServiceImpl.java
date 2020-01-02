@@ -556,6 +556,11 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				
 			}
 			
+			if(fringeDetails.getMinAmtDaily().compareTo(fringeDetails.getFringeAmount()) > 0 && 
+					(fringeDetails.getMinAmtDaily().compareTo(fringeDetails.getCapDaily()) < 0
+					)) {
+				fringeDetails.setFringeAmount(fringeDetails.getMinAmtDaily());
+			}
 		}
 		
 		boolean result = true;
@@ -563,7 +568,9 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		TimecardFringeDto tcf = new TimecardFringeDto();
 
 		if (fringeDetails.getFringeAmount().compareTo(BigDecimal.ZERO) > 0 && fringeDetails.getIsExpired() == 0) {            
-			
+			if(fringeDetails.getMinAmtDaily().compareTo(fringeDetails.getFringeAmount()) > 0) {
+				fringeDetails.setFringeAmount(fringeDetails.getMinAmtDaily());
+			}
 	    	tcf.setTimecardHeaderId(fringeDetails.getTimecardHeaderId());
 	    	
 	    	if (fringeDetails.getTimecardDayId() > 0) {
@@ -581,6 +588,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			tcf.setCalculatedBy(fringeDetails.getCalculatedBy());
 			tcf.setFringeQuantity(fringeDetails.getFringeQuantity());
 			tcf.setFringeEpisode(fringeDetails.getFringeEpisode());
+			
 			tcf.setFringeAmount(fringeDetails.getFringeAmount());
 			tcf.setTk1Value(fringeDetails.getTk1Value());
 			tcf.setTk2Value(fringeDetails.getTk2Value());
@@ -956,6 +964,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		previousFringeDetails.setMaximumUnits(fringeDetails.getMaximumUnits());
 		previousFringeDetails.setMaximumUnitsDaily(fringeDetails.getMaximumUnitsDaily());
 		previousFringeDetails.setCapDaily(fringeDetails.getCapDaily());
+		previousFringeDetails.setMinAmtDaily(fringeDetails.getMinAmtDaily());
 		previousFringeDetails.setCapEpisode(fringeDetails.getCapEpisode());
 		previousFringeDetails.setCapProject(fringeDetails.getCapProject());
 		previousFringeDetails.setCapAnnual(fringeDetails.getCapAnnual());
