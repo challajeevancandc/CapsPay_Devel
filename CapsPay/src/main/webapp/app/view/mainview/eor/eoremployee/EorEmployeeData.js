@@ -301,9 +301,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						labelWidth : 130,
-						listeners : {
-							change : 'onSelectCompleteI9Received'
-						},
 						tabIndex : 10
 					}, {
 						xtype : 'displayfield',

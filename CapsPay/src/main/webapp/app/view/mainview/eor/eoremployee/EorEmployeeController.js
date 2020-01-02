@@ -558,7 +558,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
 		}
 		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
-			me.lookupReference('completedI9ReceivedCb').setValue(true);
 			me.lookupReference('eorEmployeeI9').tab.hide();
 		}
 	},
@@ -841,7 +840,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.onClearEorEmployeeMinorTrustFundNoteBtnClick();
 		}
 		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
-			me.lookupReference('completedI9ReceivedCb').setValue(true);
 			me.lookupReference('eorEmployeeI9').tab.hide();
 		}
 	},
@@ -958,7 +956,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.getStore('stateComboList').filter('iso', 'US');
 		me.getStore('stateComboMailingList').filter('iso', 'US');		
 		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
-			me.lookupReference('completedI9ReceivedCb').setValue(true);
 			me.lookupReference('eorEmployeeI9').tab.hide();
 		}
 	},
@@ -3085,7 +3082,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.getStore('stateComboList').filter('iso', 'US');
 		me.getStore('stateComboMailingList').filter('iso', 'US');
 		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
-			me.lookupReference('completedI9ReceivedCb').setValue(true);
 			me.lookupReference('eorEmployeeI9').tab.hide();
 		}
 	},
@@ -3473,21 +3469,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (Permission.isUserAuthorized('EorEmployeeIRS_Status_LOCK', null) && Permission.isUserAuthorized('EorEmployeeIRS_Status_UNLOCK', null)) {
 				rfLookIRSStatus.enable();
-			}
-		}
-	},
-	
-	// to display I9 tab when employee completed i9 flag is unchecked
-	onSelectCompleteI9Received : function(checkbox, newValue, oldValue, eOpts) {
-		var me = this;
-		var i9Tab = me.lookupReference('eorEmployeeI9');
-		if (newValue) {
-			if (i9Tab != undefined) {
-				i9Tab.tab.hide();
-			}
-		} else {
-			if (i9Tab != undefined) {
-				i9Tab.tab.show();
 			}
 		}
 	},
