@@ -23,4 +23,8 @@ public interface ProjectLocationService {
 	String getGeocodeByZip(String zipCode);
 
 	AddressVerificationData getSymmetryAddress(AddressVerificationData avd) throws STEException;
+	
+	List<ProjectLocationDto> getProjectLocationData(String state) throws Exception;
+
+	ProjectLocationDto saveOrUpdateProjectLocationApi(ProjectLocationDto projectLocationListDto) throws Exception;
 }

@@ -29,6 +29,15 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@Override
+	public List<ProjectLocationDto> getProjectLocationData(String state) {
+		logger.info("ProjectLocationDaoImpl -> getProjectLocationData");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("state", state);
+		
+		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationData", params);
+	}
 
 	@Override
 	public List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser) {
@@ -37,6 +46,13 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 		params.put("projectId", projectId);
 		params.put("isExternalUser", isExternalUser);
 		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationList", params);
+	}
+	
+	@Override
+	public ProjectLocation saveOrUpdateProjectLocationApi(ProjectLocation projectLocation) {
+		logger.info("ProjectLocationDaoImpl -> saveOrUpdateProjectLocationApi");
+		projectLocation = entityManager.merge(projectLocation);
+		return projectLocation;
 	}
 
 	@Override

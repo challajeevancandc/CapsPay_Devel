@@ -60,13 +60,103 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			throw e;
 		}
 	}
+	
+	public List<ProjectLocationDto> getProjectLocationData(String state) throws Exception {
+		logger.info("ProjectLocationServiceImpl -> getProjectLocationData");
+		
+		List<ProjectLocationDto> projectLocationList = new ArrayList<ProjectLocationDto>();
+		
+		projectLocationList = projectLocationDao.getProjectLocationData(state);
+		
+		return projectLocationList;
+	}
+	
+	public ProjectLocationDto saveOrUpdateProjectLocationApi(ProjectLocationDto projectLocationDto) throws STEException  {
+		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocationApi");
 
+
+			ProjectLocation projectLocation = new ProjectLocation();			
+
+				if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
+					
+					if (StringUtils.isBlank(projectLocationDto.getCity())) {
+						String zipCode = projectLocationDto.getZip();
+						
+						if (zipCode.length() > 5) {
+							zipCode = zipCode.substring(0, 5);
+						}
+						String geocode = getGeocodeByZip(zipCode);
+						
+						if (StringUtils.isNotBlank(geocode)) {
+							projectLocationDto.setGeocode(geocode);
+							
+							String state = GtnServiceHelper.getStateByCode(geocode.substring(0,  2));							
+							
+							projectLocationDto.setState(state);
+							
+						}
+					}
+					
+						AddressVerificationData avd = new AddressVerificationData();
+						avd.setOriginalAddress1(projectLocationDto.getAddress1());
+						avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
+						avd.setOriginalCity(projectLocationDto.getCity());
+						avd.setOriginalState(projectLocationDto.getState());
+						avd.setOriginalZip(projectLocationDto.getZip());
+			
+						avd.setOriginalAddress(projectLocationDto.getAddress1()
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ ApplicationConstants.EMPTY_STRING
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ projectLocationDto.getCity()
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ projectLocationDto.getState()
+								+ ApplicationConstants.STR_COMMA_SPACE
+								+ projectLocationDto.getZip());
+			
+						avd = getSymmetryAddress(avd);
+			           // getting data from SymmetryAddressVerificationService
+						if (avd.isGeoCoded()) {
+							
+							projectLocationDto.setAddress1(avd.getNormalizedAddress1());
+							
+							if (StringUtils.isBlank(projectLocationDto.getCity())) {
+								projectLocationDto.setCity(avd.getNormalizedCity());
+							}
+							projectLocationDto.setState(avd.getNormalizedState());
+							projectLocationDto.setZip(avd.getNormalizedZip());
+							projectLocationDto.setGeocode(avd.getLocationCode());
+							projectLocationDto.setMunicipalityCode(avd.getMunicipalityCode());
+							projectLocationDto.setSchoolDistrictCode(avd.getSchoolDistrictCode());
+							projectLocationDto.setTransitDistrictCode(avd.getTransitDistrictCode());
+						}
+				}
+				BeanUtils.copyProperties(projectLocationDto, projectLocation);
+				
+				// save/update/delete project location 
+				if (projectLocation.getProjectLocationId() == null || projectLocation.getProjectLocationId() <= 0) {
+					projectLocation.setProjectLocationId(null);
+					projectLocation.setUpdateCount(0);
+				} else {
+					projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
+				}
+				projectLocation.setUpdateDatetime(new Date());
+				System.out.println(projectLocation.getProjectLocationId());
+				System.out.println(projectLocation.getMunicipalityCode());
+				System.out.println(projectLocation.getSchoolDistrictCode());
+				System.out.println(projectLocation.getTransitDistrictCode());
+				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
+				BeanUtils.copyProperties(projectLocation, projectLocationDto);			
+			
+			return projectLocationDto;
+		}	
 	
 	public ProjectLocationDto saveOrUpdateProjectLocation(ProjectLocationDto projectLocationDto) throws Exception {
 		logger.info("ProjectLocationServiceImpl -> saveOrUpdateProjectLocation");
 		Integer duplicate = 0;
 		try {
 			ProjectLocation projectLocation = new ProjectLocation();
+
 			if (projectLocationDto.getDeleted() != 1) {
 				duplicate = this.projectLocationDao.checkIsExistingZip(projectLocationDto.getProjectId(), projectLocationDto.getZip(), projectLocationDto.getProjectLocationId());
 			}
@@ -107,7 +197,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						}
 					}
 					
-					if (!isGecoded) {
+//					if (!isGecoded) {
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(projectLocationDto.getAddress1());
 						avd.setOriginalAddress2(ApplicationConstants.EMPTY_STRING);
@@ -146,7 +236,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 						} else {
 							throw new Exception("Not able to geocode address. Please verify");
 						}
-					}
+//					}
 				}
 				BeanUtils.copyProperties(projectLocationDto, projectLocation);
 				
@@ -158,6 +248,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
 				}
 				projectLocation.setUpdateDatetime(new Date());
+
 				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);
 				

@@ -10,8 +10,7 @@ import com.capspay.model.projects.ProjectLocation;
 
 public interface ProjectLocationDao {
 
-	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser);
-
+	List<ProjectLocationDto> getProjectLocationList(Integer projectId, Integer isExternalUser);	
 	ProjectLocation saveOrUpdateProjectLocation(ProjectLocation projectLocation);
 
 	void insertAllLocations(Integer projectId, Integer updateUser);
@@ -29,5 +28,9 @@ public interface ProjectLocationDao {
 	String getSymmetryGeoCode(String zipCode);
 	
 	List<CoordinatorDataDto> getClientCoOrdinatorEmailsByProjectId(Integer projectId); 
+	
+	List<ProjectLocationDto> getProjectLocationData(String state);
+
+	ProjectLocation saveOrUpdateProjectLocationApi(ProjectLocation projectLocation);
 	
 }

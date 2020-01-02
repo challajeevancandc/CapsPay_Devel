@@ -71,6 +71,87 @@
  
      </select>
      
+    <select id="getProjectLocationData" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
+  
+	   ;WITH nullprojlocations
+		AS(
+		SELECT DISTINCT ISNULL(Addr_Line_1,'') AS Addr_Line_1,ISNULL(City,'') AS City,ISNULL(State,'') AS State,ISNULL(Zip,'') AS Zip,ISNULL(Geocode,'') AS Geocode
+		FROM CapsPay.Cl_Project_Location
+		JOIN CapsPay.Cl_Project proj ON proj.Project_Id = Cl_Project_Location.Project_Id AND proj.Is_Deleted=0
+		WHERE (#{state} is null or State = #{state}) AND
+		(ISNULL(Municipality_Code,'')='' OR ISNULL(School_District_Code,'')='' OR ISNULL(Transit_District_Code,'')='') AND Cl_Project_Location.Is_Deleted=0),
+		projlocations
+		AS
+		(SELECT nps.Addr_Line_1,nps.City,nps.State,nps.Zip,nps.Geocode,MAX(projloc.Project_Location_Id) AS Project_Location_Id
+		FROM nullprojlocations nps
+		JOIN CapsPay.Cl_Project_Location projloc ON projloc.Addr_Line_1 = nps.Addr_Line_1
+		AND projloc.City = nps.City AND projloc.Geocode = nps.Geocode AND projloc.State = nps.State AND projloc.Zip = nps.Zip
+		JOIN CapsPay.Cl_Project proj ON proj.Project_Id = projloc.Project_Id AND proj.Is_Deleted=0
+		WHERE projloc.Is_Deleted=0
+		GROUP BY nps.Addr_Line_1,nps.City,nps.State,nps.Zip,nps.Geocode)
+		SELECT     DISTINCT
+		           proj_loc.project_location_id AS projectLocationId,
+		           loc.loc_code AS locationCode,
+		           loc.loc_name AS locationName,
+		           proj_loc.location_id AS locationId,
+		           proj_loc.project_id AS projectId,
+		           proj_loc.addr_line_1 AS address1,
+		           proj_loc.city AS city,
+		           proj_loc.state AS state,
+		           proj_loc.country AS country,
+		           COALESCE(proj_loc.zip, loc.zip) AS zip,
+		           COALESCE(proj_loc.geocode, loc.geocode) AS geocode,
+		           CASE
+		             WHEN proj_loc.geocode IS NOT NULL THEN
+		               proj_loc.municipality_code
+		             ELSE
+		               loc.municipality_code
+		           END AS municipalitycode,
+		           CASE
+		             WHEN proj_loc.geocode IS NOT NULL THEN
+		               proj_loc.school_district_code
+		             ELSE
+		               loc.school_district_code
+		           END AS schoolDistrictCode,
+		           CASE
+		             WHEN proj_loc.geocode IS NOT NULL THEN
+		               proj_loc.transit_district_code
+		             ELSE
+		               loc.transit_district_code
+		           END AS transitDistrictCode,
+		           proj_loc.is_deleted AS deleted,
+		           proj_loc.update_count AS updateCount,
+		           usr.user_id AS userId,
+		           proj_loc.updated_on AS updateDatetime,
+		           isnull(max_tc_in_use.batch_id, max_batch_in_use.batch_id) AS batchUse
+		FROM       projlocations projloc
+		INNER JOIN Capspay.Cl_Project_Location proj_loc WITH (NOLOCK)  ON proj_loc.Project_Location_Id = projloc.Project_Location_Id
+		JOIN CapsPay.Cl_Project proj ON proj.Project_Id = proj_loc.Project_Id AND proj.Is_Deleted=0
+		INNER JOIN Capspay.Su_Location loc WITH (NOLOCK) ON proj_loc.location_id = loc.location_id
+		LEFT JOIN  Capspay.Sys_Security_User usr WITH (NOLOCK) ON usr.security_user_id = proj_loc.updated_by
+		LEFT JOIN  (SELECT     MAX(pb.batch_id) AS batch_id,
+		                       proj_loc.project_location_id
+		            FROM       Capspay.Pa_Batch pb WITH (NOLOCK) 
+		            INNER JOIN Capspay.Cl_Project_Location proj_loc WITH (NOLOCK) ON proj_loc.project_location_id = pb.project_location_id
+					INNER JOIN projlocations projloc ON projloc.Project_Location_Id = proj_loc.Project_Location_Id
+		            WHERE      proj_loc.is_deleted = 0
+		                       AND pb.is_deleted = 0
+		            GROUP      BY
+		             proj_loc.project_location_id) AS max_batch_in_use ON max_batch_in_use.project_location_id = proj_loc.project_location_id
+		LEFT JOIN  (SELECT     MAX(tch.Batch_id) AS batch_id,
+		                       proj_loc.project_location_id
+		            FROM       projlocations projloc
+					INNER JOIN Capspay.Cl_Project_Location proj_loc WITH (NOLOCK) ON proj_loc.Project_Location_Id = projloc.Project_Location_Id
+		            INNER JOIN Capspay.Tc_Timecard_Header tch WITH (NOLOCK) ON proj_loc.project_location_id = tch.Project_Location_Id AND tch.Is_Deleted=0
+		            WHERE      proj_loc.is_deleted = 0
+		            GROUP      BY
+		             proj_loc.project_location_id) AS max_tc_in_use ON max_tc_in_use.project_location_id = proj_loc.project_location_id
+		WHERE      proj_loc.is_deleted = 0
+		ORDER      BY
+		  projectLocationId;
+ 
+     </select>
+     
      <select id="getProjectWorkLocationComboList" parameterType="java.util.Map" resultType="com.capspay.dto.projects.ProjectLocationDto">
     
      SELECT t1.project_location_id AS projectLocationId ,
