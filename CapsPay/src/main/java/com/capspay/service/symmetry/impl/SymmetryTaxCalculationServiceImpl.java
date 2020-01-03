@@ -1266,11 +1266,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if(taxId.startsWith("41-000-0000-SIT")) {
 					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
 					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty() ) {
-						BigDecimal percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
+						BigDecimal totalWages  = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
+						BigDecimal percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
 						if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
 							taxCalculation.setGrossWages(new Money(gtnData.getTotalTaxableStateWages()));
 							taxCalculation.setGrossSubjectWages(new Money(gtnData.getTotalTaxableStateWages()));
-							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(gtnData.getTotalTaxableStateWages()).setScale(2, BigDecimal.ROUND_DOWN);
+							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
 						} 
 
 						Money money = new Money(percentageTax);
