@@ -347,8 +347,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			w4FedList.w4FederalAdditionalWh = me.lookupReference('nfAdditionalWh').getValue();
 			w4FedList.eorEmployeeW4FederalId = me.lookupReference('eorEmployeeW4FederalId').getValue();
 			if (me.prevW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
-				w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
-				w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
+				if (w4FedList.eorEmployeeW4FederalId == null || w4FedList.eorEmployeeW4FederalId == '') {
+					w4FedList.eorEmployeeW4FederalId = null;
+				} else {
+					w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
+				}
+				if (w4FedList.w4FederalNumAllowances == null || w4FedList.w4FederalNumAllowances == '') {
+					w4FedList.w4FederalNumAllowances = null;
+				} else {
+					w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
+				}
 				if (w4FedList.w4FederalExemptExpiry == "") {
 					w4FedList.w4FederalExemptExpiry = null;
 				}
@@ -1690,6 +1698,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 			currentForm.currentW4FederalIsLatest = currentW4FederalIsLatest ? 1 : 0;
 			currentForm.updateUser = Helper.getLoginUserId();
+			if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
+				currentForm.w4FederalIsLatest = 0;
+			}
 			me.showProgressWindow('Updating, please wait...', 'Updating...');
 			Ext.Ajax.request({
 				url : 'eorEmployeeController/saveOrUpdateEorEmployeeData',
@@ -2281,6 +2292,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.w4FederalIsLatest = w4FederalIsLatest ? 1 : 0;
 				currentForm.currentW4FederalIsLatest = currentW4FederalIsLatest ? 1 : 0;
 				currentForm.updateUser = Helper.getLoginUserId();
+				if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
+					currentForm.w4FederalIsLatest = 0;
+				}
 				if (me.lookupReference('isDirectDepositCb')) {
 					currentForm.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
 				}
