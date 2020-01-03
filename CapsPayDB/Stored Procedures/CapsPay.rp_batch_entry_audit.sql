@@ -2693,19 +2693,7 @@ AS
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
                                                           AND Emp_type.employee_type_id = 2
       LEFT JOIN  Capspay.Ax_Agent agent ON Emp.agent_id = Agent.agent_id --  W4 Fed
-      --LEFT JOIN  (SELECT     Pcg.timecard_header_id,
-      --                       W4_fed_max.eor_employee_id,
-      --                       MAX(W4_fed_max.effective_date) AS Max_effective_date
-      --            FROM       #beakeys pcg
-      --            INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed_max ON Pcg.eor_employee_id = W4_fed_max.eor_employee_id
-				  --INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = w4_fed_max.Eor_Employee_W4_Fed_Id
-      --            WHERE      CONVERT(DATE, W4_fed_max.effective_date) <= Pcg.as_of_date
-						--	 AND fedid.Effective_DATE<=pcg.as_of_date
-      --                       AND W4_fed_max.is_deleted = 0
-      --            GROUP      BY
-      --             Pcg.timecard_header_id,
-      --             W4_fed_max.eor_employee_id) w4_effective ON Tch.timecard_header_id = W4_effective.timecard_header_id
-      INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_Id = #beakeys.eor_employee_id
+      LEFT JOIN #emp_fed_id fedid ON fedid.Eor_Employee_Id = #beakeys.eor_employee_id
 	  LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON fedid.Eor_Employee_W4_Fed_Id = w4_fed.Eor_Employee_W4_Fed_Id
                                                           AND W4_fed.is_deleted = 0 --  address (perm)
 	  
