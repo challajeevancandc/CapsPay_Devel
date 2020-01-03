@@ -352,7 +352,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				} else {
 					w4FedList.eorEmployeeW4FederalId = parseInt(w4FedList.eorEmployeeW4FederalId);
 				}
-				if (w4FedList.w4FederalNumAllowances == null || w4FedList.w4FederalNumAllowances == '') {
+				if (w4FedList.w4FederalNumAllowances == null || Ext.isEmpty(w4FedList.w4FederalNumAllowances)) {
 					w4FedList.w4FederalNumAllowances = null;
 				} else {
 					w4FedList.w4FederalNumAllowances = parseInt(w4FedList.w4FederalNumAllowances);
