@@ -1020,6 +1020,20 @@ END*/
                       RETURN;
                   END;
 
+				DECLARE @v_prior_reissue BIT =ISNULL((SELECT 1
+				                               FROM CapsPay.Ps_Pay_Sheet ps
+											   JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+											   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+											   WHERE tcha.Adjustment_Type='REISSUE_CHECK_PRIOR'
+											   AND ps.Invoice_Group_Id=@P_Invoice_Group_Id),0)
+				
+				UPDATE ps SET ps.Pay_Date=CONVERT(DATE,GETDATE())
+				FROM CapsPay.Ps_Pay_Sheet ps
+				WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id AND ps.Is_Deleted=0
+				AND @P_Is_Finalize=1 AND ps.Pay_Date!=CONVERT(DATE,GETDATE())
+				AND YEAR(ps.Pay_Date)=YEAR(GETDATE())
+				AND ISNULL(@v_prior_reissue,0)=0
+
                 --Year End Process for W2 Adjustments
                 -- Check for w2 adjustments
                 -- check for eor taxes 
