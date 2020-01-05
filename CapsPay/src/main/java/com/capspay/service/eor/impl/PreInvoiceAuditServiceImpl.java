@@ -332,12 +332,14 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 		
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
-		
+		if (adjustmentType == null) {
+			adjustmentType = "";
+		}
 		if (StringUtils.isBlank(payDate) && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
-		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate()) && adjustmentType != null && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
+		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate()) && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
