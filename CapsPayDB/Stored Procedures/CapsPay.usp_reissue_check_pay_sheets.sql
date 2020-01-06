@@ -1057,6 +1057,12 @@ AS
 				DECLARE @V_Eor_Status VARCHAR(100)
 				DECLARE @V_Total_Net_Amount DECIMAL(18,2)
                 SET @V_Previous_Year = 0;
+				DECLARE @V_Is_Reissue_PY BIT=0;
+				SET @V_Is_Reissue_PY=ISNULL((SELECT TOP 1 1
+	                                FROM CapsPay.Ps_Pay_Sheet ps 
+									JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+									JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+									WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id AND tcha.Adjustment_Type = 'REISSUE_CHECK_PRIOR'),0)
 
                 SELECT     @V_Previous_Year = MIN(CONVERT(INT, (LEFT(CONVERT(CHAR, Pt.orig_pay_year_month), 4))))
                 FROM       Capspay.Ps_Eor_Tax pt
@@ -1108,6 +1114,7 @@ AS
 					   
                    AND (@V_Eor_Status = 'Pre-Close'
                          OR @V_Eor_Status = 'PreClose')
+					AND @V_Is_Reissue_PY = 0
                   BEGIN
                       UPDATE Capspay.Pr_Invoice_Group
                       SET    is_prior_year_w2 = 1,
@@ -1121,7 +1128,7 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = concat(@V_Previous_Year, '-12-29'),
+                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
                              pay_year_month = concat(@V_Previous_Year, '12'),
                              pay_year = @V_Previous_Year,
                              pay_period_d = concat(@V_Previous_Year, '365'),
@@ -1134,8 +1141,8 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = concat(@V_Previous_Year, '-12-29'),
-                             finalized_date = concat(@V_Previous_Year, '-12-29')
+                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                             finalized_date = concat(@V_Previous_Year, '-12-31')
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Eor_Tax

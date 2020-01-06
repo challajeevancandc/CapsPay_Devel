@@ -198,6 +198,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					System.out.println("reissuePayDate: "+reissuePayDate);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, reissuePayDate, result.getStatus(), isFinalized);
 					result.setPayDate(reissuePayDate);
+					gtnService.updateInvoiceGroupPayDate(batchInfo.getInvoiceGroupId(), reissuePayDate, updateUser);
 				}
 				else {
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
@@ -334,11 +335,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (adjustmentType == null) {
 			adjustmentType = "";
 		}
-		if (StringUtils.isBlank(payDate)) {
-			payDate = DateUtil.getCurrentDate();
-		}
-		
-		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
+		if (StringUtils.isBlank(payDate) || DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
@@ -374,9 +371,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				}
 				
 				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
-				if (adjustmentType.equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
-					gtnService.updateInvoiceGroupPayDate(invoiceGroupId, payDate, updateUser);
-				}
 			}
 		}
 		return result;
