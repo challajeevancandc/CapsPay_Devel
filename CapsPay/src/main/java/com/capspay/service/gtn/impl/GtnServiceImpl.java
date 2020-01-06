@@ -1014,4 +1014,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return gtnCalculationDao.processPensionAdjustments(invoiceGroupId, payDate, updateUser);
 	}
 
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public int updateInvoiceGroupPayDate(final Long invoiceGroupId, final String payDate, Integer updateUser) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupPayDate");
+		return gtnCalculationDao.updateInvoiceGroupPayDate(invoiceGroupId, payDate, updateUser);
+	}
 }

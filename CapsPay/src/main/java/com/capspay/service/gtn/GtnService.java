@@ -117,4 +117,6 @@ public interface GtnService {
 	String getPreviousInvoicePayDate(Long batchId) throws Exception;
 	
 	void createPositivesForCustomCreditDebitAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
+	
+	int updateInvoiceGroupPayDate(final Long invoiceGroupId, final String payDate, Integer updateUser) throws Exception;
 }

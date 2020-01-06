@@ -21,6 +21,14 @@ AS
           --
           SET @V_Due_Date = format(GETDATE(), 'yyyy-MM-dd')
 
+		  DECLARE @V_Is_Reissue_PY BIT=0;
+		  SET @V_Is_Reissue_PY=ISNULL((SELECT TOP 1 1
+	                                FROM CapsPay.Ps_Pay_Sheet ps 
+									JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+									JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+									WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id AND tcha.Adjustment_Type = 'REISSUE_CHECK_PRIOR'),0)
+
+
           SELECT     @V_Due_Date = MAX(pb.due_date)
           FROM       Capspay.Pr_Invoice inv
           INNER JOIN Capspay.Pa_Batch pb ON inv.invoice_id = pb.invoice_id
@@ -55,7 +63,7 @@ AS
                  AND ps.invoice_group_id = @P_Invoice_Group_Id
 
           UPDATE Capspay.Ps_Pay_Sheet
-          SET    pay_date = COALESCE(invg.pay_date, invg.due_date),
+          SET    pay_date = CASE WHEN @V_Is_Reissue_PY = 1 THEN CONVERT(DATE,GETDATE()) ELSE COALESCE(invg.pay_date, invg.due_date) END,
                  pay_year = format(COALESCE(invg.pay_date, invg.due_date), 'yyyy'),
                  pay_year_month = format(COALESCE(invg.pay_date, invg.due_date), 'yyyyMM'),
                  pay_period_d = concat(format(COALESCE(invg.pay_date, invg.due_date), 'yyyyMM'), DATEPART(Day, COALESCE(invg.pay_date, invg.due_date))),

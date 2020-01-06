@@ -329,17 +329,16 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
-
 		
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
 		if (adjustmentType == null) {
 			adjustmentType = "";
 		}
-		if (StringUtils.isBlank(payDate) && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
+		if (StringUtils.isBlank(payDate)) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
-		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate()) && !adjustmentType.equals("REISSUE_CHECK_PRIOR")) {
+		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
 			payDate = DateUtil.getCurrentDate();
 		}
 		
@@ -373,9 +372,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
 					runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 				}
-
-				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 				
+				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
+				if (adjustmentType.equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
+					gtnService.updateInvoiceGroupPayDate(invoiceGroupId, payDate, updateUser);
+				}
 			}
 		}
 		return result;
