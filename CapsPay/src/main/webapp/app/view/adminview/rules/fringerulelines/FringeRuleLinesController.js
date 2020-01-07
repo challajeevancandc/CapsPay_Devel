@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesControll
 		
 		if(me.formFieldValues.fringeRuleLineDetailDto.length > 0) {
 			for(var i=0; i < me.formFieldValues.fringeRuleLineDetailDto.length; i ++ ) {
-				if(me.formFieldValues.fringeRuleLineDetailDto[i].capDaily != 0 && me.formFieldValues.fringeRuleLineDetailDto[i].capDaily < me.formFieldValues.fringeRuleLineDetailDto[i].minAmtDaily) {
+				if(me.formFieldValues.fringeRuleLineDetailDto[i].capDaily != 0 && parseInt(me.formFieldValues.fringeRuleLineDetailDto[i].capDaily) < parseInt(me.formFieldValues.fringeRuleLineDetailDto[i].minAmtDaily)) {
 					Helper.showMessage('Information', 'Min amount daily field should not be greater than Cap Daily', null, Ext.MessageBox.INFO);
 					return;
 				}
