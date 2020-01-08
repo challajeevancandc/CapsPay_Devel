@@ -430,7 +430,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				maxWidth : 120,
 				margin : '0 0 0 10',
 				name : 'minAmtDaily'
-			},]
+			}]
 		}]
 	}, {
 		xtype : 'container',
