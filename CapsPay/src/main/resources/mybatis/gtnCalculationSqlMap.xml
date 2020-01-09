@@ -393,13 +393,7 @@
 	 
 	<update id="updateInvoiceGroupPayDate" parameterType="java.util.Map">
 		UPDATE Capspay.Pr_Invoice_Group
-		SET    pay_date = CASE
-		                    WHEN isnull(tcha.adjustment_type, '') = 'REISSUE_CHECK_PRIOR' THEN
-		                      CONVERT(DATE, CONVERT(VARCHAR, YEAR(ps_prev.pay_date))
-		                                    + '-12-31')
-		                    ELSE
-		                      #{payDate}
-		                  END
+		SET    pay_date = CONVERT(DATE, CONVERT(VARCHAR, YEAR(ps_prev.pay_date)) + '-12-31')
 		FROM   CapsPay.Pr_Invoice_Group invg
 		       JOIN CapsPay.Ps_Pay_Sheet ps ON ps.invoice_group_id = invg.invoice_group_id
 		                                       AND invg.is_deleted = 0
@@ -412,8 +406,8 @@
 		       LEFT JOIN CapsPay.Ps_Pay_Sheet ps_prev ON ps_prev.pay_sheet_id = tch_pre.pay_sheet_id
 		                                                 AND ps_prev.is_deleted = 0
 		WHERE  invg.is_deleted = 0
-		       AND invg.invoice_group_id = #{invoiceGroupId}; 
-	
+		       AND invg.invoice_group_id = #{invoiceGroupId} 
+			   AND isnull(tcha.adjustment_type, '') = 'REISSUE_CHECK_PRIOR';
 	 </update>
 	 
 	 <select id="reIssueChecks" parameterType="java.util.Map" resultType="java.lang.String">

@@ -1185,5 +1185,12 @@ import com.symmetry.ste.FederalFilingStatus;
 		invoiceLog.setUpdateUser(updateUser);
 		gtnCalculationDao.saveInvoiceLog(invoiceLog);
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updatePayDateInPaySheet");
+		checkPrintingDao.updatePayDateInPaySheet(checkPrintingDtos);
+	}
 }
 

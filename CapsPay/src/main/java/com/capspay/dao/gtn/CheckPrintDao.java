@@ -47,4 +47,6 @@ public interface CheckPrintDao {
 	PaySheetDto getDuplicateCheckNumbersData(Long invoiceGroupId);
 	
 	void revertCheckNumbersAssignment(Long invoiceGroupId, int userId);
+	
+	void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
 }

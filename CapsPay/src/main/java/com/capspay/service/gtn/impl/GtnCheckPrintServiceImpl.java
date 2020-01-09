@@ -52,7 +52,6 @@ import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
 import com.capspay.utils.reports.InvalidPrinterException;
 import com.capspay.utils.reports.ReportUtil;
-import com.itextpdf.text.log.SysoCounter;
 
 import net.sf.jasperreports.engine.JRParameter;
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -182,6 +181,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		
 		// update invoice group status
 		gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
+		//update pay sheet pay date
+		gtnCalculationService.updatePayDateInPaySheet(checkPrintingDtos);
 		
 		if (!isReprintChecks) {
 			try {

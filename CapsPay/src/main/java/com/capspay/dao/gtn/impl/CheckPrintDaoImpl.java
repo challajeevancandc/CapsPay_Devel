@@ -153,4 +153,9 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		sessionTemplate.update("checkPrintSqlMap.revertCheckNumbersAssignment", params);
 	}
 
+	@Override
+	public void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
+		logger.info("CheckPrintDaoImpl -> updatePayDateInPaySheet");
+		sessionTemplate.update("checkPrintSqlMap.updatePayDateInPaySheet", checkPrintingDtos);
+	}
 }

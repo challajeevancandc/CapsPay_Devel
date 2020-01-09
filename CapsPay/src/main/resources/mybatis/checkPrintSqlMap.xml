@@ -220,4 +220,36 @@
 		EXEC CapsPay.usp_revert_check_number_assignment #{invoiceGroupId}, #{userId};
 	</update>
 	
+	<update id="updatePayDateInPaySheet"  parameterType="java.util.List">
+		<foreach collection="list" item="ig"  separator=";">
+			UPDATE ps
+			SET    ps.updated_by = #{ig.updateUser},
+			       ps.pay_date = #{ig.payDate},
+			       ps.pay_year = DATEPART(Yyyy, #{ig.payDate}),
+			       ps.Pay_Year_Month = concat(DATEPART(Yyyy, #{ig.payDate}), format(DATEPART(MONTH, #{ig.payDate}), '00')),
+			       ps.Pay_Period_D = DATEPART(Yyyy, #{ig.payDate}) * 1000 + DATEPART(Dd, #{ig.payDate}),
+			       ps.Pay_Period_W = DATEPART(Yyyy, #{ig.payDate}) * 100 + DATEPART(Wk, #{ig.payDate}),
+			       ps.Pay_Period_Bw = DATEPART(Yyyy, #{ig.payDate}) * 100 + FLOOR(DATEPART(Wk, #{ig.payDate}) / 2) + DATEPART(Wk, #{ig.payDate}) % 2,
+			       ps.Pay_Period_Sm = DATEPART(Yyyy, #{ig.payDate}) * 100 + CASE
+			                                                                WHEN DATEPART(Dd, #{ig.payDate}) <![CDATA[<=]]> 15 THEN
+			                                                                  ((DATEPART(Mm, #{ig.payDate}) * 2) - 1)
+			                                                                ELSE
+			                                                                  (DATEPART(Mm, #{ig.payDate}) * 2)
+			                                                              END,
+			       ps.Pay_Period_M = concat(DATEPART(Yyyy, #{ig.payDate}), DATEPART(MONTH, #{ig.payDate})),
+			       ps.Pay_Period_Q = DATEPART(Yyyy, #{ig.payDate}) * 100 + DATEPART(Qq, #{ig.payDate}),
+			       ps.Pay_Period_Sa = DATEPART(Yyyy, #{ig.payDate}) * 100 + CASE
+			                                                                WHEN DATEPART(Mm, #{ig.payDate}) <![CDATA[<]]> 7 THEN
+			                                                                  1
+			                                                                ELSE
+			                                                                  2
+			                                                              END
+			FROM   CapsPay.Ps_Pay_Sheet ps
+			       JOIN CapsPay.Pr_Invoice_Group inv ON inv.invoice_group_id = ps.invoice_group_id
+			                                            AND inv.is_deleted = 0
+			WHERE  inv.invoice_group_id = #{ig.invoiceGroupId}
+			       AND inv.is_prior_year_w2 = 0
+			       AND #{ig.isReprintCheck} = 0
+		</foreach>
+	</update>
 </mapper>
