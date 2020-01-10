@@ -296,18 +296,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("printCheckJob - Started");
 		String skipUpdatePaydate = environment.getProperty("SKIP_UPDATE_PAY_DATE");
 		
-		if (job.getIsReprintChecks() != 1) {
-			if (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y")) {
-				int updated = gtnCalculationService.updateInvoiceGroupPayDate(job.getInvoiceGroupId(), job.getPayDate(), job.getUserId());
-				
-				if (!job.getBatchType().equalsIgnoreCase("FEEONLY") && updated < 1) {
-					String errorMessage = "Error updating pay-date before check print";
-					logger.error(errorMessage);
-					job.setErrorMessage(errorMessage);
-					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-					return;
-				}
-			}
+		if (job.getIsReprintChecks() != 1 && (skipUpdatePaydate == null || !skipUpdatePaydate.equals("Y"))) {
+			gtnCalculationService.updateInvoiceGroupPayDate(job.getInvoiceGroupId(), job.getPayDate(), job.getUserId());
 		}
 		
 		Map<String, String> checkPrintParams = new HashMap<String, String>();
