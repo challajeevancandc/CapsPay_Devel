@@ -19,7 +19,8 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Min_Amt_Daily] [decimal] (9, 2) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Fr_Fringe_Line_Detail] ADD CONSTRAINT [PK_Fr_Fringe_Line_Detail] PRIMARY KEY CLUSTERED  ([Fr_Fringe_Line_Detail_Id]) ON [PRIMARY]
