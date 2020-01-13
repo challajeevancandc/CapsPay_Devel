@@ -968,7 +968,9 @@ AS
                  emp_m.ssn AS employee_number,
                  emp_m.gender AS gender,
                  NULL AS caddress,
-                 w4lu.description AS filing_status,
+                 --w4lu.description AS filing_status,
+				CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= ps.pay_date THEN 'Exempt' ELSE w4lu.description end AS filing_status,
                  w4_fed.num_allowances AS num_allowances,
                  concat((isnull(concat(emp_m.last_name, ', '), '')), isnull(emp_m.first_name, ''), (isnull(concat(' ', emp_m.middle_initial), ''))) AS employee_name,
                  #tmp_Gross_Lines.work_state AS work_state,
@@ -1050,7 +1052,10 @@ AS
             cl.client_name
         END,
         emp_m.ssn,
-        loan_out.fed_id
+        loan_out.fed_id,
+		CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= ps.pay_date THEN 'Exempt' ELSE w4lu.description END
+		
 
       INSERT #tmp_report
              (ccustno,

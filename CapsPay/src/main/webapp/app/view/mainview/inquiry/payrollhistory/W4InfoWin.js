@@ -25,21 +25,16 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.W4InfoWin', {
 		items : [{
 			xtype : 'displayfield',
 			fieldLabel : 'Name',
+			labelWidth : 120,
 			itemId : 'nameItemId',
 			name : 'name'
 
 		}, {
 			xtype : 'displayfield',
-			fieldLabel : 'Marital Status',
-			name : 'maritalStatus',
-			renderer : function(value) {
-				if (value == '1') {
-					value = 'Married';
-				} else {
-					value = 'Single';
-				}
-				return value;
-			}
+			fieldLabel : 'Federal Filing Status',
+			labelWidth : 120,
+			name : 'maritalStatus'
+				
 		}, {
 			xtype : 'container',
 			layout : 'column',

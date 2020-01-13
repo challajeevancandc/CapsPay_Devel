@@ -1227,7 +1227,9 @@ AS
                  mast.home_department AS chomedept,
                  '' AS cemppaytype,
                  eor_emp.eor_hire_date AS dHireDate,
-                 w4lu.description AS cmarry,
+                 --w4lu.description AS cmarry,
+				 CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= sheet.pay_date THEN 'Exempt' ELSE w4lu.description end AS cmarry,
                  concat(isnull((eor_emp_addr.state), ''), ' - ', isnull((Capspay.fn_w4_state_tax_info(eor_emp.eor_employee_id, eor_emp_addr.state, eor_emp_addr.effective_date)), '')) AS cmarryst,
                  CAST(w4_fed.num_allowances AS CHAR) AS nfallow,
                  0 AS nsallow,
@@ -1257,6 +1259,7 @@ AS
       LEFT JOIN  Capspay.Aa_Employee_Type emp_type ON eor_emp.employee_type_id = emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON sheet.eor_loan_out_corp_id = loan_out.eor_loan_out_corp_id
       LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON eor_emp.Eor_Employee_Id = w4_fed.Eor_Employee_Id AND w4_fed.Is_Latest=1 AND w4_fed.Is_Deleted = 0
+															AND w4_fed.Eor_Employee_W4_Fed_Id = sheet.Eor_Employee_W4_Fed_Id
       INNER JOIN  Capspay.Eo_Eor_Employee_Address eor_emp_addr ON eor_emp.Eor_Employee_Id = eor_emp_addr.Eor_Employee_Id
                                                                  AND eor_emp_addr.is_latest = 1 AND eor_emp_addr.Addr_Type='P'
 																 AND eor_emp_addr.Is_Deleted=0

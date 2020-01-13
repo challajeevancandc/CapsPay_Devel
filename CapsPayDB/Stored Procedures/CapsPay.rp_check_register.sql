@@ -1559,7 +1559,9 @@ AS
                      1
                  END AS is_corp,
                  eor_emp_addr.state AS res_state,
-                 w4lu.description AS filing_status,
+                 --w4lu.description AS filing_status,
+				 CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= ps.pay_date THEN 'Exempt' ELSE w4lu.description end AS filing_status,
                  w4_fed.num_allowances AS num_allowances,
                  concat('<SPAN STYLE="white-space: pre">', REPLACE(Capspay.rpad('Res State:', 15, '^'), '^', '&nbsp;'), '<b>', REPLACE(Capspay.rpad(eor_emp_addr.state, 20, '^'), '^', '&nbsp;'), '</b>'
                  ,

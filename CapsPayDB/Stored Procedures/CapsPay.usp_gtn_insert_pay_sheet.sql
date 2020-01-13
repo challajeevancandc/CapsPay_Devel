@@ -349,6 +349,10 @@ AS
 			   AND tch.is_deleted = 0
 			   AND ig.invoice_group_id = @P_Invoice_Group_Id 
 
+	UPDATE ps SET ps.State_W4_Effective_Date=w4ps.Effective_Date
+	FROM CapsPay.Ps_Pay_Sheet ps
+	JOIN CapsPay.Eo_Eor_Employee_Pay_Sheet_W4_State w4ps ON w4ps.Pay_sheet_id = ps.Pay_Sheet_Id AND w4ps.Is_Deleted=0
+	WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id;
 
       --Update tc_expense pay_type flags;
       UPDATE Capspay.Tc_Expense

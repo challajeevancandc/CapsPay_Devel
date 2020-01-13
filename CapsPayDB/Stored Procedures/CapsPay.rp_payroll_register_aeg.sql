@@ -4,7 +4,7 @@ SET ANSI_NULLS ON
 GO
 
 
-CREATE PROCEDURE [CapsPay].[rp_payroll_register_aeg] @P_Office             VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_payroll_register_aeg]  @P_Office             VARCHAR(50),
                                                      @P_Client_Ids         VARCHAR(Max),
                                                      @P_Project_Ids        VARCHAR(Max),
                                                      @P_Invoice_Group_From VARCHAR(50),
@@ -31,6 +31,15 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
+
+  IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+  DROP TABLE #tmp_client_id;
+
+  IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+  DROP TABLE #tmp_project_id;
+
+  IF OBJECT_ID('tempdb..#tmpkeys') IS NOT NULL
+  DROP TABLE #tmpkeys;
       -- --------------------------------------------------------------------------------
       -- Target DB:   CAPS_PAYROLL
       --
@@ -248,27 +257,27 @@ AS
            union_number         VARCHAR(20),
            union_description    VARCHAR(70),
            work_state           VARCHAR(50),
-           address1             VARCHAR(50),
-           address2             VARCHAR(50),
+           address1             VARCHAR(100),
+           address2             VARCHAR(100),
            city                 VARCHAR(50),
            state                VARCHAR(50),
            zip                  VARCHAR(50),
-           employee_address     VARCHAR(150),
-           marital_status       VARCHAR(30),
-           marital_status_state VARCHAR(20),
+           employee_address     VARCHAR(500),
+           marital_status       VARCHAR(60),
+           marital_status_state VARCHAR(60),
            exemptions           VARCHAR(50),
            state_allowance      INT,
            pay_freq             VARCHAR(50),
            hire_date            DATE,
            lpayagent            INT,
            cagentno             VARCHAR(10),
-           agent_name           VARCHAR(40),
-           agent_caddr1         VARCHAR(40),
-           agent_caddr2         VARCHAR(40),
-           agent_ccity          VARCHAR(30),
-           agent_cstate         VARCHAR(30),
+           agent_name           VARCHAR(100),
+           agent_caddr1         VARCHAR(100),
+           agent_caddr2         VARCHAR(100),
+           agent_ccity          VARCHAR(50),
+           agent_cstate         VARCHAR(50),
            agent_czip           VARCHAR(10),
-           agent_address        VARCHAR(150),
+           agent_address        VARCHAR(500),
            agent_chomevenue     VARCHAR(10),
            pay_type             VARCHAR(50),
            check_number         VARCHAR(50),
@@ -279,8 +288,8 @@ AS
            check_type           VARCHAR(20),
            bank_number          VARCHAR(10),
            logo_path            VARCHAR(200),
-           user_name            VARCHAR(50),
-           process_center_name  VARCHAR(50),
+           user_name            VARCHAR(100),
+           process_center_name  VARCHAR(150),
            pc_addr_line_1       VARCHAR(100),
            pc_addr_line_2       VARCHAR(100),
            pc_addr_city         VARCHAR(50),
@@ -313,31 +322,31 @@ AS
            csubdiv             VARCHAR(60),
            cssn                VARCHAR(50),
            cempno              VARCHAR(12),
-           cempname            VARCHAR(50),
+           cempname            VARCHAR(200),
            cfedid              VARCHAR(50),
            cempyco             VARCHAR(50),
-           cunionno            VARCHAR(10),
-           cunionname          VARCHAR(100),
+           cunionno            VARCHAR(20),
+           cunionname          VARCHAR(200),
            dworkstart          DATE,
            dworkend            DATE,
            ccustprdno          VARCHAR(20),
            cprddesc            VARCHAR(50),
-           caddr1              VARCHAR(70),
-           caddr2              VARCHAR(70),
+           caddr1              VARCHAR(100),
+           caddr2              VARCHAR(100),
            ccity               VARCHAR(50),
            cstate              VARCHAR(50),
            czip                VARCHAR(10),
-           employee_address    VARCHAR(150),
+           employee_address    VARCHAR(500),
            chomevenue          VARCHAR(100),
            chomedept           VARCHAR(100),
-           cemppaytype         VARCHAR(10),
+           cemppaytype         VARCHAR(20),
            dhiredate           DATE,
-           cmarry              VARCHAR(30),
-           cmarryst            VARCHAR(20),
+           cmarry              VARCHAR(60),
+           cmarryst            VARCHAR(60),
            nfallow             SMALLINT,
            nsallow             SMALLINT,
-           cperfdesc           VARCHAR(100),
-           cpayperiod          VARCHAR(2),
+           cperfdesc           VARCHAR(2000),
+           cpayperiod          VARCHAR(20),
            cworkstate          VARCHAR(100),
            cchkno              VARCHAR(10),
            ctrsno              VARCHAR(10),
@@ -349,20 +358,20 @@ AS
            cdatestr            VARCHAR(500),
            lpayagent           INT,
            cagentno            VARCHAR(10),
-           agent_name          VARCHAR(40),
-           agent_caddr1        VARCHAR(40),
-           agent_caddr2        VARCHAR(40),
-           agent_ccity         VARCHAR(20),
+           agent_name          VARCHAR(150),
+           agent_caddr1        VARCHAR(100),
+           agent_caddr2        VARCHAR(100),
+           agent_ccity         VARCHAR(40),
            agent_cstate        VARCHAR(15),
            agent_czip          VARCHAR(10),
-           agent_address       VARCHAR(150),
+           agent_address       VARCHAR(200),
            agent_chomevenue    VARCHAR(10),
            ccheck_type         VARCHAR(20),
            logo_path           VARCHAR(200),
-           user_name           VARCHAR(50),
-           process_center_name VARCHAR(50),
-           pc_addr_line_1      VARCHAR(100),
-           pc_addr_line_2      VARCHAR(100),
+           user_name           VARCHAR(200),
+           process_center_name VARCHAR(150),
+           pc_addr_line_1      VARCHAR(200),
+           pc_addr_line_2      VARCHAR(200),
            pc_addr_city        VARCHAR(50),
            pc_addr_state       VARCHAR(50),
            pc_addr_zip         VARCHAR(50),
@@ -646,7 +655,9 @@ AS
                                                                                                                                       ', '
                                                                                                                                   END), isnull(emp_addr.state, ''), ' ', isnull(emp_addr.zip, '')) AS
                  employee_address,
-                 w4_lu.description AS marital_status,
+                 --w4_lu.description AS marital_status,
+				 CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= pay_sheet.pay_date THEN 'Exempt' ELSE w4_lu.description end AS marital_status,
                  COALESCE(su_lookup_filing_status.description, state_filing_status.state_tax_item) AS marital_status_state,
                  w4_fed.num_allowances AS exemptions,
                  NULL AS state_allowance,
@@ -740,17 +751,8 @@ AS
                                            AND agent.is_deleted = 0
       LEFT JOIN  Capspay.Aa_Employee_Type emp_type ON emp_type.employee_type_id = emp.employee_type_id
                                                       AND emp_type.is_deleted = 0
-      LEFT JOIN  (SELECT     ps.pay_sheet_id,
-                             MAX(w4_fed_max.eor_employee_id) AS ideor_employee,
-                             MAX(w4_fed_max.effective_date) AS max_effective_date
-                  FROM       Capspay.Ps_Pay_Sheet ps
-                  INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed_max ON ps.eor_employee_id = w4_fed_max.eor_employee_id
-                  WHERE      w4_fed_max.is_deleted = 0
-                             AND w4_fed_max.effective_date <= ps.pay_date
-                  GROUP      BY
-                   ps.pay_sheet_id) w4_effective ON pay_sheet.pay_sheet_id = w4_effective.pay_sheet_id
-      LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON w4_effective.ideor_employee = w4_fed.eor_employee_id
-                                                          AND w4_effective.max_effective_date = w4_fed.effective_date
+	  LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON w4_fed.Eor_Employee_W4_Fed_Id = pay_sheet.Eor_Employee_W4_Fed_Id
+														  AND w4_fed.Eor_Employee_W4_Fed_Id = pay_sheet.Eor_Employee_W4_Fed_Id
       LEFT JOIN  Capspay.Su_Lookup w4_lu ON w4_lu.lookup_name = 'FED_FILING_STATUS'
                                             AND w4_lu.value = w4_fed.filing_status
       LEFT JOIN  (SELECT     ps.pay_sheet_id,

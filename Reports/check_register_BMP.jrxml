@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.196150000000001"/>
-	<property name="ireport.x" value="217"/>
+	<property name="ireport.x" value="156"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -780,11 +780,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Work State:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="cb752499-b6b9-4aad-bdec-8882fd911096" x="452" y="0" width="51" height="12"/>
-					<textElement textAlignment="Right" verticalAlignment="Middle">
+					<reportElement uuid="4ade0476-0021-4470-b6e5-418028fcc0df" stretchType="RelativeToBandHeight" x="452" y="0" width="67" height="12"/>
+					<textElement textAlignment="Right" verticalAlignment="Middle" markup="none">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Marital Status:]]></text>
+					<text><![CDATA[Federal Filing Status:]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
 					<reportElement uuid="c54a9bb5-aa58-49d4-a4c7-12774cd9a77e" x="389" y="0" width="63" height="12"/>
@@ -801,7 +801,8 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{work_days}]]></textFieldExpression>
 				</textField>
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-					<reportElement uuid="896646bd-ceab-4a39-89f3-fa59484b573c" x="507" y="0" width="128" height="12"/>
+					<reportElement uuid="896646bd-ceab-4a39-89f3-fa59484b573c" stretchType="RelativeToTallestObject" x="519" y="0" width="105" height="12"/>
+					<box leftPadding="2"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -831,7 +832,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</band>
 			<band height="22">
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="6364f387-e2ac-4f2d-9b3f-3fe40d8e0ccd" x="507" y="0" width="32" height="12"/>
+					<reportElement uuid="6364f387-e2ac-4f2d-9b3f-3fe40d8e0ccd" x="507" y="0" width="32" height="12">
+						<printWhenExpression><![CDATA[$F{pay_date}.getYear()<2020]]></printWhenExpression>
+					</reportElement>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>

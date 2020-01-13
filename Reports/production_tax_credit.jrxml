@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="production_tax_credit" pageWidth="792" pageHeight="612" orientation="Landscape" columnWidth="756" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" uuid="9932c7d1-169b-4e7b-b349-3e5f4b000f93">
-	<property name="ireport.zoom" value="1.6528925619834718"/>
+	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="240"/>
 	<parameter name="pWorkState_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -666,7 +666,7 @@ $F{cworkstate}.equals("MI")]]></printWhenExpression>
 					<text><![CDATA[Total Hours]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="7a0b1743-30db-48eb-be91-c2d07c004ffe" x="367" y="75" width="30" height="35"/>
+					<reportElement uuid="7a0b1743-30db-48eb-be91-c2d07c004ffe" x="344" y="75" width="30" height="35"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" isBold="true"/>
 					</textElement>
@@ -701,7 +701,7 @@ $F{cworkstate}.equals("MI")]]></printWhenExpression>
 					<text><![CDATA[State Exemptions]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="dcc2f4df-6ce0-455d-ac57-84bdb9896f3e" x="426" y="75" width="90" height="35"/>
+					<reportElement uuid="dcc2f4df-6ce0-455d-ac57-84bdb9896f3e" x="403" y="75" width="90" height="35"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" isBold="true"/>
 						<paragraph leftIndent="5"/>
@@ -709,25 +709,25 @@ $F{cworkstate}.equals("MI")]]></printWhenExpression>
 					<text><![CDATA[Title/Job Description]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="0bbdd9bf-51a6-4a23-b3d9-b1e932c8e4e9" x="397" y="75" width="29" height="35"/>
+					<reportElement uuid="0bbdd9bf-51a6-4a23-b3d9-b1e932c8e4e9" x="374" y="75" width="29" height="35"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Res State]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="0a599237-d6f9-42a4-b813-10a8f136fcf7" x="144" y="75" width="223" height="35"/>
+					<reportElement uuid="0a599237-d6f9-42a4-b813-10a8f136fcf7" x="144" y="75" width="200" height="35"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" isBold="true"/>
 					</textElement>
 					<text><![CDATA[Address]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="97e9134c-e0aa-43f5-a960-e87f8a38d2d7" x="516" y="75" width="32" height="35"/>
+					<reportElement uuid="97e9134c-e0aa-43f5-a960-e87f8a38d2d7" x="493" y="75" width="55" height="35"/>
 					<textElement textAlignment="Center" verticalAlignment="Middle">
 						<font fontName="Arial" isBold="true"/>
 					</textElement>
-					<text><![CDATA[Marital Status]]></text>
+					<text><![CDATA[Federal Filing Status]]></text>
 				</staticText>
 			</band>
 			<band height="165">
@@ -1282,7 +1282,7 @@ $F{cworkstate}.equals("OR")]]></printWhenExpression>
 				<textFieldExpression><![CDATA[$F{cssn}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="79f43356-8649-4bce-8c6d-12cbdc0cbf48" x="397" y="0" width="29" height="11"/>
+				<reportElement uuid="79f43356-8649-4bce-8c6d-12cbdc0cbf48" x="374" y="0" width="29" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
@@ -1302,15 +1302,15 @@ $F{cworkstate}.equals("OR")]]></printWhenExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cempname}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="65172b1b-d0aa-4337-9114-d14e2b6cef09" x="516" y="0" width="32" height="11"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="65172b1b-d0aa-4337-9114-d14e2b6cef09" stretchType="RelativeToBandHeight" x="493" y="0" width="55" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{cmarry}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="be2db9c1-098e-44f8-86c5-a546d71e7729" x="367" y="0" width="30" height="11"/>
+				<reportElement uuid="be2db9c1-098e-44f8-86c5-a546d71e7729" x="344" y="0" width="30" height="11"/>
 				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
@@ -1331,7 +1331,7 @@ $F{cworkstate}.equals("OR")]]></printWhenExpression>
 				<textFieldExpression><![CDATA[$F{nswt}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="4b5343dc-1ef7-43c7-98d0-d4e7cd313453" x="144" y="0" width="223" height="11"/>
+				<reportElement uuid="4b5343dc-1ef7-43c7-98d0-d4e7cd313453" x="144" y="0" width="200" height="11"/>
 				<textElement verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
@@ -1345,7 +1345,7 @@ $F{cworkstate}.equals("OR")]]></printWhenExpression>
 				<textFieldExpression><![CDATA[$F{npaid}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="337083f1-5f47-42d2-b6cd-72938c68d262" x="426" y="0" width="90" height="11"/>
+				<reportElement uuid="337083f1-5f47-42d2-b6cd-72938c68d262" x="403" y="0" width="90" height="11"/>
 				<textElement verticalAlignment="Middle" markup="none">
 					<font fontName="Arial" size="7" isBold="false"/>
 					<paragraph leftIndent="5"/>

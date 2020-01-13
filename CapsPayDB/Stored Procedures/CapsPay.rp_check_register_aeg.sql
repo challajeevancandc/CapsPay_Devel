@@ -1022,7 +1022,9 @@ AS
                  MAX(mast.home_department) AS chomedept,
                  '' AS cemppaytype,
                  MAX(eor_emp.eor_hire_date) AS dHireDate,
-                 MAX(w4lu.description) AS cmarry,
+                 --MAX(w4lu.description) AS cmarry,
+				 CASE WHEN MAX(CONVERT(int,w4_fed.is_fwt_exempt)) = 1
+                           AND MAX(w4_fed.exempt_expiry) >= MAX(sheet.pay_date) THEN 'Exempt' ELSE MAX(w4lu.description) end AS cmarry,
                  isnull(CONVERT(VARCHAR, Capspay.fn_w4_state_tax_info(MAX(eor_emp.eor_employee_id), MAX(eor_emp_addr.state), MAX(eor_emp_addr.effective_date))), '') AS cmarryst,
                  MAX(w4_fed.num_allowances) AS nfallow,
                  0 AS nsallow,

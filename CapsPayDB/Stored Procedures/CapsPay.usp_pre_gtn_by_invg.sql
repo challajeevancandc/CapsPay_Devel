@@ -19,6 +19,12 @@ AS
         WHERE  invoice_group_id = @P_Invoice_Group_Id
                AND is_deleted = 0);
 	  DECLARE @V_Pay_Date DATE;
+	  DECLARE @V_Is_Adjustment BIT=0;
+	  SET @V_Is_Adjustment=ISNULL((SELECT TOP 1 1
+	                                FROM CapsPay.Ps_Pay_Sheet ps 
+									JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+									JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+									WHERE ps.Invoice_Group_Id=@P_Invoice_Group_Id),0)
 
       BEGIN TRY
           SET @P_Proc_Return_Code = 1;
@@ -400,7 +406,7 @@ AS
                                                     AND agent.is_deleted = 0
           LEFT OUTER JOIN(SELECT          ps.eor_employee_id,
                                           MAX(emp_w4_fed.eor_employee_w4_fed_id) AS eor_employee_w4_fed_id,
-                                          MAX(ps_adjust1.origw4paydate) AS origW4PayDate
+                                          MAX(ISNULL(ps_adjust1.origw4paydate,ps.State_W4_Effective_Date)) AS origW4PayDate
                           FROM            Capspay.Ps_Pay_Sheet ps
                           LEFT OUTER JOIN #tmp_invg_paysheets_adjust_1 ps_adjust1 ON ps.pay_sheet_id = ps_adjust1.pay_sheet_id
                           INNER JOIN      Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON ps.eor_employee_id = emp_w4_fed.eor_employee_id
@@ -455,12 +461,13 @@ AS
                  eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id,
                  check_memo = x1.check_memo,
                  eor_employee_address_res_id = COALESCE(x1.eor_employee_address_res_id, ps2.eor_employee_address_res_id),
-                 state_w4_effective_date = CASE
-                                             WHEN x1.origw4paydate < ps2.pay_date THEN
+                 state_w4_effective_date = CASE WHEN @V_Is_Adjustment=0 THEN ps2.State_W4_Effective_Date
+				 ELSE CASE
+                                             WHEN @V_Is_Adjustment=1 AND x1.origw4paydate < ps2.pay_date THEN
                                                x1.origw4paydate
                                              ELSE
                                                NULL
-                                           END,
+                                           END END,
                  eor_employee_address_mail_id = COALESCE(x1.eor_employee_address_mail_id, ps2.eor_employee_address_mail_id)
           FROM   Capspay.Ps_Pay_Sheet ps2,
                  #zz_invg_paysheets x1
