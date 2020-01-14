@@ -336,6 +336,8 @@ public class GtnGrossData implements Serializable {
 	
 	private int numberOfNonWhStates = 0;
 	
+	private int totalExemptForDetroit = 0;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2176,6 +2178,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setTotalTaxableStateWages(BigDecimal totalTaxableStateWages) {
 		this.totalTaxableStateWages = totalTaxableStateWages;
+	}
+
+	public int getTotalExemptForDetroit() {
+		return totalExemptForDetroit;
+	}
+
+	public void setTotalExemptForDetroit(int totalExemptForDetroit) {
+		this.totalExemptForDetroit = totalExemptForDetroit;
 	}
 	
 }

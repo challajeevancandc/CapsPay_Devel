@@ -46,6 +46,7 @@ AS
                                                                   AND W4_state.[state] = @P_State
                                                                   AND CAST(W4_state.effective_date AS DATE) <= @P_Effective_Date
                                                                   AND W4_state.is_deleted = 0
+																  AND W4_state.Internal_Param_Name NOT IN ('SPOUSEEXEMPTION','SELFEXEMPTION','CHILDEXEMPTION')
           INNER JOIN Capspay.Pr_Tax_States tax_states ON W4_state.[state] = Tax_states.state_code
           WHERE      Eor_emp.eor_employee_id = @P_Eor_Employee_Id
                      AND (W4_state.eor_employee_w4_state_id IS NULL
@@ -160,6 +161,7 @@ AS
                       INNER JOIN CapsPay.Symmetry_Taxes_State_Parms w4_state ON W4_state.stateabbrev = @P_State
                                                                            AND W4_state.taxactivationdate <= @P_Effective_Date
                                                                            AND W4_state.taxterminationdate > @P_Effective_Date
+																		   AND W4_state.internalparmname NOT IN ('SPOUSEEXEMPTION','SELFEXEMPTION','CHILDEXEMPTION','TOTALEXEMPTIONS')
                       WHERE      Eor_emp.eor_employee_id = @P_Eor_Employee_Id
 
                       --  return rows

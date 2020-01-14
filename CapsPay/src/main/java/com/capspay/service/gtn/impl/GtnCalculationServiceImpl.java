@@ -359,6 +359,19 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 			
+			//setting total exempts for Detroit Local Tax, Michigan
+			if (!stateW4List.isEmpty() && state.equals("MI")) {
+				boolean isDetroitCity = false;
+				for (GtnStateW4Dto stateW4Dto : stateW4List) {
+					if (stateW4Dto.getInternalParmName().equalsIgnoreCase("PREDOMINANT_CITY") && stateW4Dto.getParmValue().equalsIgnoreCase("1617959")) {
+						isDetroitCity = true;
+					} 
+					if (stateW4Dto.getInternalParmName().equalsIgnoreCase("TOTALEXEMPTIONS") && Integer.parseInt(stateW4Dto.getParmValue()) > 0 && isDetroitCity) {
+						gtnData.setTotalExemptForDetroit(Integer.parseInt(stateW4Dto.getParmValue()));
+					}
+				}
+			}
+			
 			for (GtnStateW4Dto gtnStateW4Dto : stateW4List) {
 				if (("EXEMPT".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName())
 						|| "NONRESCERTIFICATE".equalsIgnoreCase(gtnStateW4Dto.getInternalParmName()))

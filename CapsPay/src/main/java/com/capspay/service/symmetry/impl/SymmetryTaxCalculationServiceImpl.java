@@ -2096,7 +2096,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								// Michigan
 								if (gtnData.getApplicableTaxList().containsKey(tax.getUniqueTaxID())) {
 									boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());
-									ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, 0, new Money(0.0));
+									ste.setCityParameters(getLocationCodeForCityTax(gtnData, fullLocation), false, isResidentLocal, gtnData.getTotalExemptForDetroit(), new Money(0.0));
 								}
 							} else {
 								boolean isResidentLocal = getLocationCodeForCityTax(gtnData, fullLocation).equals(gtnData.getResLocationCode());

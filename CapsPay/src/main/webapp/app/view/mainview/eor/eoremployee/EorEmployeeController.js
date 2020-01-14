@@ -5205,6 +5205,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case '2020_W4':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
+				//Params for Detroit Income Tax
+				case 'SELFEXEMPTION':
+					fields = me.createNumberFieldForDetriot(paramsList[i], i);
+					break;
+				case 'SPOUSEEXEMPTION':
+					fields = me.createNumberFieldForDetriot(paramsList[i], i);
+					break;
+				case 'CHILDEXEMPTION':
+					fields = me.createNumberFieldForDetriot(paramsList[i], i);
+					break;
+				case 'TOTALEXEMPTIONS':
+					fields = me.createNumberFieldForTotalExempt(paramsList[i], i);
+					break;
 
 				default:
 					console.log('REPORT PARAMETER NOT FOUND!');
@@ -5444,6 +5457,157 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		});
 		if (record.get('paramValue') != '') {
 			Ext.ComponentQuery.query('#customnf' + i)[0].setValue(record.get('paramValue'));
+		}
+		return genericNumberField;
+	},
+	
+	createNumberFieldForDetriot : function(record, i, defaultValues) {
+		defaultValues = null;
+		var genericNumberField = Ext.create('Ext.form.Panel', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			border : false,
+			reference : 'eorEmployeeW4StateForm' + i,
+			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeW4State Id',
+				hidden : true,
+				reference : 'eorEmployeeW4StateId' + i,
+				value : record.get('eorEmployeeW4StateId'),
+				name : 'eorEmployeeW4StateId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'internalParamName',
+				hidden : true,
+				name : 'internalParamName',
+				value : record.get('internalParamName'),
+				anchor : '70%'
+			}, {
+				xtype : 'numberfield',
+				labelSeparator : '',
+				labelWidth : 160,
+				minWidth : 500,
+				margin : '5 0 0 0',
+				hideTrigger : true,
+				keyNavEnabled : false,
+				mouseWheelEnabled : false,
+				fieldLabel : record.get('description'),
+				value : record.get('defaultValue'),
+				name : 'paramValue',
+				reference : record.get('internalParamName'),
+				itemId : 'nf' + i,
+				listeners : {
+					blur : 'onCalculateTotalExempt'
+				}
+			}, {
+				xtype : 'label',
+				width : 17,
+				margin : '10 0 0 2',
+				cls : 'info-icon',
+				listeners : {
+					render : function(p) {
+						var theElem = p.getEl();
+						var theTip = Ext.create('Ext.tip.Tip', {
+							html : record.get('helpText'),
+							margin : '10 0 0 20',
+							shadow : false
+						});
+
+						p.getEl().on('mouseover', function() {
+							theTip.showAt(theElem.getX(), theElem.getY());
+						});
+
+						p.getEl().on('mouseleave', function() {
+							theTip.hide();
+						});
+					}
+				}
+			}]
+		});
+		if (record.get('paramValue') != '') {
+			Ext.ComponentQuery.query('#nf' + i)[0].setValue(record.get('paramValue'));
+		}
+		return genericNumberField;
+	},
+	
+	onCalculateTotalExempt : function() {
+		var me = this;
+		var selfExempt = parseFloat(me.lookupReference('SELFEXEMPTION').getValue());
+		var spouseExempt = parseFloat(me.lookupReference('SPOUSEEXEMPTION').getValue());
+		var childExempt = parseFloat(me.lookupReference('CHILDEXEMPTION').getValue());
+		var total = selfExempt + spouseExempt + childExempt;
+		me.lookupReference('TOTALEXEMPTIONS').setValue(total);
+	},
+	
+	createNumberFieldForTotalExempt : function(record, i, defaultValues) {
+		defaultValues = null;
+		var genericNumberField = Ext.create('Ext.form.Panel', {
+			layout : {
+				type : 'column',
+				pack : 'start'
+			},
+			border : false,
+			reference : 'eorEmployeeW4StateForm' + i,
+			items : [{
+				xtype : 'customtextfield',
+				fieldLabel : 'eorEmployeeW4State Id',
+				hidden : true,
+				reference : 'eorEmployeeW4StateId' + i,
+				value : record.get('eorEmployeeW4StateId'),
+				name : 'eorEmployeeW4StateId',
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'internalParamName',
+				hidden : true,
+				name : 'internalParamName',
+				value : record.get('internalParamName'),
+				anchor : '70%'
+			}, {
+				xtype : 'numberfield',
+				labelSeparator : '',
+				labelWidth : 160,
+				minWidth : 500,
+				margin : '5 0 0 0',
+				hideTrigger : true,
+				keyNavEnabled : false,
+				mouseWheelEnabled : false,
+				fieldLabel : record.get('description'),
+				value : record.get('defaultValue'),
+				name : 'paramValue',
+				reference : record.get('internalParamName'),
+				readOnly : true,
+				itemId : 'nf' + i
+			}, {
+				xtype : 'label',
+				width : 17,
+				margin : '10 0 0 2',
+				cls : 'info-icon',
+				listeners : {
+					render : function(p) {
+						var theElem = p.getEl();
+						var theTip = Ext.create('Ext.tip.Tip', {
+							html : record.get('helpText'),
+							margin : '10 0 0 20',
+							shadow : false
+						});
+
+						p.getEl().on('mouseover', function() {
+							theTip.showAt(theElem.getX(), theElem.getY());
+						});
+
+						p.getEl().on('mouseleave', function() {
+							theTip.hide();
+						});
+					}
+				}
+			}]
+		});
+		if (record.get('paramValue') != '') {
+			Ext.ComponentQuery.query('#nf' + i)[0].setValue(record.get('paramValue'));
 		}
 		return genericNumberField;
 	},
