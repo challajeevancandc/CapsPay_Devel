@@ -222,6 +222,18 @@
 	
 	<update id="updatePayDateInPaySheet"  parameterType="java.util.List">
 		<foreach collection="list" item="ig"  separator=";">
+			;WITH pyc
+			     AS (SELECT DISTINCT
+			                ps.invoice_group_id,
+			                1 AS is_py_reissue
+			         FROM   CapsPay.Ps_Pay_Sheet ps
+			         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+			                                                  AND tch.is_deleted = 0
+			         JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+			                                                              AND tcha.is_deleted = 0
+			         WHERE  ps.invoice_group_id = #{ig.invoiceGroupId}
+			                AND tcha.adjustment_type = 'REISSUE_CHECK_PRIOR')
+			
 			UPDATE ps
 			SET    ps.updated_by = #{ig.updateUser},
 			       ps.pay_date = #{ig.payDate},
@@ -247,8 +259,10 @@
 			FROM   CapsPay.Ps_Pay_Sheet ps
 			       JOIN CapsPay.Pr_Invoice_Group inv ON inv.invoice_group_id = ps.invoice_group_id
 			                                            AND inv.is_deleted = 0
+			       LEFT JOIN pyc ON pyc.invoice_group_id = ps.invoice_group_id
 			WHERE  inv.invoice_group_id = #{ig.invoiceGroupId}
-			       AND inv.is_prior_year_w2 = 0
+			       AND (inv.is_prior_year_w2 = 0
+                		OR ISNULL(pyc.is_py_reissue, 0) = 1)
 			       AND #{ig.isReprintCheck} = 0
 		</foreach>
 	</update>
