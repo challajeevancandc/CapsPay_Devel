@@ -103,6 +103,17 @@ AS
 		JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id AND emp.Is_Deleted=0
 		WHERE pf.Pay_Frequency IS NULL AND ig.Invoice_Group_Id=@P_Invoice_Group_Id
 
+		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		DROP TABLE #emp_fed_id
+
+		CREATE TABLE #emp_fed_id
+		(Eor_Employee_W4_Fed_Id BIGINT,
+		 Eor_Employee_Id BIGINT,
+		 Effective_DATE DATE);
+
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id, Effective_DATE)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details @P_Invoice_Group_Id,NULL,NULL,@P_Pay_Date;
+
       INSERT INTO Capspay.Ps_Pay_Sheet
                   (invoice_group_id,
                    eor_employee_id,
@@ -234,12 +245,9 @@ AS
                                                                                                              AND addr2.eor_employee_id = emp.eor_employee_id)
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loc_corp ON loc_corp.eor_loan_out_corp_id = emp.eor_loan_out_corp_id
                                                           AND loc_corp.is_deleted = 0
-      LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON emp_w4_fed.eor_employee_id = emp.eor_employee_id
-                                                              AND emp_w4_fed.is_latest = 1
-                                                              AND emp_w4_fed.is_deleted = 0
+      LEFT JOIN  #emp_fed_id emp_w4_fed ON emp_w4_fed.eor_employee_id = emp.eor_employee_id
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
-                                                         AND emp_m.is_deleted = 0
-		
+                                                         AND emp_m.is_deleted = 0		
       INNER JOIN #tmp_employee_pf emppf ON emppf.Eor_Employee_Id = emp.Eor_Employee_Id
 	  WHERE      ig.invoice_group_id = @P_Invoice_Group_Id
                  AND ig.is_deleted = 0

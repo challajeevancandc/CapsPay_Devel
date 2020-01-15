@@ -20,54 +20,18 @@ AS
           SET @P_Effective_Date = @P_Effective_Date + ' 23:59:59'
           SET @P_Address_Effective_Date = @P_Address_Effective_Date + ' 23:59:59';
 
-          WITH eor_employee_w4_fed
-               AS (SELECT TOP(1) iemp_w4_fed.eor_employee_w4_fed_id
-                   FROM   Capspay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
-                   WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
-                          AND iemp_w4_fed.is_deleted = 0
-                          AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Effective_Date
-                          AND YEAR(@P_Effective_Date) < 2020
-                          AND NOT EXISTS(SELECT 1
-                                         FROM   CapsPay.Eo_Eor_Employee_W4_Fed ifed
-                                         WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
-                                                AND ifed.is_current_w4_federal = 1
-                                                AND ifed.is_deleted = 0)
-                   ORDER  BY
-                     iemp_w4_fed.effective_date DESC
-                   UNION
-                   SELECT TOP(1) iemp_w4_fed.eor_employee_w4_fed_id
-                   FROM   Capspay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
-                   WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
-                          AND iemp_w4_fed.is_deleted = 0
-                          AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Effective_Date
-                          AND YEAR(@P_Effective_Date) < 2020
-						  AND iemp_w4_fed.Is_Current_W4_Federal = 0
-                   ORDER  BY
-                     iemp_w4_fed.effective_date DESC
-                   UNION
-                   SELECT TOP(1) iemp_w4_fed.eor_employee_w4_fed_id
-                   FROM   Capspay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
-                   WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
-                          AND iemp_w4_fed.is_deleted = 0
-                          AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Effective_Date
-                          AND YEAR(@P_Effective_Date) >= 2020
-                          AND iemp_w4_fed.is_current_w4_federal = 1
-                   ORDER  BY
-                     iemp_w4_fed.effective_date DESC
-                   UNION
-                   SELECT TOP(1) iemp_w4_fed.eor_employee_w4_fed_id
-                   FROM   Capspay.Eo_Eor_Employee_W4_Fed iemp_w4_fed
-                   WHERE  iemp_w4_fed.eor_employee_id = @P_Eor_Employee_Id
-                          AND iemp_w4_fed.is_deleted = 0
-                          AND CAST(iemp_w4_fed.effective_date AS DATE) <= @P_Effective_Date
-                          AND YEAR(@P_Effective_Date) >= 2020
-                          AND NOT EXISTS(SELECT 1
-                                         FROM   CapsPay.Eo_Eor_Employee_W4_Fed ifed
-                                         WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
-                                                AND ifed.is_current_w4_federal = 1
-                                                AND ifed.is_deleted = 0)
-                   ORDER  BY
-                     iemp_w4_fed.effective_date DESC)
+		DECLARE @V_Pay_Date DATE=CONVERT(DATE,GETDATE());
+
+		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		DROP TABLE #emp_fed_id;
+
+		CREATE TABLE #emp_fed_id
+		(Eor_Employee_W4_Fed_Id BIGINT);
+
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,NULL,@P_Eor_Employee_Id,@P_Effective_Date;
+
+
           SELECT          emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
@@ -110,7 +74,7 @@ AS
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_perm_addr ON emp_perm_addr.eor_employee_id = @P_Eor_Employee_Id
                                                                            AND emp_perm_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_States res_tax_states ON emp_perm_addr.[state] = res_tax_states.state_code
-          INNER JOIN      eor_employee_w4_fed x1 ON emp_w4_fed.eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id
+          INNER JOIN      #emp_fed_id x1 ON emp_w4_fed.eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id
           INNER JOIN      (SELECT TOP(1) iemp_perm_addr.eor_employee_address_id
                            FROM   Capspay.Eo_Eor_Employee_Address iemp_perm_addr
                            WHERE  iemp_perm_addr.eor_employee_id = @P_Eor_Employee_Id

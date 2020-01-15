@@ -20,6 +20,16 @@ AS
            error_message VARCHAR(MAX),
            iswarning     BIT DEFAULT 0
         );
+	 DECLARE @V_Pay_Date DATE=CONVERT(DATE,GETDATE());
+
+		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		DROP TABLE #emp_fed_id
+
+		CREATE TABLE #emp_fed_id
+		(Eor_Employee_W4_Fed_Id BIGINT,Eor_Employee_Id BIGINT, Effective_Date DATE);
+
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id, Effective_Date)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,@P_Batch_Id,NULL,@V_Pay_Date;
 
       -- Automatic match of timecards if possible
       IF OBJECT_ID('tempdb..#zz_tch_employees') IS NOT NULL
@@ -826,7 +836,7 @@ AS
                                                              AND ISNULL(emp_addr.country, '') != 'US'
       INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed emp_fed ON emp_fed.eor_employee_id = tch.eor_employee_id
                                                            AND emp_fed.is_deleted = 0
-                                                           AND emp_fed.is_latest = 1
+	  INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = emp_fed.Eor_Employee_W4_Fed_Id
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = emp_addr.eor_employee_id
                                                 AND emp.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee_Master empm ON empm.eor_employee_master_id = emp.eor_employee_master_id

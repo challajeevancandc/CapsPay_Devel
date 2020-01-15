@@ -13,7 +13,25 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
+
+	  DECLARE @V_Effective_Date DATE;
+
+	  SELECT @V_Effective_Date=Pay_Date
+	  FROM CapsPay.Ps_Pay_Sheet
+	  WHERE Check_Number=@P_Check_Number;
+
+	  SET @V_Effective_Date = ISNULL(@V_Effective_Date,GETDATE());
+      
+		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		DROP TABLE #emp_fed_id
+
+		CREATE TABLE #emp_fed_id
+		(Eor_Employee_W4_Fed_Id BIGINT);
+
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,NULL,@P_Eor_Employee_Id,@V_Effective_Date;
+
           IF(@P_Check_Number IS NULL)
             BEGIN
                 SELECT          TOP 1 eor_w4_fed.filing_status AS maritalStatus,
@@ -34,12 +52,12 @@ AS
                                           '0'
                                       END AS additionalAllowances
                 FROM            Capspay.Eo_Eor_Employee_W4_Fed eor_w4_fed
-                INNER Hash JOIN Capspay.Eo_Eor_Employee_W4_State eor_w4_state ON eor_w4_fed.eor_employee_id = eor_w4_state.eor_employee_id
+				INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = eor_w4_fed.Eor_Employee_W4_Fed_Id
+                INNER JOIN Capspay.Eo_Eor_Employee_W4_State eor_w4_state ON eor_w4_fed.eor_employee_id = eor_w4_state.eor_employee_id
                                                                                  AND eor_w4_state.internal_param_name IN('REGULARALLOWANCES', 'ADDITIONALWITHHOLDING')
                                                                                  AND eor_w4_state.is_deleted = 0
-                WHERE           eor_w4_fed.eor_employee_id = @P_Eor_Employee_Id
+				WHERE           eor_w4_fed.eor_employee_id = @P_Eor_Employee_Id
                                 AND eor_w4_fed.is_deleted = 0
-                                AND eor_w4_fed.is_latest = 1
             END
           ELSE IF(@P_Check_Number IS NOT NULL)
             BEGIN

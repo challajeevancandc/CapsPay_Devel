@@ -17,10 +17,23 @@ AS
                eor_id
         FROM   Capspay.Pr_Invoice_Group
         WHERE  invoice_group_id = @P_Invoice_Group_Id
-               AND is_deleted = 0)
+               AND is_deleted = 0);
+	  DECLARE @V_Pay_Date DATE;
 
       BEGIN TRY
           SET @P_Proc_Return_Code = 1;
+		  SET @V_Pay_Date =(SELECT Pay_Date FROM CapsPay.Pr_Invoice_Group WHERE Invoice_Group_Id=@P_Invoice_Group_Id);
+
+		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		DROP TABLE #emp_fed_id
+
+		CREATE TABLE #emp_fed_id
+		(Eor_Employee_W4_Fed_Id BIGINT,
+		 Eor_Employee_Id BIGINT,
+		 Effective_DATE DATE);
+
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id, Effective_DATE)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details @P_Invoice_Group_Id,NULL,NULL,@V_Pay_Date;
 
           -- Delete Errors and Warnings From pr_Invoice message for this Invoice Group
           UPDATE inv_msgs
@@ -391,6 +404,7 @@ AS
                           FROM            Capspay.Ps_Pay_Sheet ps
                           LEFT OUTER JOIN #tmp_invg_paysheets_adjust_1 ps_adjust1 ON ps.pay_sheet_id = ps_adjust1.pay_sheet_id
                           INNER JOIN      Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON ps.eor_employee_id = emp_w4_fed.eor_employee_id
+						  INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = emp_w4_fed.Eor_Employee_W4_Fed_Id
                                                                                        AND ps.is_deleted = 0
                                                                                        AND emp_w4_fed.is_deleted = 0
                           WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
@@ -1908,13 +1922,7 @@ AS
                                                        AND etype.is_deleted = 0
           WHERE      ig.is_deleted = 0
                      AND ig.invoice_group_id = @P_Invoice_Group_Id
-                     AND fed.eor_employee_w4_fed_id = (SELECT TOP(1) eor_employee_w4_fed_id
-                                                       FROM   Capspay.Eo_Eor_Employee_W4_Fed t2
-                                                       WHERE  t2.eor_employee_id = emp.eor_employee_id
-                                                              AND t2.is_deleted = 0
-                                                              AND CAST(t2.effective_date AS DATE) <= ig.pay_date
-                                                       ORDER  BY
-                                                        t2.effective_date DESC)
+                     AND fed.eor_employee_w4_fed_id = (SELECT Eor_Employee_W4_Fed_Id FROM #emp_fed_id)
                      AND w4.eor_employee_w4_state_id = (SELECT TOP(1) eor_employee_w4_state_id
                                                         FROM   Capspay.Eo_Eor_Employee_W4_State t3
                                                         WHERE  t3.eor_employee_id = emp.eor_employee_id

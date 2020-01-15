@@ -35,7 +35,18 @@ AS
           DECLARE @V_Pay_Frequency VARCHAR(5)
           DECLARE @V_Eor_Employee_Address_Res_Id BIGINT
           DECLARE @V_Eor_Employee_Address_Mail_Id BIGINT
-          DECLARE @V_Eor_Employee_W4_Fed_Id INT
+          DECLARE @V_Eor_Employee_W4_Fed_Id INT;
+
+		  DECLARE @V_Pay_Date DATE=CONVERT(DATE,GETDATE());
+
+		 IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		 DROP TABLE #emp_fed_id
+
+		 CREATE TABLE #emp_fed_id
+		 (Eor_Employee_W4_Fed_Id BIGINT);
+
+		 INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id)
+		 EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,NULL,@P_Eor_Employee_Id_To,@V_Pay_Date;
 
           SELECT @V_Last_Name = Emp_m.last_name,
                  @V_First_Name = Emp_m.first_name,

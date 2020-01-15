@@ -22,6 +22,15 @@ AS
               OR @P_Effective_Date IS NULL
             RETURN;
 
+		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
+		DROP TABLE #emp_fed_id
+
+		CREATE TABLE #emp_fed_id
+		(Eor_Employee_W4_Fed_Id BIGINT);
+
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,NULL,@P_Eor_Employee_Id,@P_Effective_Date;
+
           IF OBJECT_ID('tempdb..#tmp_state_parms') IS NOT NULL
             DROP TABLE #tmp_state_parms;
 
@@ -111,8 +120,8 @@ AS
                 INTO       #tmp_state_parms1
                 FROM       Capspay.Eo_Eor_Employee eor_emp
                 INNER JOIN Capspay.Pr_Tax_States tax_states ON Tax_states.state_code = @P_State
-                                                               AND Tax_states.is_default_fed_w4 = 1
-                INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON Eor_emp.eor_employee_id = W4_fed.eor_employee_id
+                                                               AND Tax_states.is_default_fed_w4 = 1                
+				INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON Eor_emp.eor_employee_id = W4_fed.eor_employee_id
                                                                     AND CAST(W4_fed.effective_date AS DATE) <= @P_Effective_Date
                                                                     AND W4_fed.is_deleted = 0
                 INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON Sym.stateabbrev = @P_State
@@ -124,14 +133,7 @@ AS
                                                                 AND Sym.taxactivationdate <= @P_Effective_Date
                                                                 AND Sym.taxterminationdate > @P_Effective_Date
                 WHERE      Eor_emp.eor_employee_id = @P_Eor_Employee_Id
-                           AND W4_fed.eor_employee_w4_fed_id = (SELECT W4_fed2.eor_employee_w4_fed_id
-                                                                FROM   Capspay.Eo_Eor_Employee_W4_Fed w4_fed2
-                                                                WHERE  W4_fed2.eor_employee_id = Eor_emp.eor_employee_id
-                                                                       AND CAST(W4_fed2.effective_date AS DATE) <= @P_Effective_Date
-                                                                       AND W4_fed2.is_deleted = 0
-                                                                ORDER  BY
-                                                                 W4_fed2.effective_date DESC
-													OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY)
+                           AND W4_fed.eor_employee_w4_fed_id = (SELECT Eor_Employee_W4_Fed_Id FROM #emp_fed_id)
 
                 SET @V_Parm_Rows = @@ROWCOUNT;
 
