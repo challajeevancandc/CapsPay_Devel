@@ -1126,7 +1126,7 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Eor_Tax
-                      SET    pay_year_month = 201712 --Every year for W2 adjustment this has to be updated.
+                      SET    pay_year_month = concat(@V_Previous_Year, '12') --Every year for W2 adjustment this has to be updated.
                       FROM   Capspay.Ps_Eor_Tax tax
                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                                           AND tch.is_deleted = 0
