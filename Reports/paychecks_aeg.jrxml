@@ -883,7 +883,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textElement>
 					<font size="7"/>
 				</textElement>
-				<textFieldExpression><![CDATA["$"+$F{fed_additional_wh}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{fed_additional_wh}==null?"":"$"+$F{fed_additional_wh}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="f167ee90-52bd-45ad-bc14-9ab0cad76b87" x="490" y="3" width="39" height="9"/>
