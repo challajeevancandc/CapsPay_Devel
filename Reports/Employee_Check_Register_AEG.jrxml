@@ -460,7 +460,7 @@ $P{pUserId}]]>
 					<textElement>
 						<font fontName="Times New Roman" size="8"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{cmarry}+ " / " + $F{nfallow}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{cmarry} +  ($F{nfallow}==null?"":"/"+$F{nfallow})]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="3e909ab0-fd25-486b-a9ff-42ea8ca3c473" x="401" y="16" width="216" height="10"/>

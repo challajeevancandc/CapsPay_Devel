@@ -84,6 +84,9 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 	
 	@Column(name = "Deductions")
 	private BigDecimal currentW4FederalDeductions;
+	
+	@Column(name = "Num_Allowances")
+    private String currentW4FederalNumAllowances;
 
 	public Long getEorEmployeeCurrentW4FederalId() {
 		return eorEmployeeCurrentW4FederalId;
@@ -260,4 +263,13 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 	public void setCurrentW4FederalDeductions(BigDecimal currentW4FederalDeductions) {
 		this.currentW4FederalDeductions = currentW4FederalDeductions;
 	}
+
+	public String getCurrentW4FederalNumAllowances() {
+		return currentW4FederalNumAllowances;
+	}
+
+	public void setCurrentW4FederalNumAllowances(String currentW4FederalNumAllowances) {
+		this.currentW4FederalNumAllowances = currentW4FederalNumAllowances;
+	}
+	
 }

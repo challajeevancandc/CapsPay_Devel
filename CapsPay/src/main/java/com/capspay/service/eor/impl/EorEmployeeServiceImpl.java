@@ -726,6 +726,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalDeleted(0);
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalIsLatest(1);
 					eorEmployeeCurrentW4Federal.setIsCurrentW4Federal(1);
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalNumAllowances(null);
 					
 					if (eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() == null || eorEmployeeCurrentW4Federal.getEorEmployeeCurrentW4FederalId() == 0) {
 						EorEmployeeCurrentW4Federal defaultEorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
