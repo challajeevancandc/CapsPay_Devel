@@ -195,12 +195,13 @@ public interface GtnCalculationDao {
 	
 	String processPensionAdjustments(Long invoiceGroupId, String payDate, Integer updateUser);
 
-	List<GtnStateW4Dto> getCurrentFedW4Info(Integer eorEmployeeId, String payDate);
+	String getPreviousInvoicePayDate(Long batchId);
 
 	void updatePaySheetForFMS(Long paySheetId, String fileRefId);
 
 	void updatePaySheetForFMSIsOverride(Long paySheetId);
 
-	String getPreviousInvoicePayDate(Long batchId);
-
+	List<GtnStateW4Dto> getCurrentFedW4Info(Integer eorEmployeeId, String payDate);
+	
+	int getTotalExemptFromStateW4(Integer eorEmployeeId, String stateCode, String payDate);
 }

@@ -365,10 +365,11 @@ import com.symmetry.ste.FederalFilingStatus;
 				for (GtnStateW4Dto stateW4Dto : stateW4List) {
 					if (stateW4Dto.getInternalParmName().equalsIgnoreCase("PREDOMINANT_CITY") && stateW4Dto.getParmValue().equalsIgnoreCase("1617959")) {
 						isDetroitCity = true;
-					} 
-					if (stateW4Dto.getInternalParmName().equalsIgnoreCase("TOTALEXEMPTIONS") && Integer.parseInt(stateW4Dto.getParmValue()) > 0 && isDetroitCity) {
-						gtnData.setTotalExemptForDetroit(Integer.parseInt(stateW4Dto.getParmValue()));
 					}
+				}
+				if (isDetroitCity) {
+					int totalExempt = gtnCalculationDao.getTotalExemptFromStateW4(gtnData.getEorEmployeeId(), state, gtnData.getPayDate());
+					gtnData.setTotalExemptForDetroit(totalExempt);
 				}
 			}
 			

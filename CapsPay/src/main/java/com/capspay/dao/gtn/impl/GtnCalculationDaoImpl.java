@@ -756,4 +756,14 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		String invoiceDate = sessionTemplate.selectOne("gtnCalculationSqlMap.getPreviousInvoicePayDate", batchId);
 		return invoiceDate;
 	}
+	
+	@Override
+	public int getTotalExemptFromStateW4(final Integer eorEmployeeId, final String stateCode, final String payDate) {
+		logger.info("GtnCalculationDaoImpl -> getTotalExemptFromStateW4");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("payDate", payDate);
+		params.put("stateCode", stateCode);
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getTotalExemptFromStateW4", params);
+	}
 }

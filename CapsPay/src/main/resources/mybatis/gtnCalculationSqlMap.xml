@@ -754,5 +754,25 @@
 		                                                              )
 		WHERE   eor_emp.eor_employee_id = #{eorEmployeeId};
 	</select>
+	
+	<select id="getTotalExemptFromStateW4" parameterType="java.util.Map" resultType="java.lang.Integer">
+		<![CDATA[SELECT Value
+		FROM   CapsPay.Eo_Eor_Employee_W4_State
+		WHERE  eor_employee_id = #{eorEmployeeId}
+		       AND state = #{stateCode}
+		       AND is_deleted = 0
+		       AND CAST(effective_date AS DATE) <= #{payDate}
+		       AND internal_param_name = 'TOTALEXEMPTIONS'
+		UNION all
+		SELECT 0 AS value
+		WHERE NOT EXISTS
+		(SELECT 1
+		FROM   CapsPay.Eo_Eor_Employee_W4_State
+		WHERE  eor_employee_id = #{eorEmployeeId}
+		       AND state = #{stateCode}
+		       AND is_deleted = 0
+		       AND CAST(effective_date AS DATE) <= #{payDate}
+		       AND internal_param_name = 'TOTALEXEMPTIONS') ]]>
+	</select>
 	 
 </mapper>
