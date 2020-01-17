@@ -26,7 +26,6 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
-import com.capspay.utils.DateUtil;
 
 
 @Service(value = "batchService")
@@ -196,13 +195,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				}
 				if (StringUtils.isBlank(batchDto.getArrivalDate())) {
 					batchDto.setArrivalDate(null);
-				} else {
-					if (batchDto.getOfficeId() == 3 && !batchDto.getArrivalDate().substring(11).equals("00:00:00")) {
-						if (batchDto.getArrivalDate().contains("T")) {
-							batchDto.setArrivalDate(batchDto.getArrivalDate().replace("T", " "));
-						}
-						batchDto.setArrivalDate(DateUtil.convertESTtoPST(batchDto.getArrivalDate()));
-					}
 				}
 				BeanUtils.copyProperties(batchDto, batch);
 				

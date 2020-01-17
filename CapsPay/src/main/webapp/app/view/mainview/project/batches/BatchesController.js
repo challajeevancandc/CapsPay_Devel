@@ -955,12 +955,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 			me.lookupReference('shootDaysCmb').clearValue();
 			
-			//convert PST to EST when processed office is NY
-			if(selectedRecord.get('officeId') == 3 && selectedRecord.get('arrivalDate').substring(11) != '00:00:00') {
+			var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
+			if(processingOfficeCmb.getRawValue().indexOf("NY") == 0) {
 				var offset = -5.0;
 				var clientDate = new Date(selectedRecord.data.arrivalDate);
 				var utc = clientDate.getTime() + (clientDate.getTimezoneOffset() * 60000);
-				var serverDate = new Date(utc + (3600000*offset));				
+				var serverDate = new Date(utc + (3600000*offset));
+				console.log(serverDate.toLocaleString());
+				
 				me.lookupReference('txtArrivalDate').setValue(serverDate);
 			}
 			
