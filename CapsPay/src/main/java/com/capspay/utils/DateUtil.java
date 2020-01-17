@@ -5,6 +5,7 @@ import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.TimeZone;
 
 public class DateUtil {
 	static SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd");
@@ -71,5 +72,14 @@ public class DateUtil {
 	public static int getYear(String strDate) throws ParseException {
 		Date date = sdf.parse(strDate);
 		return Integer.parseInt(new SimpleDateFormat("yyyy").format(date));
+	}
+	
+	public static String convertESTtoPST(String strDate) throws Exception {
+		SimpleDateFormat s = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss");
+		Date d = s.parse(strDate);
+		// set timezone to SimpleDateFormat
+		s.setTimeZone(TimeZone.getTimeZone("PST"));
+		// return Date in required format with timezone as String
+		return s.format(d);
 	}
 }
