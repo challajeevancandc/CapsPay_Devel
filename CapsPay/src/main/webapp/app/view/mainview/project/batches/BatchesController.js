@@ -955,17 +955,16 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 			me.lookupReference('shootDaysCmb').clearValue();
 			
-			var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
-			if(processingOfficeCmb.getRawValue().indexOf("NY") == 0) {
+			//convert PST to EST when processed office is NY
+			if(selectedRecord.get('officeId') == 3 && selectedRecord.get('arrivalDate').substring(11) != '00:00:00') {
 				var offset = -5.0;
 				var clientDate = new Date(selectedRecord.data.arrivalDate);
 				var utc = clientDate.getTime() + (clientDate.getTimezoneOffset() * 60000);
-				var serverDate = new Date(utc + (3600000*offset));
-				console.log(serverDate.toLocaleString());
-				
+				var serverDate = new Date(utc + (3600000*offset));				
 				me.lookupReference('txtArrivalDate').setValue(serverDate);
 			}
 			
+			me.lookupReference('txtHiddenArrivalDate').setValue(selectedRecord.get('arrivalDate'));
 			var batchDefaultStore = me.getStore('batchDefaultListStore');
 			batchDefaultStore.getProxy().setExtraParams({
 				batchId : selectedRecord.get('batchId')
@@ -979,6 +978,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				}
 			});
 		}
+	},
+	
+	onChangeArrivalDate : function() {
+		var me = this;
+		me.lookupReference('txtHiddenArrivalDate').setValue(me.lookupReference('txtArrivalDate').getRawValue());
 	},
 
 	onClearBtnClick : function() {
@@ -1150,7 +1154,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.payDate = me.lookupReference('payDate').getValue();
 		formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
 		formValues.submittedDate = me.lookupReference('txtSubmittedDate').getValue();
-		formValues.arrivalDate = me.lookupReference('txtArrivalDate').getValue();
+		formValues.arrivalDate = me.lookupReference('txtHiddenArrivalDate').getValue();
 		formValues.payrollSourceId = me.lookupReference('payrollSourceCmb').getValue();
 		formValues.isDoNotDisplayChecks = batchesForm1.isDoNotDisplayChecks;
 		formValues.eCAD = batchesForm1.eCAD;
