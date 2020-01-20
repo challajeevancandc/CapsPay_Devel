@@ -212,6 +212,15 @@ public class BatchDaoImpl implements BatchDao {
 		payrollSourceDtoList = sessionTemplate.selectList("batchSqlMap.getPayrollSourceComboList");
 		return payrollSourceDtoList;
 	}
+	
+	@Override
+	public void updateBatchArrivalDate(Long batchId, String arrivalDate) {
+		logger.info("BatchDaoImpl -> updateBatchArrivalDate");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("arrivalDate", arrivalDate);
+		sessionTemplate.update("batchSqlMap.updateBatchArrivalDate", params);
+	}
 
 	/*@Override
 	public Long getOpenBatchForProjectId(Integer projectId) {

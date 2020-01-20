@@ -117,7 +117,12 @@ AS
                       Pb.is_reviewed AS Isreviewed,
                       Pb.is_cfwt_exempt AS Iscfwtexempt,
 					  format(Pb.Submitted_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS submittedDate,
-					  format(Pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS arrivalDate,
+					  CASE
+                        WHEN ofc.Office_Abrev = 'NY' THEN
+                          format(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Date_Time)), 'yyyy-MM-dd HH:mm:ss')
+                        ELSE
+                          format(pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss')
+                      END AS arrivalDate,
 					  pb.Payroll_Soruce_Id AS payrollSourceId,
 					  ps.Payroll_Source AS payrollSource,
 					  pb.Is_Do_Not_Display_Checks AS isDoNotDisplayChecks,

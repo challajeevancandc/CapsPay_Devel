@@ -213,6 +213,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 					batch.setCreatedUser(batchDto.getCreatedUser());
 					batch.setisDoNotDisplayChecks(0);
 					batch = batchDao.saveOrUpdateBatch(batch);
+					batchDao.updateBatchArrivalDate(batch.getBatchId(), batch.getArrivalDate());
 					
 					if (batch.getBatchId() > 0) {
 						BeanUtils.copyProperties(batch, batchDto);
@@ -254,7 +255,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 						batch.setUpdateCount(batchDto.getUpdateCount() + 1);
 						batch.setUpdateDatetime(new Date());
 						batch = batchDao.saveOrUpdateBatch(batch);
-						
+						batchDao.updateBatchArrivalDate(batchDto.getBatchId(), batchDto.getArrivalDate());
 						BeanUtils.copyProperties(batch, batchDto);
 					}
 				}

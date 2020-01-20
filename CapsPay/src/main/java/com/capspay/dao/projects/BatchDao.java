@@ -41,6 +41,8 @@ public interface BatchDao {
 	void updateBatchStatus(Long batchId, String batchStatus, Integer updateUserId);
 	
 	List<PayrollSourceDto> getPayrollSourceComboList();
+	
+	void updateBatchArrivalDate(Long batchId, String arrivalDate);
 
 	//Long getOpenBatchForProjectId(Integer projectId);
 }
