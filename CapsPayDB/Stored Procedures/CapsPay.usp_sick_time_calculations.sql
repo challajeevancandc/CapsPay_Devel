@@ -28,7 +28,10 @@ AS
                                                               OR (sw.client_id = sr.clientid
                                                                   AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
                                                               OR (sr.eoremployeeid IS NULL
-                                                                  AND sr.clientid IS NULL))-- Standard sick rule
+                                                                  AND sr.clientid IS NULL
+																  AND sr.pool_sick_time_accrual_rule_id IS NULL
+																  AND sr.client_employee_sick_time_accrual_id IS NULL
+																  AND sr.client_sick_time_rule_id IS NULL))-- Standard sick rule
                                                         AND sr.city = sw.city
                                                         AND sr.is_deleted = 0
                                                         AND sr.is_active = 1
@@ -57,7 +60,10 @@ AS
                                                          OR (sw.client_id = sr.clientid
                                                              AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
                                                          OR (sr.eoremployeeid IS NULL
-                                                             AND sr.clientid IS NULL))-- Standard sick rule
+                                                             AND sr.clientid IS NULL
+															 AND sr.pool_sick_time_accrual_rule_id IS NULL
+																  AND sr.client_employee_sick_time_accrual_id IS NULL
+																  AND sr.client_sick_time_rule_id IS NULL))-- Standard sick rule
             LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id = ps.client_id
                                                     AND rg.eor_employee_id = ps.eor_employee_id
                                                     AND rg.rule_id = sr.rule_id
@@ -94,7 +100,10 @@ AS
                                                                 OR (hist.client_id = swsr.clientid
                                                                     AND swsr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
                                                                 OR (swsr.eoremployeeid IS NULL
-                                                                    AND swsr.clientid IS NULL))-- Standard sick rule
+                                                                    AND swsr.clientid IS NULL
+																	AND swsr.pool_sick_time_accrual_rule_id IS NULL
+																  AND swsr.client_employee_sick_time_accrual_id IS NULL
+																  AND swsr.client_sick_time_rule_id IS NULL))-- Standard sick rule
                     JOIN   (SELECT     ig.client_id,
                                        ps.eor_employee_id,
                                        sickRule.rule_id,
@@ -135,7 +144,10 @@ AS
                                                                                 OR (sheet.client_id = sickRule.clientid
                                                                                     AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
                                                                                 OR (sickRule.eoremployeeid IS NULL
-                                                                                    AND sickRule.clientid IS NULL))-- Standard sick rule
+                                                                                    AND sickRule.clientid IS NULL
+																					AND sickRule.pool_sick_time_accrual_rule_id IS NULL
+																  AND sickRule.client_employee_sick_time_accrual_id IS NULL
+																  AND sickRule.client_sick_time_rule_id IS NULL))-- Standard sick rule
                             WHERE      ps.is_deleted = 0
                                        AND ig.is_sent_to_accounting = 1
                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -274,7 +286,10 @@ AS
                                                              OR (sw.client_id = sr.clientid
                                                                  AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
                                                              OR (sr.eoremployeeid IS NULL
-                                                                 AND sr.clientid IS NULL))-- Standard sick rule
+                                                                 AND sr.clientid IS NULL
+																 AND sr.pool_sick_time_accrual_rule_id IS NULL
+																  AND sr.client_employee_sick_time_accrual_id IS NULL
+																  AND sr.client_sick_time_rule_id IS NULL))-- Standard sick rule
                    GROUP  BY
                     sw.client_id,
                     sw.eor_employee_id,
@@ -547,22 +562,7 @@ AS
         pool_sick_time_accrual_rule_id,
         client_sick_time_pool_id
 
-      --UPDATE Pws
-      --SET    pws.firstworkeddate = fempwd.work_start_date
-      --FROM   #first_work_date_empwd fempwd
-      --       JOIN #tmp_sick_data pws ON fempwd.client_id = pws.clientid
-      --                                  AND fempwd.eor_employee_id = pws.eoremployeeid
-      --                                  AND fempwd.work_state = pws.workstate
-      --                                  AND fempwd.city = pws.city
-      --WHERE  Pws.firstworkeddate != fempwd.work_start_date
-      --UPDATE Pws
-      --SET    pws.firstworkeddate = fempwd.work_start_date
-      --FROM   #first_work_date_empwd_pool fempwd
-      --       JOIN #tmp_sick_data pws ON fempwd.client_sick_time_pool_id = pws.client_sick_time_pool_id
-      --                                  AND fempwd.eor_employee_id = pws.eoremployeeid
-      --                                  AND fempwd.work_state = pws.workstate
-      --                                  AND fempwd.city = pws.city
-      --WHERE  Pws.firstworkeddate != fempwd.work_start_date AND pws.client_sick_time_pool_id IS NOT NULL
+
       IF OBJECT_ID('tempdb.#tmp_emp_weekly_work_details') IS NOT NULL
         TRUNCATE TABLE #tmp_emp_weekly_work_details;
 
@@ -668,15 +668,18 @@ AS
                                       END
       FROM   #tmp_sick_rls srls
                  JOIN      #tmp_sick_accrual_rule sr ON sr.state = srls.workstate
-                                                        AND ((sr.pool_sick_time_accrual_rule_id IS NOT NULL
+                                                        AND ((ISNULL(srls.pool_sick_time_accrual_rule_id,0)!=0
                                                               AND srls.clientId = sr.clientid)
                                                               OR (srls.eorEmployeeId = sr.eoremployeeid
                                                                   AND srls.clientId = sr.clientid
-                                                                  AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
+                                                                  AND ISNULL(srls.client_employee_sick_time_accrual_id,0)!=0) -- Client emp sick rule
                                                               OR (srls.clientId = sr.clientid
-                                                                  AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
+                                                                  AND ISNULL(srls.client_sick_time_rule_id,0)!=0) -- Client sick rule
                                                               OR (sr.eoremployeeid IS NULL
-                                                                  AND sr.clientid IS NULL))-- Standard sick rule
+                                                                  AND sr.clientid IS NULL
+																  AND ISNULL(srls.pool_sick_time_accrual_rule_id,0)=0
+																  AND ISNULL(srls.client_employee_sick_time_accrual_id,0)=0
+																  AND ISNULL(srls.client_sick_time_rule_id,0)=0))-- Standard sick rule
                                                         AND ISNULL(sr.city,'') = ISNULL(srls.city,'')
                                                         AND sr.is_deleted = 0
                                                         AND sr.is_active = 1
@@ -3017,7 +3020,8 @@ AS
              sickRule.all_years_worked_hours
       FROM   #tmp_pool_final_data sickRule
       WHERE  sickRule.pool_accrual_id IS NULL
-             AND sickRule.is_pool = 1;
+             AND sickRule.is_pool = 1
+			 AND sickRule.client_sick_time_pool_id IS NOT NULL;
 
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
 
@@ -3072,7 +3076,8 @@ AS
                ELSE
                  0
              END = 1
-             AND sickRule.is_pool = 1;
+             AND sickRule.is_pool = 1
+			 AND sickRule.client_sick_time_pool_id IS NOT NULL;
 
       INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
                   (client_sick_time_pool_id,
