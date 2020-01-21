@@ -2576,7 +2576,7 @@ AS
       LEFT JOIN #pool_work_days poolmindays ON aggr.client_sick_time_pool_id = poolmindays.client_sick_time_pool_id
                                                AND aggr.eoremployeeid = poolmindays.eor_employee_id
                                                AND aggr.rule_id = poolmindays.rule_id
-      WHERE     aggr.is_pool = 1
+      WHERE     aggr.is_pool = 1 AND aggr.clientId IS NULL
 
       SELECT fdt.*,
              row_number()
@@ -2984,7 +2984,7 @@ AS
                                 AND prev_data = 1);
 
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
-
+	  
       -- Load new Processed data
       INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair
                   (client_sick_time_pool_id,
@@ -3065,7 +3065,8 @@ AS
              sickRule.all_years_worked_hours
       FROM   #tmp_pool_final_data sickRule
       WHERE  sickRule.pool_accrual_id IS NULL
-             AND sickRule.is_pool = 1;
+             AND sickRule.is_pool = 1
+			 AND sickRule.clientId IS NULL;
 
       SET @V_Row_Count = @V_Row_Count + @@ROWCOUNT;
 
