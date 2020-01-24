@@ -38,7 +38,16 @@ AS
                                  AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < @P_Effective_Date THEN
                               1
                             ELSE
-                              emp_w4_fed.filing_status
+                              CASE
+                                WHEN emp_w4_fed.filing_status = 5 AND emp_w4_fed.Is_Current_W4_Federal = 1 THEN
+                                  1
+                                WHEN emp_w4_fed.filing_status = 6 AND emp_w4_fed.Is_Current_W4_Federal = 1 THEN
+                                  2
+                                WHEN emp_w4_fed.filing_status = 7 AND emp_w4_fed.Is_Current_W4_Federal = 1 THEN
+                                  5
+                                ELSE
+                                  emp_w4_fed.filing_status
+                              END
                           END AS filingStatus,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
