@@ -1142,7 +1142,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}
 				
 			}
-			expenseList.addAll(projectEmpExpences);
 		}
 				
 		return expenseList;
