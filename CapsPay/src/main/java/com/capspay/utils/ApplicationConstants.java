@@ -89,6 +89,7 @@ public class ApplicationConstants {
 	public static final String PWD_ENCRYPT_KEY="#PWD#";
 	public static final String INVALID_USER = "User not found";
 	public static final String USER_INFO = "USER_INFO";
+	public static final String SECURITY_ROLE = "Security";
 	public static final Integer FLAT_8_PERCENTAGE = 8;
 	public static final String  CAPS_FILE="CAPS_FILE";
 	public static final String  CREDIT_TYPE_FULL="full";
