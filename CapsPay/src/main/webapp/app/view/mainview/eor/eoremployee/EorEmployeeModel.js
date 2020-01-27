@@ -184,6 +184,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"statusId" : "T",
 				"statusDescription" : "Terminated"
+			}, {
+				"statusId" : "D",
+				"statusDescription" : "Draft"
 			}]
 		},
 		// For Filing Status Combo List
