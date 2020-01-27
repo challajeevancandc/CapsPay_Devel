@@ -201,8 +201,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else if (locationStateCode.equals("36")) {
 					//The New York Employer Compensation Expense Tax
 					ste.setECET(locationGrossDetail.getLocationCode(), Money.zero(), new Rate(0.00), getMoney(locationGrossDetail.getWages()), gtnData.getIsExemptLocal() == 1);
-					ste.getECETCalc(locationGrossDetail.getLocationCode());
-					ste.getECETSupplementalCalc(locationGrossDetail.getLocationCode());
+					//ste.getECETCalc(locationGrossDetail.getLocationCode());
+					//ste.getECETSupplementalCalc(locationGrossDetail.getLocationCode());
 				} else if ((locationStateCode.equals("53") && gtnData.getEorId() == 1) || (gtnData.getResStateCode().equals("53") && gtnData.getEorId() == 3)) {
 					// Check Washington insurance
 					// (int numberEmployees, Rate employerElectedPercentage, Money
@@ -1794,7 +1794,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_TRUST_FUND_FEE, new Rate(0), false);	//Rate is EOR specific
 				break;
 			case "53":
-				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.WASHINGTON_RATE_CLASS_1_THRU_19_EMPLOYMENT_ADMIN_FUND, new Rate(0), false);	
+				if (localTaxCode.equals("-000-0000-ER_SUTA_SC-052")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.WASHINGTON_RATE_CLASS_1_40_EMPLOYMENT_ADMIN_FUND, new Rate(0), false);
+				} else {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.WASHINGTON_RATE_CLASS_1_THRU_19_EMPLOYMENT_ADMIN_FUND, new Rate(0), false);
+				}
 				break;
 			case "72":
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.PUERTO_RICO_SPECIAL_ASSESSMENT_TAX, new Rate(0), false);		
