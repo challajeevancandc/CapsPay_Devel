@@ -491,6 +491,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtSSN').focus(false, 10);
 		var stateStore = me.getStore('stateComboList');
 		stateStore.filter('iso', 'US');
+		me.getStore('employeeTypeComboList').load();
 		var tbEorEmployeeTab = me.lookupReference('tbEorEmployeeTab');
 		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
 			me.lookupReference('feldsetW4Federal').disable();
@@ -601,6 +602,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		} else {
 			txtLastName.enable();
 			txtFirstName.enable();
+		}
+	},
+	
+	checkIsCorpEmployeePaidOrNot : function(isEmployeePaid) {
+		var me = this;
+		var txtEorCorpFEIN = me.lookupReference('txtEorCorpFEIN');
+		var txtEorCorpName = me.lookupReference('txtEorCorpName');
+		if (isEmployeePaid == 1 && !Permission.getIsMasterAdmin() && !Permission.isUserAuthorized('EorEmployee_Allow_Federal_CorpName', null)) {
+			txtEorCorpFEIN.disable();
+			txtEorCorpName.disable();
+		} else {
+			txtEorCorpFEIN.enable();
+			txtEorCorpName.enable();
 		}
 	},
 
@@ -1049,6 +1063,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
+						me.checkIsCorpEmployeePaidOrNot(eorEmployeeDataRecord.get('isEmployeePaid'));
 					} else {
 						me.lookupReference('dspCurrentCorporation').setValue('');
 					}
