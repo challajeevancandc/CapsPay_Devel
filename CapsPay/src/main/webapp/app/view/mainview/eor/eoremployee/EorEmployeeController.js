@@ -535,7 +535,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtSSN').focus(false, 10);
 		var stateStore = me.getStore('stateComboList');
 		stateStore.filter('iso', 'US');
-		me.getStore('employeeTypeComboList').load();
 		var tbEorEmployeeTab = me.lookupReference('tbEorEmployeeTab');
 		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
 			me.lookupReference('feldsetW4Federal').disable();
