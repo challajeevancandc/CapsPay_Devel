@@ -809,7 +809,7 @@ import com.symmetry.ste.FederalFilingStatus;
 						|| (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")
 								&& !GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2)))) {
 					// Exclude Non-withholding state taxes (SIT)
-					if (!GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2))) {
+					if (!GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2)) || isOptOut == 1) {
 						continue;
 					}
 				}
