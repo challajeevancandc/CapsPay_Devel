@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	prevEorEmployeeI9 : null,
 	prevEorEmployeeEmergencyContact : null,
 	deleteCorpState : [],
-
+	isPaidEmployee : 0,
 	onTabChange : function(tab, newTab, currentTab) {
 		var me = this;
 		var eorEmployeeId = me.lookupReference('eorEmployeeId');
@@ -1109,10 +1109,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('unlockSSN').setValue(0);
 					me.lookupReference('lockSSN').setValue(0);
 					me.unlockSSNVerified(eorEmployeeDataRecord.get('isSsnVerified'));
-
+                    me.isPaidEmployee = eorEmployeeDataRecord.get('isEmployeePaid');
 					if (eorEmployeeDataRecord.get('eorEmployeeCorporationId') != null && eorEmployeeDataRecord.get('employeeTypeId') == 2) {
 						me.loadEorEmployeeCorporation(eorEmployeeDataRecord.get('eorEmployeeCorporationId'));
-						me.checkIsCorpEmployeePaidOrNot(eorEmployeeDataRecord.get('isEmployeePaid'));
 					} else {
 						me.lookupReference('dspCurrentCorporation').setValue('');
 					}
@@ -1558,7 +1557,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					stateCorpStore.filter('iso', eorEmployeeCorpRecord.get('country'));
 					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);
 					me.lookupReference('dspCurrentCorporation').setValue(eorEmployeeCorpRecord.get('corpName'));
-
+					me.checkIsCorpEmployeePaidOrNot(me.isPaidEmployee);
 					var corpStateListStore = me.getStore('eorEmployeeCorpStateList');
 					corpStateListStore.getProxy().setExtraParams({
 						eorEmployeeCorporationId : eorEmployeeCorpRecord.get('eorEmployeeCorporationId')
