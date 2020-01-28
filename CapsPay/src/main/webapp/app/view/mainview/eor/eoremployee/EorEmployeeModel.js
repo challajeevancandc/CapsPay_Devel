@@ -71,7 +71,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 		// For Employee Type Combo List
 		employeeTypeComboList : {
 			model : 'CapsPay.model.common.EmployeeType',
-			autoLoad : false,
+			autoLoad : true,
 			autoDestroy : true,
 			proxy : {
 				type : 'ajax',
