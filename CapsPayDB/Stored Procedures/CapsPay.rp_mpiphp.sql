@@ -1382,8 +1382,8 @@ AS
                  END AS Gender,
                  isnull(format(eem.birth_date, 'MMddyyyy'), '') AS Birth_date,
                  1 AS Weeks_worked,
-                 isnull(format(pcGross.work_start_date, 'MMddyyyy'), '') AS Period_begin_date,
-                 isnull(format(pcGross.work_end_date, 'MMddyyyy'), '') AS Period_end_date,
+                 isnull(pcGross.work_start_date, '') AS Period_begin_date,
+                 isnull(pcGross.work_end_date, '') AS Period_end_date,
                  #fringe_Data.qual_period,
                  pcGross.g_calc_pay_rate AS Pay_rate,
                  0.00
@@ -1815,13 +1815,13 @@ AS
                                     AND #mpi_Data.qual_period = #mpip_Keys_Agg.qual_period;
 
       UPDATE #mpi_data
-      SET    contract_name = REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), 'Æ', ''''),
-             corp_name = REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), 'Æ', ''''),
-             client_name = REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), 'Æ', ''''),
-             proj_name = REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), 'Æ', ''''),
-             address_1 = REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), 'Æ', ''''),
-             address_2 = REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), 'Æ', ''''),
-             city = REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), 'Æ', '''');
+      SET    contract_name = REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), 'Ã†', ''''),
+             corp_name = REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), 'Ã†', ''''),
+             client_name = REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), 'Ã†', ''''),
+             proj_name = REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), 'Ã†', ''''),
+             address_1 = REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), 'Ã†', ''''),
+             address_2 = REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), 'Ã†', ''''),
+             city = REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), 'Ã†', '''');
 
       IF OBJECT_ID('tempdb..mpi_data') IS NOT NULL
         DROP TABLE Tempdb..Mpi_Data;
@@ -1985,8 +1985,8 @@ AS
                      gender,
                      birth_date,
                      weeks_worked,
-                     period_begin_date,
-                     period_end_date,
+                     ISNULL(format(CONVERT(DATE,period_begin_date), 'MMddyyyy'), '') AS period_begin_date,
+                     ISNULL(format(CONVERT(DATE,period_end_date), 'MMddyyyy'), '') AS period_end_date,
                      effective_scale_rate,
                      iap_hours AS iap_hours,
                      iap_amount AS iap_amount,
@@ -2020,8 +2020,8 @@ AS
                gender,
                birth_date,
                weeks_worked,
-               period_begin_date,
-               period_end_date,
+               ISNULL(format(CONVERT(DATE,period_begin_date), 'MMddyyyy'), ''),
+               ISNULL(format(CONVERT(DATE,period_end_date), 'MMddyyyy'), ''),
                effective_scale_rate,
                effective_scale_rate,
                iap_hours,
