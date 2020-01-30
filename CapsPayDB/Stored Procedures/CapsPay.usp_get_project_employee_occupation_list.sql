@@ -13,7 +13,9 @@ AS
           SELECT     Occ.occupation_id AS Occupationid,
                      Occ.effective_date AS Effectivedate,
                      Sched.schedule_code AS Schedulecode,
+
                      Sched_occ.occ_code AS Occupationcode,
+					 
                      Occ.schedule_occupation_id AS Contractunionscheduleoccupationid,
                      Occ.pay_rate AS Payrate,
                      Occ.rate_units AS Rateunits,
@@ -59,7 +61,9 @@ AS
                      Occ.project_employee_id AS Projectemployeeid,
                      Occ.is_deleted AS Deleted,
                      Occ.update_count AS Updatecount,
-                     Occ.updated_by AS Updateuser
+                     Occ.updated_by AS Updateuser,
+					 IIF((SELECT DISTINCT Occupation_Id FROM CapsPay.Tc_Timecard_Header WHERE Occupation_Id =occ.Occupation_Id AND Is_Deleted=0) IS NULL, 'false', 'true') AS occInUse,
+					 sched_occ.Description AS description
           FROM       Capspay.Em_Project_Employee proj_emp
           INNER JOIN Capspay.Em_Occupation occ ON Proj_emp.project_employee_id = Occ.project_employee_id
           INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Occ.schedule_occupation_id = Sched_occ.schedule_occupation_id
@@ -67,10 +71,11 @@ AS
           INNER JOIN Capspay.Hg_Schedule sched ON Sched.schedule_id = Sched_occ.schedule_id
           WHERE      Occ.is_deleted = 0
                      AND Occ.project_employee_id = @P_Project_Employee_Id
-      ORDER BY Occ.Occupation_id Offset 0 Rows FETCH Next 8 Rows Only
-      END Try
+      ORDER BY Occ.Occupation_id OFFSET 0 ROWS FETCH NEXT 8 ROWS ONLY
+      
+      END TRY
 
-      BEGIN Catch
+      BEGIN Catch 
           THROW;
       END Catch
   END

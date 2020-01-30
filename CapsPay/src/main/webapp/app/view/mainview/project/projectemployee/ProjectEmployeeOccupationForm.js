@@ -135,7 +135,25 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 					fieldLabel : 'updateCount',
 					hidden : true,
 					name : 'updateCount'
+				},{
+					xtype : 'hiddenfield',
+					width : '1%',
+					name : 'description'
+				},{
+					xtype : 'hiddenfield',
+					width : '1%',
+					name : 'occInUse'
 				}, {
+					xtype : 'displayfield',
+					fieldLabel : '',
+					width : 130,
+					fieldCls : 'displayfield-crew',
+					listConfig : {
+						minWidth : 350
+					},
+					hidden : true,
+					reference : 'contractUnionScheduleOccupationDspField',
+				},  {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : '',
