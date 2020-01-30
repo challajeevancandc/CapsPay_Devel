@@ -56,8 +56,11 @@ public class ProjectEmployeeOccupationDto implements Serializable {
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private Boolean occInUse;
 	
 	private String occupationCode;
+	
+	private String description;
 
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
@@ -450,5 +453,22 @@ public class ProjectEmployeeOccupationDto implements Serializable {
 	public void setOccupationCode(String occupationCode) {
 		this.occupationCode = occupationCode;
 	}
+
+	public Boolean getOccInUse() {
+		return occInUse;
+	}
+
+	public void setOccInUse(Boolean occInUse) {
+		this.occInUse = occInUse;
+	}
+
+	public String getDescription() {
+		return description;
+	}
+
+	public void setDescription(String description) {
+		this.description = description;
+	}
+	
 
 }

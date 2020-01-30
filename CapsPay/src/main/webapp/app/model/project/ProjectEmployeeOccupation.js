@@ -149,6 +149,15 @@ Ext.define('CapsPay.model.project.ProjectEmployeeOccupation', {
 	}, {
 		name : 'updateUser',
 		type : 'int'
+	},{
+		name : 'occInUse',
+		type : 'boolean'
+	},{
+		name : 'occupationCode',
+		type : 'string'
+	},{
+		name : 'description',
+		type : 'string'
 	}, {
 		name : 'updateDatetime',
 		type : 'date',
