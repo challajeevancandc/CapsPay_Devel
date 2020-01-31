@@ -613,14 +613,24 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('contractUnoinScheduleOccupationCmb').hide();
 					me.lookupReference('contractUnionScheduleOccupationDspField').setValue(occupationModel.data.description)
 					me.lookupReference('contractUnionScheduleOccupationDspField').show();
+					deleteOcc.setDisabled(true);
 				} else {
 					me.lookupReference('contractUnionScheduleOccupationDspField').hide();
 					me.lookupReference('contractUnoinScheduleOccupationCmb').show();
+					var deleteOcc = me.lookupReference('deleteOcc');
+					deleteOcc.setDisabled(false);
 				}
 			} else {
-				me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
-				me.lookupReference('contractUnionScheduleOccupationDspField').hide();
-				me.lookupReference('contractUnoinScheduleOccupationCmb').show();
+				if(me.modifiedRecords && me.modifiedRecords.length == 0) {
+					console.log("Refresh call");
+				} else {
+					me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
+					me.lookupReference('contractUnionScheduleOccupationDspField').hide();
+					me.lookupReference('contractUnoinScheduleOccupationCmb').show();
+					var deleteOcc = me.lookupReference('deleteOcc');
+					deleteOcc.setDisabled(false);
+				}
+				
 			}
 		}
 	},
