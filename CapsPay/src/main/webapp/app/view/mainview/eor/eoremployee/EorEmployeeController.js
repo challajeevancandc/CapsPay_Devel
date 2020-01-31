@@ -1728,6 +1728,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 			w4FederalIsLatest = false;
 			var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
+			eorEmployeeCorp.fedId = me.lookupReference('txtEorCorpFEIN').getValue();
+			eorEmployeeCorp.corpName = me.lookupReference('txtEorCorpName').getValue();
 			eorEmployeeCorp.eorId = eorId;
 			eorEmployeeCorp.deleted = 0;
 
@@ -2339,6 +2341,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				w4FederalIsLatest = false;
 				currentW4FederalIsLatest = false;
 				var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
+				eorEmployeeCorp.fedId = me.lookupReference('txtEorCorpFEIN').getValue();
+				eorEmployeeCorp.corpName = me.lookupReference('txtEorCorpName').getValue();
 				eorEmployeeCorp.eorId = eorId;
 				eorEmployeeCorp.deleted = 0;
 
