@@ -24,17 +24,17 @@ AS
 /*
 
 DECLARE @RC int
-DECLARE @P_Eor_Id varchar(50) = '1'
+DECLARE @P_Eor_Id varchar(50) = '3'
 DECLARE @P_Client_Id varchar(50) 
 DECLARE @P_Project_Id varchar(50) 
-DECLARE @P_Ssn_From varchar(12) = '091607153'
-DECLARE @P_Ssn_To varchar(12) = '091607153'
+DECLARE @P_Ssn_From varchar(12) = '000000000'
+DECLARE @P_Ssn_To varchar(12) = '999999999'
 
-DECLARE @P_Year char(4) = '2018'
+DECLARE @P_Year char(4) = '2019'
 DECLARE @P_Rpt_Fmt varchar(50) = 'TXT'
 DECLARE @P_User_Id varchar(50)  = '707'
-DECLARE @P_Is_Reissued varchar(10) = '1'
-DECLARE @P_Is_Static varchar(10) = '1'
+DECLARE @P_Is_Reissued varchar(10) = '0'
+DECLARE @P_Is_Static varchar(10) = '0'
 DECLARE @P_W2_Type varchar(10) = '0'
 
 EXECUTE @RC = [CapsPay].[rp_w2_tax_export_2_wide] 
@@ -107,6 +107,9 @@ GO
 
       IF OBJECT_ID('tempdb..#tmp_la_sit_exclude') IS NOT NULL
         DROP TABLE #tmp_ee_taxes;
+
+		IF OBJECT_ID('tempdb..#tmp_canadian_deductions') IS NOT NULL
+        DROP TABLE #tmp_canadian_deductions;
 
 
       IF OBJECT_ID('tempdb..#tmp_ee_taxes') IS NOT NULL
@@ -1147,6 +1150,11 @@ join capspay.pr_tax_type tt (NOLOCK)
               is_state,
               is_local
 
+			  -- 2020-01-02
+			  -- SELECT * FROM #tmp_ee_taxes;
+
+
+
 			  /*
 		IF ISNULL(@P_W2_Type, '0') = '0'					
 		BEGIN
@@ -1223,6 +1231,15 @@ join capspay.pr_tax_type tt (NOLOCK)
               dt.description,
               dc.description
 			HAVING SUM(tcd.amount) != 0
+
+
+
+
+
+
+
+
+
 			/*
             UNION ALL
             SELECT     ee.eor_employee_id AS ideor_employee,
@@ -1461,6 +1478,10 @@ join capspay.pr_tax_type tt (NOLOCK)
             INTO   #tmp_w2_raw
             FROM   #tmp_ee_taxes;
 
+			-- 2020-01-02
+			-- select * from #tmp_w2_raw;
+
+
             SELECT ideor_employee,
                    ssn,
                    SUM(box1) box1,
@@ -1505,7 +1526,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 							   CONVERT(DECIMAL(16, 2), 0.00) AS box17
 						FROM   #tmp_gross_wages
 						WHERE  work_state IN ('AK', 'FL', 'NV', 'NH',
-											  'SD', 'TN', 'TX', 'WA', 'WY') AND @P_W2_Type IN ('0', '1', '2', '3') ) t_state_wages
+											  'SD', 'TN', 'TX', 'WA', 'WY') AND @P_W2_Type IN ('0', '2', '3') ) t_state_wages
 				ORDER  BY
 				  ssn,
 				  ideor_employee,
@@ -1548,6 +1569,9 @@ join capspay.pr_tax_type tt (NOLOCK)
 				  ) #state
 				  on #state.ideor_employee = #fed.ideor_employee
 				  -- WHERE #state.box16 < #fed.box1;
+				  -- 2020-01-17
+				  select * from #tmp_foreign_taxable_wages;
+				  select * from #tmp_res_state_adjustment where maximum_adjustment != 0;
 
 				  UPDATE #tmp_w2_state
 					SET #tmp_w2_state.box16 = #tmp_w2_state.box16 + (CASE WHEN #tmp_foreign_taxable_wages.foreign_gross_wages > #tmp_res_state_adjustment.maximum_adjustment THEN #tmp_res_state_adjustment.maximum_adjustment ELSE #tmp_foreign_taxable_wages.foreign_gross_wages END)
@@ -1826,7 +1850,134 @@ join capspay.pr_tax_type tt (NOLOCK)
               mastertax_code,
               tax_description;
 
-	        
+
+			  /* 2020-01-07 original is below */
+			  /*
+            SELECT     ee.eor_employee_id AS ideor_employee,
+                       emp_master.ssn,
+                       YEAR(ps.pay_date) AS tax_year,
+                       'DEDUCTIONS     ' AS record_type,
+					   'CANADIAN DEDUCTIONS' AS description,
+                       SUM(tcd.amount_calculated_on) deduction_wages,
+                       SUM(tcd.amount) deduction_amount
+            INTO       #tmp_canadian_deductions
+            FROM       #tmp_all_keys k
+            JOIN       CapsPay.Ps_Pay_Sheet ps ON k.idpay_sheet = ps.pay_sheet_id
+                                                  AND ps.is_deleted = 0
+            JOIN       CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND tch.is_deleted = 0
+            JOIN       CapsPay.Tc_Timecard_Deduction tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                            AND tcd.is_deleted = 0
+                                                            AND tcd.is_not_taken = 0
+            JOIN       CapsPay.Pr_Deduction_Type dt ON tcd.deduction_type_id = dt.deduction_type_id
+                                                       AND dt.is_deleted = 0
+            JOIN       CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_id = ps.eor_employee_id
+                                                     AND ee.is_deleted = 0
+            INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
+                                                                    AND emp_master.is_deleted = 0
+            WHERE      dt.Deduction_Type like 'can-%'
+            GROUP      BY
+              ee.eor_employee_id,
+              emp_master.ssn,
+              YEAR(ps.pay_date)
+			HAVING SUM(tcd.amount) != 0;	        
+			*/
+		SELECT COALESCE(wages.ideor_employee, ded.ideor_employee) ideor_employee, 
+		   ISNULL(wages.deduction_type, 'Gross Wages') as deduction_type, 
+		   ISNULL(wages.description, '') AS description, 
+		   COALESCE(wages.ssn, ded.ssn) ssn, 
+		   COALESCE(wages.record_type, ded.record_type) as record_type, 
+		   COALESCE(wages.tax_year, ded.tax_year) tax_year, 
+		   COALESCE(wages.deduction_wages, ded.deduction_wages, 0) AS deduction_wages, 
+		   ISNULL(ded.deduction_amount, 0) AS deduction_amount
+		   INTO       #tmp_canadian_deductions
+		   FROM
+		   (
+            SELECT     ee.eor_employee_id AS ideor_employee,
+                       emp_master.ssn,
+					  -- pt.Pay_Type as deduction_type,
+					  'Gross Wages' as deduction_type,
+					--   tcg.Timecard_Header_Id,
+                       YEAR(ps.pay_date) AS tax_year,
+                       'DEDUCTIONS     ' AS record_type,
+					   'CANADIAN DEDUCTIONS' AS description,
+                       sum(tcg.g_gross) deduction_wages
+            FROM       #tmp_all_keys k
+            JOIN       CapsPay.Ps_Pay_Sheet ps ON k.idpay_sheet = ps.pay_sheet_id
+                                                  AND ps.is_deleted = 0
+			JOIN		CapsPay.eo_eor_employee_address a on ps.[Eor_Employee_Address_Res_Id] = a.eor_employee_address_id
+            JOIN       CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND tch.is_deleted = 0
+            JOIN       CapsPay.Tc_Timecard_gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                            AND tcg.is_deleted = 0
+			JOIN       CapsPay.pr_pay_type pt on tcg.pay_type_id = pt.pay_type_id
+												and pt.is_deleted = 0
+            JOIN       CapsPay.su_location su ON tcg.Location_Id = su.Location_Id
+                                                       AND su.is_deleted = 0
+													   and su.Country = 'CA'
+            JOIN       CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_id = ps.eor_employee_id
+                                                     AND ee.is_deleted = 0
+            INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
+                                                                    AND emp_master.is_deleted = 0
+		    WHERE a.state = 'NY' and su.Country = 'CA'
+            GROUP      BY
+              ee.eor_employee_id,
+              emp_master.ssn,
+              YEAR(ps.pay_date)
+			HAVING SUM(tcg.g_gross) != 0     
+			) wages
+			FULL OUTER JOIN
+			(
+            SELECT     ee.eor_employee_id AS ideor_employee,
+                       emp_master.ssn,
+					   -- dt.Deduction_Type,
+					   -- tcd.Timecard_Header_Id,
+                       YEAR(ps.pay_date) AS tax_year,
+                       'DEDUCTIONS     ' AS record_type,
+					   'CANADIAN DEDUCTIONS' AS description,
+                       sum(tcd.amount_calculated_on) deduction_wages,
+                       sum(tcd.amount) deduction_amount
+            FROM       #tmp_all_keys k
+            JOIN       CapsPay.Ps_Pay_Sheet ps ON k.idpay_sheet = ps.pay_sheet_id
+                                                  AND ps.is_deleted = 0
+			JOIN		CapsPay.eo_eor_employee_address a on ps.[Eor_Employee_Address_Res_Id] = a.eor_employee_address_id
+            JOIN       CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                         AND tch.is_deleted = 0
+            JOIN       CapsPay.Tc_Timecard_Deduction tcd ON tcd.timecard_header_id = tch.timecard_header_id
+                                                            AND tcd.is_deleted = 0
+                                                            AND tcd.is_not_taken = 0
+            JOIN       CapsPay.Pr_Deduction_Type dt ON tcd.deduction_type_id = dt.deduction_type_id
+                                                       AND dt.is_deleted = 0
+            JOIN       CapsPay.Eo_Eor_Employee ee ON ee.eor_employee_id = ps.eor_employee_id
+                                                     AND ee.is_deleted = 0
+            INNER JOIN Capspay.Eo_Eor_Employee_Master emp_master ON emp_master.eor_employee_master_id = ee.eor_employee_master_id
+                                                                    AND emp_master.is_deleted = 0
+            WHERE      dt.Deduction_Type like 'can-%' and a.state = 'NY'
+            GROUP      BY
+              ee.eor_employee_id,
+              emp_master.ssn,
+              YEAR(ps.pay_date)
+			HAVING SUM(tcd.amount) != 0	        
+			) ded
+			on wages.ideor_employee = ded.ideor_employee
+			and wages.SSN = ded.SSN
+			and wages.tax_year = ded.tax_year
+			order by wages.ssn
+
+			-- 2020-01-05
+--			select * from #tmp_canadian_deductions;
+--			select * from #tmp_box14_items
+
+
+			UPDATE box14
+			SET box14.wages = box14.wages + cd.deduction_wages,
+				box14.amount = box14.amount + cd.deduction_wages
+			FROM #tmp_box14_items box14
+			JOIN #tmp_canadian_deductions cd
+			ON box14.ideor_employee = cd.ideor_employee
+			WHERE mastertax_code = 'NY Wages'
+			AND box14.ideor_employee = cd.ideor_employee;
+
 
             SELECT ideor_employee,
                    ssn,
@@ -2857,7 +3008,6 @@ join capspay.pr_tax_type tt (NOLOCK)
 			UPDATE #tmp_w2_final SET box3 = 127200.00 WHERE (box3 between 127100 and 127300) and (box4 = 7886.40) AND @p_year = 2017;
 			UPDATE #tmp_w2_final SET box3 = 128400.00 WHERE (box3 between 128300 and 128500) and (box4 = 7960.80) AND @p_year = 2018;
 			UPDATE #tmp_w2_final SET box3 = 132900.00 WHERE (box3 between 132800 and 133000) and (box4 = 8239.80) AND @p_year = 2019;
-
 			
 			DELETE 
 			FROM #tmp_w2_final
@@ -3138,10 +3288,6 @@ join capspay.pr_tax_type tt (NOLOCK)
 
         END
 
-
---		SELECT * FROM #tmp_deductions;
-
-	
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
 
