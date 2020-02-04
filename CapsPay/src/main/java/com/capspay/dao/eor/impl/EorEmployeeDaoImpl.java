@@ -595,6 +595,25 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getOregonW4EmpDetails", eorEmployeeId);
 	}
 	
+	@Override
+    public Integer checkSSNExists(String ssn, Integer eorId) {
+		logger.info("EorEmployeeDaoImpl -> selectNonCorpSSNExists");
+		int ssnExists;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("ssn", ssn);
+		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.checkSSNExists", params);
+		return ssnExists;
+    }
+	
+	@Override
+    public Integer getEorId(Integer projectId) {
+		logger.info("EorEmployeeDaoImpl -> getEorId");
+		int projId;
+		projId = sessionTemplate.selectOne("eorEmployeeSqlMap.getEorId", projectId);
+		return projId;
+    }
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

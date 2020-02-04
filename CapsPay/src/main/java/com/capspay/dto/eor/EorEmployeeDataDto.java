@@ -148,6 +148,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isCompletedI9Received;
 	
 	private EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto;
+	private Integer projectId;
 	private Integer isEmergencyContactFormEmpty;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
@@ -1191,6 +1192,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setEorEmployeeEmergencyContactDto(EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto) {
 		this.eorEmployeeEmergencyContactDto = eorEmployeeEmergencyContactDto;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
 	}
 
 }
