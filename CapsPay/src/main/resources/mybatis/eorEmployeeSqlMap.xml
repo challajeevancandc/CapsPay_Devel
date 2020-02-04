@@ -775,6 +775,36 @@
               ORDER BY updateDatetime DESC
   	</select>
   	
+  	<select id="getEmployeeEmergencyContactList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeEmergencyContactDto">
+		SELECT TOP 1         
+		              cont.Eor_Employee_Emergency_Contact_Id AS eorEmployeeEmergencyContactId,
+					  cont.Eor_Employee_Id AS eorEmployeeId,
+					  cont.Last_Name AS lastName,
+					  cont.First_Name AS firstName,
+					  cont.Middle_Initial AS middleInitial,
+					  cont.Addr_Line_1 AS address1,
+					  cont.Addr_Line_2 AS address2,
+					  cont.City AS city,
+					  cont.State AS state,
+					  cont.Zip AS zip,
+					  cont.Country AS country,
+					  cont.Relationship AS relationship,
+					  cont.Home_Phone AS homephone,
+					  cont.Day_Phone AS dayphone,
+					  cont.Mobile_Phone AS mobilephone,
+                      cont.is_deleted AS deleted,
+                      cont.update_count AS updateCount,
+                      cont.created_on AS updateDatetime,
+                      cont.Updated_By AS updateUser,
+                      sys.User_Id AS userId
+		            FROM     CapsPay.Eo_Eor_Employee_Emergency_Contact cont
+		            INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = cont.Updated_By 
+		            WHERE  
+		            cont.eor_employee_id = #{eorEmployeeId} 
+		                         AND cont.is_deleted = 0
+		            ORDER BY updateDatetime DESC
+</select>
+  	
   	<update id="deleteEorEmployeeData" parameterType="java.util.Map">
   		UPDATE Capspay.Eo_Eor_Employee
 		SET    is_deleted = 1,
@@ -811,6 +841,18 @@
 		                                                                                                 AND emp_m.is_deleted = 0
 		                                                  WHERE  emp.eor_employee_id = #{eorEmployeeId})
 		                       AND emp.is_deleted = 0)
+  	</update>
+  	
+  	<update id="deleteEorEmployeeEmergencyContact" parameterType="java.util.Map">
+  		UPDATE Capspay.Eo_Eor_Employee_Emergency_Contact
+		SET    is_deleted = 1,
+		       update_count = update_count + 1,
+		       updated_on = GETDATE(),
+		       updated_by = #{updateUser}
+		FROM   Capspay.Eo_Eor_Employee_Emergency_Contact 
+		WHERE  emp.eor_employee_id = #{eorEmployeeId}
+		       and is_deleted= 0
+		     
   	</update>
   	
   	 <update id="updateClientEmployee" parameterType="java.util.Map">

@@ -34,6 +34,7 @@ import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
@@ -49,6 +50,7 @@ import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
+import com.capspay.model.eor.EorEmployeeEmergencyContact;
 import com.capspay.model.eor.EorEmployeeGarnishment;
 import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
 import com.capspay.model.eor.EorEmployeeI9;
@@ -893,6 +895,34 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeI9 = this.eorEmployeeDao.saveOrUpdateEorEmployeeI9(eorEmployeeI9);
 					BeanUtils.copyProperties(eorEmployeeI9, eorEmployeeDataDto.getEorEmployeeI9Dto());
 				}
+				
+				EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
+				
+				if (eorEmployeeEmergecyContactInfo != null && !(eorEmployeeEmergecyContactInfo.getLastName().isEmpty())&& !(eorEmployeeEmergecyContactInfo.getFirstName().isEmpty())) {
+					
+					EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+					BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
+					
+					// Save/Update/Delete Eor Employee Emergency Contact
+					if (eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() == null || eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() <= 0) {
+						eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+						eorEmployeeEmergencyContact.setUpdateCount(0);
+						eorEmployeeEmergencyContact.setCreateDatetime(new Date());
+					} else {
+						if (eorEmployeeEmergencyContact.getUpdateCount() == null) {
+							eorEmployeeEmergencyContact.setUpdateCount(0);
+						}
+						eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContact.getUpdateCount() + 1);
+					}
+					if (eorEmployeeEmergencyContact.getDeleted() == null) {
+						eorEmployeeEmergencyContact.setDeleted(0);
+					}
+					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
+					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+					eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+					BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
+				}
 			}
 			return eorEmployeeDataDto;
 
@@ -929,6 +959,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				this.eorEmployeeDao.setClientEmployee(eorEmployeeId);
 			}
 			this.eorEmployeeDao.deleteEorEmployee(eorEmployeeId, updateUser);
+			this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(eorEmployeeId, updateUser);
 			eorEmployeeResultDto.setDeleted(deleted);
 			return eorEmployeeResultDto;
 		} catch (Exception e) {
@@ -1398,6 +1429,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			e.printStackTrace();
 			throw e;
 		}
+	}
+
+	@Override
+	public EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId) throws Exception {
+		EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto = new EorEmployeeEmergencyContactDto();
+		eorEmployeeEmergencyContactDto = eorEmployeeDao.getEmployeeEmergencyContactList(eorEmployeeId);	
+		return eorEmployeeEmergencyContactDto;
 	}
 
 }
