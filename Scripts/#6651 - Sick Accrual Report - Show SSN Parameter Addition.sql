@@ -17,8 +17,13 @@ INSERT INTO CapsPay.Rp_Param
           Updated_On ,
           Updated_By
         )
+<<<<<<< HEAD
 VALUES  ( 'pClientSickPoolIds' , -- Param_Name - varchar(50)
           'Client Sick Pool' , -- Param_Prompt - varchar(255)
+=======
+VALUES  ( 'pSickPool' , -- Param_Name - varchar(50)
+          'Sick Pool Name' , -- Param_Prompt - varchar(255)
+>>>>>>> c0350e40b... #6651 pool sick time changes for new parameters
           'LOOKUPRANGE' , -- Param_Type - varchar(100)
           'java.lang.String' , -- Param_Java_Type - varchar(100)
           'Cl_Client_Sick_Time_Pool.Client_Sick_Time_Pool_Id' , -- Filter - varchar(255)
@@ -125,7 +130,11 @@ SELECT   1010 AS Report_Id ,
           GETDATE() AS Updated_On ,
           10347 Updated_By
 FROM CapsPay.Rp_Param par
+<<<<<<< HEAD
 WHERE par.Param_Name='pClientSickPoolIds'
+=======
+WHERE par.Param_Name='pSickPool'
+>>>>>>> c0350e40b... #6651 pool sick time changes for new parameters
 UNION ALL
 SELECT   1014 AS Report_Id ,
           Param_Id ,
@@ -141,4 +150,8 @@ SELECT   1014 AS Report_Id ,
           GETDATE() AS Updated_On ,
           10347 Updated_By
 FROM CapsPay.Rp_Param par
+<<<<<<< HEAD
 WHERE par.Param_Name='pClientSickPoolIds';
+=======
+WHERE par.Param_Name='pSickPool';
+>>>>>>> c0350e40b... #6651 pool sick time changes for new parameters
