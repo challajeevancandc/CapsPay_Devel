@@ -97,4 +97,7 @@ public interface EorEmployeeService {
 	CnCAddressDto getPSDcode(CnCAddressDto cncAddressDto) throws Exception;
 
 	EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId) throws Exception;
+
+	EorEmployeeDataDto saveOrUpdateEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
+
 }

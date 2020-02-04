@@ -1430,6 +1430,328 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+	
+	@Override
+	public EorEmployeeDataDto saveOrUpdateEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
+		try {
+			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
+			EorEmployeeData eorEmployeeData = new EorEmployeeData();
+			
+			// check for Concurrency Control
+			if (eorEmployeeDataDto.getEorEmployeeMasterId() != null && eorEmployeeDataDto.getEorEmployeeMasterId() > 0) {
+				eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
+				checkConcurrencyControl(eorEmployeeMaster.getUpdateCount(), eorEmployeeDataDto.getUpdateCount());
+			}
+			
+			Integer eorId = this.eorEmployeeDao.getEorId(eorEmployeeDataDto.getProjectId());
+			eorEmployeeDataDto.setEorId(eorId);
+			
+			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
+				eorEmployeeDataDto.setMessage("SSN cannot be empty.");
+				return eorEmployeeDataDto;
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName()) || StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
+				eorEmployeeDataDto.setMessage("Last Name and First name cannot be empty.");
+				return eorEmployeeDataDto;
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
+				eorEmployeeDataDto.setMessage("DOB cannot be empty.");
+				return eorEmployeeDataDto;
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
+				eorEmployeeDataDto.setMessage("Gender cannot be empty.");
+				return eorEmployeeDataDto;
+			}
+			if (eorEmployeeDataDto.getAlternateEmployeeID() == null) {
+				eorEmployeeDataDto.setAlternateEmployeeID("");
+			}
+			Boolean ssnExists = null;
+			Boolean alternateIDExists = null;
+			// duplicate SSN can exist if only one is active
+			// When inserting corps, bypass check when status is not active.
+			// non-corps get checked anyway.
+			if (eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
+				ssnExists = (Integer) this.eorEmployeeDao.selectNonCorpSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
+			}
+			
+			if (!eorEmployeeDataDto.getAlternateEmployeeID().isEmpty()) {
+				alternateIDExists = (Integer) this.eorEmployeeDao.selectAlternateIDExists(eorEmployeeDataDto.getAlternateEmployeeID(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getSsn()) == 0 ? false : true;
+			}
+			
+			if (ssnExists != null && ssnExists) {
+				eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists as an Employee and cannot be duplicated.");
+				return eorEmployeeDataDto;
+			}
+			if (alternateIDExists != null && alternateIDExists) {
+				eorEmployeeDataDto.setMessage("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
+				return eorEmployeeDataDto;
+			}
+			//default Employee Type as W2
+			eorEmployeeDataDto.setEmployeeTypeId(1);
+			eorEmployeeDataDto.setPayFrequency("W");
+			eorEmployeeDataDto.setEmployeeStatus("D");
+			if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+				eorEmployeeDataDto.setNraExpiryDate(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getTermDate())) {
+				eorEmployeeDataDto.setTermDate(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getEthnicity())) {
+				eorEmployeeDataDto.setEthnicity(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())) {
+				eorEmployeeDataDto.setCitizenStatus(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getEmployeeStatus())) {
+				eorEmployeeDataDto.setEmployeeStatus(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getCheckMemo())) {
+				eorEmployeeDataDto.setCheckMemo(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getWarningMessage())) {
+				eorEmployeeDataDto.setWarningMessage(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getMiddleInitial())) {
+				eorEmployeeDataDto.setMiddleInitial(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getHomeDepartment())) {
+				eorEmployeeDataDto.setHomeDepartment(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getHomeDivision())) {
+				eorEmployeeDataDto.setHomeDivision(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getHomeVenue())) {
+				eorEmployeeDataDto.setHomeVenue(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getEmail())) {
+				eorEmployeeDataDto.setEmail(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getPhone1())) {
+				eorEmployeeDataDto.setPhone1(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getPhone2())) {
+				eorEmployeeDataDto.setPhone2(null);
+			}
+			if (StringUtils.isBlank(eorEmployeeDataDto.getAlternateEmployeeID())) {
+				eorEmployeeDataDto.setAlternateEmployeeID(null);
+			}
+			eorEmployeeDataDto.setIsCompletedI9Received(0);
+			eorEmployeeDataDto.setDeleted(0);
+			eorEmployeeDataDto.setEmployeeDeleted(0);
+			
+			BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
+
+			if (eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
+				eorEmployeeMaster.setEorEmployeeMasterId(null);
+				eorEmployeeMaster.setUpdateCount(0);
+				eorEmployeeMaster.setUpdateDatetime(new Date());
+				eorEmployeeMaster.setCreateDatetime(new Date());
+				eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
+				BeanUtils.copyProperties(eorEmployeeMaster, eorEmployeeDataDto);
+				// an indicator that a new employee was created... for UI hints
+				eorEmployeeDataDto.setNewEorEmployee(true);
+                if(eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() == 0) {
+                	eorEmployeeDataDto.setEorEmployeeMasterId(null);
+                }
+				if (eorEmployeeDataDto.getAgentId() == null || eorEmployeeDataDto.getAgentId() == 0) {
+					eorEmployeeDataDto.setAgentId(null);
+				}
+				// insert Eor Employee Data
+				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
+				eorEmployeeData.setEorEmployeeId(null);
+				eorEmployeeData.setUpdateCount(0);
+				eorEmployeeData.setSource("MyCnC");
+				eorEmployeeData.setUpdateDatetime(new Date());
+				eorEmployeeData.setCreateDatetime(new Date());
+				eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
+				BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+			}
+
+			
+			// Permanent Address
+			if (eorEmployeeDataDto.getpEorEmployeeAddressId() == null || eorEmployeeDataDto.getpEorEmployeeAddressId() < 1) {
+				
+				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
+				if (StringUtils.isBlank(eorEmployeeDataDto.getpState()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+					eorEmployeeDataDto.setMessage("State must not be blank");
+					return eorEmployeeDataDto;
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+					eorEmployeeDataDto.setMessage("Zip Code must not be blank");
+					return eorEmployeeDataDto;
+				}
+				if (eorEmployeeDataDto.getpZip().length() < 5 && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+					eorEmployeeDataDto.setMessage("Zip code should be at least of 5 digits");
+					return eorEmployeeDataDto;
+				}
+				if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
+					
+					AddressVerificationData avd = new AddressVerificationData();
+					avd.setOriginalAddress1(eorEmployeeDataDto.getpAddressLine1());
+					avd.setOriginalAddress2(EMPTY_STRING);
+					avd.setOriginalCity(eorEmployeeDataDto.getpCity());
+					avd.setOriginalState(eorEmployeeDataDto.getpState());
+					avd.setOriginalZip(eorEmployeeDataDto.getpZip());
+
+					eorEmployeeDataDto.setpAddressLine1(getFormattedAddress(eorEmployeeDataDto.getpAddressLine1()));
+					
+					avd.setOriginalAddress(eorEmployeeDataDto.getpAddressLine1()
+							+ STR_COMMA_SPACE + EMPTY_STRING
+							+ STR_COMMA_SPACE + eorEmployeeDataDto.getpCity()
+							+ STR_COMMA_SPACE + eorEmployeeDataDto.getpState()
+							+ STR_COMMA_SPACE + eorEmployeeDataDto.getpZip());
+
+					avd = addressVerificationService.geoCodeAddress(avd);
+
+					if (avd.isGeoCoded()) {
+						eorEmployeeDataDto.setpAddressLine1(avd.getNormalizedAddress1());
+						eorEmployeeDataDto.setpCity(avd.getNormalizedCity());
+						eorEmployeeDataDto.setpState(avd.getNormalizedState());
+						eorEmployeeDataDto.setpZip(avd.getNormalizedZip());
+						eorEmployeeDataDto.setpAddressGeocode(avd.getLocationCode());
+						eorEmployeeDataDto.setpMunicipalityCode(avd.getMunicipalityCode());
+						eorEmployeeDataDto.setpSchoolDistrictCode(avd.getSchoolDistrictCode());
+						eorEmployeeDataDto.setpTransitDistrictCode(avd.getTransitDistrictCode());
+					} else {
+						throw new Exception("Not able to geocode address. Please verify");
+					}
+				} else {
+					eorEmployeeDataDto.setpAddressGeocode("");
+					eorEmployeeDataDto.setpMunicipalityCode("");
+					eorEmployeeDataDto.setpSchoolDistrictCode("");
+					eorEmployeeDataDto.setpTransitDistrictCode("");
+				}
+				String otherSsn = null;
+				// check if any EOR-employee in this EOR has the same name
+				// and address
+				otherSsn = (String) this.eorEmployeeDao.selectPossibleDuplicateSsn(
+						eorEmployeeDataDto.getpAddressLine1(), eorEmployeeDataDto.getpCity(),
+						eorEmployeeDataDto.getpState(), eorEmployeeDataDto.getLastName(),
+						eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getEorId(),
+						eorEmployeeDataDto.getEorEmployeeId());
+				if ((otherSsn != null) && (!otherSsn.isEmpty())) {
+					String corpMessage = eorEmployeeDataDto.getMessage();
+					if (corpMessage == null || corpMessage == ApplicationConstants.EMPTY_STRING) {
+						eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
+					} else {
+						eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this." +corpMessage);
+					}						
+				}
+				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeePermanentAddress);
+				// This is a new record with no ideorEmployee id.
+				if (eorEmployeePermanentAddress.getpEorEmployeeId() == null) {
+					eorEmployeePermanentAddress.setpEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+				}
+
+				DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+
+				// Get the date today using Calendar object.
+				Date today = Calendar.getInstance().getTime();
+				// Using DateFormat format method we can create a string
+				// representation of a date with the defined format.
+				String effctiveDate = df.format(today);
+									
+				if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine1())) {
+					eorEmployeePermanentAddress.setpAddressLine1(null);
+				}
+				if (StringUtils.isBlank(eorEmployeePermanentAddress.getpAddressLine2())) {
+					eorEmployeePermanentAddress.setpAddressLine2(null);
+				}
+				if (StringUtils.isBlank(eorEmployeePermanentAddress.getpState())) {
+					eorEmployeePermanentAddress.setpState(null);
+				}
+				eorEmployeePermanentAddress.setpEffectiveDate(effctiveDate);
+				eorEmployeePermanentAddress.setpAddressType("P");
+				eorEmployeePermanentAddress.setpUpdateDatetime(new Date());
+				eorEmployeePermanentAddress.setpCreateDatetime(new Date());
+				eorEmployeePermanentAddress.setpUpdateUser(eorEmployeeDataDto.getUpdateUser());
+				eorEmployeePermanentAddress.setpDeleted(0);
+				eorEmployeePermanentAddress.setpIsLatest(1);
+				eorEmployeePermanentAddress.setpIsMailingActive(0);
+				eorEmployeePermanentAddress.setpUpdateCount(0);
+				
+				eorEmployeePermanentAddress.setpAddressLine1(getFormattedAddress(eorEmployeePermanentAddress.getpAddressLine1()));
+				eorEmployeePermanentAddress.setpAddressLine2(getFormattedAddress(eorEmployeePermanentAddress.getpAddressLine2()));
+				
+				eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
+				BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
+			}
+			
+			// Current W4 Federal
+			if (eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() == null || eorEmployeeDataDto.getEorEmployeeCurrentW4FederalId() < 1) {
+				EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
+				DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+				Date today = Calendar.getInstance().getTime();
+				String effctiveDate = df.format(today);
+				
+				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeCurrentW4Federal);
+				
+				if (eorEmployeeCurrentW4Federal.getCurrentW4FedEorEmployeeId() == null) {
+					eorEmployeeCurrentW4Federal.setCurrentW4FedEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+                }
+				
+				if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalFilingStatus())) {
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalFilingStatus("5");
+				}
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsMultipleJobs(0);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalDependentAmounts(BigDecimal.ZERO);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalOtherIncome(BigDecimal.ZERO);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalDeductions(BigDecimal.ZERO);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsFwtExempt(0);
+				
+				if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalExemptExpiry())) {
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalExemptExpiry(null);
+				}
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsSpecifySuiState(0);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsSuiResState(0);
+				if (StringUtils.isBlank(eorEmployeeCurrentW4Federal.getCurrentW4FederalSuiState())) {
+					eorEmployeeCurrentW4Federal.setCurrentW4FederalSuiState(null);
+				}
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(effctiveDate);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateDatetime(new Date());
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalCreateDatetime(new Date());
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateCount(0);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateUser(eorEmployeeDataDto.getUpdateUser());
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalDeleted(0);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsLatest(1);
+				eorEmployeeCurrentW4Federal.setIsCurrentW4Federal(1);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsIrsStatusLock(0);
+				eorEmployeeCurrentW4Federal.setCurrentW4FederalNumAllowances(null);
+				
+				eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
+				
+				BeanUtils.copyProperties(eorEmployeeCurrentW4Federal, eorEmployeeDataDto);
+			}
+			
+			EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
+			
+			if (eorEmployeeEmergecyContactInfo != null && !(eorEmployeeEmergecyContactInfo.getLastName().isEmpty())&& !(eorEmployeeEmergecyContactInfo.getFirstName().isEmpty())) {
+				
+				EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+				BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
+				
+				// Save/Update/Delete Eor Employee Emergency Contact
+				if (eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() == null || eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() <= 0) {
+					eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
+					eorEmployeeEmergencyContact.setUpdateCount(0);
+					eorEmployeeEmergencyContact.setDeleted(0);
+					eorEmployeeEmergencyContact.setCreateDatetime(new Date());
+				}
+				eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
+				eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+				eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+				eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+				BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
+			}
+			return eorEmployeeDataDto;
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 
 	@Override
 	public EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId) throws Exception {
