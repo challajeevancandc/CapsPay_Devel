@@ -160,6 +160,7 @@ public interface EorEmployeeDao {
 	void updateEorEmployeeCurrentW4Federal(Integer eorEmployeeId);
 	
 	EorEmployeeCurrentW4Federal saveOrUpdateEorEmployeeCurrentW4Federal(EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal);
+
 	List<EorEmployeeW4StateParamDto> getOregonW4EmpDetails(Integer eorEmployeeId);
 
 	EorEmployeeEmergencyContact saveOrUpdateeorEmployeeEmergencyContact(EorEmployeeEmergencyContact eorEmployeeEmergencyContact);
@@ -167,4 +168,9 @@ public interface EorEmployeeDao {
 	EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId);
 
 	void deleteEorEmployeeEmergencyContact(Integer eorEmployeeId, Integer updateUser);
+	
+	Integer checkSSNExists(String ssn, Integer eorId);
+	
+	Integer getEorId(Integer projectId);
+
 }
