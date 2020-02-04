@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	prevCurrentW4Federal : null,
 	prevIrsStatusLock : null,
 	prevEorEmployeeI9 : null,
+	prevEorEmployeeEmergencyContact : null,
 	deleteCorpState : [],
 
 	onTabChange : function(tab, newTab, currentTab) {
@@ -75,6 +76,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.loadEorEmployeeMinorTrustFundNoteTabList();
 					} else if (tabReference == "eorEmployeeClientsTab") {
 						me.loadEorEmployeeClientTabList();
+					} else if(tabReference == 'eorEmployeeEmergencyContactTab'){
+						var eorEmployeeId2 = me.lookupReference('eorEmployeeId').getValue();
+						me.loadEorEmployeeEmergencyContact(eorEmployeeId2);
 					}
 				}
 			} else {
@@ -230,6 +234,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		delete eorEmployeeI9Form.updateCount;
 		return eorEmployeeI9Form;
 	},
+	
+	currentEorEmployeeEmergencyContactList : function() {
+		var me = this;
+		var eorEmployeeEmergencyContactForm = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
+		eorEmployeeEmergencyContactForm.eorEmployeeEmergencyContactId = parseInt(eorEmployeeEmergencyContactForm.eorEmployeeEmergencyContactId);
+		
+		delete eorEmployeeEmergencyContactForm.updateCount;
+		return eorEmployeeEmergencyContactForm;
+	},
 
 	isEorEmployeeI9Modified : function(tab) {
 		var me = this;
@@ -260,6 +273,35 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return true;
 		}
 	},
+	
+	isEorEmployeeEmergencyContactModified : function(tab) {
+		var me = this;
+		var txtLastName = me.lookupReference('emergencyLastName');
+		var txtFirstName = me.lookupReference('emergencyFirstName');
+		if (tab == 'eorEmployeeEmergencyContact') {
+			
+		
+		if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
+			
+			if (me.prevEorEmployeeEmergencyContact != null) {
+				if (Ext.isEmpty(txtLastName.getValue())) {
+					Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
+					txtLastName.focus();
+					return false;
+				}
+				
+				if (Ext.isEmpty(txtFirstName.getValue())) {
+					Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
+					txtFirstName.focus();
+					return false;
+				}
+			}else {
+				return true;
+			}
+		} 
+		}
+	},
+	
 
 	isEorEmployeeModified : function(tab) {
 		var me = this;
@@ -446,6 +488,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				} else {
 					if (tabpanel == 'i9') {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeI9'), true);
+					}else if (tabpanel == 'emergencyContact') {
+						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeEmergencyContact'), true);
 					} else {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					}
@@ -1392,6 +1436,75 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		};
 	},
 
+	
+	
+	loadEorEmployeeEmergencyContact : function(eorEmployeeId) {
+		var me = this;
+		var paramsObject = {
+			eorEmployeeId : eorEmployeeId
+		};
+		me.eorEmployeeEmergencyContactAjaxRequest('eorEmployeeController/getEmployeeEmergencyContactList', paramsObject);
+	},
+
+	eorEmployeeEmergencyContactAjaxRequest : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 360000,
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					
+					if (response.responseText != "") {
+						var result = Ext.decode(response.responseText);
+						result.updateDatetime = Ext.util.Format.date(new Date(result.updateDatetime), Helper.getDefaultDateTimeFormat());
+						var eorEmployeeEmergencycontactRecord = Ext.create('CapsPay.model.eor.EorEmployeeEmergencyContact', {});
+						Ext.apply(eorEmployeeEmergencycontactRecord.data, result);
+						me.eorEmployeeEmergencyContactDetail = eorEmployeeEmergencycontactRecord;
+						me.lookupReference('eorEmployeeEmergencyContactForm').reset();
+						me.lookupReference('eorEmployeeEmergencyContactForm').loadRecord(eorEmployeeEmergencycontactRecord);
+						me.setEorEmployeeEmergencyContact(eorEmployeeEmergencycontactRecord.data);
+					} else {
+						me.prevEorEmployeeEmergencyContact = null;
+					}
+					Ext.MessageBox.hide();
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+	setEorEmployeeEmergencyContact : function(record) {
+		var me = this;
+		me.prevEorEmployeeEmergencyContact = {
+			eorEmployeeEmergencyContactId : record.eorEmployeeEmergencyContactId,
+			eorEmployeeId : record.eorEmployeeId,
+			lastName : record.lastName,
+			middleInitial : record.middleInitial,
+			address1 : record.address1,
+			address2 : record.address2,
+			city : record.city,
+			state : record.state,
+			zip : record.zip,
+			country : record.country,
+			relationship : record.relationship,
+			homephone : record.homephone,
+			dayphone : record.dayphone,
+			mobilephone : record.mobilephone,
+			userId : record.userId
+		};
+	},
+
 	loadEorEmployeeCorporation : function(eorEmployeeCorporationId) {
 		var me = this;
 		var paramsObject = {
@@ -1639,8 +1752,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
 			}
 		}
+		
+		// EmergencyContact Tab data
+		if (currentForm.eorEmployeeId != "") {
+			if (me.prevEorEmployeeEmergenyContact != null) {
+				var eorEmployeeEmergenyContactForm = me.currentEorEmployeeEmergenyContactList();
 
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid()) {
+				if (!Ext.Object.equals(me.prevEorEmployeeEmergenyContact, eorEmployeeEmergenyContactForm)) {
+					currentForm.eorEmployeeEmergenyContactDto = me.lookupReference('eorEmployeeEmergenyContactForm').getValues();
+				}
+			} else if ((!(Ext.isEmpty(txtLastName.getValue()))) && (!(Ext.isEmpty(txtFirstName.getValue())))) {
+				currentForm.eorEmployeeEmergenyContactDto = me.lookupReference('eorEmployeeEmergenyContactForm').getValues();
+			}
+		}
+
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 				if (me.isEorEmployeeMailingAddress()) {
 					return false;
@@ -1867,6 +1993,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			stateStore.filter('iso', cmbCountry);
 		}
 	},
+	
+	onEmergencyCountryComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var cmbCountry = cmb.getValue();
+		me.lookupReference('stateEmergencyCombo').clearValue();
+		var stateStore = me.getStore('EmergencyContactstateComboList');
+		if (cmbCountry) {
+			stateStore.filter('iso', cmbCountry);
+		}
+	},
 
 	onCountryComboMailingSelect : function(cmb, record, eOpts) {
 		var me = this;
@@ -2050,7 +2186,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		if (!me.isEorEmployeeDirectDepositChecked()) {
 			return false;
-		} else {
+		}else {
 			var permanentAddressIsLatest = false;
 			var mailingAddressIsLatest = false;
 			var w4FederalIsLatest = false;
@@ -2233,8 +2369,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else if (!me.listAIsEmpty() || !me.listBIsEmpty() || !me.listCIsEmpty()) {
 				currentForm.eorEmployeeI9Dto = me.lookupReference('eorEmployeeI9Form').getValues();
 			}
+			
+			// Emergency Contact Tab data
+			
+			if (me.prevEorEmployeeEmergencyContact != null) {
+				var eorEmployeeEmergencyContactForm = me.currentEorEmployeeEmergencyContactList();
 
-			if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid()) {
+				if (!Ext.Object.equals(me.prevEorEmployeeEmergencyContact, eorEmployeeEmergencyContactForm)) {
+						currentForm.eorEmployeeEmergencyContactDto = me.prevEorEmployeeEmergencyContact;
+						currentForm.eorEmployeeEmergencyContactDto.updateCount = me.lookupReference('eorEmployeeEmergencyContactForm').getValues().updateCount;
+						currentForm.eorEmployeeEmergencyContactDto.deleted = 1;
+						me.prevEorEmployeeEmergencyContact = null;
+						me.eorEmployeeEmergencyContactDetail = null;
+				}
+			} else  {
+				currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
+			}
+			
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid()) {
 				if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 					if (me.isEorEmployeeMailingAddress()) {
 						return false;
@@ -2502,6 +2654,41 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				return false;
 			}
 		}
+		return true;
+	},
+	
+	
+	isEorEmployeeEmergencyContactValid : function( ) {
+		var me = this;
+		var txtLastName = me.lookupReference('emergencyLastName');
+		var txtFirstName = me.lookupReference('emergencyFirstName');
+		var txtAddress1  = me.lookupReference('emergencyAddress1');
+		var txtAddress2 = me.lookupReference('emergencyAddress2');
+		var txtCity = me.lookupReference('emergencyCity');
+		var txtZip = me.lookupReference('emergencyZip');
+		var txtMiddileinitial = me.lookupReference('emergencyMiddileinitial');
+		var txtDayphone = me.lookupReference('emergencyDayphone');
+		var txtMobilephone = me.lookupReference('emergencyMobilephone');
+		var txtHomephone = me.lookupReference('emergencyHomephone');
+		var txtRelationship = me.lookupReference('emergencyRelationship');
+		var txtstateEmergencyCombo = me.lookupReference('stateEmergencyCombo');
+		var txtcmbEorEmergencyCountry = me.lookupReference('cmbEorEmergencyCountry');
+		if(!(Ext.isEmpty(txtAddress1.getValue()))||!(Ext.isEmpty(txtAddress2.getValue()))||!(Ext.isEmpty(txtCity.getValue()))||!(Ext.isEmpty(txtZip.getValue()))
+				||!(txtMiddileinitial== null)||!(Ext.isEmpty(txtDayphone.getValue()))||!(Ext.isEmpty(txtMobilephone.getValue()))||!(Ext.isEmpty(txtHomephone.getValue()))
+				||!(Ext.isEmpty(txtRelationship.getValue()))||!(Ext.isEmpty(txtstateEmergencyCombo.getValue()))||!(Ext.isEmpty(txtcmbEorEmergencyCountry.getValue())))
+			{
+		if (Ext.isEmpty(txtLastName.getValue())) {
+			Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
+			txtLastName.focus();
+			return false;
+		}
+		
+		if (Ext.isEmpty(txtFirstName.getValue())) {
+			Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
+			txtFirstName.focus();
+			return false;
+		}
+			}
 		return true;
 	},
 
@@ -3037,6 +3224,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
 		me.lookupReference('eorEmployeeI9Form').reset();
+		me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 		me.lookupReference('stateW4Cmb').reset();
 
 		var isDirectDepositCb = me.lookupReference('isDirectDepositCb');
@@ -5835,12 +6023,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var eorEmployeeW4StateList = [];
 
 		for (var i = 0; i < formCount; i++ ) {
-			var eorEmployeeW4StateForm = me.lookupReference('eorEmployeeW4StateForm' + i).getValues();
-			eorEmployeeW4StateForm.state = state;
-			eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
-			eorEmployeeW4StateForm.deleted = deleted;
-			eorEmployeeW4StateForm.updateUser = Helper.getLoginUserId();
-			eorEmployeeW4StateList.push(eorEmployeeW4StateForm);
+			if (!Ext.isEmpty(me.lookupReference('eorEmployeeW4StateForm' + i))) {
+				var eorEmployeeW4StateForm = me.lookupReference('eorEmployeeW4StateForm' + i).getValues();
+				eorEmployeeW4StateForm.state = state;
+				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
+				eorEmployeeW4StateForm.deleted = deleted;
+				eorEmployeeW4StateForm.updateUser = Helper.getLoginUserId();
+				eorEmployeeW4StateList.push(eorEmployeeW4StateForm);
+			}
 		}
 
 		me.showProgressWindow('Updating, please wait...', 'Updating...');

@@ -12,6 +12,7 @@ import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
@@ -27,6 +28,7 @@ import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
+import com.capspay.model.eor.EorEmployeeEmergencyContact;
 import com.capspay.model.eor.EorEmployeeGarnishment;
 import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
 import com.capspay.model.eor.EorEmployeeI9;
@@ -159,4 +161,10 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeCurrentW4Federal saveOrUpdateEorEmployeeCurrentW4Federal(EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal);
 	List<EorEmployeeW4StateParamDto> getOregonW4EmpDetails(Integer eorEmployeeId);
+
+	EorEmployeeEmergencyContact saveOrUpdateeorEmployeeEmergencyContact(EorEmployeeEmergencyContact eorEmployeeEmergencyContact);
+
+	EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId);
+
+	void deleteEorEmployeeEmergencyContact(Integer eorEmployeeId, Integer updateUser);
 }

@@ -26,6 +26,7 @@ import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
@@ -41,6 +42,7 @@ import com.capspay.model.eor.EorEmployeeCurrentW4Federal;
 import com.capspay.model.eor.EorEmployeeData;
 import com.capspay.model.eor.EorEmployeeDeduction;
 import com.capspay.model.eor.EorEmployeeDirectDeposit;
+import com.capspay.model.eor.EorEmployeeEmergencyContact;
 import com.capspay.model.eor.EorEmployeeGarnishment;
 import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
 import com.capspay.model.eor.EorEmployeeI9;
@@ -502,6 +504,15 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployee", params);
     }
+    
+    @Override
+    public void deleteEorEmployeeEmergencyContact(Integer eorEmployeeId, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeEmergencyContact");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeEmergencyContact", params);
+    }
 
     @Override
     public List<EorEmployeeCorporationDto> checkEorEmployeeCorpFEIN(String fein) {
@@ -590,6 +601,21 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	@Override
+	public EorEmployeeEmergencyContact saveOrUpdateeorEmployeeEmergencyContact(EorEmployeeEmergencyContact eorEmployeeEmergencyContact) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateeorEmployeeEmergencyContact");
+		eorEmployeeEmergencyContact = entityManager.merge(eorEmployeeEmergencyContact);
+		return eorEmployeeEmergencyContact;
+	}
+
+	@Override
+	public EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEmployeeEmergencyContactList");
+		EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto = new EorEmployeeEmergencyContactDto();
+		eorEmployeeEmergencyContactDto = sessionTemplate.selectOne( "eorEmployeeSqlMap.getEmployeeEmergencyContactList", eorEmployeeId);
+		return eorEmployeeEmergencyContactDto;
 	}
 
 }

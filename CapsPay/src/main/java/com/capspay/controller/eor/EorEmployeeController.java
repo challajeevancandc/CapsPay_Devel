@@ -25,6 +25,7 @@ import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeDto;
+import com.capspay.dto.eor.EorEmployeeEmergencyContactDto;
 import com.capspay.dto.eor.EorEmployeeGarnishmentDto;
 import com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto;
 import com.capspay.dto.eor.EorEmployeeI9Dto;
@@ -387,6 +388,18 @@ public class EorEmployeeController extends ErrorHandlingController {
 		try {
 			EorEmployeeI9Dto eorEmployeeI9Dto = eorEmployeeService.getEmployeeI9List(eorEmployeeId);
 			return eorEmployeeI9Dto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
+    @RequestMapping(value = "/eorEmployeeController/getEmployeeEmergencyContactList", method = RequestMethod.GET)
+    @ResponseBody
+	public EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId) throws Exception {
+		logger.info("EorEmployeeController -> getEmployeeEmergencyContactList");
+		try {
+			EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto = eorEmployeeService.getEmployeeEmergencyContactList(eorEmployeeId);
+			return eorEmployeeEmergencyContactDto;
 		} catch (Exception e) {
 			throw e;
 		}

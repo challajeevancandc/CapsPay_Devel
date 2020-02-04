@@ -19,7 +19,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments',
 		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', 
 		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', 
-		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients'
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeClients',
+		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact'
 	],
 	controller : 'eor-eoremployee-viewctrl',
 	viewModel : {
@@ -240,6 +241,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			xtype : 'eoremployee-clients',
 			reference : 'eorEmployeeClientsTab',
 			title : 'Clients'
+		},{
+			xtype : 'eoremployee-emergencycontact',
+			reference : 'eorEmployeeEmergencyContactTab',
+			title : 'Emergency Contact'
 		}],
 		listeners : {
 			tabchange : 'onTabChange'
