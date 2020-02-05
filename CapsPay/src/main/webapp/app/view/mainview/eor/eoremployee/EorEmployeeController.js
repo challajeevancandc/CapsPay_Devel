@@ -1767,7 +1767,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid() && me.lookupReference('eorEmployeeEmergencyContactForm').isValid()) {
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 				if (me.isEorEmployeeMailingAddress()) {
 					return false;
@@ -2387,7 +2387,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
 			}
 			
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid() && me.lookupReference('eorEmployeeEmergencyContactForm').isValid()) {
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid()) {
 				if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 					if (me.isEorEmployeeMailingAddress()) {
 						return false;
@@ -2661,6 +2661,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	
 	isEorEmployeeEmergencyContactValid : function( ) {
 		var me = this;
+		var tab = me.lookupReference('eorEmployeeTabPanel');
 		var txtLastName = me.lookupReference('emergencyLastName');
 		var txtFirstName = me.lookupReference('emergencyFirstName');
 		var txtAddress1  = me.lookupReference('emergencyAddress1');
@@ -2674,23 +2675,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var txtRelationship = me.lookupReference('emergencyRelationship');
 		var txtstateEmergencyCombo = me.lookupReference('stateEmergencyCombo');
 		var txtcmbEorEmergencyCountry = me.lookupReference('cmbEorEmergencyCountry');
+		if (tab.getActiveTab().getReference() == 'eorEmployeeEmergencyContactTab') {
 		if(!(Ext.isEmpty(txtAddress1.getValue()))||!(Ext.isEmpty(txtAddress2.getValue()))||!(Ext.isEmpty(txtCity.getValue()))||!(Ext.isEmpty(txtZip.getValue()))
 				||!(txtMiddileinitial== null)||!(Ext.isEmpty(txtDayphone.getValue()))||!(Ext.isEmpty(txtMobilephone.getValue()))||!(Ext.isEmpty(txtHomephone.getValue()))
 				||!(Ext.isEmpty(txtRelationship.getValue()))||!(Ext.isEmpty(txtstateEmergencyCombo.getValue()))||!(Ext.isEmpty(txtcmbEorEmergencyCountry.getValue())))
 			{
-		if (Ext.isEmpty(txtLastName.getValue())) {
-			Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
-			txtLastName.focus();
-			return false;
-		}
-		
-		if (Ext.isEmpty(txtFirstName.getValue())) {
-			Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
-			txtFirstName.focus();
-			return false;
-		}
+				if (Ext.isEmpty(txtLastName.getValue())) {
+					Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
+					txtLastName.focus();
+					return false;
+				}
+				if (Ext.isEmpty(txtFirstName.getValue())) {
+					Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
+					txtFirstName.focus();
+					return false;
+				}		
+				if(!(me.lookupReference('eorEmployeeEmergencyContactForm').isValid())){
+					return false;
+				}
 			}
-		return true;
+		  return true;
+		}
+	  return true;
 	},
 
 	isEorEmployeePAddress : function() {
