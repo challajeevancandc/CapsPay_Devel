@@ -620,9 +620,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 				}
 				
 			} else {
-				if(me.modifiedRecords && me.modifiedRecords.length == 0) {
-					console.log("Refresh call");
-				} else {
 					var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
 					if (me.modifiedRecords[me.occIndex] == undefined) {
 						Ext.apply(occupationModel, me.modifiedRecords[me.occIndex]);
@@ -635,8 +632,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
 					me.lookupReference('contractUnionScheduleOccupationDspField').hide();
 					me.lookupReference('contractUnoinScheduleOccupationCmb').show();
-				}
-				
 			}
 		}
 	},
