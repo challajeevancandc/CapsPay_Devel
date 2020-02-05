@@ -143,6 +143,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 						margin : '0 0 0 5',
 						labelWidth : 20,
 						maxWidth : 60,
+						maxLength : 2,
 						name : 'middleInitial',
 						reference : 'emergencyMiddileInitial',
 						tabIndex : 3
