@@ -850,7 +850,7 @@
 		       updated_on = GETDATE(),
 		       updated_by = #{updateUser}
 		FROM   Capspay.Eo_Eor_Employee_Emergency_Contact 
-		WHERE  emp.eor_employee_id = #{eorEmployeeId}
+		WHERE  eor_employee_id = #{eorEmployeeId}
 		       and is_deleted= 0
 		     
   	</update>

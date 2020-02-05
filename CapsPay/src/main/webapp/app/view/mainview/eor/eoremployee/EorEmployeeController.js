@@ -1503,6 +1503,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			eorEmployeeEmergencyContactId : record.eorEmployeeEmergencyContactId,
 			eorEmployeeId : record.eorEmployeeId,
 			lastName : record.lastName,
+			firstName : record.firstName,
 			middleInitial : record.middleInitial,
 			address1 : record.address1,
 			address2 : record.address2,
@@ -1781,7 +1782,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid()) {
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid() && me.lookupReference('eorEmployeeEmergencyContactForm').isValid()) {
 			if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 				if (me.isEorEmployeeMailingAddress()) {
 					return false;
@@ -2395,7 +2396,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				if (!Ext.Object.equals(me.prevEorEmployeeEmergencyContact, eorEmployeeEmergencyContactForm)) {
 						currentForm.eorEmployeeEmergencyContactDto = me.prevEorEmployeeEmergencyContact;
 						currentForm.eorEmployeeEmergencyContactDto.updateCount = me.lookupReference('eorEmployeeEmergencyContactForm').getValues().updateCount;
-						currentForm.eorEmployeeEmergencyContactDto.deleted = 1;
+						currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
 						me.prevEorEmployeeEmergencyContact = null;
 						me.eorEmployeeEmergencyContactDetail = null;
 				}
@@ -2403,7 +2404,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
 			}
 			
-		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid()) {
+		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeI9Valid() && me.isEorEmployeeEmergencyContactValid() && me.lookupReference('eorEmployeeEmergencyContactForm').isValid()) {
 				if (mailingAddressIsLatest && me.lookupReference('mailingAddressLine1').getValue().trim().length != 0) {
 					if (me.isEorEmployeeMailingAddress()) {
 						return false;
