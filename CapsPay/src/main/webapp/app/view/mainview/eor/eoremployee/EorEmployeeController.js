@@ -1072,7 +1072,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData', {});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
 					var eorEmployeeDataForm = me.lookupReference('eorEmployeeDataForm');
-					eorEmployeeDataForm.reset();
+					//eorEmployeeDataForm.reset();
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeDataNoteForm').reset();
 					me.clearAllEorEmployeeInfo();
