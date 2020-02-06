@@ -3,6 +3,9 @@
 	<property name="ireport.zoom" value="2.3579476910000103"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
+	<parameter name="pClientSickPoolIds_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
+	</parameter>
 	<parameter name="pClient_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
@@ -18,15 +21,12 @@
 	<parameter name="pSSN_to" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
-	<parameter name="peor" class="java.lang.Integer"/>
-	<parameter name="pClientSickPoolIds" class="java.lang.String">
-		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
-	</parameter>
 	<parameter name="pShowSSN" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
+	<parameter name="peor" class="java.lang.Integer"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_sick_time_accrual_data $P{pClient_from}, $P{pClientSickPoolIds}, $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor}]]>
+		<![CDATA[EXEC capspay.rp_sick_time_accrual_data $P{pClientSickPoolIds_from}, $P{pClient_from},  $P{pInvoiceDate_from}, $P{pInvoiceDate_to}, $P{pSSN_from},$P{pSSN_to}, $P{pShowSSN}, $P{peor}]]>
 	</queryString>
 	<field name="clientId" class="java.lang.Integer"/>
 	<field name="eorEmployeeId" class="java.lang.Integer"/>
