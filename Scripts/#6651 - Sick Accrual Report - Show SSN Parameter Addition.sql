@@ -17,8 +17,8 @@ INSERT INTO CapsPay.Rp_Param
           Updated_On ,
           Updated_By
         )
-VALUES  ( 'pSickPool' , -- Param_Name - varchar(50)
-          'Sick Pool Name' , -- Param_Prompt - varchar(255)
+VALUES  ( 'pClientSickPoolIds' , -- Param_Name - varchar(50)
+          'Client Sick Pool' , -- Param_Prompt - varchar(255)
           'LOOKUPRANGE' , -- Param_Type - varchar(100)
           'java.lang.String' , -- Param_Java_Type - varchar(100)
           'Cl_Client_Sick_Time_Pool.Client_Sick_Time_Pool_Id' , -- Filter - varchar(255)
@@ -125,7 +125,7 @@ SELECT   1010 AS Report_Id ,
           GETDATE() AS Updated_On ,
           10347 Updated_By
 FROM CapsPay.Rp_Param par
-WHERE par.Param_Name='pSickPool'
+WHERE par.Param_Name='pClientSickPoolIds'
 UNION ALL
 SELECT   1014 AS Report_Id ,
           Param_Id ,
@@ -141,4 +141,4 @@ SELECT   1014 AS Report_Id ,
           GETDATE() AS Updated_On ,
           10347 Updated_By
 FROM CapsPay.Rp_Param par
-WHERE par.Param_Name='pSickPool';
+WHERE par.Param_Name='pClientSickPoolIds';
