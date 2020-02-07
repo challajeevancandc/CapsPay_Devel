@@ -256,9 +256,10 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					prevPaymentType = STR_NONE;
 				}
 				prevEmployeeNumber = rs.getString("employeeNumber") == null ? EMPTY_STRING : rs.getString("employeeNumber");
+				prevPaymentType = rs.getString("paymentType") == null ? EMPTY_STRING : rs.getString("paymentType");
 				
 				if (prevContract.equals(rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract")) && prevProductCode.equals(rs.getString("productCode") == null ? "4568" : rs.getString("productCode")) 
-						&& prevEmployeeNumber.equals(rs.getString("employeeNumber") == null ? EMPTY_STRING : rs.getString("employeeNumber")) && !prevPaymentType.equals(rs.getString("paymentType") == null ? EMPTY_STRING : rs.getString("paymentType"))) {
+						&& prevEmployeeNumber.equals(rs.getString("employeeNumber") == null ? EMPTY_STRING : rs.getString("employeeNumber")) && prevPaymentType.equals(rs.getString("paymentType") == null ? EMPTY_STRING : rs.getString("paymentType"))) {
 					
 					paymentInfo = doc.createElement("Payment_Information");
 					performanceInfo.appendChild(paymentInfo);
@@ -338,8 +339,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					Element ldAmount = doc.createElement("LD_Amount");
 					ldAmount.appendChild(doc.createTextNode(rs.getString("ldAmount") == null ? EMPTY_STRING : rs.getString("ldAmount")));
 					paymentInfo.appendChild(ldAmount);
-				}
-				prevPaymentType = rs.getString("paymentType") == null ? EMPTY_STRING : rs.getString("paymentType");
+				}				
 				
 				if (rs.isLast()) {
 					Element hashTotals = doc.createElement("Hash_Totals");
