@@ -273,23 +273,21 @@ AS
                    FROM   #tmp_for_rehiregapcheck rg
                    JOIN   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data sw ON sw.client_id = rg.client_id
                                                                            AND sw.eor_employee_id = rg.eor_employee_id
-                   JOIN   #tmp_sick_accrual_rule sr ON sr.state = sw.work_state
-                                                       AND sr.city = sw.city
-                                                       AND sr.rule_id = rg.rule_id
-                                                       AND sr.is_deleted = 0
-                                                       AND sr.is_active = 1
-                                                       AND ((sr.pool_sick_time_accrual_rule_id IS NOT NULL
-                                                             AND sw.client_id = sr.clientid)
-                                                             OR (sw.eor_employee_id = sr.eoremployeeid
-                                                                 AND sw.client_id = sr.clientid
-                                                                 AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                             OR (sw.client_id = sr.clientid
-                                                                 AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                             OR (sr.eoremployeeid IS NULL
-                                                                 AND sr.clientid IS NULL
-																 AND sr.pool_sick_time_accrual_rule_id IS NULL
-																  AND sr.client_employee_sick_time_accrual_id IS NULL
-																  AND sr.client_sick_time_rule_id IS NULL))-- Standard sick rule
+                 JOIN      #tmp_sick_accrual_rule sr ON sr.state = sw.Work_State
+														AND ISNULL(sr.city,'') = ISNULL(sw.city,'')
+														AND sr.rule_id=rg.rule_id
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (sw.client_id = sickpool.clientid
+                                                                     AND ISNULL(sw.pool_sick_time_accrual_rule_id,0)!=0
+																	 AND sickpool.Record_type='Client_Sick_Pool')
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (sw.client_id = clientemployee.clientid
+				                                                     AND sw.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND ISNULL(sw.client_employee_sick_time_accrual_id,0)!=0
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (sw.client_id = client.clientid
+                                                                     AND ISNULL(sw.client_sick_time_rule_id,0)!=0
+																	 AND client.Record_type='Client')                                                        
+                                                        AND sr.is_deleted = 0
+                                                        AND sr.is_active = 1
                    GROUP  BY
                     sw.client_id,
                     sw.eor_employee_id,
@@ -650,37 +648,36 @@ AS
       UPDATE Srls
       SET    srls.max_accrual_per_year = CASE
                                            WHEN Srls.max_accrual_per_year IS NULL THEN
-                                             sr.max_accrual_per_year
+                                             COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year, sr.max_accrual_per_year)
                                            ELSE
                                              Srls.max_accrual_per_year
                                          END,
              srls.accrual_rate = CASE
                                    WHEN Srls.accrual_rate IS NULL THEN
-                                     sr.accrual_rate
+									 COALESCE(sickpool.accrual_rate,clientemployee.accrual_rate,client.accrual_rate, sr.accrual_rate)
                                    ELSE
                                      Srls.accrual_rate
                                  END,
              srls.accrual_min_hours = CASE
                                         WHEN Srls.accrual_min_hours IS NULL THEN
-                                          sr.accrual_min_hours
+										  COALESCE(sickpool.accrual_min_hours,clientemployee.accrual_min_hours,client.accrual_min_hours, sr.accrual_min_hours)
                                         ELSE
                                           Srls.accrual_min_hours
                                       END
       FROM   #tmp_sick_rls srls
                  JOIN      #tmp_sick_accrual_rule sr ON sr.state = srls.workstate
-                                                        AND ((ISNULL(srls.pool_sick_time_accrual_rule_id,0)!=0
-                                                              AND srls.clientId = sr.clientid)
-                                                              OR (srls.eorEmployeeId = sr.eoremployeeid
-                                                                  AND srls.clientId = sr.clientid
-                                                                  AND ISNULL(srls.client_employee_sick_time_accrual_id,0)!=0) -- Client emp sick rule
-                                                              OR (srls.clientId = sr.clientid
-                                                                  AND ISNULL(srls.client_sick_time_rule_id,0)!=0) -- Client sick rule
-                                                              OR (sr.eoremployeeid IS NULL
-                                                                  AND sr.clientid IS NULL
-																  AND ISNULL(srls.pool_sick_time_accrual_rule_id,0)=0
-																  AND ISNULL(srls.client_employee_sick_time_accrual_id,0)=0
-																  AND ISNULL(srls.client_sick_time_rule_id,0)=0))-- Standard sick rule
-                                                        AND ISNULL(sr.city,'') = ISNULL(srls.city,'')
+														AND ISNULL(sr.city,'') = ISNULL(srls.city,'')
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (srls.clientId = sickpool.clientid
+                                                                     AND ISNULL(srls.pool_sick_time_accrual_rule_id,0)!=0
+																	 AND sickpool.Record_type='Client_Sick_Pool')
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (srls.clientId = clientemployee.clientid
+				                                                     AND srls.eorEmployeeId=clientemployee.eoremployeeid
+                                                                     AND ISNULL(srls.client_employee_sick_time_accrual_id,0)!=0
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (srls.clientId = client.clientid
+                                                                     AND ISNULL(srls.client_sick_time_rule_id,0)!=0
+																	 AND client.Record_type='Client')
+                                                        
                                                         AND sr.is_deleted = 0
                                                         AND sr.is_active = 1
 
@@ -1502,7 +1499,7 @@ AS
                    OR Aggr.available_balance_cap IS NULL)
 
       UPDATE #tmp_aagrt
-      SET    is_pool = iif(client_sick_time_pool_id IS NOT NULL, 1, 0)
+      SET    is_pool = iif(client_sick_time_pool_id IS NOT NULL, 1, 0) WHERE clientId IS NULL
 
       SELECT    DISTINCT
                 aggr.employeeaccrualid,
