@@ -742,15 +742,6 @@ AS
                                                         AND sickrule.is_active = 1
                                                         AND (isnull(sickRule.city, '') = isnull(map.city, '')
                                                               OR isnull(sickRule.city, '') = '')
-                                                        AND ((sickrule.pool_sick_time_accrual_rule_id IS NOT NULL
-                                                              AND sickrule.clientid = sheet.client_id)
-                                                              OR (sheet.eor_employee_id = sickrule.eoremployeeid
-                                                                  AND sheet.client_id = sickrule.clientid
-                                                                  AND sickrule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                              OR (sheet.client_id = sickrule.clientid
-                                                                  AND sickrule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                              OR (sickrule.eoremployeeid IS NULL
-                                                                  AND sickrule.clientid IS NULL))-- Standard sick rule
           INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id
                                              AND cl.is_deleted = 0
           WHERE      ps.is_deleted = 0
@@ -1174,26 +1165,27 @@ AS
 
           UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
-                 tcg.client_sick_time_rule_id = sickrule.client_sick_time_rule_id,
-                 tcg.client_employee_sick_time_accrual_id = sickrule.client_employee_sick_time_accrual_id,
-                 tcg.pool_sick_time_accrual_rule_id = sickrule.pool_sick_time_accrual_rule_id,
-                 tcg.rehired_days = sickrule.rehired_days,
-                 tcg.is_carry_on_rehire = sickrule.is_carry_on_rehire
+                 tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
+                 tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
+                 tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
+                 tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
+                 tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
           FROM   #employee_work_days tcg
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') != ''
-                                                               AND ((tcg.client_id = sickrule.clientid
-                                                                     AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                                     OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                                         AND tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                     OR (tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                     OR (sickRule.eoremployeeid IS NULL
-                                                                         AND sickRule.clientid IS NULL))-- Standard sick rule
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool')
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid
+				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client')
                  INNER JOIN #tmp_sick_rule_effective_date_emp_days sreff ON sreff.client_id = tcg.client_id
                                                                             AND sreff.eor_employee_id = tcg.eor_employee_id
                                                                             AND sreff.work_state = tcg.work_state
@@ -1201,29 +1193,29 @@ AS
                                                                             AND sreff.effective_date = sickrule.effective_date
                                                                             AND sreff.work_start_date = tcg.work_start_date
                                                                             AND sreff.work_end_date = tcg.work_end_date
-
           UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
-                 tcg.client_sick_time_rule_id = sickrule.client_sick_time_rule_id,
-                 tcg.client_employee_sick_time_accrual_id = sickrule.client_employee_sick_time_accrual_id,
-                 tcg.pool_sick_time_accrual_rule_id = sickrule.pool_sick_time_accrual_rule_id,
-                 tcg.rehired_days = sickrule.rehired_days,
-                 tcg.is_carry_on_rehire = sickrule.is_carry_on_rehire
+                 tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
+                 tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
+                 tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
+                 tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
+                 tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
           FROM   #employee_work_days tcg
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') = ''
-                                                               AND ((tcg.client_id = sickrule.clientid
-                                                                     AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                                     OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                                         AND tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                     OR (tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                     OR (sickRule.eoremployeeid IS NULL
-                                                                         AND sickRule.clientid IS NULL))-- Standard sick rule
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool')
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid
+				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client')
                  INNER JOIN #tmp_sick_rule_effective_date_emp_days sreff ON sreff.client_id = tcg.client_id
                                                                             AND sreff.eor_employee_id = tcg.eor_employee_id
                                                                             AND sreff.work_state = tcg.work_state
