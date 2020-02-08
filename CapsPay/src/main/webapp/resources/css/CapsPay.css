@@ -1037,3 +1037,7 @@ input[role=combobox] + div.saki-gms-clear {
     content: '\e99c' !important;
     font-size: 13px;
 }
+
+.updateEOREmployeeFontColor .x-form-label,.updateEOREmployeeFontColor .x-form-field{
+    color: red;
+}

@@ -899,6 +899,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (Ext.util.Format.date(new Date(), 'Y-m-d') >= '2020-01-01') {
 			me.lookupReference('eorEmployeeI9').tab.hide();
 		}
+		//reset eor employee font color
+		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 	},
 
 	onEorEmployeeDeleteBtnClick : function() {
@@ -970,6 +972,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeHeaderForm').reset();
 		me.lookupReference('eorEmployeeDataForm').reset();
+		//reset eor employee font color
+		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
 		me.lookupReference('txtLastName').enable();
@@ -1071,6 +1075,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeI9Form').reset();
 					me.lookupReference('eorEmployeeDataNoteForm').reset();
 					me.clearAllEorEmployeeInfo();
+					if (eorEmployeeDataRecord.get('employeeStatus') == 'D') {
+						eorEmployeeDataForm.getEl().setCls('updateEOREmployeeFontColor');
+					}
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					var stateStore = me.getStore('stateComboList');
 					var txtAlternateID = me.lookupReference('txtAlternateID');
@@ -3231,6 +3238,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	clearFormData : function(me, isClearHeader) {
 		me.lookupReference('eorEmployeeDataForm').reset();
+		//reset eor employee font color
+		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 		me.lookupReference('eorEmployeeDataNoteForm').reset();
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
