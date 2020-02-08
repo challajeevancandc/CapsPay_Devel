@@ -874,20 +874,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}
 		},
 
-		eorEmployeeI9ListTab : {
-			model : 'CapsPay.model.eor.EorEmployeeI9',
-			autoLoad : false,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'eorEmployeeController/getEmployeeI9List',
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-
 		deductionTypeComboList : {
 			model : 'CapsPay.model.setup.DeductionType',
 			autoLoad : true,
@@ -1644,78 +1630,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}
 		},
 		/* TrustFund store ends */
-
-		/* A documents Data store */
-		eorEmployeeADocumentsList : {
-			fields : [{
-				name : 'documentId',
-				type : 'string'
-			}, {
-				name : 'documentDescription',
-				type : 'string'
-			}],
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'eorEmployeeController/getDocumentsList',
-				extraParams : {
-					listType : 'A'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-
-		/* B documents Data store */
-		eorEmployeeBDocumentsList : {
-			fields : [{
-				name : 'documentId',
-				type : 'string'
-			}, {
-				name : 'documentDescription',
-				type : 'string'
-			}],
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'eorEmployeeController/getDocumentsList',
-				extraParams : {
-					listType : 'B'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
-
-		/* C documents Data store */
-		eorEmployeeCDocumentsList : {
-			fields : [{
-				name : 'documentId',
-				type : 'string'
-			}, {
-				name : 'documentDescription',
-				type : 'string'
-			}],
-			autoLoad : true,
-			autoDestroy : true,
-			proxy : {
-				type : 'ajax',
-				url : 'eorEmployeeController/getDocumentsList',
-				extraParams : {
-					listType : 'C'
-				},
-				reader : {
-					type : 'json',
-					rootProperty : ''
-				}
-			}
-		},
+		
 		// for State combo list
 		eorGarnishmentStateList : {
 			model : 'CapsPay.model.common.State',

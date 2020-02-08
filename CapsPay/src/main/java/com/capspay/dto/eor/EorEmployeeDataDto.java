@@ -140,7 +140,6 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer currentW4FederalIsLatest;
 
 	private EorEmployeeCorporationDto eorEmployeeCorporationDto;
-	private EorEmployeeI9Dto eorEmployeeI9Dto;
 	private String message;
 	private boolean isNewEorEmployee = false;
 	private Integer isEmployeePaid;
@@ -1119,14 +1118,6 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setEorEmployeeCorporationDto(EorEmployeeCorporationDto eorEmployeeCorporationDto) {
 		this.eorEmployeeCorporationDto = eorEmployeeCorporationDto;
-	}
-
-	public EorEmployeeI9Dto getEorEmployeeI9Dto() {
-		return eorEmployeeI9Dto;
-	}
-
-	public void setEorEmployeeI9Dto(EorEmployeeI9Dto eorEmployeeI9Dto) {
-		this.eorEmployeeI9Dto = eorEmployeeI9Dto;
 	}
 
 	public String getMessage() {
