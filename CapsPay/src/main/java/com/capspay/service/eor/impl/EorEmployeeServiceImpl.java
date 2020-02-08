@@ -53,7 +53,6 @@ import com.capspay.model.eor.EorEmployeeDirectDeposit;
 import com.capspay.model.eor.EorEmployeeEmergencyContact;
 import com.capspay.model.eor.EorEmployeeGarnishment;
 import com.capspay.model.eor.EorEmployeeHeadTaxOptOut;
-import com.capspay.model.eor.EorEmployeeI9;
 import com.capspay.model.eor.EorEmployeeMailingAddress;
 import com.capspay.model.eor.EorEmployeeMaster;
 import com.capspay.model.eor.EorEmployeeMinorTrustFund;
@@ -818,84 +817,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							}
 						}
 					}
-				}
-				
-				EorEmployeeI9Dto eorEmployeeI9Info = eorEmployeeDataDto.getEorEmployeeI9Dto();
-				
-				if (eorEmployeeI9Info != null && (StringUtils.isNotBlank(eorEmployeeI9Info.getDocumentA())
-						|| StringUtils.isNotBlank(eorEmployeeI9Info.getDocumentB())
-						|| StringUtils.isNotBlank(eorEmployeeI9Info.getDocumentC()))) {
-					
-					EorEmployeeI9 eorEmployeeI9 = new EorEmployeeI9();
-					BeanUtils.copyProperties(eorEmployeeI9Info, eorEmployeeI9);
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getExpiryDateA())) {
-						eorEmployeeI9.setExpiryDateA(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getExpiryDateB())) {
-						eorEmployeeI9.setExpiryDateB(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getExpiryDateC())) {
-						eorEmployeeI9.setExpiryDateC(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getDocumentA())) {
-						eorEmployeeI9.setDocumentA(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getDocumentB())) {
-						eorEmployeeI9.setDocumentB(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getDocumentC())) {
-						eorEmployeeI9.setDocumentC(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getDocumentNumberA())) {
-						eorEmployeeI9.setDocumentNumberA(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getDocumentNumberB())) {
-						eorEmployeeI9.setDocumentNumberB(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getDocumentNumberC())) {
-						eorEmployeeI9.setDocumentNumberC(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getIssuingAuthorityA())) {
-						eorEmployeeI9.setIssuingAuthorityA(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getIssuingAuthorityB())) {
-						eorEmployeeI9.setIssuingAuthorityB(null);
-					}
-					
-					if (StringUtils.isBlank(eorEmployeeI9.getIssuingAuthorityC())) {
-						eorEmployeeI9.setIssuingAuthorityC(null);
-					}
-					
-					// Save/Update/Delete Eor Employee I9
-					if (eorEmployeeI9.getEorEmployeeI9Id() == null || eorEmployeeI9.getEorEmployeeI9Id() <= 0) {
-						eorEmployeeI9.setEorEmployeeI9Id(null);
-						eorEmployeeI9.setUpdateCount(0);
-						eorEmployeeI9.setCreateDatetime(new Date());
-					} else {
-						if (eorEmployeeI9.getUpdateCount() == null) {
-							eorEmployeeI9.setUpdateCount(0);
-						}
-						eorEmployeeI9.setUpdateCount(eorEmployeeI9.getUpdateCount() + 1);
-					}
-					if (eorEmployeeI9.getDeleted() == null) {
-						eorEmployeeI9.setDeleted(0);
-					}
-					eorEmployeeI9.setUpdateDatetime(new Date());
-					eorEmployeeI9.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-					eorEmployeeI9.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-					eorEmployeeI9 = this.eorEmployeeDao.saveOrUpdateEorEmployeeI9(eorEmployeeI9);
-					BeanUtils.copyProperties(eorEmployeeI9, eorEmployeeDataDto.getEorEmployeeI9Dto());
 				}
 				
 				EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
