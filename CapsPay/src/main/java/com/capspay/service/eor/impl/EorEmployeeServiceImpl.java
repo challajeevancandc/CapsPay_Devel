@@ -306,7 +306,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (StringUtils.isBlank(eorEmployeeDataDto.getAlternateEmployeeID())) {
 					eorEmployeeDataDto.setAlternateEmployeeID(null);
 				}
-				
+				if (eorEmployeeDataDto.getEmployeeStatus().equals("D")) {
+					eorEmployeeDataDto.setMessage("EOR Employee cannot be save/update with employee status as Draft from CapsPay");
+					return eorEmployeeDataDto;
+				}
 				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
 
 				if (eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
@@ -341,7 +344,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					// update and delete Eor Employee Data
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
-					eorEmployeeData.setSource("CapsPay");
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);

@@ -772,6 +772,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 		me.getStore('EmergencyContactstateComboList').filter('iso', '');
+		//reset eor employee font color
+		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 	},
 
 	onEorEmployeeDeleteBtnClick : function() {
@@ -844,6 +846,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('eorEmployeeHeaderForm').reset();
 		me.lookupReference('eorEmployeeDataForm').reset();
 		me.lookupReference('eorEmployeeEmergencyContactForm').reset();
+		//reset eor employee font color
+		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
 		me.lookupReference('txtLastName').enable();
@@ -941,6 +945,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeDataNoteForm').reset();
 					me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 					me.clearAllEorEmployeeInfo();
+					if (eorEmployeeDataRecord.get('employeeStatus') == 'D') {
+						eorEmployeeDataForm.getEl().setCls('updateEOREmployeeFontColor');
+					}
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
 					var stateStore = me.getStore('stateComboList');
 					var txtAlternateID = me.lookupReference('txtAlternateID');
@@ -2776,6 +2783,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	clearFormData : function(me, isClearHeader) {
 		me.lookupReference('eorEmployeeDataForm').reset();
+		//reset eor employee font color
+		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 		me.lookupReference('eorEmployeeDataNoteForm').reset();
 		me.lookupReference('mailingAddressPanel').collapse();
 		me.clearUnlockSSN();
