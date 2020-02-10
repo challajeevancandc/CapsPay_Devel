@@ -772,9 +772,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onReloadEmployeeBtnClick : function() {
 		var me = this;
+		var tab = me.lookupReference('eorEmployeeTabPanel');
+		var eorEmployeeId = me.lookupReference('eorEmployeeId');
 		me.lookupReference('stateW4Cmb').reset();
 		me.loadEorEmployeeData();
 		me.loadEorEmployeeDataNoteTabList();
+		if (tab.getActiveTab().getReference() == 'eorEmployeeEmergencyContactTab') {
+		me.loadEorEmployeeEmergencyContact(eorEmployeeId.getValue());
+		}
 	},
 
 	clearAllEorEmployeeInfo : function() {
