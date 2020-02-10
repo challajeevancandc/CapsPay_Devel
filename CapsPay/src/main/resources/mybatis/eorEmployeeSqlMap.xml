@@ -794,7 +794,7 @@
 					  cont.Mobile_Phone AS mobilephone,
                       cont.is_deleted AS deleted,
                       cont.update_count AS updateCount,
-                      cont.created_on AS updateDatetime,
+                      cont.Updated_On AS updateDatetime,
                       cont.Updated_By AS updateUser,
                       sys.User_Id AS userId
 		            FROM     CapsPay.Eo_Eor_Employee_Emergency_Contact cont
