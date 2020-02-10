@@ -1156,7 +1156,6 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 						for (var i = 0; i < me.modifiedRecords.length; i++ ) {
 							var occupationModel = Ext.create('CapsPay.model.project.ProjectEmployeeOccupation');
 							Ext.apply(occupationModel.data, me.modifiedRecords[i].data);
-							me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
 							
 							if(occupationModel.data.occInUse == 'true' || occupationModel.data.occInUse == true) {
 								me.lookupReference('contractUnoinScheduleOccupationCmb').hide();
@@ -1167,6 +1166,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 								me.lookupReference('contractUnoinScheduleOccupationCmb').show();
 							
 							}
+							me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
 							break;
 						}
 						me.occIndexMax = occMax;
@@ -1501,6 +1501,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 						
 						}
 						me.lookupReference('projectemployeeoccupationform').loadRecord(occupationModel);
+						break;
 					}
 					me.occIndexMax = occMax;
 					occ0.enable();
