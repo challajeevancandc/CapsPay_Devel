@@ -12,7 +12,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
         'CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', 
         'CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', 
         'CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', 
-        'CapsPay.view.mainview.eor.eoremployee.EorEmployeeI9',
 		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', 
 		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', 
 		'CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', 
@@ -212,10 +211,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 			xtype : 'eoremployee-data',
 			reference : 'eorEmployeeData',
 			title : 'Employee Data'
-		}, {
-			xtype : 'eoremployee-i9',
-			reference : 'eorEmployeeI9',
-			title : 'I9'
 		}, {
 			xtype : 'eoremployee-statew4',
 			reference : 'stateW4Tab',
