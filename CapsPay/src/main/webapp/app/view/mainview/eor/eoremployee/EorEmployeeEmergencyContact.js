@@ -80,14 +80,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'City',
-					maxWidth : 300,
+					maxWidth : 320,
 					name : 'city',
 					reference : 'emergencyCity',
 					tabIndex : 6
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Zip',
-					maxWidth : 300,
+					maxWidth : 320,
 					name : 'zip',
 					reference : 'emergencyZip',
 					tabIndex : 9
@@ -232,7 +232,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					valueField : 'relationId',
 					displayField : 'relationName',
 					queryMode : 'local',
-					forceSelection : true,
 					maxWidth : 300,
 					bind : {
 						store : '{employeeRelationList}'

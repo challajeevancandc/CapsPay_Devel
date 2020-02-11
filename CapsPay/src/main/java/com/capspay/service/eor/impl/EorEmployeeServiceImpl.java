@@ -897,7 +897,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				
 				EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
-				
+				if(eorEmployeeEmergecyContactInfo.getEorEmployeeEmergencyContactId()!= null && (eorEmployeeEmergecyContactInfo.getLastName().isEmpty()) && (eorEmployeeEmergecyContactInfo.getFirstName().isEmpty()))
+				{
+					EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+					BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
+					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
+					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+					eorEmployeeEmergencyContact.setDeleted(1);
+					eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+					BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
+				}
 				if (eorEmployeeEmergecyContactInfo != null && !(eorEmployeeEmergecyContactInfo.getLastName().isEmpty())&& !(eorEmployeeEmergecyContactInfo.getFirstName().isEmpty())) {
 					
 					EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();

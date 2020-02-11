@@ -2681,6 +2681,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var countryValue = me.lookupReference('cmbEorEmergencyCountry');
 		var regExp1 = /^\d{5}$/;
 		var regExp2 = /^\d{5}-\d{4}$/;
+		var re = /^[-_a-zA-Z.\-']+(\s+[-_a-zA-Z.\-']+)*$/;
+		
+		if (!(Ext.isEmpty(txtLastName.getValue())) && !re.test(txtLastName.getValue())) {
+			Helper.showMessage('Emergency Contact Data Error', 'Last Name may only have characters A-Z , "-" , "." and " ' + "'" + ' "', null, Ext.MessageBox.INFO);
+			txtLastName.focus();
+			return false;
+		}
+		if (!(Ext.isEmpty(txtFirstName.getValue())) && !re.test(txtFirstName.getValue())) {
+			Helper.showMessage('Emergency Contact Data Error', 'First Name may only have characters A-Z , "-" , "." and " ' + "'" + ' "', null, Ext.MessageBox.INFO);
+			txtFirstName.focus();
+			return false;
+		}
 		if (tab.getActiveTab().getReference() == 'eorEmployeeEmergencyContactTab') {
 			if (Ext.isEmpty(txtLastName.getValue())) {
 				Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
@@ -2698,7 +2710,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}	
 		if(!(Ext.isEmpty(txtAddress1.getValue()))||!(Ext.isEmpty(txtAddress2.getValue()))||!(Ext.isEmpty(txtCity.getValue()))||!(Ext.isEmpty(txtZip.getValue()))
 				||!(txtMiddileinitial== null)||!(Ext.isEmpty(txtDayphone.getValue()))||!(Ext.isEmpty(txtMobilephone.getValue()))||!(Ext.isEmpty(txtHomephone.getValue()))
-				||!(Ext.isEmpty(txtRelationship.getValue()))||!(Ext.isEmpty(txtstateEmergencyCombo.getValue()))||!(Ext.isEmpty(countryValue.getValue())))
+				||!(Ext.isEmpty(txtRelationship.getValue()))||!(Ext.isEmpty(txtstateEmergencyCombo.getValue()))||!(Ext.isEmpty(countryValue.getValue()))||(Ext.isEmpty(txtLastName.getValue()) && !(Ext.isEmpty(txtFirstName.getValue())))
+				||(!(Ext.isEmpty(txtLastName.getValue())) && Ext.isEmpty(txtFirstName.getValue())))
 			{
 				if (Ext.isEmpty(txtLastName.getValue()) || Ext.isEmpty(txtFirstName.getValue())) {
 					Helper.showMessage('Emergency Contact Data Error', "Changes will not be saved until all the required fields are completed", null, Ext.MessageBox.INFO);
