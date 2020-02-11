@@ -769,7 +769,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
-				//totalExpenses = totalExpenses.add(expense.getExpenseTaxable());
+				if(totalExpenses.compareTo(BigDecimal.ZERO) == 0) {
+					totalExpenses = totalExpenses.add(expense.getExpenseTaxable());
+				}
 			}
 		}
 		// insert notes
