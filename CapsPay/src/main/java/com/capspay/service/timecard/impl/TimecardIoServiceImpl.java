@@ -79,6 +79,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		noteDto.setNote(crewTimecardDto.getNotes());
 		TimecardHeaderTrackingKeys timecardHeaderTrackingKeys = new TimecardHeaderTrackingKeys();
         BigDecimal totalExpenses = BigDecimal.ZERO;
+        boolean isNewTimeCard = true;
         BigDecimal totalHours = BigDecimal.ZERO;
         int numberOfTimeCards = 0;
 		if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
@@ -88,7 +89,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			// timecardHeader.getUpdateCount());
 			crewTimecardDto.setUpdateCount(crewTimecardDto.getUpdateCount() + 1);
 			totalExpenses = timecardHeader.getTotalExpenses();
-			
+			isNewTimeCard = false;
 			if (totalExpenses == null) {
 				totalExpenses = BigDecimal.ZERO;
 			}
@@ -769,7 +770,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
-				if(totalExpenses.compareTo(BigDecimal.ZERO) == 0) {
+				if(isNewTimeCard) {
 					totalExpenses = totalExpenses.add(expense.getExpenseTaxable());
 				}
 			}
