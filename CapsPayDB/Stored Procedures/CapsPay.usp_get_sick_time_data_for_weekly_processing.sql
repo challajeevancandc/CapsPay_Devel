@@ -479,7 +479,6 @@ AS
         tcg.city,
         tcg.work_start_date,
         tcg.work_end_date
-
           UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
                  tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
@@ -493,14 +492,17 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') != ''
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid AND sickpool.State=tcg.work_state
+																	 AND sickpool.city = COALESCE(tcg.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
-				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+																	 AND clientemployee.city = COALESCE(tcg.city, '')
 				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
                                                                      AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 																	 AND clientemployee.Record_type='Client_Employee')
-				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+																	 AND client.city = COALESCE(tcg.city, '')
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
 																	 AND client.Record_type='Client')
                  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.client_id = tcg.client_id
@@ -524,14 +526,17 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') = ''
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid AND sickpool.State=tcg.work_state
+																	 AND sickpool.city = COALESCE(tcg.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
-				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+																	 AND clientemployee.city = COALESCE(tcg.city, '')
 				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
                                                                      AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
 																	 AND clientemployee.Record_type='Client_Employee')
-				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+																	 AND client.city = COALESCE(tcg.city, '')
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
 																	 AND client.Record_type='Client')
              INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.client_id = tcg.client_id
