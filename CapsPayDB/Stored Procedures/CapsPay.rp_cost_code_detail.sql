@@ -1,10 +1,11 @@
-SET Quoted_identifier ON
 
-Go
+/****** Object:  StoredProcedure [CapsPay].[rp_cost_code_detail]    Script Date: 2/12/2020 2:37:11 PM ******/
+SET ANSI_NULLS ON
+GO
 
-SET Ansi_nulls ON
+SET QUOTED_IDENTIFIER ON
+GO
 
-Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_detail] @P_Office_Id             VARCHAR(Max),
                                                  @P_Client_Id             VARCHAR(Max),
@@ -324,7 +325,7 @@ AS
       INSERT #tmpcrkeys
       SELECT     ig.eor_id AS eor_id,
                  cl.client_id AS client_id,
-                 cl.cost_group_id AS cost_group_id,
+                 COALESCE(proj.cost_group_id,cl.cost_group_id) AS cost_group_id,
                  pb.invoice_id AS invoice_id,
                  ps.pay_sheet_id,
                  MAX(sched_occ.description) AS occ_description,
@@ -383,7 +384,7 @@ AS
                  AND ig.is_deleted = 0
       GROUP BY ig.eor_id,
                  cl.client_id,
-                 cl.cost_group_id,
+                 COALESCE(proj.cost_group_id,cl.cost_group_id),
                  pb.invoice_id,
                  ps.pay_sheet_id,
                  COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id),
@@ -397,7 +398,7 @@ AS
       SELECT     DISTINCT
                  ig.eor_id AS eor_id,
                  cl.client_id AS client_id,
-                 cl.cost_group_id AS cost_group_id,
+                 COALESCE(proj.cost_group_id,cl.cost_group_id) AS cost_group_id,
                  pb.invoice_id AS invoice_id,
                  ps.pay_sheet_id,
                  MAX(sched_occ.description) AS occ_description,
@@ -456,7 +457,7 @@ AS
                  AND ig.is_deleted = 0
       GROUP BY ig.eor_id,
                  cl.client_id,
-                 cl.cost_group_id,
+                 COALESCE(proj.cost_group_id,cl.cost_group_id),
                  pb.invoice_id,
                  ps.pay_sheet_id,
                  COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id),
@@ -470,7 +471,7 @@ AS
       SELECT     DISTINCT
                  ig.eor_id AS eor_id,
                  cl.client_id AS client_id,
-                 cl.cost_group_id AS cost_group_id,
+                 COALESCE(proj.cost_group_id,cl.cost_group_id) AS cost_group_id,
                  pb.invoice_id AS invoice_id,
                  ps.pay_sheet_id,
                  MAX(sched_occ.description) AS occ_description,
@@ -529,7 +530,7 @@ AS
                  AND ig.is_deleted = 0
       GROUP BY ig.eor_id,
                  cl.client_id,
-                 cl.cost_group_id,
+                 COALESCE(proj.cost_group_id,cl.cost_group_id),
                  pb.invoice_id,
                  ps.pay_sheet_id,
                  COALESCE(proj.tracking_key_set_id, cl.tracking_key_set_id),
@@ -1893,3 +1894,6 @@ AS
       IF OBJECT_ID('tempdb..#tmpCC') IS NOT NULL
         DROP TABLE #tmpcc
   END 
+GO
+
+
