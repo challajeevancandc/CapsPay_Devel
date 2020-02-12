@@ -1405,7 +1405,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			// When inserting corps, bypass check when status is not active.
 			// non-corps get checked anyway.
 			if (eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
-				ssnExists = (Integer) this.eorEmployeeDao.selectNonCorpSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId()) == 0 ? false : true;
+				ssnExists = (Integer) this.eorEmployeeDao.checkSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId()) == 0 ? false : true;
 			}
 			
 			if (!eorEmployeeDataDto.getAlternateEmployeeID().isEmpty()) {
