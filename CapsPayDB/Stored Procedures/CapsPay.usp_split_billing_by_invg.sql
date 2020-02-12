@@ -4190,10 +4190,10 @@ AS
           WHERE  isnull(tcb.tk1_val_fringe, '') != zz.tk1_val
 
           --now set TK1_val_fringe to TK1_val if after all this the TK1_val_fringe is still null
-          UPDATE Capspay.Tc_Fringe
+          UPDATE tcb
           SET    tk1_val_fringe = tcb.tk1_val
-          FROM   #tmp_work_fringes zz
-                 INNER JOIN Capspay.Tc_Fringe tcb ON tcb.tc_fringe_id = zz.tc_fringe_id
+          FROM   Capspay.Tc_Fringe tcb
+		  WHERE tcb.Timecard_Header_Id IN (SELECT DISTINCT Timecard_Header_Id FROM #tmp_work_billing1)
                                                      AND tcb.is_deleted = 0
                                                      AND tcb.tk1_val_fringe IS NULL
       END Try
