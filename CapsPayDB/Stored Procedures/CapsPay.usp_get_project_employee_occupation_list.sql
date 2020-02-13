@@ -9,7 +9,35 @@ AS
     SET TRANSACTION Isolation Level READ Uncommitted;
 
   BEGIN
-      BEGIN Try
+      BEGIN TRY
+      ;WITH occinuse
+	  AS(SELECT DISTINCT occ.Occupation_Id,proj_emp.Project_Employee_Id
+	            FROM       Capspay.Em_Project_Employee proj_emp
+          INNER JOIN Capspay.Em_Occupation occ ON Proj_emp.project_employee_id = Occ.project_employee_id AND occ.Is_Deleted=0
+		  INNER JOIN capspay.Tc_Timecard_Gross tcg ON tcg.Occupation_Id = occ.Occupation_Id 
+										   AND tcg.Project_Employee_Id = proj_emp.Project_Employee_Id 
+										   AND tcg.Is_Deleted=0
+		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id AND tch.Is_Deleted=0
+          WHERE      proj_emp.is_deleted = 0
+                     AND proj_emp.project_employee_id = @P_Project_Employee_Id
+		  UNION ALL
+          SELECT DISTINCT occ.Occupation_Id,proj_emp.Project_Employee_Id
+	            FROM       Capspay.Em_Project_Employee proj_emp
+          INNER JOIN Capspay.Em_Occupation occ ON Proj_emp.project_employee_id = Occ.project_employee_id AND occ.Is_Deleted=0
+		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Project_Employee_Id = proj_emp.Project_Employee_Id AND tch.Occupation_Id = occ.Occupation_Id AND tch.Is_Deleted=0
+          WHERE      Occ.is_deleted = 0
+                     AND Occ.project_employee_id = @P_Project_Employee_Id
+		  UNION ALL
+          SELECT DISTINCT occ.Occupation_Id,proj_emp.Project_Employee_Id
+	            FROM       Capspay.Em_Project_Employee proj_emp
+          INNER JOIN Capspay.Em_Occupation occ ON Proj_emp.project_employee_id = Occ.project_employee_id AND occ.Is_Deleted=0
+		  INNER JOIN CapsPay.Em_Project_Employee_Expense projempexp ON projempexp.Project_Employee_Id = proj_emp.Project_Employee_Id AND projempexp.Occupation_Id = occ.Occupation_Id AND projempexp.Is_Deleted=0		  
+		  INNER JOIN CapsPay.Tc_Expense tce ON tce.project_employee_expense_id = projempexp.Project_Employee_Expense_Id AND tce.Is_Deleted=0
+		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
+          WHERE      Occ.is_deleted = 0
+                     AND Occ.project_employee_id = @P_Project_Employee_Id)
+
+
           SELECT     Occ.occupation_id AS Occupationid,
                      Occ.effective_date AS Effectivedate,
                      Sched.schedule_code AS Schedulecode,
@@ -62,13 +90,14 @@ AS
                      Occ.is_deleted AS Deleted,
                      Occ.update_count AS Updatecount,
                      Occ.updated_by AS Updateuser,
-					 IIF((SELECT DISTINCT Occupation_Id FROM CapsPay.Tc_Timecard_Header WHERE Occupation_Id =occ.Occupation_Id AND Is_Deleted=0) IS NULL, 'false', 'true') AS occInUse,
+					 IIF(ISNULL(occinuse.Occupation_Id,0)=0, 'false', 'true') AS occInUse,
 					 sched_occ.Description AS description
           FROM       Capspay.Em_Project_Employee proj_emp
           INNER JOIN Capspay.Em_Occupation occ ON Proj_emp.project_employee_id = Occ.project_employee_id
           INNER JOIN Capspay.Hg_Schedule_Occupation sched_occ ON Occ.schedule_occupation_id = Sched_occ.schedule_occupation_id
                                                                  AND Proj_emp.schedule_id = Sched_occ.schedule_id
           INNER JOIN Capspay.Hg_Schedule sched ON Sched.schedule_id = Sched_occ.schedule_id
+		  LEFT JOIN occinuse ON occinuse.Project_Employee_Id = proj_emp.Project_Employee_Id AND occinuse.Occupation_Id = occ.Occupation_Id
           WHERE      Occ.is_deleted = 0
                      AND Occ.project_employee_id = @P_Project_Employee_Id
       ORDER BY Occ.Occupation_id OFFSET 0 ROWS FETCH NEXT 8 ROWS ONLY
