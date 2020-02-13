@@ -148,6 +148,15 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isCompletedI9Received;
 	
 	private EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto;
+	private Integer isEmergencyContactFormEmpty;
+	
+	public Integer getIsEmergencyContactFormEmpty() {
+		return isEmergencyContactFormEmpty;
+	}
+
+	public void setIsEmergencyContactFormEmpty(Integer isEmergencyContactFormEmpty) {
+		this.isEmergencyContactFormEmpty = isEmergencyContactFormEmpty;
+	}
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
