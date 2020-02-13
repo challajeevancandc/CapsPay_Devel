@@ -24,7 +24,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	prevW4Federal : null,
 	prevCurrentW4Federal : null,
 	prevIrsStatusLock : null,
-	prevEorEmployeeEmergencyContact : null,
 	deleteCorpState : [],
 	isPaidEmployee : 0,
 	onTabChange : function(tab, newTab, currentTab) {
@@ -193,36 +192,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		
 		delete eorEmployeeEmergencyContactForm.updateCount;
 		return eorEmployeeEmergencyContactForm;
-	},
-	
-	isEorEmployeeEmergencyContactModified : function(tab) {
-		var me = this;
-		var txtLastName = me.lookupReference('emergencyLastName');
-		var txtFirstName = me.lookupReference('emergencyFirstName');
-		if (tab == 'eorEmployeeEmergencyContact') {
-			
-		
-		if (me.lookupReference('txtEorEmployeeId').getValue() != '') {
-			
-			if (me.prevEorEmployeeEmergencyContact != null) {
-				if (Ext.isEmpty(txtLastName.getValue())) {
-					Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
-					txtLastName.focus();
-					return false;
-				}
-				
-				if (Ext.isEmpty(txtFirstName.getValue())) {
-					Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
-					txtFirstName.focus();
-					return false;
-				}
-			}else {
-				return true;
-			}
-		} 
-		}
-	},
-	
+	},	
 
 	isEorEmployeeModified : function(tab) {
 		var me = this;
@@ -399,13 +369,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					me.lookupReference('eorEmployeeDataForm').loadRecord(me.eorEmployeeDataDetail);
 				} else {
-					if (tabpanel == 'emergencyContact') {
-						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeEmergencyContact'), true);
-					} else {
 						me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 					}
 					return;
-				}
 			}
 		});
 	},
@@ -772,14 +738,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onReloadEmployeeBtnClick : function() {
 		var me = this;
-		var tab = me.lookupReference('eorEmployeeTabPanel');
-		var eorEmployeeId = me.lookupReference('eorEmployeeId');
 		me.lookupReference('stateW4Cmb').reset();
 		me.loadEorEmployeeData();
 		me.loadEorEmployeeDataNoteTabList();
-		if (tab.getActiveTab().getReference() == 'eorEmployeeEmergencyContactTab') {
-		me.loadEorEmployeeEmergencyContact(eorEmployeeId.getValue());
-		}
 	},
 
 	clearAllEorEmployeeInfo : function() {
@@ -809,6 +770,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.onClearEorEmployeeMinorTrustFundBtnClick();
 			me.onClearEorEmployeeMinorTrustFundNoteBtnClick();
 		}
+		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
 		//reset eor employee font color
 		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 	},
@@ -882,6 +844,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		me.lookupReference('eorEmployeeHeaderForm').reset();
 		me.lookupReference('eorEmployeeDataForm').reset();
+		me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 		//reset eor employee font color
 		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 		me.lookupReference('mailingAddressPanel').collapse();
@@ -976,8 +939,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					var eorEmployeeDataRecord = Ext.create('CapsPay.model.eor.EorEmployeeData', {});
 					Ext.apply(eorEmployeeDataRecord.data, result[0]);
 					var eorEmployeeDataForm = me.lookupReference('eorEmployeeDataForm');
-					//eorEmployeeDataForm.reset();
+					eorEmployeeDataForm.reset();
 					me.lookupReference('eorEmployeeDataNoteForm').reset();
+					me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 					me.clearAllEorEmployeeInfo();
 					if (eorEmployeeDataRecord.get('employeeStatus') == 'D') {
 						eorEmployeeDataForm.getEl().setCls('updateEOREmployeeFontColor');
@@ -1296,9 +1260,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.eorEmployeeEmergencyContactDetail = eorEmployeeEmergencycontactRecord;
 						me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 						me.lookupReference('eorEmployeeEmergencyContactForm').loadRecord(eorEmployeeEmergencycontactRecord);
-						me.setEorEmployeeEmergencyContact(eorEmployeeEmergencycontactRecord.data);
-					} else {
-						me.prevEorEmployeeEmergencyContact = null;
 					}
 					Ext.MessageBox.hide();
 				} catch (ex) {
@@ -1316,28 +1277,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		});
 	},
 	
-	setEorEmployeeEmergencyContact : function(record) {
-		var me = this;
-		me.prevEorEmployeeEmergencyContact = {
-			eorEmployeeEmergencyContactId : record.eorEmployeeEmergencyContactId,
-			eorEmployeeId : record.eorEmployeeId,
-			lastName : record.lastName,
-			firstName : record.firstName,
-			middleInitial : record.middleInitial,
-			address1 : record.address1,
-			address2 : record.address2,
-			city : record.city,
-			state : record.state,
-			zip : record.zip,
-			country : record.country,
-			relationship : record.relationship,
-			homephone : record.homephone,
-			dayphone : record.dayphone,
-			mobilephone : record.mobilephone,
-			userId : record.userId
-		};
-	},
-
 	loadEorEmployeeCorporation : function(eorEmployeeCorporationId) {
 		var me = this;
 		var paramsObject = {
@@ -1577,14 +1516,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		
 		// EmergencyContact Tab data
 		if (currentForm.eorEmployeeId != "") {
-			if (me.prevEorEmployeeEmergenyContact != null) {
-				var eorEmployeeEmergenyContactForm = me.currentEorEmployeeEmergenyContactList();
-
-				if (!Ext.Object.equals(me.prevEorEmployeeEmergenyContact, eorEmployeeEmergenyContactForm)) {
-					currentForm.eorEmployeeEmergenyContactDto = me.lookupReference('eorEmployeeEmergenyContactForm').getValues();
+			currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
+			currentForm.isEmergencyContactFormEmpty = 1;
+			Ext.Object.each(currentForm.eorEmployeeEmergencyContactDto, function(key, value, object) {
+				if ((key != 'eorEmployeeEmergencyContactId' && key != 'updateCount') && currentForm.isEmergencyContactFormEmpty == 1) {
+					if (Ext.isEmpty(value)) {
+	                    currentForm.isEmergencyContactFormEmpty = 1;
+					} else {
+						currentForm.isEmergencyContactFormEmpty = 0;
+					}
 				}
-			} else if ((!(Ext.isEmpty(txtLastName.getValue()))) && (!(Ext.isEmpty(txtFirstName.getValue())))) {
-				currentForm.eorEmployeeEmergenyContactDto = me.lookupReference('eorEmployeeEmergenyContactForm').getValues();
+			});
+			
+			if (Ext.isEmpty(currentForm.eorEmployeeEmergencyContactDto.eorEmployeeEmergencyContactId) && currentForm.isEmergencyContactFormEmpty == 1) {
+				delete currentForm.eorEmployeeEmergencyContactDto;
 			}
 		}
 
@@ -2164,18 +2109,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			
 			// Emergency Contact Tab data
-			if (me.prevEorEmployeeEmergencyContact != null) {
-				var eorEmployeeEmergencyContactForm = me.currentEorEmployeeEmergencyContactList();
-
-				if (!Ext.Object.equals(me.prevEorEmployeeEmergencyContact, eorEmployeeEmergencyContactForm)) {
-						currentForm.eorEmployeeEmergencyContactDto = me.prevEorEmployeeEmergencyContact;
-						currentForm.eorEmployeeEmergencyContactDto.updateCount = me.lookupReference('eorEmployeeEmergencyContactForm').getValues().updateCount;
-						currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
-						me.prevEorEmployeeEmergencyContact = null;
-						me.eorEmployeeEmergencyContactDetail = null;
+			currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
+			currentForm.isEmergencyContactFormEmpty = 1;
+			Ext.Object.each(currentForm.eorEmployeeEmergencyContactDto, function(key, value, object) {
+				if ((key != 'eorEmployeeEmergencyContactId' && key != 'updateCount') && currentForm.isEmergencyContactFormEmpty == 1) {
+					if (Ext.isEmpty(value)) {
+	                    currentForm.isEmergencyContactFormEmpty = 1;
+					} else {
+						currentForm.isEmergencyContactFormEmpty = 0;
+					}
 				}
-			} else  {
-				currentForm.eorEmployeeEmergencyContactDto = me.lookupReference('eorEmployeeEmergencyContactForm').getValues();
+			});
+			
+			if (Ext.isEmpty(currentForm.eorEmployeeEmergencyContactDto.eorEmployeeEmergencyContactId) && currentForm.isEmergencyContactFormEmpty == 1) {
+				delete currentForm.eorEmployeeEmergencyContactDto;
 			}
 			
 		if (me.lookupReference('eorEmployeeDataForm').isValid() && me.isEorEmployeeDataValid() && me.isEorEmployeePAddress() && me.isEorEmployeeW4FedValid() && me.isEmployeeTypeCorp() && me.isEorEmployeeEmergencyContactValid()) {
@@ -2451,7 +2398,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	
 	isEorEmployeeEmergencyContactValid : function( ) {
 		var me = this;
-		var tab = me.lookupReference('eorEmployeeTabPanel');
 		var txtLastName = me.lookupReference('emergencyLastName');
 		var txtFirstName = me.lookupReference('emergencyFirstName');
 		var txtAddress1  = me.lookupReference('emergencyAddress1');
@@ -2479,47 +2425,42 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			txtFirstName.focus();
 			return false;
 		}
-		if (tab.getActiveTab().getReference() == 'eorEmployeeEmergencyContactTab') {
-			if (Ext.isEmpty(txtLastName.getValue())) {
-				Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
-				txtLastName.focus();
+		if(!(Ext.isEmpty(txtZip.getValue()))){	
+			if (!(regExp1.test(txtZip.getValue().trim()) || regExp2.test(txtZip.getValue().trim()))) {
+				Helper.showMessage( 'Emergency Contact Data Error',"Zip is not valid ", null, Ext.MessageBox.INFO);
+				txtZip.focus();
 				return false;
 			}
-			if (Ext.isEmpty(txtFirstName.getValue())) {
-				Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
-				txtFirstName.focus();
-				return false;
-			}	
-			if(!(me.lookupReference('eorEmployeeEmergencyContactForm').isValid())){
+			if ((txtZip.getValue().toString().trim().length < 5)) {
+				Helper.showMessage('Zip Error', 'Zip code should be at least of 5 digits', null, Ext.MessageBox.ERROR);
+				txtZip.focus();
 				return false;
 			}
-		}	
+		}		
 		if(!(Ext.isEmpty(txtAddress1.getValue()))||!(Ext.isEmpty(txtAddress2.getValue()))||!(Ext.isEmpty(txtCity.getValue()))||!(Ext.isEmpty(txtZip.getValue()))
 				||!(txtMiddileinitial== null)||!(Ext.isEmpty(txtDayphone.getValue()))||!(Ext.isEmpty(txtMobilephone.getValue()))||!(Ext.isEmpty(txtHomephone.getValue()))
 				||!(Ext.isEmpty(txtRelationship.getValue()))||!(Ext.isEmpty(txtstateEmergencyCombo.getValue()))||!(Ext.isEmpty(countryValue.getValue()))||(Ext.isEmpty(txtLastName.getValue()) && !(Ext.isEmpty(txtFirstName.getValue())))
 				||(!(Ext.isEmpty(txtLastName.getValue())) && Ext.isEmpty(txtFirstName.getValue())))
 			{
-				if (Ext.isEmpty(txtLastName.getValue()) || Ext.isEmpty(txtFirstName.getValue())) {
-					Helper.showMessage('Emergency Contact Data Error', "Changes will not be saved until all the required fields are completed", null, Ext.MessageBox.INFO);
+				if (Ext.isEmpty(txtLastName.getValue())) {
+					Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
 					txtLastName.focus();
 					return false;
 				}
-				if(!(Ext.isEmpty(txtZip.getValue()))){	
-					if (!(regExp1.test(txtZip.getValue().trim()) || regExp2.test(txtZip.getValue().trim()))) {
-						Helper.showMessage( 'Emergency Contact Data Error',"Zip is not valid ", null, Ext.MessageBox.INFO);
-						txtZip.focus();
-						return false;
-					}
-					if ((txtZip.getValue().toString().trim().length < 5)) {
-						Helper.showMessage('Zip Error', 'Zip code should be at least of 5 digits', null, Ext.MessageBox.ERROR);
-						txtZip.focus();
-						return false;
-					}
-				}		
+				if (Ext.isEmpty(txtFirstName.getValue())) {
+					Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
+					txtFirstName.focus();
+					return false;
+				}	
 				if(!(me.lookupReference('eorEmployeeEmergencyContactForm').isValid())){
 					return false;
 				}
+				
 			}
+
+		if(!(me.lookupReference('eorEmployeeEmergencyContactForm').isValid())){
+			return false;
+		}
 		  return true;
 	},
 

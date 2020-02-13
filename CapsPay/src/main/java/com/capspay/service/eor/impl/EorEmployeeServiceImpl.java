@@ -820,41 +820,37 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				
 				EorEmployeeEmergencyContactDto eorEmployeeEmergecyContactInfo = eorEmployeeDataDto.getEorEmployeeEmergencyContactDto();
-				if(eorEmployeeEmergecyContactInfo.getEorEmployeeEmergencyContactId()!= null && (eorEmployeeEmergecyContactInfo.getLastName().isEmpty()) && (eorEmployeeEmergecyContactInfo.getFirstName().isEmpty()))
-				{
-					EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
-					BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
-					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
-					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-					eorEmployeeEmergencyContact.setDeleted(1);
-					eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
-					BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
-				}
-				if (eorEmployeeEmergecyContactInfo != null && !(eorEmployeeEmergecyContactInfo.getLastName().isEmpty())&& !(eorEmployeeEmergecyContactInfo.getFirstName().isEmpty())) {
-					
-					EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
-					BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
-					
-					// Save/Update/Delete Eor Employee Emergency Contact
-					if (eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() == null || eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() <= 0) {
-						eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
-						eorEmployeeEmergencyContact.setUpdateCount(0);
-						eorEmployeeEmergencyContact.setCreateDatetime(new Date());
-					} else {
-						if (eorEmployeeEmergencyContact.getUpdateCount() == null) {
+				if (eorEmployeeEmergecyContactInfo != null) {
+					if(eorEmployeeEmergecyContactInfo.getEorEmployeeEmergencyContactId()!= null && (eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==1)) {
+						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+						BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
+						eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
+						eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+						//eorEmployeeEmergencyContact.setDeleted(1);
+						//eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+						this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(eorEmployeeEmergencyContact.getEorEmployeeId(), eorEmployeeEmergencyContact.getUpdateUser());
+						BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
+					} else if (!(eorEmployeeEmergecyContactInfo.getLastName().isEmpty()) && !(eorEmployeeEmergecyContactInfo.getFirstName().isEmpty())) {
+						
+						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
+						BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
+						
+						// Save/Update/Delete Eor Employee Emergency Contact
+						if (eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() == null || eorEmployeeEmergencyContact.getEorEmployeeEmergencyContactId() <= 0) {
+							eorEmployeeEmergencyContact.setEorEmployeeEmergencyContactId(null);
 							eorEmployeeEmergencyContact.setUpdateCount(0);
+							eorEmployeeEmergencyContact.setCreateDatetime(new Date());
+						} else {
+							eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContact.getUpdateCount() + 1);
 						}
-						eorEmployeeEmergencyContact.setUpdateCount(eorEmployeeEmergencyContact.getUpdateCount() + 1);
-					}
-					if (eorEmployeeEmergencyContact.getDeleted() == null) {
 						eorEmployeeEmergencyContact.setDeleted(0);
+						eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
+						eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+						eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
+						BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
 					}
-					eorEmployeeEmergencyContact.setUpdateDatetime(new Date());
-					eorEmployeeEmergencyContact.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
-					eorEmployeeEmergencyContact.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
-					eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
-					BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
 				}
 			}
 			return eorEmployeeDataDto;
