@@ -11,7 +11,8 @@ AS
   BEGIN
       BEGIN TRY
       ;WITH occinuse
-	  AS(SELECT DISTINCT occ.Occupation_Id,proj_emp.Project_Employee_Id
+	  AS(SELECT DISTINCT *
+	  FROM (SELECT DISTINCT occ.Occupation_Id,proj_emp.Project_Employee_Id
 	            FROM       Capspay.Em_Project_Employee proj_emp
           INNER JOIN Capspay.Em_Occupation occ ON Proj_emp.project_employee_id = Occ.project_employee_id AND occ.Is_Deleted=0
 		  INNER JOIN capspay.Tc_Timecard_Gross tcg ON tcg.Occupation_Id = occ.Occupation_Id 
@@ -35,7 +36,7 @@ AS
 		  INNER JOIN CapsPay.Tc_Expense tce ON tce.project_employee_expense_id = projempexp.Project_Employee_Expense_Id AND tce.Is_Deleted=0
 		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
           WHERE      Occ.is_deleted = 0
-                     AND Occ.project_employee_id = @P_Project_Employee_Id)
+                     AND Occ.project_employee_id = @P_Project_Employee_Id) AS a)
 
 
           SELECT     Occ.occupation_id AS Occupationid,
