@@ -152,7 +152,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeOccupat
 						minWidth : 350
 					},
 					hidden : true,
-					reference : 'contractUnionScheduleOccupationDspField',
+					reference : 'contractUnionScheduleOccupationDspField'
 				},  {
 					xtype : 'combo',
 					selectOnFocus : true,
