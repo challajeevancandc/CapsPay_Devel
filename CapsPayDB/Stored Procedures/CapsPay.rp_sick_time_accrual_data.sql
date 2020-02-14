@@ -252,7 +252,7 @@ AS
                 tmp_sdata.client_sick_time_pool_id ,
                 tmp_sdata.eor_employee_id AS eorEmployeeId ,
                 CASE WHEN ISNULL(@P_Show_SSN, 0) = 0
-                     THEN 'xxxx-xx-'
+                     THEN 'xxx-xx-'
                           + CONVERT(VARCHAR(4), RIGHT(emp_master.SSN, 4))
                      ELSE emp_master.SSN
                 END AS ssn ,
