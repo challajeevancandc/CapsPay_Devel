@@ -563,10 +563,14 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      'SSN # ' + emp_m.ssn
-                      + ' - employee is deleted or does not have a valid status' AS Compute_Msg,
-                      0
-      FROM            Capspay.Tc_Timecard_Header tch
+					  CASE WHEN emp.status = 'D'
+						   THEN 'SSN # ' + emp_m.ssn
+							    + ' - employee does not have a valid status'
+						   ELSE 'SSN # ' + emp_m.ssn
+							    + ' - employee is deleted or does not have a valid status'
+					  END AS Compute_Msg,
+					  0
+      FROM			  Capspay.Tc_Timecard_Header tch
       INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
       LEFT OUTER JOIN Capspay.Eo_Eor_Loan_Out_Corp corp ON emp.eor_loan_out_corp_id = corp.eor_loan_out_corp_id
       INNER JOIN      Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id

@@ -21,13 +21,13 @@ public class FmsController extends ErrorHandlingController {
 	@Autowired
     private EorEmployeeService eorEmployeeService;
 	
-	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-	EorEmployeeDataDto saveOrUpdateEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
-			logger.info("FmsController -> saveOrUpdateEorEmployeeDraftData");
+			logger.info("FmsController -> saveEorEmployeeDraftData");
 //			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDraftData(eorEmployeeDataDto);
+			eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
 		} catch (Exception e) {
 			throw e;

@@ -98,6 +98,6 @@ public interface EorEmployeeService {
 
 	EorEmployeeEmergencyContactDto getEmployeeEmergencyContactList(Integer eorEmployeeId) throws Exception;
 
-	EorEmployeeDataDto saveOrUpdateEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
+	EorEmployeeDataDto saveEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 
 }
