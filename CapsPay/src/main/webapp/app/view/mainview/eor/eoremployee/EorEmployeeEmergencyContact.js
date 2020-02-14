@@ -13,7 +13,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 	// dynamically
 	gridReference : 'eoremployeeemergencycontactGrid',
 	formReference : 'eoremployeeemergencycontactForm',
-
+	
 	autoScroll : true,
 	// End
 	layout : {
@@ -66,7 +66,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					fieldLabel : 'Last Name',
 					maxWidth : 320,
 					maxLength : 45,
-					allowBlank : false,
 					name : 'lastName',
 				   reference : 'emergencyLastName',
 				   tabIndex : 1
@@ -135,7 +134,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 						fieldLabel : 'First Name',
 						maxWidth : 320,
 						maxLength : 45,
-						allowBlank : false,
 						name : 'firstName',
 						reference : 'emergencyFirstName',
 						tabIndex : 2
