@@ -1361,8 +1361,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public EorEmployeeDataDto saveOrUpdateEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
-		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeData");
+	public EorEmployeeDataDto saveEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveEorEmployeeData");
 		try {
 			EorEmployeeMaster eorEmployeeMaster = new EorEmployeeMaster();
 			EorEmployeeData eorEmployeeData = new EorEmployeeData();
@@ -1377,20 +1377,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			eorEmployeeDataDto.setEorId(eorId);
 			
 			if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
-				eorEmployeeDataDto.setMessage("SSN cannot be empty.");
-				return eorEmployeeDataDto;
+				throw new Exception("SSN cannot be empty");
 			}
 			if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName()) || StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
-				eorEmployeeDataDto.setMessage("Last Name and First name cannot be empty.");
-				return eorEmployeeDataDto;
+				throw new Exception("Last Name and First name cannot be empty");
 			}
 			if (StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
-				eorEmployeeDataDto.setMessage("DOB cannot be empty.");
-				return eorEmployeeDataDto;
+				throw new Exception("DOB cannot be empty");
 			}
 			if (StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
-				eorEmployeeDataDto.setMessage("Gender cannot be empty.");
-				return eorEmployeeDataDto;
+				throw new Exception("Gender cannot be empty");
 			}
 			if (eorEmployeeDataDto.getAlternateEmployeeID() == null) {
 				eorEmployeeDataDto.setAlternateEmployeeID("");
@@ -1409,12 +1405,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			
 			if (ssnExists != null && ssnExists) {
-				eorEmployeeDataDto.setMessage("SSN " + eorEmployeeDataDto.getSsn() + " already exists as an Employee and cannot be duplicated.");
-				return eorEmployeeDataDto;
+				throw new Exception("SSN " + eorEmployeeDataDto.getSsn() + " already exists as an Employee and cannot be duplicated.");
 			}
 			if (alternateIDExists != null && alternateIDExists) {
-				eorEmployeeDataDto.setMessage("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
-				return eorEmployeeDataDto;
+				throw new Exception("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
 			}
 			//default Employee Type as W2
 			eorEmployeeDataDto.setEmployeeTypeId(1);
@@ -1468,6 +1462,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			eorEmployeeDataDto.setIsCompletedI9Received(0);
 			eorEmployeeDataDto.setDeleted(0);
 			eorEmployeeDataDto.setEmployeeDeleted(0);
+			eorEmployeeDataDto.setIsSsnVerified(0);
 			
 			BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMaster);
 
@@ -1503,16 +1498,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				
 				EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
 				if (StringUtils.isBlank(eorEmployeeDataDto.getpState()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
-					eorEmployeeDataDto.setMessage("State must not be blank");
-					return eorEmployeeDataDto;
+					throw new Exception("State must not be blank");
 				}
 				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
-					eorEmployeeDataDto.setMessage("Zip Code must not be blank");
-					return eorEmployeeDataDto;
+					throw new Exception("Zip Code must not be blank");
 				}
 				if (eorEmployeeDataDto.getpZip().length() < 5 && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
-					eorEmployeeDataDto.setMessage("Zip code should be at least of 5 digits");
-					return eorEmployeeDataDto;
+					throw new Exception("Zip code should be at least of 5 digits");
 				}
 				if (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
 					
