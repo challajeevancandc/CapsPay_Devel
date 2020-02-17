@@ -32,6 +32,7 @@ public class TimecardGrossDto implements Serializable {
 	private Integer isFromCalculation;
 	private Integer contractUnionScheduleOccupationId;
 	private Integer tcFringePayoutId;
+	private Integer isCfwtExempt;
 	
 	// HNW = Holiday Not worked
 	private Integer timecardDayHnwPayoutId;
@@ -100,6 +101,14 @@ public class TimecardGrossDto implements Serializable {
 	private BigDecimal payRate;
 	
 	
+	public Integer getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+
+	public void setIsCfwtExempt(Integer isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
+	}
+
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}

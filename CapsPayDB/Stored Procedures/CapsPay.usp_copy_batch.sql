@@ -1278,7 +1278,8 @@ AS
                        occupation_id,
                        location_id,
 					   G_Pension_Gross,
-					   G_Pension_Units)
+					   G_Pension_Units,
+					   is_cfwt_exempt)
           SELECT          Zz.timecard_header_id_new AS Idtimecard_header,
                           Tcdnew.timecard_day_id AS Idtimecard_day,
                           Tcg.tk1_val,
@@ -1370,7 +1371,8 @@ AS
                           Tcg.occupation_id,
                           Tcg.location_id,
 						  Tcg.G_pension_gross,
-						  Tcg.G_Pension_Units
+						  Tcg.G_Pension_Units,
+						  COALESCE(tcg.is_cfwt_exempt,tchnew.Is_Cfwt_Exempt,0) AS is_cfwt_exempt
           FROM            Capspay.Tc_Timecard_Header Tchnew
           INNER JOIN      #tmp_copy_batch Zz ON Tchnew.timecard_header_id = Zz.timecard_header_id_new
                                                 AND ISNULL(Tchnew.timecard_type_id, 0) = 5

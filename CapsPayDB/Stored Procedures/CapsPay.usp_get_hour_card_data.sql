@@ -99,7 +99,7 @@ AS
                       pt.is_show_location AS isShowLocation,
                       tcg.expense_location AS expenseLocation,
                       COALESCE(tcg.project_employee_id, tch.project_employee_id) AS projectEmployeeId,
-                      tch.is_cfwt_exempt AS isCwftExempt,
+                      COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCwftExempt,
                       loc.loc_code AS locationCode,
 					  loc.Country AS workCountry,
 					  tcg.G_Pension_Gross AS pensionGross,

@@ -455,7 +455,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 						margin : '0 0 0 10',
 						width : 100,
 						labelWidth : 80,
-						fieldLabel : 'CWFT Exempt',
+						fieldLabel : 'CFWT Exempt',
 						inputValue : 1,
 						uncheckedValue : 0,
 						reference : 'isCwftExemptCheckBox',
