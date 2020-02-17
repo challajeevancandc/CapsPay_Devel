@@ -89,7 +89,8 @@ AS
                                           tch.timecard_header_adjusted_from_id,
                                           tcg.is_taxable,
                                           loc.location_id,
-                                          ig.invoice_group_id
+                                          ig.invoice_group_id,
+										  COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS is_cfwt_exempt
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                          AND tcd.is_deleted = 0
@@ -150,7 +151,8 @@ AS
                                           tch.timecard_header_adjusted_from_id,
                                           tce.is_taxable,
                                           loc.location_id,
-                                          ig.invoice_group_id
+                                          ig.invoice_group_id,
+										  COALESCE(tch.is_cfwt_exempt,0) AS is_cfwt_exempt
                           FROM            Capspay.Tc_Timecard_Header tch
                           INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                                     AND tce.is_deleted = 0
@@ -210,7 +212,8 @@ AS
                                            tch.timecard_header_adjusted_from_id,
                                            tco.is_taxable,
                                            loc.location_id,
-                                           ig.invoice_group_id
+                                           ig.invoice_group_id,
+										   COALESCE(tch.is_cfwt_exempt,0) AS is_cfwt_exempt
                            FROM            Capspay.Tc_Timecard_Header tch
                            INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                                        AND tco.is_deleted = 0
@@ -624,7 +627,7 @@ AS
                      tcg.timecard_header_id,
                      SUM(tcg.pay_amount) AS gross,
                      SUM(IIF(ded_type.deduction_type = 'CANADA', tc_ded.amount, 0)) AS ded_amount,
-                     tch.is_cfwt_exempt
+					tcg.is_cfwt_exempt
           INTO       #tmp_canada_deductions
           FROM       #tmp_gross_lines tcg
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
@@ -648,7 +651,7 @@ AS
             Emp_m.last_name,
             invoice_group_id,
             tcg.timecard_header_id,
-            tch.is_cfwt_exempt
+            tcg.is_cfwt_exempt
 
           --missing canada taxes
           INSERT INTO Capspay.Pr_Invoice_Messages

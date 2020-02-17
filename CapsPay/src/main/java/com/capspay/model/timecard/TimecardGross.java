@@ -282,6 +282,17 @@ public class TimecardGross implements Serializable {
 	@Column(name = "G_Pension_Units")
 	private BigDecimal pensionUnits;
 	
+	@Column(name = "Is_Cfwt_Exempt")
+    private Integer isCfwtExempt;
+	
+	public Integer getIsCfwtExempt() {
+		return isCfwtExempt;
+	}
+
+	public void setIsCfwtExempt(Integer isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
+	}
+
 	public Long getTimecardGrossId() {
 		return timecardGrossId;
 	}

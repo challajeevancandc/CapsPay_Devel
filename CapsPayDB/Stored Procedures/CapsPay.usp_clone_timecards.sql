@@ -1027,7 +1027,8 @@ AS
                                                       Location_Id ,
                                                       Is_Split ,
                                                       Is_Pay_Type_Sick_Time_Accrual ,
-                                                      is_worked_hours
+                                                      is_worked_hours,
+													  is_cfwt_exempt
                                                   )
                         SELECT DISTINCT tch.Timecard_Header_Id ,
                                tcd.Timecard_Day_Id ,
@@ -1116,7 +1117,8 @@ AS
                                tcg.Location_Id ,
                                tcg.Is_Split AS is_split ,
                                tcg.Is_Pay_Type_Sick_Time_Accrual ,
-                               tcg.is_worked_hours
+                               tcg.is_worked_hours,
+							   COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS is_cfwt_exempt
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0

@@ -41,7 +41,8 @@ AS
                  project_location_id,
                  project_employee_id,
                  is_supplemental_pay,
-                 is_worked_hours
+                 is_worked_hours,
+				 isCfwtExempt
           INTO   #tmp_gross_lines
           FROM   (SELECT     tch.timecard_header_id,
                              tcg.work_start_date,
@@ -56,7 +57,8 @@ AS
                              tcg.project_location_id,
                              tcg.project_employee_id,
                              tcg.is_supplemental_pay,
-                             tcg.is_worked_hours
+                             tcg.is_worked_hours,
+							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -94,7 +96,8 @@ AS
                              tce.project_location_id,
                              tch.project_employee_id,
                              tce.is_supplemental_pay,
-                             tce.is_worked_hours
+                             tce.is_worked_hours,
+							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -135,7 +138,8 @@ AS
                              tch.project_location_id,
                              tch.project_employee_id,
                              tco.is_supplemental_pay,
-                             tco.is_worked_hours
+                             tco.is_worked_hours,
+							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																		  AND tcha.Is_Deleted = 0
@@ -208,7 +212,7 @@ AS
                                OR ps.pay_frequency = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency), ps.pay_frequency) AS payFrequency,
                           emp_type.employee_type_id AS employeeTypeId,
                           emp_type.employee_type AS employeeType,
-                          tch.is_cfwt_exempt AS isCfwExempt,
+						  tcg.isCfwtExempt AS isCfwtExempt,
                           emp_type.is_exempt_fwt AS isExemptFwt,
                           emp_type.is_exempt_swt AS isExemptSwt,
                           emp_type.is_exempt_lwt AS isExemptLwt,
@@ -384,7 +388,7 @@ AS
                  OR ps.pay_frequency = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency), ps.pay_frequency),
             emp_type.employee_type_id,
             emp_type.employee_type,
-            tch.is_cfwt_exempt,
+            tcg.isCfwtExempt,
             emp_type.is_exempt_fwt,
             emp_type.is_exempt_swt,
             emp_type.is_exempt_lwt,
