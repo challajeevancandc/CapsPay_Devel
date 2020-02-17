@@ -37,6 +37,8 @@ public interface PreInvoiceAuditDao {
 	void updateTimecardGrossDefaults(Long batchId);
 	
 	void createPaySheetsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate);
+	
+	void createPaySheetsW4StateByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate);
 
 	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
 

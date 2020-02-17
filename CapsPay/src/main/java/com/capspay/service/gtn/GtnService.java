@@ -39,6 +39,8 @@ public interface GtnService {
 	GtnBatchInfoDto getBatchInfo(Long batchId)throws Exception;
 
 	void createPaySheetsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
+	
+	void createPaySheetsW4StateByInvoiceGroup(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
 
 	void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status, int isFinalized) throws Exception;
 
