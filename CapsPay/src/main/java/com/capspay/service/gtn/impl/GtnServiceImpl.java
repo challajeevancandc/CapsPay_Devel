@@ -387,6 +387,13 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void createPaySheetsW4StateByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) throws Exception {
+		logger.info("GtnServiceImpl -> createPaySheetsW4StateByInvoiceGroup");
+		preInvoiceAuditDao.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final Integer updateUser, final String payDate, final String status, int isFinalized) throws Exception {
 		logger.info("GtnServiceImpl -> updateInvoiceGroupStatus");
 		InvoiceGroup ig = getEntityById(InvoiceGroup.class, invoiceGroupId);

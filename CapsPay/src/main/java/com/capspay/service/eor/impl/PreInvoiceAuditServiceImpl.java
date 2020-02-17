@@ -160,6 +160,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					isFinalized = 1;
 				} else {
 					gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
+					gtnService.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 					if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
 						try {
 							gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
@@ -241,7 +242,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		GtnBatchInfoDto batchInfo = gtnService.createInvoiceGroupForConsolidatedBatches(batchIdList, invoiceDate, isOneInvoicePerBatch, updateUser);
 		
 		gtnService.createPaySheetsByInvoiceGroup(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate);
-		
+		gtnService.createPaySheetsW4StateByInvoiceGroup(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate);
 		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());

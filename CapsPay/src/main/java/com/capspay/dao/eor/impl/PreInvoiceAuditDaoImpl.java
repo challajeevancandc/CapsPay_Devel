@@ -177,8 +177,6 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		logger.info("PreInvoiceAuditDaoImpl -> deleteInvoiceMessage");
 		sessionTemplate.delete("preInvoiceAuditSqlMap.deleteInvoiceMessage", invoiceGroupId);
 	}
-	
-	
 
 	@Override
 	public void createPaySheetsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) {
@@ -189,6 +187,17 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		params.put("payDate", payDate);
 		
 		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsByInvoiceGroup", params);
+	}
+	
+	@Override
+	public void createPaySheetsW4StateByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, final String payDate) {
+		logger.info("PreInvoiceAuditDaoImpl -> createPaySheetsW4StateByInvoiceGroup");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("updateUser", updateUser);
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("payDate", payDate);
+		
+		sessionTemplate.update("preInvoiceAuditSqlMap.createPaySheetsW4StateByInvoiceGroup", params);
 	}
 	
 	@Override

@@ -112,6 +112,10 @@
 		EXEC CapsPay.usp_gtn_insert_pay_sheet  #{invoiceGroupId}, #{payDate}, #{updateUser};
 	</update>
 	
+	<update id="createPaySheetsW4StateByInvoiceGroup" parameterType="java.util.Map">
+		EXEC CapsPay.usp_gtn_insert_pay_sheet_w4_state  #{invoiceGroupId}, #{payDate}, #{updateUser};
+	</update>
+	
 	<select id="runPostGtnByInvoiceGroupId" parameterType="java.util.HashMap" statementType="CALLABLE">
 		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId}, #{isFinalized}, #{updateUser}, #{returnCode, mode=INOUT, jdbcType=INTEGER, javaType=java.lang.Integer}, #{errorMessage, mode=INOUT, jdbcType=VARCHAR, javaType=java.lang.String}, #{isCheckPrinting};
 	</select>
