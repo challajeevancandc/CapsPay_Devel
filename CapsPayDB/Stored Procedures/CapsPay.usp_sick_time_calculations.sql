@@ -461,7 +461,6 @@ AS
                                                  FROM   #tmpyear)
       ORDER     BY
         t1.eor_employee_id;
-
       UPDATE Intdata
       SET    intdata.pool_accrual_id = t2.pool_accrual_id
       FROM   #tmp_int_data intdata
@@ -560,7 +559,6 @@ AS
         pool_sick_time_accrual_rule_id,
         client_sick_time_pool_id
 
-
       IF OBJECT_ID('tempdb.#tmp_emp_weekly_work_details') IS NOT NULL
         TRUNCATE TABLE #tmp_emp_weekly_work_details;
 
@@ -600,7 +598,6 @@ AS
                                   AND t2.clientid = t1.clientid
                                   AND t2.workstate = t1.workstate
                                   AND t2.city = t1.city;
-
       UPDATE Empwd
       SET    empwd.lastworkeddate = a.lastworkeddate
       FROM   (SELECT intdata.clientid,
@@ -644,7 +641,6 @@ AS
              isnull(pool_sick_time_accrual_rule_id, 0) AS Pool_Sick_Time_Accrual_Rule_Id
       INTO   #tmp_sick_rls
       FROM   #tmp_emp_weekly_work_details empDetail
-
       UPDATE Srls
       SET    srls.max_accrual_per_year = CASE
                                            WHEN Srls.max_accrual_per_year IS NULL THEN
@@ -704,8 +700,7 @@ AS
                OVER (
                  ORDER BY sick.pool_sick_time_accrual_rule_id DESC) AS row_num
       INTO   #tmp_sick_time_details
-      FROM   #tmp_sick_rls sick
-
+      FROM   #tmp_sick_rls sick;
       SELECT (CONVERT(DECIMAL(18, 6), SUM(t1.workedhours)) / CONVERT(DECIMAL(18, 6), iif(MAX(t1.accrual_min_hours) = 0, 1, MAX(t1.accrual_min_hours)))) * CONVERT(DECIMAL(18, 6), MAX(t1.accrual_rate))
              AS
              Calculated_Sick_Time,
@@ -736,7 +731,6 @@ AS
         t1.max_accrual_per_year,
         t1.workstate,
         t1.city;
-
       SELECT    DISTINCT
                 empDetail.rule_id,
                 empDetail.client_sick_time_rule_id,
@@ -797,8 +791,7 @@ AS
                                                                  AND empdaysprevdate.eor_employee_id = sd.eoremployeeid
                                                                  AND empdaysprevdate.client_id = sd.clientid
                                                                  AND empdaysprevdate.work_state = sd.workstate
-                                                                 AND empdaysprevdate.city = sd.city
-
+                                                                 AND empdaysprevdate.city = sd.city;
       SELECT DISTINCT
              sick.eoremployeeid,
              sick.clientid,
@@ -1667,7 +1660,7 @@ AS
       LEFT JOIN #onliy_void_list ovl ON ovl.eor_employee_id = aggr.eoremployeeid
                                         AND ovl.client_id = aggr.clientid
                                         AND ovl.rule_id = aggr.rule_id
-      WHERE     aggr.is_pool = 0
+      WHERE     aggr.is_pool = 0;
 
       UPDATE F
       SET    f.iseligible = onf.is_eligible

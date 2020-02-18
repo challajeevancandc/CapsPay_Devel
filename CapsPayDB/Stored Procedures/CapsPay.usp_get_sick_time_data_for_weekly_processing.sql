@@ -455,30 +455,38 @@ AS
                  tcg.work_start_date,
                  tcg.work_end_date,
                  tcg.city,
-                 MAX(sickrule.effective_date) AS effective_date
+                 MAX(COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)) AS effective_date
       INTO       #tmp_sick_rule_effective_date
       FROM       #zz_hourly_cards_list tcg
       INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                     AND sickRule.is_deleted = 0
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
-                                                    AND ((tcg.client_sick_time_pool_id = sickrule.client_sick_time_pool_id
-                                                          AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                          OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                              AND tcg.client_id = sickRule.clientid
-                                                              AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                          OR (tcg.client_id = sickRule.clientid
-                                                              AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                          OR (sickRule.eoremployeeid IS NULL
-                                                              AND sickRule.clientid IS NULL))-- Standard sick rule
-      WHERE      tcg.work_start_date >= sickrule.effective_date
+													AND sickRule.Record_type='standard'
+		LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid AND sickpool.State=tcg.work_state
+															AND sickpool.city = COALESCE(tcg.city, '')
+                                                            AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+															AND sickpool.Record_type='Client_Sick_Pool'
+															AND sickpool.effective_date<=tcg.Work_Start_Date)
+		LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+															AND clientemployee.city = COALESCE(tcg.city, '')
+				                                            AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                            AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+															AND clientemployee.Record_type='Client_Employee')
+		LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+															AND client.city = COALESCE(tcg.city, '')
+                                                            AND client.client_sick_time_rule_id IS NOT NULL
+															AND client.Record_type='Client'
+															AND client.effective_date<=tcg.Work_Start_Date)
+
       GROUP      BY
         tcg.client_id,
         tcg.eor_employee_id,
         tcg.work_state,
         tcg.city,
         tcg.work_start_date,
-        tcg.work_end_date
+        tcg.work_end_date;
+
           UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
                  tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
@@ -495,7 +503,8 @@ AS
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid AND sickpool.State=tcg.work_state
 																	 AND sickpool.city = COALESCE(tcg.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
-																	 AND sickpool.Record_type='Client_Sick_Pool')
+																	 AND sickpool.Record_type='Client_Sick_Pool'
+																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
 				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
 																	 AND clientemployee.city = COALESCE(tcg.city, '')
 				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
@@ -504,12 +513,13 @@ AS
 				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
 																	 AND client.city = COALESCE(tcg.city, '')
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
-																	 AND client.Record_type='Client')
+																	 AND client.Record_type='Client'
+																	 AND client.effective_date<=tcg.Work_Start_Date)
                  INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.client_id = tcg.client_id
                                                                             AND sreff.eor_employee_id = tcg.eor_employee_id
                                                                             AND sreff.work_state = tcg.work_state
                                                                             AND sreff.city = tcg.city
-                                                                            AND sreff.effective_date = sickrule.effective_date
+                                                                            AND sreff.effective_date = COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)
                                                                             AND sreff.work_start_date = tcg.work_start_date
                                                                             AND sreff.work_end_date = tcg.work_end_date
 
@@ -529,7 +539,8 @@ AS
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid AND sickpool.State=tcg.work_state
 																	 AND sickpool.city = COALESCE(tcg.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
-																	 AND sickpool.Record_type='Client_Sick_Pool')
+																	 AND sickpool.Record_type='Client_Sick_Pool'
+																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
 				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
 																	 AND clientemployee.city = COALESCE(tcg.city, '')
 				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
@@ -538,15 +549,15 @@ AS
 				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
 																	 AND client.city = COALESCE(tcg.city, '')
                                                                      AND client.client_sick_time_rule_id IS NOT NULL
-																	 AND client.Record_type='Client')
+																	 AND client.Record_type='Client'
+																	 AND client.effective_date<=tcg.Work_Start_Date)
              INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.client_id = tcg.client_id
                                                                AND sreff.eor_employee_id = tcg.eor_employee_id
                                                                AND sreff.work_state = tcg.work_state
                                                                AND sreff.city = tcg.city
-                                                               AND sreff.effective_date = sickrule.effective_date
+                                                               AND sreff.effective_date = COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)
                                                                AND sreff.work_start_date = tcg.work_start_date
                                                                AND sreff.work_end_date = tcg.work_end_date
-
       UPDATE Tcg
       SET    tcg.is_void = 1
       FROM   #zz_hourly_cards_list tcg
