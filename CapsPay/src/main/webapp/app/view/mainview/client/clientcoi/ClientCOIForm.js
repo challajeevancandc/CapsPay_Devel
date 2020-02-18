@@ -57,13 +57,18 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 				items : [{
 					xtype : 'displayfield',
 					labelWidth : 140,
+					margin : '25 0 0 10',
 					fieldLabel : 'GL Expiration Date'
 				}, {
+					fieldLabel : 'Start Date',
+					labelAlign : 'top',
 					reference : 'glExpirationStartDateField',
 					maxWidth : 100,
 					format : Helper.getDefaultDateFormat(),
 					name : 'glExpirationStartDate'
 				}, {
+					fieldLabel : 'End Date',
+					labelAlign : 'top',
 					reference : 'glExpirationEndDateField',
 					maxWidth : 100,
 					format : Helper.getDefaultDateFormat(),
@@ -122,7 +127,7 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 			}]
 		}, {
 			xtype : 'fieldcontainer',
-			margin : '0 0 0 10',
+			margin : '25 0 0 10',
 			defaults : {
 				xtype : 'checkbox',
 				labelWidth : 160,
