@@ -3873,6 +3873,13 @@ AS
                 RETURN;
             END
 
+          UPDATE tcb
+          SET    tk1_val_fringe = tcb.tk1_val
+          FROM   Capspay.Tc_Fringe tcb
+		  WHERE tcb.Timecard_Header_Id IN (SELECT DISTINCT Timecard_Header_Id FROM #tmp_work_billing1)
+                                                     AND tcb.is_deleted = 0
+                                                     AND tcb.tk1_val_fringe IS NULL;
+
           ----
           ------ ------------ now replace TKs from cost-group mapping ------------
           ----
