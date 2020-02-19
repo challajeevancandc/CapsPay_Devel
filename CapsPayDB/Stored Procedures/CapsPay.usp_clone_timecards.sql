@@ -1118,7 +1118,7 @@ AS
                                tcg.Is_Split AS is_split ,
                                tcg.Is_Pay_Type_Sick_Time_Accrual ,
                                tcg.is_worked_hours,
-							   COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS is_cfwt_exempt
+							   tcg.is_cfwt_exempt AS is_cfwt_exempt
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
