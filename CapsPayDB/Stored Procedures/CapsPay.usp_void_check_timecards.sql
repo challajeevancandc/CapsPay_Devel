@@ -785,7 +785,7 @@ AS
                  tcg.location_id,
 				 tcg.g_pension_gross,
 				 tcg.g_pension_units,
-				 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS is_cfwt_exempt
+				 tcg.is_cfwt_exempt AS is_cfwt_exempt
       FROM       Capspay.Tc_Timecard_Gross tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
                                                    AND tch.is_deleted = 0
