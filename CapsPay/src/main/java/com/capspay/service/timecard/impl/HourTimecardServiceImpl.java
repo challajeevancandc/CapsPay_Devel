@@ -761,7 +761,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setDayNumber(hourTimecardGross.getDay());
 							timecardGrossDto.setHourlyOtRate(hourTimecardGrossDto.getHourlyOTRate());
 							timecardGrossDto.setHourlyPayRate(hourTimecardGross.getPayRate());
-							timecardGrossDto.setIsCfwtExempt(hourTimecardDto.getHourTimecardGrossList().get(0).getIsCwftExempt());
+							timecardGrossDto.setIsCfwtExempt(hourTimecardGross.getIsCwftExempt());
 							
 							if (hourTimecardGross.getLocationCode() != null && hourTimecardGross.getLocationCode().equals(HOMESTATE) && hourTimecardDto.getHomeStateLocationId() != null) {
 								timecardGrossDto.setLocationId(hourTimecardDto.getHomeStateLocationId());
@@ -774,7 +774,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGross.setPensionUnits(hourTimecardGross.getPensionUnits());
 							timecardGross.setPayRate(hourTimecardGross.getPayRate());
 							timecardGross.setHourlyOtRate(BigDecimal.ZERO);
-							timecardGross.setIsCfwtExempt(hourTimecardDto.getHourTimecardGrossList().get(0).getIsCwftExempt());
 							saveOrUpdateTimecardGross(timecardGross);
 						}
 					}
