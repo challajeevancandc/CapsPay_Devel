@@ -91,7 +91,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__is_wo__4C26047F] DEFAULT ((0)),
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
-[Is_Cfwt_Exempt] [bit] NOT NULL CONSTRAINT [DF__tc_timecard_gross_Is_Cfwt_Exempt] DEFAULT ((0))
+[Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF__tc_timecard_gross_Is_Cfwt_Exempt] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY CLUSTERED  ([Timecard_Gross_Id]) ON [PRIMARY]
