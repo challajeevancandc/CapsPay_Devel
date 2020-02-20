@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch Entry Audit" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c0483953-92d3-467f-89dd-61ffccf28ef5">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.4200000000000097"/>
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -106,18 +106,19 @@ $P{pIsGtnProcess}
 	</queryString>
 	<field name="eor_name" class="java.lang.String"/>
 	<field name="logo_path" class="java.lang.String"/>
-	<field name="Process_Center_Name" class="java.lang.String"/>
-	<field name="Addr_Line_1" class="java.lang.String"/>
-	<field name="Addr_Line_2" class="java.lang.String"/>
-	<field name="Addr_City" class="java.lang.String"/>
-	<field name="Addr_State" class="java.lang.String"/>
-	<field name="Addr_Zip" class="java.lang.String"/>
-	<field name="Addr_Country" class="java.lang.String"/>
+	<field name="process_center_name" class="java.lang.String"/>
+	<field name="addr_line_1" class="java.lang.String"/>
+	<field name="addr_line_2" class="java.lang.String"/>
+	<field name="addr_city" class="java.lang.String"/>
+	<field name="addr_state" class="java.lang.String"/>
+	<field name="addr_zip" class="java.lang.String"/>
+	<field name="addr_country" class="java.lang.String"/>
 	<field name="phone" class="java.lang.String"/>
-	<field name="Client_Name" class="java.lang.String"/>
+	<field name="client_name" class="java.lang.String"/>
 	<field name="am_customer_num" class="java.lang.String"/>
 	<field name="client_type" class="java.lang.String"/>
-	<field name="Proj_Name" class="java.lang.String"/>
+	<field name="proj_name" class="java.lang.String"/>
+	<field name="project_id" class="java.lang.String"/>
 	<field name="job_number" class="java.lang.String"/>
 	<field name="description" class="java.lang.String"/>
 	<field name="am_job_num" class="java.lang.String"/>
@@ -125,12 +126,15 @@ $P{pIsGtnProcess}
 	<field name="aggregate_by_header" class="java.lang.String"/>
 	<field name="batches" class="java.lang.String"/>
 	<field name="batch_notes" class="java.lang.String"/>
-	<field name="pay_date" class="java.sql.Date"/>
-	<field name="idproject_employee" class="java.lang.Long"/>
-	<field name="ideor_employee" class="java.lang.Long"/>
+	<field name="pay_date" class="java.lang.String"/>
+	<field name="idproject_employee" class="java.lang.Integer"/>
+	<field name="ideor_employee" class="java.lang.Integer"/>
 	<field name="employee_name" class="java.lang.String"/>
-	<field name="SSN" class="java.lang.String"/>
-	<field name="SSN_masked" class="java.lang.String"/>
+	<field name="email" class="java.lang.String"/>
+	<field name="phone1" class="java.lang.String"/>
+	<field name="phone2" class="java.lang.String"/>
+	<field name="ssn" class="java.lang.String"/>
+	<field name="ssn_masked" class="java.lang.String"/>
 	<field name="employee_number" class="java.lang.String"/>
 	<field name="emp_address" class="java.lang.String"/>
 	<field name="agent_name" class="java.lang.String"/>
@@ -143,14 +147,15 @@ $P{pIsGtnProcess}
 	<field name="num_allowances" class="java.lang.Integer"/>
 	<field name="additional_wh" class="java.math.BigDecimal"/>
 	<field name="is_fwt_exempt" class="java.lang.Boolean"/>
-	<field name="exempt_expiry" class="java.sql.Date"/>
+	<field name="exempt_expiry" class="java.lang.String"/>
 	<field name="res_state" class="java.lang.String"/>
 	<field name="pay_frequency" class="java.lang.String"/>
-	<field name="res_stateTaxFiling" class="java.lang.String"/>
-	<field name="other_stateTaxFiling" class="java.lang.String"/>
+	<field name="res_statetaxfiling" class="java.sql.Clob"/>
+	<field name="other_statetaxfiling" class="java.sql.Clob"/>
 	<field name="sui_state" class="java.lang.String"/>
-	<field name="idInvoice_group" class="java.lang.Long"/>
+	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="invoice_num" class="java.lang.String"/>
+	<field name="client_prod_job_num_id" class="java.lang.Integer"/>
 	<field name="prod_job_num" class="java.lang.String"/>
 	<field name="prod_job_desc" class="java.lang.String"/>
 	<field name="work_start_date" class="java.sql.Timestamp"/>
@@ -167,8 +172,8 @@ $P{pIsGtnProcess}
 	<field name="sort_order" class="java.lang.String"/>
 	<field name="occ_code" class="java.lang.String"/>
 	<field name="occ_description" class="java.lang.String"/>
-	<field name="AC_ln1" class="java.lang.String"/>
-	<field name="AC_ln2" class="java.lang.String"/>
+	<field name="ac_ln1" class="java.sql.Clob"/>
+	<field name="ac_ln2" class="java.sql.Clob"/>
 	<field name="tk1_val" class="java.lang.String"/>
 	<field name="tk2_val" class="java.lang.String"/>
 	<field name="tk3_val" class="java.lang.String"/>
@@ -185,24 +190,48 @@ $P{pIsGtnProcess}
 	<field name="pay_units" class="java.math.BigDecimal"/>
 	<field name="calc_rate" class="java.math.BigDecimal"/>
 	<field name="pay_amount" class="java.math.BigDecimal"/>
+	<field name="taxable_pay_amount" class="java.math.BigDecimal"/>
+	<field name="non_taxable_pay_amount" class="java.math.BigDecimal"/>
 	<field name="pension_hours" class="java.math.BigDecimal"/>
 	<field name="rate_units" class="java.lang.String"/>
+	<field name="is_hide_rate" class="java.lang.Integer"/>
 	<field name="vac_hol_paid" class="java.math.BigDecimal"/>
 	<field name="holiday_accrued" class="java.math.BigDecimal"/>
 	<field name="is_billable_deduction" class="java.lang.Integer"/>
-	<field name="is_CPJN_report" class="java.lang.Long"/>
+	<field name="is_cpjn_report" class="java.lang.Integer"/>
 	<field name="is_print_ln1" class="java.lang.Integer"/>
 	<field name="is_print_ln2" class="java.lang.Integer"/>
+	<field name="is_dd" class="java.lang.Integer"/>
+	<field name="is_paper_less" class="java.lang.Integer"/>
+	<field name="username" class="java.lang.String"/>
+	<field name="hour_units" class="java.math.BigDecimal"/>
+	<field name="sort_by_aggregate" class="java.lang.String"/>
+	<field name="start_of_week" class="java.lang.String"/>
+	<field name="Params" class="java.sql.Clob"/>
+	<field name="errors_count" class="java.lang.Integer"/>
+	<field name="Is_Multiple_Jobs" class="java.lang.Boolean"/>
+	<field name="Dependent_Amounts" class="java.math.BigDecimal"/>
+	<field name="Other_Income" class="java.math.BigDecimal"/>
+	<field name="Deductions" class="java.math.BigDecimal"/>
+	<field name="Process_Center_Name" class="java.lang.String"/>
+	<field name="Addr_Line_1" class="java.lang.String"/>
+	<field name="Addr_Line_2" class="java.lang.String"/>
+	<field name="Addr_City" class="java.lang.String"/>
+	<field name="Addr_State" class="java.lang.String"/>
+	<field name="Addr_Zip" class="java.lang.String"/>
+	<field name="Addr_Country" class="java.lang.String"/>
+	<field name="Client_Name" class="java.lang.String"/>
+	<field name="Proj_Name" class="java.lang.String"/>
+	<field name="SSN" class="java.lang.String"/>
+	<field name="SSN_masked" class="java.lang.String"/>
+	<field name="res_stateTaxFiling" class="java.lang.String"/>
+	<field name="other_stateTaxFiling" class="java.lang.String"/>
+	<field name="idInvoice_group" class="java.lang.Long"/>
+	<field name="AC_ln1" class="java.lang.String"/>
+	<field name="AC_ln2" class="java.lang.String"/>
+	<field name="is_CPJN_report" class="java.lang.Long"/>
 	<field name="is_DD" class="java.lang.Integer"/>
 	<field name="UserName" class="java.lang.String"/>
-	<field name="is_paper_less" class="java.lang.Integer"/>
-	<field name="project_id" class="java.lang.String"/>
-	<field name="client_prod_job_num_id" class="java.lang.String"/>
-	<field name="Params" class="java.lang.String"/>
-	<field name="errors_count" class="java.lang.Integer"/>
-	<field name="phone1" class="java.lang.String"/>
-	<field name="phone2" class="java.lang.String"/>
-	<field name="email" class="java.lang.String"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -969,7 +998,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{fed_id}]]></textFieldExpression>
 				</textField>
 			</band>
-			<band height="24">
+			<band height="35">
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="44a1af3a-4917-4d2d-850b-35f6168cab83" x="70" y="1" width="134" height="11"/>
 					<textElement verticalAlignment="Middle">
@@ -992,7 +1021,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{additional_wh}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="9ef72dc9-db8b-47dd-b491-173071903d5a" x="278" y="1" width="42" height="11"/>
+					<reportElement uuid="9ef72dc9-db8b-47dd-b491-173071903d5a" x="260" y="1" width="60" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
@@ -1006,7 +1035,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[FWT Exempt:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="3f87fb8f-54b5-49d1-be1d-a6445b52594b" x="410" y="1" width="36" height="11"/>
+					<reportElement uuid="3f87fb8f-54b5-49d1-be1d-a6445b52594b" x="410" y="1" width="35" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -1016,75 +1045,114 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     "No"]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="dfbb2cdd-a147-4e53-8c05-9d7c41802df2" x="0" y="13" width="496" height="10"/>
+					<reportElement uuid="dfbb2cdd-a147-4e53-8c05-9d7c41802df2" x="0" y="24" width="496" height="10"/>
 					<textElement verticalAlignment="Middle" markup="html">
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{res_stateTaxFiling}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="fd6858c2-044b-423f-9775-7fe747dc0537" x="445" y="1" width="56" height="11"/>
+					<reportElement uuid="fd6858c2-044b-423f-9775-7fe747dc0537" x="496" y="1" width="55" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Override W/H:]]></text>
+					<text><![CDATA[Multiple Jobs:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="f8d7b36b-f8d2-4bda-8616-c01f64e39332" x="510" y="1" width="47" height="11"/>
-					<textElement verticalAlignment="Middle">
+					<reportElement uuid="1090d8e7-a70f-4bff-a911-90a4b7d78704" x="618" y="1" width="63" height="11"/>
+					<box leftPadding="0" rightPadding="0"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Override Amt:]]></text>
+					<text><![CDATA[Dependent Amount:]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="1090d8e7-a70f-4bff-a911-90a4b7d78704" x="581" y="1" width="55" height="11"/>
-					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
-					</textElement>
-					<text><![CDATA[Override Type:]]></text>
-				</staticText>
-				<staticText>
-					<reportElement uuid="dcd1e2d9-21d9-4186-aadb-462c29d30296" x="648" y="0" width="33" height="11"/>
+					<reportElement uuid="dcd1e2d9-21d9-4186-aadb-462c29d30296" x="364" y="12" width="45" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Pay Freq:]]></text>
 				</staticText>
-				<textField>
-					<reportElement uuid="afbe04af-4e59-464c-894c-f8988e905041" x="681" y="0" width="67" height="11"/>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="afbe04af-4e59-464c-894c-f8988e905041" x="410" y="12" width="35" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="7a59765e-c72f-44c6-bbb5-4ac45e408466" x="496" y="13" width="55" height="10"/>
+					<reportElement uuid="7a59765e-c72f-44c6-bbb5-4ac45e408466" x="496" y="24" width="55" height="10"/>
 					<textElement>
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
 					<text><![CDATA[Phone Number 1:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="7053addb-da26-4062-90f6-7fb56f10ab42" x="557" y="13" width="68" height="10"/>
+					<reportElement uuid="7053addb-da26-4062-90f6-7fb56f10ab42" x="557" y="24" width="61" height="10"/>
 					<textElement>
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{phone1}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="4490a5be-4d1f-4e42-be55-7b53a1bb93dc" x="625" y="13" width="56" height="10"/>
+					<reportElement uuid="4490a5be-4d1f-4e42-be55-7b53a1bb93dc" x="618" y="24" width="63" height="10"/>
 					<textElement>
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
 					<text><![CDATA[Phone Number 2:]]></text>
 				</staticText>
 				<textField>
-					<reportElement uuid="16a9712f-6346-4a12-8fe9-648759469083" x="683" y="13" width="69" height="10"/>
+					<reportElement uuid="16a9712f-6346-4a12-8fe9-648759469083" x="683" y="24" width="69" height="10"/>
 					<textElement>
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{phone2}]]></textFieldExpression>
 				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="8b1db61f-e392-498d-8a20-5b94a8f34f22" x="557" y="1" width="39" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Is_Multiple_Jobs}.compareTo(new Boolean(true)) == 1 ?
+    "Yes"
+    :
+    "No"]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="0a305a03-aa2c-4a85-9d51-92741d2fccd5" x="683" y="1" width="69" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Dependent_Amounts}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="5d622e83-25de-4426-97b1-baa8868a86d5" x="0" y="12" width="70" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7"/>
+					</textElement>
+					<text><![CDATA[Other Income:]]></text>
+				</staticText>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="13b4bd30-ad47-4faa-b47e-483abe03c21b" x="70" y="12" width="76" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Other_Income}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="eaf149c3-8f02-48d1-bd71-1efb097bbac1" x="322" y="12" width="40" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Deductions}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="59b9b5a8-a1df-4489-bb5b-fc00be96a2b4" x="260" y="12" width="60" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7"/>
+					</textElement>
+					<text><![CDATA[Other Deduction:]]></text>
+				</staticText>
 			</band>
 			<band height="12">
 				<textField isStretchWithOverflow="true" isBlankWhenNull="true">

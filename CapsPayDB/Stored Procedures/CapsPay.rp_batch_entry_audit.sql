@@ -2671,7 +2671,11 @@ AS
                  #beakeys.batch_id /*batch id column is required for consolidated batches same employee in two batches with same info. Ex: 303154*/
                  ,
                  tch.timecard_header_id,
-                 #beatx.dup_tc AS dup_tc
+                 #beatx.dup_tc AS dup_tc,
+				 w4_fed.Is_Multiple_Jobs,
+				 w4_fed.Dependent_Amounts,
+				 w4_fed.Other_Income,
+				 w4_fed.Deductions
       INTO       #tmp_results
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2844,7 +2848,11 @@ AS
                OVER(
                  PARTITION BY contract_type, contract_name, union_id, loc_code, occ_description, cost_code, work_start_date, work_end_date, payment_type, wcomp_type_code
                  ORDER BY timecard_header_id) AS dr,
-             dup_tc
+             dup_tc,
+			 Is_Multiple_Jobs,
+			 Dependent_Amounts,
+			 Other_Income,
+			 Deductions
       INTO   #tmp_pre_results
       FROM   #tmp_results
 
@@ -2986,7 +2994,11 @@ AS
              sort_by_aggregate,
              start_of_week,
              @V_Print_Params AS Params,
-             iif(@P_Report_Id = 1, @V_Errors_Count, 0) AS errors_count
+             iif(@P_Report_Id = 1, @V_Errors_Count, 0) AS errors_count,
+			 Is_Multiple_Jobs,
+			 Dependent_Amounts,
+			 Other_Income,
+			 Deductions
       FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3086,7 +3098,11 @@ AS
         sort_by_aggregate,
         start_of_week,
         dr,
-        dup_tc
+        dup_tc,
+		Is_Multiple_Jobs,
+		Dependent_Amounts,
+		Other_Income,
+		Deductions
       ORDER  BY
         sort_by_aggregate,
         employee_name,
