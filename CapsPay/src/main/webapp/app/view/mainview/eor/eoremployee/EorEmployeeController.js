@@ -771,6 +771,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.onClearEorEmployeeMinorTrustFundNoteBtnClick();
 		}
 		me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('eorEmployeeData'), true);
+		me.getStore('EmergencyContactstateComboList').filter('iso', '');
 		//reset eor employee font color
 		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 	},
@@ -886,7 +887,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeTabPanel.setActiveTab(me.lookupReference('eorEmployeeData'), true);
 		me.lookupReference('txtSSN').focus();
 		me.getStore('stateComboList').filter('iso', 'US');
-		me.getStore('stateComboMailingList').filter('iso', 'US');		
+		me.getStore('stateComboMailingList').filter('iso', 'US');
+		me.getStore('EmergencyContactstateComboList').filter('iso', '');
 	},
 
 	loadEorEmployeeData : function(selectedRecord) {
@@ -1756,6 +1758,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var stateStore = me.getStore('EmergencyContactstateComboList');
 		if (cmbCountry) {
 			stateStore.filter('iso', cmbCountry);
+		}
+	},
+	
+	onEmergencyStateComboSelect : function(cmb, record, eOpts) {
+		var me = this;
+		var cmbCountry = me.lookupReference('cmbEorEmergencyCountry');
+		if (Ext.isEmpty(cmbCountry.getValue()) && cmb.getSelectedRecord()) {
+			cmbCountry.setValue(cmb.getSelectedRecord().get('iso'));
 		}
 	},
 
@@ -2834,6 +2844,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 		me.getStore('stateComboList').filter('iso', 'US');
 		me.getStore('stateComboMailingList').filter('iso', 'US');
+		me.getStore('EmergencyContactstateComboList').filter('iso', '');
 	},
 
 	isHireBrithEqual : function() {
