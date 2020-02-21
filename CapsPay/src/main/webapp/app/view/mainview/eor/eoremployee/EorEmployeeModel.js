@@ -1883,6 +1883,60 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"state" : "WY",
 				"iso" : "US",
 				"name" : "WYOMING"
+			},
+			// CANADIAN
+			{
+				"state" : "AB",
+				"iso" : "CA",
+				"name" : "ALBERTA"
+			}, {
+				"state" : "BC",
+				"iso" : "CA",
+				"name" : "BRITISH"
+			}, {
+				"state" : "MB",
+				"iso" : "CA",
+				"name" : "MANITOBA"
+			}, {
+				"state" : "NB",
+				"iso" : "CA",
+				"name" : "NEW BRUNSWICK"
+			}, {
+				"state" : "NL",
+				"iso" : "CA",
+				"name" : "NEWFOUNDLAND AND LABRADOR"
+			}, {
+				"state" : "NT",
+				"iso" : "CA",
+				"name" : "NORTHWEST TERRITORIES"
+			}, {
+				"state" : "NS",
+				"iso" : "CA",
+				"name" : "NOVA SCOTIA"
+			}, {
+				"state" : "NU",
+				"iso" : "CA",
+				"name" : "NUNAVUT"
+			}, {
+				"state" : "PE",
+				"iso" : "CA",
+				"name" : "PRINCE EDWARD ISLAND"
+			}, {
+				"state" : "SK",
+				"iso" : "CA",
+				"name" : "SASKATCHEWAN"
+			}, {
+				"state" : "ON",
+				"iso" : "CA",
+				"name" : "ONTARIO"
+			}, {
+				"state" : "QC",
+				"iso" : "CA",
+				"name" : "QUEBEC"
+			}, {
+				"state" : "YT",
+				"iso" : "CA",
+				"name" : "YUKON"
 			}]
 		},		
 		// For Employee Relationship List
