@@ -184,7 +184,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 						},
 						reference : 'stateEmergencyCombo',
 						name : 'state',
-						tabIndex : 7
+						tabIndex : 7,
+						listeners : {
+							select : 'onEmergencyStateComboSelect'
+						}
 					},{
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -192,9 +195,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 						labelWidth : 45,
 						valueField : 'iso',
 						displayField : 'name',
-						
 						queryMode : 'local',
-						
 						reference : 'cmbEorEmergencyCountry',
 						maxWidth : 175,
 						margin : '0 0 0 5',

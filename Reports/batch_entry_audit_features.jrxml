@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Batch Entry Audit" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8ca8f6e7-4b07-4f2a-b639-59598f432b09">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="2.2000000000000073"/>
+	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
@@ -200,6 +200,10 @@ $P{pIsGtnProcess}
 	<field name="project_id" class="java.lang.String"/>
 	<field name="client_prod_job_num_id" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
+	<field name="Is_Multiple_Jobs" class="java.lang.Boolean"/>
+	<field name="Dependent_Amounts" class="java.math.BigDecimal"/>
+	<field name="Other_Income" class="java.math.BigDecimal"/>
+	<field name="Deductions" class="java.math.BigDecimal"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -928,7 +932,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{fed_id}]]></textFieldExpression>
 				</textField>
 			</band>
-			<band height="24">
+			<band height="35">
 				<textField isBlankWhenNull="true">
 					<reportElement uuid="a775f71c-d0e7-4a59-b9cf-22e6ab9f4630" x="70" y="1" width="134" height="11"/>
 					<textElement verticalAlignment="Middle">
@@ -951,7 +955,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textFieldExpression><![CDATA[$F{additional_wh}]]></textFieldExpression>
 				</textField>
 				<staticText>
-					<reportElement uuid="d09d2096-b44e-4e92-8c5a-3cfb0d286e94" x="278" y="1" width="42" height="11"/>
+					<reportElement uuid="d09d2096-b44e-4e92-8c5a-3cfb0d286e94" x="260" y="1" width="60" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
@@ -975,46 +979,86 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
     "No"]]></textFieldExpression>
 				</textField>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="2987df06-de59-49e9-8d44-ed32aadd3878" x="0" y="13" width="750" height="10"/>
+					<reportElement uuid="2987df06-de59-49e9-8d44-ed32aadd3878" x="0" y="24" width="750" height="10"/>
 					<textElement verticalAlignment="Middle" markup="html">
 						<font fontName="Arial" size="7" isBold="false"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$F{res_stateTaxFiling}]]></textFieldExpression>
 				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="7eaf940c-6eec-47e9-b68e-aae6488029af" x="410" y="12" width="36" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
+				</textField>
 				<staticText>
-					<reportElement uuid="44e220dc-89e4-4f11-970a-a3461eaf75c6" x="445" y="1" width="56" height="11"/>
+					<reportElement uuid="98b3f99d-176a-4ecc-8049-6f03f3053b3d" x="0" y="12" width="70" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Override W/H:]]></text>
+					<text><![CDATA[Other Income:]]></text>
 				</staticText>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="d4a7830f-c31f-495d-bf32-b05e764e718b" x="70" y="12" width="76" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Other_Income}]]></textFieldExpression>
+				</textField>
 				<staticText>
-					<reportElement uuid="51bd58d2-5d42-4daa-b4ff-4b0c5db175bb" x="510" y="1" width="47" height="11"/>
+					<reportElement uuid="09fcf851-62ab-440e-9fe1-ec6ae943aa8c" x="260" y="12" width="60" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
-					<text><![CDATA[Override Amt:]]></text>
+					<text><![CDATA[Other Deduction:]]></text>
 				</staticText>
-				<staticText>
-					<reportElement uuid="123ec476-879c-4b6a-99c3-f8fe5eda3acb" x="581" y="1" width="55" height="11"/>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="b244cfe3-e01f-4321-9bed-c96418fd67c8" x="322" y="12" width="40" height="11"/>
 					<textElement verticalAlignment="Middle">
-						<font fontName="Arial" size="7"/>
+						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
-					<text><![CDATA[Override Type:]]></text>
-				</staticText>
+					<textFieldExpression><![CDATA[$F{Deductions}]]></textFieldExpression>
+				</textField>
 				<staticText>
-					<reportElement uuid="569c6d5c-82b2-4f10-9050-63af35b330bd" x="648" y="0" width="33" height="11"/>
+					<reportElement uuid="ba6eee5e-a5af-4efc-88ea-10d155f37f21" x="364" y="12" width="45" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
 					<text><![CDATA[Pay Freq:]]></text>
 				</staticText>
-				<textField>
-					<reportElement uuid="7eaf940c-6eec-47e9-b68e-aae6488029af" x="681" y="0" width="67" height="11"/>
+				<staticText>
+					<reportElement uuid="6c911078-c928-4eac-b67a-4f03b4e445ca" x="496" y="1" width="55" height="11"/>
+					<box leftPadding="10"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7"/>
+					</textElement>
+					<text><![CDATA[Multiple Jobs:]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement uuid="896ac2ea-b7f6-44ea-9d9d-8bc110966e08" x="551" y="1" width="32" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
+					<textFieldExpression><![CDATA[$F{Is_Multiple_Jobs}.compareTo(new Boolean(true)) == 1 ?
+    "Yes"
+    :
+    "No"]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="e68c333a-95c4-4b08-bf5c-c616b1f285dd" x="622" y="1" width="63" height="11"/>
+					<box leftPadding="0" rightPadding="0"/>
+					<textElement textAlignment="Left" verticalAlignment="Middle">
+						<font fontName="Arial" size="7"/>
+					</textElement>
+					<text><![CDATA[Dependent Amount:]]></text>
+				</staticText>
+				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
+					<reportElement uuid="cce61dc7-b62c-4f70-9d1b-8bdae4b2d4ae" x="685" y="1" width="67" height="11"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{Dependent_Amounts}]]></textFieldExpression>
 				</textField>
 			</band>
 			<band height="12">
