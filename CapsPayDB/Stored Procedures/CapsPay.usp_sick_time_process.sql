@@ -1090,7 +1090,7 @@ AS
 															AND sickrule.is_active = 1
 															AND sickRule.city = COALESCE(tcg.city, '')
 															AND sickRule.Record_type='standard'
-			LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid AND sickpool.State=tcg.work_state
+			LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 																AND sickpool.city = COALESCE(tcg.city, '')
 																AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																AND sickpool.Record_type='Client_Sick_Pool'
@@ -1127,7 +1127,7 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') != ''
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid AND sickpool.State=tcg.work_state
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 																	 AND sickpool.city = COALESCE(tcg.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool'
@@ -1162,7 +1162,7 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') = ''
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_id = sickpool.clientid
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool'
 																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
@@ -1377,7 +1377,7 @@ AS
                        INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id
                                                                AND t2.is_deleted = 0
                                                                AND t2.is_active = 1
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (t1.client_id = sickpool.clientid AND sickpool.State=t1.work_state
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (t1.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=t1.work_state
 																	 AND sickpool.city = COALESCE(t1.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
@@ -1412,7 +1412,7 @@ AS
                              JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id
                                                                  AND sr.is_deleted = 0
                                                                  AND sr.is_active = 1
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (sp.client_id = sickpool.clientid AND sickpool.State=sp.work_state
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (sp.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=sp.work_state
 																	 AND sickpool.city = COALESCE(sp.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
