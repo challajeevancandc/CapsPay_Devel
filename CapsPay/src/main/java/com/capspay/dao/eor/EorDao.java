@@ -29,4 +29,6 @@ public interface EorDao {
 	List<CheckstubFmsDto> fetchCheckstubEmpDetails(String checkNumber);
 
 	List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber);
+	
+	int fetchCheckstubIntervalDetails(String interval);
 }
