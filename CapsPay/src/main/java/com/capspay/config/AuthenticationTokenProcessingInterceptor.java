@@ -285,7 +285,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		if(request.getRequestURL().toString().contains("/venueInterfaceController/")
 				|| request.getRequestURL().toString().contains("/etcController/")
 				|| request.getRequestURL().toString().contains("/eorEmployeeController/getPSDCode")
-				|| request.getRequestURL().toString().contains("/projectLocationController/UpdateProjectLocation")) {
+				|| request.getRequestURL().toString().contains("/projectLocationController/UpdateProjectLocation")
+				|| request.getRequestURL().toString().contains("/fmsController/")) {
 			String authHeader = request.getHeader("Authorization");
 			Date date = null;
 			if(authHeader == null) {
