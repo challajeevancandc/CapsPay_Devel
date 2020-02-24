@@ -115,7 +115,15 @@ public class EorDaoImpl implements EorDao {
 		List<CheckstubFmsDto> eor = sessionTemplate.selectList("eorSqlMap.fetchCheckstubEmpDetailsByCheck", checkNumber);
 		return eor;
 	}
-	
-	
-	
+
+	@Override
+	public int fetchCheckstubIntervalDetails(String interval) {
+		logger.info("EorDaoImpl -> fetchCheckstubIntervalDetails");
+		Integer flag = sessionTemplate.selectOne("eorSqlMap.fetchCheckstubIntervalDetails", interval);
+		if(flag!=null && flag==1) {
+			return flag;
+		}else {
+			return  0;
+		}
+	}
 }

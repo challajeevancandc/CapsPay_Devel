@@ -132,6 +132,11 @@
                AND  ps.check_number=#{checkNumber}
                AND ps.Eor_Employee_Id=#{eorEmployeeId}
   	  </select>
+  	  <select id="fetchCheckstubIntervalDetails" resultType="java.lang.Integer" parameterType="java.lang.String">
+            SELECT cin.Is_Enabled FROM CapsPay.Checkstub_Interval cin
+				WHERE cin.Is_Enabled = 1
+				AND cin.Interval = #{interval}
+  	 </select>
     
 </mapper>
 
