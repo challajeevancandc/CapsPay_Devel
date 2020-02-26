@@ -71,6 +71,7 @@ public class TimecardMessageDaoImpl implements TimecardMessageDao {
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
 			e.printStackTrace();
+			throw e;
 		}
 		return timecardMessage;
 	}

@@ -255,6 +255,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 				try {
 					ouputStream.close();
 				} catch (IOException ex) {
+					ex.printStackTrace();
 				}
 			}
 		}

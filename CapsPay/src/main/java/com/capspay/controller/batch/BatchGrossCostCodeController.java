@@ -36,7 +36,6 @@ public class BatchGrossCostCodeController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-
 	}
 
 	@RequestMapping(value = "/batchGrossCostCodeController/saveOrUpdateBatchGrossCostCode", method = RequestMethod.POST, headers = "Accept=application/json")

@@ -30,26 +30,28 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser) {
+	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser) throws Exception {
 		logger.info("BatchController -> getBatchHeaderComboList");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		try {
 			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboList(projectId, batchStatus, batchType, isClientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchHeaderComboDtoList;
 	}
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboByBatchNumber", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) {
+	List<BatchHeaderComboDto> getBatchHeaderComboByBatchNumber(final Long batchId, final Integer eorId, final Integer clientId) throws Exception {
 		logger.info("BatchController -> getBatchHeaderComboByBatchNumber");
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		try {
 			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboByBatchNumber(batchId, eorId, clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchHeaderComboDtoList;
 	}
@@ -63,32 +65,35 @@ public class BatchController extends ErrorHandlingController {
 			currentBatchDetailByBatchId = this.batchService.getCurrentBatchDetailByBatchId(batchId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return currentBatchDetailByBatchId;
 	}
 
 	@RequestMapping(value = "/batchController/getBatchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) {
+	List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) throws Exception {
 		logger.info("BatchController -> getBatchList");
 		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
 		try {
 			batchDtoList = this.batchService.getBatchList(clientId, projectId, batchStatus, clientUser);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchDtoList;
 	}
 	
 	@RequestMapping(value = "/batchController/getBatchDefaultList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchDefaultDto> getBatchDefaultList(Long batchId) {
+	List<BatchDefaultDto> getBatchDefaultList(Long batchId) throws Exception {
 		logger.info("BatchController -> getBatchDefaultList");
 		List<BatchDefaultDto> batchDefaultDtoList = new ArrayList<BatchDefaultDto>();
 		try {
 			batchDefaultDtoList = this.batchService.getBatchDefaultList(batchId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchDefaultDtoList;
 	}
@@ -109,26 +114,28 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/getBatchComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) {
+	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) throws Exception {
 		logger.info("BatchController -> getBatchComboList");
 		List<BatchComboDto> batchComboDtoList = new ArrayList<BatchComboDto>();
 		try {
 			batchComboDtoList = this.batchService.getBatchComboList(batchId, isOpenDiffProject);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchComboDtoList;
 	}
 	
 	@RequestMapping(value = "/batchController/getPayrollSourceComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<PayrollSourceDto> getPayrollSourceComboList() {
+	List<PayrollSourceDto> getPayrollSourceComboList() throws Exception {
 		logger.info("BatchController -> getPayrollSourceComboList");
 		List<PayrollSourceDto> payrollSourceDtoList = new ArrayList<PayrollSourceDto>();
 		try {
 			payrollSourceDtoList = this.batchService.getPayrollSourceComboList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return payrollSourceDtoList;
 	}

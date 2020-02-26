@@ -63,6 +63,7 @@ public class BatchInquiryController extends ErrorHandlingController {
 			projectHeaderComboDtoList = this.batchInquiryService.getProjectComboListByClientId(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return projectHeaderComboDtoList;
 	}

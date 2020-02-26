@@ -65,6 +65,7 @@ public class LocationController extends ErrorHandlingController {
 			locationComboDtoList = this.locationService.getLocationComboList(filterParam);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return locationComboDtoList;
 	}

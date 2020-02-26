@@ -41,7 +41,7 @@ public class TaxPaymentController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/taxPaymentController/getTaxPaymentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, final String state, final Integer taxYear, final Integer taxQuarter) {
+	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, final String state, final Integer taxYear, final Integer taxQuarter) throws Exception {
 		List<TaxPaymentDto>  results = new ArrayList<TaxPaymentDto>();
 		try {
 			logger.info("TaxPaymentController -> getTaxPaymentList");
@@ -50,17 +50,19 @@ public class TaxPaymentController extends ErrorHandlingController {
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return results;
 	}
 	
 	/**
 	 * For adding/Updating/Deleting Tax Payment
+	 * @throws Exception 
 	 * 
 	 */
 	@RequestMapping(value = "/taxPaymentController/saveOrUpdateTaxPayment", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	List<TaxPaymentDto> saveOrUpdateTaxPayment(@RequestBody List<TaxPaymentDto> taxPaymentList) {
+	List<TaxPaymentDto> saveOrUpdateTaxPayment(@RequestBody List<TaxPaymentDto> taxPaymentList) throws Exception {
 		List<TaxPaymentDto> savedTaxPaymentList = new ArrayList<TaxPaymentDto>();
 		try {
 			taxPaymentList = encodeClassList(new TypeReference<List<TaxPaymentDto>>() {}, taxPaymentList);
@@ -68,6 +70,7 @@ public class TaxPaymentController extends ErrorHandlingController {
 			savedTaxPaymentList = taxPaymentService.saveOrUpdateTaxPayment(taxPaymentList);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return savedTaxPaymentList;
 	}

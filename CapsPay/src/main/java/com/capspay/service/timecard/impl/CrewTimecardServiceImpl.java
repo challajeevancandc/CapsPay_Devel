@@ -6,7 +6,6 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
 
-import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
@@ -451,6 +450,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
@@ -1223,7 +1223,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException {
+	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws Exception {
 		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
@@ -1367,7 +1367,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) {
+	public CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception {
 		
     try {
 	    String firstWorkDate = null;
@@ -1590,6 +1590,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return crewTimeCardHtgDetails;
 	}
@@ -2012,7 +2013,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				holidayList = crewTimecardDao.getWorkWeeksHolidayList(timecardHeaderId, projectEmployeeId, startOfWeek, endOfWeek);
 			}
 		} catch(Exception e){
-			
+			e.printStackTrace();
+			throw e;
 		}
 		return holidayList;
 	}

@@ -459,7 +459,7 @@ public class EtcController extends ErrorHandlingController {
 	}
 	
 	// generates byte array for the file.
-	private byte[] getBytesFromFile(File reportFile) {
+	private byte[] getBytesFromFile(File reportFile) throws Exception {
 		byte[] b = new byte[(int) reportFile.length()];
 		try {
 			FileInputStream fileInputStream = new FileInputStream(reportFile);
@@ -467,8 +467,10 @@ public class EtcController extends ErrorHandlingController {
 			fileInputStream.close();
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
+			throw e;
 		} catch (IOException e1) {
 			e1.printStackTrace();
+			throw e1;
 		}
 		return b;
 	}

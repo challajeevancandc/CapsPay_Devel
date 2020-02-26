@@ -38,7 +38,7 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public String calculateHtgDeductions(HourTimecardDto hourTimecardDto) {
+	public String calculateHtgDeductions(HourTimecardDto hourTimecardDto) throws Exception {
 		logger.info("HtgDeductionServiceImpl -> calculateHtgDeductions");
 		
 		DeductionDto deductionDto = new DeductionDto();
@@ -210,8 +210,10 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 			}
 		} catch (BeansException e) {
 			e.printStackTrace();
-		} catch (Exception e) {
-			e.printStackTrace();
+			throw e;
+		} catch (Exception ex) {
+			ex.printStackTrace();
+			throw ex;
 		}
 		return message;
 	}

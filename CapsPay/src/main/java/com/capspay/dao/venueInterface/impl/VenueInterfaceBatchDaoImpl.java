@@ -28,12 +28,14 @@ public class VenueInterfaceBatchDaoImpl implements VenueInterfaceBatchDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	public VenueInterfaceBatchDto getVenueInterfaceBatch(Long interfaceBatchId) {
+		logger.info("VenueInterfaceBatchDaoImpl -- getVenueInterfaceBatch");
 		VenueInterfaceBatchDto venueInterfaceBatchDto = new VenueInterfaceBatchDto();
 		try{
 			venueInterfaceBatchDto = sessionTemplate.selectOne("venueInterfaceBatchSqlMap.getVenueInterfaceBatchById", interfaceBatchId);
 		}
 		catch(Exception e){
 			e.printStackTrace();
+			throw e;
 		}
 		return venueInterfaceBatchDto;
 

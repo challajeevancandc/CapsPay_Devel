@@ -332,6 +332,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 	}
 
@@ -693,10 +694,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 			String batchStatus = batchDao.getBatchStatus(batchId);
 			if (batchStatus.equals("Open") || batchStatus.equals("Submitted") ) {
-				return crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
+				crewTimecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return crewTimecardDtoList;
 	}

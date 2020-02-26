@@ -61,6 +61,7 @@ public class ContractController extends ErrorHandlingController {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return contractDto;
 	}
@@ -89,6 +90,7 @@ public class ContractController extends ErrorHandlingController {
 			contractComboDtoList = this.contractService.getContractComboListForClient(clientId, contractType, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return contractComboDtoList;
 	}
@@ -102,6 +104,7 @@ public class ContractController extends ErrorHandlingController {
 			contractComboDtoList = this.contractService.getContractComboListForHourcard(clientId, contractType, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return contractComboDtoList;
 	}
@@ -115,6 +118,7 @@ public class ContractController extends ErrorHandlingController {
 			contractTypeComboDtoList = this.contractService.getContractTypeComboList(clientId, projectId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return contractTypeComboDtoList;
 	}

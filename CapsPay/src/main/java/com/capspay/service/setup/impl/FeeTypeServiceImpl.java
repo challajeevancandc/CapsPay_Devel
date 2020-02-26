@@ -195,6 +195,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown, isBatchFee);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return feeTypeComboList;
 	}

@@ -41,6 +41,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 			clientSickTimePoolList = clientSickTimePoolService.getClientSickTimePoolList(eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return clientSickTimePoolList;
 	}
@@ -54,6 +55,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 			clientSickTimePoolDto = this.clientSickTimePoolService.saveOrUpdateClientSickTimePool(clientSickTimePoolDto);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return clientSickTimePoolDto;
 	}

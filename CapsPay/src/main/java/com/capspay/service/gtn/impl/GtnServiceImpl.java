@@ -882,6 +882,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			try {
 				Thread.sleep(500);
 			} catch (InterruptedException e) {
+				e.printStackTrace();
 			}
 		}
 		if (updatedRows == 1) {

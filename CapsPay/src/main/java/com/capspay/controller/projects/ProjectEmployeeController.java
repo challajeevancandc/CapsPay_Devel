@@ -101,6 +101,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 			projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);	
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return projectEmployeeDto;
     }

@@ -34,6 +34,7 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 		}
 		catch(Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return venueInterfaceEmployeeDto;
 	}

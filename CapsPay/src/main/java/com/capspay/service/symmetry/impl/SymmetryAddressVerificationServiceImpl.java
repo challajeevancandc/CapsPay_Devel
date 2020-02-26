@@ -65,6 +65,13 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 		} else {
 			STEPayrollCalculator ste = steObjectPool.checkOut();
 			ste.setWebService (WebServiceType.STE_LOC_CODE, "https://lcs2.symmetry.com", null,  "capspr" , "582QTZ", null);
+			System.out.println(addressVerificationData.getOriginalAddress1() + " , " +
+					addressVerificationData.getOriginalAddress2() + " , " +
+					addressVerificationData.getOriginalCity() + " , " +
+					addressVerificationData.getOriginalState() + " , " +
+					addressVerificationData.getOriginalZip() + " , " +
+					addressVerificationData.getOriginalLatitude() + " , " +
+					addressVerificationData.getOriginalLongitude());
 			
 			WebServiceLocationCodeV2 serviceLocationCodeV2 = ste.webServiceLocationCodeV2(
 					addressVerificationData.getOriginalAddress1(),

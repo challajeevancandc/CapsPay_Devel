@@ -50,9 +50,10 @@ public class MpRuleDaoImpl implements MpRuleDao {
 		List<MpRule> mpRulesComboList = new ArrayList<MpRule>();
 		logger.info("MpRuleDaoImpl -> getMpRulesComboList");
 		try {
-			return (List<MpRule>) entityManager.createNamedQuery(MpRule.GET_MP_RULES_COMBO_LIST).getResultList();
+			mpRulesComboList = (List<MpRule>) entityManager.createNamedQuery(MpRule.GET_MP_RULES_COMBO_LIST).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return mpRulesComboList;
 	}
@@ -74,6 +75,7 @@ public class MpRuleDaoImpl implements MpRuleDao {
 			resultList = (List<Object>) resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return resultList;
 	}

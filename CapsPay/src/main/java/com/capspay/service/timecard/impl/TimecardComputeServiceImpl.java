@@ -150,7 +150,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				Date gridDate = sdf.parse(timecardDay.getGridDate());
 				dow = sdfDow.format(gridDate);
 			} catch (Exception e) {
-				// Never happen
+				e.printStackTrace();
 			}
 			
 			if (RATE_UNIT_WEEK.equals(tch.getRateUnit()) && ((totalWorkDays == 7 && (SUNDAY.equalsIgnoreCase(dow) || SATURDAY.equalsIgnoreCase(dow)))

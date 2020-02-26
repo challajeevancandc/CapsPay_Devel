@@ -40,6 +40,7 @@ public class ReportManagerDaoImpl implements ReportManagerDao {
 			reportManagerList = sessionTemplate.selectList("reportManagerSqlMap.getReportManagerList", parameterMap);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return reportManagerList;
 	}
