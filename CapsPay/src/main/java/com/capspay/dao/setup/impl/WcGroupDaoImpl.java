@@ -81,6 +81,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 			productLineComboList = sessionTemplate.selectList("wcGroupComboSqlMap.getWcGroupComboList");
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return productLineComboList;
 	}

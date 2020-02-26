@@ -24,13 +24,14 @@ public class CostCodeController {
 
 	@RequestMapping(value = "/costCodeController/getCostCodeComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<CostCodeComboDto> getCostCodeComboList(String tk1Value, String tk2Value, String tk3Value, String tk4Value, String tk5Value) {
+	List<CostCodeComboDto> getCostCodeComboList(String tk1Value, String tk2Value, String tk3Value, String tk4Value, String tk5Value) throws Exception {
 		List<CostCodeComboDto> costCodeComboDtoList = new ArrayList<CostCodeComboDto>();
 		try {
 			logger.info("costCodeController -> getCostCodeComboList");
 			costCodeComboDtoList = this.costCodeService.getCostCodeComboList(tk1Value, tk2Value, tk3Value, tk4Value, tk5Value);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return costCodeComboDtoList;
 	}

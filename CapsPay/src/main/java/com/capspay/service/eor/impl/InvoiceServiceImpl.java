@@ -18,7 +18,6 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.eor.InvoiceService;
 
 
@@ -93,6 +92,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return result;
 	}
@@ -150,6 +150,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			result = invoiceDao.checkACHDebitToConfirmOrNot(invoiceGroups);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return result;
 	}

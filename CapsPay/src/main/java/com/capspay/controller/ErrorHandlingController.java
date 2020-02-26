@@ -2,6 +2,8 @@ package com.capspay.controller;
 
 import java.sql.SQLException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -12,12 +14,12 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class ErrorHandlingController {
-	
+	private static final Logger logger = LoggerFactory.getLogger(ErrorHandlingController.class);
 	
 	@ExceptionHandler({Exception.class, SQLException.class, NullPointerException.class})
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	public String handleAllException(Exception ex) {
-		System.out.println("InSide handleAllException " + ex.getMessage());
+		logger.error("InSide handleAllException " + ex.getMessage());
 		ex.printStackTrace();
 		if(ex.getMessage() == null 
 				|| ex.getMessage().equals("null") 

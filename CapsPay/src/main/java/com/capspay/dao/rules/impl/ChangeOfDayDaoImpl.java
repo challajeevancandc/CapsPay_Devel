@@ -48,9 +48,10 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayComboList");
 		List<ChangeOfDay> changeOfDayComboList = new ArrayList<ChangeOfDay>();
 		try {
-			return (List<ChangeOfDay>) entityManager.createNamedQuery(ChangeOfDay.GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES).getResultList();
+			changeOfDayComboList = (List<ChangeOfDay>) entityManager.createNamedQuery(ChangeOfDay.GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return changeOfDayComboList;
 	}

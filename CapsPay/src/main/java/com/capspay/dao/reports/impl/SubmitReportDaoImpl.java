@@ -191,6 +191,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return report;
 
@@ -221,6 +222,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
 			ex.printStackTrace();
+			throw ex;
 		}
 		return auditRow;
 	}
@@ -233,6 +235,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		} catch (Exception ex) {
 			logger.info(ex.getLocalizedMessage());
 			ex.printStackTrace();
+			throw ex;
 		}
 
 	}
@@ -267,6 +270,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		} catch (Exception e){
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
+			throw e;
 		}
 		return automatedReport;
 	}

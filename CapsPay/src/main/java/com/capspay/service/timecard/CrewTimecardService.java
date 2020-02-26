@@ -1,6 +1,5 @@
 package com.capspay.service.timecard;
 
-import java.lang.reflect.InvocationTargetException;
 import java.text.ParseException;
 import java.util.List;
 
@@ -35,9 +34,9 @@ public interface CrewTimecardService {
 
 	List<KeyValuePairDto> getTotalWindowData(Long timecardHeaderId);
 	
-	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch);
+	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception;
 	
-	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws ParseException, IllegalAccessException, InvocationTargetException;
+	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws Exception;
 	
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId);
 	

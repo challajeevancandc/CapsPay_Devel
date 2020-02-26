@@ -1036,7 +1036,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						try {
 							parameterFieldController.setCurrentValue("", pName, " ");
 						} catch (Exception exc) {
-							
+							ex.printStackTrace();
 						}
 							
 					}
@@ -2054,7 +2054,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						} catch (Exception e) {
-							
+							e.printStackTrace();
 						}
 					}
 				}

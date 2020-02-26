@@ -722,6 +722,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 			result = "Processed";
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 			/*result = "Errored";*/
 		}
 		return result;

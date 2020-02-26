@@ -43,6 +43,7 @@ public class ClientSickTimeAccrualRulesDaoImpl implements ClientSickTimeAccrualR
 			clientSickTimeAccrualRulesList = sessionTemplate.selectList("clientSickTimeAccrualRuleSqlMap.getClientSickTimeAccrualRulesList", clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return clientSickTimeAccrualRulesList;
 	}
@@ -57,6 +58,7 @@ public class ClientSickTimeAccrualRulesDaoImpl implements ClientSickTimeAccrualR
 			clientSickTimeAccrualRules = entityManager.merge(clientSickTimeAccrualRules);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return clientSickTimeAccrualRules;
 	}

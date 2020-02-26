@@ -46,14 +46,13 @@ public class ConsecDayPayBandDaoImpl implements ConsecDayPayBandDao {
 	@Override
 	@SuppressWarnings("unchecked")
 	public List<ConsecDayPayBand> getConsecDayPayBandComboList() {
-		
 		logger.info("ConsecDayPayBandDaoImpl -> getConsecDayPayBandComboList");
 		List<ConsecDayPayBand> consecDayPayBandComboList = new ArrayList<ConsecDayPayBand>();
-		
 		try {
-			return (List<ConsecDayPayBand>) entityManager.createNamedQuery(ConsecDayPayBand.GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES).getResultList();
+			consecDayPayBandComboList = (List<ConsecDayPayBand>) entityManager.createNamedQuery(ConsecDayPayBand.GET_CONSEC_DAY_PAY_BAND_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return consecDayPayBandComboList;
 	}

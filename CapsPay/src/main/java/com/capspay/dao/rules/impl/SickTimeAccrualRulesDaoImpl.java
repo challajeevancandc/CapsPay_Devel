@@ -46,6 +46,7 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 			sickTimeAccrualRulesList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return sickTimeAccrualRulesList;
 	}
@@ -60,6 +61,7 @@ public class SickTimeAccrualRulesDaoImpl implements SickTimeAccrualRulesDao {
 			sickTimeAccrualRules = entityManager.merge(sickTimeAccrualRules);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return sickTimeAccrualRules;
 	}

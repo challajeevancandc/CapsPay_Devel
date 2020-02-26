@@ -57,6 +57,7 @@ public class BatchDaoImpl implements BatchDao {
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchHeaderComboDtoList;
 	}
@@ -80,6 +81,7 @@ public class BatchDaoImpl implements BatchDao {
 			batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboByBatchNumber", params);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchHeaderComboDtoList;
 	}
@@ -103,6 +105,7 @@ public class BatchDaoImpl implements BatchDao {
 			batchDtoList = sessionTemplate.selectList("batchSqlMap.getBatchList", params);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchDtoList;
 	}
@@ -115,6 +118,7 @@ public class BatchDaoImpl implements BatchDao {
 			batchDefaultDtoList = sessionTemplate.selectList("batchSqlMap.getBatchDefaultList", batchId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchDefaultDtoList;
 	}
@@ -183,6 +187,7 @@ public class BatchDaoImpl implements BatchDao {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return batchComboDtoList;
 	}

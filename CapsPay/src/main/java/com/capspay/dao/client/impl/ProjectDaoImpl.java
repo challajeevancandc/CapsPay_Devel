@@ -56,6 +56,7 @@ public class ProjectDaoImpl implements ProjectDao {
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return projectHeaderComboDto;
 	}
@@ -68,6 +69,7 @@ public class ProjectDaoImpl implements ProjectDao {
 			projectHeaderComboDto = sessionTemplate.selectList("projectHeaderComboSqlMap.getRecentProjectHeaderComboListByClientId", clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return projectHeaderComboDto;
 	}

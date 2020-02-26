@@ -40,6 +40,7 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 			clientBillingPoolList = clientBillingPoolService.getClientBillingPoolList(eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return clientBillingPoolList;
 	}
@@ -53,6 +54,7 @@ public class ClientBillingPoolController extends ErrorHandlingController {
 			clientBillingPoolDto = this.clientBillingPoolService.saveOrUpdateClientBillingPool(clientBillingPoolDto);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return clientBillingPoolDto;
 	}

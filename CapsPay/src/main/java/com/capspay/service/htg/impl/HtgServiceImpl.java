@@ -1291,12 +1291,13 @@ public class HtgServiceImpl implements HtgService
 		
 		
 	}
-	private List<HtgDayPunchData> applyCdRule(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) {
+	private List<HtgDayPunchData> applyCdRule(HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, List<HtgDayPunchData> punchList, int dayIndex) throws Exception {
 		Date gDate = null;
 		try {
 			gDate = sdf.parse(tcd.getGridDate());
 		} catch(Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		boolean processDay = true;
 		String prevDayWorkStatus = null;
@@ -1657,12 +1658,13 @@ public class HtgServiceImpl implements HtgService
 	}
 
 	// Based on rule set up, check meal penalties
-	private void applyMealPenaltyRule(HtgTimecardHeaderDto tch, HtgMpRule mpRule, HtgOtRule otRule, List<HtgDayPunchData> dayPunchDataList, HtgTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) {
+	private void applyMealPenaltyRule(HtgTimecardHeaderDto tch, HtgMpRule mpRule, HtgOtRule otRule, List<HtgDayPunchData> dayPunchDataList, HtgTimecardDayDto tcd, CrewTimeCardHtgDetails crewTimeCardHtgDetails) throws Exception {
 		Date gDate = null;
 		try {
 			gDate = sdf.parse(tcd.getGridDate());
 		} catch(Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		// Iterate each each punch data and check for meal penalties.
 		
@@ -3743,7 +3745,7 @@ public class HtgServiceImpl implements HtgService
 	}
 	
 	// Init rates 
-	public void initRates(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgCdRule cdRule, int dayIndex) { 
+	public void initRates(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails, HtgOtRule otRule, HtgCdRule cdRule, int dayIndex) throws Exception { 
 		hoursPerDay = BigDecimal.ZERO;
 		hours = BigDecimal.ZERO;
 		Date gDate = null;
@@ -3751,6 +3753,7 @@ public class HtgServiceImpl implements HtgService
 			gDate = sdf.parse(timecardDay.getGridDate());
 		} catch(Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
         
 		if (timecardDay.getGuaranteeHours().compareTo(BigDecimal.ZERO) != 0) {

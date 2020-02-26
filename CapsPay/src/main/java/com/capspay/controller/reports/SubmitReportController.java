@@ -724,6 +724,7 @@ public class SubmitReportController extends ErrorHandlingController {
 			projectHeaderComboDtoList = this.batchInquiryService.getProjectComboListByClientId(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return projectHeaderComboDtoList;
 	}

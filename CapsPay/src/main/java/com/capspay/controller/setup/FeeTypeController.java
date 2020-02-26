@@ -57,6 +57,7 @@ public class FeeTypeController extends ErrorHandlingController {
 			feeTypeDto = this.feeTypeService.saveOrUpdateFeeType(feeTypeDto);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return feeTypeDto;
 	}

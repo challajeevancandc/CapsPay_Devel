@@ -7,7 +7,7 @@ import java.security.SecureRandom;
 public class PasswordEncryptionService {
 
 	// Encrypt password using salt.
-	public static String getSHA512SecurePassword(String passwordToHash, String salt) {
+	public static String getSHA512SecurePassword(String passwordToHash, String salt) throws NoSuchAlgorithmException {
 		String generatedPassword = null;
 		try {
 			MessageDigest md = MessageDigest.getInstance("SHA-512");
@@ -21,6 +21,7 @@ public class PasswordEncryptionService {
 			generatedPassword = sb.toString();
 		} catch (NoSuchAlgorithmException e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return generatedPassword;
 	}

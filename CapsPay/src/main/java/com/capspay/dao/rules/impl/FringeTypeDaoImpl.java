@@ -52,6 +52,7 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 			fringeType = entityManager.merge(fringeType);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return fringeType;
 	}
@@ -70,6 +71,7 @@ public class FringeTypeDaoImpl implements FringeTypeDao {
 			fringeTypeComboList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return fringeTypeComboList;
 	}

@@ -49,7 +49,6 @@ import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.JurisdictionCalculation;
 import com.symmetry.ste.Money;
-import com.symmetry.ste.OptionType;
 import com.symmetry.ste.PercentOfPayrollTax;
 import com.symmetry.ste.Rate;
 import com.symmetry.ste.SDITaxType;
@@ -64,7 +63,7 @@ import com.symmetry.ste.TransitTaxType;
 import com.symmetry.ste.WageType;
 
 @Service (value = "symmetryTaxCalculationService")
-@SuppressWarnings({"unchecked", "deprecation"})
+@SuppressWarnings({"deprecation"})
 public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculationService {
 
 	private static final Logger logger = LoggerFactory.getLogger(SymmetryTaxCalculationServiceImpl.class);
@@ -365,7 +364,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		BigDecimal totalWages = BigDecimal.ZERO;
-		boolean isTransitCalculated = false; 
+//		boolean isTransitCalculated = false; 
 		try {
 			ste.clearPayrollCalculations();							//Clear employee level fields
 			
@@ -1339,8 +1338,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		BigDecimal resStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxableWages = BigDecimal.ZERO;
 		BigDecimal nonresStateTaxAmount = BigDecimal.ZERO;
-		int i = -1;
-		int resStateTaxPos = -1;
+		// int i = -1;
+		// int resStateTaxPos = -1;
 		
 		if (symmetryTaxList != null && !symmetryTaxList.isEmpty()) {
 			
@@ -1421,7 +1420,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				
 				GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
-				i++;
+				// i++;
 				if (taxId.endsWith("-000-0000-SIT-000")) {
 					
 					if (!GtnServiceHelper.stateHasSwt(taxId.substring(0, 2))) {
@@ -1435,7 +1434,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					
 					if (gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2))) {
 						resStateTaxableWages = resStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
-						resStateTaxPos= i;
+						//resStateTaxPos= i;
 					} else {
 						nonresStateTaxableWages = nonresStateTaxableWages.add(taxCalculation.getGrossSubjectWages().toBigDecimal());
 						nonresStateTaxAmount = nonresStateTaxAmount.add(taxCalculation.getTaxAmt().toBigDecimal());
@@ -1521,6 +1520,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
 			e.printStackTrace();
+			logger.error(e.getMessage());
 		}
 		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
 			for (GtnStateGrossDataDetails stateGrossDto : gtnData.getStateGrossDetails()) {
@@ -1606,7 +1606,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				loadStateMiscellaneousParams(ste, gtnData, stateGrossDto.getStateCode());
 				
 				if ("06".equals(stateGrossDto.getStateCode())) {
-					ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
+					try {
+						ste.setStateMiscellaneousParameters("06-000-0000", "SUPPLEMENTAL", "BONUS");
+					} catch (Exception e) {
+						ste.getErrorNo();
+						logger.error(e.getMessage());
+					}
 				}
 				
 				// Load SUTA wages for supplemental pay
@@ -1655,7 +1660,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					try {
 						ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
 					} catch (Exception e) {
-						// No need to report. as it is vary rare case 
+						ste.getErrorNo();
+						logger.error(e.getMessage());
 					}
 				}
 			}
@@ -1664,7 +1670,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				try {
 					ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
 				} catch (Exception e) {
-					// No need to report. as it is vary rare case 
+					ste.getErrorNo();
+					logger.error(e.getMessage()); 
 				}
 			}
 		}
@@ -1832,6 +1839,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
 			e.printStackTrace();
+			logger.error(e.getMessage());
 		}
 		
 		for (TaxItem tax : taxList) {

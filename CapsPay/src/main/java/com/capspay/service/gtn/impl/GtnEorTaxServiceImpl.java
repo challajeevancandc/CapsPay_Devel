@@ -511,7 +511,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		int tempInt = 0;
 		try {
 			tempInt = Integer.parseInt(s);
-		} catch (Exception e) {}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 		return tempInt;
 	}
 

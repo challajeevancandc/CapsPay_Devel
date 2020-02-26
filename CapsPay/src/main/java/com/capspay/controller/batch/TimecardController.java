@@ -182,6 +182,7 @@ public class TimecardController extends ErrorHandlingController {
 			timecardService.saveOrUpdateProjectEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 	}
 	
@@ -349,6 +350,7 @@ public class TimecardController extends ErrorHandlingController {
 			timecardService.saveOrUpdateLookupEmployeeDetails(batchId, projectEmployeeId, occupationId, timecardHeaderId, checkMemo, updateUser, contractId, unionLocalId, eorEmployeeId, timecardTypeId, isSickTimeAccrual);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 	}
 	
@@ -467,6 +469,7 @@ public class TimecardController extends ErrorHandlingController {
 			
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		if (isErrored) {
 			computeBatchDto.setBatchErrorStatus("Errored");
@@ -500,6 +503,7 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			return timecardService.getErrorsListForBatch(batchId);
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}

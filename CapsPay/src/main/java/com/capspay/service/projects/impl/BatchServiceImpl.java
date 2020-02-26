@@ -317,7 +317,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			} else {
 				try {
 					tempStr = s.substring(0, n);
-				} catch (Exception e) {}
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
 			}
 		} 
 		return tempStr;

@@ -4,6 +4,6 @@ import com.capspay.dto.timecard.HourTimecardDto;
 
 public interface HtgDeductionService {
 	
-	public String calculateHtgDeductions(HourTimecardDto hourTimecardDto);
+	public String calculateHtgDeductions(HourTimecardDto hourTimecardDto) throws Exception;
 	
 }

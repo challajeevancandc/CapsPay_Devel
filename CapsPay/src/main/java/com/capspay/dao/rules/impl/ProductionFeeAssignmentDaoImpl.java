@@ -36,6 +36,7 @@ public class ProductionFeeAssignmentDaoImpl implements ProductionFeeAssignmentDa
 			productionFeeAssignmentList = sessionTemplate.selectList("productionFeeAssignmentSqlMap.getProductionFeeAssignmentList", contractId);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return productionFeeAssignmentList;
 	}
@@ -50,6 +51,7 @@ public class ProductionFeeAssignmentDaoImpl implements ProductionFeeAssignmentDa
 			productionFeeAssignment = entityManager.merge(productionFeeAssignment);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return productionFeeAssignment;
 	}

@@ -62,6 +62,7 @@ public class ReportGroupDaoImpl implements ReportGroupDao {
 			reportGroupComboList = sessionTemplate.selectList("reportGroupCombosqlMap.getReportGroupComboWithDetailList");
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return reportGroupComboList;
 	}

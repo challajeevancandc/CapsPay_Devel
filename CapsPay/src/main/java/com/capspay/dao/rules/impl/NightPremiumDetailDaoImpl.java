@@ -41,6 +41,7 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 			nightPremiumDetailList =  resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return nightPremiumDetailList;
 	}
@@ -55,6 +56,7 @@ public class NightPremiumDetailDaoImpl implements NightPremiumDetailDao {
 			nightPremiumDetail = entityManager.merge(nightPremiumDetail);
 		} catch (Exception e) {
 			e.printStackTrace();
+			throw e;
 		}
 		return nightPremiumDetail;
 	}
