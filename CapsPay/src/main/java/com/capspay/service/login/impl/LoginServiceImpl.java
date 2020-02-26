@@ -287,7 +287,7 @@ public class LoginServiceImpl implements LoginService {
 		}
 		return false;
 	}
-	private UserDto validateUser(UserDto userDto, final String password, boolean isChangePassword) {
+	private UserDto validateUser(UserDto userDto, final String password, boolean isChangePassword) throws Exception {
 		
 		String userLoginType = environment.getProperty("USER_LOGIN_TYPE");
 		
