@@ -196,6 +196,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			formFieldValues.duplicateJobNumber = true;
 		}
 		formFieldValues.productLineId = me.lookupReference('productLineCmb').getValue();
+		formFieldValues.creditTerms = me.lookupReference('txtCreditTerms').getValue();
 		formFieldValues.userIdPrefix = userIdPrefix;
 		formFieldValues.isExternalUser = Helper.isClientUser() ? 1 : 0; // if External user then mail will send
 		var cmbLocationId1 = me.lookupReference('cmbLocationId1');
