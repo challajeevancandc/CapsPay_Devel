@@ -1,0 +1,928 @@
+CREATE TABLE [CapsPay].[Schedule_Jobs]
+(
+[Schedule_Job_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[Schedule_Job] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Created_On] [datetime] NULL,
+[Created_By] [int] NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL,
+[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Job_Is_Deleted] DEFAULT ((0))
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Schedule_Jobs] ADD CONSTRAINT [PK_Schedule_Jobs] PRIMARY KEY CLUSTERED ([Schedule_Job_Id]) ON [PRIMARY]
+GO
+
+INSERT INTO CapsPay.Schedule_Jobs
+        ( Schedule_Job ,
+          Created_On ,
+          Created_By ,
+		  Updated_On,
+		  Updated_By,
+          Is_Deleted
+        )
+VALUES  ( 'FMS_Checkstub_Upload' , -- Schedule - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        )
+		
+--------------------------------------------------------------------------------
+
+CREATE TABLE [CapsPay].[Schedule_Days]
+(
+[Schedule_Day_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[ScheduleDay] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Created_On] [datetime] NULL,
+[Created_By] [int] NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL,
+[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Days_Is_Deleted] DEFAULT ((0))
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Schedule_Days] ADD CONSTRAINT [PK_Schedule_Days] PRIMARY KEY CLUSTERED ([Schedule_Day_Id]) ON [PRIMARY]
+GO
+
+
+
+INSERT INTO CapsPay.Schedule_Days
+        ( ScheduleDay ,
+          Created_On ,
+          Created_By ,
+          Updated_On ,
+          Updated_By ,
+          Is_Deleted
+        )
+VALUES  ( 'SUN' , -- ScheduleDay - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO CapsPay.Schedule_Days
+        ( ScheduleDay ,
+          Created_On ,
+          Created_By ,
+          Updated_On ,
+          Updated_By ,
+          Is_Deleted
+        )
+VALUES  ( 'MON' , -- ScheduleDay - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO CapsPay.Schedule_Days
+        ( ScheduleDay ,
+          Created_On ,
+          Created_By ,
+          Updated_On ,
+          Updated_By ,
+          Is_Deleted
+        )
+VALUES  ( 'TUE' , -- ScheduleDay - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO CapsPay.Schedule_Days
+        ( ScheduleDay ,
+          Created_On ,
+          Created_By ,
+          Updated_On ,
+          Updated_By ,
+          Is_Deleted
+        )
+VALUES  ( 'WED' , -- ScheduleDay - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO CapsPay.Schedule_Days
+        ( ScheduleDay ,
+          Created_On ,
+          Created_By ,
+          Updated_On ,
+          Updated_By ,
+          Is_Deleted
+        )
+VALUES  ( 'THU' , -- ScheduleDay - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO CapsPay.Schedule_Days
+        ( ScheduleDay ,
+          Created_On ,
+          Created_By ,
+          Updated_On ,
+          Updated_By ,
+          Is_Deleted
+        )
+VALUES  ( 'FRI' , -- ScheduleDay - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO CapsPay.Schedule_Days
+        ( ScheduleDay ,
+          Created_On ,
+          Created_By ,
+          Updated_On ,
+          Updated_By ,
+          Is_Deleted
+        )
+VALUES  ( 'SAT' , -- ScheduleDay - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+
+---------------------------------------------------------------------------------------
+
+CREATE TABLE [CapsPay].[Schedule_Intervals]
+(
+[Schedule_Interval_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[Schedule_Interval] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Created_On] [datetime] NULL,
+[Created_By] [int] NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL,
+[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Intervals_Is_Deleted] DEFAULT ((0))
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Schedule_Intervals] ADD CONSTRAINT [PK_Schedule_Intervals] PRIMARY KEY CLUSTERED ([Schedule_Interval_Id]) ON [PRIMARY]
+GO
+
+SELECT * FROM [CapsPay].[Schedule_Intervals]
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '00:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '00:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '01:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '01:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '02:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '02:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '03:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '03:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '04:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '04:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '05:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '05:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '06:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '06:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '07:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '07:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '08:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '08:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '09:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '09:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '10:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '10:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '11:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '11:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '12:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '12:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '13:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '13:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        )
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '14:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '14:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '15:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '15:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '16:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '16:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '17:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '17:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '18:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '18:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '19:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '19:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '20:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '20:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '21:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '21:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '22:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '22:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '23:00' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );
+INSERT INTO [CapsPay].[Schedule_Intervals]
+        ( [Schedule_Interval] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+VALUES  ( '23:30' , -- Schedule_Interval - varchar(50)
+          GETDATE() , -- Created_On - datetime
+          10347 , -- Created_By - int
+          GETDATE() , -- Updated_On - datetime
+          10347 , -- Updated_By - int
+          0  -- Is_Deleted - bit
+        );		
+----------------------------------------------------------------------------------------
+
+CREATE TABLE [CapsPay].[Schedule_Interval_Mapping]
+(
+[Schedule_Interval_Mapping_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
+[Schedule_Job_Id] [bigint] NULL,
+[ScheduleDay_Id] [bigint] NULL,
+[Schedule_Interval_Id] [bigint] NULL,
+[Is_Enabled] [bit] NULL CONSTRAINT [DF_Schedule_Interval_Mapping_Is_Enabled] DEFAULT ((0)),
+[Created_On] [datetime] NULL,
+[Created_By] [int] NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL,
+[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Interval_Mapping_Is_Deleted] DEFAULT ((0))
+) ON [PRIMARY]
+GO
+ALTER TABLE [CapsPay].[Schedule_Interval_Mapping] ADD CONSTRAINT [PK_Schedule_Interval_Mapping] PRIMARY KEY CLUSTERED ([Schedule_Interval_Mapping_Id]) ON [PRIMARY]
+GO
+
+
+INSERT INTO [CapsPay].[Schedule_Interval_Mapping]
+        ( [Schedule_Job_Id] ,
+          [ScheduleDay_Id] ,
+          [Schedule_Interval_Id] ,
+          [Is_Enabled] ,
+          [Created_On] ,
+          [Created_By] ,
+          [Updated_On] ,
+          [Updated_By] ,
+          [Is_Deleted]
+        )
+
+SELECT DISTINCT j.Schedule_Job_Id,d.Schedule_Day_Id,i.Schedule_Interval_Id,1,GETDATE(),10347,GETDATE(),10347,0
+FROM CapsPay.Schedule_Days d
+JOIN CapsPay.Schedule_Jobs j ON 1=1
+JOIN CapsPay.Schedule_Intervals i ON 1=1

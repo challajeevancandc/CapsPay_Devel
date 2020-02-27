@@ -1,7 +1,9 @@
 package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -117,9 +119,12 @@ public class EorDaoImpl implements EorDao {
 	}
 
 	@Override
-	public int fetchCheckstubIntervalDetails(String interval) {
+	public int fetchCheckstubIntervalDetails(String interval,String scheduleJob) {
 		logger.info("EorDaoImpl -> fetchCheckstubIntervalDetails");
-		Integer flag = sessionTemplate.selectOne("eorSqlMap.fetchCheckstubIntervalDetails", interval);
+		Map<String, Object> map = new HashMap<String, Object>();
+		map.put("interval", interval);
+		map.put("scheduleJob", scheduleJob);
+		Integer flag = sessionTemplate.selectOne("eorSqlMap.fetchCheckstubIntervalDetails", map);
 		if(flag!=null && flag==1) {
 			return flag;
 		}else {

@@ -30,5 +30,5 @@ public interface EorDao {
 
 	List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber);
 	
-	int fetchCheckstubIntervalDetails(String interval);
+	int fetchCheckstubIntervalDetails(String interval, String scheduleJob);
 }
