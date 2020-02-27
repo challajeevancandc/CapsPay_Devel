@@ -786,10 +786,14 @@ AS
                  @P_User_Id AS Created_by,
                  invoice_group_id,
                  'E' AS Severity
-          FROM   #tmp_canada_deductions
+          FROM   #tmp_canada_deductions canada
           WHERE  ISNULL(gross, 0) > 0
                  AND ISNULL(ded_amount, 0) > 0
                  AND ISNULL(is_cfwt_exempt, 0) = 1
+				 AND NOT EXISTS(SELECT 1
+                 FROM #tmp_gross_lines tcg
+                 WHERE tcg.Timecard_Header_Id=canada.Timecard_Header_Id
+                 AND tcg.is_cfwt_exempt=0)
 
           --#6486 Check for canada deductions in corporation timecard
           INSERT INTO Capspay.Pr_Invoice_Messages
