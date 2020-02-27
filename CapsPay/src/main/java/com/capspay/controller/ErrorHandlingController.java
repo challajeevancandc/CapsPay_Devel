@@ -19,7 +19,7 @@ public class ErrorHandlingController {
 	@ExceptionHandler({Exception.class, SQLException.class, NullPointerException.class})
 	@ResponseStatus(value = HttpStatus.BAD_REQUEST)
 	public String handleAllException(Exception ex) {
-		logger.error("InSide handleAllException " + ex.getMessage());
+		logger.error("Error message : " + ex.getMessage());
 		ex.printStackTrace();
 		if(ex.getMessage() == null 
 				|| ex.getMessage().equals("null") 
