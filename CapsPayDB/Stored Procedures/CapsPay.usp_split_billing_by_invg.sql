@@ -3873,13 +3873,6 @@ AS
                 RETURN;
             END
 
-          UPDATE tcb
-          SET    tk1_val_fringe = tcb.tk1_val
-          FROM   Capspay.Tc_Fringe tcb
-		  WHERE tcb.Timecard_Header_Id IN (SELECT DISTINCT Timecard_Header_Id FROM #tmp_work_billing1)
-                                                     AND tcb.is_deleted = 0
-                                                     AND tcb.tk1_val_fringe IS NULL;
-
           ----
           ------ ------------ now replace TKs from cost-group mapping ------------
           ----
@@ -3958,7 +3951,15 @@ AS
                        ps.invoice_group_id) mat ON tot.invoice_group_id = mat.invoice_group_id
 
           IF (@V_Cl_Cost_Group_Count != 0)
+		  BEGIN
+			  UPDATE tcb
+			  SET    tk1_val_fringe = tcb.tk1_val
+			  FROM   Capspay.Tc_Fringe tcb
+			  WHERE tcb.Timecard_Header_Id IN (SELECT DISTINCT Timecard_Header_Id FROM #tmp_work_billing1)
+														 AND tcb.is_deleted = 0
+														 AND tcb.tk1_val_fringe IS NULL;
             RETURN;
+		END
 
           --now re-map TK1 (costcode) on the billing - from the cost-group
           IF OBJECT_ID('tempdb..#tmp_work_billing') IS NOT NULL
@@ -4197,12 +4198,12 @@ AS
           WHERE  isnull(tcb.tk1_val_fringe, '') != zz.tk1_val
 
           --now set TK1_val_fringe to TK1_val if after all this the TK1_val_fringe is still null
-          UPDATE tcb
-          SET    tk1_val_fringe = tcb.tk1_val
-          FROM   Capspay.Tc_Fringe tcb
-		  WHERE tcb.Timecard_Header_Id IN (SELECT DISTINCT Timecard_Header_Id FROM #tmp_work_billing1)
-                                                     AND tcb.is_deleted = 0
-                                                     AND tcb.tk1_val_fringe IS NULL
+    --      UPDATE tcb
+    --      SET    tk1_val_fringe = tcb.tk1_val
+    --      FROM   Capspay.Tc_Fringe tcb
+		  --WHERE tcb.Timecard_Header_Id IN (SELECT DISTINCT Timecard_Header_Id FROM #tmp_work_billing1)
+    --                                                 AND tcb.is_deleted = 0
+    --                                                 AND tcb.tk1_val_fringe IS NULL
       END Try
 
       BEGIN Catch
