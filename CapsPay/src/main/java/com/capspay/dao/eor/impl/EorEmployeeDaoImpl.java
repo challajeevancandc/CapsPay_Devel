@@ -614,6 +614,18 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return projId;
     }
 	
+	@Override
+    public Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SSN) {
+		logger.info("EorEmployeeDaoImpl -> checkAlternateIDExists");
+		int ssnExists;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("alternateEmployeeID", alternateEmployeeID);
+		params.put("SSN", SSN);
+		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.checkAlternateIDExists", params);
+		return ssnExists;
+    }
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -941,5 +941,20 @@
 		JOIN capspay.cl_client cl ON proj.client_id=cl.client_id
 		WHERE proj.project_id = #{projectId}
     </select>
+    
+    <select id="checkAlternateIDExists" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT     COUNT(eor_employee_id) AS total
+		FROM       capspay.eo_eor_employee emp
+		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+		                                                   AND emp_m.is_deleted = 0
+		INNER JOIN capspay.aa_employee_type emp_type ON emp.employee_type_id = Emp_type.employee_type_id
+		                                                AND emp_type.employee_type_id != 2
+		                                                AND emp_type.is_deleted = 0
+		WHERE      emp_m.Alternate_Employee_ID = #{alternateEmployeeID}
+		           AND emp.eor_id = #{eorId}
+		           AND emp_m.ssn != #{SSN}
+		           AND emp.is_deleted = 0
+		           AND emp.[status] IN ('A','D');
+    </select>
 </mapper>
 
