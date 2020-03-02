@@ -1,0 +1,7 @@
+UPDATE  CapsPay.Symmetry_Taxes_State_Parms
+SET     regex = '^(0 | 619906 | 620755 | 1619197 | 1617959 | 626170 | 627105 | 627264 | 627707 | 628251 | 628761 | 629060 | 629165 | 1625035 | 630146 | 1620963 | 633165 | 635224 | 1624839 | 635311 | 636498 | 638622 | 1615688 | 621144 | 625219',
+        regexdescription = '0-None, 619906-Albion, 620755-Battle Creek, 1619197-Big Rapids, 1617959-Detroit, 626170-Flint, 627105-Grand Rapids, 627264-Grayling, 627707-Hamtramck, 628251-Highland Park, 628761-Hudson, 629060-Ionia, 629165-Jackson, 1625035-Lansing, 630146-Lapeer, 1620963-Muskegon, 633165-Muskegon Heights, 635224-Pontiac, 1624839-Port Huron, 635311-Portland, 636498-Saginaw, 638622-Springfield, 1615688-Walker, 621144-Benton Harbor, 625219-East Lansing',
+        listvalues = '0=None, 619906=Albion, 620755=Battle Creek, 1619197=Big Rapids, 1617959=Detroit, 626170=Flint, 627105=Grand Rapids, 627264=Grayling, 627707=Hamtramck, 628251=Highland Park, 628761=Hudson, 629060=Ionia, 629165=Jackson, 1625035=Lansing, 630146=Lapeer, 1620963-Muskegon, 633165=Muskegon Heights, 635224=Pontiac, 1624839=Port Huron, 635311=Portland, 636498=Saginaw, 638622=Springfield, 1615688=Walker, 621144=Benton Harbor, 625219=East Lansing'
+WHERE   internalparmname = 'PREDOMINANT_CITY'
+        AND stateabbrev = 'MI'
+        AND stateno = '26';
