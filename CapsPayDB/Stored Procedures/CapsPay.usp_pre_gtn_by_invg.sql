@@ -683,6 +683,32 @@ AS
                      AND ISNULL(ded_amount, 0) = 0
                      AND ISNULL(is_cfwt_exempt, 0) = 0
 
+          --incorrect locations
+          INSERT INTO Capspay.Pr_Invoice_Messages
+                      (invoice_id,
+                       invoice_sheet_id,
+                       message_type,-- AS Process_Type,
+                       [message],-- AS compute_msg,
+                       is_deleted,-- AS Deleted,
+                       created_on,
+                       created_by,
+                       invoice_group_id,
+                       severity)
+          SELECT     DISTINCT
+                     NULL AS Invoice_id,
+                     NULL AS Invoice_sheet_id,
+                     'GTN' AS Message_type,
+                     'Timecard -' + CONVERT(VARCHAR(200),tcg.Timecard_Header_Id) + ' work state in gross does not match with locaiton setup' AS [Message],
+                     0 AS Deleted,
+                     GETDATE() AS Created_on,
+                     @P_User_Id AS Created_by,
+                     invoice_group_id,
+                     'E' AS Severity
+          FROM       #tmp_gross_lines tcg
+          INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = tcg.Location_Id AND loc.Is_Deleted=0
+          WHERE      ISNULL(tcg.Work_State,'')!=ISNULL(loc.Loc_State,'')
+		  AND loc.Country='US'
+
           -- Check Invalid cc_prodco/cc_project
           INSERT INTO Capspay.Pr_Invoice_Messages
                       (invoice_id,
