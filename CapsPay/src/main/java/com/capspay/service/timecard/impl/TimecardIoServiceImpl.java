@@ -426,6 +426,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcg.setTimecardGrossId(null);
 						tcg.setTcFringePayoutId(null);
 						tcg.setTimecardDayHnwPayoutId(null);
+						tcg.setIsCfwtExempt(null);
 
 						tcg.setUpdateUser(timecardHeader.getUpdateUser());
 						tcg.setUpdateDatetime(Calendar.getInstance().getTime());
