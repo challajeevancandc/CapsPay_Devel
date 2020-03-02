@@ -1175,6 +1175,15 @@ AS
           WHERE      tcb_wcomp.is_deleted = 0
                      AND is_negative = 1
 
+		/*below update command is to fix the nulls in tk1_val_fringe - #8090*/
+		UPDATE tcf SET tcf.Tk1_Val_Fringe=tcf.Tk1_Val
+		FROM CapsPay.Ps_Pay_Sheet ps
+		JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+		JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+		JOIN CapsPay.Tc_Fringe tcf ON tcf.Timecard_Header_Id = tch.Timecard_Header_Id AND tcf.Is_Deleted=0
+		WHERE tcha.Is_Negative_Adjustment=0 AND ps.Is_Deleted=0 AND ps.Invoice_Group_Id=@P_Invoice_Group_Id
+		AND tcf.Tk1_Val_Fringe IS NULL AND tcf.Tk1_Val IS NOT NULL
+
           -------------------------Updating Invoice---------------------------------------
           --------------------------------------------------------------------------------
           -- update totals
