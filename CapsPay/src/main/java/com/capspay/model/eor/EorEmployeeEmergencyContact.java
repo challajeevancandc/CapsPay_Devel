@@ -24,14 +24,8 @@ public class EorEmployeeEmergencyContact implements Serializable {
 	@Column(name = "Eor_Employee_Id")
 	private Integer eorEmployeeId;
 	
-	@Column(name = "Last_Name")
-	private String lastName;
-	
-	@Column(name = "First_Name")
-	private String firstName;
-	
-	@Column(name = "Middle_Initial")
-	private String middleInitial;
+	@Column(name = "Emergency_Contact_Name")
+	private String name;
 	
 	@Column(name = "Addr_Line_1")
 	private String address1;
@@ -95,29 +89,13 @@ public class EorEmployeeEmergencyContact implements Serializable {
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
-
-	public String getLastName() {
-		return lastName;
+	
+	public String getName() {
+		return name;
 	}
 
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
-
-	public String getFirstName() {
-		return firstName;
-	}
-
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
-
-	public String getMiddleInitial() {
-		return middleInitial;
-	}
-
-	public void setMiddleInitial(String middleInitial) {
-		this.middleInitial = middleInitial;
+	public void setName(String name) {
+		this.name = name;
 	}
 
 	public String getAddress1() {

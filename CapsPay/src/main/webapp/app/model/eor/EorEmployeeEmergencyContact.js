@@ -14,13 +14,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeEmergencyContact', {
 		name : 'eorEmployeeId',
 		type : 'int'
 	}, {
-		name : 'lastName',
-		type : 'string'
-	}, {
-		name : 'firstName',
-		type : 'string'
-	}, {
-		name : 'middleInitial',
+		name : 'name',
 		type : 'string'
 	},{
 		name : 'address1',

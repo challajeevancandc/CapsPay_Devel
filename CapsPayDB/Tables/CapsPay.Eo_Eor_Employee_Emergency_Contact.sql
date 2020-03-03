@@ -2,9 +2,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Emergency_Contact]
 (
 [Eor_Employee_Emergency_Contact_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Eor_Employee_Id] [int] NULL,
-[Last_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[First_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Middle_Initial] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Emergency_Contact_Name] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Addr_Line_1] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Addr_Line_2] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [City] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
