@@ -779,9 +779,7 @@
 		SELECT TOP 1         
 		              cont.Eor_Employee_Emergency_Contact_Id AS eorEmployeeEmergencyContactId,
 					  cont.Eor_Employee_Id AS eorEmployeeId,
-					  cont.Last_Name AS lastName,
-					  cont.First_Name AS firstName,
-					  cont.Middle_Initial AS middleInitial,
+					  cont.Emergency_Contact_Name AS name,
 					  cont.Addr_Line_1 AS address1,
 					  cont.Addr_Line_2 AS address2,
 					  cont.City AS city,

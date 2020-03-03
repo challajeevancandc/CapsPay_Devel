@@ -2405,8 +2405,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	
 	isEorEmployeeEmergencyContactValid : function( ) {
 		var me = this;
-		var txtLastName = me.lookupReference('emergencyLastName');
-		var txtFirstName = me.lookupReference('emergencyFirstName');
+		var txtName = me.lookupReference('emergencyName');
 		var txtAddress1  = me.lookupReference('emergencyAddress1');
 		var txtAddress2 = me.lookupReference('emergencyAddress2');
 		var txtCity = me.lookupReference('emergencyCity');
@@ -2422,14 +2421,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var regExp2 = /^\d{5}-\d{4}$/;
 		var re = /^[-_a-zA-Z.\-']+(\s+[-_a-zA-Z.\-']+)*$/;
 		
-		if (!(Ext.isEmpty(txtLastName.getValue())) && !re.test(txtLastName.getValue())) {
-			Helper.showMessage('Emergency Contact Data Error', 'Last Name may only have characters A-Z , "-" , "." and " ' + "'" + ' "', null, Ext.MessageBox.INFO);
+		if (!(Ext.isEmpty(txtName.getValue())) && !re.test(txtName.getValue())) {
+			Helper.showMessage('Emergency Contact Data Error', 'Name may only have characters A-Z , "-" , "." and " ' + "'" + ' "', null, Ext.MessageBox.INFO);
 			txtLastName.focus();
-			return false;
-		}
-		if (!(Ext.isEmpty(txtFirstName.getValue())) && !re.test(txtFirstName.getValue())) {
-			Helper.showMessage('Emergency Contact Data Error', 'First Name may only have characters A-Z , "-" , "." and " ' + "'" + ' "', null, Ext.MessageBox.INFO);
-			txtFirstName.focus();
 			return false;
 		}
 		if(!(Ext.isEmpty(txtZip.getValue()))){	
@@ -2446,19 +2440,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}		
 		if(!(Ext.isEmpty(txtAddress1.getValue()))||!(Ext.isEmpty(txtAddress2.getValue()))||!(Ext.isEmpty(txtCity.getValue()))||!(Ext.isEmpty(txtZip.getValue()))
 				||!(txtMiddileinitial== null)||!(Ext.isEmpty(txtDayphone.getValue()))||!(Ext.isEmpty(txtMobilephone.getValue()))||!(Ext.isEmpty(txtHomephone.getValue()))
-				||!(Ext.isEmpty(txtRelationship.getValue()))||!(Ext.isEmpty(txtstateEmergencyCombo.getValue()))||!(Ext.isEmpty(countryValue.getValue()))||(Ext.isEmpty(txtLastName.getValue()) && !(Ext.isEmpty(txtFirstName.getValue())))
-				||(!(Ext.isEmpty(txtLastName.getValue())) && Ext.isEmpty(txtFirstName.getValue())))
+				||!(Ext.isEmpty(txtRelationship.getValue()))||!(Ext.isEmpty(txtstateEmergencyCombo.getValue()))||!(Ext.isEmpty(countryValue.getValue())))
 			{
-				if (Ext.isEmpty(txtLastName.getValue())) {
-					Helper.showMessage('Emergency Contact Data Error', "Last name cannot be blank", null, Ext.MessageBox.INFO);
+				if (Ext.isEmpty(txtName.getValue())) {
+					Helper.showMessage('Emergency Contact Data Error', "Name cannot be blank", null, Ext.MessageBox.INFO);
 					txtLastName.focus();
 					return false;
 				}
-				if (Ext.isEmpty(txtFirstName.getValue())) {
-					Helper.showMessage('Emergency Contact Data Error', "First name cannot be blank", null, Ext.MessageBox.INFO);
-					txtFirstName.focus();
-					return false;
-				}	
 				if(!(me.lookupReference('eorEmployeeEmergencyContactForm').isValid())){
 					return false;
 				}

@@ -9,9 +9,7 @@ public class EorEmployeeEmergencyContactDto implements Serializable {
 	
 	private Long eorEmployeeEmergencyContactId;
 	private Integer eorEmployeeId;
-	private String lastName;	
-	private String firstName;
-	private String middleInitial;	
+	private String name;	
 	private String address1;	
 	private String address2;
 	private String city;
@@ -42,23 +40,11 @@ public class EorEmployeeEmergencyContactDto implements Serializable {
 	public void setEorEmployeeId(Integer eorEmployeeId) {
 		this.eorEmployeeId = eorEmployeeId;
 	}
-	public String getLastName() {
-		return lastName;
+	public String getName() {
+		return name;
 	}
-	public void setLastName(String lastName) {
-		this.lastName = lastName;
-	}
-	public String getFirstName() {
-		return firstName;
-	}
-	public void setFirstName(String firstName) {
-		this.firstName = firstName;
-	}
-	public String getMiddleInitial() {
-		return middleInitial;
-	}
-	public void setMiddleInitial(String middleInitial) {
-		this.middleInitial = middleInitial;
+	public void setName(String name) {
+		this.name = name;
 	}
 	public String getAddress1() {
 		return address1;
