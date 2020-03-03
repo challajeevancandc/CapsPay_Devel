@@ -126,8 +126,7 @@ AS
                                    AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
                                    AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                   )
-                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id
-								   AND (CASE WHEN ps.Pay_Sheet_Reprint_Id IS NOT NULL THEN tax.Timecard_Header_Void_Id ELSE NULL END IS NULL))
+                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id)
 							AND ISNULL(ps.Pay_Sheet_Reprint_Id,0)<>ISNULL(sheet.Pay_Sheet_Id,0))
 
                   GROUP      BY
@@ -228,8 +227,7 @@ AS
                                    AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
                                    AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                   )
-                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id
-								   AND (CASE WHEN ps.Pay_Sheet_Reprint_Id IS NOT NULL THEN tc_ded.Timecard_Header_Id ELSE NULL END IS NULL))
+                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id)
 							AND ISNULL(ps.Pay_Sheet_Reprint_Id,0)<>ISNULL(sheet.Pay_Sheet_Id,0))
                   GROUP      BY
                    Ps.Pay_sheet_id,
@@ -313,8 +311,7 @@ AS
                                         AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
                                         AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                        )
-                                        OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id
-										AND (CASE WHEN ps.Pay_Sheet_Reprint_Id IS NOT NULL THEN ded.Ps_Deduction_Id ELSE NULL END IS NULL))
+                                        OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id)
 								AND ISNULL(ps.Pay_Sheet_Reprint_Id,0)<>ISNULL(sheet.Pay_Sheet_Id,0))
                        GROUP      BY
                         Ps.Pay_sheet_id,
@@ -394,8 +391,7 @@ AS
                                    AND YEAR(Ig.Finalized_date) = YEAR(Sheet_ig.Finalized_date)
                                    AND Ps.Pay_date >= Sheet.Pay_date-- Need to deal with the year end checks that are cut at year end for the following calender year
                                   )
-                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id
-								   AND (CASE WHEN ps.Pay_Sheet_Reprint_Id IS NOT NULL THEN ded.Ps_Deduction_Id ELSE NULL END IS NULL))
+                                   OR (Ps.Pay_sheet_id = Sheet.Pay_sheet_id)
 							AND ISNULL(ps.Pay_Sheet_Reprint_Id,0)<>ISNULL(sheet.Pay_Sheet_Id,0))
                   GROUP      BY
                    Ps.Pay_sheet_id,
