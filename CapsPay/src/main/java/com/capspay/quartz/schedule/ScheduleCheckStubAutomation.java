@@ -22,7 +22,6 @@ public class ScheduleCheckStubAutomation extends QuartzJobBean {
 		} catch (Exception e) {
 			e.printStackTrace();
 		} finally {
-			System.out.println("Inside finally block");
 			System.gc();
 			Runtime.getRuntime().gc();
 			 try {

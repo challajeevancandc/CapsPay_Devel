@@ -83,7 +83,6 @@ public class UploadAPIService {
 			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
 			responseMap.put("FMS-DATA", fmsDataVo);
 		} else {
-			System.out.println("Map contains data ********************************");
 			fmsDataVo = responseMap.get("FMS-DATA");
 		}
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
