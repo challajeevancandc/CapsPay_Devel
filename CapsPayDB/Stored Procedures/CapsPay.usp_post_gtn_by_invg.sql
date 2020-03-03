@@ -32,6 +32,7 @@ AS
       DECLARE @V_Batch_Type VARCHAR(20)= 'CREW';
       DECLARE @V_Corp_Has_401k INT = 0;
       DECLARE @V_Reissue_Batch BIT = 0;
+	  DECLARE @V_Geocode_missing BIT = 0;
 
       SELECT TOP 1 @V_Reissue_Batch = 1
       FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
@@ -746,6 +747,37 @@ AS
                                                        ELSE
                                                          @@ROWCOUNT
                                                      END;
+				
+				
+				--#8749 Geocode missing in employee address
+                INSERT INTO Capspay.Pr_Invoice_Messages
+                            (invoice_id,
+                             invoice_sheet_id,
+                             message_type,-- AS Process_Type,
+                             [message],-- AS compute_msg,
+                             is_deleted,-- AS Deleted,
+                             created_on,
+                             created_by,
+                             invoice_group_id,
+                             severity)
+					SELECT NULL AS Invoice_id,
+                           NULL AS Invoice_sheet_id,
+                           'GTN' AS Message_type,
+                           concat('xxx-xx-',RIGHT(ps.ssn,4), ' - ', ps.first_name, ' ', ps.last_name, ' -  Geocode is missing in employee address. Please save employee address.') AS [Message],
+                           0 AS Deleted,
+                           GETDATE() AS Created_on,
+                           @P_User_Id AS Created_by,
+                           @P_Invoice_Group_Id,
+                           'E' AS Severity
+					FROM CapsPay.Ps_Pay_Sheet ps
+					JOIN CapsPay.Eo_Eor_Employee_Address paddr ON paddr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND paddr.Is_Deleted=0
+					WHERE ps.Is_Deleted=0 AND paddr.Addr_Geocode IS NULL AND ps.Employee_Type_Id!=2 AND ps.Invoice_Group_Id=@P_Invoice_Group_Id
+
+                SET @V_Geocode_missing = CASE WHEN @@ROWCOUNT < 0 THEN
+                                                         0
+                                                       ELSE
+                                                         @@ROWCOUNT
+                                                     END;
 
                 -- Check for bad net amounts
                 INSERT INTO Capspay.Pr_Invoice_Messages
@@ -1012,7 +1044,8 @@ END*/
                     + isnull(@V_Missing_Canada_Deductions, 0)
                     + isnull(@V_Show_Id_Xxxxx, 0)
                     + isnull(@V_Corp_Has_401k, 0)
-					+ ISNULL(@V_Incorrect_Employee_Id_Count,0)) > 0
+					+ ISNULL(@V_Incorrect_Employee_Id_Count,0)
+					+ ISNULL(@V_Geocode_missing,0)) > 0
                   BEGIN
                       SET @P_Return_Code = -1;
                       SET @P_Error_Message = 'Post GTN Validation Error.';
