@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					xtype : 'customtextfield',
 					fieldLabel : 'Name',
 					maxWidth : 320,
-					maxLength : 45,
+					maxLength : 100,
 					name : 'name',
 				   reference : 'emergencyName',
 				   tabIndex : 1
@@ -75,6 +75,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maxWidth : 320,
 					name : 'address1',
 					reference : 'emergencyAddress1',
+					maxLength : 50,
 					tabIndex : 2
 				}, {
 					xtype : 'customtextfield',
@@ -82,6 +83,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maxWidth : 320,
 					name : 'city',
 					reference : 'emergencyCity',
+					maxLength : 50,
 					tabIndex : 3
 				}, {
 					xtype : 'customtextfield',
@@ -89,7 +91,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maxWidth : 320,
 					name : 'zip',
 					reference : 'emergencyZip',
-					tabIndex : 4
+					tabIndex : 4,
+					maxLength : 10
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Home Phone',
@@ -140,6 +143,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maxWidth : 320,
 					name : 'address2',
 					reference : 'emergencyAddress2',
+					maxLength : 50,
 					tabIndex : 2
 				}, {
 					xtype : 'fieldcontainer',
