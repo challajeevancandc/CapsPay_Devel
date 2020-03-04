@@ -244,7 +244,6 @@ public class FringeDaoImpl implements FringeDao {
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("userId", userId);
 		result = sessionTemplate.update("fringeSqlMap.saveIdleDayFringes", params);	
-		System.out.println("this is saveIdleDayFringes");
 		return result;
 	}
 	
