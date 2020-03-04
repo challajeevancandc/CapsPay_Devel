@@ -2,10 +2,12 @@ package com.capspay.service.symmetry.impl;
 
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
 import com.capspay.utils.ApplicationConstants;
+import com.symmetry.ste.OptionType;
 import com.symmetry.ste.STEException;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
@@ -16,6 +18,9 @@ import com.symmetry.ste.WebServiceType;
 public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVerificationService {
 	@Autowired
 	STEObjectPool steObjectPool;
+	
+	@Autowired
+	Environment environment;
 	
 	@Override
 	public AddressVerificationData geoCodeAddress(AddressVerificationData addressVerificationData) throws STEException {
@@ -64,6 +69,14 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 			
 		} else {
 			STEPayrollCalculator ste = steObjectPool.checkOut();
+			String arch = System.getProperty("os.name", "");
+			if (arch.toLowerCase().contains("win")) {
+	   			ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
+	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, "C:\\SymmetryLogs");    
+			} else {
+				ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
+	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, environment.getProperty("SYMMETRY_ADDR_LOGS"));
+			}
 			ste.setWebService (WebServiceType.STE_LOC_CODE, "https://lcs2.symmetry.com", null,  "capspr" , "582QTZ", null);
 			System.out.println("Address -- " + addressVerificationData.getOriginalAddress1() + " , " +
 					addressVerificationData.getOriginalAddress2() + " , " +
