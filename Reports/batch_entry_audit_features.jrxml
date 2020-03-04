@@ -1040,7 +1040,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
-					<textFieldExpression><![CDATA[$F{Is_Multiple_Jobs}.compareTo(new Boolean(true)) == 1 ?
+					<textFieldExpression><![CDATA[$F{Is_Multiple_Jobs}.compareTo(new Boolean(true)) == 0 ?
     "Yes"
     :
     "No"]]></textFieldExpression>
