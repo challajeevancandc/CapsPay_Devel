@@ -244,6 +244,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		dayDto.setMeal1TimeOut(oneDaySagHeaderDto.getMeal1Start());
 		dayDto.setMeal1TimeIn(oneDaySagHeaderDto.getMeal1Finish());
+		dayDto.setIsApplyGracePeriod1(oneDaySagHeaderDto.getMeal1Grace());
 		
 		dayDto.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
 		dayDto.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
