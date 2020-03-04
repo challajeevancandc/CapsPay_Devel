@@ -1,5 +1,6 @@
 package com.capspay.utils;
 
+import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -71,5 +72,10 @@ public class DateUtil {
 	public static int getYear(String strDate) throws ParseException {
 		Date date = sdf.parse(strDate);
 		return Integer.parseInt(new SimpleDateFormat("yyyy").format(date));
+	}
+	
+	public static Integer convertTenthOfHourToMinutes(BigDecimal invadedTime) {
+		float tenthHours = invadedTime.floatValue() * 60; 
+		return Math.round(tenthHours);
 	}
 }
