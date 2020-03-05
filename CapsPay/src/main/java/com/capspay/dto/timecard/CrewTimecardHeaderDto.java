@@ -467,6 +467,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String locationCode;
 	
 	private int isHomeStateExpense = 0;
+	
+	private int isAuto = 0;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2243,6 +2245,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsHomeStateExpense(int isHomeStateExpense) {
 		this.isHomeStateExpense = isHomeStateExpense;
+	}
+
+	public int getIsAuto() {
+		return isAuto;
+	}
+
+	public void setIsAuto(int isAuto) {
+		this.isAuto = isAuto;
 	}
 	
 }
