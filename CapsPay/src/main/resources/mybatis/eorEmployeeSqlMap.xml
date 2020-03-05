@@ -920,7 +920,7 @@
   	</select>
   	
   	<select id="checkSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">
-    	SELECT     COUNT(eor_employee_id) AS total
+    	SELECT     TOP 1 eor_employee_id AS eorEmployeeId
 		FROM       capspay.eo_eor_employee emp
 		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
 		                                                   AND emp_m.is_deleted = 0
@@ -954,5 +954,17 @@
 		           AND emp.is_deleted = 0
 		           AND emp.[status] IN ('A','D');
     </select>
+    
+    <update id="updateAlternateEmployeeID" parameterType="java.util.Map">
+    	UPDATE  CapsPay.Eo_Eor_Employee_Master
+		SET     alternate_employee_id = #{alternateEmployeeID}
+		FROM    CapsPay.Eo_Eor_Employee emp
+		        JOIN CapsPay.Eo_Eor_Employee_Master emp_m ON emp_m.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+		                                                     AND emp_m.Is_Deleted = 0
+		WHERE   emp.Eor_Employee_Id = #{eorEmployeeId}
+		        AND emp.Eor_Id = #{eorId}
+		        AND emp_m.ssn = #{SSN}
+		        AND emp.is_deleted = 0		        
+    </update>
 </mapper>
 
