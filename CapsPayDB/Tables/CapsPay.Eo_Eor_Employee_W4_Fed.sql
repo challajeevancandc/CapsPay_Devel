@@ -5,7 +5,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed]
 [Effective_Date] [datetime] NULL,
 [Filing_Status] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Num_Allowances] [smallint] NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Num_Allowances] DEFAULT ((0)),
-[Additional_Wh] [decimal] (9, 2) NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Additional_Wh] DEFAULT ((0.00)),
+[Additional_Wh] [decimal] (16, 2) NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Additional_Wh] DEFAULT ((0.00)),
 [Is_Fwt_Exempt] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Fwt_Exempt] DEFAULT ((0)),
 [Exempt_Expiry] [date] NULL,
 [Is_Sui_Res_State] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Sui_Res_State] DEFAULT ((0)),
@@ -20,9 +20,9 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_Fed]
 [Updated_By] [int] NULL,
 [Is_Latest] [bit] NULL CONSTRAINT [DF__eo_eor_em__Is_La__02EB5E2D] DEFAULT ((1)),
 [Is_Multiple_Jobs] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Multiple_Jobs] DEFAULT ((0)),
-[Dependent_Amounts] [decimal] (9, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Dependent_Amounts] DEFAULT ((0.00)),
-[Other_Income] [decimal] (9, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Other_Income] DEFAULT ((0.00)),
-[Deductions] [decimal] (9, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Deductions] DEFAULT ((0.00)),
+[Dependent_Amounts] [decimal] (16, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Dependent_Amounts] DEFAULT ((0.00)),
+[Other_Income] [decimal] (16, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Other_Income] DEFAULT ((0.00)),
+[Deductions] [decimal] (16, 2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Deductions] DEFAULT ((0.00)),
 [Is_Current_W4_Federal] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_Fed_Is_Current_W4_Federal_In_Use] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
