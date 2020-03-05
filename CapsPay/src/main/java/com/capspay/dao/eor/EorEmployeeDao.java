@@ -174,5 +174,7 @@ public interface EorEmployeeDao {
 	Integer getEorId(Integer projectId);
 	
 	Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SSN);
+	
+	void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SSN);
 
 }

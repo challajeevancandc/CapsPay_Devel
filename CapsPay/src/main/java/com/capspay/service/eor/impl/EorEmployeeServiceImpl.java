@@ -1391,25 +1391,29 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (eorEmployeeDataDto.getAlternateEmployeeID() == null) {
 				eorEmployeeDataDto.setAlternateEmployeeID("");
 			}
-			Boolean ssnExists = null;
-			Boolean alternateIDExists = null;
+			int ssnExists = 0;
+//			Boolean alternateIDExists = null;
 			// duplicate SSN can exist if only one is active
 			// When inserting corps, bypass check when status is not active.
 			// non-corps get checked anyway.
 			if (eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
-				ssnExists = (Integer) this.eorEmployeeDao.checkSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId()) == 0 ? false : true;
+				ssnExists = this.eorEmployeeDao.checkSSNExists(eorEmployeeDataDto.getSsn(), eorEmployeeDataDto.getEorId());
 			}
 			
-			if (!eorEmployeeDataDto.getAlternateEmployeeID().isEmpty()) {
-				alternateIDExists = (Integer) this.eorEmployeeDao.checkAlternateIDExists(eorEmployeeDataDto.getAlternateEmployeeID(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getSsn()) == 0 ? false : true;
-			}
+//			if (!eorEmployeeDataDto.getAlternateEmployeeID().isEmpty()) {
+//				alternateIDExists = (Integer) this.eorEmployeeDao.checkAlternateIDExists(eorEmployeeDataDto.getAlternateEmployeeID(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getSsn()) == 0 ? false : true;
+//			}
 			
-			if (ssnExists != null && ssnExists) {
-				throw new Exception("SSN " + eorEmployeeDataDto.getSsn() + " already exists as an Employee and cannot be duplicated.");
+			if (ssnExists > 0) {
+//				throw new Exception("SSN " + eorEmployeeDataDto.getSsn() + " already exists as an Employee and cannot be duplicated.");
+				eorEmployeeDataDto.setEorEmployeeId(ssnExists);
+				eorEmployeeDao.updateAlternateEmployeeID(eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getAlternateEmployeeID(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getSsn());
+				return eorEmployeeDataDto;
 			}
-			if (alternateIDExists != null && alternateIDExists) {
-				throw new Exception("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
-			}
+//			if (alternateIDExists != null && alternateIDExists) {
+//				throw new Exception("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
+//			}
+			
 			//default Employee Type as W2
 			eorEmployeeDataDto.setEmployeeTypeId(1);
 			eorEmployeeDataDto.setPayFrequency("W");
@@ -1597,6 +1601,93 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				
 				eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
 				BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
+			}
+			
+			// Mailing Address
+			if (eorEmployeeDataDto.getMailingEorEmployeeAddressId() == null || eorEmployeeDataDto.getMailingEorEmployeeAddressId() < 1) {
+				EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();
+				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingState()) && (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US"))) {
+					throw new Exception("Mailing Address : State must not be blank");
+				}
+				if (StringUtils.isBlank(eorEmployeeDataDto.getMailingZip()) && (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US"))) {
+					throw new Exception("Mailing Address : Zip Code must not be blank");
+				}
+				if (eorEmployeeDataDto.getMailingZip().length() < 5 && (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US"))) {
+					throw new Exception("Mailing Address : Zip code should be at least of 5 digits");
+				}
+
+				if (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
+					AddressVerificationData avd = new AddressVerificationData();
+					avd.setOriginalAddress1(eorEmployeeDataDto.getMailingAddressLine1());
+					avd.setOriginalAddress2(EMPTY_STRING);
+					avd.setOriginalCity(eorEmployeeDataDto.getMailingCity());
+					avd.setOriginalState(eorEmployeeDataDto.getMailingState());
+					avd.setOriginalZip(eorEmployeeDataDto.getMailingZip());
+					
+					eorEmployeeDataDto.setMailingAddressLine1(getFormattedAddress(eorEmployeeDataDto.getMailingAddressLine1()));
+					
+					avd.setOriginalAddress(eorEmployeeDataDto.getMailingAddressLine1()
+							+ STR_COMMA_SPACE + EMPTY_STRING
+							+ STR_COMMA_SPACE + eorEmployeeDataDto.getMailingCity()
+							+ STR_COMMA_SPACE + eorEmployeeDataDto.getMailingState()
+							+ STR_COMMA_SPACE + eorEmployeeDataDto.getMailingZip());
+
+					avd = addressVerificationService.geoCodeAddress(avd);
+
+					if (avd.isGeoCoded()) {
+						eorEmployeeDataDto.setMailingAddressLine1(avd.getNormalizedAddress1());
+						eorEmployeeDataDto.setMailingCity(avd.getNormalizedCity());
+						eorEmployeeDataDto.setMailingState(avd.getNormalizedState());
+						eorEmployeeDataDto.setMailingZip(avd.getNormalizedZip());
+						eorEmployeeDataDto.setMailingAddressGeocode(avd.getLocationCode());
+						eorEmployeeDataDto.setMailingMunicipalityCode(avd.getMunicipalityCode());
+						eorEmployeeDataDto.setMailingSchoolDistrictCode(avd.getSchoolDistrictCode());
+						eorEmployeeDataDto.setMailingTransitDistrictCode(avd.getTransitDistrictCode());
+					} else {
+						throw new Exception("Mailing Address : Not able to geocode address. Please verify");
+					}
+				} else {
+					eorEmployeeDataDto.setMailingAddressGeocode("");
+					eorEmployeeDataDto.setMailingMunicipalityCode("");
+					eorEmployeeDataDto.setMailingSchoolDistrictCode("");
+					eorEmployeeDataDto.setMailingTransitDistrictCode("");
+				}
+
+				BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeMailingAddress);
+				// This is a new record with no eorEmployee id.
+				if (eorEmployeeMailingAddress.getMailingEorEmployeeId() == null) {
+					eorEmployeeMailingAddress.setMailingEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+				}
+
+				DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
+				Date today = Calendar.getInstance().getTime();
+				String effctiveDate = df.format(today);
+				
+				if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine1())) {
+					eorEmployeeMailingAddress.setMailingAddressLine1(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingAddressLine2())) {
+					eorEmployeeMailingAddress.setMailingAddressLine2(null);
+				}
+				if (StringUtils.isBlank(eorEmployeeMailingAddress.getMailingState())) {
+					eorEmployeeMailingAddress.setMailingState(null);
+				}
+				eorEmployeeMailingAddress.setMailingEffectiveDate(effctiveDate);
+				eorEmployeeMailingAddress.setMailingAddressType("M");
+				eorEmployeeMailingAddress.setMailingUpdateDatetime(new Date());
+				eorEmployeeMailingAddress.setMailingCreateDatetime(new Date());
+				eorEmployeeMailingAddress.setMailingUpdateUser(eorEmployeeDataDto.getUpdateUser());
+				eorEmployeeMailingAddress.setMailingDeleted(0);
+				eorEmployeeMailingAddress.setMailingIsLatest(1);
+				eorEmployeeMailingAddress.setMailingUpdateCount(eorEmployeeDataDto.getUpdateCount());
+				eorEmployeeMailingAddress.setMailingIsMailingActive(1);
+				eorEmployeeMailingAddress.setMailingAddressLine1(getFormattedAddress(eorEmployeeMailingAddress.getMailingAddressLine1()));
+				eorEmployeeMailingAddress.setMailingAddressLine2(getFormattedAddress(eorEmployeeMailingAddress.getMailingAddressLine2()));
+				
+				eorEmployeeMailingAddress.setMailingEorEmployeeAddressId(null);
+				eorEmployeeMailingAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeeMailingAddress(eorEmployeeMailingAddress);
+				
+				BeanUtils.copyProperties(eorEmployeeMailingAddress, eorEmployeeDataDto);
 			}
 			
 			// Current W4 Federal
