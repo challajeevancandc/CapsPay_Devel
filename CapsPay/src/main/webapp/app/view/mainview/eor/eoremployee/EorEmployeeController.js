@@ -2419,13 +2419,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var countryValue = me.lookupReference('cmbEorEmergencyCountry');
 		var regExp1 = /^\d{5}$/;
 		var regExp2 = /^\d{5}-\d{4}$/;
-		var re = /^[-_a-zA-Z.\-']+(\s+[-_a-zA-Z.\-']+)*$/;
 		
-		if (!(Ext.isEmpty(txtName.getValue())) && !re.test(txtName.getValue())) {
-			Helper.showMessage('Emergency Contact Data Error', 'Name may only have characters A-Z , "-" , "." and " ' + "'" + ' "', null, Ext.MessageBox.INFO);
-			txtLastName.focus();
-			return false;
-		}
 		if(!(Ext.isEmpty(txtZip.getValue()))){	
 			if (!(regExp1.test(txtZip.getValue().trim()) || regExp2.test(txtZip.getValue().trim()))) {
 				Helper.showMessage( 'Emergency Contact Data Error',"Zip is not valid ", null, Ext.MessageBox.INFO);

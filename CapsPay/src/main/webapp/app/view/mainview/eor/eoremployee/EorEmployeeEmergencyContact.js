@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					xtype : 'customtextfield',
 					fieldLabel : 'Name',
 					maxWidth : 320,
-					maxLength : 100,
+					maxLength : 30,
 					name : 'name',
 				   reference : 'emergencyName',
 				   tabIndex : 1
@@ -75,7 +75,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maxWidth : 320,
 					name : 'address1',
 					reference : 'emergencyAddress1',
-					maxLength : 50,
+					maxLength : 30,
 					tabIndex : 2
 				}, {
 					xtype : 'customtextfield',
@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maxWidth : 320,
 					name : 'city',
 					reference : 'emergencyCity',
-					maxLength : 50,
+					maxLength : 20,
 					tabIndex : 3
 				}, {
 					xtype : 'customtextfield',
@@ -101,7 +101,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maskRe : /[+0-9]/,
 					name : 'homephone',
 					reference : 'emergencyHomephone',
-					tabIndex : 5
+					tabIndex : 5,
+					maxLength : 20
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'Mobile Phone',
@@ -110,7 +111,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maskRe : /[+0-9]/,
 					name : 'mobilephone',
 					reference : 'emergencyMobilephone',
-					tabIndex : 6
+					tabIndex : 6,
+					maxLength : 20
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Update UserId',
@@ -143,7 +145,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maxWidth : 320,
 					name : 'address2',
 					reference : 'emergencyAddress2',
-					maxLength : 50,
+					maxLength : 30,
 					tabIndex : 2
 				}, {
 					xtype : 'fieldcontainer',
@@ -166,6 +168,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 										'</div>',
 										'</tpl>'),
 						maxWidth : 150,
+						maxLength : 2,
 						bind : {
 							store : '{EmergencyContactstateComboList}'
 						},
@@ -188,6 +191,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 						queryMode : 'local',
 						reference : 'cmbEorEmergencyCountry',
 						maxWidth : 175,
+						maxLength : 2,
 						margin : '0 0 0 5',
 						bind : {
 							store : '{countryList}'
@@ -213,7 +217,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					maskRe : /[+0-9]/,
 					name : 'dayphone',
 					reference : 'emergencyDayphone',
-					tabIndex : 5
+					tabIndex : 5,
+					maxLength : 20
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -222,6 +227,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					displayField : 'relationName',
 					queryMode : 'local',
 					maxWidth : 300,
+					maxLength : 20,
 					bind : {
 						store : '{employeeRelationList}'
 					},
