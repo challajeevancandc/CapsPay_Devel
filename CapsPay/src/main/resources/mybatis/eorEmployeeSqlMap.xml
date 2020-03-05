@@ -921,7 +921,7 @@
 		WHERE t1.State = 'OR' AND t1.Eor_Employee_Id=#{eorEmployeeId} and t1.is_deleted=0 
   	</select>
   	
-  	<select id="checkSSNExists" parameterType="java.util.Map" resultType="java.lang.Integer">
+  	<select id="checkSSNExists" parameterType="java.util.Map" resultType="java.lang.String">
     	SELECT     TOP 1 eor_employee_id AS eorEmployeeId
 		FROM       capspay.eo_eor_employee emp
 		JOIN       capspay.eo_eor_employee_master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
