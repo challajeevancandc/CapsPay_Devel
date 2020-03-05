@@ -116,7 +116,7 @@ CREATE TABLE #tworking_pp
            work_state                    VARCHAR(500),
            residence_state               VARCHAR(50),
            fed_allowance                 VARCHAR(20),
-           fed_additional_wh             DECIMAL(9, 2),
+           fed_additional_wh             DECIMAL(16, 2),
            state_allowance               VARCHAR(20),
            state_additional_wh           DECIMAL(9, 2),
            pay_frequency                 VARCHAR(50),

@@ -1137,28 +1137,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									maxWidth : 220,
 									reference : 'nfCurrentDependentAmount',
 									name : 'currentW4FederalDependentAmounts',
-									tabIndex : 20
+									tabIndex : 20,
+									maxLength : 16
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : '(4a) Other Income',
 									maxWidth : 220,
 									reference : 'nfCurrentOtherIncome',
 									name : 'currentW4FederalOtherIncome',
-									tabIndex : 20
+									tabIndex : 20,
+									maxLength : 16
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : '(4b) Deductions',
 									maxWidth : 220,
 									reference : 'nfCurrentDeductions',
 									name : 'currentW4FederalDeductions',
-									tabIndex : 20
+									tabIndex : 20,
+									maxLength : 16
 								}, {
 									xtype : 'customnumberfield',
 									fieldLabel : '(4c) Extra Withholding',
 									maxWidth : 220,
 									reference : 'nfExtraWithholding',
 									name : 'currentW4FederalExtraWithholding',
-									tabIndex : 20
+									tabIndex : 20,
+									maxLength : 16
 								}, {
 									xtype : 'datefield',
 									fieldLabel : 'Exempt Expiry',
