@@ -191,7 +191,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 						queryMode : 'local',
 						reference : 'cmbEorEmergencyCountry',
 						maxWidth : 175,
-						maxLength : 2,
 						margin : '0 0 0 5',
 						bind : {
 							store : '{countryList}'
