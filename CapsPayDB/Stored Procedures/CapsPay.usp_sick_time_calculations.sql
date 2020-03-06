@@ -23,6 +23,7 @@ AS
                                                         AND sr.city = sw.city
                                                         AND sr.is_deleted = 0
                                                         AND sr.is_active = 1
+														AND sr.record_type='Standard'
                  LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id = ps.client_id
                                                          AND rg.eor_employee_id = ps.eor_employee_id
                                                          AND rg.rule_id = sr.rule_id
@@ -40,6 +41,7 @@ AS
                                                    AND sr.city = sw.city
                                                    AND sr.is_deleted = 0
                                                    AND sr.is_active = 1
+												   AND sr.record_type='Standard'
             LEFT JOIN #tmp_for_rehiregapcheck rg ON rg.client_id = ps.client_id
                                                     AND rg.eor_employee_id = ps.eor_employee_id
                                                     AND rg.rule_id = sr.rule_id
@@ -66,6 +68,7 @@ AS
                                                                      AND ftwe.eor_employee_id = hist.eor_employee_id
                     JOIN   #tmp_sick_accrual_rule swsr ON swsr.city = hist.city
                                                           AND hist.work_state = swsr.state
+														  AND swsr.record_type='Standard'
                                                           AND swsr.is_deleted = 0
                                                           AND swsr.is_active = 1
                     JOIN   (SELECT     ig.client_id,
@@ -100,6 +103,7 @@ AS
                             LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                           AND sickRule.is_deleted = 0
                                                                           AND sickrule.is_active = 1
+																		  AND sickRule.record_type='Standard'
                             WHERE      ps.is_deleted = 0
                                        AND ig.is_sent_to_accounting = 1
                                        AND isnull(tcha.is_negative_adjustment, 0) = 0
@@ -228,6 +232,7 @@ AS
                  JOIN      #tmp_sick_accrual_rule sr ON sr.state = sw.Work_State
 														AND ISNULL(sr.city,'') = ISNULL(sw.city,'')
 														AND sr.rule_id=rg.rule_id
+														AND sr.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON       (sickpool.Client_Sick_Time_Pool_Id = sw.Client_Sick_Time_Pool_Id
 																	 AND sickpool.state = sw.Work_State
 																	 AND ISNULL(sickpool.city,'') = ISNULL(sw.city,'')
@@ -419,6 +424,7 @@ AS
                                                  FROM   #tmpyear)
       ORDER     BY
         t1.eor_employee_id;
+
       UPDATE Intdata
       SET    intdata.pool_accrual_id = t2.pool_accrual_id
       FROM   #tmp_int_data intdata
@@ -436,7 +442,6 @@ AS
                                                                                                            AND t4.work_state = t2.work_state
                                                                                                            AND COALESCE(t4.city, '') = COALESCE(t2.city, '')
                                                                                                            AND t4.is_deleted = 0)
-
       SELECT client_id,
              eor_employee_id,
              work_state,
@@ -471,13 +476,7 @@ AS
         sr.rule_id,
         emph.eor_employee_id;
 
-      --INSERT INTO #tmp_prev_hours
-      --SELECT sw.client_id,sw.rule_id,sw.eor_employee_id,SUM(worked_hours) AS worked_hours
-      --FROM #tmp_existing_hours SW
-      --WHERE NOT EXISTS(SELECT 1 FROM #tmp_prev_hours ip
-      --WHERE ip.client_id=SW.client_id AND ip.rule_id=SW.rule_id
-      --AND ip.eor_employee_id=SW.eor_employee_id)
-      --GROUP BY sw.client_id,sw.rule_id,sw.eor_employee_id
+
       SET @V_Week_number = (SELECT MIN(processed_week_number)
                             FROM   #tmp_int_data);
 
@@ -600,6 +599,7 @@ AS
       INTO   #tmp_sick_rls
       FROM   #tmp_emp_weekly_work_details empDetail;
 
+
       UPDATE Srls
       SET    srls.max_accrual_per_year = CASE
                                            WHEN Srls.max_accrual_per_year IS NULL THEN
@@ -622,6 +622,7 @@ AS
       FROM   #tmp_sick_rls srls
                  JOIN      #tmp_sick_accrual_rule sr ON sr.state = srls.workstate
 														AND ISNULL(sr.city,'') = ISNULL(srls.city,'')
+														AND sr.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (srls.client_sick_time_pool_id = sickpool.Client_Sick_Time_Pool_Id AND sickpool.state = srls.workstate
 																	 AND ISNULL(sickpool.city,'') = ISNULL(srls.city,'')
                                                                      AND ISNULL(srls.pool_sick_time_accrual_rule_id,0)!=0
@@ -693,7 +694,7 @@ AS
         t1.max_accrual_per_year,
         t1.workstate,
         t1.city;
-
+		
       SELECT    DISTINCT
                 empDetail.rule_id,
                 empDetail.client_sick_time_rule_id,
