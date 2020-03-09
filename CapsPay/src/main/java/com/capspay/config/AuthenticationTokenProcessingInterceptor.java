@@ -3,7 +3,9 @@ package com.capspay.config;
 import java.io.IOException;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -14,6 +16,10 @@ import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
+import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserSecurablesDto;
+import com.capspay.service.security.UserService;
+import com.capspay.service.security.impl.URLDetails;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Base64Util;
 import com.capspay.utils.CommonUtil;
@@ -25,19 +31,20 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	@Autowired
 	Environment environment;
 
+	@Autowired
+	UserService userService;
+
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
 		boolean validRequest = true;
 		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
 		response.setHeader("Server", "***");
-
-		//System.out.println("isMainServer : " + isMainServer);
+		response.setHeader("X-Frame-Option", "SAMEORIGIN");
 		// No security for Java scripts and login page.
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/loginController/")
 				&& !request.getRequestURL().toString().contains("/logout")
 				&& !request.getRequestURL().toString().contains("/login")
 				&& !request.getRequestURL().toString().contains("/auth")) {
-			//this.getCokie(request);
 			boolean isSecured = false;
 
 			//Validating ETC and Venue interface API's
@@ -60,6 +67,28 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} 
+			/**Authorization changes start here**/
+			String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
+			if(shortURL.contains("?")) {
+				shortURL = shortURL.split("?")[0];
+			}
+			boolean timecardGetSkip = this.getTimecardGetSkipStatus(shortURL);
+
+			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO); 
+
+			if(!commonURLs.contains(shortURL) && !userDto.isAdmin() 
+					&& !shortURL.toLowerCase().contains("combo") 
+					&& !shortURL.toLowerCase().contains("commoncontroller")
+					&& !shortURL.contains("noteController")
+					&& !timecardGetSkip) {
+				boolean status = this.getAuthorizationStatus(userDto, shortURL);
+
+				if(!status) {
+					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
+					return false;
+				}
+			}
+			/**Authorization changes end here**/
 			if (securedToken != null && !securedToken.isEmpty()) {
 				isSecured = true;
 				if (sessionToken == null || sessionToken.isEmpty() || !sessionToken.equals(securedToken)) {
@@ -79,9 +108,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					}
 				}
 			}
-			//System.out.println("securedToken :: " +  securedToken);
-
-			//System.out.println("sessionToken :: " +  sessionToken);
 			// If token is not exists, it is un-authorized request.
 			if (!isSecured) {
 				//System.out.println("User not authorize this API");
@@ -100,26 +126,74 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/logout")
 				&& !request.getRequestURL().toString().contains("/login")
 				&& !request.getRequestURL().toString().contains("/auth")){
-			boolean status = this.getCokie(request);
-			if(status == false) {
-				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
-				return false;
-			} else {
-				return true;
-			}
+				boolean status = this.getCokie(request);
+				if(status == false) {
+					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
+					return false;
+				} else {
+					return checkAuthorizationGtn(request);
+				}
+			
 		} else {
 			return true;
 		}
 
 	}
 
-	private  boolean getCokie(HttpServletRequest request) {
+	/**
+	 * @author vyella
+	 * @param userDto
+	 * @param shortURL
+	 * @return
+	 * @throws Exception
+	 */
+	private boolean getAuthorizationStatus(UserDto userDto, String shortURL) throws Exception {
+		Boolean status = false;
+		try {
+			int urlId = URLDetails.getUrlIdByURL(shortURL);
+			// Checking Access from Redis
+			String key = userDto.getUserId() + "_" + urlId;
+			status = userService.checkAccessToAPI(key);
+			if(status == null) {
+				userService.updateRedisDataBySecurable(userDto);
+				// Checking access for API after new data from Redis
+				status = userService.checkAccessToAPI(key);
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			//If Redis services down or any error from Redis it will use below flow
+			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
+		}
+		if(status == null) {
+			return false;
+		}
+		return status;
+	}
+	
+	
+
+	private boolean getTimecardGetSkipStatus(String shortURL) {
+		boolean timecardGetSkip = false;
+		String shortUrlroot= shortURL.split("/")[0];
+		if(shortUrlroot.toLowerCase().contains("timecard")
+				||shortUrlroot.contains("expenseController")
+				||shortUrlroot.contains("deductionController")
+				||shortUrlroot.contains("fringeController")) {
+			String timeCardGet = shortURL.split("/")[1];
+			if(timeCardGet.contains("get") || timeCardGet.contains("generateTcReport")) {
+				timecardGetSkip = true;
+			}
+		}
+		return timecardGetSkip;
+	}
+
+	private  boolean getCokie(HttpServletRequest request) throws Exception {
 		Cookie[] cookies = request.getCookies();
 		//StringBuilder builder = new StringBuilder();
 		boolean status = false;
 		if (cookies != null) {
 			for (Cookie cookie : cookies) {
-				//builder.append(cookie.getName()).append(":").append(cookie.getValue()).append(",");
 				if (cookie.getName().equals("CNC") ) {
 					if(cookie.getValue() != null && cookie.getValue().length() > 0) {
 						String value = CommonUtil.fetchLongTimeFromCookie(cookie.getValue());
@@ -143,6 +217,33 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		return status;
 	}
 	
+	private  boolean checkAuthorizationGtn(HttpServletRequest request) throws Exception {
+		Cookie[] cookies = request.getCookies();
+		boolean status = true;
+		String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
+		if(shortURL.contains("?")) {
+			shortURL = shortURL.split("?")[0];
+		}
+		if (cookies != null) {
+			for (Cookie cookie : cookies) {
+				if(cookie.getName().equals("user") 
+						&& (shortURL.contains("submitReportController")
+						|| shortURL.contains("gtnController"))) {
+					Boolean statusForAuth = false;
+					try {
+						 statusForAuth = userService.checkAuthorizationForGTN(cookie.getValue(), shortURL);
+					} catch (Exception e) {
+						statusForAuth = userService.checkAuthorizationFromDB(cookie.getValue(), shortURL);
+					}
+					if(statusForAuth != null && statusForAuth == false) {
+						return false;
+					}
+				}
+			}
+		}
+		return status;
+	}
+
 
 	/**
 	 * This method is used to validate token from ETC and venue interface services
@@ -179,8 +280,40 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			} else {
 				return true;
 			}
-		}
+		} 
 		return null;
 	}
+
+	private static List<String> commonURLs = new ArrayList<String>(){
+		/**
+		 * Common url's
+		 */
+		private static final long serialVersionUID = 1L;
+		{
+			add("commonController/getCountryList");
+			add("commonController/getStateList");
+			//add("contractController/getContractComboList");
+			add("lookupController/getContractTypeList");
+			//add("locationController/getLocationComboList");
+			//add("officeController/getOfficeComboList");
+			//add("holidayDefinitionController/getHolidayDefinitionComboList");
+			//add("eorController/getEorComboList");
+			//add("eorController/getEorComboList");
+			//add("clientController/clientHeaderComboList");
+			//add("projectController/getProjectHeaderComboList");
+			add("clientsController/getCurrentClientDetailByClientId");
+			add("trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId");
+			//add("batchController/getBatchHeaderComboList");
+			add("projectController/getCurrentProjectDetailByProjectId");
+			add("batchController/getCurrentBatchDetailByBatchId");
+			//add("timecardController/getTimecardsList");
+			add("batchController/getCurrentBatchDetailByBatchId");
+			//add("timecardController/getTimecardHeaderDetails");
+			add("batchController/getCurrentBatchDetailByBatchId");
+			add("timecardController/checkTimecardsHasNullEmployeeId");
+			add("timecardController/pointZeroReport");
+		}
+
+	};
 
 }

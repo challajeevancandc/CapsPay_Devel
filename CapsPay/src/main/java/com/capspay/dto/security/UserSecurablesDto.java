@@ -12,6 +12,7 @@ public class UserSecurablesDto implements Serializable {
 
 	private String securableName;
 	private Integer hasAccess;
+	private Integer securableId;
 
 	public String getSecurableName() {
 		return securableName;
@@ -29,4 +30,13 @@ public class UserSecurablesDto implements Serializable {
 		this.hasAccess = hasAccess;
 	}
 
+	public Integer getSecurableId() {
+		return securableId;
+	}
+
+	public void setSecurableId(Integer securableId) {
+		this.securableId = securableId;
+	}
+
+	
 }

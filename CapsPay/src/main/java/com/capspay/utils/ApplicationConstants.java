@@ -37,7 +37,7 @@ public class ApplicationConstants {
 	
 	// token based security
 	public static final String SECURED_TOKEN = "securedToken";
-	public static final String UN_AUTHORISED_USER = "Un-authorized access.";
+	public static final String UN_AUTHORISED_USER = "Unauthorized access.";
 	public static final String SESSOIN_TIME_OUT = "Your session is expired/timeout. Please login again.";
 	
 	// Login message
