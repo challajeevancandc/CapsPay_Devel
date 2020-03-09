@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.security.RedisDAO;
 import com.capspay.dto.security.RoleDto;
 import com.capspay.dto.security.SecurableDto;
 import com.capspay.dto.security.SecurityRoleDto;
@@ -24,6 +25,9 @@ public class RoleController extends ErrorHandlingController {
 	
 	@Autowired
 	private RoleService roleService;
+	
+	@Autowired
+	private RedisDAO redisDAO;
 	
 	/**
 	 * To get Role List
@@ -60,7 +64,9 @@ public class RoleController extends ErrorHandlingController {
 	SecurityRoleDto saveOrUpdateRoleSecurables(@RequestBody SecurityRoleDto securityRoleDto) throws Exception {
 		logger.info("RoleController -> saveOrUpdateRoleSecurables");
 		securityRoleDto = encodeClass(SecurityRoleDto.class, securityRoleDto);
-		return this.roleService.saveOrUpdateRoleSecurables(securityRoleDto);
+		SecurityRoleDto dto = this.roleService.saveOrUpdateRoleSecurables(securityRoleDto);
+		redisDAO.deleteAllKeys();
+		return dto;
 	}
 
 	public void setRoleService(RoleService roleService) {
