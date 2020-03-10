@@ -1,9 +1,9 @@
+/****** Object:  StoredProcedure [CapsPay].[rp_cost_code_gnet]    Script Date: 3/10/2020 11:02:23 AM ******/
 SET ANSI_NULLS ON
 GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_gnet] @P_Office_Id              TINYINT,
                                                @P_Client_Id              VARCHAR(MAX),
@@ -2200,7 +2200,7 @@ AS
                      ofc.phone AS office_phone,
                      ig.client_id,
                      cl.client_name,
-                     ISNULL(proj.cost_group_id, cl.cost_group_id) AS cost_group_id,
+                     ISNULL(proj.cost_group_id,cl.cost_group_id) AS cost_group_id,
                      ig.project_id,
                      proj.proj_name,
                      proj.job_number,
@@ -3955,7 +3955,7 @@ AS
                  Fr_Fringe_Line.fr_fringe_rule_id,
                  Fr_Fringe_Line.pay_type_code,
                  Tc_Fringe.fringe_effective_date,
-                 ISNULL(Cl_Project.cost_group_id, Cl_Client.cost_group_id) idcost_group
+                 ISNULL(Cl_Project.cost_group_id,Cl_Client.cost_group_id) idcost_group
       FROM       Capspay.Pa_Batch
       INNER JOIN Capspay.Cl_Project ON Pa_Batch.project_id = Cl_Project.project_id
                                        AND Pa_Batch.is_deleted = 0
@@ -4243,19 +4243,19 @@ AS
                  Pa_Batch.client_prod_job_num_id,
                  Pr_Invoice_Group.is_checks_printed,
                  Pr_Invoice_Group.is_sent_to_accounting
-      FROM       Pa_Batch
-      INNER JOIN Pa_Batch_Billing ON Pa_Batch.batch_id = Pa_Batch_Billing.batch_id
+      FROM       CapsPay.Pa_Batch
+      INNER JOIN CapsPay.Pa_Batch_Billing ON Pa_Batch.batch_id = Pa_Batch_Billing.batch_id
                                      AND Pa_Batch.is_deleted = 0
                                      AND Pa_Batch_Billing.is_deleted = 0
-      INNER JOIN Pr_Invoice ON Pa_Batch.invoice_id = Pr_Invoice.invoice_id
+      INNER JOIN CapsPay.Pr_Invoice ON Pa_Batch.invoice_id = Pr_Invoice.invoice_id
                                AND Pr_Invoice.is_deleted = 0
-      INNER JOIN Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
+      INNER JOIN CapsPay.Pr_Invoice_Group ON Pr_Invoice.invoice_group_id = Pr_Invoice_Group.invoice_group_id
                                      AND Pr_Invoice_Group.is_deleted = 0
-      INNER JOIN Cf_Fee_Type ON Pa_Batch_Billing.fee_type_id = Cf_Fee_Type.fee_type_id
-      INNER JOIN Aa_Eor ON Aa_Eor.eor_id = Pr_Invoice_Group.eor_id
-      LEFT JOIN  Ax_Office ON Ax_Office.Office_Id = Pr_Invoice_Group.Invoice_Office_Id
-      INNER JOIN Cl_Project ON Pa_Batch.project_id = Cl_Project.project_id
-      INNER JOIN Cl_Client ON Cl_Project.client_id = Cl_Client.client_id
+      INNER JOIN CapsPay.Cf_Fee_Type ON Pa_Batch_Billing.fee_type_id = Cf_Fee_Type.fee_type_id
+      INNER JOIN CapsPay.Aa_Eor ON Aa_Eor.eor_id = Pr_Invoice_Group.eor_id
+      LEFT JOIN  CapsPay.Ax_Office ON Ax_Office.Office_Id = Pr_Invoice_Group.Invoice_Office_Id
+      INNER JOIN CapsPay.Cl_Project ON Pa_Batch.project_id = Cl_Project.project_id
+      INNER JOIN CapsPay.Cl_Client ON Cl_Project.client_id = Cl_Client.client_id
       WHERE      (Aa_Eor.eor_id = @P_Eor_Id)
                  AND (@P_Invoice_Group_Id_From IS NULL
                        OR (Pr_Invoice_Group.invoice_group_id >= @P_Invoice_Group_Id_From
@@ -4374,7 +4374,8 @@ AS
                            Cc_Cost_Group.description AS cost_group_description,
                            Cc_Cat_Type.cat_type_id,
                            Cc_Cat_Type.cat_type,
-                           Cc_Cat_Type.description AS cat_type_description INTO #t
+                           Cc_Cat_Type.description AS cat_type_description 
+						   INTO #t
                 FROM       cte AS stt
                 INNER JOIN Capspay.Cc_Cost_Group ON stt.cost_group_id = Cc_Cost_Group.cost_group_id
                                                     AND stt.eor_id = Cc_Cost_Group.eor_id
@@ -4391,6 +4392,9 @@ AS
                                                   AND Cc_Cat_Type.is_deleted = 0
                 WHERE      (isnull(@P_Eor_Id, '') = ''
                              OR @P_Eor_Id = Cc_Cost_Group.eor_id)
+
+
+
 ------------------------------------------------------------------------------------------------------------	
 
       INSERT INTO #tworking
@@ -4785,7 +4789,7 @@ AS
       LEFT JOIN Capspay.Cl_Project ON Cl_Project.project_id = e.project_id
                                       AND Cl_Project.is_deleted = 0
       LEFT JOIN #t cc ON cc.eor_id = e.eor_id
-                                                                         AND cc.cost_group_id = ISNULL(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                         AND cc.cost_group_id = ISNULL(Cl_Project.cost_group_id,Cl_Client.cost_group_id)
                                                                          AND isnull(cc.tk1_val, '') = isnull(e.tk1_val, '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = e.client_prod_job_num_id
                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
@@ -5167,7 +5171,7 @@ AS
       LEFT JOIN  Capspay.Cl_Project ON Cl_Project.project_id = b.idproject
                                        AND Cl_Project.is_deleted = 0
       LEFT JOIN  #t cc ON cc.eor_id = b.ideor
-                                                                           AND cc.cost_group_id = ISNULL(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                           AND cc.cost_group_id = ISNULL(Cl_Project.cost_group_id,Cl_Client.cost_group_id)
                                                                            AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
@@ -5540,7 +5544,7 @@ AS
       LEFT JOIN  Capspay.Cl_Project ON Cl_Project.project_id = f.idproject
                                        AND Cl_Project.is_deleted = 0
       LEFT JOIN  #t cc ON cc.eor_id = f.ideor
-                                                                           AND cc.cost_group_id = ISNULL(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                           AND cc.cost_group_id = ISNULL(Cl_Project.cost_group_id,Cl_Client.cost_group_id)
                                                                            AND isnull(cc.tk1_val, '') = isnull(f.tk1_val, '')
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = f.idclient_prod_job_num
                                                    AND Cl_Client_Prod_Job_Num.is_deleted = 0
@@ -5880,7 +5884,7 @@ AS
       LEFT JOIN Capspay.Cl_Project ON Cl_Project.project_id = b.idproject
                                       AND Cl_Project.is_deleted = 0
       LEFT JOIN #t cc ON cc.eor_id = b.ideor
-                                                                         AND cc.cost_group_id = ISNULL(Cl_Client.cost_group_id, Cl_Project.cost_group_id)
+                                                                         AND cc.cost_group_id = ISNULL(Cl_Project.cost_group_id,Cl_Client.cost_group_id)
                                                                          AND isnull(cc.tk1_val, '') = isnull(b.tk1_val, '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
@@ -8702,6 +8706,9 @@ AS
       IF OBJECT_ID('tempdb..#tWorkingClone') IS NOT NULL
         DROP TABLE #tworkingclone
 
+      IF OBJECT_ID('tempdb..#stt_earnings_clone1') IS NOT NULL
+        DROP TABLE #stt_earnings_clone1
+
       IF OBJECT_ID('tempdb..#tWorkingEarnings') IS NOT NULL
         DROP TABLE #tworkingearnings
 
@@ -8737,5 +8744,12 @@ AS
 
       IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
         DROP TABLE #stt_fringes2
+  
+		IF OBJECT_ID('tempdb..#tmp_inv_batches') IS NOT NULL
+		DROP TABLE #tmp_inv_batches
+  
   END
+
+GO
+
 
