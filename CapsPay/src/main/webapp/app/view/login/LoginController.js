@@ -266,10 +266,27 @@ Ext.define('CapsPay.view.login.LoginController', {
 	populateSecurityQuestions : function(forgetPasswordView, userId) {
 		var forgetPasswordController = forgetPasswordView.getController();
 		var securityQuestionStore = forgetPasswordController.lookupReference('securityQuestionCmb');
-		securityQuestionStore.getStore().getProxy().setExtraParams({
-			'userId' : userId
+		var encryptedUserId = this.encryptData(userId);
+		Ext.Ajax.request({
+			url : 'loginController/getSecurityQuestionsForUser',
+			jsonData : {'userId':encryptedUserId},
+			method : 'POST',
+			success : function(conn, response, options, eOpts) {
+				var result = Ext.JSON.decode(conn.responseText, true);
+				securityQuestionStore.getStore().loadRawData(result);
+			},
+			failure : function(conn, response, options, eOpts) {
+
+				Ext.Msg.show({
+					title : 'Error',
+					msg : 'Invalid request',
+					icon : Ext.Msg.ERROR,
+					buttons : Ext.Msg.OK
+				});
+			}
 		});
-		securityQuestionStore.getStore().load();
+		
+		//securityQuestionStore.getStore().load();
 	}
 
 });

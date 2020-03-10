@@ -152,14 +152,18 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		return userDto;
 	}
 	
-	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.GET)
+	@RequestMapping(value = "/loginController/getSecurityQuestionsForUser", method = RequestMethod.POST)
 	public @ResponseBody
-	SystemSecurityQuestionDto getSecurityQuestionsForUser(final String userId) throws Exception {
+	SystemSecurityQuestionDto getSecurityQuestionsForUser(@RequestBody ForgotPasswordDto forgotPasswordDto) throws Exception {
 		logger.info("LoginController -> getSystemSecurityQuestionList");
+		if(forgotPasswordDto.getUserId() == null) {
+			throw new UsernameNotFoundException("Invalid request");
+		}
+		String userId = CommonUtil.Decrypt(forgotPasswordDto.getUserId());
 		//check user id exist or not
 		UserDto userDto = loginService.getUserByUserName(userId);
 		if(userDto == null) {
-			throw new UsernameNotFoundException("Invalid user details");
+			throw new UsernameNotFoundException("Invalid request");
 		}
 		return loginService.getSecurityQuestionsForUser(userId);
 	}
