@@ -145,9 +145,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (eorEmployeeDataList.ethnicity == "") {
 			eorEmployeeDataList.ethnicity = null;
 		}
-		if (eorEmployeeDataList.citizenStatus == "") {
-			eorEmployeeDataList.citizenStatus = null;
-		}
 		if (eorEmployeeDataList.phone1 == "") {
 			eorEmployeeDataList.phone1 = null;
 		}
