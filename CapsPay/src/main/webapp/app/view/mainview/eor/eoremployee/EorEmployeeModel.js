@@ -141,6 +141,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"citizenId" : "N",
 				"citizenDes" : "Non-citizen"
+			}, {
+				"citizenId" : "",
+				"citizenDes" : " "
 			}]
 		},
 		// For Employee Ethnicity Combo List

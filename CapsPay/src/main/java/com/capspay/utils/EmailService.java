@@ -84,6 +84,29 @@ public class EmailService {
 		
 	}
 	
+	public void sendEmailInHTMLFormat(String toAddresses,  String ccAddresses, String subject, String textMessage) {
+		try {
+			 MimeMessage message = mailSender.createMimeMessage();
+			 
+			 MimeMessageHelper helper = new MimeMessageHelper(message, true);
+			
+			 helper.setTo(toAddresses.split(ApplicationConstants.STR_COMMA));
+			 helper.setFrom(ApplicationConstants.FROM_ADDRESS);
+			
+			if (ccAddresses != null && !ccAddresses.isEmpty()) {
+				helper.setCc(ccAddresses.split(ApplicationConstants.STR_COMMA));
+			}
+			
+			helper.setSubject(subject);
+			helper.setText(textMessage, true);
+			
+			mailSender.send(message);
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.error(e.getMessage());
+		}
+	}
+	
 	public void setMailSender(JavaMailSender mailSender) {
 		this.mailSender = mailSender;
 	}
