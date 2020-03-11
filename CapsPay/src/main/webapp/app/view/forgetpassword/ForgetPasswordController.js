@@ -23,7 +23,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 			forgetPasswordForm.userId = me.lookupReference('fpUserId').getValue();
 			forgetPasswordForm.securityQuestionId = me.lookupReference('fpsecurityQuestionId').getValue();
 			forgetPasswordForm.securityQuestion = me.lookupReference('fpsecurityQuestion').getValue();
-			forgetPasswordForm.isOktaExternal = window.isExternal; 
+			forgetPasswordForm.isOktaExternal = 1;
 
 			Ext.Ajax.request({
 				url : 'loginController/forgetPassword',
