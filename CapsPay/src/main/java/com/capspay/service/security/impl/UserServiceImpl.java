@@ -249,12 +249,12 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
 		str = AES.encrypt(str, "test");
 		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
-		String subject = "Update Password";
+		String subject = "Reset Password Link";
 		String encodeURL = URLEncoder.encode(str, "UTF-8");
 		encodeURL = url+ "?"+encodeURL;
 		String message = "Please use below link for reset password \n" +
-						 " \n" + "\n" + encodeURL ;
-		System.out.println(message);
+						 " \n" + encodeURL + "\n" +
+						 "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com";
 		emailService.sendEmail(email, null, subject, message);
 		
 		User user = new User();

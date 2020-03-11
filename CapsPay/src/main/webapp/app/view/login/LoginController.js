@@ -264,8 +264,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 		}
 	},
 	generateUpdatePwdLink : function(userId) {
-		//var forgetPasswordController = forgetPasswordView.getController();
-		//var securityQuestionStore = forgetPasswordController.lookupReference('securityQuestionCmb');
 		var encryptedUserId = this.encryptData(userId);
 		Ext.Ajax.request({
 			url : 'loginController/generateUpdatePwdLink',
@@ -275,7 +273,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 				var result = Ext.JSON.decode(conn.responseText, true);
 				Ext.Msg.show({
 					title : 'Message',
-					msg : 'Password reset link will sent to your registered email',
+					msg : 'Reset Password link sent to your registered email',
 					icon : Ext.Msg.INFO,
 					buttons : Ext.Msg.OK
 				});
