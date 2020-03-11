@@ -266,7 +266,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 	generateUpdatePwdLink : function(userId) {
 		Ext.Msg.show({
 			title : 'Message',
-			msg : 'Reset Password link sent to your registered email',
+			msg : 'A reset passwork link has been sent to your registered email.',
 			icon : Ext.Msg.INFO,
 			buttons : Ext.Msg.OK
 		});
