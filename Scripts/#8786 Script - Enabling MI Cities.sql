@@ -1,0 +1,1 @@
+UPDATE CapsPay.Pr_Tax_Type SET Is_Exclude_Billing = 0, Is_Exclude_Eor = 0 WHERE State = 'MI' AND Tax_Type LIKE '%CITY%'
