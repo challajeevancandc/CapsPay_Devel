@@ -51,13 +51,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 							title : 'Failed',
 							msg : 'Your password reset has failed.',
 							buttons : Ext.Msg.OK,
-							icon : Ext.Msg.ERROR,
-							fn : function(btn) {
-								me.getView().destroy();
-								// Open login window
-								//Ext.widget('login');
-								
-							}
+							icon : Ext.Msg.ERROR
 						});
 					}
 
