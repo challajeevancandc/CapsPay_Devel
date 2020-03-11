@@ -366,5 +366,12 @@
                                                 AND sssau.sys_security_securable_id IN  ${sec} AND sssau.is_Deleted=0 AND au.is_Deleted=0
 	</select>
 	
+	 <update id="updateForgotPwdLinkExpired" parameterType="java.util.Map" >
+		UPDATE capspay.sys_security_user
+			SET Is_Forgot_Pwd_Link_Expired= #{status},
+			updated_on = GETDATE()
+		WHERE user_id= #{userName} AND is_deleted=0;
+    </update>
+	
 </mapper>
 

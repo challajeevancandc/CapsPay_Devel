@@ -245,7 +245,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	public void sendMailForForgotPassword(String userId, String email, String url) throws Exception {
 		logger.info("UserServiceImpl -> sendMailForForgotPassword");
-		UserDto userDto = loginDao.getUserByUserName(userId);
 		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
 		str = AES.encrypt(str, "test");
 		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
@@ -255,24 +254,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		String message = "Please use below link for reset password \n" +
 						 " \n" + encodeURL + "\n" +
 						 "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com";
+
 		emailService.sendEmail(email, null, subject, message);
-		
-		User user = new User();
-		BeanUtils.copyProperties(userDto, user);
-		if(user.getClientId() == 0) {
-			user.setClientId(null);
-		}
-		
-		if (user.getProjectId() == 0) {
-			user.setProjectId(null);
-		}
-		if (user.getOfficeId() == 0) {
-			user.setOfficeId(null);
-		}
-		user.setIsForgotPwdLinkExpired(0);
-		user.setDeleted(0);
-		user.setUpdateDatetime(new Date());
-		userDao.saveOrUpdateUser(user);
+		userDao.updateForgotPwdLinkExpired(0, userId);
 	}
 	
 	@Override

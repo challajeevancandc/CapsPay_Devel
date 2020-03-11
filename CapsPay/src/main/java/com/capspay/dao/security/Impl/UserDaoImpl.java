@@ -145,4 +145,12 @@ public class UserDaoImpl implements UserDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 	
+	@Override
+	public void updateForgotPwdLinkExpired(Integer status, String user) {
+		logger.info("UserDaoImpl -> updateForgotPwdLinkExpired");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("status", status);
+		params.put("userName", user);
+		sessionTemplate.update("userSqlMap.updateForgotPwdLinkExpired", params);
+	}
 }
