@@ -70,6 +70,7 @@ public class SecurityUserDto implements Serializable {
 	public List<UserRolesMappingDto> userRolesMappingDtoList;
 	
 	private String message = ""; 
+	private Integer isForgotPwdLinkExpired;
 
 	public Integer getSecurityUserId() {
 		return securityUserId;
@@ -509,6 +510,14 @@ public class SecurityUserDto implements Serializable {
 
 	public void setSecurables(List<Integer> securables) {
 		this.securables = securables;
+	}
+
+	public Integer getIsForgotPwdLinkExpired() {
+		return isForgotPwdLinkExpired;
+	}
+
+	public void setIsForgotPwdLinkExpired(Integer isForgotPwdLinkExpired) {
+		this.isForgotPwdLinkExpired = isForgotPwdLinkExpired;
 	}
 	
 
