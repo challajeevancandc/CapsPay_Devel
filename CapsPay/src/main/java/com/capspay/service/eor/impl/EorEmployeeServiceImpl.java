@@ -1423,6 +1423,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			eorEmployeeDataDto.setEmployeeTypeId(1);
 			eorEmployeeDataDto.setPayFrequency("W");
 			eorEmployeeDataDto.setEmployeeStatus("D");
+			eorEmployeeDataDto.setCitizenStatus("");
 			if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 				eorEmployeeDataDto.setNraExpiryDate(null);
 			}
@@ -1792,34 +1793,24 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String serverEnvironment = resource.getString("serverEnvironment");
 		logger.info("EorEmployeeServiceImpl -> Server Environment " + serverEnvironment);
 		
-		String subject = "CapsPay - Geocode Failure Alert";
-		String message = "<html><head>" +
-				"<style>\r\n" + 
-				"table, th, td {\r\n" + 
-				"  border: 1px solid black;\r\n" + 
-				"}\r\n" + 
-				"</style></head><body><table>\r\n" + 
-				"  <caption><b>User Details</caption>\r\n" + 
-				"  <tr>\r\n" + 
-				"    <td>Last Name</td>\r\n" + 
-				"    <td>" + lastName + "</td>\r\n" + 
-				"  </tr>\r\n" + 
-				"  <tr>\r\n" + 
-				"    <td>First Name</td>\r\n" + 
-				"    <td>" + firstName + "</td>\r\n" + 
-				"  </tr>\r\n" + 
-				"</table>\r\n" + 
-				"</body>\r\n" + 
-				"</html>";
+		String subject = serverEnvironment + " - CapsPay - Geocode Failure Alert";
+		String message = "<html><head>\r\n" + 
+				"<style>table, th, td {border: 1px solid black;}table {width : 20%}</style>\r\n" + 
+				"</head><body><table>\r\n" + 
+				"<caption><b>User Details</caption>\r\n" + 
+				"<tr><td><b/>Last Name</td><td>" + lastName + "</td></tr>\r\n" + 
+				"<tr><td><b/>First Name</td><td>" + firstName + "</td></tr>\r\n" + 
+				"</table></body></html>";
+		
 		coordinatorsEmails.add("Capspay.tech@CastandCrew.com");
-		/*
-		 * if (serverEnvironment.equals("DEV") || serverEnvironment.equals("TEST")) {
-		 * coordinatorsEmails.add("Capspay.tech@CastandCrew.com"); } else if
-		 * (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE")) {
-		 * coordinatorsEmails.add("Capspay.tech@CastandCrew.com"); } else if
-		 * (serverEnvironment.equals("PROD")) {
-		 * coordinatorsEmails.add("Capspay.tech@CastandCrew.com"); }
-		 */
+		coordinatorsEmails.add("Fms.Tech@CastandCrew.com");
+		if (serverEnvironment.equals("UAT") || serverEnvironment.equals("STAGE") || serverEnvironment.equals("PROD")) {
+			coordinatorsEmails.add("showard@capspayroll.com");
+		}
+		if (serverEnvironment.equals("PROD")) {
+			subject = "CapsPay - Geocode Failure Alert";
+		}
+		
 		ccmails = StringUtils.join(coordinatorsEmails, ',');
 		emailService.sendEmailInHTMLFormat(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
 	}
