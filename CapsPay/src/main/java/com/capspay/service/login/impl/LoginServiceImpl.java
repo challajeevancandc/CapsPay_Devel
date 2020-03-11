@@ -265,7 +265,7 @@ public class LoginServiceImpl implements LoginService {
 			Integer securityQuestion1 = forgotPasswordDto.getSecurityQuestionId();
 
 			// compare with security answers setup by user 
-			if ((userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer1().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId2() == securityQuestion1 && userData.getSecurityAnswer2().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer3().equals(encryptedSecurityAnswer))) {
+			if ((userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer1().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId2() == securityQuestion1 && userData.getSecurityAnswer2().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId3() == securityQuestion1 && userData.getSecurityAnswer3().equals(encryptedSecurityAnswer))) {
 				
 				// generate one time password 
 				final String otp = RandomStringUtils.random(10, true, true);
