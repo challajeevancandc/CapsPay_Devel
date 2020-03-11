@@ -248,7 +248,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
 		str = AES.encrypt(str, "test");
 		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
-		String subject = "Reset Password Link";
+		String subject = "For Resetting Password";
 		String encodeURL = URLEncoder.encode(str, "UTF-8");
 		encodeURL = url+ "?"+encodeURL;
 		String message = "Please use below link for reset password \n" +
