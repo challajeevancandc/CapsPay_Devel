@@ -301,6 +301,28 @@ Ext.define('CapsPay.Application', {
     	if(windowName == "") {
     		// Check to see the current value of the localStorage key
             var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
+            if (window.isForgetPassword != undefined && window.isForgetPassword == 1) {
+            	Ext.Ajax.request({
+        			url : 'loginController/getUserDetailsForgotPwd?data='+window.forgetPwdData,
+        			success : function(conn, response, options, eOpts) {
+        				var result = Ext.JSON.decode(conn.responseText, true);
+        				var forgetPasswordView = Ext.widget('forget-password');
+                    	Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(result.userId, 25, false));
+                    	Ext.ComponentQuery.query('#displaysecurityQuestion')[0].setValue(Ext.util.Format.ellipsis(result.securityQuestion, 50, false));
+                    	Ext.ComponentQuery.query('#displaysecurityQuestionId')[0].setValue(Ext.util.Format.ellipsis(result.securityQuestionId, 25, false));
+                    	return;
+        			},
+        			failure : function(conn, response, options, eOpts) {
+        				Ext.Msg.show({
+        					title : 'Error',
+        					msg : 'Invalid request',
+        					icon : Ext.Msg.ERROR,
+        					buttons : Ext.Msg.OK
+        				});
+        			}
+        		});
+            	return;
+            }
             if(window.isExternal == 1) {
             	var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
             	

@@ -38,5 +38,9 @@ public interface UserService {
 	boolean checkAuthorizationForGTN(String userId, String shortURL) throws Exception;
 
 	boolean checkAuthorizationFromDB(String userId, String shortURL) throws Exception;
+
+	void sendMailForForgotPassword(String userId, String email, String url) throws Exception;
+
+	UserDto getUserByUserName(String userId);
 	
 }

@@ -292,23 +292,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		{
 			add("commonController/getCountryList");
 			add("commonController/getStateList");
-			//add("contractController/getContractComboList");
 			add("lookupController/getContractTypeList");
-			//add("locationController/getLocationComboList");
-			//add("officeController/getOfficeComboList");
-			//add("holidayDefinitionController/getHolidayDefinitionComboList");
-			//add("eorController/getEorComboList");
-			//add("eorController/getEorComboList");
-			//add("clientController/clientHeaderComboList");
-			//add("projectController/getProjectHeaderComboList");
 			add("clientsController/getCurrentClientDetailByClientId");
 			add("trackingKeySetController/getCurrentTrackingKeySetDetailByTrackingKeySetId");
-			//add("batchController/getBatchHeaderComboList");
 			add("projectController/getCurrentProjectDetailByProjectId");
 			add("batchController/getCurrentBatchDetailByBatchId");
-			//add("timecardController/getTimecardsList");
 			add("batchController/getCurrentBatchDetailByBatchId");
-			//add("timecardController/getTimecardHeaderDetails");
 			add("batchController/getCurrentBatchDetailByBatchId");
 			add("timecardController/checkTimecardsHasNullEmployeeId");
 			add("timecardController/pointZeroReport");

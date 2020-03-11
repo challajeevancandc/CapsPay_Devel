@@ -1,6 +1,8 @@
 package com.capspay.service.security.impl;
 
+import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -28,6 +30,7 @@ import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.AES;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
@@ -237,6 +240,44 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		
 		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
 		
+	}
+	
+	@Override
+	public void sendMailForForgotPassword(String userId, String email, String url) throws Exception {
+		logger.info("UserServiceImpl -> sendMailForForgotPassword");
+		UserDto userDto = loginDao.getUserByUserName(userId);
+		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
+		str = AES.encrypt(str, "test");
+		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
+		String subject = "Update Password";
+		String encodeURL = URLEncoder.encode(str, "UTF-8");
+		encodeURL = url+ "?"+encodeURL;
+		String message = "Please use below link for reset password \n" +
+						 " \n" + "\n" + encodeURL ;
+		System.out.println(message);
+		emailService.sendEmail(email, null, subject, message);
+		
+		User user = new User();
+		BeanUtils.copyProperties(userDto, user);
+		if(user.getClientId() == 0) {
+			user.setClientId(null);
+		}
+		
+		if (user.getProjectId() == 0) {
+			user.setProjectId(null);
+		}
+		if (user.getOfficeId() == 0) {
+			user.setOfficeId(null);
+		}
+		user.setIsForgotPwdLinkExpired(0);
+		user.setDeleted(0);
+		user.setUpdateDatetime(new Date());
+		userDao.saveOrUpdateUser(user);
+	}
+	
+	@Override
+	public UserDto getUserByUserName(String userId) {
+		return loginDao.getUserByUserName(userId);
 	}
 
 	@Override
