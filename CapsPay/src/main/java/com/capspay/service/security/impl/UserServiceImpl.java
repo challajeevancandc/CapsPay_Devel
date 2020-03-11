@@ -253,7 +253,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		encodeURL = url+ "?"+encodeURL;
 		String message = "Please use below link for reset password \n" +
 						 " \n" + encodeURL + "\n" +
-						 "Please note, the temporary password above will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com";
+						 "Please note, The above reset password link will expire after 72 hours. For support assistance, contact capspaysupport@capspayroll.com";
 
 		emailService.sendEmail(email, null, subject, message);
 		userDao.updateForgotPwdLinkExpired(0, userId);
