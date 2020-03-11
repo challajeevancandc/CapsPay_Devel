@@ -232,7 +232,7 @@
 				password_expiry_date = GETDATE(),
 				num_of_failed_attempts = 0
 		WHERE security_user_id = #{securityUserId}
-				AND (update_count = #{updateCount} or update_count is null)
+				AND (update_count = #{updateCount} or update_count is null or update_count = 0)
 				
 	
 	</update>
