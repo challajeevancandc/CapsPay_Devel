@@ -264,6 +264,12 @@ Ext.define('CapsPay.view.login.LoginController', {
 		}
 	},
 	generateUpdatePwdLink : function(userId) {
+		Ext.Msg.show({
+			title : 'Message',
+			msg : 'Reset Password link sent to your registered email',
+			icon : Ext.Msg.INFO,
+			buttons : Ext.Msg.OK
+		});
 		var encryptedUserId = this.encryptData(userId);
 		Ext.Ajax.request({
 			url : 'loginController/generateUpdatePwdLink',
@@ -271,21 +277,10 @@ Ext.define('CapsPay.view.login.LoginController', {
 			method : 'POST',
 			success : function(conn, response, options, eOpts) {
 				var result = Ext.JSON.decode(conn.responseText, true);
-				Ext.Msg.show({
-					title : 'Message',
-					msg : 'Reset Password link sent to your registered email',
-					icon : Ext.Msg.INFO,
-					buttons : Ext.Msg.OK
-				});
+				console.log("Email sent");
 			},
 			failure : function(conn, response, options, eOpts) {
-
-				Ext.Msg.show({
-					title : 'Error',
-					msg : 'Invalid request',
-					icon : Ext.Msg.ERROR,
-					buttons : Ext.Msg.OK
-				});
+				console.log("Email sent fail");
 			}
 		});
 		
