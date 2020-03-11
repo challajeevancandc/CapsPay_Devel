@@ -92,6 +92,7 @@ public class RedisDAOImpl implements RedisDAO {
 							StringRedisConnection stringRedisConn = (StringRedisConnection)connection;
 							for(int i=0; i< values.size(); i++) {
 								String key = userId + "_" +String.valueOf(values.get(i).getUrlId());
+								stringRedisConn.del(key);
 								stringRedisConn.set(key, values.get(i).getUrl());
 								stringRedisConn.expire(key, 345600);
 							}
@@ -103,6 +104,7 @@ public class RedisDAOImpl implements RedisDAO {
 		}
 
 	}
+	
 
 	@Override
 	public void deleteAllKeys()throws Exception {
