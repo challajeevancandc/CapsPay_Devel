@@ -96,5 +96,6 @@ public class ApplicationConstants {
 	public static final String  CREDIT_TYPE_DIFFERENCE="difference";
 	public static final String  CREDIT_TYPE_ALL="all";
 	public static final String  CREDIT_TYPE_NONE="none";
+	public static final String FORGOT_PWD_MESSAGE="We have sent you an email to your registered email Id";
 	
 }
