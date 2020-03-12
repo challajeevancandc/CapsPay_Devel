@@ -141,11 +141,13 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@ResponseBody
 	public UserDto changePassword(@RequestBody ResetPasswordStrDto strPasswordDetails) throws Exception {
 		logger.info("LoginController -> resetPassword");
+		
+		
 		ResetPasswordDto resetPasswordDetails = new ResetPasswordDto();
 		resetPasswordDetails.setUserId(strPasswordDetails.getUserId());
-		resetPasswordDetails.setCurrentPassword(strPasswordDetails.getCurrentPassword());
-		resetPasswordDetails.setNewPassword(strPasswordDetails.getNewPassword());
-		resetPasswordDetails.setConfirmNewPassword(strPasswordDetails.getConfirmNewPassword());
+		resetPasswordDetails.setCurrentPassword(CommonUtil.Decrypt(strPasswordDetails.getCurrentPassword()));
+		resetPasswordDetails.setNewPassword(CommonUtil.Decrypt(strPasswordDetails.getNewPassword()));
+		resetPasswordDetails.setConfirmNewPassword(CommonUtil.Decrypt(strPasswordDetails.getConfirmNewPassword()));
 		
 		resetPasswordDetails.setChangePassword(Boolean.parseBoolean(strPasswordDetails.getIsChangePassword()));
 		resetPasswordDetails.setChangeSecurityQuestions(Boolean.parseBoolean(strPasswordDetails.getIsChangeSecurityQuestions()));

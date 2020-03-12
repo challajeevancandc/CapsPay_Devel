@@ -86,7 +86,10 @@ Ext.define('CapsPay.view.changepassword.ChangePasswordController', {
 			changePasswordForm.userId = me.lookupReference('userId').getValue();
 			changePasswordForm.isChangePassword = me.lookupReference('isChangePasswordCb').getValue();
 			changePasswordForm.isChangeSecurityQuestions = me.lookupReference('isChangeSecurityQuestionsCb').getValue();
-
+			changePasswordForm.currentPassword=Helper.encryptStr(changePasswordForm.currentPassword);
+			changePasswordForm.newPassword = Helper.encryptStr(changePasswordForm.newPassword);
+			changePasswordForm.confirmNewPassword=Helper.encryptStr(changePasswordForm.confirmNewPassword);
+			
 			Ext.Ajax.request({
 				url : 'loginController/changePassword',
 				method : 'POST',
