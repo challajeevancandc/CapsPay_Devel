@@ -195,7 +195,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		}
 		
 		String url = ((HttpServletRequest)request).getRequestURL().toString();
-		userService.sendMailForForgotPassword(userDto, userDto.getEmail(), url);
+		userService.sendMailForForgotPassword(userDto, userDto.getEmail(), url, userId);
 		
 		return ApplicationConstants.FORGOT_PWD_MESSAGE;
 	}
