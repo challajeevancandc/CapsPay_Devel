@@ -232,7 +232,7 @@
 				password_expiry_date = GETDATE(),
 				num_of_failed_attempts = 0
 		WHERE security_user_id = #{securityUserId}
-				AND (update_count = #{updateCount} or update_count is null or update_count = 0)
+				AND (update_count = #{updateCount} or #{updateCount} is null)
 				
 	
 	</update>
@@ -288,7 +288,8 @@
 		        COALESCE(security_question_3_id, 0) securityQuestionId3,
 		        security_answer_1_hash securityAnswer1,
 		        security_answer_2_hash securityAnswer2,
-		        security_answer_3_hash securityAnswer3
+		        security_answer_3_hash securityAnswer3,
+		        usr.update_count as updateCount
 		FROM    Capspay.Sys_Security_User usr
 		        LEFT OUTER JOIN Capspay.Cl_Project pr ON usr.project_id = pr.project_id
 		WHERE   usr.user_id = #{userName}
