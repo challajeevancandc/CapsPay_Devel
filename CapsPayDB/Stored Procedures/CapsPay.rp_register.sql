@@ -1,7 +1,9 @@
-SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
-
 GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
                                         @P_Client_Id              VARCHAR(MAX),
@@ -150,6 +152,12 @@ BEGIN
 
       IF OBJECT_ID('tempdb..#generic_gross_dates_stuff') IS NOT NULL
         DROP TABLE #generic_gross_dates_stuff
+	  
+	  IF OBJECT_ID('tempdb..#generic_dates_stuff_11') IS NOT NULL
+        DROP TABLE #generic_dates_stuff_11
+
+	  IF OBJECT_ID('tempdb..#generic_dates_stuff_22') IS NOT NULL
+        DROP TABLE #generic_dates_stuff_22
 
       CREATE TABLE #tmp_iwrc_tab
         (
@@ -175,11 +183,11 @@ BEGIN
            PRIMARY KEY(table_id)
         )
 
-      CREATE INDEX Ix_tmp_iwrc_tab_pay_sheet_id
-        ON #tmp_iwrc_tab(pay_sheet_id)
+      --CREATE INDEX Ix_tmp_iwrc_tab_pay_sheet_id
+      --  ON #tmp_iwrc_tab(pay_sheet_id)
 
-      CREATE INDEX Ix_tmp_iwrc_tab_pay_sheet_id_rownum
-        ON #tmp_iwrc_tab(pay_sheet_id, rownum)
+      --CREATE INDEX Ix_tmp_iwrc_tab_pay_sheet_id_rownum
+      --  ON #tmp_iwrc_tab(pay_sheet_id, rownum)
 
       CREATE TABLE #tmp_iwr_tx
         (
@@ -203,11 +211,11 @@ BEGIN
            PRIMARY KEY(table_id)
         )
 
-      CREATE INDEX Ix_tmp_iwr_tx_pay_sheet_id
-        ON #tmp_iwr_tx(pay_sheet_id)
+      --CREATE INDEX Ix_tmp_iwr_tx_pay_sheet_id
+      --  ON #tmp_iwr_tx(pay_sheet_id)
 
-      CREATE INDEX Ix_tmp_iwr_tx_pay_sheet_id_rownum_tx_type
-        ON #tmp_iwr_tx(pay_sheet_id, rownum, tx_type)
+      --CREATE INDEX Ix_tmp_iwr_tx_pay_sheet_id_rownum_tx_type
+      --  ON #tmp_iwr_tx(pay_sheet_id, rownum, tx_type)
 
       CREATE TABLE #tmp_iwr_keys
         (
@@ -220,9 +228,9 @@ BEGIN
            PRIMARY KEY(table_id)
         )
 
-      CREATE INDEX Ix_tmp_iwr_keys_pay_sheet_id
-        ON #tmp_iwr_keys(pay_sheet_id)
-        INCLUDE (Is_corp, Eor_employee_id, Client_prod_job_num_id)
+      --CREATE INDEX Ix_tmp_iwr_keys_pay_sheet_id
+      --  ON #tmp_iwr_keys(pay_sheet_id)
+      --  INCLUDE (Is_corp, Eor_employee_id, Client_prod_job_num_id)
 
       CREATE TABLE #tmp_chk_seq
         (
@@ -231,8 +239,8 @@ BEGIN
            PRIMARY KEY(pay_sheet_id)
         )
 
-      CREATE INDEX Ix_tmp_chk_seq_pay_sheet_id_payment
-        ON #tmp_chk_seq(pay_sheet_id, ps_payment_id)
+      --CREATE INDEX Ix_tmp_chk_seq_pay_sheet_id_payment
+      --  ON #tmp_chk_seq(pay_sheet_id, ps_payment_id)
 
       CREATE TABLE #tmp_iwr_register
         (
@@ -271,7 +279,7 @@ BEGIN
            res_statetaxfiling     VARCHAR(MAX),
            other_statetaxfiling   VARCHAR(MAX),
            pay_date               DATE DEFAULT NULL,
-		   check_date             DATE DEFAULT NULL,
+			check_date             DATE DEFAULT NULL,
            invoice_group_id       BIGINT DEFAULT '0' NOT NULL,
            client_prod_job_num_id INT NULL,
            prod_job_num           VARCHAR(15) DEFAULT '' NOT NULL,
@@ -284,7 +292,7 @@ BEGIN
            work_states            VARCHAR(2000),
            min_work_date          DATE,
            max_work_date          DATE,
-           work_days              VARCHAR(2000),
+           --work_days              VARCHAR(2000),
            ps_payment_id          BIGINT DEFAULT NULL,
            payment_type           VARCHAR(1) DEFAULT NULL,
            check_number           VARCHAR(40) DEFAULT NULL,
@@ -301,9 +309,9 @@ BEGIN
         --    PRIMARY KEY (pay_sheet_id),
         )
 
-      CREATE INDEX Ix_tmp_iwr_register_pay_sheet_id
-        ON #tmp_iwr_register(pay_sheet_id)
-        INCLUDE (Ps_payment_id, Check_number)
+      --CREATE INDEX Ix_tmp_iwr_register_pay_sheet_id
+      --  ON #tmp_iwr_register(pay_sheet_id)
+      --  INCLUDE (Ps_payment_id, Check_number)
 
       CREATE TABLE #tmp_gross_lines
         (
@@ -334,32 +342,32 @@ BEGIN
            client_id              BIGINT
         )
 
-      CREATE INDEX Ix_#tmp_gross_lines_pay_sheet_id
-        ON #tmp_gross_lines(pay_sheet_id)
+      --CREATE INDEX Ix_#tmp_gross_lines_pay_sheet_id
+      --  ON #tmp_gross_lines(pay_sheet_id)
 
       CREATE TABLE #tmp_tcg_work_date_pay_sheets
         (
            pay_sheet_id INT
         )
 
-      CREATE INDEX Ix_#tmp_tcg_work_date_pay_sheets_pay_sheet_id
-        ON #tmp_tcg_work_date_pay_sheets(pay_sheet_id)
+      --CREATE INDEX Ix_#tmp_tcg_work_date_pay_sheets_pay_sheet_id
+      --  ON #tmp_tcg_work_date_pay_sheets(pay_sheet_id)
 
       CREATE TABLE #tmp_tcg_cpjn_pay_sheets
         (
            pay_sheet_id INT
         )
 
-      CREATE INDEX Ix_#tmp_tcg_cpjn_pay_sheets_pay_sheet_id
-        ON #tmp_tcg_cpjn_pay_sheets(pay_sheet_id)
+      --CREATE INDEX Ix_#tmp_tcg_cpjn_pay_sheets_pay_sheet_id
+      --  ON #tmp_tcg_cpjn_pay_sheets(pay_sheet_id)
 
       CREATE TABLE #tmp_pay_sheets
         (
            pay_sheet_id INT
         )
 
-      CREATE INDEX Ix_#tmp_pay_sheets_pay_sheet_id
-        ON #tmp_pay_sheets(pay_sheet_id)
+      --CREATE INDEX Ix_#tmp_pay_sheets_pay_sheet_id
+      --  ON #tmp_pay_sheets(pay_sheet_id)
 
       CREATE TABLE #tmp_client_id
         (
@@ -398,8 +406,9 @@ BEGIN
         BEGIN
             --Gross
             INSERT INTO #tmp_gross_lines
-            SELECT *
-            FROM   (SELECT     tcg.timecard_header_id,
+            --SELECT *
+            --FROM   (
+				   SELECT     tcg.timecard_header_id,
                                ps.eor_employee_id,
                                COALESCE(tcg.client_prod_job_num_id, tcd.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
                                tcg.work_start_date,
@@ -453,8 +462,9 @@ BEGIN
                                                                      AND cont_type.is_deleted = 0
                     WHERE      ps.invoice_group_id = @P_Invoice_Group_From
                                AND tcg.is_deleted = 0
-                    UNION ALL
-                    SELECT     tce.timecard_header_id,
+                   -- UNION ALL
+                    INSERT INTO #tmp_gross_lines
+					SELECT     tce.timecard_header_id,
                                ps.eor_employee_id,
                                COALESCE(tce.client_prod_job_num_id, tch.client_prod_job_num_id) AS Client_Prod_Job_Num_Id,
                                tce.expense_date,
@@ -505,7 +515,8 @@ BEGIN
                     WHERE      ps.invoice_group_id = @P_Invoice_Group_From
                                AND tce.is_deleted = 0
                                AND ISNULL(tch.timecard_type_id, 0) != 5
-                    UNION ALL
+                   -- UNION ALL
+				   INSERT INTO #tmp_gross_lines
                     SELECT     tco.timecard_header_id,
                                ps.eor_employee_id,
                                tch.client_prod_job_num_id,
@@ -556,7 +567,8 @@ BEGIN
                                                                      AND cont_type.is_deleted = 0
                     WHERE      ps.invoice_group_id = @P_Invoice_Group_From
                                AND tco.is_deleted = 0
-                               AND ISNULL(tch.timecard_type_id, 0) != 5) AS tmp_tcg
+                               AND ISNULL(tch.timecard_type_id, 0) != 5
+							   --) AS tmp_tcg
         END
       ELSE IF (@P_Is_Gtn_Process = 0)
         BEGIN
@@ -752,8 +764,9 @@ BEGIN
 
             --Gross
             INSERT INTO #tmp_gross_lines
-            SELECT *
-            FROM   (SELECT          Tch.timecard_header_id,
+            --SELECT *
+            --FROM   (
+					SELECT          Tch.timecard_header_id,
                                     Tch.eor_employee_id,
                                     COALESCE(Tcg.client_prod_job_num_id, Tcd.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
                                     ISNULL(Tcg.work_start_date, Tcd.g_date) AS Work_start_date,
@@ -806,8 +819,9 @@ BEGIN
                     LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON Cont_type.contract_type_id = Proj.contract_type_id
                                                                           AND Cont_type.is_deleted = 0
                     WHERE           Tch.is_deleted = 0
-                    UNION ALL
+                   -- UNION ALL
                     --Hour card expenses with no timecard day
+					INSERT INTO #tmp_gross_lines
                     SELECT          Tch.timecard_header_id,
                                     Tch.eor_employee_id,
                                     COALESCE(Tcg.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
@@ -860,7 +874,8 @@ BEGIN
                     WHERE           Tch.is_deleted = 0
                                     AND Tcg.timecard_day_id IS NULL
                     --Expenses
-                    UNION ALL
+                    --UNION ALL
+					INSERT INTO #tmp_gross_lines
                     SELECT          Tch.timecard_header_id,
                                     Tch.eor_employee_id,
                                     COALESCE(Tce.client_prod_job_num_id, Tch.client_prod_job_num_id) AS Client_prod_job_num_id,
@@ -913,7 +928,8 @@ BEGIN
                     WHERE           Tch.is_deleted = 0
                                     AND ISNULL(Tch.timecard_type_id, 0) != 5
                     --Other Pay
-                    UNION ALL
+                    --UNION ALL
+					INSERT INTO #tmp_gross_lines
                     SELECT          Tch.timecard_header_id,
                                     Tch.eor_employee_id,
                                     Tch.client_prod_job_num_id AS Client_prod_job_num_id,
@@ -964,7 +980,8 @@ BEGIN
                     LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON Cont_type.contract_type_id = Proj.contract_type_id
                                                                           AND Cont_type.is_deleted = 0
                     WHERE           Tch.is_deleted = 0
-                                    AND ISNULL(Tch.timecard_type_id, 0) != 5) AS A
+                                    AND ISNULL(Tch.timecard_type_id, 0) != 5
+									--) AS A
         END
 
       --  Grab the keys
@@ -1381,10 +1398,23 @@ BEGIN
       WHERE  pay_gross = 0
 
       --  sequence number within the pay sheet
-      UPDATE #tmp_iwr_tx
-      SET    rownum = T2.rownumber
-      FROM   #tmp_iwr_tx t1
-             INNER JOIN (SELECT ROW_NUMBER()
+         --UPDATE #tmp_iwr_tx
+      --SET    rownum = T2.rownumber
+      --FROM   #tmp_iwr_tx t1
+      --       INNER JOIN (SELECT ROW_NUMBER()
+      --                            OVER(
+      --                              PARTITION BY pay_sheet_id, tx_type
+      --                              ORDER BY table_id) Rownumber,
+      --                          pay_sheet_id,
+      --                          tx_type,
+      --                          table_id
+      --                   FROM   #tmp_iwr_tx) t2 ON T1.pay_sheet_id = T2.pay_sheet_id
+      --                                             AND T1.tx_type = T2.tx_type
+      --                                             AND T1.table_id = T2.table_id
+			;with cte as 
+			(select t1.rownum as rownum, t2.rownumber as rownumber 
+             from #tmp_iwr_tx t1
+				 INNER JOIN (SELECT ROW_NUMBER()
                                   OVER(
                                     PARTITION BY pay_sheet_id, tx_type
                                     ORDER BY table_id) Rownumber,
@@ -1393,7 +1423,9 @@ BEGIN
                                 table_id
                          FROM   #tmp_iwr_tx) t2 ON T1.pay_sheet_id = T2.pay_sheet_id
                                                    AND T1.tx_type = T2.tx_type
-                                                   AND T1.table_id = T2.table_id
+                                                   AND T1.table_id = T2.table_id)
+												   update cte set rownum=rownumber
+
 
       --  create cross-tab result set (Pay and Ded items side-by-side)
       INSERT #tmp_iwrc_tab
@@ -1436,33 +1468,121 @@ BEGIN
         T1.pay_sheet_id,
         COALESCE(T1.rownum, T2.rownum)
 
-      UPDATE #tmp_iwrc_tab
-      SET    pay_type_code = T1.pay_type_code,
-             is_negative = T1.is_negative,
-             work_state = T1.work_state,
-             pay_units = T1.pay_units,
-             pay_rate = T1.pay_rate,
-             pay_gross = T1.pay_gross,
-             pay_taxable_gross = T1.pay_taxable_gross,
-             pay_nontaxable_gross = T1.pay_nontaxable_gross,
-             pay_taxable_units = T1.pay_taxable_units,
-             pay_nontaxable_units = T1.pay_nontaxable_units
+          --UPDATE #tmp_iwrc_tab
+      --SET    pay_type_code = T1.pay_type_code,
+      --       is_negative = T1.is_negative,
+      --       work_state = T1.work_state,
+      --       pay_units = T1.pay_units,
+      --       pay_rate = T1.pay_rate,
+      --       pay_gross = T1.pay_gross,
+      --       pay_taxable_gross = T1.pay_taxable_gross,
+      --       pay_nontaxable_gross = T1.pay_nontaxable_gross,
+      --       pay_taxable_units = T1.pay_taxable_units,
+      --       pay_nontaxable_units = T1.pay_nontaxable_units
+      --FROM   #tmp_iwrc_tab tr,
+      --       #tmp_iwr_tx t1
+      --WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
+      --       AND Tr.rownum = T1.rownum
+      --       AND T1.tx_type = 'PAY'
+/* OLD CODE
+	;with cte1 as(
+	select tr.pay_type_code as a, T1.pay_type_code,
+             tr.is_negative as b, T1.is_negative,
+             tr.work_state as c, T1.work_state,
+             tr.pay_units as d, T1.pay_units,
+             tr.pay_rate as e, T1.pay_rate,
+             tr.pay_gross as f, T1.pay_gross,
+             tr.pay_taxable_gross as g, T1.pay_taxable_gross,
+             tr.pay_nontaxable_gross as h, T1.pay_nontaxable_gross,
+             tr.pay_taxable_units as i, T1.pay_taxable_units,
+             tr.pay_nontaxable_units as j, T1.pay_nontaxable_units
+			  FROM   #tmp_iwrc_tab tr,
+             #tmp_iwr_tx t1
+      WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
+             AND Tr.rownum = T1.rownum
+             AND T1.tx_type = 'PAY')
+			 update cte1 set 
+			 a= pay_type_code,
+             b=is_negative,
+             c= work_state,
+             d= pay_units,
+             e= pay_rate,
+             f= pay_gross,
+             g= pay_taxable_gross,
+             h= pay_nontaxable_gross,
+             i= pay_taxable_units,
+             j= pay_nontaxable_units
+*/
+      --UPDATE #tmp_iwrc_tab
+      --SET    ded_type_code = T1.pay_type_code,
+      --       ded_units = T1.pay_units,
+      --       ded_rate = T1.pay_rate,
+      --       ded_gross = T1.pay_gross
+      --FROM   #tmp_iwrc_tab tr,
+      --       #tmp_iwr_tx t1
+      --WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
+      --       AND Tr.rownum = T1.rownum
+      --       AND T1.tx_type = 'DED'
+/* OLD CODE
+		;with cte2 as (
+		select tr.ded_type_code as a, T1.pay_type_code,
+             tr.ded_units as b, T1.pay_units,
+             tr.ded_rate as c, T1.pay_rate,
+             tr.ded_gross as d, T1.pay_gross
       FROM   #tmp_iwrc_tab tr,
              #tmp_iwr_tx t1
       WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
              AND Tr.rownum = T1.rownum
-             AND T1.tx_type = 'PAY'
+             AND T1.tx_type = 'DED')
+			 update cte2 set  a= pay_type_code,
+							 b= pay_units,
+							c= pay_rate,
+							 d=pay_gross
 
-      UPDATE #tmp_iwrc_tab
-      SET    ded_type_code = T1.pay_type_code,
-             ded_units = T1.pay_units,
-             ded_rate = T1.pay_rate,
-             ded_gross = T1.pay_gross
-      FROM   #tmp_iwrc_tab tr,
-             #tmp_iwr_tx t1
-      WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
-             AND Tr.rownum = T1.rownum
-             AND T1.tx_type = 'DED'
+*/
+
+	;with cte1 as(
+	select tr.pay_type_code as a, T1.pay_type_code,
+             tr.is_negative as b, T1.is_negative,
+             tr.work_state as c, T1.work_state,
+             tr.pay_units as d, T1.pay_units,
+             tr.pay_rate as e, T1.pay_rate,
+             tr.pay_gross as f, T1.pay_gross,
+             tr.pay_taxable_gross as g, T1.pay_taxable_gross,
+             tr.pay_nontaxable_gross as h, T1.pay_nontaxable_gross,
+             tr.pay_taxable_units as i, T1.pay_taxable_units,
+             tr.pay_nontaxable_units as j, T1.pay_nontaxable_units
+			  FROM   #tmp_iwrc_tab tr
+             INNER JOIN #tmp_iwr_tx t1 ON Tr.pay_sheet_id = T1.pay_sheet_id 
+										AND Tr.rownum = T1.rownum
+             WHERE T1.tx_type = 'PAY')
+			 update cte1 set 
+			 a= pay_type_code,
+             b=is_negative,
+             c= work_state,
+             d= pay_units,
+             e= pay_rate,
+             f= pay_gross,
+             g= pay_taxable_gross,
+             h= pay_nontaxable_gross,
+             i= pay_taxable_units,
+             j= pay_nontaxable_units
+
+
+		;with cte2 as (
+		select tr.ded_type_code as a, T1.pay_type_code,
+             tr.ded_units as b, T1.pay_units,
+             tr.ded_rate as c, T1.pay_rate,
+             tr.ded_gross as d, T1.pay_gross
+      FROM   #tmp_iwrc_tab tr
+      INNER JOIN #tmp_iwr_tx t1 ON Tr.pay_sheet_id = T1.pay_sheet_id
+								AND Tr.rownum = T1.rownum
+             WHERE T1.tx_type = 'DED')
+			 update cte2 set  a= pay_type_code,
+							 b= pay_units,
+							c= pay_rate,
+							 d=pay_gross
+
 
       --	-------------------------------------
       --	allowances for res state, work states
@@ -1478,8 +1598,8 @@ BEGIN
            info_date       DATETIME
         )
 
-      CREATE INDEX Ix_zz_ig_employee_states_eor_employee_id
-        ON #tmp_ig_employee_states(eor_employee_id ASC, state)
+      --CREATE INDEX Ix_zz_ig_employee_states_eor_employee_id
+      --  ON #tmp_ig_employee_states(eor_employee_id ASC, state)
 
       INSERT INTO #tmp_ig_employee_states
                   (eor_employee_id,
@@ -1674,18 +1794,10 @@ BEGIN
       INTO   #tmp_concated_fields
       FROM   #tmp_iwr_keys O_iwr_keys
 
-      CREATE INDEX Ix_#tmp_concated_fields_pay_sheet_id
-        ON #tmp_concated_fields(pay_sheet_id)
-        INCLUDE(Occ_description, Unionlocal, Work_states, Client_name, Proj_name, Client_type, Job_number, Emp_addr_state, W4_parms, Res_state_w4_parms, Invoices, Batches)
+      --CREATE INDEX Ix_#tmp_concated_fields_pay_sheet_id
+      --  ON #tmp_concated_fields(pay_sheet_id)
+      --  INCLUDE(Occ_description, Unionlocal, Work_states, Client_name, Proj_name, Client_type, Job_number, Emp_addr_state, W4_parms, Res_state_w4_parms, Invoices, Batches)
 
-      SELECT pay_sheet_id,
-             work_start_date AS min_work_date,
-             work_end_date AS max_work_date,
-             ROW_NUMBER()
-               OVER(
-                 ORDER BY pay_sheet_id) AS rownum
-      INTO   #tmp_pay_sheet_emp_work_dates
-      FROM   #tmp_gross_lines
 
       CREATE TABLE #generic_gross_dates_stuff
         (
@@ -1696,86 +1808,86 @@ BEGIN
            dy              INT
         )
 
-      SET @V_Pay_Sheets=(SELECT COUNT(*)
-                         FROM   #tmp_pay_sheet_emp_work_dates)
+     -- SET @V_Pay_Sheets=(SELECT COUNT(*)
+     --                    FROM   #tmp_pay_sheet_emp_work_dates)
 
-      WHILE @J <= @V_Pay_Sheets
-        BEGIN
-            SELECT @V_Min_Work_Date = min_work_date,
-                   @V_Max_Work_Date = max_work_date
-            FROM   #tmp_pay_sheet_emp_work_dates
-            WHERE  rownum = @J
+     ---- WHILE @J <= @V_Pay_Sheets
+     --   BEGIN
+     --       SELECT @V_Min_Work_Date = min_work_date,
+     --              @V_Max_Work_Date = max_work_date
+     --       FROM   #tmp_pay_sheet_emp_work_dates
+     --       WHERE  rownum = @J
 
-            SET @V_Date_Diff= DATEDIFF(DAY, @V_Min_Work_Date, @V_Max_Work_Date)
+     --       SET @V_Date_Diff= DATEDIFF(DAY, @V_Min_Work_Date, @V_Max_Work_Date)
 
-            WHILE @I <= @V_Date_Diff
-              BEGIN
-                  INSERT INTO #generic_gross_dates_stuff
-                  SELECT DISTINCT
-                         pay_sheet_id,
-                         DATEADD(DAY, @I, @V_Min_Work_Date),
-                         DATENAME(DAY, DATEADD(DAY, @I, @V_Min_Work_Date)) AS dt,
-                         MONTH(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dm,
-                         YEAR(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dy
-                  FROM   #tmp_pay_sheet_emp_work_dates
-                  WHERE  rownum = @J
+     --      -- WHILE @I <= @V_Date_Diff
+     --         BEGIN
+     --             INSERT INTO #generic_gross_dates_stuff
+     --             SELECT DISTINCT
+     --                    pay_sheet_id,
+     --                    DATEADD(DAY, @I, @V_Min_Work_Date),
+     --                    DATENAME(DAY, DATEADD(DAY, @I, @V_Min_Work_Date)) AS dt,
+     --                    MONTH(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dm,
+     --                    YEAR(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dy
+     --             FROM   #tmp_pay_sheet_emp_work_dates
+     --            -- WHERE  rownum = @J
 
-                  SET @I=@I + 1
-              END
+     --            -- SET @I=@I + 1
+     --         END
 
-            SET @I=0
-            SET @J=@J + 1
-        END
+     --       --SET @I=0
+     --       --SET @J=@J + 1
+     --   END
 
-      SELECT DISTINCT
-             *
-      INTO   #generic_dates_stuff
-      FROM   #generic_gross_dates_stuff
+      --SELECT DISTINCT
+      --       *
+      --INTO   #generic_dates_stuff
+      --FROM   #generic_gross_dates_stuff
 
-      SELECT DISTINCT
-             t2.pay_sheet_id,
-             DENSE_RANK()
-               OVER(
-                 ORDER BY dy, dm) AS rk,
-             dy,
-             CONCAT(' ', dm, '/', STUFF((SELECT CONCAT(', ', dt)
-                                         FROM   #generic_dates_stuff AS t1
-                                         WHERE  t1.pay_sheet_id = t2.pay_sheet_id
-                                                AND t1.dm = t2.dm
-                                                AND t1.dy = t2.dy
-                                         GROUP  BY
-                                          dt
-                                         ORDER  BY
-                                          CONVERT(INT, dt)
-                                         FOR XML PATH('')), 1, 1, '')) AS returnval
-      INTO   #generic_dates_stuff2
-      FROM   #generic_dates_stuff AS t2
+      --SELECT DISTINCT
+      --       t2.pay_sheet_id,
+      --       DENSE_RANK()
+      --         OVER(
+      --           ORDER BY dy, dm) AS rk,
+      --       dy,
+      --       CONCAT(' ', dm, '/', STUFF((SELECT CONCAT(', ', dt)
+      --                                   FROM   #generic_dates_stuff AS t1
+      --                                   WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+      --                                          AND t1.dm = t2.dm
+      --                                          AND t1.dy = t2.dy
+      --                                   GROUP  BY
+      --                                    dt
+      --                                   ORDER  BY
+      --                                    CONVERT(INT, dt)
+      --                                   FOR XML PATH('')), 1, 1, '')) AS returnval
+      --INTO   #generic_dates_stuff2
+      --FROM   #generic_dates_stuff AS t2
 
-      SELECT DISTINCT
-             pay_sheet_id,
-             DENSE_RANK()
-               OVER(
-                 ORDER BY dy) AS rk,
-             CONCAT(STUFF((SELECT CONCAT(',', t1.returnval)
-                           FROM   #generic_dates_stuff2 t1
-                           WHERE  t1.pay_sheet_id = t2.pay_sheet_id
-                                  AND t1.dy = t2.dy
-                           ORDER  BY
-                            rk
-                           FOR XML PATH('')), 1, 1, ''), '/', dy) AS returnval
-      INTO   #generic_dates_stuff3
-      FROM   #generic_dates_stuff2 t2
+      --SELECT DISTINCT
+      --       pay_sheet_id,
+      --       DENSE_RANK()
+      --         OVER(
+      --           ORDER BY dy) AS rk,
+      --       CONCAT(STUFF((SELECT CONCAT(',', t1.returnval)
+      --                     FROM   #generic_dates_stuff2 t1
+      --                     WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+      --                            AND t1.dy = t2.dy
+      --                     ORDER  BY
+      --                      rk
+      --                     FOR XML PATH('')), 1, 1, ''), '/', dy) AS returnval
+      --INTO   #generic_dates_stuff3
+      --FROM   #generic_dates_stuff2 t2
 
-      SELECT DISTINCT
-             t2.pay_sheet_id,
-             STUFF((SELECT CONCAT(',', t1.returnval)
-                    FROM   #generic_dates_stuff3 t1
-                    WHERE  t1.pay_sheet_id = t2.pay_sheet_id
-                    ORDER  BY
-                     rk
-                    FOR XML PATH('')), 1, 1, '') AS returnval
-      INTO   #generic_dates_stuff4
-      FROM   #generic_dates_stuff3 t2
+      --SELECT DISTINCT
+      --       t2.pay_sheet_id,
+      --       STUFF((SELECT CONCAT(',', t1.returnval)
+      --              FROM   #generic_dates_stuff3 t1
+      --              WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+      --              ORDER  BY
+      --               rk
+      --              FOR XML PATH('')), 1, 1, '') AS returnval
+      --INTO   #generic_dates_stuff4
+      --FROM   #generic_dates_stuff3 t2
 
       SELECT     iwr_keys.pay_sheet_id,
                  SUM(IIF(pp.payment_type = 'C'
@@ -1809,7 +1921,6 @@ BEGIN
       --  ---------------------------------
       --  pay sheet header data
       --  ---------------------------------
-
       INSERT #tmp_iwr_register
       SELECT     DISTINCT
                  #tmp_Iwr_Keys.pay_sheet_id AS Pay_sheet_id,
@@ -1910,7 +2021,9 @@ BEGIN
                  END AS Is_corp,
                  Emp_type.[description] AS Employee_type,
                  Eor_emp_addr.[state] AS Res_state,
-                 W4lu.[description] AS Filing_status,
+                 --W4lu.[description] AS Filing_status,
+				 CASE WHEN w4_fed.is_fwt_exempt = 1
+                           AND w4_fed.exempt_expiry >= ps.pay_date THEN 'Exempt' ELSE W4lu.[description] end AS Filing_status,
                  W4_fed.num_allowances AS Num_allowances,
                  CONCAT('<SPAN STYLE="white-space: pre">', REPLACE(SUBSTRING(ISNULL('Res State:', '') + REPLICATE('^', 15), 1, 15), '^', '&nbsp;'), '<b>',
                  REPLACE(SUBSTRING(
@@ -1949,7 +2062,7 @@ BEGIN
                  conc_fields.work_states,
                  ps_work_dates.min_work_date AS Min_work_date,
                  ps_work_dates.max_work_date AS Max_work_date,
-                 work_days.returnval AS Work_days,
+                 --work_days.returnval AS Work_days,
                  NULL AS Ps_payment_id,
                  NULL AS Payment_type,
                  NULL AS Check_number,
@@ -2048,13 +2161,12 @@ BEGIN
       LEFT JOIN  #tmp_concated_fields conc_fields ON conc_fields.pay_sheet_id = Ps.pay_sheet_id
       LEFT JOIN  #tmp_check_dd_amount cd_amount ON cd_amount.pay_sheet_id = #tmp_Iwr_Keys.pay_sheet_id
       LEFT JOIN  #tmp_ps_work_dates ps_work_dates ON ps_work_dates.pay_sheet_id = #tmp_Iwr_Keys.pay_sheet_id
-      LEFT JOIN  #generic_dates_stuff4 work_days ON --work_days.eor_employee_id = #tmp_Iwr_Keys.eor_employee_id
-      --AND 
-      work_days.pay_sheet_id = #tmp_Iwr_Keys.pay_sheet_id
+      --LEFT JOIN  #generic_dates_stuff4 work_days ON --work_days.eor_employee_id = #tmp_Iwr_Keys.eor_employee_id
+      ----AND 
+      --work_days.pay_sheet_id = #tmp_Iwr_Keys.pay_sheet_id
 
       --  payments (much better perf. as a separate update)
       --  find first payment for each pay_sheet (incl reissue)
-
       INSERT #tmp_chk_seq
       SELECT     #tmp_Iwr_Keys.pay_sheet_id,
                  MIN(COALESCE(Paymentreissue.ps_payment_id, Payment.ps_payment_id)) AS Ps_payment_id
@@ -2071,15 +2183,28 @@ BEGIN
       GROUP      BY
         #tmp_Iwr_Keys.pay_sheet_id
 
-      UPDATE #tmp_iwr_register
-      SET    ps_payment_id = #tmp_Chk_Seq.ps_payment_id,
-             payment_type = Payment.payment_type,
-             check_number = ISNULL(CAST(Payment.check_number AS VARCHAR), 'N/A'),
-             check_status = Payment.payment_status
-      FROM   #tmp_iwr_register reg
+      --UPDATE #tmp_iwr_register
+      --SET    ps_payment_id = #tmp_Chk_Seq.ps_payment_id,
+      --       payment_type = Payment.payment_type,
+      --       check_number = ISNULL(CAST(Payment.check_number AS VARCHAR), 'N/A'),
+      --       check_status = Payment.payment_status
+      --FROM   #tmp_iwr_register reg
+      --       INNER JOIN #tmp_chk_seq ON Reg.pay_sheet_id = #tmp_Chk_Seq.pay_sheet_id
+      --       INNER JOIN Capspay.Ps_Payment payment ON #tmp_Chk_Seq.ps_payment_id = Payment.ps_payment_id
+      --                                                AND Payment.is_deleted = 0
+		;with cte3 as (
+		select reg.ps_payment_id as a,  #tmp_Chk_Seq.ps_payment_id,
+             reg.payment_type as b, Payment.payment_type,
+             reg.check_number as c,  Payment.check_number ,
+             reg.check_status as d, Payment.payment_status
+		FROM   #tmp_iwr_register reg
              INNER JOIN #tmp_chk_seq ON Reg.pay_sheet_id = #tmp_Chk_Seq.pay_sheet_id
              INNER JOIN Capspay.Ps_Payment payment ON #tmp_Chk_Seq.ps_payment_id = Payment.ps_payment_id
-                                                      AND Payment.is_deleted = 0
+                                                      AND Payment.is_deleted = 0)
+					update cte3 set a = ps_payment_id,
+									b= payment_type,
+									c= ISNULL(CAST(check_number AS VARCHAR), 'N/A'),
+									d = payment_status
 
 	   UPDATE #tmp_iwr_register
 	   SET    check_number = ps.Check_Number
@@ -2099,8 +2224,7 @@ BEGIN
                  #tmp_Iwr_Register.ssn,
                  #tmp_Iwr_Register.payee,
                  #tmp_Iwr_Register.pay_date,
-				 #tmp_Iwr_Register.check_date,
-                 Payment.ps_payment_id,
+				 #tmp_Iwr_Register.check_date,                 Payment.ps_payment_id,
                  Payment.payment_type,
                  ISNULL(CONVERT(VARCHAR, Payment.check_number), 'N/A') AS Check_number,
                  Payment.payment_status AS Check_status,
@@ -2115,7 +2239,157 @@ BEGIN
                  AND Payment.ps_payment_void_from_id IS NULL
                  AND Payment.payment_type = 'C'
 
-      --  final resultset
+	 
+	-- SELECT DISTINCT pay_sheet_id INTO #temp FROM #tmp_iwr_register
+
+	     --  SELECT pay_sheet_id,
+      --       work_start_date AS min_work_date,
+      --       work_end_date AS max_work_date,
+      --       ROW_NUMBER()
+      --         OVER(
+      --           ORDER BY pay_sheet_id) AS rownum
+      --INTO   #tmp_pay_sheet_emp_work_dates
+      --FROM   #tmp_gross_lines
+	 
+	-- SELECT pay_sheet_id, work_start_date, work_end_date FROM #tmp_gross_lines
+
+	 SELECT  DISTINCT Pay_Sheet_Id,Work_Start_Date,DAY(Work_Start_Date) AS dt,
+				MONTH(Work_Start_Date) AS dm, YEAR(Work_Start_Date) AS dy
+				INTO #generic_dates_stuff_11
+                FROM #tmp_gross_lines WHERE work_start_date=work_end_date
+				ORDER BY
+                Work_Start_Date
+
+	 SELECT pay_sheet_id,
+             work_start_date AS min_work_date,
+             work_end_date AS max_work_date,
+             ROW_NUMBER()
+               OVER(
+                 ORDER BY pay_sheet_id) AS rownum
+      INTO   #tmp_pay_sheet_emp_work_dates
+      FROM   #tmp_gross_lines WHERE work_start_date<>work_end_date
+
+	  --DECLARE @V_Pay_Sheets INT
+   --   DECLARE @V_Min_Work_Date DATE
+   --   DECLARE @V_Max_Work_Date DATE
+   --   DECLARE @V_Date_Diff INT
+   --   DECLARE @I INT=0
+   --   DECLARE @J INT=0
+   --   DECLARE @Sql NVARCHAR(MAX);
+
+         CREATE TABLE #generic_dates_stuff_22
+        (
+           pay_sheet_id    BIGINT,
+           work_start_date DATE,
+           dt              INT,
+           dm              INT,
+           dy              INT
+        )
+
+      SET @V_Pay_Sheets=(SELECT COUNT(*)
+                         FROM   #tmp_pay_sheet_emp_work_dates)
+
+      WHILE @J <= @V_Pay_Sheets
+        BEGIN
+            SELECT @V_Min_Work_Date = min_work_date,
+                   @V_Max_Work_Date = max_work_date
+            FROM   #tmp_pay_sheet_emp_work_dates
+            WHERE  rownum = @J
+
+            SET @V_Date_Diff= DATEDIFF(DAY, @V_Min_Work_Date, @V_Max_Work_Date)
+
+            WHILE @I <= @V_Date_Diff
+              BEGIN
+                 INSERT INTO #generic_dates_stuff_22 
+                  SELECT DISTINCT
+                         pay_sheet_id,
+                         DATEADD(DAY, @I, @V_Min_Work_Date)AS Work_Start_Date,
+                         DATENAME(DAY, DATEADD(DAY, @I, @V_Min_Work_Date)) AS dt,
+                         MONTH(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dm,
+                         YEAR(DATEADD(DAY, @I, @V_Min_Work_Date)) AS dy
+                    FROM   #tmp_pay_sheet_emp_work_dates
+                  WHERE  rownum = @J
+
+                  SET @I=@I + 1
+              END
+
+            SET @I=0
+            SET @J=@J + 1
+        END
+
+	;WITH cte AS (SELECT * FROM #generic_dates_stuff_11
+	UNION 
+	SELECT * FROM #generic_dates_stuff_22)
+	SELECT * INTO #generic_dates_stuff	 FROM cte		
+
+	SELECT DISTINCT
+             t2.pay_sheet_id,
+             DENSE_RANK()
+               OVER(
+                 ORDER BY dy, dm) AS rk,
+             dy,
+             CONCAT(' ', dm, '/', STUFF((SELECT CONCAT(', ', dt)
+                                         FROM   #generic_dates_stuff AS t1
+                                         WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+                                                AND t1.dm = t2.dm
+                                                AND t1.dy = t2.dy
+                                         GROUP  BY
+                                          dt
+                                         ORDER  BY
+                                          CONVERT(INT, dt)
+                                         FOR XML PATH('')), 1, 1, '')) AS returnval
+      INTO   #generic_dates_stuff2
+      FROM   #generic_dates_stuff AS t2
+
+      SELECT DISTINCT
+             pay_sheet_id,
+             DENSE_RANK()
+               OVER(
+                 ORDER BY dy) AS rk,
+             CONCAT(STUFF((SELECT CONCAT(',', t1.returnval)
+                           FROM   #generic_dates_stuff2 t1
+                           WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+                                  AND t1.dy = t2.dy
+                           ORDER  BY
+                            rk
+                           FOR XML PATH('')), 1, 1, ''), '/', dy) AS returnval
+      INTO   #generic_dates_stuff3
+      FROM   #generic_dates_stuff2 t2
+
+      SELECT DISTINCT
+             t2.pay_sheet_id,
+             STUFF((SELECT CONCAT(',', t1.returnval)
+                    FROM   #generic_dates_stuff3 t1
+                    WHERE  t1.pay_sheet_id = t2.pay_sheet_id
+                    ORDER  BY
+                     rk
+                    FOR XML PATH('')), 1, 1, '') AS work_days
+      INTO   #tmp_WorkDays
+      FROM   #generic_dates_stuff3 t2
+
+--SELECT DISTINCT Pay_Sheet_Id,t.month,year
+--,CONCAT(month, '/', STUFF((SELECT  ', ' + CAST(day AS VARCHAR(max)) [text()]
+--         FROM #t 
+--         WHERE Pay_Sheet_Id = t.Pay_Sheet_Id
+--		 AND month=t.month
+--		 AND year=t.year
+--		ORDER BY Work_Start_Date
+--         FOR XML PATH(''), TYPE)
+--        .value('.','NVARCHAR(MAX)'),1,2,' ')) work_days
+--		INTO #t1		
+--		FROM #t t
+--		ORDER BY t.year,t.month
+
+
+--SELECT DISTINCT Pay_Sheet_Id,
+--STUFF((SELECT ', ',CONCAT(CAST(work_days AS VARCHAR(max)),'/',year) AS work_days FROM #t1 t
+--		WHERE t.Pay_Sheet_Id=t1.Pay_Sheet_Id
+--		ORDER BY Pay_Sheet_Id,year
+--         FOR XML PATH(''), TYPE)
+--        .value('.','NVARCHAR(MAX)'),1,2,' ') AS work_days
+--INTO #temp1 FROM #t1 t1
+
+        --final resultset
       SELECT    #tmp_Iwr_Register.pay_sheet_id AS idpay_sheet,
                 #tmp_Iwr_Register.process_center_name,
                 #tmp_Iwr_Register.addr_line_1,
@@ -2164,7 +2438,7 @@ BEGIN
                 #tmp_Iwr_Register.work_states,
                 #tmp_Iwr_Register.min_work_date,
                 #tmp_Iwr_Register.max_work_date,
-                #tmp_Iwr_Register.work_days,
+                 t.work_days,
                 #tmp_Iwr_Register.ps_payment_id AS idps_payment,
                 #tmp_Iwr_Register.payment_type,
                 #tmp_Iwr_Register.check_number,
@@ -2197,9 +2471,10 @@ BEGIN
                                AND pay_sheet_id = #tmp_Iwr_Register.pay_sheet_id
                                AND ded_gross < 0), 0) AS prev_garn_amnt
       FROM      #tmp_iwr_register
+	 JOIN #tmp_WorkDays t ON t.Pay_Sheet_Id=#tmp_iwr_register.pay_sheet_id
       LEFT JOIN #tmp_chk_seq ON #tmp_Iwr_Register.pay_sheet_id = #tmp_Chk_Seq.pay_sheet_id
                                 AND #tmp_Iwr_Register.ps_payment_id = #tmp_Chk_Seq.ps_payment_id
-      LEFT JOIN #tmp_iwrc_tab ON #tmp_Iwr_Register.pay_sheet_id = #tmp_Iwrc_Tab.pay_sheet_id
+      LEFT JOIN #tmp_iwrc_tab ON #tmp_Iwr_Register.pay_sheet_id = #tmp_Iwrc_Tab.pay_sheet_id		
       ORDER     BY
         #tmp_Iwr_Register.order_by_1,
         #tmp_Iwr_Register.order_by_2,
@@ -2248,7 +2523,18 @@ BEGIN
 
       IF OBJECT_ID('tempdb..#tmp_ps_work_dates') IS NOT NULL
         DROP TABLE #tmp_ps_work_dates
+
+	  IF OBJECT_ID('tempdb..#tmp_WorkDays') IS NOT NULL
+        DROP TABLE #tmp_WorkDays
+
+	  IF OBJECT_ID('tempdb..#generic_dates_stuff_11') IS NOT NULL
+        DROP TABLE #generic_dates_stuff_11
+
+	  IF OBJECT_ID('tempdb..#generic_dates_stuff_22') IS NOT NULL
+        DROP TABLE #generic_dates_stuff_22
   ----------------------------------------------------------------------------------------------------
   END
 
-GO 
+GO
+
+
