@@ -243,16 +243,19 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 	
 	@Override
-	public void sendMailForForgotPassword(UserDto userDto, String email, String url) throws Exception {
+	public void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception {
 		logger.info("UserServiceImpl -> sendMailForForgotPassword");
-		String userId = userDto.getUserId();
 		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
 		str = AES.encrypt(str, "test");
 		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
 		String subject = "Reset Password Link for CapsPay";
 		String encodeURL = URLEncoder.encode(str, "UTF-8");
 		encodeURL = url+ "?"+encodeURL;
-		String message = "Dear "+ userDto.getFirstName() +","
+		String userName = userDto.getFirstName();
+		if( userName == null || userName.isEmpty()) {
+			userName = userId;
+		}
+		String message = "Dear "+ userName +","
 						 +"\n Please use below link to reset your password \n" +
 						 " \n" + encodeURL + "\n" +
 						 "Please note, the above reset password link will expire after 72 hours. For Support assistance, contact capspaysupport@capspayroll.com";

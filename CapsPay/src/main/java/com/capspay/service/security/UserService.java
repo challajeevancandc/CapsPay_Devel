@@ -39,8 +39,9 @@ public interface UserService {
 
 	boolean checkAuthorizationFromDB(String userId, String shortURL) throws Exception;
 
-	void sendMailForForgotPassword(UserDto userDto, String email, String url) throws Exception;
+	void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception;
 
 	UserDto getUserByUserName(String userId);
+
 	
 }
