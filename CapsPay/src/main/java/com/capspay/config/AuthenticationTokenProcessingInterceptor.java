@@ -153,6 +153,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			int urlId = URLDetails.getUrlIdByURL(shortURL);
 			// Checking Access from Redis
 			String key = userDto.getUserId() + "_" + urlId;
+			if(userDto.getUserId() == null) {
+				return false;
+			}
 			status = userService.checkAccessToAPI(key);
 			if(status == null) {
 				userService.updateRedisDataBySecurable(userDto);
@@ -232,7 +235,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					Boolean statusForAuth = false;
 					String userId = URLDecoder.decode(cookie.getValue(), "UTF-8");
 					try {
-						 
 						 statusForAuth = userService.checkAuthorizationForGtnRpt(userId, shortURL);
 					} catch (Exception e) {
 						statusForAuth = userService.checkAuthorizationFromDB(userId, shortURL);
