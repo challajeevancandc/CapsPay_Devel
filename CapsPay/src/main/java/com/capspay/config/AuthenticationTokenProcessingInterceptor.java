@@ -18,7 +18,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
 import com.capspay.dto.security.UserDto;
-import com.capspay.dto.security.UserSecurablesDto;
 import com.capspay.service.security.UserService;
 import com.capspay.service.security.impl.URLDetails;
 import com.capspay.utils.ApplicationConstants;
@@ -231,11 +230,12 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						&& (shortURL.contains("submitReportController")
 						|| shortURL.contains("gtnController"))) {
 					Boolean statusForAuth = false;
+					String userId = URLDecoder.decode(cookie.getValue(), "UTF-8");
 					try {
-						URLDecoder.decode(cookie.getValue(), "UTF-8");
-						 statusForAuth = userService.checkAuthorizationForGtnRpt(cookie.getValue(), shortURL);
+						 
+						 statusForAuth = userService.checkAuthorizationForGtnRpt(userId, shortURL);
 					} catch (Exception e) {
-						statusForAuth = userService.checkAuthorizationFromDB(cookie.getValue(), shortURL);
+						statusForAuth = userService.checkAuthorizationFromDB(userId, shortURL);
 					}
 					if(statusForAuth != null && statusForAuth == false) {
 						return false;
