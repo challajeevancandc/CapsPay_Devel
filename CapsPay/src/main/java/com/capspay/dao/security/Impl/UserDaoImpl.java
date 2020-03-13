@@ -153,4 +153,10 @@ public class UserDaoImpl implements UserDao {
 		params.put("userName", user);
 		sessionTemplate.update("userSqlMap.updateForgotPwdLinkExpired", params);
 	}
+	
+	@Override
+	public UserDto checkUserAdmin(String userId) throws Exception {
+		logger.info("UserDaoImpl -> checkUserAdmin");
+		return sessionTemplate.selectOne("userSqlMap.checkUserAdmin", userId);
+	}
 }

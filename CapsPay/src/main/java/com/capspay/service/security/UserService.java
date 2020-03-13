@@ -35,7 +35,7 @@ public interface UserService {
 
 	void deleteAllKeys() throws Exception;
 
-	boolean checkAuthorizationForGTN(String userId, String shortURL) throws Exception;
+	boolean checkAuthorizationForGtnRpt(String userId, String shortURL) throws Exception;
 
 	boolean checkAuthorizationFromDB(String userId, String shortURL) throws Exception;
 

@@ -366,9 +366,12 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 	
 	@Override
-	public boolean checkAuthorizationForGTN(String userId, String shortURL) throws Exception {
-		UserDto userDto = loginDao.getUserByUserName(userId);
+	public boolean checkAuthorizationForGtnRpt(String userId, String shortURL) throws Exception {
+		UserDto userDto = userDao.checkUserAdmin(userId);
 		Boolean status = false;
+		if(userDto == null) {
+			return false;
+		}
 		if(userDto.isAdmin()) {
 			return true;
 		} else {
@@ -392,8 +395,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 
 	@Override
 	public boolean checkAuthorizationFromDB(String userId, String shortURL) throws Exception {
-
-		UserDto userDto = loginDao.getUserByUserName(userId);
+		//Why it is pending request
+		UserDto userDto = userDao.checkUserAdmin(userId);
+		if(userDto == null) {
+			return false;
+		}
+		if(userDto.isAdmin() == true) {
+			return true;
+		}
 		Boolean status = false;
 		List<Integer> securables = new ArrayList<Integer>();
 		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userDto.getUserId());
