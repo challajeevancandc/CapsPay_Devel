@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 					if (result) {
 						Ext.Msg.show({
 							title : 'Success',
-							msg : 'Your password was reset successfully. One Time Password sent to your mail.',
+							msg : 'Your password was reset successfully. One Time Password sent to your email.',
 							buttons : Ext.Msg.OK,
 							// icon : Ext.Msg.Error,
 							fn : function(btn) {
