@@ -378,6 +378,7 @@
 		       1 AS isAdmin
 		FROM   CapsPay.Sys_Security_User ousr
 		WHERE  ousr.user_id = #{userId}
+		       AND ousr.Is_Deleted = 0
 		       AND EXISTS(SELECT DISTINCT
 		                         1
 		                  FROM   CapsPay.Sys_Security_User usr
@@ -393,6 +394,7 @@
 		       0 AS isAdmin
 		FROM   CapsPay.Sys_Security_User ousr
 		WHERE  ousr.user_id = #{userId}
+		       AND ousr.Is_Deleted = 0
 		       AND NOT EXISTS(SELECT DISTINCT
 		                             1
 		                      FROM   CapsPay.Sys_Security_User usr
