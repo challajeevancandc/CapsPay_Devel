@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 import javax.servlet.http.Cookie;
@@ -192,7 +193,15 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		UserDto userDto = loginService.getUserByUserName(userId);
 		if(userDto != null) {
 			String url = ((HttpServletRequest)request).getRequestURL().toString();
-			userService.sendMailForForgotPassword(userDto, userDto.getEmail(), url, userId);
+			CompletableFuture.runAsync(() -> {
+			    // calling email send service.
+				try {
+					userService.sendMailForForgotPassword(userDto, userDto.getEmail(), url, userId);
+				} catch (Exception e) {
+					logger.error("Error occurred while sending email");
+				}
+				
+			});
 		}
 		return ApplicationConstants.FORGOT_PWD_MESSAGE;
 	}
