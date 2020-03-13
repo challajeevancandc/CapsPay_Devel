@@ -377,7 +377,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		} else {
 			int urlId = URLDetails.getUrlIdByURL(shortURL);
 			// Checking Access from Redis
-			String key = userDto.getUserId() + "_" + urlId;
+			String key = userId + "_" + urlId;
 			status = this.checkAccessToAPI(key);
 			if(status == null) {
 				this.updateRedisDataBySecurable(userDto);
