@@ -190,13 +190,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		String userId = CommonUtil.Decrypt(forgotPasswordDto.getUserId());
 		//check user id exist or not
 		UserDto userDto = loginService.getUserByUserName(userId);
-		if(userDto == null) {
-			throw new UsernameNotFoundException("Invalid request");
+		if(userDto != null) {
+			String url = ((HttpServletRequest)request).getRequestURL().toString();
+			userService.sendMailForForgotPassword(userDto, userDto.getEmail(), url, userId);
 		}
-		
-		String url = ((HttpServletRequest)request).getRequestURL().toString();
-		userService.sendMailForForgotPassword(userDto, userDto.getEmail(), url, userId);
-		
 		return ApplicationConstants.FORGOT_PWD_MESSAGE;
 	}
 	@RequestMapping(value = "/loginController/forgetPassword", method = RequestMethod.POST, headers = "Accept=application/json")
