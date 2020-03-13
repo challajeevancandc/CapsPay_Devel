@@ -256,8 +256,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			userName = userId;
 		}
 		String message = "Dear "+ userName +","
-						 +"\n Please use below link to reset your password \n" +
-						 " \n" + encodeURL + "\n" +
+						 +"\n \n Please use below link to reset your password \n" +
+						 " \n" + encodeURL + "\n \n" +
 						 "Please note, the above reset password link will expire after 72 hours. For Support assistance, contact capspaysupport@capspayroll.com";
 
 		emailService.sendEmail(email, null, subject, message);
