@@ -1468,7 +1468,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			if (StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
 				DateFormat df = new SimpleDateFormat("MM/dd/yyyy");
-				eorEmployeeDataDto.setEorHireDate(df.format("01/01/1900"));
+				Date today = Calendar.getInstance().getTime();
+				eorEmployeeDataDto.setEorHireDate(df.format(today));
 			}
 			eorEmployeeDataDto.setIsCompletedI9Received(0);
 			eorEmployeeDataDto.setDeleted(0);
