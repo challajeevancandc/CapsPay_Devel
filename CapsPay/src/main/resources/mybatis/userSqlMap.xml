@@ -373,6 +373,37 @@
 			updated_on = GETDATE()
 		WHERE user_id= #{userName} AND is_deleted=0;
     </update>
+	<select id="checkUserAdmin" parameterType="java.lang.String" resultType="com.capspay.dto.security.UserDto">
+		SELECT ousr.security_user_id AS securityUserId,
+		       1 AS isAdmin
+		FROM   CapsPay.Sys_Security_User ousr
+		WHERE  ousr.user_id = #{userId}
+		       AND EXISTS(SELECT DISTINCT
+		                         1
+		                  FROM   CapsPay.Sys_Security_User usr
+		                  JOIN   CapsPay.Sys_Security_User_Role usrrol ON usrrol.security_user_id = usr.security_user_id
+		                                                                  AND usrrol.is_deleted = 0
+		                  JOIN   CapsPay.Sys_Security_Role rol ON rol.security_role_id = usrrol.security_role_id
+		                                                          AND rol.is_deleted = 0
+		                  WHERE  ousr.security_user_id = usr.security_user_id
+		                         AND usr.is_deleted = 0
+		                         AND rol.role_name = 'Admin')
+		UNION ALL
+		SELECT ousr.security_user_id AS securityUserId,
+		       0 AS isAdmin
+		FROM   CapsPay.Sys_Security_User ousr
+		WHERE  ousr.user_id = #{userId}
+		       AND NOT EXISTS(SELECT DISTINCT
+		                             1
+		                      FROM   CapsPay.Sys_Security_User usr
+		                      JOIN   CapsPay.Sys_Security_User_Role usrrol ON usrrol.security_user_id = usr.security_user_id
+		                                                                      AND usrrol.is_deleted = 0
+		                      JOIN   CapsPay.Sys_Security_Role rol ON rol.security_role_id = usrrol.security_role_id
+		                                                              AND rol.is_deleted = 0
+		                      WHERE  ousr.security_user_id = usr.security_user_id
+		                             AND usr.is_deleted = 0
+		                             AND rol.role_name = 'Admin') 
+	</select>
 	
 </mapper>
 

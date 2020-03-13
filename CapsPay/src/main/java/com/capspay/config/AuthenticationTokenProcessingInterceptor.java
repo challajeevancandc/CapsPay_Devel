@@ -1,6 +1,7 @@
 package com.capspay.config;
 
 import java.io.IOException;
+import java.net.URLDecoder;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -131,7 +132,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
 				} else {
-					return checkAuthorizationGtn(request);
+					return checkAuthorizationGtnRpt(request);
 				}
 			
 		} else {
@@ -217,7 +218,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		return status;
 	}
 	
-	private  boolean checkAuthorizationGtn(HttpServletRequest request) throws Exception {
+	private  boolean checkAuthorizationGtnRpt(HttpServletRequest request) throws Exception {
 		Cookie[] cookies = request.getCookies();
 		boolean status = true;
 		String shortURL = request.getRequestURL().toString().split("CapsPay/")[1];
@@ -231,7 +232,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						|| shortURL.contains("gtnController"))) {
 					Boolean statusForAuth = false;
 					try {
-						 statusForAuth = userService.checkAuthorizationForGTN(cookie.getValue(), shortURL);
+						URLDecoder.decode(cookie.getValue(), "UTF-8");
+						 statusForAuth = userService.checkAuthorizationForGtnRpt(cookie.getValue(), shortURL);
 					} catch (Exception e) {
 						statusForAuth = userService.checkAuthorizationFromDB(cookie.getValue(), shortURL);
 					}

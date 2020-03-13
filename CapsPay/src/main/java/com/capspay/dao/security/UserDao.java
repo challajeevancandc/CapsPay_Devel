@@ -42,5 +42,7 @@ public interface UserDao {
 
 	List<String> getUserRoleNames(Integer securityUserId);
 
-	void updateForgotPwdLinkExpired(Integer status, String user);	
+	void updateForgotPwdLinkExpired(Integer status, String user);
+
+	UserDto checkUserAdmin(String userId) throws Exception;	
 }
