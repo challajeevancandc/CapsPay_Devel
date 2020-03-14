@@ -355,7 +355,12 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	//Loading data to Redis
 	@Override
 	public void updateRedisDataBySecurable(UserDto userDto) throws Exception {
-		List<URLInfoDTO> urlInfoDTOs =  sysSecurityRoleSecurableAPIURLDao.getUserURLInfoBySecurable(userDto.getSecurables());
+		List<Integer> securables = new ArrayList<Integer>();
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userDto.getUserId());
+		for(UserSecurablesDto userSecurablesDto: userSecurables) {
+			securables.add(userSecurablesDto.getSecurableId());
+		}
+		List<URLInfoDTO> urlInfoDTOs =  sysSecurityRoleSecurableAPIURLDao.getUserURLInfoBySecurable(securables);
 		redisDao.insertBulkForURL(urlInfoDTOs, userDto.getUserId());
 	}
 	
@@ -384,6 +389,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		if(userDto.isAdmin()) {
 			return true;
 		} else {
+			userDto.setUserId(userId);
 			int urlId = URLDetails.getUrlIdByURL(shortURL);
 			// Checking Access from Redis
 			String key = userId + "_" + urlId;
@@ -423,7 +429,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		}
 		Boolean status = false;
 		List<Integer> securables = new ArrayList<Integer>();
-		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userId);
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userId );
 		for(UserSecurablesDto userSecurablesDto: userSecurables) {
 			securables.add(userSecurablesDto.getSecurableId());
 		}
