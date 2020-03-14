@@ -1,6 +1,7 @@
 package com.capspay.controller.security;
 
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -65,7 +66,15 @@ public class RoleController extends ErrorHandlingController {
 		logger.info("RoleController -> saveOrUpdateRoleSecurables");
 		securityRoleDto = encodeClass(SecurityRoleDto.class, securityRoleDto);
 		SecurityRoleDto dto = this.roleService.saveOrUpdateRoleSecurables(securityRoleDto);
-		redisDAO.deleteAllKeys();
+		CompletableFuture.runAsync(() -> {
+			try {
+				redisDAO.deleteAllKeys();
+			} catch (Exception e) {
+				System.out.println("Error occurred while delete all keys");
+			}
+			
+		});
+		
 		return dto;
 	}
 

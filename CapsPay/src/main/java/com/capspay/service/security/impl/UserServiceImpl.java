@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
@@ -256,11 +257,11 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			userName = userId;
 		}
 		String message = "Dear "+ userName +","
-						 +"\n \n Please use below link to reset your password \n" +
-						 " \n" + encodeURL + "\n \n" +
-						 "Please note, the above reset password link will expire after 72 hours. For Support assistance, contact capspaysupport@capspayroll.com";
-
+				+"\n \n Please use below link to reset your password \n" +
+				" \n" + encodeURL + "\n \n" +
+				"Please note, the above reset password link will expire after 72 hours. For Support assistance, contact capspaysupport@capspayroll.com";
 		emailService.sendEmail(email, null, subject, message);
+
 		userDao.updateForgotPwdLinkExpired(0, userId);
 	}
 	
@@ -361,8 +362,16 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void updateRedisDataBySecurableWhenRolesUpdate(SecurityUserDto userDto) throws Exception {
-		List<URLInfoDTO> urlInfoDTOs =  sysSecurityRoleSecurableAPIURLDao.getUserURLInfoBySecurable(userDto.getSecurables());
-		redisDao.insertBulkForURL(urlInfoDTOs, userDto.getUserId());
+		CompletableFuture.runAsync(() -> {
+			try {
+				List<URLInfoDTO> urlInfoDTOs =  sysSecurityRoleSecurableAPIURLDao.getUserURLInfoBySecurable(userDto.getSecurables());
+				redisDao.insertBulkForURL(urlInfoDTOs, userDto.getUserId());
+			} catch (Exception e) {
+				System.out.println("Error occurred while updating roles");
+			}
+			
+		});
+		
 	}
 	
 	@Override
@@ -380,9 +389,18 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			String key = userId + "_" + urlId;
 			status = this.checkAccessToAPI(key);
 			if(status == null) {
-				this.updateRedisDataBySecurable(userDto);
+				CompletableFuture.runAsync(() -> {
+					try {
+						this.updateRedisDataBySecurable(userDto);
+					} catch (Exception e) {
+						System.out.println("Error occurred while upload roles into redis");
+					}
+					
+				});
+				
 				// Checking access for API after new data from Redis
-				status = this.checkAccessToAPI(key);
+				status = checkAuthorizationFromDB(userId, shortURL);
+				//this.checkAccessToAPI(key);
 			}
 		}
 
