@@ -423,7 +423,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		}
 		Boolean status = false;
 		List<Integer> securables = new ArrayList<Integer>();
-		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userDto.getUserId());
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userId);
 		for(UserSecurablesDto userSecurablesDto: userSecurables) {
 			securables.add(userSecurablesDto.getSecurableId());
 		}
