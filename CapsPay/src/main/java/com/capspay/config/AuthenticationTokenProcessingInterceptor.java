@@ -164,8 +164,13 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if(userDto.getUserId() == null) {
 				return false;
 			}
+			logger.info("Entry before checkAccessToAPI");
 			status = userService.checkAccessToAPI(key);
 			if(status == null) {
+				logger.info("Entry before authorizeUser");
+				status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
+				logger.info("Exit after authorizeUser");
+				logger.info("Entry before runAsync");
 				CompletableFuture.runAsync(() -> {
 					try {
 						userService.updateRedisDataBySecurable(userDto);
@@ -174,7 +179,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					}
 					
 				});
-				status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
+				logger.info("Exit  after runAsync");
+				return status;
 			}
 
 		} catch (Exception e) {
