@@ -250,26 +250,32 @@ Ext.define('CapsPay.view.login.LoginController', {
 
 		}
 	},
-
 	onForgetPasswordClick : function() {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]');
 		if (user.isValid()) {
-			this.getView().destroy();
-			// Add the Forget Password
-			var forgetPasswordView = Ext.widget('forget-password');
-			Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user.getValue(), 25, false));
-			this.populateSecurityQuestions(forgetPasswordView, user.getValue());
+			this.generateUpdatePwdLink(user.getValue());
 		}
 	},
-
-	populateSecurityQuestions : function(forgetPasswordView, userId) {
-		var forgetPasswordController = forgetPasswordView.getController();
-		var securityQuestionStore = forgetPasswordController.lookupReference('securityQuestionCmb');
-		securityQuestionStore.getStore().getProxy().setExtraParams({
-			'userId' : userId
+	generateUpdatePwdLink : function(userId) {
+		Ext.Msg.show({
+			title : 'Message',
+			msg : 'A reset password link has been sent to your registered email',
+			icon : Ext.Msg.INFO,
+			buttons : Ext.Msg.OK
 		});
-		securityQuestionStore.getStore().load();
+		var encryptedUserId = this.encryptData(userId);
+		Ext.Ajax.request({
+			url : 'loginController/generateUpdatePwdLink',
+			jsonData : {'userId':encryptedUserId},
+			method : 'POST',
+			success : function(conn, response, options, eOpts) {
+				var result = Ext.JSON.decode(conn.responseText, true);
+				console.log("Email sent");
+			},
+			failure : function(conn, response, options, eOpts) {
+				console.log("Email sent fail");
+			}
+		});
 	}
-
 });

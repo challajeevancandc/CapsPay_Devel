@@ -19,6 +19,7 @@
 		SELECT  usr.security_user_id AS securityUserId,
 				usr.user_id AS userId,
 				usr.is_active AS isActive,
+				usr.first_name AS firstName,
 				usr.email AS email,
 				COALESCE(usr.office_id, 0) AS officeId,
 				COALESCE(eor.eor_id, 0) AS eorId,
@@ -230,7 +231,7 @@
 				password_expiry_date = GETDATE(),
 				num_of_failed_attempts = 0
 		WHERE security_user_id = #{securityUserId}
-				AND update_count = #{updateCount}
+				AND (update_count = #{updateCount} or #{updateCount} is null)
 	
 	</update>
 	

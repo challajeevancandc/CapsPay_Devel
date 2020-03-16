@@ -138,6 +138,9 @@ public class User implements Serializable {
 	@OneToMany(fetch = FetchType.LAZY)
 	@JoinColumn(name = "Security_User_Id")
 	List<UserRolesMapping> userRoleMappingList;
+	
+	@Column(name="Is_Forgot_Pwd_Link_Expired")
+	Integer isForgotPwdLinkExpired;
 
 	public Integer getSecurityUserId() {
 		return securityUserId;
@@ -395,4 +398,13 @@ public class User implements Serializable {
 		this.userRoleMappingList = userRoleMappingList;
 	}
 
+	public Integer getIsForgotPwdLinkExpired() {
+		return isForgotPwdLinkExpired;
+	}
+
+	public void setIsForgotPwdLinkExpired(Integer isForgotPwdLinkExpired) {
+		this.isForgotPwdLinkExpired = isForgotPwdLinkExpired;
+	}
+
+	
 }

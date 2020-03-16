@@ -1,5 +1,7 @@
 package com.capspay.service.security.impl;
 
+import java.net.URLEncoder;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
@@ -11,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.login.LoginDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.RoleMappingDto;
@@ -21,6 +24,7 @@ import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.AES;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
@@ -42,6 +46,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	LoginDao loginDao;
 	
 	/**
 	 * To get User List
@@ -220,6 +227,34 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		
 		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
 		
+	}
+	
+
+	@Override
+	public void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception {
+		logger.info("UserServiceImpl -> sendMailForForgotPassword");
+		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
+		str = AES.encrypt(str, ApplicationConstants.FORGOT_PWD_KEY);
+		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
+		String subject = ApplicationConstants.FORGOT_PWD_MAIL_SUBJECT;
+		String encodeURL = URLEncoder.encode(str, "UTF-8");
+		encodeURL = url+ "?"+encodeURL;
+		String userName = userDto.getFirstName();
+		if( userName == null || userName.isEmpty()) {
+			userName = userId;
+		}
+		String message = "Dear "+ userName +","
+				+"\n \n Please use below link to reset your password \n" +
+				" \n" + encodeURL + "\n \n" +
+				"Please note, the above reset password link will expire after 72 hours. For Support assistance, contact capspaysupport@capspayroll.com";
+		emailService.sendEmail(email, null, subject, message);
+
+		userDao.updateForgotPwdLinkExpired(0, userId);
+	}
+	
+	@Override
+	public UserDto getUserByUserName(String userId) {
+		return loginDao.getUserByUserName(userId);
 	}
 
 	@Override

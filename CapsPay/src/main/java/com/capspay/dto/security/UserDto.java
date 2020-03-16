@@ -67,6 +67,7 @@ public class UserDto implements Serializable {
 	
 	List<String> userRoles;
 	List<UserSecurablesDto> userSecurables;
+	private Integer isForgotPwdLinkExpired;
 	
 	private String securedToken;
 
@@ -477,5 +478,14 @@ public class UserDto implements Serializable {
 	public void setTotalCount(Integer totalCount) {
 		this.totalCount = totalCount;
 	}
+
+	public Integer getIsForgotPwdLinkExpired() {
+		return isForgotPwdLinkExpired;
+	}
+
+	public void setIsForgotPwdLinkExpired(Integer isForgotPwdLinkExpired) {
+		this.isForgotPwdLinkExpired = isForgotPwdLinkExpired;
+	}
+	
 
 }

@@ -21,8 +21,11 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 			var me = this;
 			var forgetPasswordForm = forgetPasswordFormPanel.getValues();
 			forgetPasswordForm.userId = this.lookupReference('fpUserId').getValue();
-			forgetPasswordForm.securityQuestion = this.lookupReference('securityQuestionCmb').getRawValue();
+			forgetPasswordForm.userId = me.lookupReference('fpUserId').getValue();
+			forgetPasswordForm.securityQuestionId = me.lookupReference('fpsecurityQuestionId').getValue();
+			forgetPasswordForm.securityQuestion = me.lookupReference('fpsecurityQuestion').getValue();
 			forgetPasswordForm.isOktaExternal = window.isExternal; 
+
 
 			Ext.Ajax.request({
 				url : 'loginController/forgetPassword',
@@ -38,9 +41,8 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 							buttons : Ext.Msg.OK,
 							// icon : Ext.Msg.Error,
 							fn : function(btn) {
-								me.getView().destroy();
-								// Open login window
-								Ext.widget('login');
+								var url = window.location.href;
+								location.href=url.split("forgotPassword")[0];
 							}
 						});
 					} else {
@@ -48,12 +50,7 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPasswordController', {
 							title : 'Failed',
 							msg : 'Your password reset has failed.',
 							buttons : Ext.Msg.OK,
-							icon : Ext.Msg.ERROR,
-							fn : function(btn) {
-								me.getView().destroy();
-								// Open login window
-								Ext.widget('login');
-							}
+							icon : Ext.Msg.ERROR
 						});
 					}
 

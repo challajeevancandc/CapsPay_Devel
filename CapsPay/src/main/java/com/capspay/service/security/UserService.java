@@ -19,4 +19,8 @@ public interface UserService {
 	void deleteProjectUser(Integer projectId);
 
 	boolean getUserSecurityAccess(Integer securityUserId);
+	
+	void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception;
+	
+	UserDto getUserByUserName(String userId);
 }
