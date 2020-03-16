@@ -276,7 +276,6 @@ public class LoginServiceImpl implements LoginService {
 				userData.setDeleted(0);
 				userData.setUpdateDatetime(new Date());
 				userData.setIsForgotPwdLinkExpired(1);
-				userData.setUpdateCount(0);
 				org.springframework.beans.BeanUtils.copyProperties(userData, user);
 				loginDao.forgetPassword(userData);
 				
