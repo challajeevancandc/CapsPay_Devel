@@ -143,9 +143,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		
 		ResetPasswordDto resetPasswordDetails = new ResetPasswordDto();
 		resetPasswordDetails.setUserId(strPasswordDetails.getUserId());
-		resetPasswordDetails.setCurrentPassword(CommonUtil.Decrypt(strPasswordDetails.getCurrentPassword()));
-		resetPasswordDetails.setNewPassword(CommonUtil.Decrypt(strPasswordDetails.getNewPassword()));
-		resetPasswordDetails.setConfirmNewPassword(CommonUtil.Decrypt(strPasswordDetails.getConfirmNewPassword()));
+		resetPasswordDetails.setCurrentPassword(strPasswordDetails.getCurrentPassword());
+		resetPasswordDetails.setNewPassword(strPasswordDetails.getNewPassword());
+		resetPasswordDetails.setConfirmNewPassword(strPasswordDetails.getConfirmNewPassword());
 		
 		resetPasswordDetails.setChangePassword(Boolean.parseBoolean(strPasswordDetails.getIsChangePassword()));
 		resetPasswordDetails.setChangeSecurityQuestions(Boolean.parseBoolean(strPasswordDetails.getIsChangeSecurityQuestions()));
