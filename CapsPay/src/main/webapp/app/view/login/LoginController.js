@@ -255,11 +255,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]');
 		if (user.isValid()) {
-			//this.getView().destroy();
-			// Add the Forget Password
-			//var loginView = Ext.widget('login');
-			//Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user.getValue(), 25, false));
-			//this.populateSecurityQuestions(forgetPasswordView, user.getValue());
 			this.generateForgotPwdLink(user.getValue());
 		}
 	},
@@ -276,7 +271,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 			jsonData : {'userId':encryptedUserId},
 			method : 'POST',
 			success : function(conn, response, options, eOpts) {
-				var result = Ext.JSON.decode(conn.responseText, true);
 				console.log("Email sent");
 			},
 			failure : function(conn, response, options, eOpts) {

@@ -78,8 +78,8 @@ public class SysSecurityRoleSecurableAPIURLDaoImpl implements SysSecurityRoleSec
 	@Override
 	public List<URLInfoDTO> getUserURLInfoBySecurable(List<Integer> securables) throws Exception {
 		Map<String, Object> params = new HashMap<String, Object>();
-		String securabll = StringUtils.join(securables, ',');
-		params.put("sec", "(" + securabll + ")");
+		String securableStr = StringUtils.join(securables, ',');
+		params.put("sec", "(" + securableStr + ")");
 		List<URLInfoDTO> urlDtos = sessionTemplate.selectList("userSqlMap.getUserURLInfoBySecurable", params);
 		return urlDtos;
 	}
@@ -87,8 +87,8 @@ public class SysSecurityRoleSecurableAPIURLDaoImpl implements SysSecurityRoleSec
 	@Override
 	public List<String> getUserURLs(List<Integer> securables) throws Exception {
 		Map<String, Object> params = new HashMap<String, Object>();
-		String securabll = StringUtils.join(securables, ',');
-		params.put("sec", "(" + securabll + ")");
+		String securableStr = StringUtils.join(securables, ',');
+		params.put("sec", "(" + securableStr + ")");
 		List<String> urls = sessionTemplate.selectList("userSqlMap.getUserURLs", params);
 		return urls;
 	}
