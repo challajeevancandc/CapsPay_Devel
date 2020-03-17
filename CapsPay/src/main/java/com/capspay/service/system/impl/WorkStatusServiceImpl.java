@@ -151,6 +151,7 @@ public class WorkStatusServiceImpl extends ConcurrencyControllServiceUtility imp
 			workStatusComboDtoList.add(new WorkStatusComboDto("PO-HOL", "PO-HOL - Accrued Holiday Payout")); 
 			workStatusComboDtoList.add(new WorkStatusComboDto("PO-VAC", "PO-VAC - Accrued Vacation Payout")); 
 			workStatusComboDtoList.add(new WorkStatusComboDto("PO-ACC", "PO-ACC - Other Accruals Payout"));
+			workStatusComboDtoList.add(new WorkStatusComboDto("SOH", "SOH - Spread of Hours"));
 			
 		} catch (Exception e) {
 			e.printStackTrace();
