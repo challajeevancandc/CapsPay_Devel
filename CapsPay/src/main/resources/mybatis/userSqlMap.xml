@@ -111,7 +111,7 @@
 		           AND t5.securable_name NOT LIKE 'Report_%'
 		UNION
 		SELECT    t7.securable_name AS securableName,
-		          COALESCE(t2.security_securable_id, 0) hasAcces,
+		          COALESCE(t2.security_securable_id, 0) AS hasAccess,
 		          t7.security_securable_id AS securableId
 		FROM      Capspay.Sys_Security_Securable t7 WITH (Nolock)
 		LEFT JOIN (SELECT     t5.security_securable_id,
@@ -332,10 +332,15 @@
 	<select id="authorizeUser" parameterType="java.util.Map" resultType="java.lang.Integer">
 			SELECT TOP 1 au.API_URL_Id
 			FROM   CapsPay.Sys_Security_Securable AS ssrs
-			JOIN   CapsPay.Sys_Security_Securable_Api_Url AS ssrs1 ON ssrs1.sys_security_securable_id = ssrs.security_securable_id
-			JOIN   CapsPay.Api_Urls AS au ON au.api_url_id = ssrs1.api_url_id
+			JOIN   CapsPay.Sys_Security_Securable_Api_Url AS ssrs1 ON ssrs1.sys_security_securable_id = ssrs.security_securable_id and ssrs1.is_deleted=0 AND ssrs.Is_Deleted=0
+			JOIN   CapsPay.Api_Urls AS au ON au.api_url_id = ssrs1.api_url_id AND au.Is_Deleted=0
 			WHERE  au.url = #{URL} AND ssrs.security_securable_id IN ${sec}
 			
+	</select>
+	<select id="checkURLExist" parameterType="java.util.Map" resultType="java.lang.Integer">
+			SELECT TOP 1 au.API_URL_Id
+			FROM   CapsPay.Api_Urls AS au 
+			WHERE  au.url = #{URL} and  au.Is_Deleted=0;
 	</select>
 	
 	<insert id="saveError" parameterType="java.util.Map">

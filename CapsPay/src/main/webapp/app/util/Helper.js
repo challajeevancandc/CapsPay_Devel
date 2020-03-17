@@ -886,5 +886,5 @@ Ext.define('CapsPay.util.Helper', {
 	    } catch (ex) {
 	        return '';
 	    }
-},
+}
 });

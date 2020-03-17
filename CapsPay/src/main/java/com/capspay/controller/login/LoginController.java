@@ -265,9 +265,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	}
 	
 	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET)
-	public ForgotPasswordDto addUserInfo(@RequestParam("data") String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
-		logger.info("LoginController -> addUserInfo");
-			//data = URLDecoder.decode(data, "UTF-8");
+	public ForgotPasswordDto generateForgetPasswordLink(@RequestParam("data") String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
+		logger.info("LoginController -> generateForgetPasswordLink");
 			String decrypteData = AES.decrypt(data, "test");
 			String userId = decrypteData.split("#")[0];
 			//String email = decrypteData.split("#")[1];

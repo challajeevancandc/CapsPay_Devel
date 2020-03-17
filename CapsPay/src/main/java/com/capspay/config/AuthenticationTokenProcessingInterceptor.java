@@ -78,7 +78,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if(shortURL.contains("?")) {
 				shortURL = shortURL.split("?")[0];
 			}
-			boolean timecardGetSkip = this.getTimecardGetSkipStatus(shortURL);
+			boolean timecardGetSkip = this.skipGetMethodFromTimecard(shortURL);
 
 			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO); 
 
@@ -149,6 +149,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	}
 
 	/**
+	 * This method is used to get authorization status from Redis/ DB
 	 * @author vyella
 	 * @param userDto
 	 * @param shortURL
@@ -196,7 +197,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 	
 	
 
-	private boolean getTimecardGetSkipStatus(String shortURL) {
+	private boolean skipGetMethodFromTimecard(String shortURL) {
 		boolean timecardGetSkip = false;
 		String shortUrlroot= shortURL.split("/")[0];
 		if(shortUrlroot.toLowerCase().contains("timecard")

@@ -401,7 +401,7 @@ public class LoginServiceImpl implements LoginService {
 	}
 	
 	@Override
-	public List<Integer> getUserByUserId(String userId) {
+	public List<Integer> getUserSecurables(String userId) {
 		List<Integer> securables = new ArrayList<>();
 		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userId);
 		for(UserSecurablesDto userSecurablesDto: userSecurables) {

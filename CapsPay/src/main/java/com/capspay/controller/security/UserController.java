@@ -85,7 +85,7 @@ public class UserController extends ErrorHandlingController {
 		if(userDto != null) {
 			securityUserDto = encodeClass(SecurityUserDto.class, securityUserDto);
 			securityUserDto = this.userService.saveOrUpdateUserRoles(securityUserDto);
-			List<Integer> securables = loginService.getUserByUserId(securityUserDto.getUserId());
+			List<Integer> securables = loginService.getUserSecurables(securityUserDto.getUserId());
 			securityUserDto.setSecurables(securables);
 			// Updating Redis data with User APIs
 			userService.updateRedisDataBySecurableWhenRolesUpdate(securityUserDto);
@@ -98,6 +98,7 @@ public class UserController extends ErrorHandlingController {
 			throw new Exception("Invalid access");
 		}
 	}
+	
 	
 	public void setUserService(UserService userService) {
 		this.userService = userService;
