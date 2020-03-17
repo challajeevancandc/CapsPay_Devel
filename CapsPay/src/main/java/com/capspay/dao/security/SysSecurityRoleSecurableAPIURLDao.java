@@ -22,5 +22,5 @@ public interface SysSecurityRoleSecurableAPIURLDao {
 
 	List<URLInfoDTO> getUserURLInfoBySecurable(List<Integer> securables) throws Exception;
 
-	
+	Integer checkURLExist(String URL) throws Exception;
 }

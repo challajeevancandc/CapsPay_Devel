@@ -40,9 +40,13 @@ public class SysSecurityRoleSecurableAPIURLDaoImpl implements SysSecurityRoleSec
 	
 	@Override
 	public boolean authorizeUser(List<Integer> securables, String URL, Integer userId) throws Exception {
+		Integer urlId = this.checkURLExist(URL);
+		if(urlId == null || urlId.intValue() <= 0) {
+			return true;
+		}
 		Map<String, Object> params = new HashMap<String, Object>();
-		String securabll = StringUtils.join(securables, ',');
-		params.put("sec", "(" + securabll + ")");
+		String securableStr = StringUtils.join(securables, ',');
+		params.put("sec", "(" + securableStr + ")");
 		params.put("URL", URL);
 
 		Integer id = sessionTemplate.selectOne("userSqlMap.authorizeUser", params);
@@ -57,6 +61,13 @@ public class SysSecurityRoleSecurableAPIURLDaoImpl implements SysSecurityRoleSec
 		}
 	}
 	
+	@Override
+	public Integer checkURLExist(String URL) throws Exception {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("URL", URL);
+		Integer id = sessionTemplate.selectOne("userSqlMap.checkURLExist", params);
+		return id;
+	}
 	@Override
 	public List<URLInfoDTO> getUserURLInfo() throws Exception {
 		Map<String, Object> params = new HashMap<String, Object>();

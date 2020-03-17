@@ -260,10 +260,10 @@ Ext.define('CapsPay.view.login.LoginController', {
 			//var loginView = Ext.widget('login');
 			//Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(user.getValue(), 25, false));
 			//this.populateSecurityQuestions(forgetPasswordView, user.getValue());
-			this.generateUpdatePwdLink(user.getValue());
+			this.generateForgotPwdLink(user.getValue());
 		}
 	},
-	generateUpdatePwdLink : function(userId) {
+	generateForgotPwdLink : function(userId) {
 		Ext.Msg.show({
 			title : 'Message',
 			msg : 'A reset password link has been sent to your registered email',
@@ -283,39 +283,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 				console.log("Email sent fail");
 			}
 		});
-		
-		//securityQuestionStore.getStore().load();
-	},
-	populateSecurityQuestions : function(forgetPasswordView, userId) {
-		var forgetPasswordController = forgetPasswordView.getController();
-		var securityQuestionStore = forgetPasswordController.lookupReference('securityQuestionCmb');
-		var encryptedUserId = this.encryptData(userId);
-		Ext.Ajax.request({
-			url : 'loginController/generateUpdatePwdLink',
-			jsonData : {'userId':encryptedUserId},
-			method : 'POST',
-			success : function(conn, response, options, eOpts) {
-				var result = Ext.JSON.decode(conn.responseText, true);
-				Ext.Msg.show({
-					title : 'Message',
-					msg : result,
-					icon : Ext.Msg.INFO,
-					buttons : Ext.Msg.OK
-				});
-				securityQuestionStore.getStore().loadRawData(result);
-			},
-			failure : function(conn, response, options, eOpts) {
-
-				Ext.Msg.show({
-					title : 'Error',
-					msg : 'Invalid request',
-					icon : Ext.Msg.ERROR,
-					buttons : Ext.Msg.OK
-				});
-			}
-		});
-		
-		//securityQuestionStore.getStore().load();
 	}
 
 });

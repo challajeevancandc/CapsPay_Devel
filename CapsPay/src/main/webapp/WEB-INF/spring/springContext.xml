@@ -143,7 +143,7 @@
        p:max-total="5" />
   
   <bean id="jedisConnectionFactory" class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
-       p:host-name="10.15.4.189" p:port="6379" p:use-pool="true" p:password="${REDIS_PWD}">
+       p:host-name="${REDIS_IP}" p:port="6379" p:use-pool="true" p:password="${REDIS_PWD}">
           <constructor-arg ref="jedisPoolConfig"/>
   </bean>
   <bean id="stringSerializer" class="org.springframework.data.redis.serializer.StringRedisSerializer"/>
