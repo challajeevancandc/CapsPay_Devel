@@ -410,6 +410,20 @@ $F{remit_Country} + "<br>" +
 		<variableExpression><![CDATA[( $F{Process_Center_Name}.equals("LA OFFICE") ? "Make check payable to: " +$F{eor_name}+ "<br>" + "Please note remittance address has changed." :
         ( $F{Process_Center_Name}.equals("NEW YORK") && $F{eor_name}.equals("NEW C.A.P.S., LLC") ? "Make check payable to: " +$F{eor_name} : "" ) )]]></variableExpression>
 	</variable>
+	<variable name="v_caps_payment" class="java.lang.String">
+		<variableExpression><![CDATA["2300 Empire Avenue, 5th Floor, Burbank, California 91504-3350 Telephone (818) 848-6022 Fax (818) 848-9484"+"<br>"+
+"A Camera Holdings LP company"+"<br>"+
+"Remit Payment To: New C.A.P.S . LLC 2300 Empire Avenue, 5th Floor, Burbank, CA 91504"+"<br>"+
+"Electronic Transfers/ ACH Bank of America, ABA : 071923284 Account Number: 5590089404"+"<br>"+
+"Wire Routing Number: ABA : 026009593, Account Number : 5590089404"]]></variableExpression>
+	</variable>
+	<variable name="v_pai_payment" class="java.lang.String">
+		<variableExpression><![CDATA["2300 Empire Avenue, 5th Floor, Burbank, California 91504-3350 Telephone (818) 848-6022 Fax (818) 848-9484"+"<br>"+
+"A Camera Holdings LP company"+"<br>"+
+"Remit Payment To: Payroll Associates 2300 Empire Avenue, 5th Floor, Burbank, CA 91504"+"<br>"+
+"Electronic Transfers/ ACH Bank of America, ABA : 071923284 Account Number: 8765429814"+"<br>"+
+"Wire Routing Number: ABA : 026009593, Account Number : 8765429814"]]></variableExpression>
+	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
 		<groupHeader>
@@ -852,9 +866,6 @@ $F{remit_Country} + "<br>" +
 			<band/>
 		</groupFooter>
 	</group>
-	<background>
-		<band/>
-	</background>
 	<title>
 		<band>
 			<printWhenExpression><![CDATA[new Boolean($F{Proj_Name}.compareTo(new String("")) != 0)]]></printWhenExpression>
@@ -964,20 +975,13 @@ $F{remit_Country} + "<br>" +
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
-			<textField isStretchWithOverflow="true">
-				<reportElement uuid="7e9c0834-a57c-4520-9076-7fbc9aeb9a39" x="302" y="79" width="254" height="62"/>
-				<textElement markup="html">
-					<font fontName="Arial" size="9" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{report_page_header3}]]></textFieldExpression>
-			</textField>
 		</band>
 	</pageHeader>
 	<columnHeader>
 		<band/>
 	</columnHeader>
 	<detail>
-		<band height="14">
+		<band height="55">
 			<subreport>
 				<reportElement uuid="922ef41d-254e-4b9a-bc23-a457a4154328" x="28" y="1" width="511" height="13"/>
 				<subreportParameter name="pidInvoice">
@@ -1024,18 +1028,16 @@ $F{remit_Country} + "<br>" +
 		</band>
 	</columnFooter>
 	<pageFooter>
-		<band>
-			<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
+		<band height="55">
+			<textField>
+				<reportElement uuid="6d11880b-dd25-47da-a626-55a09d8f37d2" positionType="FixRelativeToBottom" x="55" y="0" width="499" height="55" isRemoveLineWhenBlank="true"/>
+				<textElement markup="html">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{peor}== 1 ? $V{v_caps_payment} : $V{v_pai_payment}]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageFooter>
-	<lastPageFooter>
-		<band>
-			<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
-		</band>
-	</lastPageFooter>
-	<summary>
-		<band/>
-	</summary>
 	<noData>
 		<band height="67">
 			<textField>
