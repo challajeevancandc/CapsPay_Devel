@@ -323,24 +323,34 @@
 	</update>
 
 	<select id="getUserRoleNames" parameterType="java.lang.Integer" resultType="java.lang.String">
-			SELECT     DISTINCT sr.Role_Name
+			SELECT     DISTINCT
+			           sr.role_name
 			FROM       CapsPay.Sys_Security_Role AS sr
 			INNER JOIN CapsPay.Sys_Security_User_Role AS ur ON ur.security_role_id = sr.security_role_id
-			WHERE      ur.security_user_id = #{securityUserId} AND sr.Is_Deleted=0 AND ur.Is_Deleted=0
+			WHERE      ur.security_user_id = # {securityUserId}
+			           AND sr.is_deleted = 0
+			           AND ur.is_deleted = 0 
+			
 	</select>
 		
 	<select id="authorizeUser" parameterType="java.util.Map" resultType="java.lang.Integer">
-			SELECT TOP 1 au.API_URL_Id
-			FROM   CapsPay.Sys_Security_Securable AS ssrs
-			JOIN   CapsPay.Sys_Security_Securable_Api_Url AS ssrs1 ON ssrs1.sys_security_securable_id = ssrs.security_securable_id and ssrs1.is_deleted=0 AND ssrs.Is_Deleted=0
-			JOIN   CapsPay.Api_Urls AS au ON au.api_url_id = ssrs1.api_url_id AND au.Is_Deleted=0
-			WHERE  au.url = #{URL} AND ssrs.security_securable_id IN ${sec}
-			
+		 SELECT TOP 1
+			            au.API_URL_Id
+			    FROM    CapsPay.Sys_Security_Securable AS ssrs
+			            JOIN CapsPay.Sys_Security_Securable_API_URL AS ssrs1 ON ssrs1.Sys_Security_Securable_Id = ssrs.Security_Securable_Id
+			                                                              AND ssrs1.Is_Deleted = 0
+			                                                              AND ssrs.Is_Deleted = 0
+			            JOIN CapsPay.API_URLs AS au ON au.API_URL_Id = ssrs1.API_URL_Id
+			                                           AND au.Is_Deleted = 0
+			    WHERE   au.URL = #{URL}
+			            AND ssrs.Security_Securable_Id IN ${sec}	
 	</select>
 	<select id="checkURLExist" parameterType="java.util.Map" resultType="java.lang.Integer">
-			SELECT TOP 1 au.API_URL_Id
-			FROM   CapsPay.Api_Urls AS au 
-			WHERE  au.url = #{URL} and  au.Is_Deleted=0;
+			SELECT TOP 1 au.api_url_id
+			FROM   CapsPay.Api_Urls AS au
+			WHERE  au.url = # {URL}
+			       AND au.is_deleted = 0; 
+
 	</select>
 	
 	<insert id="saveError" parameterType="java.util.Map">

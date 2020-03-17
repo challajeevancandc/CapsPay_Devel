@@ -183,7 +183,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	}
 	@RequestMapping(value = "/loginController/generateUpdatePwdLink", method = RequestMethod.POST)
 	public @ResponseBody
-	String generateUpdatePwdLink(@RequestBody ForgotPasswordDto forgotPasswordDto, HttpServletRequest request) throws Exception {
+	String generateForgetPasswordLink(@RequestBody ForgotPasswordDto forgotPasswordDto, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> generateUpdatePwdLink");
 		if(forgotPasswordDto.getUserId() == null) {
 			throw new UsernameNotFoundException("Invalid request");
@@ -265,8 +265,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	}
 	
 	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET)
-	public ForgotPasswordDto generateForgetPasswordLink(@RequestParam("data") String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
-		logger.info("LoginController -> generateForgetPasswordLink");
+	public ForgotPasswordDto getUserDetailsForUpdatePwd(@RequestParam("data") String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
+		logger.info("LoginController -> getUserDetailsForUpdatePwd");
 			String decrypteData = AES.decrypt(data, "test");
 			String userId = decrypteData.split("#")[0];
 			//String email = decrypteData.split("#")[1];
