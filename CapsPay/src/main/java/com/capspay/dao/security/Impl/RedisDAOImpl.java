@@ -7,9 +7,13 @@ import java.util.concurrent.TimeUnit;
 
 import org.codehaus.jackson.map.ObjectMapper;
 import org.codehaus.jackson.type.TypeReference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.connection.RedisConnection;
+import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -22,6 +26,8 @@ import com.capspay.dto.security.URLInfoDTO;
 @Repository
 @Transactional
 public class RedisDAOImpl implements RedisDAO {
+	
+	private static final Logger logger = LoggerFactory.getLogger(RedisDAOImpl.class);
 
 	@Autowired
 	private RedisTemplate< String, String > template;
@@ -42,7 +48,14 @@ public class RedisDAOImpl implements RedisDAO {
 	@Override
 	public String getValueByKey(String key) throws IOException {
 		template.afterPropertiesSet();
-		String data = (String)template.opsForValue().get(key);
+		String data = null;
+		try {
+			data = (String)template.opsForValue().get(key);
+		} catch (Exception e) {
+			logger.error("Error while getting value by key");
+		} finally {
+			this.closeConnection(template);
+		}
 		return data;
 	}
 
@@ -68,17 +81,25 @@ public class RedisDAOImpl implements RedisDAO {
 	@Override
 	public void insertBulk(List<URLInfoDTO> values) {
 		template.afterPropertiesSet();
-		//pop a specified number of items from a queue
-		List<Object> results = template.executePipelined(
-				new RedisCallback<Object>() {
-					public Object doInRedis(RedisConnection connection) throws DataAccessException {
-						StringRedisConnection stringRedisConn = (StringRedisConnection)connection;
-						for(int i=0; i< values.size(); i++) {
-							stringRedisConn.set(values.get(i).getUrl(), String.valueOf(values.get(i).getUrlId()));
+		try {
+			//pop a specified number of items from a queue
+			List<Object> results = template.executePipelined(
+					new RedisCallback<Object>() {
+						public Object doInRedis(RedisConnection connection) throws DataAccessException {
+							StringRedisConnection stringRedisConn = (StringRedisConnection)connection;
+							for(int i=0; i< values.size(); i++) {
+								stringRedisConn.set(values.get(i).getUrl(), String.valueOf(values.get(i).getUrlId()));
+							}
+							stringRedisConn.close();
+							return null;
 						}
-						return null;
-					}
-				});
+					});
+		} catch (Exception e) {
+			logger.error("Error while insert bulk redis keys");
+		} finally {
+			this.closeConnection(template);
+		}
+		
 	}
 
 	@Override
@@ -96,11 +117,14 @@ public class RedisDAOImpl implements RedisDAO {
 								stringRedisConn.set(key, values.get(i).getUrl());
 								stringRedisConn.expire(key, 345600);
 							}
+							stringRedisConn.close();
 							return null;
 						}
 					});
 		} catch (Exception e) {
 			e.printStackTrace();
+		} finally {
+			this.closeConnection(template);
 		}
 
 	}
@@ -119,14 +143,26 @@ public class RedisDAOImpl implements RedisDAO {
 							for (String object : keys) {
 								stringRedisConn.del(object);
 							}
+							stringRedisConn.close();
 							return null;
 						}
 					});
 		} catch (Exception e) {
 			e.printStackTrace();
+		} finally {
+			this.closeConnection(template);
 		}
 
 	}
+	
+	private void closeConnection(RedisTemplate<String, String> redisTemplate){
+        try {
+            RedisConnectionFactory connectionFactory = (RedisConnectionFactory) redisTemplate.getConnectionFactory();
+            connectionFactory.getConnection().close();
+        }catch (RedisConnectionFailureException e){
+            logger.info("Connection closed already");
+        }
+    }
 
 
 }
