@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.6620000000000017"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.x" value="278"/>
+	<property name="ireport.y" value="912"/>
 	<property name="ireport.callouts" value="##Fri Dec 23 14:25:11 PST 2011"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -416,6 +416,20 @@ $F{remit_Country} + "<br>" +
 		<variableExpression><![CDATA[( $F{Process_Center_Name}.equals("LA OFFICE") ? "Make check payable to: " +$F{eor_name}+ "<br>" + "Please note remittance address has changed." :
         ( $F{Process_Center_Name}.equals("NEW YORK") && $F{eor_name}.equals("NEW C.A.P.S., LLC") ? "Make check payable to: " +$F{eor_name} : "" ) )]]></variableExpression>
 	</variable>
+	<variable name="v_caps_payment" class="java.lang.String">
+		<variableExpression><![CDATA["2300 Empire Avenue, 5th Floor, Burbank, California 91504-3350 Telephone (818) 848-6022 Fax (818) 848-9484"+"<br>"+
+"A Camera Holdings LP company"+"<br>"+
+"Remit Payment To: New C.A.P.S . LLC 2300 Empire Avenue, 5th Floor, Burbank, CA 91504"+"<br>"+
+"Electronic Transfers/ ACH Bank of America, ABA : 071923284 Account Number: 5590089404"+"<br>"+
+"Wire Routing Number: ABA : 026009593, Account Number : 5590089404"]]></variableExpression>
+	</variable>
+	<variable name="v_pai_payment" class="java.lang.String">
+		<variableExpression><![CDATA["2300 Empire Avenue, 5th Floor, Burbank, California 91504-3350 Telephone (818) 848-6022 Fax (818) 848-9484"+"<br>"+
+"A Camera Holdings LP company"+"<br>"+
+"Remit Payment To: Payroll Associates 2300 Empire Avenue, 5th Floor, Burbank, CA 91504"+"<br>"+
+"Electronic Transfers/ ACH Bank of America, ABA : 071923284 Account Number: 8765429814"+"<br>"+
+"Wire Routing Number: ABA : 026009593, Account Number : 8765429814"]]></variableExpression>
+	</variable>
 	<group name="G1" isStartNewPage="true" isResetPageNumber="true" isReprintHeaderOnEachPage="true">
 		<groupExpression><![CDATA[$F{aggregate_by}]]></groupExpression>
 		<groupHeader>
@@ -746,9 +760,6 @@ $F{remit_Country} + "<br>" +
 			<band/>
 		</groupFooter>
 	</group>
-	<background>
-		<band/>
-	</background>
 	<title>
 		<band>
 			<printWhenExpression><![CDATA[new Boolean($F{Proj_Name}.compareTo(new String("")) != 0)]]></printWhenExpression>
@@ -858,13 +869,6 @@ $F{remit_Country} + "<br>" +
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="cd16825e-5f1d-4644-8449-0110f5c0a8e8" x="302" y="79" width="264" height="62"/>
-				<textElement markup="html">
-					<font fontName="Arial" size="9" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{report_page_header3}]]></textFieldExpression>
-			</textField>
 		</band>
 	</pageHeader>
 	<columnHeader>
@@ -918,18 +922,17 @@ $F{remit_Country} + "<br>" +
 		</band>
 	</columnFooter>
 	<pageFooter>
-		<band>
+		<band height="55">
 			<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
+			<textField>
+				<reportElement uuid="b6c3b894-b54f-4c7b-9ca3-eec36982202d" positionType="FixRelativeToBottom" x="55" y="0" width="499" height="55" isRemoveLineWhenBlank="true"/>
+				<textElement markup="html">
+					<font fontName="Arial" size="9" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{peor}== 1 ? $V{v_caps_payment} : $V{v_pai_payment}]]></textFieldExpression>
+			</textField>
 		</band>
 	</pageFooter>
-	<lastPageFooter>
-		<band>
-			<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
-		</band>
-	</lastPageFooter>
-	<summary>
-		<band/>
-	</summary>
 	<noData>
 		<band height="67">
 			<textField>
