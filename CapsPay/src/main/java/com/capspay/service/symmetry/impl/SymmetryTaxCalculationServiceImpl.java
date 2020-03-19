@@ -2327,7 +2327,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 			}
 		}
-		return state + county + feature;
+		return state + "-" + county + "-" + feature;
 	}
 	
 	public BigDecimal getRateFcr(GtnGrossData gtnData, String state) {
