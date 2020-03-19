@@ -2675,7 +2675,8 @@ AS
 				 w4_fed.Is_Multiple_Jobs,
 				 w4_fed.Dependent_Amounts,
 				 w4_fed.Other_Income,
-				 w4_fed.Deductions
+				 w4_fed.Deductions,
+				 w4_fed.Is_Current_W4_Federal
       INTO       #tmp_results
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2852,7 +2853,8 @@ AS
 			 Is_Multiple_Jobs,
 			 Dependent_Amounts,
 			 Other_Income,
-			 Deductions
+			 Deductions,
+			 Is_Current_W4_Federal
       INTO   #tmp_pre_results
       FROM   #tmp_results
 
@@ -2998,7 +3000,8 @@ AS
 			 Is_Multiple_Jobs,
 			 Dependent_Amounts,
 			 Other_Income,
-			 Deductions
+			 Deductions,
+			 Is_Current_W4_Federal
       FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3102,7 +3105,8 @@ AS
 		Is_Multiple_Jobs,
 		Dependent_Amounts,
 		Other_Income,
-		Deductions
+		Deductions,
+		Is_Current_W4_Federal
       ORDER  BY
         sort_by_aggregate,
         employee_name,
