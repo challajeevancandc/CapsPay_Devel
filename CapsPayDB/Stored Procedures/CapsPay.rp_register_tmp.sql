@@ -1,9 +1,7 @@
-SET ANSI_NULLS ON
-GO
-
 SET QUOTED_IDENTIFIER ON
 GO
-
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_register_tmp] @P_Office                 VARCHAR(45),
                                         @P_Client_Id              VARCHAR(Max),
@@ -1376,7 +1374,7 @@ GO
       GROUP     BY
         T1.pay_sheet_id,
         COALESCE(T1.rownum, T2.rownum)
-/* OLD CODE
+
       UPDATE #tmp_iwrc_tab
       SET    pay_type_code = T1.pay_type_code,
              is_negative = T1.is_negative,
@@ -1404,33 +1402,6 @@ GO
       WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
              AND Tr.rownum = T1.rownum
              AND T1.tx_type = 'DED'
-*/
-
-      UPDATE tr
-      SET    pay_type_code = T1.pay_type_code,
-             is_negative = T1.is_negative,
-             work_state = T1.work_state,
-             pay_units = T1.pay_units,
-             pay_rate = T1.pay_rate,
-             pay_gross = T1.pay_gross,
-             pay_taxable_gross = T1.pay_taxable_gross,
-             pay_nontaxable_gross = T1.pay_nontaxable_gross,
-             pay_taxable_units = T1.pay_taxable_units,
-             pay_nontaxable_units = T1.pay_nontaxable_units
-      FROM   #tmp_iwrc_tab tr
-      INNER JOIN    #tmp_iwr_tx t1 ON  Tr.pay_sheet_id = T1.pay_sheet_id
-									AND Tr.rownum = T1.rownum
-      WHERE T1.tx_type = 'PAY'
-
-      UPDATE tr
-      SET    ded_type_code = T1.pay_type_code,
-             ded_units = T1.pay_units,
-             ded_rate = T1.pay_rate,
-             ded_gross = T1.pay_gross
-      FROM   #tmp_iwrc_tab tr
-      INNER JOIN #tmp_iwr_tx t1 ON  Tr.pay_sheet_id = T1.pay_sheet_id
-								AND Tr.rownum = T1.rownum
-      WHERE T1.tx_type = 'DED'
 
       --	-------------------------------------
       --	allowances for res state, work states
@@ -2202,5 +2173,3 @@ GO
   END
 
 GO
-
-

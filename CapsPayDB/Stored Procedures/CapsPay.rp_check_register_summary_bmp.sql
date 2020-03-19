@@ -1,9 +1,7 @@
-SET ANSI_NULLS ON
-GO
-
 SET QUOTED_IDENTIFIER OFF
 GO
-
+SET ANSI_NULLS ON
+GO
 
 CREATE PROCEDURE [CapsPay].[rp_check_register_summary_bmp] @P_Office                 TINYINT,
                                                            @P_Client_Id              VARCHAR(Max),
@@ -1133,7 +1131,7 @@ AS
           GROUP     BY
             t1.pay_sheet_id,
             COALESCE(t1.rownum, t2.rownum)
-/*  OLD CODE
+
           UPDATE #tmpctab
           SET    pay_type_code = t1.tx_item,
                  pay_work_state = t1.work_state,
@@ -1173,47 +1171,6 @@ AS
           WHERE  tr.pay_sheet_id = t1.pay_sheet_id
                  AND tr.rownum = t1.rownum
                  AND t1.tx_type = 'FR';
-*/
-
-          UPDATE tr
-          SET    pay_type_code = t1.tx_item,
-                 pay_work_state = t1.work_state,
-                 pay_cost_code = t1.cost_code,
-                 pay_units = t1.pay_units,
-                 hour_units = t1.hour_units,
-                 pay_rate = t1.tx_rate,
-                 pay_amount = t1.tx_amount,
-                 pay_taxable_gross = t1.pay_taxable_gross,
-                 pay_nontaxable_gross = t1.pay_nontaxable_gross,
-                 pay_taxable_units = t1.pay_taxable_units,
-                 pay_nontaxable_units = t1.pay_nontaxable_units,
-                 hour_taxable_units = t1.hour_taxable_units,
-                 hour_nontaxable_units = t1.hour_nontaxable_units
-          FROM   #tmpctab tr
-          INNER JOIN #tmptxagg t1
-          ON  tr.pay_sheet_id = t1.pay_sheet_id
-                 AND tr.rownum = t1.rownum
-          WHERE t1.tx_type = 'PAY'
-
-          UPDATE tr
-          SET    ded_type_code = t1.tx_item,
-                 ded_cost_code = t1.cost_code,
-                 ded_amount = t1.tx_amount
-          FROM   #tmpctab tr
-          INNER JOIN #tmptxagg T1
-          ON tr.pay_sheet_id = t1.pay_sheet_id
-                 AND tr.rownum = t1.rownum
-          WHERE t1.tx_type = 'DED';
-
-          UPDATE tr
-          SET    fr_type_code = t1.tx_item,
-                 fr_cost_code = t1.cost_code,
-                 fr_amount = t1.tx_amount
-          FROM   #tmpctab tr
-          INNER JOIN  #tmptxagg t1
-          ON  tr.pay_sheet_id = t1.pay_sheet_id
-                 AND tr.rownum = t1.rownum
-          WHERE t1.tx_type = 'FR';
 
           --  final resultset
           SELECT #tmpctab.pay_sheet_id AS idpay_sheet,
@@ -1276,5 +1233,3 @@ AS
   END
 
 GO
-
-
