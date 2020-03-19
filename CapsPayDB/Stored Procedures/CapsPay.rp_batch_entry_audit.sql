@@ -2547,9 +2547,7 @@ AS
                                           END)) AS
                  corp_address,
                  Emp_type.description AS employee_type,
-                 --W4lu.description AS filing_status,
-				 CASE WHEN w4_fed.is_fwt_exempt = 1
-                           AND w4_fed.exempt_expiry >= Ig.pay_date THEN 'Exempt' ELSE W4lu.description end AS filing_status,
+                 W4lu.description AS filing_status,
                  W4_fed.num_allowances AS num_allowances,
                  W4_fed.additional_wh AS additional_wh,
                  -- --3166
@@ -2671,12 +2669,7 @@ AS
                  #beakeys.batch_id /*batch id column is required for consolidated batches same employee in two batches with same info. Ex: 303154*/
                  ,
                  tch.timecard_header_id,
-                 #beatx.dup_tc AS dup_tc,
-				 w4_fed.Is_Multiple_Jobs,
-				 w4_fed.Dependent_Amounts,
-				 w4_fed.Other_Income,
-				 w4_fed.Deductions,
-				 w4_fed.Is_Current_W4_Federal
+                 #beatx.dup_tc AS dup_tc
       INTO       #tmp_results
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2687,8 +2680,6 @@ AS
                                            AND Inv.is_deleted = 0
       LEFT JOIN  Capspay.Pr_Invoice_Group ig ON Inv.invoice_group_id = Ig.invoice_group_id
                                                 AND Ig.is_deleted = 0
-      --LEFT JOIN  CapsPay.Ps_Pay_Sheet ps ON ps.Pay_Sheet_Id = #beakeys.Pay_Sheet_Id
-						--						AND ps.Is_Deleted = 0
       INNER JOIN Capspay.Ax_Office ofc ON COALESCE(Ig.invoice_office_id, Pb.invoice_office_id) = Ofc.office_id
       INNER JOIN #beaagg ON #beakeys.aggregate_by = #beaagg.aggregate_by
       INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
@@ -2698,10 +2689,22 @@ AS
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
                                                           AND Emp_type.employee_type_id = 2
       LEFT JOIN  Capspay.Ax_Agent agent ON Emp.agent_id = Agent.agent_id --  W4 Fed
-      LEFT JOIN #emp_fed_id fedid ON fedid.Eor_Employee_Id = #beakeys.eor_employee_id
-	  LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON fedid.Eor_Employee_W4_Fed_Id = w4_fed.Eor_Employee_W4_Fed_Id
+      LEFT JOIN  (SELECT     Pcg.timecard_header_id,
+                             W4_fed_max.eor_employee_id,
+                             MAX(W4_fed_max.effective_date) AS Max_effective_date
+                  FROM       #beakeys pcg
+                  INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed_max ON Pcg.eor_employee_id = W4_fed_max.eor_employee_id
+				  INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = w4_fed_max.Eor_Employee_W4_Fed_Id
+                  WHERE      CONVERT(DATE, W4_fed_max.effective_date) <= Pcg.as_of_date
+							 AND fedid.Effective_DATE<=pcg.as_of_date
+                             AND W4_fed_max.is_deleted = 0
+                  GROUP      BY
+                   Pcg.timecard_header_id,
+                   W4_fed_max.eor_employee_id) w4_effective ON Tch.timecard_header_id = W4_effective.timecard_header_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON Tch.timecard_header_id = W4_effective.timecard_header_id
+                                                          AND W4_effective.eor_employee_id = W4_fed.eor_employee_id
+                                                          AND W4_effective.max_effective_date = W4_fed.effective_date
                                                           AND W4_fed.is_deleted = 0 --  address (perm)
-	  
       LEFT JOIN  (SELECT     Pcg.timecard_header_id,
                              Eor_emp_addr_max.eor_employee_id,
                              MAX(Eor_emp_addr_max.effective_date) AS Max_effective_date
@@ -2849,12 +2852,7 @@ AS
                OVER(
                  PARTITION BY contract_type, contract_name, union_id, loc_code, occ_description, cost_code, work_start_date, work_end_date, payment_type, wcomp_type_code
                  ORDER BY timecard_header_id) AS dr,
-             dup_tc,
-			 Is_Multiple_Jobs,
-			 Dependent_Amounts,
-			 Other_Income,
-			 Deductions,
-			 Is_Current_W4_Federal
+             dup_tc
       INTO   #tmp_pre_results
       FROM   #tmp_results
 
@@ -2996,12 +2994,7 @@ AS
              sort_by_aggregate,
              start_of_week,
              @V_Print_Params AS Params,
-             iif(@P_Report_Id = 1, @V_Errors_Count, 0) AS errors_count,
-			 Is_Multiple_Jobs,
-			 Dependent_Amounts,
-			 Other_Income,
-			 Deductions,
-			 Is_Current_W4_Federal
+             iif(@P_Report_Id = 1, @V_Errors_Count, 0) AS errors_count
       FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3101,12 +3094,7 @@ AS
         sort_by_aggregate,
         start_of_week,
         dr,
-        dup_tc,
-		Is_Multiple_Jobs,
-		Dependent_Amounts,
-		Other_Income,
-		Deductions,
-		Is_Current_W4_Federal
+        dup_tc
       ORDER  BY
         sort_by_aggregate,
         employee_name,

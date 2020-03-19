@@ -204,7 +204,6 @@ $P{pIsGtnProcess}
 	<field name="Dependent_Amounts" class="java.math.BigDecimal"/>
 	<field name="Other_Income" class="java.math.BigDecimal"/>
 	<field name="Deductions" class="java.math.BigDecimal"/>
-	<field name="Is_Current_W4_Federal" class="java.lang.Boolean"/>
 	<variable name="report_page_header1" class="java.lang.String" resetType="None">
 		<variableExpression><![CDATA["<b>" + $F{Client_Name} + "</br>" +
 "</b>"]]></variableExpression>
@@ -1001,9 +1000,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Other Income:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="d4a7830f-c31f-495d-bf32-b05e764e718b" x="70" y="12" width="76" height="11">
-						<printWhenExpression><![CDATA[$F{Is_Current_W4_Federal}.compareTo(new Boolean(true)) == 0]]></printWhenExpression>
-					</reportElement>
+					<reportElement uuid="d4a7830f-c31f-495d-bf32-b05e764e718b" x="70" y="12" width="76" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -1017,9 +1014,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Other Deduction:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="b244cfe3-e01f-4321-9bed-c96418fd67c8" x="322" y="12" width="40" height="11">
-						<printWhenExpression><![CDATA[$F{Is_Current_W4_Federal}.compareTo(new Boolean(true)) == 0]]></printWhenExpression>
-					</reportElement>
+					<reportElement uuid="b244cfe3-e01f-4321-9bed-c96418fd67c8" x="322" y="12" width="40" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -1041,9 +1036,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Multiple Jobs:]]></text>
 				</staticText>
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="896ac2ea-b7f6-44ea-9d9d-8bc110966e08" x="551" y="1" width="32" height="11">
-						<printWhenExpression><![CDATA[$F{Is_Current_W4_Federal}.compareTo(new Boolean(true)) == 0]]></printWhenExpression>
-					</reportElement>
+					<reportElement uuid="896ac2ea-b7f6-44ea-9d9d-8bc110966e08" x="551" y="1" width="32" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
@@ -1061,9 +1054,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Dependent Amount:]]></text>
 				</staticText>
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="cce61dc7-b62c-4f70-9d1b-8bdae4b2d4ae" x="685" y="1" width="67" height="11">
-						<printWhenExpression><![CDATA[$F{Is_Current_W4_Federal}.compareTo(new Boolean(true)) == 0]]></printWhenExpression>
-					</reportElement>
+					<reportElement uuid="cce61dc7-b62c-4f70-9d1b-8bdae4b2d4ae" x="685" y="1" width="67" height="11"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7" isBold="true"/>
 					</textElement>
