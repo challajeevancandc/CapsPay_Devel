@@ -1,0 +1,206 @@
+CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number BIGINT, @P_SSN VARCHAR(20), @P_Start_Date DATE, @P_End_Date DATE--, @P_Report_Id TINYINT --1 - Caps Pay, 2 - FMS
+AS
+  BEGIN
+      SET NOCOUNT ON;
+      SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results;
+
+      CREATE TABLE #tmp_results
+        (
+           checknumber    BIGINT,
+           eorid          TINYINT,
+           ssn            VARCHAR(15),
+           paydate        DATE,
+           clientid       INT,
+           projectid      INT,
+           updatedby      BIGINT,
+           firstname      VARCHAR(50),
+           lastname       VARCHAR(50),
+           workstartdate  DATE,
+           workEndDate    DATE,
+           taxyear        SMALLINT,
+           checkamount    DECIMAL(18, 2),
+           checkgross     DECIMAL(20, 6),
+           isvoided       VARCHAR(10),
+           employeeid     BIGINT,
+           paysheetid     BIGINT,
+           checkstatus    VARCHAR(50),
+           prodconame     VARCHAR(100),
+           projecttitle   VARCHAR(50),
+           weekEndingDate DATE,
+		   fileRefId VARCHAR(200),
+		   Fms_File_Uploaded_On	DATETIME	NULL,
+		   isOverride	BIT	NULL,
+		   Is_Display_Check BIT	NULL,
+		   Check_Effective_Date DATETIME NULL,
+		   isSentToGL BIT	NULL
+        );
+      IF (@P_Check_Number IS NOT NULL OR @P_SSN IS NOT NULL OR @P_Start_Date IS NOT NULL)
+        BEGIN
+            INSERT INTO #tmp_results
+            SELECT     DISTINCT ps.check_number AS checkNumber,
+                       ig.eor_id AS eorId,
+                       ps.ssn AS ssn,
+                       ps.pay_date AS payDate,
+                       ig.client_id AS clientId,
+                       ig.project_id AS projectId,
+                       ps.updated_by AS updatedBy,
+                       ps.first_name AS firstName,
+                       ps.last_name AS lastName,
+                       CONVERT(DATE, NULL) AS workStartDate,
+                       CONVERT(DATE, NULL) AS workEndDate,
+                       YEAR(ps.pay_date) AS taxYear,
+                       ps.net_amount AS checkAmount,
+                       0.00 AS checkGross,
+                       iif(pp.payment_status = 'V', 'true', 'false') AS isVoided,
+                       ps.eor_employee_id AS employeeId,
+                       ps.pay_sheet_id AS paySheetId,
+                       iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
+                       tca.production_company_name AS prodcoName,
+                       proj.proj_name AS projectTitle,
+                       CONVERT(DATE, NULL) AS weekEndingDate,
+					   ps.File_Reference_Id AS fileRefId,
+					   ps.Fms_File_Uploaded_On,
+					   ps.Is_Override AS isOverride,
+					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
+					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
+					   ps.ECAD AS Check_Effective_Date,
+					   ig.Is_Sent_To_Accounting AS isSentToGL
+            FROM       CapsPay.Pr_Invoice_Group ig
+            INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
+            INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
+            INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
+            INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
+            LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
+			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+            WHERE       ig.Is_Sent_To_Accounting = 1
+                       AND ps.is_deleted = 0
+                       AND ig.is_deleted = 0
+                       AND pp.is_deleted = 0
+					   AND ps.Check_Number IS NOT NULL
+                       AND (@P_Check_Number IS NULL OR ps.check_number = @P_Check_Number)
+					   AND (@P_SSN IS NULL OR ps.Ssn=@P_SSN)
+					   AND (@P_Start_Date IS NULL OR ps.Pay_Date BETWEEN @P_Start_Date AND @P_End_Date)
+					   ORDER BY payDate DESC
+        END;
+      ELSE
+        BEGIN
+            INSERT INTO #tmp_results
+            SELECT     DISTINCT TOP 600
+                       ps.check_number AS checkNumber,
+                       ig.eor_id AS eorId,
+                       ps.ssn AS ssn,
+                       ps.pay_date AS payDate,
+                       ig.client_id AS clientId,
+                       ig.project_id AS projectId,
+                       ps.updated_by AS updatedBy,
+                       ps.first_name AS firstName,
+                       ps.last_name AS lastName,
+                       CONVERT(DATE, NULL) AS workStartDate,
+                       CONVERT(DATE, NULL) AS workEndDate,
+                       YEAR(ps.pay_date) AS taxYear,
+                       ps.net_amount AS checkAmount,
+                       0.00 AS checkGross,
+                       iif(pp.payment_status = 'V', 'true', 'false') AS isVoided,
+                       ps.eor_employee_id AS employeeId,
+                       ps.pay_sheet_id AS paySheetId,
+                       iif (pp.payment_status IS NULL , '', pp.payment_status)  AS checkStatus,
+                       tca.production_company_name AS prodcoName,
+                       proj.proj_name AS projectTitle,
+                       CONVERT(DATE, NULL) AS weekEndingDate,
+					   ps.File_Reference_Id AS fileRefId,
+					   ps.Fms_File_Uploaded_On,
+					   ps.Is_Override AS isOverride,
+					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
+					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
+					   ps.ECAD AS Check_Effective_Date,
+					   ig.Is_Sent_To_Accounting AS isSentToGL
+            FROM       CapsPay.Pr_Invoice_Group ig
+            INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
+            INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
+            INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
+            INNER JOIN CapsPay.Cl_Client AS cl ON cl.client_id = proj.client_id
+            LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
+			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+            WHERE      ps.file_reference_id IS NULL
+                       AND (ig.Is_Sent_To_Accounting = 1
+                             OR ps.is_override = 1)
+                       AND ps.is_deleted = 0
+                       AND ig.is_deleted = 0
+                       AND pp.is_deleted = 0
+					   AND ps.Pay_Date>='12/05/2019'			   
+					   AND ps.Check_Number IS NOT NULL
+					   ORDER BY payDate DESC
+        END;
+
+            UPDATE Rs
+            SET    rs.workstartdate = a.work_start_date,
+                   rs.workEndDate = a.work_end_date,
+                   rs.weekEndingDate = DATEADD(DAY, 7 - DATEPART(WEEKDAY, a.work_end_date), a.work_end_date)
+            FROM   #tmp_results rs
+                   JOIN (SELECT res.paysheetid,
+                                MIN(tcg.work_start_date) AS Work_Start_Date,
+                                MAX(tcg.work_end_date) AS Work_End_Date
+                         FROM   #tmp_results res
+                         JOIN   CapsPay.Tc_Timecard_Header tch ON res.paysheetid = tch.pay_sheet_id
+                                                                  AND tch.is_deleted = 0
+                         JOIN   CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
+                                                                 AND tcg.is_deleted = 0
+                         GROUP  BY
+                          res.paysheetid) AS a ON a.paysheetid = rs.paysheetid;
+
+			UPDATE #tmp_results
+			SET weekEndingDate=paydate
+			WHERE weekEndingDate IS NULL;
+
+      SELECT tmp_tcg.pay_sheet_id AS pay_sheet_id,
+             SUM(tmp_tcg.pay_amount) AS pay_amount
+      INTO   #tmp_gross
+      FROM   (SELECT     tcg.g_gross AS pay_amount,
+                         res.paysheetid AS pay_sheet_id
+              FROM       #tmp_results res
+              INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
+                                                                    AND tch.is_deleted = 0
+              JOIN       CapsPay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
+                                                          AND tcg.is_deleted = 0
+              UNION ALL
+              SELECT     tce.expense_amount AS pay_amount,
+                         tch.pay_sheet_id
+              FROM       #tmp_results res
+              INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
+                                                                    AND tch.is_deleted = 0
+              JOIN       CapsPay.Tc_Expense tce (NOLOCK) ON tch.timecard_header_id = tce.timecard_header_id
+                                                            AND tce.is_deleted = 0
+              WHERE      isnull(tch.timecard_type_id, 0) != 5
+              UNION ALL
+              SELECT     tco.other_pay_total_gross AS pay_amount,
+                         tch.pay_sheet_id
+              FROM       #tmp_results res
+              INNER JOIN CapsPay.Tc_Timecard_Header tch (NOLOCK) ON res.paysheetid = tch.pay_sheet_id
+                                                                    AND tch.is_deleted = 0
+              JOIN       CapsPay.Tc_Other_Pay tco (NOLOCK) ON tch.timecard_header_id = tco.timecard_header_id
+                                                              AND tco.is_deleted = 0
+              WHERE      isnull(tch.timecard_type_id, 0) != 5) AS tmp_tcg
+      GROUP  BY
+        pay_sheet_id
+
+      UPDATE Res
+      SET    res.checkgross = tcg.pay_amount
+      FROM   #tmp_results res
+             INNER JOIN #tmp_gross tcg ON res.paysheetid = tcg.pay_sheet_id
+	  
+      SELECT *
+      FROM   #tmp_results
+	  ORDER BY paydate DESC
+
+      IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
+        DROP TABLE #tmp_results;
+
+      IF OBJECT_ID('tempdb..#tmp_gross') IS NOT NULL
+        DROP TABLE #tmp_gross;
+  END;
+  
