@@ -42,7 +42,7 @@ AS
 
             CREATE TABLE #dpk_pmt_keys
                 (
-                    id INT IDENTITY PRIMARY KEY ,
+                    id INT IDENTITY(1,1) PRIMARY KEY ,
                     Lastname VARCHAR(1000) ,
                     Firstname VARCHAR(1000) ,
                     Ssn VARCHAR(100) ,
@@ -70,8 +70,10 @@ AS
                 );
 
             INSERT INTO #dpk_pmt_keys
-                        SELECT *
-                        FROM   (   SELECT DISTINCT Emp_m.Last_Name AS Lastname ,
+                        --SELECT  * 
+                        --FROM   (   
+						
+						SELECT DISTINCT Emp_m.Last_Name AS Lastname ,
                                           Emp_m.First_Name AS Firstname ,
                                           Emp_m.SSN AS Ssn ,
                                           proj.Proj_Name AS Projectname ,
@@ -145,7 +147,8 @@ AS
                                           AND (   @P_Show_All_Batches = 1
                                                   OR pb.Batch_Id = @P_Batch_Id
                                               )
-                                   UNION ALL
+                        --           UNION ALL
+						INSERT INTO #dpk_pmt_keys
                                    SELECT DISTINCT Emp_m.Last_Name AS Lastname ,
                                           Emp_m.First_Name AS Firstname ,
                                           Emp_m.SSN AS Ssn ,
@@ -217,7 +220,8 @@ AS
                                           AND (   @P_Show_All_Batches = 1
                                                   OR pb.Batch_Id = @P_Batch_Id
                                               )
-                                   UNION ALL
+                                  -- UNION ALL
+								  INSERT INTO #dpk_pmt_keys
                                    SELECT DISTINCT Emp_m.Last_Name AS Lastname ,
                                           Emp_m.First_Name AS Firstname ,
                                           Emp_m.SSN AS Ssn ,
@@ -289,7 +293,6 @@ AS
                                           AND (   @P_Show_All_Batches = 1
                                                   OR pb.Batch_Id = @P_Batch_Id
                                               )
-                               ) AS A;
 
             CREATE INDEX IX_#dpk_pmt_keys
                 ON #dpk_pmt_keys
@@ -389,7 +392,7 @@ AS
                                              totalcount ,
                                              detailtype
                                          )
-                        SELECT DISTINCT dpk2.Lastname AS Lastname ,
+                        SELECT DISTINCT  dpk2.Lastname AS Lastname ,
                                dpk2.Firstname AS Firstname ,
                                dpk2.Ssn AS Ssn ,
                                dpk2.Projectname AS Projectname ,
@@ -442,23 +445,23 @@ AS
                                                                             )
                                    );
 
-            --Results Insert
-            SET @Sql = 'INSERT INTO #tmp_results SELECT * FROM #tmp_pre_results WHERE 1 = 1'
+            ---------Results Insert
+            SET @Sql = 'INSERT INTO #tmp_results 
+			SELECT * FROM #tmp_pre_results WHERE 1 = 1 '
                        + ISNULL(@P_Filter, ' and 2=2 ') + 'ORDER BY '
                        + ISNULL(@P_Order_By, ' 1 ') + ' OFFSET '
                        + CONVERT(VARCHAR, @P_Offset) + ' ROWS FETCH NEXT '
-                       + CONVERT(VARCHAR, @P_Pagelimit) + ' ROWS ONLY';
+                       + CONVERT(VARCHAR, @P_Pagelimit) + ' ROWS ONLY   ';
 
-            EXECUTE sp_executesql @Sql;
+					   EXECUTE sp_executesql @Sql;
 
-            --Total Records Insert
-            SET @Sql = 'INSERT INTO #tmp_results SELECT '''' AS lastName, '''' AS firstName, '''' AS ssn, NULL AS projectName, 
+		SET @Sql =N' INSERT INTO #tmp_results 
+			 SELECT '''' AS lastName, '''' AS firstName, '''' AS ssn, NULL AS projectName, 
 	   NULL AS batchId, NULL AS workStartDate, '''' AS performanceType, NULL AS paymentType, NULL AS costCode, NULL AS clientProjectJobNumber, NULL AS payUnits, NULL AS payRate, 
 	   NULL AS payAmount, NULL AS timecardHeaderId, 0 AS isAdjustment, NULL AS batchStatus, null, COUNT(*) AS totalCount, ''02-Totals'' AS detailType FROM #tmp_pre_results WHERE 1 = 1'
                        + @P_Filter;
-
-            --PRINT @Sql
-            EXECUTE sp_executesql @Sql;
+print @sql
+ EXECUTE sp_executesql @Sql;
 
             SELECT   *
             FROM     #tmp_results
@@ -479,5 +482,3 @@ AS
     END;
 
 GO
-
-
