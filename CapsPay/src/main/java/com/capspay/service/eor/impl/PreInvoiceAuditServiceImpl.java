@@ -1,12 +1,14 @@
 package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.INVOICED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.eor.VoidAdjustmentDao;
+import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -29,6 +32,7 @@ import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnGarnishmentService;
@@ -61,6 +65,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	VoidAdjustmentDao voidAdjustmentDao;
+	
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -428,11 +435,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData = gtnService.getMtdLocalTaxLimitList();
 			// Calculate EOR Taxes
 			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser)) { // only preTax deductions
+				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
 			}
 			
 			// Calculate Billing Taxes
 			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser)) {
+				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
 			}
 			
@@ -525,6 +534,24 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		return ERRORED;
 	}
 	
+	private void saveInvoiceMessage(Long invoiceGroupId, Integer updateUser, String messageType, String message) {
+		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		invoiceMessage.setSeverity(ERROR);
+		invoiceMessage.setMessageType(messageType);
+		invoiceMessage.setDeleted(0);
+		invoiceMessage.setMessage(message);
+		invoiceMessage.setCreatedUser(updateUser);
+		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+		if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+			invoiceMessage.setInvoiceGroupId(null);
+		}
+		if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+			invoiceMessage.setInvoiceSheetId(null);
+		}
+		invoiceMessage.setCreatedDatetime(new Date());
+		this.invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+		logger.info(invoiceMessage.getMessage());
+	}
 	
 	@Override
 	public void updateTimecardGrossDefaults(Long batchId) {
