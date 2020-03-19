@@ -771,7 +771,8 @@ AS
                            'E' AS Severity
 					FROM CapsPay.Ps_Pay_Sheet ps
 					JOIN CapsPay.Eo_Eor_Employee_Address paddr ON paddr.Eor_Employee_Address_Id = ps.Eor_Employee_Address_Res_Id AND paddr.Is_Deleted=0
-					WHERE ps.Is_Deleted=0 AND paddr.Addr_Geocode IS NULL AND ps.Employee_Type_Id!=2 AND ps.Invoice_Group_Id=@P_Invoice_Group_Id
+					WHERE ps.Is_Deleted=0 AND ISNULL(paddr.Addr_Geocode,'') ='' AND ps.Employee_Type_Id!=2 AND ps.Invoice_Group_Id=@P_Invoice_Group_Id
+          and paddr.country='US'
 
                 SET @V_Geocode_missing = CASE WHEN @@ROWCOUNT < 0 THEN
                                                          0
