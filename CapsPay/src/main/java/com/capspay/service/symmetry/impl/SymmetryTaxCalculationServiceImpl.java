@@ -167,14 +167,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 				
-				if ((locationStateCode.equals("41") || gtnData.getResStateCode().equals("41")) && !isTransitCalculated) {
-					//Oregon Transit Tax - Ticket# 5285
-					ste.setStateTransitParameters(TAX_CODE_OR_TRANSIT, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
-					ste.getStateTransitSupplementalCalc(TAX_CODE_OR_TRANSIT);
-					ste.getStateTransitCalc(TAX_CODE_OR_TRANSIT);
-					isTransitCalculated = true;
-				}
-				
 				if (locationGrossDetail.getIsSupplementalPay() == 0) {
 					ste.setWages(locationGrossDetail.getLocationCode(), 
 							WageType.REGULAR, 
@@ -194,7 +186,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero()); // YTD
 				}
 				
-				
+				if ((locationStateCode.equals("41") || gtnData.getResStateCode().equals("41")) && !isTransitCalculated) {
+					//Oregon Transit Tax - Ticket# 5285
+					ste.setStateTransitParameters(locationGrossDetail.getLocationCode(), new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
+//					ste.getStateTransitSupplementalCalc(TAX_CODE_OR_TRANSIT);
+//					ste.getStateTransitCalc(TAX_CODE_OR_TRANSIT);
+					isTransitCalculated = true;
+				}
 				if (locationStateCode.equals("26")) {
 					// TODO: add muni code
 					// ste.setStateMiscellaneousParameters(locationGrossDetail.getLocationCode(), "PREDOMINANT_CITY", locationGrossDetail.getLocationCode().substring(locationGrossDetail.getLocationCode().lastIndexOf("-") + 1));
