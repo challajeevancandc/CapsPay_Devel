@@ -192,7 +192,7 @@ AS
 
                 EXEC (@Sql)
             END
-      END
+      END 
 GO
 DISABLE TRIGGER [CapsPay].[utrig_Pr_invoice] ON [CapsPay].[Pr_Invoice]
 GO
