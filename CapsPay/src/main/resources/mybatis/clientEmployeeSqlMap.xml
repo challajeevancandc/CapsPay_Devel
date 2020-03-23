@@ -267,7 +267,8 @@
 	 	 FROM   Capspay.Em_Employee t1 WITH (NOLOCK) 
 	 	 WHERE  eor_employee_id = #{eorEmployeeId}
 	 	        AND client_id = #{clientId}
-	 	        AND is_deleted = 0;     
+	 	        AND is_deleted = 0
+	 	        ORDER BY clientEmployeeId DESC OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY;     
     </select>
     
     <select id="getEmployeeKey" parameterType="java.util.Map" resultType="java.lang.Long">
