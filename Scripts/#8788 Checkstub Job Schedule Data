@@ -1,17 +1,3 @@
-CREATE TABLE [CapsPay].[Schedule_Jobs]
-(
-[Schedule_Job_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
-[Schedule_Job] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Created_On] [datetime] NULL,
-[Created_By] [int] NULL,
-[Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Job_Is_Deleted] DEFAULT ((0))
-) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Schedule_Jobs] ADD CONSTRAINT [PK_Schedule_Jobs] PRIMARY KEY CLUSTERED ([Schedule_Job_Id]) ON [PRIMARY]
-GO
-
 INSERT INTO CapsPay.Schedule_Jobs
         ( Schedule_Job ,
           Created_On ,
@@ -29,22 +15,6 @@ VALUES  ( 'FMS_Checkstub_Upload' , -- Schedule - varchar(50)
         )
 		
 --------------------------------------------------------------------------------
-
-CREATE TABLE [CapsPay].[Schedule_Days]
-(
-[Schedule_Day_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
-[ScheduleDay] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Created_On] [datetime] NULL,
-[Created_By] [int] NULL,
-[Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Days_Is_Deleted] DEFAULT ((0))
-) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Schedule_Days] ADD CONSTRAINT [PK_Schedule_Days] PRIMARY KEY CLUSTERED ([Schedule_Day_Id]) ON [PRIMARY]
-GO
-
-
 
 INSERT INTO CapsPay.Schedule_Days
         ( ScheduleDay ,
@@ -153,20 +123,6 @@ VALUES  ( 'SAT' , -- ScheduleDay - varchar(50)
         );
 
 ---------------------------------------------------------------------------------------
-
-CREATE TABLE [CapsPay].[Schedule_Intervals]
-(
-[Schedule_Interval_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
-[Schedule_Interval] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Created_On] [datetime] NULL,
-[Created_By] [int] NULL,
-[Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Intervals_Is_Deleted] DEFAULT ((0))
-) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Schedule_Intervals] ADD CONSTRAINT [PK_Schedule_Intervals] PRIMARY KEY CLUSTERED ([Schedule_Interval_Id]) ON [PRIMARY]
-GO
 
 SELECT * FROM [CapsPay].[Schedule_Intervals]
 INSERT INTO [CapsPay].[Schedule_Intervals]
@@ -891,24 +847,6 @@ VALUES  ( '23:30' , -- Schedule_Interval - varchar(50)
           0  -- Is_Deleted - bit
         );		
 ----------------------------------------------------------------------------------------
-
-CREATE TABLE [CapsPay].[Schedule_Interval_Mapping]
-(
-[Schedule_Interval_Mapping_Id] [bigint] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
-[Schedule_Job_Id] [bigint] NULL,
-[ScheduleDay_Id] [bigint] NULL,
-[Schedule_Interval_Id] [bigint] NULL,
-[Is_Enabled] [bit] NULL CONSTRAINT [DF_Schedule_Interval_Mapping_Is_Enabled] DEFAULT ((0)),
-[Created_On] [datetime] NULL,
-[Created_By] [int] NULL,
-[Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL,
-[Is_Deleted] [bit] NULL CONSTRAINT [DF_Schedule_Interval_Mapping_Is_Deleted] DEFAULT ((0))
-) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Schedule_Interval_Mapping] ADD CONSTRAINT [PK_Schedule_Interval_Mapping] PRIMARY KEY CLUSTERED ([Schedule_Interval_Mapping_Id]) ON [PRIMARY]
-GO
-
 
 INSERT INTO [CapsPay].[Schedule_Interval_Mapping]
         ( [Schedule_Job_Id] ,
