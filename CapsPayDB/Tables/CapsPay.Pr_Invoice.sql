@@ -62,6 +62,7 @@ AS
     INTO   #del
     FROM   Deleted
 
+	/* OLD CODE
     -- Get primary key columns for full outer join
     SELECT @Pkcols = COALESCE(@Pkcols + ' and', ' on') + ' i.'
                      + c.column_name + ' = d.' + c.column_name
@@ -91,6 +92,31 @@ AS
            AND constraint_type = 'PRIMARY KEY'
            AND c.table_name = pk.table_name
            AND c.constraint_name = pk.constraint_name
+*/
+
+    -- Get primary key columns for full outer join
+    SELECT @Pkcols = COALESCE(@Pkcols + ' and', ' on') + ' i.'
+                     + c.column_name + ' = d.' + c.column_name
+    FROM   Information_schema.Table_Constraints pk
+	INNER JOIN  Information_schema.Key_Column_Usage c ON pk.table_name = C.table_name AND pk.constraint_name = c.constraint_name
+    WHERE  pk.table_name = 'Pr_Invoice'
+    AND constraint_type = 'PRIMARY KEY'
+
+    -- Get primary key fields select for insert
+    SELECT @Pkfieldselect = COALESCE(@Pkfieldselect+'+', '') + ''''
+                            + column_name + ''''
+    FROM   Information_schema.Table_Constraints pk
+	INNER JOIN  Information_schema.Key_Column_Usage c ON pk.table_name = C.table_name AND pk.constraint_name = c.constraint_name
+    WHERE  pk.table_name = 'Pr_Invoice'
+    AND constraint_type = 'PRIMARY KEY'
+
+    SELECT @Pkvalueselect = COALESCE(@Pkvalueselect+'+', '')
+                            + 'convert(varchar(100), coalesce(i.'
+                            + column_name + ',d.' + column_name + '))'
+    FROM   Information_schema.Table_Constraints pk
+	INNER JOIN  Information_schema.Key_Column_Usage c ON pk.table_name = C.table_name AND pk.constraint_name = c.constraint_name
+    WHERE  pk.table_name = 'Pr_Invoice'
+    AND constraint_type = 'PRIMARY KEY'
 
     IF @Pkcols IS NULL
       BEGIN
@@ -166,7 +192,7 @@ AS
 
                 EXEC (@Sql)
             END
-      END 
+      END
 GO
 DISABLE TRIGGER [CapsPay].[utrig_Pr_invoice] ON [CapsPay].[Pr_Invoice]
 GO
