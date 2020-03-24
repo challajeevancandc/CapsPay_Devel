@@ -486,7 +486,7 @@ VALUES  ( '11:30' , -- Schedule_Interval - varchar(50)
           10347 , -- Updated_By - int
           0  -- Is_Deleted - bit
         );
-INTO [CapsPay].[Schedule_Intervals]
+INSERT INTO [CapsPay].[Schedule_Intervals]
         ( [Schedule_Interval] ,
           [Created_On] ,
           [Created_By] ,
