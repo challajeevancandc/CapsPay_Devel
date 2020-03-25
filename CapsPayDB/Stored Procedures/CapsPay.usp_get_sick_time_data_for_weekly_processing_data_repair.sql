@@ -447,96 +447,118 @@ AS
              AND client_id = 10057;
 
       SELECT     tcg.client_id,
+	             tcg.client_sick_time_pool_id,
                  tcg.eor_employee_id,
                  tcg.work_state,
                  tcg.work_start_date,
                  tcg.work_end_date,
                  tcg.city,
-                 MAX(sickrule.effective_date) AS effective_date
+                 MAX(COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)) AS effective_date
       INTO       #tmp_sick_rule_effective_date
       FROM       #zz_hourly_cards_list tcg
       INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                     AND sickRule.is_deleted = 0
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
-                                                    AND ((tcg.client_sick_time_pool_id = sickrule.client_sick_time_pool_id
-                                                          AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                          OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                              AND tcg.client_id = sickRule.clientid
-                                                              AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                          OR (tcg.client_id = sickRule.clientid
-                                                              AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                          OR (sickRule.eoremployeeid IS NULL
-                                                              AND sickRule.clientid IS NULL))-- Standard sick rule
-      WHERE      tcg.work_start_date >= sickrule.effective_date
+													AND sickRule.Record_type='standard'
+		LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
+															AND sickpool.city = COALESCE(tcg.city, '')
+                                                            AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+															AND sickpool.Record_type='Client_Sick_Pool'
+															AND sickpool.effective_date<=tcg.Work_Start_Date)
+		LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+															AND clientemployee.city = COALESCE(tcg.city, '')
+				                                            AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                            AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+															AND clientemployee.Record_type='Client_Employee')
+		LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+															AND client.city = COALESCE(tcg.city, '')
+                                                            AND client.client_sick_time_rule_id IS NOT NULL
+															AND client.Record_type='Client'
+															AND client.effective_date<=tcg.Work_Start_Date)
+
       GROUP      BY
         tcg.client_id,
+		tcg.client_sick_time_pool_id,
         tcg.eor_employee_id,
         tcg.work_state,
         tcg.city,
         tcg.work_start_date,
-        tcg.work_end_date
+        tcg.work_end_date;
 
-      UPDATE Tcg
-      SET    tcg.rule_id = sickrule.rule_id,
-             tcg.client_sick_time_rule_id = sickrule.client_sick_time_rule_id,
-             tcg.client_employee_sick_time_accrual_id = sickrule.client_employee_sick_time_accrual_id,
-             tcg.pool_sick_time_accrual_rule_id = sickrule.pool_sick_time_accrual_rule_id,
-             tcg.rehired_days = sickrule.rehired_days,
-             tcg.is_carry_on_rehire = sickrule.is_carry_on_rehire
+          UPDATE Tcg
+          SET    tcg.rule_id = sickrule.rule_id,
+                 tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
+                 tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
+                 tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
+                 tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
+                 tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
+          FROM   #zz_hourly_cards_list tcg
+                 INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
+                                                               AND sickRule.is_deleted = 0
+                                                               AND sickrule.is_active = 1
+                                                               AND sickRule.city = COALESCE(tcg.city, '')
+                                                               AND isnull(tcg.city, '') != ''
+															   AND sickRule.record_type='Standard'
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
+																	 AND sickpool.city = COALESCE(tcg.city, '')
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool'
+																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+																	 AND clientemployee.city = COALESCE(tcg.city, '')
+				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+																	 AND client.city = COALESCE(tcg.city, '')
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client'
+																	 AND client.effective_date<=tcg.Work_Start_Date)
+                 INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.client_id = tcg.client_id
+                                                                            AND sreff.eor_employee_id = tcg.eor_employee_id
+                                                                            AND sreff.work_state = tcg.work_state
+                                                                            AND sreff.city = tcg.city
+                                                                            AND sreff.effective_date = COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)
+                                                                            AND sreff.work_start_date = tcg.work_start_date
+                                                                            AND sreff.work_end_date = tcg.work_end_date
+
+          UPDATE Tcg
+          SET    tcg.rule_id = sickrule.rule_id,
+                 tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
+                 tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
+                 tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
+                 tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
+                 tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
       FROM   #zz_hourly_cards_list tcg
-             INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-                                                           AND sickRule.is_deleted = 0
-                                                           AND sickrule.is_active = 1
-                                                           AND sickRule.city = COALESCE(tcg.city, '')
-                                                           AND isnull(tcg.city, '') != ''
-                                                           AND ((tcg.client_sick_time_pool_id = sickrule.client_sick_time_pool_id
-                                                                 AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                                 OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                                     AND tcg.client_id = sickRule.clientid
-                                                                     AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                 OR (tcg.client_id = sickRule.clientid
-                                                                     AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                 OR (sickRule.eoremployeeid IS NULL
-                                                                     AND sickRule.clientid IS NULL))-- Standard sick rule
+                 INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
+                                                               AND sickRule.is_deleted = 0
+                                                               AND sickrule.is_active = 1
+                                                               AND sickRule.city = COALESCE(tcg.city, '')
+                                                               AND isnull(tcg.city, '') = ''
+															   AND sickRule.record_type='Standard'
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
+																	 AND sickpool.city = COALESCE(tcg.city, '')
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool'
+																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+																	 AND clientemployee.city = COALESCE(tcg.city, '')
+				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+																	 AND client.city = COALESCE(tcg.city, '')
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client'
+																	 AND client.effective_date<=tcg.Work_Start_Date)
              INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.client_id = tcg.client_id
                                                                AND sreff.eor_employee_id = tcg.eor_employee_id
                                                                AND sreff.work_state = tcg.work_state
                                                                AND sreff.city = tcg.city
-                                                               AND sreff.effective_date = sickrule.effective_date
+                                                               AND sreff.effective_date = COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)
                                                                AND sreff.work_start_date = tcg.work_start_date
                                                                AND sreff.work_end_date = tcg.work_end_date
-
-      UPDATE Tcg
-      SET    tcg.rule_id = sickrule.rule_id,
-             tcg.client_sick_time_rule_id = sickrule.client_sick_time_rule_id,
-             tcg.client_employee_sick_time_accrual_id = sickrule.client_employee_sick_time_accrual_id,
-             tcg.pool_sick_time_accrual_rule_id = sickrule.pool_sick_time_accrual_rule_id,
-             tcg.rehired_days = sickrule.rehired_days,
-             tcg.is_carry_on_rehire = sickrule.is_carry_on_rehire
-      FROM   #zz_hourly_cards_list tcg
-             INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-                                                           AND sickRule.is_deleted = 0
-                                                           AND sickrule.is_active = 1
-                                                           AND sickRule.city = COALESCE(tcg.city, '')
-                                                           AND isnull(tcg.city, '') = ''
-                                                           AND ((tcg.client_sick_time_pool_id = sickrule.client_sick_time_pool_id
-                                                                 AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                                 OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                                     AND tcg.client_id = sickRule.clientid
-                                                                     AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                 OR (tcg.client_id = sickRule.clientid
-                                                                     AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                 OR (sickRule.eoremployeeid IS NULL
-                                                                     AND sickRule.clientid IS NULL))-- Standard sick rule
-             INNER JOIN #tmp_sick_rule_effective_date sreff ON sreff.client_id = tcg.client_id
-                                                               AND sreff.eor_employee_id = tcg.eor_employee_id
-                                                               AND sreff.work_state = tcg.work_state
-                                                               AND sreff.city = tcg.city
-                                                               AND sreff.effective_date = sickrule.effective_date
-                                                               AND sreff.work_start_date = tcg.work_start_date
-                                                               AND sreff.work_end_date = tcg.work_end_date
-
       UPDATE Tcg
       SET    tcg.is_void = 1
       FROM   #zz_hourly_cards_list tcg
@@ -858,7 +880,7 @@ AS
                      client_sick_time_rule_id,
                      rule_id,
                      CASE
-                       WHEN wsyear = (SELECT DISTINCT
+                       WHEN YEAR(work_start_date) = (SELECT DISTINCT
                                                             CASE
                                                               WHEN iteration = 1
                                                                    AND prev_data = 1 THEN
@@ -876,8 +898,7 @@ AS
                      work_state,
                      city
               FROM   #employee_work_days_final
-              --WHERE  is_deleted = 0
-			  ) AS a
+              WHERE  is_deleted = 0) AS a
       GROUP  BY
         client_id,
         client_sick_time_pool_id,
@@ -913,32 +934,6 @@ AS
                                AND empd.rule_id=a.rule_id*/
                                AND empd.work_state = a.work_state
                                AND empd.city = a.city
-
-		--INSERT INTO #empdays
-  --          SELECT   empd.client_id ,
-  --                   empd.client_sick_time_pool_id ,
-  --                   empd.eor_employee_id ,
-  --                   empd.pool_sick_time_accrual_rule_id ,
-  --                   empd.client_employee_sick_time_accrual_id ,
-  --                   empd.client_sick_time_rule_id ,
-  --                   sickRule.rule_id ,
-  --                   empd.work_state ,
-  --                   '' AS city ,
-  --                   SUM(empd.numberOfWorkDays) AS numberOfWorkDays ,
-  --                   SUM(empd.totalNumberOfWorkDays) AS totalNumberOfWorkDays ,
-  --                   SUM(empd.total_worked_hours) AS total_worked_hours
-  --          FROM     #empdays empd
-  --                   INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = empd.work_state
-  --          WHERE    ISNULL(sickRule.city, '') = ''
-  --                   AND ISNULL(empd.city, '') != ''
-  --          GROUP BY empd.client_id ,
-  --                   empd.client_sick_time_pool_id ,
-  --                   empd.eor_employee_id ,
-  --                   empd.pool_sick_time_accrual_rule_id ,
-  --                   empd.client_employee_sick_time_accrual_id ,
-  --                   empd.client_sick_time_rule_id ,
-  --                   sickRule.rule_id ,
-  --                   empd.work_state;
   
       SELECT     DISTINCT
                  t1.client_id,
@@ -1206,7 +1201,7 @@ AS
                      t1.pool_sick_time_accrual_rule_id,
                      client_sick_time_pool_id
               FROM   #tmp_weekly_final_data t1) AS a
-			  
+
       INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair
                   (client_id,
                    eor_employee_id,

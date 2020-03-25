@@ -110,8 +110,7 @@ AS
 
             RETURN;
         END;
-		
-      BEGIN TRY
+				      BEGIN TRY
           IF OBJECT_ID('tempdb..#tmp_emp_weekly_work_details') IS NOT NULL
             DROP TABLE #tmp_emp_weekly_work_details;
 
@@ -161,6 +160,7 @@ AS
               OR @P_Invoice_Group_Ids = ''
             SET @P_Invoice_Group_Ids = NULL;
 
+          DECLARE @Sql NVARCHAR(MAX);
           DECLARE @P_Start_Date DATETIME;
           DECLARE @P_End_Date DATETIME;
           DECLARE @P_Last_Run_Date DATETIME;
@@ -231,7 +231,7 @@ AS
                      ps.eor_employee_id,
                      ps.pay_date,
                      ps.invoice_group_id,
-                     proj.client_id,
+                     invg.client_id,
                      invg.eor_id,
                      0 AS is_sick_time_processed,
                      cl.client_sick_time_pool_id
@@ -243,14 +243,34 @@ AS
 		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
 		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
           INNER JOIN #emp emp ON emp.eor_employee_id = ps.Eor_Employee_Id AND emp.client_id = cl.Client_Id
-		  WHERE      (@P_Invoice_Group_Ids IS NULL
-                      AND ((@P_Start_Date IS NULL
+		  WHERE      (@P_Invoice_Group_Ids IS NULL                      AND ((@P_Start_Date IS NULL
                             AND (ps.pay_date BETWEEN DATEADD(DAY, -7, CONVERT(DATE, GETDATE())) AND CONVERT(DATE, GETDATE())))
                             OR (@P_Start_Date IS NOT NULL
                                 AND (ps.pay_date BETWEEN CONVERT(DATE, @P_Start_Date) AND CONVERT(DATE, @P_End_Date)))))
                      AND ps.is_deleted = 0
                      AND invg.is_sent_to_accounting = 1
-					 
+          UNION ALL
+          SELECT          DISTINCT
+                          ps.pay_sheet_id,
+                          ps.eor_employee_id,
+                          ps.pay_date,
+                          ps.invoice_group_id,
+                          invg.client_id,
+                          invg.eor_id,
+                          0 AS is_sick_time_processed,
+                          cl.client_sick_time_pool_id
+          FROM       CapsPay.Ps_Pay_Sheet ps
+          INNER JOIN CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+                                                      AND invg.is_deleted = 0
+          INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+		  INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+		  INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+          WHERE           ps.invoice_group_id IN (SELECT *
+                                                  FROM   #tmp_invg_id)
+                          AND ps.is_deleted = 0
+                          AND invg.is_sent_to_accounting = 1
+
           -- Sick Accrual
           SELECT *
           INTO   #tmp_main_sick_accrual_rule
@@ -409,6 +429,7 @@ AS
                   FROM      #tmp_client_employee_sick_accrual_rule cerle
                   JOIN      #tmp_main_sick_accrual_rule srle ON srle.rule_id = cerle.sick_time_rule_id
                   LEFT JOIN #tmp_client_sick_accrual_rule csrle ON cerle.sick_time_rule_id = csrle.sick_time_rule_id
+				  AND csrle.Client_Id = cerle.Client_Id
                   UNION ALL
                   SELECT poolsick.sick_time_rule_id,
                          sr.state,
@@ -799,21 +820,13 @@ AS
           LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping map WITH ( NOLOCK ) ON map.state = loc.state
                                                                                     AND loc.zip BETWEEN map.zip_from AND map.zip_to
                                                                                     AND (tcg.work_start_date >= map.effective_date)
-                                                                                    AND map.is_deleted = 0
+																					AND map.is_deleted = 0
           LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                         AND sickRule.is_deleted = 0
                                                         AND sickrule.is_active = 1
                                                         AND (isnull(sickRule.city, '') = isnull(map.city, '')
                                                               OR isnull(sickRule.city, '') = '')
-                                                        AND ((sickrule.pool_sick_time_accrual_rule_id IS NOT NULL
-                                                              AND sickrule.clientid = sheet.client_id)
-                                                              OR (sheet.eor_employee_id = sickrule.eoremployeeid
-                                                                  AND sheet.client_id = sickrule.clientid
-                                                                  AND sickrule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                              OR (sheet.client_id = sickrule.clientid
-                                                                  AND sickrule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                              OR (sickrule.eoremployeeid IS NULL
-                                                                  AND sickrule.clientid IS NULL))-- Standard sick rule
+														AND sickRule.record_type='Standard'
           INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = ig.client_id
                                              AND cl.is_deleted = 0
           WHERE      ps.is_deleted = 0
@@ -888,9 +901,8 @@ AS
           INNER JOIN CapsPay.Cl_Project_Location loc WITH ( NOLOCK ) ON loc.project_location_id = COALESCE(tcg.project_location_id, tch.project_location_id)
                                                                         AND loc.is_deleted = 0
           INNER JOIN CapsPay.Sick_Time_Accrual_Rule zip ON zip.state = loc.state
-                                                           AND zip.is_deleted = 0
-          --AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
-          --      OR isnull(zip.city, '') = '')
+                                                           AND zip.is_deleted = 0                                                                    --AND (loc.zip BETWEEN zip.zip_from AND zip.zip_to
+                                                                    --      OR isnull(zip.city, '') = '')
           INNER JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                             AND pb.is_deleted = 0
           INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -909,7 +921,6 @@ AS
                      AND sheet.pay_date >= '2014-01-01'
                      AND tcg.work_start_date >= '2014-01-01'
 					 AND (@P_End_Date IS NULL OR sheet.Pay_Date<=@P_End_Date)
-
           SELECT DISTINCT
                  *
           INTO   #pre_employee_work_days2
@@ -934,7 +945,7 @@ AS
                   INNER JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
                                                                             AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
-                                                                            AND zip.is_deleted = 0
+																				  AND zip.is_deleted=0
                   UNION ALL
                   SELECT     pd.client_id AS client_id,
                              pd.client_sick_time_pool_id,
@@ -959,7 +970,7 @@ AS
                   LEFT JOIN  CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = sr.state
                                                                             AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                   OR isnull(zip.city, '') = '')
-                                                                            AND zip.is_deleted = 0
+																				  AND zip.is_deleted=0
                   WHERE      zip.sick_time_city_zip_code_mapping_id IS NULL) AS a
 
           SELECT sw.client_id,
@@ -1039,8 +1050,7 @@ AS
                  NULL AS client_sick_time_rule_id,
                  CONVERT(INT, NULL) AS is_carry_on_rehire,
                  CONVERT(INT, NULL) AS rehired_days,
-                 0 AS is_current_hours,
-				 a.is_sick_time_processed
+                 0 AS is_current_hours
           INTO   #employee_work_days
           FROM   (SELECT    DISTINCT
                             pd.client_id,
@@ -1064,7 +1074,7 @@ AS
                   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping zip ON zip.state = pd.state
                                                                            AND (pd.zip BETWEEN zip.zip_from AND zip.zip_to
                                                                                  OR isnull(zip.city, '') = '')
-                                                                           AND zip.is_deleted = 0
+																				 AND zip.is_deleted=0
                   WHERE     NOT EXISTS (SELECT 1
                                         FROM   CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair sw
                                         WHERE  sw.eor_employee_id = pd.eor_employee_id
@@ -1109,68 +1119,8 @@ AS
             city,
             a.timecard_header_adjusted_from_id,
             a.is_negative_line,
-            a.timecard_header_adjusted_to_id,
-			a.is_sick_time_processed
+            a.timecard_header_adjusted_to_id;
 
-          INSERT INTO #employee_work_days
-                      (client_id,
-                       client_sick_time_pool_id,
-                       eor_employee_id,
-                       a.pay_sheet_id,
-                       a.pay_date,
-                       batch_id,
-                       timecard_header_id,
-                       work_state,
-                       prev_work_end_date,
-                       work_start_date,
-                       work_end_date,
-                       sick_time_hours,
-                       numberofworkdays,
-                       totalnumberofworkdays,
-                       city,
-                       timecard_header_adjusted_from_id,
-                       is_negative_line,
-                       timecard_header_adjusted_to_id,
-                       rule_id,
-                       pool_sick_time_accrual_rule_id,
-                       client_employee_sick_time_accrual_id,
-                       client_sick_time_rule_id,
-                       is_carry_on_rehire,
-                       rehired_days,
-                       is_current_hours,
-					   is_sick_time_processed)
-          SELECT     empwd.client_id,
-                     empwd.client_sick_time_pool_id,
-                     empwd.eor_employee_id,
-                     empwd.pay_sheet_id,
-                     empwd.pay_date,
-                     empwd.batch_id,
-                     empwd.timecard_header_id,
-                     empwd.work_state,
-                     empwd.prev_work_end_date,
-                     empwd.work_start_date,
-                     empwd.work_end_date,
-                     empwd.sick_time_hours,
-                     empwd.numberofworkdays,
-                     empwd.totalnumberofworkdays,
-                     '' AS city,
-                     empwd.timecard_header_adjusted_from_id,
-                     empwd.is_negative_line,
-                     empwd.timecard_header_adjusted_to_id,
-                     empwd.rule_id,
-                     empwd.pool_sick_time_accrual_rule_id,
-                     empwd.client_employee_sick_time_accrual_id,
-                     empwd.client_sick_time_rule_id,
-                     empwd.is_carry_on_rehire,
-                     empwd.rehired_days,
-                     empwd.is_current_hours,
-					 empwd.is_sick_time_processed
-          FROM       #employee_work_days empwd
-          INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = empwd.work_state
-          WHERE      isnull(empwd.city, '') != ''
-                     AND isnull(sickRule.city, '') = ''
-                     AND isnull(sickRule.record_type, '') = 'Standard'
-					 
           CREATE INDEX IX_#employee_work_days_work_state
             ON #employee_work_days(work_state)
             INCLUDE(city)
@@ -1217,23 +1167,29 @@ AS
                      tcg.work_start_date,
                      tcg.work_end_date,
                      tcg.city,
-                     MAX(sickrule.effective_date) AS effective_date
+                     MAX(COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)) AS effective_date
           INTO       #tmp_sick_rule_effective_date_emp_days
           FROM       #employee_work_days tcg
-          INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
-                                                        AND sickRule.is_deleted = 0
-                                                        AND sickrule.is_active = 1
-                                                        AND sickRule.city = COALESCE(tcg.city, '')
-                                                        AND ((tcg.client_id = sickrule.clientid
-                                                              AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                              OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                                  AND tcg.client_id = sickRule.clientid
-                                                                  AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                              OR (tcg.client_id = sickRule.clientid
-                                                                  AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                              OR (sickRule.eoremployeeid IS NULL
-                                                                  AND sickRule.clientid IS NULL))-- Standard sick rule
-          WHERE      tcg.work_start_date >= sickrule.effective_date
+			INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
+															AND sickRule.is_deleted = 0
+															AND sickrule.is_active = 1
+															AND sickRule.city = COALESCE(tcg.city, '')
+															AND sickRule.Record_type='standard'
+			LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
+																AND sickpool.city = COALESCE(tcg.city, '')
+																AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																AND sickpool.Record_type='Client_Sick_Pool'
+																AND sickpool.effective_date<=tcg.Work_Start_Date)
+			LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+																AND clientemployee.city = COALESCE(tcg.city, '')
+																AND tcg.eor_employee_id=clientemployee.eoremployeeid
+																AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																AND clientemployee.Record_type='Client_Employee')
+			LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+																AND client.city = COALESCE(tcg.city, '')
+																AND client.client_sick_time_rule_id IS NOT NULL
+																AND client.Record_type='Client'
+																AND client.effective_date<=tcg.Work_Start_Date)
           GROUP      BY
             tcg.client_sick_time_pool_id,
             tcg.client_id,
@@ -1245,61 +1201,71 @@ AS
 
           UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
-                 tcg.client_sick_time_rule_id = sickrule.client_sick_time_rule_id,
-                 tcg.client_employee_sick_time_accrual_id = sickrule.client_employee_sick_time_accrual_id,
-                 tcg.pool_sick_time_accrual_rule_id = sickrule.pool_sick_time_accrual_rule_id,
-                 tcg.rehired_days = sickrule.rehired_days,
-                 tcg.is_carry_on_rehire = sickrule.is_carry_on_rehire
+                 tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
+                 tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
+                 tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
+                 tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
+                 tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
           FROM   #employee_work_days tcg
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') != ''
-                                                               AND ((tcg.client_id = sickrule.clientid
-                                                                     AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                                     OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                                         AND tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                     OR (tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                     OR (sickRule.eoremployeeid IS NULL
-                                                                         AND sickRule.clientid IS NULL))-- Standard sick rule
+															   AND sickRule.record_type='Standard'
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
+																	 AND sickpool.city = COALESCE(tcg.city, '')
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool'
+																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid AND clientemployee.State=tcg.work_state
+																	 AND clientemployee.city = COALESCE(tcg.city, '')
+				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid AND client.State=tcg.work_state
+																	 AND client.city = COALESCE(tcg.city, '')
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client'
+																	 AND client.effective_date<=tcg.Work_Start_Date)
                  INNER JOIN #tmp_sick_rule_effective_date_emp_days sreff ON sreff.client_id = tcg.client_id
                                                                             AND sreff.eor_employee_id = tcg.eor_employee_id
                                                                             AND sreff.work_state = tcg.work_state
                                                                             AND sreff.city = tcg.city
-                                                                            AND sreff.effective_date = sickrule.effective_date
+                                                                            AND sreff.effective_date = COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)
                                                                             AND sreff.work_start_date = tcg.work_start_date
                                                                             AND sreff.work_end_date = tcg.work_end_date
-
           UPDATE Tcg
           SET    tcg.rule_id = sickrule.rule_id,
-                 tcg.client_sick_time_rule_id = sickrule.client_sick_time_rule_id,
-                 tcg.client_employee_sick_time_accrual_id = sickrule.client_employee_sick_time_accrual_id,
-                 tcg.pool_sick_time_accrual_rule_id = sickrule.pool_sick_time_accrual_rule_id,
-                 tcg.rehired_days = sickrule.rehired_days,
-                 tcg.is_carry_on_rehire = sickrule.is_carry_on_rehire
+                 tcg.client_sick_time_rule_id = COALESCE(tcg.client_sick_time_rule_id,client.client_sick_time_rule_id),
+                 tcg.client_employee_sick_time_accrual_id = COALESCE(tcg.client_employee_sick_time_accrual_id,clientemployee.client_employee_sick_time_accrual_id),
+                 tcg.pool_sick_time_accrual_rule_id = COALESCE(tcg.pool_sick_time_accrual_rule_id,sickpool.pool_sick_time_accrual_rule_id),
+                 tcg.rehired_days = COALESCE(tcg.rehired_days,sickpool.Rehired_Days,clientemployee.Rehired_Days,client.Rehired_Days,sickrule.rehired_days),
+                 tcg.is_carry_on_rehire = COALESCE(tcg.is_carry_on_rehire,sickpool.Is_Carry_On_Rehire,clientemployee.Is_Carry_On_Rehire,client.Is_Carry_On_Rehire,sickrule.is_carry_on_rehire)
           FROM   #employee_work_days tcg
                  INNER JOIN #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                AND sickRule.is_deleted = 0
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') = ''
-                                                               AND ((tcg.client_id = sickrule.clientid
-                                                                     AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
-                                                                     OR (tcg.eor_employee_id = sickRule.eoremployeeid
-                                                                         AND tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                     OR (tcg.client_id = sickRule.clientid
-                                                                         AND sickRule.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                     OR (sickRule.eoremployeeid IS NULL
-                                                                         AND sickRule.clientid IS NULL))-- Standard sick rule
+															   AND sickRule.record_type='Standard'
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool'
+																	 AND sickpool.effective_date<=tcg.Work_Start_Date)
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (tcg.client_id = clientemployee.clientid
+				                                                     AND tcg.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (tcg.client_id = client.clientid
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client'
+																	 AND client.effective_date<=tcg.Work_Start_Date)
                  INNER JOIN #tmp_sick_rule_effective_date_emp_days sreff ON sreff.client_id = tcg.client_id
                                                                             AND sreff.eor_employee_id = tcg.eor_employee_id
                                                                             AND sreff.work_state = tcg.work_state
                                                                             AND sreff.city = tcg.city
-                                                                            AND sreff.effective_date = sickrule.effective_date
+                                                                            AND sreff.effective_date = COALESCE(sickpool.effective_date,client.effective_date,sickrule.effective_date)
                                                                             AND sreff.work_start_date = tcg.work_start_date
                                                                             AND sreff.work_end_date = tcg.work_end_date
 
@@ -1322,25 +1288,25 @@ AS
                                                                        AND ewd.is_negative_line = 1
                                 WHERE      oewd.timecard_header_id = newd.timecard_header_id)
 
-          SELECT DISTINCT ROW_NUMBER()
+          SELECT row_number()
                    OVER(
                      PARTITION BY iif(oewd.client_sick_time_pool_id IS NOT NULL, oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city
                      ORDER BY oewd.work_end_date) AS rownum,
-                     oewd.*
-          INTO   #employee_work_days_final2
+                 oewd.*
+          INTO   #employee_work_days_final
           FROM   #employee_work_dys_fnl oewd
 
           UPDATE Ed
           SET    ed.is_deleted = 1
-          FROM   #employee_work_days_final2 ed
+          FROM   #employee_work_days_final ed
                  INNER JOIN (SELECT client_id,
                                     client_sick_time_pool_id,
                                     eor_employee_id,
                                     work_state,
                                     city,
                                     MAX(prev_work_end_date) AS Prev_Work_End_Date
-                             FROM   #employee_work_days_final2
-                             WHERE  #employee_work_days_final2.is_rehire = 1
+                             FROM   #employee_work_days_final
+                             WHERE  #employee_Work_Days_Final.is_rehire = 1
                              GROUP  BY
                               client_id,
                               client_sick_time_pool_id,
@@ -1356,14 +1322,14 @@ AS
 
           UPDATE Ed
           SET    ed.is_deleted = 1
-          FROM   #employee_work_days_final2 ed
+          FROM   #employee_work_days_final ed
                  INNER JOIN (SELECT client_sick_time_pool_id,
                                     eor_employee_id,
                                     work_state,
                                     city,
                                     MAX(prev_work_end_date) AS Prev_Work_End_Date
-                             FROM   #employee_work_days_final2
-                             WHERE  #employee_work_days_final2.is_rehire = 1
+                             FROM   #employee_work_days_final
+                             WHERE  #employee_Work_Days_Final.is_rehire = 1
                              GROUP  BY
                               client_sick_time_pool_id,
                               eor_employee_id,
@@ -1384,11 +1350,11 @@ AS
                  MIN(oewd.work_start_date) AS Work_Start_Date,
                  MAX(oewd.work_end_date) AS Work_End_Date
           INTO   #first_work_date_empwd
-          FROM   #employee_work_days_final2 oewd
+          FROM   #employee_work_days_final oewd
           WHERE  oewd.is_negative_line = 0
                  AND NOT EXISTS(SELECT     1
-                                FROM       #employee_work_days_final2 ewd
-                                INNER JOIN #employee_work_days_final2 newd ON ewd.timecard_header_adjusted_from_id = newd.timecard_header_id
+                                FROM       #employee_work_days_final ewd
+                                INNER JOIN #employee_work_days_final newd ON ewd.timecard_header_adjusted_from_id = newd.timecard_header_id
                                                                              AND ewd.is_negative_line = 1
                                 WHERE      oewd.timecard_header_id = newd.timecard_header_id)
                  AND oewd.is_deleted = 0
@@ -1414,128 +1380,6 @@ AS
             work_state,
             city
 
-          SELECT DISTINCT client_id,
-                     client_sick_time_pool_id,
-                     eor_employee_id,
-                     pool_sick_time_accrual_rule_id,
-                     client_employee_sick_time_accrual_id,
-                     client_sick_time_rule_id,
-                     rule_id,
-                     work_state,
-                     city,YEAR(work_start_date) AS wsyear,
-					 CONVERT(BIGINT,0) AS numberOfWorkDays,
-					 CONVERT(BIGINT,0) AS totalNumberOfWorkDays,
-					 CONVERT(DECIMAL(32,2),0) AS Sick_Time_Hours
-          INTO   #employee_work_days_final
-          FROM   #employee_work_days_final2 oewd
-		  WHERE oewd.is_deleted=0
-
-			/*below logic to handle duplicate work dates in gross lines*/
-			;WITH  distinctdays
-			AS(SELECT DISTINCT client_id,
-                     client_sick_time_pool_id,
-                     eor_employee_id,
-                     pool_sick_time_accrual_rule_id,
-                     client_employee_sick_time_accrual_id,
-                     client_sick_time_rule_id,
-                     rule_id,
-                     work_state,
-                     city,YEAR(work_start_date) AS wsyear,
-					 work_start_date,
-					 work_end_date,is_sick_time_processed,is_negative_line
-			FROM #employee_work_days),
-			tcdays
-			AS(
-			SELECT   client_id,
-                     client_sick_time_pool_id,
-                     eor_employee_id,
-                     pool_sick_time_accrual_rule_id,
-                     client_employee_sick_time_accrual_id,
-                     client_sick_time_rule_id,
-                     rule_id,
-                     work_state,
-                     city,wsyear,
-					 SUM(CASE
-                       WHEN is_sick_time_processed = 0 THEN
-                         CASE
-                           WHEN is_negative_line = 1 THEN
-                             (DATEDIFF(DAY, work_start_date, work_end_date)
-                              + 1) * -1
-                           ELSE
-                             DATEDIFF(DAY, work_start_date, work_end_date)
-                             + 1
-                         END
-                       ELSE
-                         0
-                     END) AS numberOfWorkDays,
-					 SUM(CASE
-                       WHEN is_negative_line = 1 THEN
-                         (DATEDIFF(DAY, work_start_date, work_end_date)
-                          + 1) * -1
-                       ELSE
-                         DATEDIFF(DAY, work_start_date, work_end_date)
-                         + 1
-                     END) AS totalNumberOfWorkDays
-			FROM distinctdays
-			GROUP BY client_id,
-                     client_sick_time_pool_id,
-                     eor_employee_id,
-                     pool_sick_time_accrual_rule_id,
-                     client_employee_sick_time_accrual_id,
-                     client_sick_time_rule_id,
-                     rule_id,
-                     work_state,
-                     city,wsyear)
-			
-			UPDATE ed SET ed.numberOfWorkDays=ISNULL(tcd.numberOfWorkDays,0),ed.totalNumberOfWorkDays=ISNULL(tcd.totalNumberOfWorkDays,0)
-			FROM #employee_work_days_final ed
-			JOIN tcdays tcd ON ISNULL(tcd.client_id,0) = ISNULL(ed.client_id,0)
-			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
-			AND ISNULL(tcd.eor_employee_id,0) = ISNULL(ed.eor_employee_id,0)
-			AND ISNULL(tcd.pool_sick_time_accrual_rule_id,0) = ISNULL(ed.pool_sick_time_accrual_rule_id,0)
-			AND ISNULL(tcd.client_employee_sick_time_accrual_id,0) = ISNULL(ed.client_employee_sick_time_accrual_id,0)
-			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
-			AND ISNULL(tcd.rule_id,0) = ISNULL(ed.rule_id,0)
-			AND ISNULL(tcd.work_state,'') = ISNULL(ed.work_state,'')
-			AND ISNULL(tcd.city,'') = ISNULL(ed.city,'')
-			AND tcd.wsyear = ed.wsyear
-
-			;WITH tchours
-			AS(
-			SELECT   client_id,
-                     client_sick_time_pool_id,
-                     eor_employee_id,
-                     pool_sick_time_accrual_rule_id,
-                     client_employee_sick_time_accrual_id,
-                     client_sick_time_rule_id,
-                     rule_id,
-                     work_state,
-                     city,YEAR(work_start_date) AS wsyear,
-					 SUM(Sick_Time_Hours) AS Sick_Time_Hours
-			FROM #employee_work_days
-			GROUP BY client_id,
-                     client_sick_time_pool_id,
-                     eor_employee_id,
-                     pool_sick_time_accrual_rule_id,
-                     client_employee_sick_time_accrual_id,
-                     client_sick_time_rule_id,
-                     rule_id,
-                     work_state,
-                     city,YEAR(work_start_date))
-			
-			UPDATE ed SET ed.sick_time_hours=ISNULL(tcd.sick_time_hours,0)
-			FROM #employee_work_days_final ed
-			JOIN tchours tcd ON ISNULL(tcd.client_id,0) = ISNULL(ed.client_id,0)
-			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
-			AND ISNULL(tcd.eor_employee_id,0) = ISNULL(ed.eor_employee_id,0)
-			AND ISNULL(tcd.pool_sick_time_accrual_rule_id,0) = ISNULL(ed.pool_sick_time_accrual_rule_id,0)
-			AND ISNULL(tcd.client_employee_sick_time_accrual_id,0) = ISNULL(ed.client_employee_sick_time_accrual_id,0)
-			AND ISNULL(tcd.client_sick_time_rule_id,0) = ISNULL(ed.client_sick_time_rule_id,0)
-			AND ISNULL(tcd.rule_id,0) = ISNULL(ed.rule_id,0)
-			AND ISNULL(tcd.work_state,'') = ISNULL(ed.work_state,'')
-			AND ISNULL(tcd.city,'') = ISNULL(ed.city,'')
-			AND tcd.wsyear = ed.wsyear
-			
           SELECT client_sick_time_pool_id,
                  eor_employee_id,
                  work_state,
@@ -1545,15 +1389,14 @@ AS
                  SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
           INTO   #pool_work_days
           FROM   #employee_work_days_final
-          --WHERE  is_deleted = 0
+          WHERE  is_deleted = 0
           GROUP  BY
             client_sick_time_pool_id,
             eor_employee_id,
             work_state,
             city,
             rule_id
-			
-			
+
           CREATE NONCLUSTERED INDEX IX_#employee_work_days_Timecard_Header_Id_Work_Start_Date_Work_End_Date
             ON [dbo].[#employee_work_days] ([timecard_header_id], [work_start_date], [work_end_date])
 
@@ -1566,28 +1409,28 @@ AS
             BEGIN
                 UPDATE CapsPay.Sick_Time_Accrual_Processed_Data_Repair
                 SET    last_run_date = GETDATE(),
-                       prev_year_sick_time_available = iif(t2.is_balance_carry_over = 1
-                                                           AND isnull(warncap.balance_carry_over_cap, t2.balance_carry_over_cap) > 0
+                       prev_year_sick_time_available = iif(COALESCE(sickpool.is_balance_carry_over,client.is_balance_carry_over,t2.is_balance_carry_over) = 1
+                                                           AND isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.is_balance_carry_over,client.is_balance_carry_over,t2.is_balance_carry_over)) > 0
                                                            AND ((CASE
                                                                    WHEN pt.dg IS NULL
                                                                         AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
                                                                      DATEDIFF(DAY, hist.last_worked_date, CONVERT(DATE, GETDATE()))
                                                                    ELSE
-                                                                     isnull(pt.dg, t2.rehired_days + 1)
-                                                                 END <= t2.rehired_days)
-                                                                 OR t2.is_carry_on_rehire = 0), (CASE
+                                                                     isnull(pt.dg, COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days) + 1)
+                                                                 END <= COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days))
+                                                                 OR COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,t2.is_carry_on_rehire) = 0), (CASE
                                                                                                    WHEN (t1.total_sick_time_availble
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >=
-                                                                                                        isnull(warncap.max_accrual_per_year, t2.max_accrual_per_year)
-                                                                                                        AND isnull(warncap.max_accrual_per_year, t2.max_accrual_per_year) > 0 THEN
-                                                                                                     iif(isnull(warncap.max_accrual_per_year, t2.max_accrual_per_year) >=
-                                                                                                         isnull(warncap.balance_carry_over_cap, t2.balance_carry_over_cap),
-                                                                                                                      isnull(warncap.balance_carry_over_cap, t2.balance_carry_over_cap),
-                                                                                                     isnull(warncap.max_accrual_per_year, t2.max_accrual_per_year))
+                                                                                                        isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year))
+                                                                                                        AND isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)) > 0 THEN
+                                                                                                     iif(isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)) >=
+                                                                                                         isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)),
+                                                                                                                      isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)),
+                                                                                                     isnull(warncap.max_accrual_per_year, COALESCE(sickpool.max_accrual_per_year,clientemployee.max_accrual_per_year,client.max_accrual_per_year,t2.max_accrual_per_year)))
                                                                                                    WHEN (t1.total_sick_time_availble
                                                                                                          + t1.prev_year_sick_time_available - t1.total_sick_time_taken) >=
-                                                                                                        isnull(warncap.balance_carry_over_cap, t2.balance_carry_over_cap) THEN
-                                                                                                     isnull(warncap.balance_carry_over_cap, t2.balance_carry_over_cap)
+                                                                                                        isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap)) THEN
+                                                                                                     isnull(warncap.balance_carry_over_cap, COALESCE(sickpool.balance_carry_over_cap,client.balance_carry_over_cap,t2.balance_carry_over_cap))
                                                                                                    ELSE
                                                                                                      (t1.total_sick_time_availble
                                                                                                       + t1.prev_year_sick_time_available - t1.total_sick_time_taken)
@@ -1601,30 +1444,35 @@ AS
                                                   AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
                                                DATEDIFF(DAY, hist.last_worked_date, CONVERT(DATE, GETDATE()))
                                              ELSE
-                                               isnull(pt.dg, t2.rehired_days + 1)
-                                           END > t2.rehired_days)
-                                          AND t2.is_carry_on_rehire = 1), 0, is_eligible),
+                                               isnull(pt.dg, COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days) + 1)
+                                           END > COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days))
+                                          AND COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,t2.is_carry_on_rehire) = 1), 0, is_eligible),
                        num_worked_days = iif(((CASE
                                                  WHEN pt.dg IS NULL
                                                       AND YEAR(hist.last_worked_date) = YEAR(GETDATE()) - 1 THEN
                                                    DATEDIFF(DAY, hist.last_worked_date, CONVERT(DATE, GETDATE()))
                                                  ELSE
-                                                   isnull(pt.dg, t2.rehired_days + 1)
-                                               END > t2.rehired_days)
-                                              AND t2.is_carry_on_rehire = 1), 0, num_worked_days)
+                                                   isnull(pt.dg, COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days) + 1)
+                                               END > COALESCE(sickpool.rehired_days,client.rehired_days,t2.rehired_days))
+                                              AND COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,t2.is_carry_on_rehire) = 1), 0, num_worked_days)
                 FROM   CapsPay.Sick_Time_Accrual_Processed_Data_Repair t1
                        INNER JOIN #tmp_sick_accrual_rule t2 ON t1.rule_id = t2.rule_id
                                                                AND t2.is_deleted = 0
                                                                AND t2.is_active = 1
-                                                               AND ((t2.pool_sick_time_accrual_rule_id IS NOT NULL
-                                                                     AND t2.clientid = t1.client_id)
-                                                                     OR (t1.eor_employee_id = t2.eoremployeeid
-                                                                         AND t1.client_id = t2.clientid
-                                                                         AND t2.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                     OR (t1.client_id = t2.clientid
-                                                                         AND t2.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                     OR (t2.eoremployeeid IS NULL
-                                                                         AND t2.clientid IS NULL))-- Standard sick rule
+															   AND t2.record_type='Standard'
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (t1.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=t1.work_state
+																	 AND sickpool.city = COALESCE(t1.city, '')
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool')
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (t1.client_id = clientemployee.clientid AND clientemployee.State=t1.work_state
+																	 AND clientemployee.city = COALESCE(t1.city, '')
+				                                                     AND t1.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (t1.client_id = client.clientid AND client.State=t1.work_state
+																	 AND client.city = COALESCE(t1.city, '')
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client')
                        LEFT JOIN #tmp_client_cap warncap ON warncap.client_id = t1.client_id
                                                             AND warncap.rule_id = t1.rule_id
                        LEFT JOIN #tmp_for_rehiregapcheck AS pt ON pt.eor_employee_id = t1.eor_employee_id
@@ -1647,21 +1495,26 @@ AS
                              JOIN   #tmp_sick_accrual_rule sr ON sr.rule_id = sp.rule_id
                                                                  AND sr.is_deleted = 0
                                                                  AND sr.is_active = 1
-                                                                 AND ((sr.pool_sick_time_accrual_rule_id IS NOT NULL
-                                                                       AND sp.client_id = sr.clientid)
-                                                                       OR (sp.eor_employee_id = sr.eoremployeeid
-                                                                           AND sp.client_id = sr.clientid
-                                                                           AND sr.client_employee_sick_time_accrual_id IS NOT NULL) -- Client emp sick rule
-                                                                       OR (sp.client_id = sr.clientid
-                                                                           AND sr.client_sick_time_rule_id IS NOT NULL) -- Client sick rule
-                                                                       OR (sr.eoremployeeid IS NULL
-                                                                           AND sr.clientid IS NULL))-- Standard sick rule
+																 AND sr.record_type='Standard'
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (sp.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=sp.work_state
+																	 AND sickpool.city = COALESCE(sp.city, '')
+                                                                     AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
+																	 AND sickpool.Record_type='Client_Sick_Pool')
+				 LEFT JOIN #tmp_sick_accrual_rule clientemployee ON  (sp.client_id = clientemployee.clientid AND clientemployee.State=sp.work_state
+																	 AND clientemployee.city = COALESCE(sp.city, '')
+				                                                     AND sp.eor_employee_id=clientemployee.eoremployeeid
+                                                                     AND clientemployee.Client_Employee_Sick_Time_Accrual_Id IS NOT NULL
+																	 AND clientemployee.Record_type='Client_Employee')
+				 LEFT JOIN #tmp_sick_accrual_rule client ON  (sp.client_id = client.clientid AND client.State=sp.work_state
+																	 AND client.city = COALESCE(sp.city, '')
+                                                                     AND client.client_sick_time_rule_id IS NOT NULL
+																	 AND client.Record_type='Client')
                              WHERE  NOT EXISTS (SELECT 1
                                                 FROM   #tmp_for_rehiregapcheck ps
                                                 WHERE  sp.eor_employee_id = ps.eor_employee_id
                                                        AND ps.rule_id = sp.rule_id)
-                                    AND DATEDIFF(DAY, sp.last_worked_date, isnull(iif(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > sr.rehired_days
-                                    AND sr.is_carry_on_rehire = 1) AS a ON a.client_id = sickproc.client_id
+                                    AND DATEDIFF(DAY, sp.last_worked_date, isnull(iif(YEAR(@P_End_Date) = YEAR(GETDATE()), GETDATE(), @P_End_Date), CONVERT(DATE, GETDATE()))) > COALESCE(sickpool.rehired_days,client.rehired_days,sr.rehired_days)
+                                    AND COALESCE(sickpool.is_carry_on_rehire,client.is_carry_on_rehire,sr.is_carry_on_rehire) = 1) AS a ON a.client_id = sickproc.client_id
                                                                            AND a.eor_employee_id = sickproc.eor_employee_id
                                                                            AND a.rule_id = sickproc.rule_id
                 WHERE  sickproc.is_eligible = 1;
@@ -1814,8 +1667,7 @@ AS
           JOIN   #employee_work_days empd ON tc.timecard_header_id = empd.timecard_header_id
           WHERE  empd.work_start_date >= '01/01/2014'
 		  AND empd.Pay_Date>=@P_Rerun_Start_Date AND empd.Pay_Date<=@P_Rerun_End_Date
-                 AND EXISTS(SELECT 1
-                            FROM   #tmp_sick_accrual_rule sr
+                 AND EXISTS(SELECT 1                            FROM   #tmp_sick_accrual_rule sr
                             WHERE  sr.state = empd.work_state)
 
           DECLARE @minworkeddate DATE;
@@ -1824,7 +1676,7 @@ AS
           SELECT @minworkeddate = minworkeddate,
                  @maxworkeddate = maxworkeddate
           FROM   #tmp_igpaydates;
-		  
+
           DECLARE @i INT = 1;
           DECLARE @prevyearscount INT=DATEDIFF(YEAR, @minworkeddate, @maxworkeddate)
           DECLARE @p INT=1;
@@ -1836,7 +1688,7 @@ AS
                iteration INT,
                prev_data BIT
             );
-			
+
           IF (@V_Prev_Data = 1
               AND @prevyearscount > 1)
             BEGIN
@@ -1872,7 +1724,6 @@ AS
                        YEAR(isnull(@P_Start_Date, @minworkeddate)) - 1,
                        2,
                        1; --sending iteration as 2 by default as the data is of current year
-
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]
                   @P_Invoice_Group_Ids,
@@ -1923,7 +1774,6 @@ AS
                        YEAR(@minworkeddate),
                        2,
                        0; --sending iteration as 2 by default as the data is of current year
-
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]
                   @P_Invoice_Group_Ids,
