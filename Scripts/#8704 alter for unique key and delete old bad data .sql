@@ -1,6 +1,3 @@
-ALTER TABLE CapsPay.Sys_Security_Securable_Api_Url
-  ADD CONSTRAINT UQ_Sys_Security_Securable_API_URL UNIQUE (api_url_id, sys_security_securable_id);
-
 IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
   DROP TABLE #tmp;
 
