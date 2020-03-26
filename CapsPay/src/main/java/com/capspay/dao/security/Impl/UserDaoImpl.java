@@ -1,6 +1,5 @@
 package com.capspay.dao.security.Impl;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +21,6 @@ import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
-import com.capspay.model.security.XMLInfoLog;
 import com.capspay.service.security.impl.UserServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 
@@ -138,18 +136,6 @@ public class UserDaoImpl implements UserDao {
 		List<String> result = sessionTemplate.selectList("userSqlMap.getUserRoleNames", securityUserId);
 		return result;
 	}
-	@Override
-	public void saveXMLInfoLog(String xmlId, String xmlName) {
-		logger.info("UserDaoImpl -> saveXMLInfoLog");
-		XMLInfoLog XMLInfoLog = new XMLInfoLog();
-		XMLInfoLog.setDeleted(0);
-		XMLInfoLog.setUpdateDatetime(new Date());
-		XMLInfoLog.setXmlId(xmlId);
-		XMLInfoLog.setXmlName(xmlName);
-		entityManager.merge(XMLInfoLog);
-	}
-
-	
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

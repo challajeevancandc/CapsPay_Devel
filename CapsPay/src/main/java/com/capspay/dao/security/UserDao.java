@@ -40,7 +40,5 @@ public interface UserDao {
 	
 	void deleteProjectUser(Integer projectId);
 
-	List<String> getUserRoleNames(Integer securityUserId);
-
-	void saveXMLInfoLog(String xmlId, String xmlName);	
+	List<String> getUserRoleNames(Integer securityUserId);	
 }
