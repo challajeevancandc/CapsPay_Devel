@@ -14,4 +14,8 @@ GO
 ALTER TABLE [CapsPay].[Sys_Security_Securable_API_URL] ADD CONSTRAINT [PK_Sys_Security_Securable_API_URL] PRIMARY KEY CLUSTERED  ([Sys_Security_Securable_API_URL_Id])
 GO
 ALTER TABLE CapsPay.Sys_Security_Securable_API_URL ADD CONSTRAINT FK_Sys_Security_Securable_Id FOREIGN KEY(Sys_Security_Securable_Id) REFERENCES CapsPay.Sys_Security_Securable(Security_Securable_Id);
+GO
+ALTER TABLE CapsPay.Sys_Security_Securable_Api_Url
+  ADD CONSTRAINT UQ_Sys_Security_Securable_API_URL UNIQUE (api_url_id, sys_security_securable_id);
+GO
 
