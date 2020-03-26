@@ -258,6 +258,10 @@ public class TimecardController extends ErrorHandlingController {
 			Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
 			Map<String, String> results = timecardService.generateTcReport(parameter);
 			
+			if(results.containsKey("ERROR") && results.get("ERROR") != null) {
+				throw new Exception();
+			}
+			
 			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
 				results.put("fileName", (String) parameter.get("reportName"));
 			}
