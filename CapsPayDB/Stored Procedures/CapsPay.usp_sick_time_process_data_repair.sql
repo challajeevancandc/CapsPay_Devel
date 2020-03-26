@@ -160,7 +160,6 @@ AS
               OR @P_Invoice_Group_Ids = ''
             SET @P_Invoice_Group_Ids = NULL;
 
-          DECLARE @Sql NVARCHAR(MAX);
           DECLARE @P_Start_Date DATETIME;
           DECLARE @P_End_Date DATETIME;
           DECLARE @P_Last_Run_Date DATETIME;
