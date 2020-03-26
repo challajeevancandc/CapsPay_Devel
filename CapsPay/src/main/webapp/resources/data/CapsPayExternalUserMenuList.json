@@ -89,6 +89,7 @@
 	{'text':"Client Sick Time Pool",'leaf':true,'iconCls':"table-icon","xtype":"rules-clientsicktimepool",securableName : "ClClientSickTimePool", categoryName : 'rules-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Pooled Sick Time Accrual Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-poolsicktimeaccrualrules",securableName : "PoolSickTimeAccrualRules", categoryName : 'rules-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Sick Time Zip Codes",'leaf':true,'iconCls':"table-icon","xtype":"rules-sicktimezipcodes",securableName : "SickTimeZipCodes", categoryName : 'rules-category', isEorHeaderDependent : false, isHelpFile : false},
+	{'text':"SOH Rules",'leaf':true,'iconCls':"table-icon","xtype":"rules-sohrules",securableName : "HgRuleSpreadOfHours", categoryName : 'rules-category', isHelpFile : false},
 	
 	{'text':"Offices",'leaf':true,'iconCls':"offices-icon",'xtype':"setup-office",securableName : "OfficeMaint", categoryName : 'setup-category', isHelpFile : true},
 	{'text':"Contracts",'leaf':true,'iconCls':"table-icon",'xtype':"setup-contracts",securableName : "HgContract", categoryName : 'setup-category', isHelpFile : true},

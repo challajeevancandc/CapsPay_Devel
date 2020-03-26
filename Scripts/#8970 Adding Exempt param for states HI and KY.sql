@@ -62,8 +62,7 @@ BEGIN
                                                    uTaxID,
                                                    dataType,
                                                    isOptional,
-                                                   originalStateMiscParm,
-                                                   TRIAL031)
+                                                   originalStateMiscParm)
     VALUES ('KY', -- stateAbbrev - varchar(10)
             '21', -- stateNo - char(2)
             'Exempt', -- description - varchar(128)
@@ -83,8 +82,7 @@ BEGIN
             '21-000-0000-SIT-000', -- uTaxID - varchar(30)
             2, -- dataType - smallint
             0, -- isOptional - smallint
-            1, -- originalStateMiscParm - smallint
-            'T' -- TRIAL031 - char(1)
+            1 -- originalStateMiscParm - smallint
         );
 END;
 IF NOT EXISTS (   SELECT 1
@@ -112,8 +110,7 @@ BEGIN
                                                    uTaxID,
                                                    dataType,
                                                    isOptional,
-                                                   originalStateMiscParm,
-                                                   TRIAL031)
+                                                   originalStateMiscParm)
     VALUES ('HI', -- stateAbbrev - varchar(10)
             '15', -- stateNo - char(2)
             'Military Exempt', -- description - varchar(128)
@@ -133,7 +130,6 @@ BEGIN
             '15-000-0000-SIT-000', -- uTaxID - varchar(30)
             3, -- dataType - smallint
             0, -- isOptional - smallint
-            1, -- originalStateMiscParm - smallint
-            'T' -- TRIAL031 - char(1)
+            1 -- originalStateMiscParm - smallint
         );
 END;

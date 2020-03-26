@@ -1,7 +1,9 @@
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
+
 
 CREATE PROCEDURE [CapsPay].[rp_register] @P_Office                 VARCHAR(45),
                                         @P_Client_Id              VARCHAR(MAX),
@@ -1482,7 +1484,7 @@ BEGIN
       --WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
       --       AND Tr.rownum = T1.rownum
       --       AND T1.tx_type = 'PAY'
-
+/* OLD CODE
 	;with cte1 as(
 	select tr.pay_type_code as a, T1.pay_type_code,
              tr.is_negative as b, T1.is_negative,
@@ -1510,7 +1512,7 @@ BEGIN
              h= pay_nontaxable_gross,
              i= pay_taxable_units,
              j= pay_nontaxable_units
-
+*/
       --UPDATE #tmp_iwrc_tab
       --SET    ded_type_code = T1.pay_type_code,
       --       ded_units = T1.pay_units,
@@ -1521,7 +1523,7 @@ BEGIN
       --WHERE  Tr.pay_sheet_id = T1.pay_sheet_id
       --       AND Tr.rownum = T1.rownum
       --       AND T1.tx_type = 'DED'
-
+/* OLD CODE
 		;with cte2 as (
 		select tr.ded_type_code as a, T1.pay_type_code,
              tr.ded_units as b, T1.pay_units,
@@ -1537,6 +1539,49 @@ BEGIN
 							c= pay_rate,
 							 d=pay_gross
 
+*/
+
+	;with cte1 as(
+	select tr.pay_type_code as a, T1.pay_type_code,
+             tr.is_negative as b, T1.is_negative,
+             tr.work_state as c, T1.work_state,
+             tr.pay_units as d, T1.pay_units,
+             tr.pay_rate as e, T1.pay_rate,
+             tr.pay_gross as f, T1.pay_gross,
+             tr.pay_taxable_gross as g, T1.pay_taxable_gross,
+             tr.pay_nontaxable_gross as h, T1.pay_nontaxable_gross,
+             tr.pay_taxable_units as i, T1.pay_taxable_units,
+             tr.pay_nontaxable_units as j, T1.pay_nontaxable_units
+			  FROM   #tmp_iwrc_tab tr
+             INNER JOIN #tmp_iwr_tx t1 ON Tr.pay_sheet_id = T1.pay_sheet_id 
+										AND Tr.rownum = T1.rownum
+             WHERE T1.tx_type = 'PAY')
+			 update cte1 set 
+			 a= pay_type_code,
+             b=is_negative,
+             c= work_state,
+             d= pay_units,
+             e= pay_rate,
+             f= pay_gross,
+             g= pay_taxable_gross,
+             h= pay_nontaxable_gross,
+             i= pay_taxable_units,
+             j= pay_nontaxable_units
+
+
+		;with cte2 as (
+		select tr.ded_type_code as a, T1.pay_type_code,
+             tr.ded_units as b, T1.pay_units,
+             tr.ded_rate as c, T1.pay_rate,
+             tr.ded_gross as d, T1.pay_gross
+      FROM   #tmp_iwrc_tab tr
+      INNER JOIN #tmp_iwr_tx t1 ON Tr.pay_sheet_id = T1.pay_sheet_id
+								AND Tr.rownum = T1.rownum
+             WHERE T1.tx_type = 'DED')
+			 update cte2 set  a= pay_type_code,
+							 b= pay_units,
+							c= pay_rate,
+							 d=pay_gross
 
 
       --	-------------------------------------
@@ -2489,4 +2534,7 @@ BEGIN
         DROP TABLE #generic_dates_stuff_22
   ----------------------------------------------------------------------------------------------------
   END
+
+GO
+
 

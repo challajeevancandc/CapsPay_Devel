@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sohRuleSqlMap">
+
+	<select id="getSOHRuleList" resultType="com.capspay.dto.rules.SOHRulesDto">
+		SELECT t1.Spread_Of_Hours_Rule_Id AS sohRuleId,
+		       t1.Soh_Rule_Name AS ruleName,
+		       t1.Description AS description,
+		       t1.Is_Active AS isActive,
+		       t1.Is_Deleted AS deleted,
+		       t1.Update_Count AS updateCount,
+		       t1.Updated_By AS updateUser,
+		       t2.User_Id AS userId,
+		       t1.Updated_On AS updateDatetime
+		FROM CapsPay.Hg_Spread_Of_Hours_Rule t1
+		LEFT OUTER JOIN CapsPay.Sys_Security_User t2 ON t1.Updated_By = t2.Security_User_Id
+		WHERE t1.Is_Deleted = 0
+		ORDER BY t1.Soh_Rule_Name; 
+	</select>
+	
+	<select id="getSOHRuleEfectiveDateList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
+		SELECT DISTINCT
+		       t1.Effective_Date AS effectiveDate
+		FROM CapsPay.Hg_Spread_Of_Hours_Rule_Header t1
+		WHERE t1.Spread_Of_Hours_Rule_Id = #{sohRuleId}
+		      AND Is_Deleted = 0
+		ORDER BY t1.Effective_Date DESC 
+		OFFSET 0 ROWS FETCH NEXT 50 ROWS ONLY;		
+	</select>
+	
+	<select id="getSOHRuleHeaderList" parameterType ="java.util.Map" resultType="com.capspay.dto.rules.SOHRulesHeaderDto">
+		SELECT  t1.Spread_Of_Hours_Rule_Header_Id AS sohRuleHeaderId,
+		        t1.Spread_Of_Hours_Rule_Id AS sohRuleId,
+		        t1.effective_date AS effectiveDate,
+		        t1.Elapsed_Hours AS elapsedHours,
+		        t1.Minimum_Rate AS minimumWage,
+		        t1.is_deleted AS deleted
+		FROM    capspay.Hg_Spread_Of_Hours_Rule_Header t1
+		        INNER JOIN ( <![CDATA[ SELECT Spread_Of_Hours_Rule_Id,
+		                            effective_date
+		                     FROM   capspay.Hg_Spread_Of_Hours_Rule_Header
+		                     WHERE  Spread_Of_Hours_Rule_Id = #{sohRuleId}
+		                            AND is_deleted = 0
+		                            AND effective_date <= #{effectiveDate}
+		                     ORDER BY effective_date DESC
+		                            OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY
+		                   ]]> ) t2 ON t1.effective_date = t2.effective_date
+		WHERE   t1.Spread_Of_Hours_Rule_Id = #{sohRuleId}
+		        AND t1.is_deleted = 0
+		ORDER BY t1.Spread_Of_Hours_Rule_Id
+	</select>
+	
+	<update id="deleteSOHRulesHeader" parameterType ="java.util.Map">
+		UPDATE CapsPay.Hg_Spread_Of_Hours_Rule_Header
+		SET Is_Deleted = 1,
+			Updated_By = #{updateUser},
+			Updated_On = GETDATE()
+		WHERE Spread_Of_Hours_Rule_Id = #{sohRuleId}
+	</update>
+</mapper>
