@@ -3,13 +3,9 @@ SET ANSI_NULLS ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations_data_repair]
-    @P_Invoice_Group_Ids VARCHAR(MAX) ,
-    @P_Rerun_Start_Date VARCHAR(100) ,
-    @P_Rerun_End_Date VARCHAR(100)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
   BEGIN
       IF OBJECT_ID('tempdb..#tmp_cesrle') IS NOT NULL
         DROP TABLE #tmp_cesrle;
@@ -328,7 +324,7 @@ AS
                                                                 AND t1.work_state = t2.work_state
                                                                 AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
                                                                 AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
-                                                                                        FROM   CapsPay.Sick_Time_Accrual_Processed_Data t4
+                                                                                        FROM   CapsPay.Sick_Time_Accrual_Processed_Data_Repair t4
                                                                                         WHERE  t4.client_id = t2.client_id
                                                                                                AND t4.eor_employee_id = t2.eor_employee_id
                                                                                                AND t4.work_state = t2.work_state
@@ -405,7 +401,7 @@ AS
                                                                     AND t1.work_state = t2.work_state
                                                                     AND COALESCE(t1.city, '') = COALESCE(t2.city, '')
                                                                     AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
-                                                                                            FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data t4
+                                                                                            FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair t4
                                                                                             WHERE  t4.client_sick_time_pool_id = t2.client_sick_time_pool_id
                                                                                                    AND t4.eor_employee_id = t2.eor_employee_id
                                                                                                    AND t4.work_state = t2.work_state
@@ -436,7 +432,7 @@ AS
                                                                             AND intdata.workstate = t2.work_state
                                                                             AND COALESCE(intdata.city, '') = COALESCE(t2.city, '')
                                                                             AND t2.last_run_date = (SELECT MAX(t4.last_run_date)
-                                                                                                    FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data t4
+                                                                                                    FROM   CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair t4
                                                                                                     WHERE  t4.client_sick_time_pool_id = t2.client_sick_time_pool_id
                                                                                                            AND t4.eor_employee_id = t2.eor_employee_id
                                                                                                            AND t4.work_state = t2.work_state

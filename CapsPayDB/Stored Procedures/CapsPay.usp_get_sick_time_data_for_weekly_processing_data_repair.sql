@@ -3,13 +3,11 @@ SET ANSI_NULLS ON;
 
 GO
 CREATE PROCEDURE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair]
-    @P_Invoice_Group_Ids VARCHAR(MAX) ,  
-    @P_Rerun_Start_Date VARCHAR(100) ,  
-    @P_Rerun_End_Date VARCHAR(100)  
 AS
     SET NOCOUNT ON;
-
+	SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
   BEGIN
+
       IF OBJECT_ID('tempdb..#tmp_processed_data') IS NOT NULL
         DROP TABLE #tmp_processed_data;
 
@@ -24,30 +22,6 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_final_rows') IS NOT NULL
         DROP TABLE #tmp_final_rows
-
-      IF isnull(@P_Invoice_Group_Ids, '0') = '0'
-          OR @P_Invoice_Group_Ids = ''
-        SET @P_Invoice_Group_Ids = NULL;
-
-      DECLARE @Sql NVARCHAR(MAX);
-      DECLARE @V_Week_number INT;
-      DECLARE @P_Start_Date DATETIME;
-      DECLARE @P_End_Date DATETIME;
-      DECLARE @P_Last_Run_Date DATETIME;
-
-      SET @P_Last_Run_Date = (SELECT MAX(last_run_date)
-                              FROM   CapsPay.Sick_Time_Accrual_Processed_Data_Repair
-                              WHERE  is_deleted = 0);
-
-      IF @P_Rerun_Start_Date IS NOT NULL
-         AND @P_Rerun_Start_Date != '0'
-         AND @P_Rerun_Start_Date != ''
-        SET @P_Start_Date = CONVERT(DATE, @P_Rerun_Start_Date);
-
-      IF @P_Rerun_End_Date IS NOT NULL
-         AND @P_Rerun_End_Date != '0'
-         AND @P_Rerun_End_Date != ''
-        SET @P_End_Date = CONVERT(DATE, @P_Rerun_End_Date);
 
       IF OBJECT_ID('tempdb..#zz_hourly_cards_list') IS NOT NULL
         DROP TABLE #zz_hourly_cards_list;
@@ -125,9 +99,7 @@ AS
                  tcg.timecard_gross_id
       INTO       #zz_hourly_cards_list
       FROM       #tmp_paysheet sheet
-      INNER JOIN CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id = tch.pay_sheet_id
-                                                                   AND tch.is_deleted = 0
-                                                                   AND tch.is_sick_time_processed = 0
+	  INNER JOIN  CapsPay.Tc_Timecard_Header tch WITH ( NOLOCK ) ON sheet.pay_sheet_id=tch.pay_sheet_id
       LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
       INNER JOIN CapsPay.Tc_Timecard_Gross tcg WITH ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
@@ -148,8 +120,11 @@ AS
                                                                                 AND (tcg.work_start_date >= map.effective_date)
 																				AND map.is_deleted=0
       JOIN       CapsPay.Cl_Client cl ON cl.client_id = cpl.client_id
-                                         AND cl.is_deleted = 0
-      WHERE      pt.is_sicktime_accrual = 1
+                                         AND cl.is_deleted = 0	  
+      WHERE      tch.pay_sheet_id IN (SELECT pay_sheet_id FROM #tmp_paysheet)
+				 AND tch.is_deleted = 0
+                 AND tch.is_sick_time_processed = 0
+				 AND pt.is_sicktime_accrual = 1
                  AND cl.is_sick_time_accrual = 1
                  AND tch.timecard_type_id != 5
                  AND YEAR(tcg.work_start_date) = (SELECT CASE
@@ -792,8 +767,8 @@ AS
                                                AND a.rule_id = zf.rule_id;
         END;
 
-      SET @V_Week_number = (SELECT DATEPART(wk, (SELECT MIN(pay_date)
-                                                 FROM   #zz_hourly_cards_list_final)));
+      --SET @V_Week_number = (SELECT DATEPART(wk, (SELECT MIN(pay_date)
+      --                                           FROM   #zz_hourly_cards_list_final)));
 
       SELECT MIN(wdata.first_worked_date) AS work_start_date,
              wdata.eor_employee_id,
@@ -950,7 +925,7 @@ AS
                  COALESCE(t3.numberofworkdays, 0) AS numberOfWorkDays,
                  COALESCE(t3.totalnumberofworkdays, 0) AS totalNumberOfWorkDays,
                  isnull(iif(t1.work_start_date < prev.work_start_date, t1.work_start_date, prev.work_start_date), t1.work_start_date) AS first_worked_date,
-                 @V_Week_number AS Processed_Week_Number,
+                 null AS Processed_Week_Number,
                  COALESCE(t3.total_worked_hours, 0) AS total_worked_hours,
                  CONVERT(DATE, NULL) AS Rehired_Date,
                  t1.rule_id,
