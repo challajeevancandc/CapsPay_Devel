@@ -7,9 +7,9 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_sick_time_process] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                  @P_Rerun_Start_Date  VARCHAR(100),
-                                                  @P_Rerun_End_Date    VARCHAR(100),
-                                                  @P_SSN               VARCHAR(20)
+                                                   @P_Rerun_Start_Date  VARCHAR(100),
+                                                   @P_Rerun_End_Date    VARCHAR(100),
+                                                   @P_SSN               VARCHAR(20)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -1382,7 +1382,7 @@ AS
                                                                AND t2.is_deleted = 0
                                                                AND t2.is_active = 1
 															   AND t2.record_type='Standard'
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (t1.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=t1.work_state
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (t1.Client_Id = sickpool.Client_Id AND sickpool.State=t1.work_state
 																	 AND sickpool.city = COALESCE(t1.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
@@ -1418,7 +1418,7 @@ AS
                                                                  AND sr.is_deleted = 0
                                                                  AND sr.is_active = 1
 																 AND sr.record_type='Standard'
-				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (sp.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=sp.work_state
+				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (sp.Client_Id = sickpool.Client_Id AND sickpool.State=sp.work_state
 																	 AND sickpool.city = COALESCE(sp.city, '')
                                                                      AND sickpool.pool_sick_time_accrual_rule_id IS NOT NULL
 																	 AND sickpool.Record_type='Client_Sick_Pool')
