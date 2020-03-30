@@ -637,7 +637,19 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, isFinalized));
 							
 							net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
-						} else {
+						}else if (gtnEmployeePaymentDto.getPercentAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getPercentAmount()) >= 0) {
+								employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getPercentAmount().multiply(net).divide(new BigDecimal(100)), gtnEmployeePaymentDto.getPercentAmount().multiply(net).divide(new BigDecimal(100)), 
+										isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, isFinalized));
+								
+								net = net.subtract(gtnEmployeePaymentDto.getPercentAmount().multiply(net).divide(new BigDecimal(100)));
+							}
+						else if (gtnEmployeePaymentDto.getAvailBalance().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getAvailBalance()) >= 0) {
+							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getAvailBalance(), gtnEmployeePaymentDto.getAvailBalance(), 
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, isFinalized));
+							
+							net = net.subtract(gtnEmployeePaymentDto.getAvailBalance());
+						}
+						 else {
 							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
 									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, isFinalized));
 							net = BigDecimal.ZERO;

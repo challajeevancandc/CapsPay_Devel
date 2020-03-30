@@ -26,9 +26,18 @@ Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 		name : 'bankAccount',
 		type : 'string'
 	}, {
-		name : 'limitAmount',
+		name : 'flatAmount',
+		type : 'float'
+	},{
+		name : 'percentAmount',
+		type : 'float'
+	},{
+		name : 'availBalance',
 		type : 'float'
 	}, {
+		name : 'splitBy',
+		type : 'string'
+	},{
 		name : 'preNoteStatus',
 		type : 'string'
 	}, {

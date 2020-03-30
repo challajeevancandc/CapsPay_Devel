@@ -78,9 +78,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				dataIndex : 'bankRoute',
 				// flex : 1,
 				minWidth : 120
+			},{
+				text : 'Split By',
+				dataIndex : 'splitBy',
+				//flex : 1,
+				minWidth : 120
 			}, {
-				text : 'Limit Amount',
-				dataIndex : 'limitAmount',
+				text : 'Flat Amount',
+				dataIndex : 'flatAmount',
+				// flex : 1,
+				minWidth : 120,
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			},{
+				text : 'Percent Amount',
+				dataIndex : 'percentAmount',
+				// flex : 1,
+				minWidth : 120,
+				renderer : Ext.util.Format.numberRenderer('0.00')
+			},{
+				text : 'Available Balance',
+				dataIndex : 'availBalance',
 				// flex : 1,
 				minWidth : 120,
 				renderer : Ext.util.Format.numberRenderer('0.00')
@@ -137,44 +154,81 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				name : 'updateCount',
 				anchor : '70%'
 			}, {
-				xtype : 'numberfield',
-				fieldLabel : 'Order of Payment',
-				labelWidth : 120,
-				minWidth : 290,
-				minValue : 1,
-				maxValue : 10,
-				value : 1,
-				hideTrigger: true,
-		        keyNavEnabled: false,
-		        mouseWheelEnabled: false,
-				reference : 'sequence',
-				name : 'sequence'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Bank Name',
-				labelWidth : 120,
-				minWidth : 290,
-				maxLength : 45,
-				allowBlank : false,
-				reference : 'bankNameDD',
-				name : 'bankName'
-			}, {
-				xtype : 'customtextfield',
-				fieldLabel : 'Bank Route',
-				labelWidth : 120,
-				minWidth : 290,
-				maxLength : 9,
-				allowBlank : false,
-				reference : 'bankRouteDD',
-				name : 'bankRoute'
-			}, {
 				xtype : 'container',
-				// anchor : '100%',
+			layout : {
+				type : 'hbox',
+				pack : 'start'
+			},
+			items : [{
+				xtype : 'fieldcontainer',
+				anchor : '100%',
 				layout : {
-					type : 'hbox',
+					type : 'vbox',
 					pack : 'start'
 				},
+				defaults : {
+					labelWidth : 120,
+					labelSeparator : ''
+				},
 				items : [{
+					xtype : 'numberfield',
+					fieldLabel : 'Order of Payment',
+					labelWidth : 120,
+					minWidth : 290,
+					minValue : 1,
+					maxValue : 5,
+					value : 1,
+					hideTrigger: true,
+			        keyNavEnabled: false,
+			        mouseWheelEnabled: false,
+					reference : 'sequence',
+					disabled : true,
+					name : 'sequence'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Bank Name',
+					labelWidth : 120,
+					minWidth : 290,
+					maxLength : 45,
+					allowBlank : false,
+					reference : 'bankNameDD',
+					name : 'bankName'
+				}, {
+					xtype : 'customtextfield',
+					fieldLabel : 'Bank Route',
+					labelWidth : 120,
+					minWidth : 290,
+					maxLength : 45,
+					allowBlank : false,
+					reference : 'bankRouteDD',
+					name : 'bankRoute'
+				},
+				{
+					xtype : 'textfield',
+					fieldLabel : 'Bank Account',
+					minWidth : 295,
+					maxLength : 20,
+					allowBlank : false,
+					name : 'bankAccount',
+					maskType : 'allowNumeric',
+					maskRe : /[0-9]/
+				}, 
+				{
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Account Type',
+					valueField : 'accType',
+					displayField : 'accTypeDesc',
+					queryMode : 'local',
+					forceSelection : true,
+					// anchor : '25%',
+					maxWidth : 300,
+					bind : {
+						store : '{accountTypeList}'
+					},
+					name : 'accountType'
+				}]
+			}, {
 					xtype : 'fieldcontainer',
 					anchor : '100%',
 					layout : {
@@ -186,83 +240,98 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						labelSeparator : ''
 					},
 					items : [{
-						xtype : 'textfield',
-						fieldLabel : 'Bank Account',
-						minWidth : 295,
-						maxLength : 20,
-						allowBlank : false,
-						name : 'bankAccount',
-						maskType : 'allowNumeric',
-						maskRe : /[0-9]/
-					}, {
-						xtype : 'customnumberfield',
-						fieldLabel : 'Limit Amount',
-						// anchor : '40%',
-						maxWidth : 300,
-						reference : 'limitAmount',
-						name : 'limitAmount'
-					}]
-				}, {
-					xtype : 'fieldcontainer',
-					anchor : '100%',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 100,
-						labelSeparator : ''
-					},
-					items : [{
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'Account Type',
-						valueField : 'accType',
-						displayField : 'accTypeDesc',
-						queryMode : 'local',
-						forceSelection : true,
-						// anchor : '25%',
-						maxWidth : 220,
-						margin : '0 0 0 10',
-						bind : {
-							store : '{accountTypeList}'
+						xtype : 'fieldcontainer',
+						anchor : '100%',
+						layout : {
+							type : 'hbox',
+							pack : 'start'
 						},
-						name : 'accountType'
+						items : [{
+							xtype: 'radiogroup',
+					        fieldLabel: 'Split By Amount',
+					        margin : '0 0 0 10',
+					        labelAlign : 'top',
+					        columns: 1,
+					        vertical: true,
+					        
+					        listeners : {
+								change : 'onSplitChange'
+							},
+					        items: [
+					            { boxLabel: 'Flat Amount',  name: 'splitBy', inputValue: 'Flat' },
+					            { boxLabel: 'Percent Amount', name: 'splitBy', inputValue: 'Percent' },
+					            { boxLabel: 'Avaiable Balance', name: 'splitBy', inputValue: 'Available' }
+					        ]
+						}, {
+							xtype : 'fieldcontainer',
+							anchor : '100%',
+							layout : {
+								type : 'vbox',
+								pack : 'start'
+							},
+							defaults : {
+								maxWidth : 100,
+								margin : '-1 0 0 10',
+							},
+							items :[{
+								xtype : 'displayfield',
+								fieldLabel : 'Blank',
+								style : 'visibility : hidden'
+							}, {
+								xtype : 'customnumberfield',
+								reference : 'flatAmount',
+								name : 'flatAmount'
+							}, {
+								xtype : 'customnumberfield',
+								reference : 'percentAmount',
+								name : 'percentAmount'
+							}, {
+								xtype : 'customnumberfield',
+								reference : 'availBalance',
+								name : 'availBalance'
+							}]
+						}]
 					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Prenote Status',
-						// anchor : '25%',
-						maxWidth : 220,
-						margin : '5 0 0 10',
-						name : 'preNoteStatus'
-					}]
-				}, {
-					xtype : 'fieldcontainer',
-					anchor : '100%',
-					layout : {
-						type : 'vbox',
-						align : 'stretch',
-						pack : 'start'
-					},
-					defaults : {
-						labelSeparator : ''
-					},
-					items : [{
 						xtype : 'checkbox',
 						fieldLabel : 'Paperless Check Stub',
 						inputValue : 1,
 						uncheckedValue : 0,
 						labelWidth : 130,
-						margin : '0 0 0 10',
+						margin : '10 0 0 10',
 						minWidth : 300,
 						name : 'isPaperlessCheckStub'
+					}]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : {
+						type : 'vbox',
+//						align : 'stretch',
+						pack : 'start'
+					},
+					defaults : {
+						labelSeparator : ''
+					},
+					items : [{
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						style : 'visibility : hidden'
+					},{
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						style : 'visibility : hidden'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Prenote Status',
+						maxWidth : 220,
+						margin : '10 0 0 10',
+						name : 'preNoteStatus'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Prenote Status Date',
-						// anchor : '30%',
 						labelWidth : 130,
 						minWidth : 300,
-						margin : '5 0 0 10',
+						margin : '10 0 0 10',
 						name : 'preNoteStatusDate'
 					}]
 				}]
@@ -387,9 +456,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					name : 'updateDatetime'
 				}]
 			}]
-		}]
-	}
 
-	]
 
+	}] 
+}]
 });

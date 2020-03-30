@@ -15,10 +15,13 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Paperless_Check_Stub] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Is_Paperless_Check_Stub] DEFAULT ((0))
+[Is_Paperless_Check_Stub] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Is_Paperless_Check_Stub] DEFAULT ((0)),
+[Split_By] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Percent_Amount] [decimal] (16, 2) NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Percent_Amount] DEFAULT ((0.00)),
+[Avail_Balance] [decimal] (16, 2) NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Avail_Balance] DEFAULT ((0.00))
 ) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED  ([Eor_Employee_Payment_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED ([Eor_Employee_Payment_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Is_Paperless_Check_Stub]) ON [PRIMARY]
 GO
