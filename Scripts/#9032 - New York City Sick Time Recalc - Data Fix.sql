@@ -54,7 +54,7 @@ GO
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL , 
                                                @P_Rerun_Start_Date = '01/01/2018' ,  
                                                @P_Rerun_End_Date = '12/31/2018' ,         
-                                               @P_Is_Delete_Data = 1
+                                               @P_Is_Delete_Data = 0
 GO
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL , 
                                                @P_Rerun_Start_Date = '01/01/2019' ,  
@@ -144,7 +144,7 @@ INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
     All_Years_Worked_Hours,
     First_Worked_Date
 )
-SELECT Client_Id,
+SELECT sp.Client_Id,
     Eor_Employee_Id,
     Work_State,
     City,
@@ -160,10 +160,9 @@ SELECT Client_Id,
     prev_year_sick_time_available,
     partial_hours,
     rule_id,
-    is_deleted,
+    sp.is_deleted,
     processed_week_number,
     All_Years_Worked_Hours,
     First_Worked_Date
-FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
-JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id
-WHERE sp.rule_id=5 AND cl.Client_Parent_Id=8447
+FROM CapsPay.Sick_Time_Accrual_Processed_Data_Repair sp
+WHERE sp.Rule_Id=5
