@@ -1144,6 +1144,11 @@ AS
             a.is_negative_line,
             a.timecard_header_adjusted_to_id;
 
+			/*below update statement is to handle incorrect work end date entries in the system. these data issues causing inaccuracy for PYC*/
+			UPDATE empd SET work_end_date =DATEADD(YEAR,-(YEAR(work_end_date)-YEAR(work_start_date)),work_end_date)
+			FROM #employee_work_days empd
+			WHERE YEAR(work_start_date)<YEAR(work_end_date);
+
           CREATE INDEX IX_#employee_work_days_work_state
             ON #employee_work_days(work_state)
             INCLUDE(city)
@@ -1684,7 +1689,7 @@ AS
                             END;
 
           SELECT MIN(empd.work_start_date) AS minworkeddate,
-                 MAX(empd.work_end_date) AS maxworkeddate
+                 CONVERT(DATE, GETDATE()) AS maxworkeddate
           INTO   #tmp_igpaydates
           FROM   #tmp_tch_id tc
           JOIN   #employee_work_days empd ON tc.timecard_header_id = empd.timecard_header_id
@@ -1709,7 +1714,8 @@ AS
                curyear   INT,
                preyear   INT,
                iteration INT,
-               prev_data BIT
+               prev_data BIT,
+			   cst int
             );
 
           IF (@V_Prev_Data = 1
@@ -1721,7 +1727,7 @@ AS
                       SELECT YEAR(DATEADD(YEAR, 1, @minworkeddate)),
                              YEAR(@minworkeddate),
                              1,
-                             1;
+                             1,420;
 
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair];
@@ -1736,15 +1742,18 @@ AS
 
                 TRUNCATE TABLE #tmpyear;
 
-                INSERT #tmpyear
-                SELECT YEAR(isnull(@P_Start_Date, @maxworkeddate)),
-                       YEAR(isnull(@P_Start_Date, @minworkeddate)) - 1,
-                       2,
-                       1; --sending iteration as 2 by default as the data is of current year
-                -- Load weekly data
-                EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair];
+				IF(YEAR(@maxworkeddate)<=YEAR(@P_Rerun_End_Date))
+				BEGIN
+					INSERT #tmpyear
+					SELECT YEAR(isnull(@P_Start_Date, @maxworkeddate)),
+						   YEAR(isnull(@P_Start_Date, @minworkeddate)) - 1,
+						   2,
+						   1,421; --sending iteration as 2 by default as the data is of current year
+					-- Load weekly data
+					EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair];
 
-                EXECUTE [CapsPay].[usp_sick_time_calculations_data_repair];
+					EXECUTE [CapsPay].[usp_sick_time_calculations_data_repair];
+				END;				
             END
           ELSE IF (@V_Prev_Data = 1)
             BEGIN
@@ -1760,7 +1769,7 @@ AS
                       SELECT YEAR(@maxworkeddate),
                              YEAR(@minworkeddate),
                              @i,
-                             1;
+                             1,422;
 
                       -- Load weekly data
                       EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair];
@@ -1768,7 +1777,7 @@ AS
                       EXECUTE [CapsPay].[usp_sick_time_calculations_data_repair];
 
                       TRUNCATE TABLE #tmpyear;
-
+					  
                       SET @i = @i + 1;
                   END;
             END;
@@ -1778,7 +1787,7 @@ AS
                 SELECT YEAR(@maxworkeddate),
                        YEAR(@minworkeddate),
                        2,
-                       0; --sending iteration as 2 by default as the data is of current year
+                       0,423; --sending iteration as 2 by default as the data is of current year
                 -- Load weekly data
                 EXECUTE [CapsPay].[usp_get_sick_time_data_for_weekly_processing_data_repair];
 
