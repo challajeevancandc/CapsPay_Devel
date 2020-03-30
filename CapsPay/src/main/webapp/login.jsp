@@ -216,7 +216,13 @@
 			var n = currentHost.indexOf('?');
 			if (n > 0) {
 				currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
+			} else {
+				n = currentHost.indexOf('#');
+				if (n > 0) {
+					currentHost = currentHost.substring(0, n != -1 ? n : currentHost.length);
+				}
 			}
+			window.currentHost=currentHost;
 			var oktaAuthConfig = {		
 				url: "<%=issuerUrl%>", //issuerUrl
 				// Optional config
