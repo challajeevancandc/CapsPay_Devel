@@ -3213,6 +3213,31 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 	},
+	
+	onSplitChange : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		var flatAmount = me.lookupReference('flatAmount');
+		var PercentAmount = me.lookupReference('percentAmount');
+		var availableBalance = me.lookupReference('availBalance');
+		if (newValue.splitBy == 'Flat') {
+			PercentAmount.setDisabled(true);
+			availableBalance.setDisabled(true);
+			flatAmount.setDisabled(false);
+		}else if (newValue.splitBy == 'Percent') {
+			flatAmount.setDisabled(true);
+			availableBalance.setDisabled(true);
+			PercentAmount.setDisabled(false);
+			} else if(newValue.splitBy == 'Available'){
+				flatAmount.setDisabled(true);
+				PercentAmount.setDisabled(true);
+				availableBalance.setDisabled(false);
+			}
+			else{
+                flatAmount.setDisabled(false);
+				PercentAmount.setDisabled(false);
+				availableBalance.setDisabled(false);
+			}
+		},
 
 	/* Deduction Tab Starts */
 	onClientEnter : function(field, e) {
@@ -4051,10 +4076,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	isDDValid : function() {
 		var me = this;
 		var bankRouteDD = me.lookupReference('bankRouteDD');
+		var percentAmount = me.lookupReference('percentAmount').getValue();
 		var strBankRoute = bankRouteDD.getValue();
 		if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
 			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
 			bankRouteDD.focus();
+			return false;
+		}
+		if(percentAmount != 100){
+			Helper.showMessage('Payment Alert', "Percent Should be 100 %", null, Ext.MessageBox.INFO);
 			return false;
 		}
 		var bankRouting2Digit = parseInt(strBankRoute.substring(0, 2));
@@ -4108,25 +4138,29 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (record.get('eorEmployeePaymentId') == me.lookupReference('eorEmployeePaymentId').getValue()) {
 				continue;
 			}
-			rows.add(record.get('sequence'), record.get('limitAmount'));
+			rows.add(record.get('sequence'));
 			seq++;
 		}
 		var currentSeq = me.lookupReference('sequence').getValue();
-		if (me.lookupReference('limitAmount').getValue() == '0.00') {
+		/*if (me.lookupReference('flatAmount').getValue() == '0.00') {
 			me.lookupReference('sequence').setValue(10);
-		}
-		rows.add(me.lookupReference('sequence').getValue(), me.lookupReference('limitAmount').getValue());
+		}*/
+		rows.add(me.lookupReference('sequence').getValue());
 		seq++;
-		if (seq != rows.length) {
-			Helper.showMessage('Payment Error', "All Payments must have unique sequence numbers and only one may be a value of 0.00.", null, Ext.MessageBox.INFO);
+		if (seq > 5) {
+			Helper.showMessage('Payment Error', "User cannot allowed to save more than 5 order of payrments", null, Ext.MessageBox.INFO);
 			return false;
 		}
+		/*if (seq == rows.length) {
+			Helper.showMessage('Payment Error', "All Payments must have unique sequence numbers and only one may be a value of 0.00.", null, Ext.MessageBox.INFO);
+			return false;
+		}*/
 		return true;
 	},
-
+	
 	onChangeSequence : function(field, newValue, oldValue, eOpts) {
 		var me = this;
-		if (me.lookupReference('limitAmount').getValue() == '0.00' && newValue != 10) {
+		if (me.lookupReference('flatAmount').getValue() == '0.00' && newValue != 10) {
 			Helper.showMessage('Payment Alert', "There can only be one value of 0.00 and its Order of Payment must be 10. Either change the Limit Amount to a non-zero value and then change the Order of Payment or the system will automatically set the Order of Payment to 10 upon saving.", null,
 					Ext.MessageBox.INFO);
 			me.lookupReference('sequence').focus();

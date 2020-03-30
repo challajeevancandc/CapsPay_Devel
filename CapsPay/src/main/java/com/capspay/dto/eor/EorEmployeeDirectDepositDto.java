@@ -14,7 +14,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String bankRoute;
 	private String accountType;
 	private String bankAccount;
-	private BigDecimal limitAmount;
+	private BigDecimal flatAmount;
 	private String preNoteStatus;
 	private String preNoteStatusDate;
 	private Integer sequence;
@@ -27,6 +27,17 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String userId;
 	private Integer isDirectDeposit = 0;
 	private String message;
+	private String splitBy;
+	private BigDecimal percentAmount;
+	private BigDecimal availBalance;
+    
+	public String getSplitBy() {
+		return splitBy;
+	}
+
+	public void setSplitBy(String splitBy) {
+		this.splitBy = splitBy;
+	}
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -76,12 +87,28 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 		this.bankAccount = bankAccount;
 	}
 
-	public BigDecimal getLimitAmount() {
-		return limitAmount;
+	public BigDecimal getFlatAmount() {
+		return flatAmount;
 	}
 
-	public void setLimitAmount(BigDecimal limitAmount) {
-		this.limitAmount = limitAmount;
+	public void setFlatAmount(BigDecimal flatAmount) {
+		this.flatAmount = flatAmount;
+	}
+
+	public BigDecimal getPercentAmount() {
+		return percentAmount;
+	}
+
+	public void setPercentAmount(BigDecimal percentAmount) {
+		this.percentAmount = percentAmount;
+	}
+
+	public BigDecimal getAvailBalance() {
+		return availBalance;
+	}
+
+	public void setAvailBalance(BigDecimal availBalance) {
+		this.availBalance = availBalance;
 	}
 
 	public String getPreNoteStatus() {
