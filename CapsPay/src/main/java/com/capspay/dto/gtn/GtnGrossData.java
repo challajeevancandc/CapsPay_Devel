@@ -338,6 +338,8 @@ public class GtnGrossData implements Serializable {
 	
 	private int totalExemptForDetroit = 0;
 	
+	private BigDecimal nonTaxableFicaAndMediGrossValue = BigDecimal.ZERO;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2187,5 +2189,14 @@ public class GtnGrossData implements Serializable {
 	public void setTotalExemptForDetroit(int totalExemptForDetroit) {
 		this.totalExemptForDetroit = totalExemptForDetroit;
 	}
+
+	public BigDecimal getNonTaxableFicaAndMediGrossValue() {
+		return nonTaxableFicaAndMediGrossValue;
+	}
+
+	public void setNonTaxableFicaAndMediGrossValue(BigDecimal nonTaxableFicaAndMediGrossValue) {
+		this.nonTaxableFicaAndMediGrossValue = nonTaxableFicaAndMediGrossValue;
+	}
+	
 	
 }

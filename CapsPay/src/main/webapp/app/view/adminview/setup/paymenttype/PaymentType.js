@@ -277,6 +277,15 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
+			text : 'Is FICA and Med Exempt',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'isFicaAndMedExempt',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
 			text : 'Update User',
 			minWidth : 130,
 			hidden : true,
