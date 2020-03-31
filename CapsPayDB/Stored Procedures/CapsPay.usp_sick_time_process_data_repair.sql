@@ -1689,7 +1689,7 @@ AS
                             END;
 
           SELECT MIN(empd.work_start_date) AS minworkeddate,
-                 CONVERT(DATE, GETDATE()) AS maxworkeddate
+                 MAX(empd.work_end_date) AS maxworkeddate
           INTO   #tmp_igpaydates
           FROM   #tmp_tch_id tc
           JOIN   #employee_work_days empd ON tc.timecard_header_id = empd.timecard_header_id

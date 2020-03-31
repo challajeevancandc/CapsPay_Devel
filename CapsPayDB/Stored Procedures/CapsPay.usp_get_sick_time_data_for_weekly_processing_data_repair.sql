@@ -1106,6 +1106,34 @@ AS
                                                                                                        AND org.eor_employee_id = a.eor_employee_id
                                                                                                        AND org.rule_id = a.rule_id;
 
+	UPDATE rg SET rg.first_start_date=empd.work_start_date,
+				  rg.dg = isnull(DATEDIFF(DAY, rg.last_worked_date, empd.work_start_date), 1)
+	FROM #tmp_for_rehiregapcheck rg
+	JOIN #employee_work_days_final empd ON rg.client_id=empd.client_id
+	AND rg.eor_employee_id=empd.eor_employee_id AND rg.rule_id=empd.rule_id
+	WHERE empd.is_rehire=1 AND empd.is_current_hours=1 AND rg.first_start_date!=empd.work_start_date;
+
+	UPDATE rg SET rg.last_worked_date=empd.Prev_Work_End_Date,
+				  rg.dg = isnull(DATEDIFF(DAY, empd.Prev_Work_End_Date, rg.first_start_date), 1)
+	FROM #tmp_for_rehiregapcheck rg
+	JOIN #employee_work_days_final empd ON rg.client_id=empd.client_id
+	AND rg.eor_employee_id=empd.eor_employee_id AND rg.rule_id=empd.rule_id
+	WHERE empd.is_rehire=1 AND empd.is_current_hours=1 AND rg.last_worked_date!=empd.work_end_date;
+
+	UPDATE rg SET rg.first_start_date=empd.work_start_date,
+				  rg.dg = isnull(DATEDIFF(DAY, rg.last_worked_date, empd.work_start_date), 1)
+	FROM #tmp_for_rehiregapcheck_pool rg
+	JOIN #employee_work_days_final empd ON rg.client_sick_time_pool_id=empd.client_sick_time_pool_id
+	AND rg.eor_employee_id=empd.eor_employee_id AND rg.rule_id=empd.rule_id
+	WHERE empd.is_rehire=1 AND empd.is_current_hours=1 AND rg.first_start_date!=empd.work_start_date;
+
+	UPDATE rg SET rg.last_worked_date=empd.Prev_Work_End_Date,
+		   rg.dg = isnull(DATEDIFF(DAY, empd.Prev_Work_End_Date, rg.first_start_date), 1)
+	FROM #tmp_for_rehiregapcheck_pool rg
+	JOIN #employee_work_days_final empd ON rg.client_sick_time_pool_id=empd.client_sick_time_pool_id
+	AND rg.eor_employee_id=empd.eor_employee_id AND rg.rule_id=empd.rule_id
+	WHERE empd.is_rehire=1 AND empd.is_current_hours=1 AND rg.last_worked_date!=empd.work_end_date;
+
       UPDATE Wf
       SET    wf.first_worked_date = fempwd.work_start_date
       FROM   #tmp_weekly_final_data wf
