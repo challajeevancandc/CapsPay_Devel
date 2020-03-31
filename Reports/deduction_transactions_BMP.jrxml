@@ -64,6 +64,10 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pClient_from" class="java.lang.String"/>
+	<parameter name="pShowSSN" class="java.lang.Boolean" isForPrompting="false">
+		<parameterDescription><![CDATA[Show full SSN or masked SSN]]></parameterDescription>
+		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
+	</parameter>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_deduction_transactions_BMP
     $P{pOffice},
@@ -114,6 +118,7 @@
 	<field name="user_name" class="java.lang.String"/>
 	<field name="eor_corp_name" class="java.lang.String"/>
 	<field name="parameters" class="java.lang.String"/>
+	<field name="cempnomasked" class="java.lang.String"/>
 	<variable name="sumGrpDedAmt" class="java.math.BigDecimal" resetType="Group" resetGroup="Deduction" calculation="Sum">
 		<variableExpression><![CDATA[$F{ndedamt}]]></variableExpression>
 	</variable>
@@ -295,7 +300,9 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pShowSSN} == null ?  $F{cempnomasked}
+    : ($P{pShowSSN}.equals(true) ? $F{cempno} : $F{cempnomasked})
+]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="af59f825-a1f6-465d-a087-e36eb8ad90c5" x="0" y="0" width="50" height="11">

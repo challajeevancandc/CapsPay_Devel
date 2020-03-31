@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="deduction_transactions" pageWidth="612" pageHeight="792" whenNoDataType="AllSectionsNoDetail" columnWidth="540" leftMargin="36" rightMargin="36" topMargin="36" bottomMargin="36" uuid="12dde966-3237-4d61-b9dc-22eedfdc9483">
 	<property name="ireport.zoom" value="3.138428376721004"/>
-	<property name="ireport.x" value="100"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="103"/>
 	<parameter name="pOffice" class="java.lang.String">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -71,6 +71,10 @@
 	</parameter>
 	<parameter name="pClient_from" class="java.lang.String"/>
 	<parameter name="pClient_to" class="java.lang.String"/>
+	<parameter name="pShowSSN" class="java.lang.Boolean" isForPrompting="false">
+		<parameterDescription><![CDATA[Show full SSN or masked SSN]]></parameterDescription>
+		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
+	</parameter>
 	<queryString>
 		<![CDATA[EXEC Capspay.rp_deduction_transactions
     $P{pOffice},
@@ -120,6 +124,7 @@
 	<field name="user_name" class="java.lang.String"/>
 	<field name="eor_corp_name" class="java.lang.String"/>
 	<field name="parameters" class="java.lang.String"/>
+	<field name="cempnomasked" class="java.lang.String"/>
 	<sortField name="xsortby"/>
 	<variable name="AM_nSortNo" class="java.lang.Integer">
 		<variableExpression><![CDATA[$P{pSortBy}==null? 1:$P{pSortBy}.equals("1")?1:$P{pSortBy}.equals("2")?2:$P{pSortBy}.equals("3")?3:$P{pSortBy}.equals("4")?4:1]]></variableExpression>
@@ -533,7 +538,9 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pShowSSN} == null ?  $F{cempnomasked}
+    : ($P{pShowSSN}.equals(true) ? $F{cempno} : $F{cempnomasked})
+]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="b6c26a6e-a845-484e-a507-3dbec3e2ba94" x="222" y="0" width="120" height="11"/>
@@ -617,7 +624,9 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="false" isUnderline="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pShowSSN} == null ?  $F{cempnomasked}
+    : ($P{pShowSSN}.equals(true) ? $F{cempno} : $F{cempnomasked})
+]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="f24189d4-e70e-423b-b805-1f0d5c9ddf09" x="364" y="0" width="121" height="11"/>
@@ -650,7 +659,9 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pShowSSN} == null ?  $F{cempnomasked}
+    : ($P{pShowSSN}.equals(true) ? $F{cempno} : $F{cempnomasked})
+]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="bd34956f-8c1c-436e-9ac2-1ccc089df6cf" x="51" y="1" width="119" height="11">
@@ -713,7 +724,9 @@
 				<textElement markup="none">
 					<font fontName="Times New Roman" size="8" isBold="true" isUnderline="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{cempno}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pShowSSN} == null ?  $F{cempnomasked}
+    : ($P{pShowSSN}.equals(true) ? $F{cempno} : $F{cempnomasked})
+]]></textFieldExpression>
 			</textField>
 			<textField>
 				<reportElement uuid="185c7af6-802d-4088-904b-d5896f4b2501" x="52" y="1" width="118" height="11">

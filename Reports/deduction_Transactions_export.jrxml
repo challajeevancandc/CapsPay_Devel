@@ -24,6 +24,10 @@
 	<parameter name="peor" class="java.lang.String"/>
 	<parameter name="pUserId" class="java.lang.String"/>
 	<parameter name="pRadioButton" class="java.lang.String"/>
+	<parameter name="pShowSSN" class="java.lang.Boolean" isForPrompting="false">
+		<parameterDescription><![CDATA[Show full SSN or masked SSN]]></parameterDescription>
+		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
+	</parameter>
 	<queryString>
 		<![CDATA[EXEC Capspay.rp_deduction_transactions_export
 $P{pOffice},
@@ -61,6 +65,7 @@ $P{pRadioButton}]]>
 	<field name="user_name" class="java.lang.String"/>
 	<field name="eor_corp_name" class="java.lang.String"/>
 	<field name="parameters" class="java.lang.String"/>
+	<field name="SSN_masked" class="java.lang.String"/>
 	<variable name="total_deduction_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{deduction_amount}]]></variableExpression>
 	</variable>
@@ -211,7 +216,8 @@ $P{pRadioButton}]]>
 				<textElement>
 					<font fontName="Times New Roman" size="8"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{SSN}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$P{pShowSSN} == null ?  $F{SSN_masked}
+    : ($P{pShowSSN}.equals(true) ? $F{SSN} : $F{SSN_masked})]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="1ff9e2a3-401d-4aa2-bd9e-4899055e0b9e" x="449" y="0" width="119" height="10"/>
