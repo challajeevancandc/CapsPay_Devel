@@ -60,7 +60,7 @@ AS
                              tcg.is_supplemental_pay,
                              tcg.is_worked_hours,
 							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( (select top 1 pt.Is_Fica_And_Med_Exempt from CapsPay.Pr_Pay_Type pt where pt.pay_type=tcg.pay_type and pt.is_deleted=0),0) as isFicaAndMedExempt
+							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) as isFicaAndMedExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -72,6 +72,7 @@ AS
                                                        AND inv.is_deleted = 0
                   INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                             AND ig.is_deleted = 0
+				  INNER JOIN  CapsPay.Pr_Pay_Type pt ON pt.pay_type=tcg.pay_type and pt.is_deleted=0
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tcg.is_taxable = 1
@@ -100,7 +101,7 @@ AS
                              tce.is_supplemental_pay,
                              tce.is_worked_hours,
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( (select top 1 pt.Is_Fica_And_Med_Exempt from CapsPay.Pr_Pay_Type pt where pt.pay_type_id=tce.pay_type_id and pt.is_deleted=0),0) as isFicaAndMedExempt
+							 COALESCE( pt.Is_Fica_And_Med_Exempt, 0) as isFicaAndMedExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -114,6 +115,8 @@ AS
                                                             AND ig.is_deleted = 0
                   INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.project_location_id = tce.project_location_id
                                                                 AND cpl.is_deleted = 0
+				  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id=tce.pay_type_id and pt.is_deleted=0
+
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tch.timecard_type_id != 5
@@ -143,7 +146,7 @@ AS
                              tco.is_supplemental_pay,
                              tco.is_worked_hours,
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( (select top 1 pt.Is_Fica_And_Med_Exempt from CapsPay.Pr_Pay_Type pt where pt.pay_type_id=tco.pay_type_id and is_deleted=0),0) as isFicaAndMedExempt
+							 COALESCE(pt.Is_Fica_And_Med_Exempt,0) as isFicaAndMedExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																		  AND tcha.Is_Deleted = 0
@@ -158,6 +161,7 @@ AS
                                                             AND ig.is_deleted = 0
                   INNER JOIN CapsPay.Cl_Project_Location cpl ON cpl.project_location_id = tch.project_location_id
                                                                 AND cpl.is_deleted = 0
+				  INNER JOIN CapsPay.Pr_Pay_Type pt ON pt.pay_type_id=tco.pay_type_id and pt.is_deleted=0
                   WHERE      tch.is_deleted = 0
                              AND ig.invoice_group_id = @P_Invoice_Group_Id
                              AND tch.timecard_type_id != 5
@@ -501,5 +505,3 @@ AS
   END
 
 GO 
-
-
