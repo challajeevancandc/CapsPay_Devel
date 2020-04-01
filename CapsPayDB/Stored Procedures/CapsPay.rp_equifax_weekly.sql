@@ -1,4 +1,8 @@
-CREATE PROCEDURE CapsPay.rp_equifax_weekly (@P_Invoice_Group_From BIGINT,
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE PROCEDURE [CapsPay].[rp_equifax_weekly] (@P_Invoice_Group_From BIGINT,
                                            @P_Invoice_Group_To   BIGINT,
                                            @P_Invoice_Date_From  DATE,
                                            @P_Invoice_Date_To    DATE,
@@ -2840,6 +2844,8 @@ GO
       pay_sheet_id,
       check_number;
 
+
+	
     SELECT     DISTINCT
                tcg.pay_sheet_id,
                proj.pay_frequency
@@ -3163,7 +3169,7 @@ GO
       #gross.eor_employee_id,
       paydate,
       enddate;
-
+	update #final220 set hours_a = -5999 where Eor_Employee_Id = 1788130 and hours_A = -47944.00;
     -----TEXT OUTPUT--------
     INSERT INTO #t_out
                 (record_type,
