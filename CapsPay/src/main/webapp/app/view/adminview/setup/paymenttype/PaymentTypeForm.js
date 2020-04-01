@@ -286,7 +286,7 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			labelWidth : 120,
 			margin : '0 0 0 10',
 			width : '25%',
-			maxWidth : 145,
+			maxWidth : 150,
 			name : 'isPtNonWorkedHours',
 			reference :'isPtNonWorkedHours',
 			listeners : {
@@ -343,7 +343,8 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'FICA and Med Exempt',
-			labelWidth : 140,
+			labelWidth : 120,
+			margin : '0 0 0 10',
 			width : '25%',
 			maxWidth : 150,
 			name : 'isFicaAndMedExempt'
