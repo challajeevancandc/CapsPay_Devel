@@ -34,10 +34,11 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 		
 		DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
 		
-		String prevContract = STR_NONE;
+		//String prevContract = STR_NONE;
 		String prevEmployeeNumber = STR_NONE;
 		String prevPaymentType = STR_NONE;
 		String prevProductCode = STR_NONE;
+		String prevSignatory = STR_NONE;
 		int i = 0;
 		
 		try {
@@ -76,7 +77,8 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					rootElement.appendChild(payorId);
 				}
 				
-				if (!prevContract.equals(rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract"))) {
+				
+				if (!prevSignatory.equals(rs.getString("signatoryName") == null ? EMPTY_STRING : rs.getString("signatoryName"))) {
 					contractInfo = doc.createElement("Contract_Information");
 					rootElement.appendChild(contractInfo);
 					
@@ -106,9 +108,10 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					contractInfo.appendChild(contractYear);
 					prevProductCode = STR_NONE;
 				}
-				prevContract = rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract");
+				//prevContract = rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract");
+				prevSignatory = rs.getString("signatoryName") == null ? EMPTY_STRING : rs.getString("signatoryName");
 				
-				if (prevContract.equals(rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract")) && !prevProductCode.equals(rs.getString("productCode") == null ? "4568" : rs.getString("productCode"))) { // TODO : change hardcoded ProductCode
+				if (prevSignatory.equals(rs.getString("signatoryName") == null ? EMPTY_STRING : rs.getString("signatoryName"))  && !prevProductCode.equals(rs.getString("productCode") == null ? "4568" : rs.getString("productCode"))) { // TODO : change hardcoded ProductCode
 					// Product Info
 					productInfo = doc.createElement("Product_Information");
 					contractInfo.appendChild(productInfo);
@@ -196,7 +199,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 				}
 				prevProductCode = rs.getString("productCode") == null ? "4568" : rs.getString("productCode"); // TODO : change hardcoded ProductCode
 				
-				if (prevContract.equals(rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract")) && prevProductCode.equals(rs.getString("productCode") == null ? "4568" : rs.getString("productCode")) // TODO : change hardcoded ProductCode
+				if (prevSignatory.equals(rs.getString("signatoryName") == null ? EMPTY_STRING : rs.getString("signatoryName")) && prevProductCode.equals(rs.getString("productCode") == null ? "4568" : rs.getString("productCode")) // TODO : change hardcoded ProductCode
 						&& !prevEmployeeNumber.equals(rs.getString("employeeNumber") == null ? EMPTY_STRING : rs.getString("employeeNumber"))) {
 					
 					performanceInfo = doc.createElement("Performer_Information");
@@ -258,7 +261,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 				prevEmployeeNumber = rs.getString("employeeNumber") == null ? EMPTY_STRING : rs.getString("employeeNumber");
 				prevPaymentType = rs.getString("paymentType") == null ? EMPTY_STRING : rs.getString("paymentType");
 				
-				if (prevContract.equals(rs.getString("contract") == null ? EMPTY_STRING : rs.getString("contract")) && prevProductCode.equals(rs.getString("productCode") == null ? "4568" : rs.getString("productCode")) 
+				if (prevSignatory.equals(rs.getString("signatoryName") == null ? EMPTY_STRING : rs.getString("signatoryName")) && prevProductCode.equals(rs.getString("productCode") == null ? "4568" : rs.getString("productCode")) 
 						&& prevEmployeeNumber.equals(rs.getString("employeeNumber") == null ? EMPTY_STRING : rs.getString("employeeNumber")) && prevPaymentType.equals(rs.getString("paymentType") == null ? EMPTY_STRING : rs.getString("paymentType"))) {
 					
 					paymentInfo = doc.createElement("Payment_Information");
