@@ -4083,10 +4083,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			bankRouteDD.focus();
 			return false;
 		}
-		if(percentAmount != 100){
-			Helper.showMessage('Payment Alert', "Percent Should be 100 %", null, Ext.MessageBox.INFO);
-			return false;
-		}
+		
 		var bankRouting2Digit = parseInt(strBankRoute.substring(0, 2));
 
 		var bankRouteCheckSum = 3 * (parseInt("" + strBankRoute.charAt(0)) + parseInt("" + strBankRoute.charAt(3)) + parseInt("" + strBankRoute.charAt(6))) + 7 * (parseInt("" + strBankRoute.charAt(1)) + parseInt("" + strBankRoute.charAt(4)) + parseInt("" + strBankRoute.charAt(7)))
