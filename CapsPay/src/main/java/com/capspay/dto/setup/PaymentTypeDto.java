@@ -46,7 +46,6 @@ public class PaymentTypeDto implements Serializable {
 	private Integer isWorkedHours;
 	private Integer isPtWorkedHours;
 	private Integer isPtNonWorkedHours;
-	private Integer isFicaAndMedExempt;
 
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -352,11 +351,4 @@ public class PaymentTypeDto implements Serializable {
 		this.isPtNonWorkedHours = isPtNonWorkedHours;
 	}
 
-	public Integer getIsFicaAndMedExempt() {
-		return isFicaAndMedExempt;
-	}
-
-	public void setIsFicaAndMedExempt(Integer isFicaAndMedExempt) {
-		this.isFicaAndMedExempt = isFicaAndMedExempt;
-	}
 }

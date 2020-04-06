@@ -114,9 +114,6 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 		name : 'isWorkedHours',
 		type : 'int'
 	}, {
-		name : 'isFicaAndMedExempt',
-		type : 'int'
-	}, {
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {

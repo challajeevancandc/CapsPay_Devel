@@ -42,7 +42,6 @@ import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
-import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
@@ -1462,10 +1461,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	// Load federal taxes 
 	private void loadFederalWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		
-		
 		// Regular Pay
 		if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
-			
 			Money fedWages = getMoney(gtnData.getFedWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue()));
 			ste.setWages(TAX_CODE_FEDERAL, 
 					WageType.REGULAR, 

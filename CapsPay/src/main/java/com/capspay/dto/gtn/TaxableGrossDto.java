@@ -75,10 +75,6 @@ public class TaxableGrossDto implements Serializable {
 	private int invoiceSheetId;
 	private int numberOfInvoicesInInvoiceGroup = 0;
 	private Integer isWorkedHours;
-	private BigDecimal nonTaxableFicaAndMediGrossValue;
-	
-	
-	
 
 	public Integer getIsWorkedHours() {
 		return isWorkedHours;
@@ -592,13 +588,4 @@ public class TaxableGrossDto implements Serializable {
 			int numberOfInvoicesInInvoiceGroup) {
 		this.numberOfInvoicesInInvoiceGroup = numberOfInvoicesInInvoiceGroup;
 	}
-
-	public BigDecimal getNonTaxableFicaAndMediGrossValue() {
-		return nonTaxableFicaAndMediGrossValue;
-	}
-
-	public void setNonTaxableFicaAndMediGrossValue(BigDecimal nonTaxableFicaAndMediGrossValue) {
-		this.nonTaxableFicaAndMediGrossValue = nonTaxableFicaAndMediGrossValue;
-	}
-
 }
