@@ -36,8 +36,7 @@ CREATE TABLE [CapsPay].[Pr_Pay_Type]
 [Is_Sicktime_Accrual] [bit] NULL CONSTRAINT [DF_Pr_Pay_Type_Is_Sicktime_Accrual] DEFAULT ((0)),
 [is_worked_hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Ty__is_wo__4484E2B7] DEFAULT ((0)) ,
 [Is_Pt_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Pt_Worked_Hours] DEFAULT ((0)),
-[Is_Pt_Non_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Pt_Non_Worked_Hours] DEFAULT ((0)),
-[Is_Fica_And_Med_Exempt] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Fica_And_Med_Exempt] DEFAULT NULL
+[Is_Pt_Non_Worked_Hours] [bit] NOT NULL CONSTRAINT [DF__Pr_Pay_Type__Is_Pt_Non_Worked_Hours] DEFAULT ((0))
 )
 GO
 ALTER TABLE [CapsPay].[Pr_Pay_Type] ADD CONSTRAINT [PK_Pr_Pay_Type] PRIMARY KEY CLUSTERED  ([Pay_Type_Id])
