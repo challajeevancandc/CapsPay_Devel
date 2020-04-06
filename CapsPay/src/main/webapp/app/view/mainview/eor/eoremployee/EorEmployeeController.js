@@ -26,6 +26,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	prevIrsStatusLock : null,
 	deleteCorpState : [],
 	isPaidEmployee : 0,
+	deletedDirectDepositRecords : [],
+	
 	onTabChange : function(tab, newTab, currentTab) {
 		var me = this;
 		var eorEmployeeId = me.lookupReference('eorEmployeeId');
@@ -469,8 +471,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('directDepositTab').tab.hide();
 		}
 		var addEorEmployeeDirectDeposit = me.lookupReference('addEorEmployeeDirectDeposit');
-		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit) {
+		var saveEorEmployeeDirectDeposit = me.lookupReference('saveEorEmployeeDirectDeposit');
+		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit && saveEorEmployeeDirectDeposit) {
 			addEorEmployeeDirectDeposit.disable();
+			saveEorEmployeeDirectDeposit.disable();
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
@@ -3213,31 +3217,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 	},
-	
-	onSplitChange : function(checkbox, newValue, oldValue, eOpts) {
-		var me = this;
-		var flatAmount = me.lookupReference('flatAmount');
-		var PercentAmount = me.lookupReference('percentAmount');
-		var availableBalance = me.lookupReference('availBalance');
-		if (newValue.splitBy == 'Flat') {
-			PercentAmount.setDisabled(true);
-			availableBalance.setDisabled(true);
-			flatAmount.setDisabled(false);
-		}else if (newValue.splitBy == 'Percent') {
-			flatAmount.setDisabled(true);
-			availableBalance.setDisabled(true);
-			PercentAmount.setDisabled(false);
-			} else if(newValue.splitBy == 'Available'){
-				flatAmount.setDisabled(true);
-				PercentAmount.setDisabled(true);
-				availableBalance.setDisabled(false);
-			}
-			else{
-                flatAmount.setDisabled(false);
-				PercentAmount.setDisabled(false);
-				availableBalance.setDisabled(false);
-			}
-		},
 
 	/* Deduction Tab Starts */
 	onClientEnter : function(field, e) {
@@ -3954,6 +3933,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	loadEorEmployeeDirectDepositTabList : function() {
 		var me = this;
 		var eorEmployeeDirectDepositStore = me.getStore('eorEmployeeDirectDepositListTab');
+		me.deletedDirectDepositRecords = [];
 		if (me.lookupReference('eorEmployeeId').getValue()) {
 			eorEmployeeDirectDepositStore.getProxy().setExtraParams({
 				'eorEmployeeId' : me.lookupReference('eorEmployeeId').getValue()
@@ -3973,52 +3953,187 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 	},
-	onAddUpdateEorEmployeeDirectDepositBtnClick : function(btn) {
+	
+	onSplitChange : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		var flatAmount = me.lookupReference('flatAmount');
+		var percentAmount = me.lookupReference('percentAmount');
+		if (newValue.splitBy == 'F') {
+			percentAmount.setDisabled(true);
+			percentAmount.reset();
+			flatAmount.setDisabled(false);
+		} else if (newValue.splitBy == 'P') {
+			flatAmount.setDisabled(true);
+			percentAmount.setDisabled(false);
+			flatAmount.reset();
+		} else {
+			flatAmount.setDisabled(false);
+			percentAmount.setDisabled(false);
+		}
+	},
+	
+	onAddUpdateEorEmployeeDirectDepositBtnClick : function(){
 		var me = this;
 		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
-		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
 		if (me.currentForm.isValid() && me.isDDValid()) {
 			var formFieldValues = me.currentForm.getValues();
+			formFieldValues.deleted = 0;
 			formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 			me.lookupReference('isDirectDepositCb').setValue(1);
 			formFieldValues.isDirectDeposit = 1;
 			formFieldValues.userId = Helper.getLoginData().userId;
-			if (me.isDirectDepositValidContent(formFieldValues)) {
-				// update the record
-				if (formFieldValues.eorEmployeePaymentId != null && formFieldValues.eorEmployeePaymentId != '') {
-					me.saveEorEmployeeDirectDeposit(me.currentGrid, me.currentForm, formFieldValues, true);
-				} else { // new record saving
-					me.saveEorEmployeeDirectDeposit(me.currentGrid, me.currentForm, formFieldValues, false);
+			formFieldValues.sequence = me.lookupReference('sequence').getValue();
+			
+			var directDepositStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
+			var recordCount = directDepositStore.getCount();
+			if (recordCount > 3) {
+				Helper.showMessage('Payment Error', "User cannot allowed to save more than 3 order of payrments", null, Ext.MessageBox.INFO);
+				return false;
+			}
+			if (recordCount == 0) {
+				formFieldValues.sequence = 1;
+			} else {
+				if (formFieldValues.sequence == null) {
+					formFieldValues.sequence = recordCount + 1;
 				}
-				me.lookupReference('deleteEorEmployeeDirectDeposit').setDisabled(true);
+			}
+			
+			if (me.isDirectDepositValidContent(formFieldValues)) {
+				//check Bank Account Exist Or Not
+				me.checkBankAccountExistOrNot(formFieldValues);
 			}
 		}
 	},
 	
-	saveEorEmployeeDirectDeposit : function(currentGrid, currentForm, formFieldValues, isUpdate) {
+
+	checkBankAccountExistOrNot : function(formFieldValues) {
 		var me = this;
-		formFieldValues.deleted = 0;
-		formFieldValues.updateUser = Helper.getLoginUserId();
-		if (!currentForm.isValid()) {
-			Helper.showMessage('Warning', "Changes will not be saved until all the required fields are completed!", null, Ext.MessageBox.ALERT);
-			return;
-		}
-		if (isUpdate) {
-			// Showing the progress bar
-			me.showProgressWindow('Updating, please wait...', 'Updating...');
+		var paramsObject = {
+			eorEmployeePaymentId : formFieldValues.eorEmployeePaymentId,
+			bankAccount : formFieldValues.bankAccount
+		}		
+		Ext.Ajax.request({
+			url : 'eorEmployeeController/checkDirectDepositBankAccountExistOrNot',
+			timeout : 360000,
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = response.responseText;
+					if (!Ext.isEmpty(result)) {
+						Helper.showMessage('Payment Alert', result, null, Ext.MessageBox.INFO);
+						return false;
+					} else {
+						me.addOrUpdateRecordToDDStore(formFieldValues);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	
+	addOrUpdateRecordToDDStore : function(formFieldValues) {
+		var me = this;
+		var directDepositStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
+		var directDeposit = Ext.create('CapsPay.model.eor.EorEmployeeDirectDeposit');
+		Ext.apply(directDeposit.data, formFieldValues);
+		if (formFieldValues.eorEmployeePaymentId == null || formFieldValues.eorEmployeePaymentId == 0) {
+			if (formFieldValues.updateCount == '') {
+				directDeposit.set('eorEmployeePaymentId',0);
+				directDeposit.set('updateDatetime',null);
+				delete directDeposit.data.id;
+				directDepositStore.add(directDeposit.data);
+			} else {
+				var selectedIndex = me.lookupReference('eorEmployeeDirectDepositGrid').getSelectionModel().selectionStartIdx;
+				directDepositStore.removeAt(selectedIndex);
+				delete directDeposit.data.id;
+				directDeposit.set('eorEmployeePaymentId',0);
+				directDeposit.set('updateDatetime',null);
+				directDepositStore.insert(selectedIndex, directDeposit.data);
+			}
 		} else {
-			// Showing the progress bar
-			me.showProgressWindow('Saving, please wait...', 'Saving...');
+			var selectedIndex = me.lookupReference('eorEmployeeDirectDepositGrid').getSelectionModel().selectionStartIdx;
+			directDepositStore.removeAt(selectedIndex);
+			delete directDeposit.data.id;
+			directDeposit.set('updateDatetime',null);
+			directDepositStore.insert(selectedIndex, directDeposit.data);
 		}
-		// code to save record(create/update operation)
-		/*this.submitFormDetails(Helper.CREATE_OPERATION, currentGrid, currentForm, formFieldValues, isGridListRefresh);*/
+		me.onClearEorEmployeeDirectDepositBtnClick();
+	},
+	
+	onSaveEorEmployeeDirectDepositBtnClick : function(btn) {
+		var me = this;
+		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
+		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
+		var directDepositListStore = me.currentGrid.getStore();
+		var recordCount = directDepositListStore.getCount();
+		if (recordCount > 3) {
+			Helper.showMessage('Payment Error', "User cannot allowed to save more than 3 order of payrments", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if (recordCount > 0) {
+			var totalPercent = 0;
+			var splitBy = null;
+			for (var i = 0; i < recordCount; i++ ) {
+				var record = directDepositListStore.getAt(i);
+				if (record.get('splitBy') == 'P') {
+					totalPercent = totalPercent + record.get('percentAmount');
+					splitBy = 'P';
+				}
+			}		
+			if (totalPercent != 100 && splitBy == 'P') {
+				Helper.showMessage('Payment Error', "Check your percentages. Please make sure the percentage amounts add up to 100%", null, Ext.MessageBox.INFO);
+				return false;
+			}
+		}
+				
+		var eorEmployeeDirectDepositDto = [];
+		//deleted records
+		if (me.deletedDirectDepositRecords.length > 0) {
+			for (var i = 0; i < me.deletedDirectDepositRecords.length; i++ ) {
+				var deletedDD = me.deletedDirectDepositRecords[i].getData();
+				deletedDD.updateDatetime = null;
+				deletedDD.createDatetime = null;
+				eorEmployeeDirectDepositDto.push(deletedDD);
+			}
+		}
+		
+		for (var i = 0; i < recordCount; i++ ) {
+			var directDeposit = directDepositListStore.getAt(i).getData();
+			delete directDeposit['id'];
+			directDeposit.updateDatetime = null;
+			directDeposit.createDatetime = null;
+			eorEmployeeDirectDepositDto.push(directDeposit);
+		}
+		if (eorEmployeeDirectDepositDto.length == 0) {
+			Helper.showMessage('Payment Error', "At Least one order of payment must be added to save Direct Deposit", null, Ext.MessageBox.INFO);
+			return false;
+		} else {
+			me.saveEorEmployeeDirectDeposit(me.currentGrid, me.currentForm, eorEmployeeDirectDepositDto);
+		}
+	},
+	
+	saveEorEmployeeDirectDeposit : function(currentGrid, currentForm, eorEmployeeDirectDepositDto) {
+		var me = this;
+		// Showing the progress bar
+		me.showProgressWindow('Saving, please wait...', 'Saving...');
 		
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : currentForm.url,
 			timeout : 6000000, // 120 seconds
 			method : 'POST',
-			jsonData : formFieldValues,
+			jsonData : eorEmployeeDirectDepositDto,
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
@@ -4026,9 +4141,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if (record != undefined) {
 						currentGrid.getStore().load();
 						currentForm.reset();
-						if (!Ext.isEmpty(record.message)) {
-							Helper.showMessage('Warning', record.message, null, Ext.MessageBox.WARNING);
-						}
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -4057,33 +4169,46 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	onDeleteEorEmployeeDirectDepositBtnClick : function(btn) {
 		var me = this;
-		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
-		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
-		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
-		selectedRecord.updateDatetime = null;
-		selectedRecord.createDatetime = null;
-		selectedRecord.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
-		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
-		var recordCount = gridListStore.getCount();
+		var directDepositSelectedRecord = me.lookupReference('eorEmployeeDirectDepositGrid').getSelection()[0];
+		var directDepositStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
+		var recordCount = directDepositStore.getCount();
 		if (me.lookupReference('isDirectDepositCb').getValue() && recordCount == 1) {
 			Helper.showMessage('Error', "If Direct Deposit is checked there must be at least one payment listed. Uncheck Direct Deposit then delete the payment row.", null, Ext.MessageBox.INFO);
 			return;
 		} else {
-			me.deleteFormDetails(me.currentGrid, me.currentForm, selectedRecord);
+			var recordIndex = directDepositStore.findExact('id', directDepositSelectedRecord.get('id'));
+			if (directDepositSelectedRecord.get('eorEmployeePaymentId') > 0) {
+				directDepositSelectedRecord.set('deleted', 1);
+				directDepositSelectedRecord.set('isDirectDeposit', me.lookupReference('isDirectDepositCb').getValue());
+				delete directDepositSelectedRecord.data.id;
+				me.deletedDirectDepositRecords.push(directDepositSelectedRecord);
+				directDepositStore.removeAt(recordIndex);
+			} else {
+				directDepositStore.removeAt(recordIndex);
+			}
+			
+			//reset order of payment 
+			var sequence = 0;
+			var count = directDepositStore.getCount();
+			for (var i = 0; i < count; i++ ) {
+				sequence = sequence + 1;
+				var record = directDepositStore.getAt(i);
+				record.set('sequence',sequence);
+				record.commit();
+			}
 		}
+		me.onClearEorEmployeeDirectDepositBtnClick();
 	},
-
+	
 	isDDValid : function() {
 		var me = this;
 		var bankRouteDD = me.lookupReference('bankRouteDD');
-		var percentAmount = me.lookupReference('percentAmount').getValue();
 		var strBankRoute = bankRouteDD.getValue();
 		if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
 			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
 			bankRouteDD.focus();
 			return false;
 		}
-		
 		var bankRouting2Digit = parseInt(strBankRoute.substring(0, 2));
 
 		var bankRouteCheckSum = 3 * (parseInt("" + strBankRoute.charAt(0)) + parseInt("" + strBankRoute.charAt(3)) + parseInt("" + strBankRoute.charAt(6))) + 7 * (parseInt("" + strBankRoute.charAt(1)) + parseInt("" + strBankRoute.charAt(4)) + parseInt("" + strBankRoute.charAt(7)))
@@ -4094,19 +4219,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			bankRouteDD.focus();
 			return false;
 		}
-		var recordCount = me.lookupReference('eorEmployeeDirectDepositGrid').getStore().getCount();
+		/*var recordCount = me.lookupReference('eorEmployeeDirectDepositGrid').getStore().getCount();
 		if (recordCount >= 0) {
 			if (!me.checkForGreatestLimit()) {
 				return false;
 			}
-		}
+		}*/
 		return true;
 	},
+	
 	isDirectDepositValidContent : function(formFieldValues) {
 		var me = this;
-		if ((formFieldValues.eorEmployeePaymentId == '' || formFieldValues.eorEmployeeId == 0) && me.checkDuplicate(formFieldValues)) {
+		if (me.checkDuplicate(formFieldValues)) {
 			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated.<br/>Please use a different Bank Account.", null, Ext.MessageBox.INFO);
 			me.lookupReference('bankNameDD').focus();
+			return false;
+		} else if (me.checkForDifferentSplitByAmount(formFieldValues)) {
+			Helper.showMessage('Payment Alert', "Split By Amount cannot be different.<br/>Please use same Split Amount.", null, Ext.MessageBox.INFO);
 			return false;
 		}
 		return true;
@@ -4117,13 +4246,27 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
 		var recordCount = gridListStore.getCount();
 		for (var i = 0; i < recordCount; i++ ) {
-			var record = gridListStore.data.items[i];
-			if ((formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount'))) {
+			var record = gridListStore.getAt(i);
+			if ((formFieldValues.sequence != record.get('sequence')) && (formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount'))) {
 				return true;
 			}
 		}
 		return false;
 	},
+	
+	checkForDifferentSplitByAmount : function(formFieldValues) {
+		var me = this;
+		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for (var i = 0; i < recordCount; i++ ) {
+			var record = gridListStore.getAt(i);
+			if ((formFieldValues.sequence != record.get('sequence')) && (formFieldValues.splitBy != record.get('splitBy'))) {
+				return true;
+			}
+		}
+		return false;
+	},
+	
 	checkForGreatestLimit : function() {
 		var me = this;
 		var seq = 0;
@@ -4144,8 +4287,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}*/
 		rows.add(me.lookupReference('sequence').getValue());
 		seq++;
-		if (seq > 5) {
-			Helper.showMessage('Payment Error', "User cannot allowed to save more than 5 order of payrments", null, Ext.MessageBox.INFO);
+		if (seq > 3) {
+			Helper.showMessage('Payment Error', "User cannot allowed to save more than 3 order of payrments", null, Ext.MessageBox.INFO);
 			return false;
 		}
 		/*if (seq == rows.length) {

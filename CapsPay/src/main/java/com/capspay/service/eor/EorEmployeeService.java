@@ -58,7 +58,9 @@ public interface EorEmployeeService {
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDirectDepositListByEorEmployeeId(Integer eorEmployeeId) throws Exception;
 	
-	EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception;
+	List<EorEmployeeDirectDepositDto> saveOrUpdateEorEmployeeDirectDeposit(List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception;
+	
+	String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) throws Exception;
 	
 	List<GarnishmentTypeDto> getGarnishmentTypeCombo() throws Exception;
 	

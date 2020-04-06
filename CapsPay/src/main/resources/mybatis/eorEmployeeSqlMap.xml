@@ -399,12 +399,10 @@
 		        ePay.bank_route AS bankRoute,
 		        ePay.acct_type AS accountType,
 		        ePay.bank_acct AS bankAccount,
-		        ePay.limit_amount AS flatAmount,
+		        ePay.limit_amount AS limitAmount,
 		        ePay.percent_amount AS percentAmount,
-		        epay.avail_balance AS availBalance,
 		        ePay.prenote_status AS preNoteStatus,
 		        ePay.prenote_status_date AS preNoteStatusDate,
-		        ePay.sequence AS sequence,
 		        ePay.update_count AS updateCount,
 		        ePay.updated_on AS updateDatetime,
 				ePay.created_on AS createDatetime,
@@ -418,7 +416,6 @@
 		        LEFT JOIN CapsPay.sys_security_user sysUser ON ePay.updated_by = sysUser.security_user_id
 		WHERE   ePay.is_deleted = 0
 		        AND ePay.eor_employee_id = #{eorEmployeeId}
-		ORDER BY ePay.sequence ASC;          
     </select>
     
     <update id="updateEorEmployeeDirectDepositFlag" parameterType="java.util.Map">

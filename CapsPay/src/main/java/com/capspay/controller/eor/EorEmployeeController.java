@@ -210,12 +210,24 @@ public class EorEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/eorEmployeeController/saveOrUpdateEorEmployeeDirectDeposit", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-	EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(@RequestBody EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
+	List<EorEmployeeDirectDepositDto> saveOrUpdateEorEmployeeDirectDeposit(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
 		try {
 			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeDirectDeposit");
-			eorEmployeeDirectDepositDto = encodeClass(EorEmployeeDirectDepositDto.class, eorEmployeeDirectDepositDto);
+			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			eorEmployeeDirectDepositDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 			return eorEmployeeDirectDepositDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
+    @RequestMapping(value = "/eorEmployeeController/checkDirectDepositBankAccountExistOrNot", method = RequestMethod.GET)
+    @ResponseBody
+	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) throws Exception {
+		logger.info("EorEmployeeController -> checkDirectDepositBankAccountExistOrNot");
+		try {
+			String ssn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(eorEmployeePaymentId, bankAccount);
+			return ssn;
 		} catch (Exception e) {
 			throw e;
 		}
