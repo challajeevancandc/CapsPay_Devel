@@ -54,33 +54,61 @@ AS
                                                   eor_employee_id
                                            FROM   #emp)
                    AND @P_Is_Delete_Data = 1
-                   AND rule_id IN (SELECT DISTINCT
+                   AND (rule_id IN (SELECT DISTINCT
                                           rule_id
-                                   FROM   #emp)
+                                   FROM   #emp) or rule_id is null)
+				  AND (client_id is not null or eor_employee_id is not null or rule_id is not null)
 
             DELETE FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair
-            WHERE  client_id IN (SELECT DISTINCT
+            WHERE  (client_id IN (SELECT DISTINCT
                                         client_id
-                                 FROM   #emp)
-                   AND eor_employee_id IN (SELECT DISTINCT
+                                 FROM   #emp) or client_id is null)
+                   AND (eor_employee_id IN (SELECT DISTINCT
                                                   eor_employee_id
-                                           FROM   #emp)
+                                           FROM   #emp) or eor_employee_id is null)
                    AND @P_Is_Delete_Data = 1
-                   AND rule_id IN (SELECT DISTINCT
+                   AND (rule_id IN (SELECT DISTINCT
                                           rule_id
-                                   FROM   #emp)
-
+                                   FROM   #emp) or rule_id is null)
+				   AND (client_id is not null or eor_employee_id is not null or rule_id is not null)
             DELETE FROM CapsPay.Sick_Time_Accrual_Processed_History_Data_Repair
-            WHERE  client_id IN (SELECT DISTINCT
+            WHERE  (client_id IN (SELECT DISTINCT
                                         client_id
-                                 FROM   #emp)
-                   AND eor_employee_id IN (SELECT DISTINCT
+                                 FROM   #emp) or client_id is null)
+                   AND (eor_employee_id IN (SELECT DISTINCT
                                                   eor_employee_id
-                                           FROM   #emp)
+                                           FROM   #emp) or eor_employee_id is null)
                    AND @P_Is_Delete_Data = 1
-                   AND rule_id IN (SELECT DISTINCT
+                   AND (rule_id IN (SELECT DISTINCT
                                           rule_id
-                                   FROM   #emp)
+                                   FROM   #emp) or rule_id is null)
+				   AND (client_id is not null or eor_employee_id is not null or rule_id is not null)
+
+            DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair
+            WHERE  (Client_Sick_Time_Pool_Id IN (SELECT DISTINCT
+                                        Client_Sick_Time_Pool_Id
+                                 FROM   #emp) or Client_Sick_Time_Pool_Id is null)
+                   AND (eor_employee_id IN (SELECT DISTINCT
+                                                  eor_employee_id
+                                           FROM   #emp) or eor_employee_id is null)
+                   AND @P_Is_Delete_Data = 1
+                   AND (rule_id IN (SELECT DISTINCT
+                                          rule_id
+                                   FROM   #emp) or rule_id is null)
+				   AND (Client_Sick_Time_Pool_Id is not null or eor_employee_id is not null or rule_id is not null)
+
+            DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data_Repair
+            WHERE  (Client_Sick_Time_Pool_Id IN (SELECT DISTINCT
+                                        Client_Sick_Time_Pool_Id
+                                 FROM   #emp) or Client_Sick_Time_Pool_Id is null)
+                   AND (eor_employee_id IN (SELECT DISTINCT
+                                                  eor_employee_id
+                                           FROM   #emp) or eor_employee_id is null)
+                   AND @P_Is_Delete_Data = 1
+                   AND (rule_id IN (SELECT DISTINCT
+                                          rule_id
+                                   FROM   #emp) or rule_id is null)
+				   AND (Client_Sick_Time_Pool_Id is not null or eor_employee_id is not null or rule_id is not null)
 
             UPDATE tch
             SET    tch.Is_Sick_Time_Processed = 0
@@ -94,16 +122,14 @@ AS
                    JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.is_deleted = 0
 				   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State
-				   JOIN #emp emp ON emp.client_id = proj.Client_Id AND emp.eor_employee_id = ps.Eor_Employee_Id AND emp.rule_id = sr.Rule_Id
+				   JOIN #emp emp ON (emp.client_id = proj.Client_Id or emp.client_id is null)
+				                AND (emp.eor_employee_id = ps.Eor_Employee_Id or emp.eor_employee_id is null)
+								AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
+								AND (emp.client_id is not null or emp.eor_employee_id is not null or emp.rule_id is not null)
             WHERE  tch.is_sick_time_processed = 1
-                   --AND proj.client_id IN (SELECT DISTINCT
-                   --                              client_id
-                   --                       FROM   #emp)
-                   --AND sr.Rule_Id IN (SELECT DISTINCT
-                   --                       rule_id
-                   --                FROM   #emp) 
                    AND @P_Is_Delete_Data = 1;
 
+		    --Pool
             UPDATE tch
             SET    tch.Is_Sick_Time_Processed = 0
             FROM   CapsPay.Tc_Timecard_Header tch
@@ -117,14 +143,11 @@ AS
 				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.is_deleted = 0
 				   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State
-				   JOIN #emp emp ON emp.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id AND emp.eor_employee_id = ps.Eor_Employee_Id AND emp.rule_id = sr.Rule_Id
+				   JOIN #emp emp ON (emp.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id or emp.Client_Sick_Time_Pool_Id is null)
+				                AND (emp.eor_employee_id = ps.Eor_Employee_Id or emp.eor_employee_id is null)
+								AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
+								AND (emp.Client_Sick_Time_Pool_Id is not null or emp.eor_employee_id is not null or emp.rule_id is not null)
             WHERE  tch.is_sick_time_processed = 1
-                   --AND proj.client_id IN (SELECT DISTINCT
-                   --                              client_id
-                   --                       FROM   #emp)
-                   --AND sr.Rule_Id IN (SELECT DISTINCT
-                   --                       rule_id
-                   --                FROM   #emp) 
                    AND @P_Is_Delete_Data = 1;
         END;
       ELSE
