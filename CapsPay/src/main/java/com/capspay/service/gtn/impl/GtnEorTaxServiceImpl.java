@@ -111,7 +111,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 				  
-					gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
+				
 					gtnData.setApplicableTaxList(eorTaxList);
 					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
 					
@@ -379,7 +379,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							// Clear employee level fields
 							//STE.clearPayrollCalculations();
 							
-							// update state and federal wages ****
+							// update state and federal wages
 							updateFederalandStateWages(gtnData);
 							// START STE Process
 							
