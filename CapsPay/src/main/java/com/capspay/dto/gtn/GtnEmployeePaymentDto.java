@@ -44,8 +44,6 @@ public class GtnEmployeePaymentDto implements Serializable {
 	
 	private BigDecimal percentAmount = BigDecimal.ZERO;
 	
-	private BigDecimal availBalance = BigDecimal.ZERO;
-
 	private String memoLine;
 
 	private Integer isDeleted;
@@ -288,15 +286,6 @@ public class GtnEmployeePaymentDto implements Serializable {
 
 	public void setPercentAmount(BigDecimal percentAmount) {
 		this.percentAmount = percentAmount;
-	}
-
-	public BigDecimal getAvailBalance() {
-		return availBalance;
-	}
-
-	public void setAvailBalance(BigDecimal availBalance) {
-		this.availBalance = availBalance;
-	}
-	
+	}	
 
 }
