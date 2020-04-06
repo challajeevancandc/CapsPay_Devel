@@ -42,8 +42,7 @@ AS
                  project_employee_id,
                  is_supplemental_pay,
                  is_worked_hours,
-				 isCfwtExempt,
-				 isFicaAndMedExempt
+				 isCfwtExempt
           INTO   #tmp_gross_lines
           FROM   (SELECT     tch.timecard_header_id,
                              tcg.work_start_date,
@@ -59,8 +58,7 @@ AS
                              tcg.project_employee_id,
                              tcg.is_supplemental_pay,
                              tcg.is_worked_hours,
-							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( (select top 1 pt.Is_Fica_And_Med_Exempt from CapsPay.Pr_Pay_Type pt where pt.pay_type=tcg.pay_type and pt.is_deleted=0),0) as isFicaAndMedExempt
+							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -99,8 +97,7 @@ AS
                              tch.project_employee_id,
                              tce.is_supplemental_pay,
                              tce.is_worked_hours,
-							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( (select top 1 pt.Is_Fica_And_Med_Exempt from CapsPay.Pr_Pay_Type pt where pt.pay_type_id=tce.pay_type_id and pt.is_deleted=0),0) as isFicaAndMedExempt
+							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -142,8 +139,7 @@ AS
                              tch.project_employee_id,
                              tco.is_supplemental_pay,
                              tco.is_worked_hours,
-							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( (select top 1 pt.Is_Fica_And_Med_Exempt from CapsPay.Pr_Pay_Type pt where pt.pay_type_id=tco.pay_type_id and is_deleted=0),0) as isFicaAndMedExempt
+							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																		  AND tcha.Is_Deleted = 0
@@ -301,12 +297,6 @@ AS
                                   tcg.pay_units
                               END) AS sumActualWorkHours,
                           SUM(tcg.pay_amount) AS sumTaxableAmount,
-						  SUM(CASE
-						       WHEN tcg.isFicaAndMedExempt = 1 THEN
-							    tcg.pay_amount
-							   ELSE 
-							    0
-								END) as nonTaxableFicaAndMediGrossValue,
                           @V_num_Of_Inv AS numberOfInvoicesInInvoiceGroup,
                           tcg.is_worked_hours AS isWorkedHours
           FROM            Capspay.Pr_Invoice_Group ig
@@ -501,5 +491,3 @@ AS
   END
 
 GO 
-
-
