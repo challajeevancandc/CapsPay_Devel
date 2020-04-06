@@ -247,7 +247,6 @@
 	        eop.Bank_Acct AS bankAccount,
 	        eop.Limit_Amount AS limitAmount,
 	        eop.Percent_Amount AS percentAmount,
-			eop.Avail_Balance AS availBalance,
 	        eop.Sequence AS sequence
 		FROM    CapsPay.Eo_Eor_Employee eo WITH (NOLOCK) 
 		        INNER JOIN CapsPay.Eo_Eor_Employee_Payment eop WITH (NOLOCK) ON eop.Eor_Employee_Id = eo.Eor_Employee_Id AND eo.Is_Direct_Deposit = 1
