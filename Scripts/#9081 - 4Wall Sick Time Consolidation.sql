@@ -11,8 +11,6 @@ DROP TABLE #tmp_impcated_gross_ids;
 SELECT *
 INTO #tmp_impcated_gross_ids
 FROM (
-use caps_pay_payroll_test
-GO
 SELECT DISTINCT csp.Client_Sick_Time_Pool_Id AS Client_Sick_Time_Pool_Id, cl.Client_Id,ps.Eor_Employee_Id,NULL AS rule_id
 FROM CapsPay.Ps_Pay_Sheet ps
 JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
@@ -25,6 +23,7 @@ WHERE ps.Is_Deleted=0
 --AND cl.Client_Name LIKE '%4wall%'
 --AND csp.Client_Sick_Time_Pool_Id=9
 AND csp.Pool_Name LIKE '%4WALL SICK TIME%'
+AND ps.Ssn='001861107'
 ) AS a
 
 IF OBJECT_ID('tempdb..#tmp_impacted_employee_list') IS NOT NULL
@@ -73,14 +72,24 @@ EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL ,
 GO
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL , 
                                                @P_Rerun_Start_Date = '01/01/2020' ,  
-                                               @P_Rerun_End_Date = '03/22/2020' ,
+                                               @P_Rerun_End_Date = '04/05/2020' ,
                                                @P_Is_Delete_Data = 0
 GO
 
 DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data
 WHERE Pool_Accrual_Id IN (SELECT sp.Pool_Accrual_Id
-FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair sp
-JOIN CapsPay.Cl_Client_Sick_Time_Pool csp ON csp.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id AND csp.Is_Deleted=0
+FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
+JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair spd ON spd.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
+AND spd.Eor_Employee_Id = sp.Eor_Employee_Id AND spd.rule_id = sp.rule_id
+JOIN CapsPay.Cl_Client_Sick_Time_Pool csp ON csp.Client_Sick_Time_Pool_Id = spd.Client_Sick_Time_Pool_Id AND csp.Is_Deleted=0
+WHERE csp.Pool_Name LIKE '%4WALL SICK TIME%')
+
+DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
+WHERE Pool_Processeed_History_Id IN (SELECT sp.Pool_Processeed_History_Id
+FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data sp
+JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair spd ON spd.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
+AND spd.Eor_Employee_Id = sp.Eor_Employee_Id AND spd.rule_id = sp.rule_id
+JOIN CapsPay.Cl_Client_Sick_Time_Pool csp ON csp.Client_Sick_Time_Pool_Id = spd.Client_Sick_Time_Pool_Id AND csp.Is_Deleted=0
 WHERE csp.Pool_Name LIKE '%4WALL SICK TIME%')
 
 INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
@@ -153,7 +162,6 @@ Client_Sick_Time_Pool_Id
 ,rule_id
 ,is_deleted
 ,processed_week_number
-,tmp_id
 ,All_Years_Worked_Hours
 ,First_Worked_Date
 )
@@ -175,7 +183,6 @@ SELECT sp.Client_Sick_Time_Pool_Id
 ,sp.rule_id
 ,sp.is_deleted
 ,sp.processed_week_number
-,sp.tmp_id
 ,sp.All_Years_Worked_Hours
 ,sp.First_Worked_Date
 FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair sp
