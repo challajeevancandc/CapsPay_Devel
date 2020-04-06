@@ -38,13 +38,7 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	private String bankAccount;
 	
 	@Column(name = "Limit_Amount")
-	private BigDecimal flatAmount;
-	
-	@Column(name = "Percent_Amount")
-	private BigDecimal percentAmount;
-	
-	@Column(name = "Avail_Balance")	
-	private BigDecimal availBalance;
+	private BigDecimal limitAmount;
 	
 	@Column(name = "Prenote_Status")
 	private String preNoteStatus;
@@ -76,37 +70,8 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	@Column(name = "Split_By")
 	private String splitBy;
 	
-	public BigDecimal getFlatAmount() {
-		return flatAmount;
-	}
-
-	public void setFlatAmount(BigDecimal flatAmount) {
-		this.flatAmount = flatAmount;
-	}
-
-	public BigDecimal getPercentAmount() {
-		return percentAmount;
-	}
-
-	public void setPercentAmount(BigDecimal percentAmount) {
-		this.percentAmount = percentAmount;
-	}
-
-	public BigDecimal getAvailBalance() {
-		return availBalance;
-	}
-
-	public void setAvailBalance(BigDecimal availBalance) {
-		this.availBalance = availBalance;
-	}
-
-	public String getSplitBy() {
-		return splitBy;
-	}
-
-	public void setSplitBy(String splitBy) {
-		this.splitBy = splitBy;
-	}
+	@Column(name = "Percent_Amount")
+	private BigDecimal percentAmount;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -156,7 +121,14 @@ public class EorEmployeeDirectDeposit implements Serializable {
 		this.bankAccount = bankAccount;
 	}
 
-	
+	public BigDecimal getLimitAmount() {
+		return limitAmount;
+	}
+
+	public void setLimitAmount(BigDecimal limitAmount) {
+		this.limitAmount = limitAmount;
+	}
+
 	public String getPreNoteStatus() {
 		return preNoteStatus;
 	}
@@ -227,6 +199,22 @@ public class EorEmployeeDirectDeposit implements Serializable {
 
 	public void setIsPaperlessCheckStub(Integer isPaperlessCheckStub) {
 		this.isPaperlessCheckStub = isPaperlessCheckStub;
+	}
+
+	public BigDecimal getPercentAmount() {
+		return percentAmount;
+	}
+
+	public void setPercentAmount(BigDecimal percentAmount) {
+		this.percentAmount = percentAmount;
+	}
+
+	public String getSplitBy() {
+		return splitBy;
+	}
+
+	public void setSplitBy(String splitBy) {
+		this.splitBy = splitBy;
 	}
 	
 }
