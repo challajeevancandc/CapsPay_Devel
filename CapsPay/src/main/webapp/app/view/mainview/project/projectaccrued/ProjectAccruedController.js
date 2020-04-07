@@ -91,29 +91,6 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		projectAccuredStore.load();
 
 	},
-	
-	onReportBtnClick : function() {
-		var me = this;
-		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
-		var fringeTypeCmb = me.lookupReference('fringeTypeCmb');
-		var projectAccuredStore = me.getStore('projectAccruedList');
-		var startOfWeekFrom = me.lookupReference('startOfWeekFrom').getValue() ? me.lookupReference('startOfWeekFrom').getValue() : "";
-		var startOfWeekTo = me.lookupReference('startOfWeekTo').getValue() ? me.lookupReference('startOfWeekTo').getValue() : "";
-		var showPendingBatches = me.lookupReference('cbIsShowPending').getValue() ? 1 : 0;
-
-		var paramsObject = {
-				'projectId' : projectCmb.getValue() ? projectCmb.getValue() : 0,
-				'fringeTypeId' : fringeTypeCmb.getValue()?fringeTypeCmb.getValue():""  ,
-				'startOfWeekFrom' : startOfWeekFrom,
-				'startOfWeekTo' : startOfWeekTo,
-				'showPendingBatches' : showPendingBatches					
-		};
-		me.sendAjaxRequestforCostCodeDetails('projectAccruedController/exportProjectAccruedData', paramsObject);
-	},
-	sendAjaxRequestforCostCodeDetails  : function(serviceUrl, paramsObject) {
-		window.open(serviceUrl + "?projectId=" + paramsObject.projectId + "&fringeTypeId=" + paramsObject.fringeTypeId + "&startOfWeekFrom=" + paramsObject.startOfWeekFrom + "&startOfWeekTo=" + paramsObject.startOfWeekTo + "&showPendingBatches=" +paramsObject.showPendingBatches);
-		return;
-	},
 	// On Grid Data selection populate detail form
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
