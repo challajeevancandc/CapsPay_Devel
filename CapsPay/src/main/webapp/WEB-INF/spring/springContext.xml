@@ -94,11 +94,6 @@
 	<bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
 		<property name="dataSource" ref="adminDataSource" />
 		<property name="configLocation" value="classpath:caps-mybatis-config.xml"/>
-		<property name="plugins">
-            <array>
-                <bean class="com.capspay.config.MybatisInterceptor" />
-            </array>
-        </property>
 	</bean> 
 	
 	<bean id ="sessionTemplate" class="org.mybatis.spring.SqlSessionTemplate" name = "sessionTemplate">
