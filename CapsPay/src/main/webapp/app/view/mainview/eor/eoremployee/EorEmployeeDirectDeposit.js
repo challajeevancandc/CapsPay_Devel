@@ -55,7 +55,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				name : 'isDirectDeposit'
 			}, {
 				xtype : 'button',
-				text : 'Save Direct Deposit',
+				text : 'Save',
 				margin : '0 0 0 40',
 				reference : 'saveEorEmployeeDirectDeposit',
 				handler : 'onSaveEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
@@ -267,11 +267,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						items : [{
 							xtype: 'radiogroup',
 					        fieldLabel: 'Split By Amount',
+					        reference : 'splitBy',
 					        margin : '0 0 0 10',
 					        labelAlign : 'top',
 					        columns: 1,
 					        vertical: true,
-					        
 					        listeners : {
 								change : 'onSplitChange'
 							},

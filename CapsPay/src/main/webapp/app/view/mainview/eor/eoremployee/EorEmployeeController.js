@@ -3986,10 +3986,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			
 			var directDepositStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
 			var recordCount = directDepositStore.getCount();
-			if (recordCount > 3) {
-				Helper.showMessage('Payment Error', "User cannot allowed to save more than 3 order of payrments", null, Ext.MessageBox.INFO);
-				return false;
-			}
+			
 			if (recordCount == 0) {
 				formFieldValues.sequence = 1;
 			} else {
@@ -4078,7 +4075,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var directDepositListStore = me.currentGrid.getStore();
 		var recordCount = directDepositListStore.getCount();
 		if (recordCount > 3) {
-			Helper.showMessage('Payment Error', "User cannot allowed to save more than 3 order of payrments", null, Ext.MessageBox.INFO);
+			Helper.showMessage('Payment Error', "No more than 3 order of payments can be added", null, Ext.MessageBox.INFO);
 			return false;
 		}
 		if (recordCount > 0) {
@@ -4204,6 +4201,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var bankRouteDD = me.lookupReference('bankRouteDD');
 		var strBankRoute = bankRouteDD.getValue();
+		var splitBy = me.lookupReference('splitBy').getValue();
+		
+		if (splitBy.splitBy == undefined) {
+			Helper.showMessage('Payment Alert', "Please select any one of the Split By Amount", null, Ext.MessageBox.INFO);
+			splitBy.focus();
+			return false;
+		}
+		
 		if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
 			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
 			bankRouteDD.focus();
