@@ -9,7 +9,6 @@ import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FEDERAL;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE2;
-import static com.capspay.utils.GtnConstants.TAX_CODE_OR_TRANSIT;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
 
 import java.math.BigDecimal;
