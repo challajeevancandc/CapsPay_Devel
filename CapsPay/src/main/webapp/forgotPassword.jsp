@@ -1,0 +1,267 @@
+<%@ page language="java" contentType="text/html; charset=ISO-8859-1" pageEncoding="ISO-8859-1"%>
+<%@ taglib prefix="spring" uri="http://www.springframework.org/tags"%>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+
+<!DOCTYPE HTML>
+<html>
+
+<%@ page language="java" import="java.util.*" %> 
+<%@ page import = "java.util.ResourceBundle" %>
+<%
+	ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+	String serverEnvironment = resource.getString("serverEnvironment");
+	String buildNumber = resource.getString("buildNumber");
+
+	if (serverEnvironment.startsWith("$")) {
+		serverEnvironment = "LOCAL";
+	}
+
+	if (buildNumber.startsWith("$")) {
+		buildNumber = "0";
+	}
+%>
+<c:set var="serverEnvironment" scope="session" value="<%=serverEnvironment %>" />
+<c:set var="buildNumber" scope="session" value="<%=buildNumber %>"/>
+
+
+<head>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">    
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">    
+	<meta charset="UTF-8">
+    <title>CapsPay</title>
+
+	<style type="text/css">
+		body {
+			margin: 2;
+		}
+		/*****This is the initial loading css file do not write any css class in this file*****/
+		.cs-loader {
+		  position: absolute;
+		  top: 0;
+		  left: 0;
+		  height: 100%;
+		  width: 100%;
+		}
+		
+		.cs-loader-inner {
+		  transform: translateY(-50%);
+		  top: 50%;
+		  position: absolute;
+	    	width: 100%;
+		  color: #FFF;
+		  padding: 0;
+		  text-align: center;
+		}
+		
+		.cs-loader-inner label {
+		  font-size: 20px;
+		  opacity: 0;
+		  display:inline-block;
+		}
+		
+		@keyframes lol {
+		  0% {
+		    opacity: 0;
+		    transform: translateX(-300px);
+		  }
+		  33% {
+		    opacity: 1;
+		    transform: translateX(0px);
+		  }
+		  66% {
+		    opacity: 1;
+		    transform: translateX(0px);
+		  }
+		  100% {
+		    opacity: 0;
+		    transform: translateX(300px);
+		  }
+		}
+		
+		@-webkit-keyframes lol {
+		  0% {
+		    opacity: 0;
+		    -webkit-transform: translateX(-300px);
+		  }
+		  33% {
+		    opacity: 1;
+		    -webkit-transform: translateX(0px);
+		  }
+		  66% {
+		    opacity: 1;
+		    -webkit-transform: translateX(0px);
+		  }
+		  100% {
+		    opacity: 0;
+		    -webkit-transform: translateX(300px);
+		  }
+		}
+		
+		.cs-loader-inner label:nth-child(6) {
+		  -webkit-animation: lol 3s infinite ease-in-out;
+		  animation: lol 3s infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(5) {
+		  -webkit-animation: lol 3s 100ms infinite ease-in-out;
+		  animation: lol 3s 100ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(4) {
+		  -webkit-animation: lol 3s 200ms infinite ease-in-out;
+		  animation: lol 3s 200ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(3) {
+		  -webkit-animation: lol 3s 300ms infinite ease-in-out;
+		  animation: lol 3s 300ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(2) {
+		  -webkit-animation: lol 3s 400ms infinite ease-in-out;
+		  animation: lol 3s 400ms infinite ease-in-out;
+		}
+		
+		.cs-loader-inner label:nth-child(1) {
+		  -webkit-animation: lol 3s 500ms infinite ease-in-out;
+		  animation: lol 3s 500ms infinite ease-in-out;
+		}
+		.environmentBanner
+		{
+			color: #757575;
+			font-weight: 500;
+			font-size: 13px;
+			font-family: sans-serif;	
+			margin: 20px;		
+		}
+				
+		.browserWarningMsg {			
+			font-weight: bold;
+			float: left;
+			color: #F44336 !important;	
+		}
+		
+		.serverEnvBanner {
+			float: right;
+			display: block;			
+		}
+		.serverEnvBanner b {
+			padding: 5px;						
+		}		
+	</style>
+	<c:choose>
+		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
+			<link rel="stylesheet" type="text/css" href="build/production/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
+		</c:when>
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV' || serverEnvironment eq 'UAT'}">
+			<link rel="stylesheet" type="text/css" href="build/testing/CapsPay/classic/resources/CapsPay-all.css?buildNumber=<%= buildNumber %>">	
+		</c:when>
+	</c:choose>
+	
+    <link rel="stylesheet" type="text/css" 	href="resources/css/CapsPay.css?buildNumber=<%= buildNumber %>"> 
+    <script type="text/javascript" src="jquery-3.4.1.min.js"></script>
+	<script type="text/javascript" src="jquery.mask.min.js"></script>
+</head>
+
+<body style="background-color:rgb(173, 212, 243)">
+	<div class="environmentBanner">
+		<div class="browserWarningMsg">
+			Chrome and Safari are the only supported browsers for CAPS Pay External Portal. The recommended browser for the Portal is Chrome.
+		</div>
+		<div class="serverEnvBanner">
+			<span>Environment: <b><%=serverEnvironment %></b></span>
+			<span>Build Number: <b><%=buildNumber%></b></span>			
+		</div>									
+	</div>	
+ 	<div id="intialLoadinMask" class="cs-loader">
+        <div class="cs-loader-inner">
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+            <label><ul><li> </li> </ul></label>
+        </div>
+    </div>
+    
+    <script type="text/javascript">
+  //  console.log("Hello " + (window === window.parent) ? false : true);
+    
+    if(window === window.parent) {
+    	//console.log("Same site");
+    } else {
+    	//console.log("Different site");
+    	window.stop();
+    	window.location.href="about:blank";
+    }
+    	window.isForgetPassword = 1;
+    	var currentHost = window.location.href;
+    	window.forgetPwdData = currentHost.split('?')[1];
+    	
+        var Ext = Ext || {}; // Ext namespace won't be defined yet...
+
+        var $j = jQuery.noConflict();
+        
+        // This function is called by the Microloader after it has performed basic
+        // device detection. The results are provided in the "tags" object. You can
+        // use these tags here or even add custom tags. These can be used by platform
+        // filters in your manifest or by platformConfig expressions in your app.
+        //
+        Ext.beforeLoad = function (tags) {
+            var s = location.search,  // the query string (ex "?foo=1&bar")
+                profile;
+
+            // For testing look for "?classic" or "?modern" in the URL to override
+            // device detection default.
+            //
+            if (s.match(/\bclassic\b/)) {
+                profile = 'classic';
+            }
+            else if (s.match(/\bmodern\b/)) {
+                profile = 'modern';
+            }
+            else {
+                profile = tags.desktop ? 'classic' : 'modern';
+                //profile = tags.phone ? 'modern' : 'classic';
+            }
+
+            Ext.manifest = profile; // this name must match a build profile name
+
+            // This function is called once the manifest is available but before
+            // any data is pulled from it.
+            //
+            //return function (manifest) {
+                // peek at / modify the manifest object
+            //};
+        };       
+       	var serverEnv = "${serverEnvironment}";
+    </script>
+	<c:choose>
+		<c:when test="${serverEnvironment eq 'PROD' || serverEnvironment eq 'STAGE'}">
+			<script type="text/javascript" src="ext/build/ext-all.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
+			
+			<script type="text/javascript" src= "build/production/CapsPay/lib/comma-separated-values/csv.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/filesaver/FileSaver.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/fuzzyset.js/lib/fuzzyset.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xls/dist/xls.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/production/CapsPay/lib/js-xlsx/dist/xlsx.full.min.js?buildNumber=<%= buildNumber %>"></script>
+		</c:when>
+		<c:when test="${serverEnvironment eq 'TEST' || serverEnvironment eq 'DEV' || serverEnvironment eq 'UAT'}">
+			<script type="text/javascript" src="ext/build/ext-all-debug.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/classic/app.js?buildNumber=<%= buildNumber %>"></script>
+			
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/comma-separated-values/csv.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/filesaver/FileSaver.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/fuzzyset.js/lib/fuzzyset.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/js-xls/dist/xls.min.js?buildNumber=<%= buildNumber %>"></script>
+			<script type="text/javascript" src= "build/testing/CapsPay/lib/js-xlsx/dist/xlsx.full.min.js?buildNumber=<%= buildNumber %>"></script>
+		</c:when>
+		<c:otherwise>
+			<script id="microloader" data-app="69555b59-c06e-4c3c-a9f7-971f5931242f" type="text/javascript" src="bootstrap.js"></script>	 	
+		</c:otherwise>
+	</c:choose>
+	
+	
+</body>
+</html>

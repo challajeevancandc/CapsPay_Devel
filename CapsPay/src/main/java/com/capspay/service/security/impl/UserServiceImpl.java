@@ -1,7 +1,11 @@
 package com.capspay.service.security.impl;
 
+import java.net.URLEncoder;
+import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
@@ -9,18 +13,25 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.login.LoginDao;
+import com.capspay.dao.security.RedisDAO;
+import com.capspay.dao.security.SysSecurityRoleSecurableAPIURLDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
+import com.capspay.dto.security.URLInfoDTO;
 import com.capspay.dto.security.UserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
+import com.capspay.dto.security.UserSecurablesDto;
 import com.capspay.model.security.User;
 import com.capspay.model.security.UserRolesMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.security.UserService;
+import com.capspay.utils.AES;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
@@ -42,6 +53,15 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	RedisDAO redisDao;
+	
+	@Autowired
+	LoginDao loginDao;
+	
+	@Autowired
+	SysSecurityRoleSecurableAPIURLDao sysSecurityRoleSecurableAPIURLDao;
 	
 	/**
 	 * To get User List
@@ -197,6 +217,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 
 			BeanUtils.copyProperties(user, securityUserDto);
+			
 			return securityUserDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -220,6 +241,33 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		
 		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
 		
+	}
+	
+	@Override
+	public void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception {
+		logger.info("UserServiceImpl -> sendMailForForgotPassword");
+		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
+		str = AES.encrypt(str, "test");
+		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
+		String subject = "Reset Password Link for CapsPay";
+		String encodeURL = URLEncoder.encode(str, "UTF-8");
+		encodeURL = url+ "?"+encodeURL;
+		String userName = userDto.getFirstName();
+		if( userName == null || userName.isEmpty()) {
+			userName = userId;
+		}
+		String message = "Dear "+ userName +","
+				+"\n \n Please use below link to reset your password \n" +
+				" \n" + encodeURL + "\n \n" +
+				"Please note, the above reset password link will expire after 72 hours. For Support assistance, contact capspaysupport@capspayroll.com";
+		emailService.sendEmail(email, null, subject, message);
+
+		userDao.updateForgotPwdLinkExpired(0, userId);
+	}
+	
+	@Override
+	public UserDto getUserByUserName(String userId) {
+		return loginDao.getUserByUserName(userId);
 	}
 
 	@Override
@@ -283,4 +331,137 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		}
 		return false;
 	}
+	
+	@Override
+	public boolean authorizeUser(List<Integer> securables, String URL, Integer userId)throws Exception {
+		return sysSecurityRoleSecurableAPIURLDao.authorizeUser(securables, URL, userId);
+	}
+	
+	
+	@Override
+	public Boolean checkAccessToAPI(String key)throws Exception {
+		boolean keyStatus = redisDao.hasKey(key);
+		if(keyStatus) {
+			String value = redisDao.getValueByKey(key);
+			if(value.equals("true")) {
+				return true;
+			}
+			return false;
+		} else {
+			return null;
+		}
+	}
+	
+	//Loading data to Redis
+	@Override
+	public void updateRedisDataBySecurable(UserDto userDto) throws Exception {
+		List<Integer> securables = new ArrayList<Integer>();
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userDto.getUserId());
+		for(UserSecurablesDto userSecurablesDto: userSecurables) {
+			securables.add(userSecurablesDto.getSecurableId());
+		}
+		List<URLInfoDTO> urlInfoDTOs =  sysSecurityRoleSecurableAPIURLDao.getUserURLInfoBySecurable(securables);
+		redisDao.insertBulkForURL(urlInfoDTOs, userDto.getUserId());
+	}
+	
+	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
+	public void updateRedisDataBySecurableWhenRolesUpdate(SecurityUserDto userDto) throws Exception {
+		CompletableFuture.runAsync(() -> {
+			try {
+				List<URLInfoDTO> urlInfoDTOs =  sysSecurityRoleSecurableAPIURLDao.getUserURLInfoBySecurable(userDto.getSecurables());
+				redisDao.insertBulkForURL(urlInfoDTOs, userDto.getUserId());
+			} catch (Exception e) {
+				System.out.println("Error occurred while updating roles");
+			}
+			
+		});
+		
+	}
+	
+	@Override
+	public boolean checkAuthorizationForGtnRpt(String userId, String shortURL) throws Exception {
+		UserDto userDto = userDao.checkUserAdmin(userId);
+		Boolean status = false;
+		if(userDto == null) {
+			return false;
+		}
+		if(userDto.isAdmin()) {
+			return true;
+		} else {
+			userDto.setUserId(userId);
+			int urlId = URLDetails.getUrlIdByURL(shortURL);
+			// Checking Access from Redis
+			String key = userId + "_" + urlId;
+			status = this.checkAccessToAPI(key);
+			if(status == null) {
+				CompletableFuture.runAsync(() -> {
+					try {
+						this.updateRedisDataBySecurable(userDto);
+					} catch (Exception e) {
+						System.out.println("Error occurred while upload roles into redis");
+					}
+					
+				});
+				
+				// Checking access for API after new data from Redis
+				status = checkAuthorizationFromDB(userId, shortURL);
+				//this.checkAccessToAPI(key);
+			}
+		}
+
+		if(status ==null) {
+			return false;
+		}
+		return status;
+
+	}
+
+	@Override
+	public boolean checkAuthorizationFromDB(String userId, String shortURL) throws Exception {
+		//Why it is pending request
+		UserDto userDto = userDao.checkUserAdmin(userId);
+		if(userDto == null) {
+			return false;
+		}
+		if(userDto.isAdmin() == true) {
+			return true;
+		}
+		Boolean status = false;
+		List<Integer> securables = new ArrayList<Integer>();
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userId );
+		for(UserSecurablesDto userSecurablesDto: userSecurables) {
+			securables.add(userSecurablesDto.getSecurableId());
+		}
+		status = this.authorizeUser(securables, shortURL, userDto.getSecurityUserId());
+
+		return status;
+
+	}
+	@Override
+	public void deleteAllKeys() throws Exception {
+		redisDao.deleteAllKeys();
+	}
+	
+
+	//Loading data to Redis
+	@Override
+	public String updateRedisDataForURLConst(String url) throws Exception {
+		boolean keyStatus = redisDao.hasKey(url);
+		if(!keyStatus) {
+			List<URLInfoDTO> urlInfoDTOs = sysSecurityRoleSecurableAPIURLDao.getUserURLInfo();
+			redisDao.insertBulk(urlInfoDTOs);
+		} 
+		return redisDao.getValueByKey(url);
+	}
+	
+	@Override
+	public void loadRedisDataForURLConst(String url) throws Exception {
+		boolean keyStatus = redisDao.hasKey(url);
+		if(!keyStatus) {
+			List<URLInfoDTO> urlInfoDTOs = sysSecurityRoleSecurableAPIURLDao.getUserURLInfo();
+			redisDao.insertBulk(urlInfoDTOs);
+		} 
+	}
+	
 }

@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 	extend : 'Ext.data.Model',
-	idProperty : 'eorEmployeePaymentId',
+	//idProperty : 'eorEmployeePaymentId',
 	fields : [{
 		name : 'eorEmployeePaymentId',
 		type : 'int'
@@ -26,15 +26,12 @@ Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 		name : 'bankAccount',
 		type : 'string'
 	}, {
-		name : 'flatAmount',
+		name : 'limitAmount',
 		type : 'float'
 	},{
 		name : 'percentAmount',
 		type : 'float'
 	},{
-		name : 'availBalance',
-		type : 'float'
-	}, {
 		name : 'splitBy',
 		type : 'string'
 	},{

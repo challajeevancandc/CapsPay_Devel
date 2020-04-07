@@ -95,7 +95,8 @@
 	<select id="getSecurablesByUserName" resultType="com.capspay.dto.security.UserSecurablesDto" parameterType="java.lang.String">
 		SELECT     DISTINCT
 		           t5.securable_name AS securableName,
-		           1 AS hasAccess
+		           1 AS hasAccess,
+		           t5.security_securable_id AS securableId
 		FROM       Capspay.Sys_Security_User t1 WITH (Nolock)
 		INNER JOIN Capspay.Sys_Security_User_Role t2 WITH (Nolock) ON t2.security_user_id = t1.security_user_id
 		INNER JOIN Capspay.Sys_Security_Role t3 WITH (Nolock) ON t3.security_role_id = t2.security_role_id
@@ -110,7 +111,8 @@
 		           AND t5.securable_name NOT LIKE 'Report_%'
 		UNION
 		SELECT    t7.securable_name AS securableName,
-		          COALESCE(t2.security_securable_id, 0) hasAcces
+		          COALESCE(t2.security_securable_id, 0) AS hasAccess,
+		          t7.security_securable_id AS securableId
 		FROM      Capspay.Sys_Security_Securable t7 WITH (Nolock)
 		LEFT JOIN (SELECT     t5.security_securable_id,
 		                      t5.securable_name
@@ -230,7 +232,8 @@
 				password_expiry_date = GETDATE(),
 				num_of_failed_attempts = 0
 		WHERE security_user_id = #{securityUserId}
-				AND update_count = #{updateCount}
+				AND (update_count = #{updateCount} or #{updateCount} is null)
+				
 	
 	</update>
 	
@@ -285,7 +288,8 @@
 		        COALESCE(security_question_3_id, 0) securityQuestionId3,
 		        security_answer_1_hash securityAnswer1,
 		        security_answer_2_hash securityAnswer2,
-		        security_answer_3_hash securityAnswer3
+		        security_answer_3_hash securityAnswer3,
+		        usr.update_count as updateCount
 		FROM    Capspay.Sys_Security_User usr
 		        LEFT OUTER JOIN Capspay.Cl_Project pr ON usr.project_id = pr.project_id
 		WHERE   usr.user_id = #{userName}
@@ -319,10 +323,104 @@
 	</update>
 
 	<select id="getUserRoleNames" parameterType="java.lang.Integer" resultType="java.lang.String">
-			SELECT     DISTINCT sr.Role_Name
+			SELECT     DISTINCT
+			           sr.role_name
 			FROM       CapsPay.Sys_Security_Role AS sr
 			INNER JOIN CapsPay.Sys_Security_User_Role AS ur ON ur.security_role_id = sr.security_role_id
-			WHERE      ur.security_user_id = #{securityUserId} AND sr.Is_Deleted=0 AND ur.Is_Deleted=0
-		</select>
+			WHERE      ur.security_user_id = #{securityUserId}
+			           AND sr.is_deleted = 0
+			           AND ur.is_deleted = 0 
+			
+	</select>
+		
+	<select id="authorizeUser" parameterType="java.util.Map" resultType="java.lang.Integer">
+		 SELECT TOP 1
+			            au.API_URL_Id
+			    FROM    CapsPay.Sys_Security_Securable AS ssrs
+			            JOIN CapsPay.Sys_Security_Securable_API_URL AS ssrs1 ON ssrs1.Sys_Security_Securable_Id = ssrs.Security_Securable_Id
+			                                                              AND ssrs1.Is_Deleted = 0
+			                                                              AND ssrs.Is_Deleted = 0
+			            JOIN CapsPay.API_URLs AS au ON au.API_URL_Id = ssrs1.API_URL_Id
+			                                           AND au.Is_Deleted = 0
+			    WHERE   au.URL = #{URL}
+			            AND ssrs.Security_Securable_Id IN ${sec}	
+	</select>
+	<select id="checkURLExist" parameterType="java.util.Map" resultType="java.lang.Integer">
+			SELECT TOP 1 au.api_url_id
+			FROM   CapsPay.Api_Urls AS au
+			WHERE  au.url = #{URL}
+			       AND au.is_deleted = 0; 
+
+	</select>
+	
+	<insert id="saveError" parameterType="java.util.Map">
+		INSERT INTO CapsPay.Api_Error_Log
+            ([api_url_id],
+             [user_id],
+             [created_on])
+		SELECT api_url_id,
+		       #{userId},
+		       GETDATE()
+		FROM   CapsPay.Api_Urls
+		WHERE  url = #{url}
+
+	</insert>
+	
+	<select id="getUserURLInfo" parameterType="java.util.Map" resultType="com.capspay.dto.security.URLInfoDTO">
+			SELECT  au.API_URL_Id AS urlId,
+				au.URL AS url
+			FROM  CapsPay.Api_Urls AS au WHERE au.is_deleted = 0
+	</select>
+	
+	
+	<select id="getUserURLInfoBySecurable" parameterType="java.util.Map" resultType="com.capspay.dto.security.URLInfoDTO">
+			SELECT    DISTINCT
+                      sssau.api_url_id as urlId,
+                      iif(au.api_url_id IS NULL, 'false', 'true') AS url
+            FROM      CapsPay.Sys_Security_Securable_Api_Url AS sssau
+            LEFT JOIN CapsPay.Api_Urls AS au ON au.api_url_id = sssau.api_url_id
+                                                AND sssau.sys_security_securable_id IN  ${sec} AND sssau.is_Deleted=0 AND au.is_Deleted=0
+	</select>
+	
+	 <update id="updateForgotPwdLinkExpired" parameterType="java.util.Map" >
+		UPDATE capspay.sys_security_user
+			SET Is_Forgot_Pwd_Link_Expired= #{status},
+			updated_on = GETDATE()
+		WHERE user_id= #{userName} AND is_deleted=0;
+    </update>
+	<select id="checkUserAdmin" parameterType="java.lang.String" resultType="com.capspay.dto.security.UserDto">
+		SELECT ousr.security_user_id AS securityUserId,
+		       1 AS isAdmin
+		FROM   CapsPay.Sys_Security_User ousr
+		WHERE  ousr.user_id = #{userId}
+		       AND ousr.Is_Deleted = 0
+		       AND EXISTS(SELECT DISTINCT
+		                         1
+		                  FROM   CapsPay.Sys_Security_User usr
+		                  JOIN   CapsPay.Sys_Security_User_Role usrrol ON usrrol.security_user_id = usr.security_user_id
+		                                                                  AND usrrol.is_deleted = 0
+		                  JOIN   CapsPay.Sys_Security_Role rol ON rol.security_role_id = usrrol.security_role_id
+		                                                          AND rol.is_deleted = 0
+		                  WHERE  ousr.security_user_id = usr.security_user_id
+		                         AND usr.is_deleted = 0
+		                         AND rol.role_name = 'Admin')
+		UNION ALL
+		SELECT ousr.security_user_id AS securityUserId,
+		       0 AS isAdmin
+		FROM   CapsPay.Sys_Security_User ousr
+		WHERE  ousr.user_id = #{userId}
+		       AND ousr.Is_Deleted = 0
+		       AND NOT EXISTS(SELECT DISTINCT
+		                             1
+		                      FROM   CapsPay.Sys_Security_User usr
+		                      JOIN   CapsPay.Sys_Security_User_Role usrrol ON usrrol.security_user_id = usr.security_user_id
+		                                                                      AND usrrol.is_deleted = 0
+		                      JOIN   CapsPay.Sys_Security_Role rol ON rol.security_role_id = usrrol.security_role_id
+		                                                              AND rol.is_deleted = 0
+		                      WHERE  ousr.security_user_id = usr.security_user_id
+		                             AND usr.is_deleted = 0
+		                             AND rol.role_name = 'Admin') 
+	</select>
+	
 </mapper>
 

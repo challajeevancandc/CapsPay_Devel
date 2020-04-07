@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.eor.SaveSecurableaAPIDTO;
 import com.capspay.dto.security.RoleMappingDto;
 
 public interface UserService {
@@ -19,4 +20,28 @@ public interface UserService {
 	void deleteProjectUser(Integer projectId);
 
 	boolean getUserSecurityAccess(Integer securityUserId);
+
+	boolean authorizeUser(List<Integer> securables, String URL, Integer userId)throws Exception;
+
+	String updateRedisDataForURLConst(String url) throws Exception;
+
+	Boolean checkAccessToAPI(String key) throws Exception;
+
+	void updateRedisDataBySecurable(UserDto userDto) throws Exception;
+
+	void loadRedisDataForURLConst(String url) throws Exception;
+
+	void updateRedisDataBySecurableWhenRolesUpdate(SecurityUserDto userDto) throws Exception;
+
+	void deleteAllKeys() throws Exception;
+
+	boolean checkAuthorizationForGtnRpt(String userId, String shortURL) throws Exception;
+
+	boolean checkAuthorizationFromDB(String userId, String shortURL) throws Exception;
+
+	void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception;
+
+	UserDto getUserByUserName(String userId);
+
+	
 }

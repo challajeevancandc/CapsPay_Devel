@@ -1002,37 +1002,49 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public EorEmployeeDirectDepositDto saveOrUpdateEorEmployeeDirectDeposit(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
+	public List<EorEmployeeDirectDepositDto> saveOrUpdateEorEmployeeDirectDeposit(List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositListDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> saveOrUpdateEorEmployeeDirectDeposit");
 		try {
-			EorEmployeeDirectDeposit eorEmployeeDirectDeposit = new EorEmployeeDirectDeposit();
-			// check for Concurrency Control
-			if (eorEmployeeDirectDepositDto.getEorEmployeePaymentId() != null && eorEmployeeDirectDepositDto.getEorEmployeePaymentId() > 0) {
-				eorEmployeeDirectDeposit = getEntityById(EorEmployeeDirectDeposit.class, eorEmployeeDirectDepositDto.getEorEmployeePaymentId());
-				checkConcurrencyControl(eorEmployeeDirectDeposit.getUpdateCount(), eorEmployeeDirectDepositDto.getUpdateCount());
-			}	
-			
-			String ssn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeeDirectDepositDto.getEorEmployeePaymentId(), eorEmployeeDirectDepositDto.getBankAccount());
-			
-			BeanUtils.copyProperties(eorEmployeeDirectDepositDto, eorEmployeeDirectDeposit);
-			if (eorEmployeeDirectDeposit.getEorEmployeePaymentId() == null || eorEmployeeDirectDeposit.getEorEmployeePaymentId() <= 0) {
-				eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
-				eorEmployeeDirectDeposit.setUpdateCount(0);
-				eorEmployeeDirectDeposit.setDeleted(0);
-				eorEmployeeDirectDeposit.setCreateDatetime(new Date());
-			} else {
-				eorEmployeeDirectDeposit.setUpdateCount(eorEmployeeDirectDepositDto.getUpdateCount() + 1);
+			for (EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto : eorEmployeeDirectDepositListDto) {
+				EorEmployeeDirectDeposit eorEmployeeDirectDeposit = new EorEmployeeDirectDeposit();
+				// check for Concurrency Control
+				if (eorEmployeeDirectDepositDto.getEorEmployeePaymentId() != null && eorEmployeeDirectDepositDto.getEorEmployeePaymentId() > 0) {
+					eorEmployeeDirectDeposit = getEntityById(EorEmployeeDirectDeposit.class, eorEmployeeDirectDepositDto.getEorEmployeePaymentId());
+					checkConcurrencyControl(eorEmployeeDirectDeposit.getUpdateCount(), eorEmployeeDirectDepositDto.getUpdateCount());
+				}	
+				
+				BeanUtils.copyProperties(eorEmployeeDirectDepositDto, eorEmployeeDirectDeposit);
+				if (eorEmployeeDirectDeposit.getEorEmployeePaymentId() == null || eorEmployeeDirectDeposit.getEorEmployeePaymentId() <= 0) {
+					eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
+					eorEmployeeDirectDeposit.setUpdateCount(0);
+					eorEmployeeDirectDeposit.setDeleted(0);
+					eorEmployeeDirectDeposit.setCreateDatetime(new Date());
+				} else {
+					eorEmployeeDirectDeposit.setUpdateCount(eorEmployeeDirectDepositDto.getUpdateCount() + 1);
+				}
+				eorEmployeeDirectDeposit.setUpdateDatetime(new Date());
+				eorEmployeeDirectDeposit = this.eorEmployeeDao.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDeposit);
+				if (eorEmployeeDirectDepositDto.getIsDirectDeposit() != null) {
+					this.eorEmployeeDao.updateEorEmployeeDirectDepositFlag(eorEmployeeDirectDeposit.getEorEmployeeId(), eorEmployeeDirectDepositDto.getIsDirectDeposit(), eorEmployeeDirectDepositDto.getUpdateUser());
+				}
+				BeanUtils.copyProperties(eorEmployeeDirectDeposit, eorEmployeeDirectDepositDto);
 			}
-			eorEmployeeDirectDeposit.setUpdateDatetime(new Date());
-			eorEmployeeDirectDeposit = this.eorEmployeeDao.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDeposit);
-			if (eorEmployeeDirectDepositDto.getIsDirectDeposit() != null) {
-				this.eorEmployeeDao.updateEorEmployeeDirectDepositFlag(eorEmployeeDirectDeposit.getEorEmployeeId(), eorEmployeeDirectDepositDto.getIsDirectDeposit(), eorEmployeeDirectDepositDto.getUpdateUser());
-			}
-			BeanUtils.copyProperties(eorEmployeeDirectDeposit, eorEmployeeDirectDepositDto);
+			return eorEmployeeDirectDepositListDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) throws Exception{
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeGarnishmentListByEorEmployeeId");
+		try {
+			String ssn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount);
 			if (!StringUtils.isEmpty(ssn)) {
-				eorEmployeeDirectDepositDto.setMessage("Bank Account is already used with SSN " + ssn + " in different EOR");
+				return "Bank Account is already used with SSN " + ssn + " in different EOR";
 			}
-			return eorEmployeeDirectDepositDto;
+			return null;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

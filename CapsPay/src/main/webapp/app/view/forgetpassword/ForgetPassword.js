@@ -43,32 +43,21 @@ Ext.define('CapsPay.view.forgetpassword.ForgetPassword', {
 			xtype : 'label',
 			html : "<br>To reset your password, answer the Security questions:"
 		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Security Question',
-			valueField : 'securityQuestionId',
-			displayField : 'securityQuestion',
-			queryMode : 'local',
-			forceSelection : true,
-			anchor : '75%',
-			maxWidth : 600,
-			margin : '5 0 0 0',
-			reference : 'securityQuestionCmb',
-			store : {
-				fields : ['securityQuestionId', 'securityQuestion'],
-				autoLoad : false,
-				autoDestroy : true,
-				proxy : {
-					type : 'ajax',
-					url : 'loginController/getSecurityQuestionsForUser',
-					reader : {
-						type : 'json',
-						rootProperty : ''
-					}
-				}
-			},
-			name : 'securityQuestionId'
-		}, {
+            xtype : 'hiddenfield',
+            name : 'securityQuestionId',
+            reference : 'fpsecurityQuestionId',
+            itemId : 'displaysecurityQuestionId'
+        }, {
+            xtype : 'displayfield',
+            fieldLabel : 'Security Question',
+            margin : '5 0 0 0',
+            anchor : '75%',
+            maxWidth : 600,
+            cls : 'displayfieldCls',
+            reference : 'fpsecurityQuestion',
+            itemId : 'displaysecurityQuestion',
+            name : 'securityQuestion'
+        }, {
 			xtype : 'textfield',
 			fieldLabel : 'Security Answer',
 			margin : '5 0 0 0',

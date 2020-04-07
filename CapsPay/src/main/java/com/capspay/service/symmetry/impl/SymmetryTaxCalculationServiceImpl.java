@@ -115,7 +115,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			
 			ste.setPayrollRunParameters(convertedPayDate, getAnnualPeriods(gtnData.getPayFrequncey()), period);	
 			
-			// Load federal wages (FICA and Medicare taxes)
+			// Load federal wages
 			loadFederalWagesAndParms(ste, gtnData);
 			
 			// Set all applicable tax types from each location		
@@ -1462,15 +1462,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	// Load federal taxes 
 	private void loadFederalWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		
-		
 		// Regular Pay
 		if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
-			
-			Money fedWages = getMoney(gtnData.getFedWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue()));
 			ste.setWages(TAX_CODE_FEDERAL, 
 					WageType.REGULAR, 
 					getHours(gtnData.getFedHours()),  // hours 
-					fedWages,  // wages
+					getMoney(gtnData.getFedWages()),  // wages
 					Money.zero(), 					  // MTD
 					Money.zero(), 					  // QTD
 					getMoney(gtnData.getYtdFitWages())); // YTD
@@ -1483,7 +1480,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.setWages(TAX_CODE_FEDERAL, 
 					WageType.SUPPLEMENTAL, 
 					new Hours(0.00),  // hours 
-					getMoney(gtnData.getFedSupplementalWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
+					getMoney(gtnData.getFedSupplementalWages()),  // wages
 					Money.zero(), 					  // MTD
 					Money.zero(), 					  // QTD
 					getMoney(gtnData.getYtdFitWages())); // YTD

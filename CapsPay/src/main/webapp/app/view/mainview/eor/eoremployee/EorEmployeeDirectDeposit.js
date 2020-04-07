@@ -34,16 +34,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 			pack : 'start'
 		},
 		items : [{
-			xtype : 'checkbox',
-			fieldLabel : 'Direct Deposit',
-			inputValue : 1,
-			uncheckedValue : 0,
-			anchor : '40%',
-			maxWidth : 300,
-			margin : '5 0 0 0',			
-			itemId : 'isDirectDeposit',
-			reference : 'isDirectDepositCb',
-			name : 'isDirectDeposit'
+			xtype : 'fieldcontainer',
+			margin : '5 0 0 0',
+			layout : {
+				type : 'hbox',
+				pack : 'start'
+			},
+			defaults : {
+				labelSeparator : ''
+			},
+			items : [{
+				xtype : 'checkbox',
+				fieldLabel : 'Direct Deposit',
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 300,
+				labelWidth : 120,
+				itemId : 'isDirectDeposit',
+				reference : 'isDirectDepositCb',
+				name : 'isDirectDeposit'
+			}, {
+				xtype : 'button',
+				text : 'Save Direct Deposit',
+				margin : '0 0 0 40',
+				reference : 'saveEorEmployeeDirectDeposit',
+				handler : 'onSaveEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
+			}]
 		}, {
 			xtype : 'grid',
 			reference : 'eorEmployeeDirectDepositGrid',
@@ -82,22 +98,23 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				text : 'Split By',
 				dataIndex : 'splitBy',
 				//flex : 1,
-				minWidth : 120
+				minWidth : 120,
+				renderer: function(val, rec) {
+					if (val == 'F') {
+						return 'Flat';
+					} else {
+						return 'Percentage'
+					}
+				}
 			}, {
 				text : 'Flat Amount',
-				dataIndex : 'flatAmount',
+				dataIndex : 'limitAmount',
 				// flex : 1,
 				minWidth : 120,
 				renderer : Ext.util.Format.numberRenderer('0.00')
 			},{
 				text : 'Percent Amount',
 				dataIndex : 'percentAmount',
-				// flex : 1,
-				minWidth : 120,
-				renderer : Ext.util.Format.numberRenderer('0.00')
-			},{
-				text : 'Available Balance',
-				dataIndex : 'availBalance',
 				// flex : 1,
 				minWidth : 120,
 				renderer : Ext.util.Format.numberRenderer('0.00')
@@ -126,7 +143,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					xtype : 'button',
 					text : 'Add / Update',
 					reference : 'addEorEmployeeDirectDeposit',
-					handler : 'onAddUpdateEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
+					handler : 'onAddUpdateEorEmployeeDirectDepositBtnClick'// onAddUpdateDDBtnClick
 				}, {
 					xtype : 'button',
 					text : 'Clear',
@@ -176,8 +193,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					labelWidth : 120,
 					minWidth : 290,
 					minValue : 1,
-					maxValue : 5,
-					value : 1,
+					maxValue : 3,
 					hideTrigger: true,
 			        keyNavEnabled: false,
 			        mouseWheelEnabled: false,
@@ -210,6 +226,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					maxLength : 20,
 					allowBlank : false,
 					name : 'bankAccount',
+					reference : 'bankAccountDD',
 					maskType : 'allowNumeric',
 					maskRe : /[0-9]/
 				}, 
@@ -221,6 +238,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					displayField : 'accTypeDesc',
 					queryMode : 'local',
 					forceSelection : true,
+					reference : 'accType',
 					// anchor : '25%',
 					maxWidth : 300,
 					bind : {
@@ -258,9 +276,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 								change : 'onSplitChange'
 							},
 					        items: [
-					            { boxLabel: 'Flat Amount',  name: 'splitBy', inputValue: 'Flat' },
-					            { boxLabel: 'Percent Amount', name: 'splitBy', inputValue: 'Percent' },
-					            { boxLabel: 'Avaiable Balance', name: 'splitBy', inputValue: 'Available' }
+					            { boxLabel: 'Flat Amount',  name: 'splitBy', inputValue: 'F' },
+					            { boxLabel: 'Percent Amount', name: 'splitBy', inputValue: 'P' }
 					        ]
 						}, {
 							xtype : 'fieldcontainer',
@@ -280,15 +297,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 							}, {
 								xtype : 'customnumberfield',
 								reference : 'flatAmount',
-								name : 'flatAmount'
+								name : 'limitAmount'
 							}, {
 								xtype : 'customnumberfield',
+								maxValue : 100,
 								reference : 'percentAmount',
 								name : 'percentAmount'
-							}, {
-								xtype : 'customnumberfield',
-								reference : 'availBalance',
-								name : 'availBalance'
 							}]
 						}]
 					}, {
@@ -325,14 +339,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						fieldLabel : 'Prenote Status',
 						maxWidth : 220,
 						margin : '10 0 0 10',
-						name : 'preNoteStatus'
+						name : 'preNoteStatus',
+						reference : 'preNoteStatus'	
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Prenote Status Date',
 						labelWidth : 130,
 						minWidth : 300,
 						margin : '10 0 0 10',
-						name : 'preNoteStatusDate'
+						name : 'preNoteStatusDate',
+						reference : 'preNoteStatusDate'	
 					}]
 				}]
 			}, {

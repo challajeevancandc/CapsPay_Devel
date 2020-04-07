@@ -30,7 +30,8 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 [Security_Answer_Salt] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Security_Answer_1_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Security_Answer_2_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Security_Answer_3_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Security_Answer_3_Hash] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Forgot_Pwd_Link_Expired] [bit] NULL
 ) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sys_Security_User] ADD CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED  ([Security_User_Id]) ON [PRIMARY]

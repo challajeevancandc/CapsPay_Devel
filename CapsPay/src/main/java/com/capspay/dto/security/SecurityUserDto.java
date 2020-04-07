@@ -64,11 +64,13 @@ public class SecurityUserDto implements Serializable {
 	private int isExternalUser = 0;
 	List<String> userRoles;
 	List<String> userSecurables;
+	List<Integer> securables;
 	
 	
 	public List<UserRolesMappingDto> userRolesMappingDtoList;
 	
 	private String message = ""; 
+	private Integer isForgotPwdLinkExpired;
 
 	public Integer getSecurityUserId() {
 		return securityUserId;
@@ -501,5 +503,22 @@ public class SecurityUserDto implements Serializable {
 	public void setIsOktaExternal(Integer isOktaExternal) {
 		this.isOktaExternal = isOktaExternal;
 	}
+
+	public List<Integer> getSecurables() {
+		return securables;
+	}
+
+	public void setSecurables(List<Integer> securables) {
+		this.securables = securables;
+	}
+
+	public Integer getIsForgotPwdLinkExpired() {
+		return isForgotPwdLinkExpired;
+	}
+
+	public void setIsForgotPwdLinkExpired(Integer isForgotPwdLinkExpired) {
+		this.isForgotPwdLinkExpired = isForgotPwdLinkExpired;
+	}
+	
 
 }

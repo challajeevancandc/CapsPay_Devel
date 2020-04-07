@@ -5,10 +5,12 @@ import java.util.List;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -16,9 +18,12 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.SaveSecurableaAPIDTO;
+import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.service.login.LoginService;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.ResponseList;
@@ -35,6 +40,8 @@ public class UserController extends ErrorHandlingController {
 	@Autowired
 	UserService userService;
 	
+	@Autowired
+	LoginService loginService;
 	/**
 	 * To get User List
 	 * @throws Exception
@@ -71,18 +78,28 @@ public class UserController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/userController/saveOrUpdateUserRoles", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	SecurityUserDto saveOrUpdateUserRoles(@RequestBody SecurityUserDto securityUserDto, HttpServletRequest request, HttpServletResponse response) throws Exception {
+	SecurityUserDto saveOrUpdateUserRoles(@RequestBody SecurityUserDto securityUserDto, HttpServletRequest request, HttpServletResponse response, HttpSession session) throws Exception {
 		logger.info("UserController -> saveOrUpdateUserRoles");
 		UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
-		boolean userAccess = this.userService.getUserSecurityAccess(userDto.getSecurityUserId());
-		if(userDto != null && (userDto.isAdmin()== true || userAccess == true)) {
+		//boolean userAccess = this.userService.getUserSecurityAccess(userDto.getSecurityUserId());
+		if(userDto != null) {
 			securityUserDto = encodeClass(SecurityUserDto.class, securityUserDto);
-			return this.userService.saveOrUpdateUserRoles(securityUserDto);
+			securityUserDto = this.userService.saveOrUpdateUserRoles(securityUserDto);
+			List<Integer> securables = loginService.getUserSecurables(securityUserDto.getUserId());
+			securityUserDto.setSecurables(securables);
+			// Updating Redis data with User APIs
+			userService.updateRedisDataBySecurableWhenRolesUpdate(securityUserDto);
+			if(securityUserDto.getUserId().contentEquals(userDto.getUserId())) {
+				userDto.setSecurables(securables);
+				session.setAttribute(ApplicationConstants.USER_INFO, userDto);
+			}
+			return securityUserDto;
 		} else {
 			throw new Exception("Invalid access");
 		}
 	}
-
+	
+	
 	public void setUserService(UserService userService) {
 		this.userService = userService;
 	}

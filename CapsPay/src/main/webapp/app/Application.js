@@ -301,6 +301,28 @@ Ext.define('CapsPay.Application', {
     	if(windowName == "") {
     		// Check to see the current value of the localStorage key
             var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
+            if (window.isForgetPassword != undefined && window.isForgetPassword == 1) {
+            	Ext.Ajax.request({
+        			url : 'loginController/getUserDetailsForgotPwd?data='+window.forgetPwdData,
+        			success : function(conn, response, options, eOpts) {
+        				var result = Ext.JSON.decode(conn.responseText, true);
+        				var forgetPasswordView = Ext.widget('forget-password');
+                    	Ext.ComponentQuery.query('#displayUserId')[0].setValue(Ext.util.Format.ellipsis(result.userId, 25, false));
+                    	Ext.ComponentQuery.query('#displaysecurityQuestion')[0].setValue(Ext.util.Format.ellipsis(result.securityQuestion, 50, false));
+                    	Ext.ComponentQuery.query('#displaysecurityQuestionId')[0].setValue(Ext.util.Format.ellipsis(result.securityQuestionId, 25, false));
+                    	return;
+        			},
+        			failure : function(conn, response, options, eOpts) {
+        				Ext.Msg.show({
+        					title : 'Error',
+        					msg : 'Invalid request',
+        					icon : Ext.Msg.ERROR,
+        					buttons : Ext.Msg.OK
+        				});
+        			}
+        		});
+            	return;
+            }
             if(window.isExternal == 1) {
             	var loggedIn = sessionStorage.getItem("CapsPayLoggedIn");
             	
@@ -486,6 +508,7 @@ Ext.define('CapsPay.Application', {
         			    							'securedToken' : result[0].securedToken
         			    						});
         			    						Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
+        			    						Ext.util.Cookies.set("user", localStorage.getItem('userId'));
         			    						if (result[0].systemMessage != undefined && result[0].systemMessage != "") {
         			    							Ext.get('prodMaintenanceMessage').update(systemMsg);
         			    							Ext.Msg.show({
@@ -683,15 +706,16 @@ Ext.define('CapsPay.Application', {
     	}
     	
     	Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
-    		console.log("Hello " + (window === window.parent) ? false : true);
     		Ext.Ajax.setDefaultHeaders({
-				'securedToken' : window.myvar
+				'securedToken' : window.myvar,
+				'X-Frame-Option': 'SAMEORIGIN'
 			});
     	});   
     	
     	Ext.Ajax.on('requestcomplete', function(conn, response, options, e) {
     		if(response.status == 200 && conn._defaultHeaders && conn._defaultHeaders.securedToken) {
     			Ext.util.Cookies.set("CNC", Helper.encryptData(new Date().getTime()));
+    			Ext.util.Cookies.set("user", localStorage.getItem('userId'));
     		}
     	});   
     	
@@ -703,7 +727,7 @@ Ext.define('CapsPay.Application', {
    			} else if (response.status == 0) {
    				message = 'Server is not available. Please login after sometime.';
    			} else if (response.status == 401) {
-   				message = 'Un-authorized access.';
+   				message = 'Unauthorized access.';
    			} else if (response.status == 400) {
    				message = "Invalid operation. Please contact capspay system support.";
    			} else if (response.status == 500) {
@@ -719,7 +743,7 @@ Ext.define('CapsPay.Application', {
 	    			icon : Ext.Msg.Error,
 	    			fn : function(btn) {
 	    				console.log(response.status);
-	    				if (response.status != 400 && response.status != 500) {
+	    				if (response.status != 400 && response.status != 500 && response.status != 401) {
 		    				var mainView = Ext.ComponentQuery.query('app-main')[0];
 		    				if (mainView) {
 		    					mainView.destroy();

@@ -36,7 +36,7 @@ AS
                       t1.supervisor_user_key AS supervisorUserKey,
                       t1.is_client_coordinator AS isClientCoordinator,
                       t1.is_deleted AS deleted,
-                      t1.update_count AS updateCount,
+                      COALESCE(t1.update_count, 0) AS updateCount,
                       t2.user_id AS updatedUserId,
                       t1.updated_on AS updateDatetime,
                       t1.is_enforce_password_expire AS isEnforcePasswordExpire,

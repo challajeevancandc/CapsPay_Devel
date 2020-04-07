@@ -340,13 +340,6 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isSupplementalPay'
-		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'FICA and Med Exempt',
-			labelWidth : 140,
-			width : '25%',
-			maxWidth : 150,
-			name : 'isFicaAndMedExempt'
 		}]
 	}, {
 		xtype : 'container',

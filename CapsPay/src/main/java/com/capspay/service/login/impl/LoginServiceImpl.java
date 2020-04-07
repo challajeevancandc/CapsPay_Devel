@@ -1,7 +1,6 @@
 package com.capspay.service.login.impl;
 
 
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
@@ -27,6 +26,7 @@ import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.SystemMessageDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.UserDto;
+import com.capspay.dto.security.UserSecurablesDto;
 import com.capspay.model.security.SecurityUserHistory;
 import com.capspay.model.security.User;
 import com.capspay.service.login.LoginService;
@@ -59,6 +59,8 @@ public class LoginServiceImpl implements LoginService {
 	Environment environment;
 	
 	public static String oktaExpireDate;
+	
+	
 	
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
@@ -263,7 +265,7 @@ public class LoginServiceImpl implements LoginService {
 			Integer securityQuestion1 = forgotPasswordDto.getSecurityQuestionId();
 
 			// compare with security answers setup by user 
-			if ((userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer1().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId2() == securityQuestion1 && userData.getSecurityAnswer2().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer3().equals(encryptedSecurityAnswer))) {
+			if ((userData.getSecurityQuestionId1() == securityQuestion1 && userData.getSecurityAnswer1().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId2() == securityQuestion1 && userData.getSecurityAnswer2().equals(encryptedSecurityAnswer)) || (userData.getSecurityQuestionId3() == securityQuestion1 && userData.getSecurityAnswer3().equals(encryptedSecurityAnswer))) {
 				
 				// generate one time password 
 				final String otp = RandomStringUtils.random(10, true, true);
@@ -273,7 +275,8 @@ public class LoginServiceImpl implements LoginService {
 				userData.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, userData.getSalt()));
 				userData.setDeleted(0);
 				userData.setUpdateDatetime(new Date());
-				userData.setUpdateCount(0);
+				//userData.setUpdateCount(0);
+				userData.setIsForgotPwdLinkExpired(1);
 				org.springframework.beans.BeanUtils.copyProperties(userData, user);
 				loginDao.forgetPassword(userData);
 				
@@ -350,23 +353,38 @@ public class LoginServiceImpl implements LoginService {
 		return userDto;
 	}
 	
-	void assignRoles(UserDto userDto) throws NoSuchAlgorithmException {
+	void assignRoles(UserDto userDto) throws Exception {
+		List<Integer> securables = new ArrayList<Integer>();
 		// Get Roles
 		userDto.setUserRoles(loginDao.getRolesByUserName(userDto.getUserId()));
 		
 		if (userDto.getUserRoles() != null && !userDto.getUserRoles().isEmpty()) {
 			userDto.setAdmin(userDto.getUserRoles().contains(ApplicationConstants.ADMIN));
 		}
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userDto.getUserId());
+		for(UserSecurablesDto userSecurablesDto: userSecurables) {
+			securables.add(userSecurablesDto.getSecurableId());
+		}
 		// Get Securables
-		userDto.setUserSecurables(loginDao.getSecurablesByUserName(userDto.getUserId()));
+		userDto.setUserSecurables(userSecurables);
+		userDto.setSecurables(securables);
 		userDto.setSecuredToken(PasswordEncryptionService.getSHA512SecurePassword(RandomStringUtils.random(10, true, true), PasswordEncryptionService.getSalt()));
 		
 		CapsPayCache.securedTokenCache.put(userDto.getSecuredToken(), new Date().getTime());
 	}
 	
-	void oktaAssignRoles(UserDto userDto) throws NoSuchAlgorithmException {
+	void oktaAssignRoles(UserDto userDto) throws Exception {
 		// Get Roles
+		List<Integer> securables = new ArrayList<Integer>();
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userDto.getUserId());
 		userDto.setUserRoles(loginDao.getRolesByUserName(userDto.getUserId()));
+		
+		for(UserSecurablesDto userSecurablesDto: userSecurables) {
+			securables.add(userSecurablesDto.getSecurableId());
+		}
+		// Get Securables
+		userDto.setUserSecurables(userSecurables);
+		userDto.setSecurables(securables);
 		
 		if (userDto.getUserRoles() != null && !userDto.getUserRoles().isEmpty()) {
 			userDto.setAdmin(userDto.getUserRoles().contains(ApplicationConstants.ADMIN));
@@ -382,5 +400,13 @@ public class LoginServiceImpl implements LoginService {
 		return userDto;
 	}
 	
-	
+	@Override
+	public List<Integer> getUserSecurables(String userId) {
+		List<Integer> securables = new ArrayList<>();
+		List<UserSecurablesDto> userSecurables = loginDao.getSecurablesByUserName(userId);
+		for(UserSecurablesDto userSecurablesDto: userSecurables) {
+			securables.add(userSecurablesDto.getSecurableId());
+		}
+		return securables;
+	}
 }

@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE capspay.rp_w2_tax_export_2_wide (@P_Eor_Id      VARCHAR(50) = 1,
+CREATE PROCEDURE [CapsPay].[rp_w2_tax_export_2_wide] (@P_Eor_Id      VARCHAR(50) = 1,
                                                       @P_Client_Id   VARCHAR(50) = NULL,
                                                       @P_Project_Id  VARCHAR(50) = NULL,
                                                       @P_Ssn_From    VARCHAR(12) = NULL,
@@ -1570,8 +1570,8 @@ join capspay.pr_tax_type tt (NOLOCK)
 				  on #state.ideor_employee = #fed.ideor_employee
 				  -- WHERE #state.box16 < #fed.box1;
 				  -- 2020-01-17
-				  select * from #tmp_foreign_taxable_wages;
-				  select * from #tmp_res_state_adjustment where maximum_adjustment != 0;
+				  -- select * from #tmp_foreign_taxable_wages;
+				  -- select * from #tmp_res_state_adjustment where maximum_adjustment != 0;
 
 				  UPDATE #tmp_w2_state
 					SET #tmp_w2_state.box16 = #tmp_w2_state.box16 + (CASE WHEN #tmp_foreign_taxable_wages.foreign_gross_wages > #tmp_res_state_adjustment.maximum_adjustment THEN #tmp_res_state_adjustment.maximum_adjustment ELSE #tmp_foreign_taxable_wages.foreign_gross_wages END)
@@ -3008,6 +3008,7 @@ join capspay.pr_tax_type tt (NOLOCK)
 			UPDATE #tmp_w2_final SET box3 = 127200.00 WHERE (box3 between 127100 and 127300) and (box4 = 7886.40) AND @p_year = 2017;
 			UPDATE #tmp_w2_final SET box3 = 128400.00 WHERE (box3 between 128300 and 128500) and (box4 = 7960.80) AND @p_year = 2018;
 			UPDATE #tmp_w2_final SET box3 = 132900.00 WHERE (box3 between 132800 and 133000) and (box4 = 8239.80) AND @p_year = 2019;
+
 			
 			DELETE 
 			FROM #tmp_w2_final
@@ -3288,6 +3289,10 @@ join capspay.pr_tax_type tt (NOLOCK)
 
         END
 
+
+								  
+
+ 
 		IF EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.TABLES WHERE table_name = 'la_sit' and TABLE_SCHEMA = 'zz_tables')
 			DROP TABLE zz_tables.w2_federal_static
 
