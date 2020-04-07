@@ -1,11 +1,25 @@
 package com.capspay.controller.projects;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.commons.io.IOUtils;
+import org.apache.poi.hssf.usermodel.HSSFCellStyle;
+import org.apache.poi.hssf.usermodel.HSSFFont;
+import org.apache.poi.hssf.usermodel.HSSFRow;
+import org.apache.poi.hssf.usermodel.HSSFSheet;
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
@@ -14,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.projects.ProjectAccruedDto;
 import com.capspay.service.projects.ProjectAccruedService;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.ResponseList;
 
 @RestController
@@ -23,6 +38,9 @@ public class ProjectAccruedController extends ErrorHandlingController {
 
 	@Autowired
 	ProjectAccruedService projectAccruedService;
+	
+	@Autowired
+	Environment environment;
 
 	@RequestMapping(value = "/projectAccruedController/getProjectAccruedList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -44,6 +62,103 @@ public class ProjectAccruedController extends ErrorHandlingController {
 		return projectAccruedService.payOutBatch(batchId, userId, projectId, fromDate, toDate, fringeTypeId);
 	}
 	
+	
+	@RequestMapping(value = "/projectAccruedController/exportProjectAccruedData", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	void exportCostCodeDetails(Integer projectId,
+			String startOfWeekFrom, 
+			String startOfWeekTo,
+			Integer fringeTypeId, 
+			String showPendingBatches,
+			HttpServletResponse response ) throws Exception {
+		logger.info("ProjectAccruedController -> exportCostCodeDetails");
+		List<ProjectAccruedDto> ProjectAccruedDtoList = new ArrayList<ProjectAccruedDto>();
+		try {
+			String filename = "ProjectAccruedDetails"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xls" ;
+
+			HSSFWorkbook workbook = new HSSFWorkbook();
+			HSSFSheet sheet = workbook.createSheet("ProjectAccrued");  
+			HSSFRow rowhead = sheet.createRow((short)0);
+			rowhead.createCell(0).setCellValue("Name");
+			rowhead.createCell(1).setCellValue("SSN");
+			rowhead.createCell(2).setCellValue("Fringe Type");
+			rowhead.createCell(3).setCellValue("Batch");
+			rowhead.createCell(4).setCellValue("From");
+			rowhead.createCell(5).setCellValue("To");
+			rowhead.createCell(6).setCellValue("Amount");
+			rowhead.createCell(7).setCellValue("HNW");
+			rowhead.createCell(8).setCellValue("Payout Balance");
+
+			//Create a new font and alter it.
+			HSSFFont font = workbook.createFont();
+			font.setFontHeightInPoints((short) 30);
+			font.setFontName("IMPACT");
+			font.setColor(HSSFColor.BRIGHT_GREEN.index);
+
+			//Set font into style
+			HSSFCellStyle style = workbook.createCellStyle();
+			//style.setFont(font);style.setBorderBottom((short)5);
+
+			rowhead.setRowStyle(style);
+			Integer startIndex=0;
+			Integer pageSize=100;
+			String sortColumn="employeeName";
+			String sortDirection="asc";
+			String filter = null;
+
+			
+
+			ProjectAccruedDtoList = projectAccruedService.getProjectProjectAccruedList(projectId, startOfWeekFrom, startOfWeekTo, fringeTypeId, showPendingBatches, filter, sortColumn, sortDirection, startIndex, pageSize);
+			
+			
+
+			logger.info("ProjectAccruedDtoList    :    " + ProjectAccruedDtoList.size());
+			for(int i=0; i < ProjectAccruedDtoList.size() - 1; i++) {
+				HSSFRow rowObj = sheet.createRow((short)(i+1));
+				rowObj.createCell(0).setCellValue(ProjectAccruedDtoList.get(i).getEmployeeName());
+				rowObj.createCell(1).setCellValue(ProjectAccruedDtoList.get(i).getSsn());
+				rowObj.createCell(2).setCellValue(ProjectAccruedDtoList.get(i).getFringeType());
+				rowObj.createCell(3).setCellValue(ProjectAccruedDtoList.get(i).getBatchNumber());
+				rowObj.createCell(4).setCellValue(ProjectAccruedDtoList.get(i).getFromDate());
+				rowObj.createCell(5).setCellValue(ProjectAccruedDtoList.get(i).getToDate());
+				rowObj.createCell(6).setCellValue(ProjectAccruedDtoList.get(i).getAmount());
+				rowObj.createCell(7).setCellValue(ProjectAccruedDtoList.get(i).getPaidHnw());
+				rowObj.createCell(8).setCellValue(ProjectAccruedDtoList.get(i).getPayoutBalance());
+			}
+
+			String filePath = environment.getProperty("FILESERVER_TMPPATH");
+
+			File excelFile = new File(filePath, filename);
+
+			//Write the workbook in file system
+			try {
+				if(!excelFile.exists() && !excelFile.isDirectory()) {
+					FileOutputStream out = new FileOutputStream(excelFile);
+					workbook.write(out);
+					out.close();
+				} 
+
+			} catch (Exception e) {
+				logger.info("File does not exist");
+				e.printStackTrace();
+			}
+
+			InputStream inputStream = new FileInputStream(excelFile);
+			response.setContentType("APPLICATION/OCTET-STREAM");   
+			response.setHeader("Content-Disposition", "attachment; filename="+filename ); 
+			IOUtils.copy(inputStream, response.getOutputStream());
+			excelFile.delete();
+			response.flushBuffer();
+			inputStream.close();
+			logger.info("Your excel file has been generated!");
+			workbook.close();
+		} catch ( Exception ex ) {
+			ex.printStackTrace();
+			throw ex;
+		}
+	}
+
+ 
 	public void setProjectAccruedService(ProjectAccruedService projectAccruedService) {
 		this.projectAccruedService = projectAccruedService;
 	}
