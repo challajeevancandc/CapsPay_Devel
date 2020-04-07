@@ -4204,7 +4204,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		
 		if (splitBy.splitBy == undefined) {
 			Helper.showMessage('Payment Alert', "Please select any one of the Split By Amount", null, Ext.MessageBox.INFO);
-			splitBy.focus();
 			return false;
 		}
 		
