@@ -21,4 +21,6 @@ public interface SOHRulesDao {
 	SOHRulesHeader saveOrUpdateSOHRulesHeader(SOHRulesHeader sohRulesHeader);
 
 	void deleteSOHRulesHeader(Integer sohRuleId, Integer updateUser);
+	
+	List<SOHRulesDto> getSOHRulesComboList();
 }

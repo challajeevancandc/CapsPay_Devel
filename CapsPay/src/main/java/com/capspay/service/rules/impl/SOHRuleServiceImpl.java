@@ -132,6 +132,16 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 
+	@Override
+	public List<SOHRulesDto> getSOHRulesComboList() throws Exception {
+		try {
+			return sohRulesDao.getSOHRulesComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setSohRulesDao(SOHRulesDao sohRulesDao) {
 		this.sohRulesDao = sohRulesDao;
 	}

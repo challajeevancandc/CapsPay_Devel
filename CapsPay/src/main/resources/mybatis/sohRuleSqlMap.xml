@@ -59,4 +59,13 @@
 			Updated_On = GETDATE()
 		WHERE Spread_Of_Hours_Rule_Id = #{sohRuleId}
 	</update>
+	
+	<select id="getSOHRulesComboList" resultType="com.capspay.dto.rules.SOHRulesDto">
+		SELECT t1.Spread_Of_Hours_Rule_Id AS sohRuleId,
+		       t1.Soh_Rule_Name AS ruleName,
+		       t1.Description AS description
+		FROM CapsPay.Hg_Spread_Of_Hours_Rule t1
+		WHERE t1.Is_Deleted = 0
+		ORDER BY t1.Soh_Rule_Name;
+	</select>
 </mapper>

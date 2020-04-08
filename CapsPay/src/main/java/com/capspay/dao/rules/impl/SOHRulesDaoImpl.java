@@ -98,6 +98,11 @@ public class SOHRulesDaoImpl implements SOHRulesDao {
 		sessionTemplate.update("sohRuleSqlMap.deleteSOHRulesHeader", sohRuleId);
 	}
 	
+	@Override
+	public List<SOHRulesDto> getSOHRulesComboList() {
+		return sessionTemplate.selectList("sohRuleSqlMap.getSOHRulesComboList");
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
