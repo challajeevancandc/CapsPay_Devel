@@ -79,15 +79,17 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			HSSFWorkbook workbook = new HSSFWorkbook();
 			HSSFSheet sheet = workbook.createSheet("ProjectAccrued");  
 			HSSFRow rowhead = sheet.createRow((short)0);
-			rowhead.createCell(0).setCellValue("Name");
-			rowhead.createCell(1).setCellValue("SSN");
-			rowhead.createCell(2).setCellValue("Fringe Type");
-			rowhead.createCell(3).setCellValue("Batch");
-			rowhead.createCell(4).setCellValue("From");
-			rowhead.createCell(5).setCellValue("To");
-			rowhead.createCell(6).setCellValue("Amount");
-			rowhead.createCell(7).setCellValue("HNW");
-			rowhead.createCell(8).setCellValue("Payout Balance");
+			rowhead.createCell(0).setCellValue("ProjectId");
+			rowhead.createCell(1).setCellValue("Pay Type Code");
+			rowhead.createCell(2).setCellValue("Name");
+			rowhead.createCell(3).setCellValue("SSN");
+			rowhead.createCell(4).setCellValue("Fringe Type");
+			rowhead.createCell(5).setCellValue("Batch");
+			rowhead.createCell(6).setCellValue("From");
+			rowhead.createCell(7).setCellValue("To");
+			rowhead.createCell(8).setCellValue("Amount");
+			rowhead.createCell(9).setCellValue("HNW");
+			rowhead.createCell(10).setCellValue("Payout Balance");
 
 			//Create a new font and alter it.
 			HSSFFont font = workbook.createFont();
@@ -115,15 +117,17 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			logger.info("ProjectAccruedDtoList    :    " + ProjectAccruedDtoList.size());
 			for(int i=0; i < ProjectAccruedDtoList.size() - 1; i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
-				rowObj.createCell(0).setCellValue(ProjectAccruedDtoList.get(i).getEmployeeName());
-				rowObj.createCell(1).setCellValue(ProjectAccruedDtoList.get(i).getSsn());
-				rowObj.createCell(2).setCellValue(ProjectAccruedDtoList.get(i).getFringeType());
-				rowObj.createCell(3).setCellValue(ProjectAccruedDtoList.get(i).getBatchNumber());
-				rowObj.createCell(4).setCellValue(ProjectAccruedDtoList.get(i).getFromDate());
-				rowObj.createCell(5).setCellValue(ProjectAccruedDtoList.get(i).getToDate());
-				rowObj.createCell(6).setCellValue(ProjectAccruedDtoList.get(i).getAmount());
-				rowObj.createCell(7).setCellValue(ProjectAccruedDtoList.get(i).getPaidHnw());
-				rowObj.createCell(8).setCellValue(ProjectAccruedDtoList.get(i).getPayoutBalance());
+				rowObj.createCell(0).setCellValue(ProjectAccruedDtoList.get(i).getProjectId());
+				rowObj.createCell(1).setCellValue(ProjectAccruedDtoList.get(i).getPayTypeCode());
+				rowObj.createCell(2).setCellValue(ProjectAccruedDtoList.get(i).getEmployeeName());
+				rowObj.createCell(3).setCellValue(ProjectAccruedDtoList.get(i).getSsn());
+				rowObj.createCell(4).setCellValue(ProjectAccruedDtoList.get(i).getFringeType());
+				rowObj.createCell(5).setCellValue(ProjectAccruedDtoList.get(i).getBatchNumber());
+				rowObj.createCell(6).setCellValue(ProjectAccruedDtoList.get(i).getFromDate());
+				rowObj.createCell(7).setCellValue(ProjectAccruedDtoList.get(i).getToDate());
+				rowObj.createCell(8).setCellValue(ProjectAccruedDtoList.get(i).getAmount());
+				rowObj.createCell(9).setCellValue(ProjectAccruedDtoList.get(i).getPaidHnw());
+				rowObj.createCell(10).setCellValue(ProjectAccruedDtoList.get(i).getPayoutBalance());
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
