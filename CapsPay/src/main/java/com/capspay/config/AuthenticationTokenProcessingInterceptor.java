@@ -13,14 +13,11 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
 
-import com.capspay.controller.login.LoginController;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.security.UserService;
 import com.capspay.service.security.impl.URLDetails;
@@ -31,7 +28,6 @@ import com.capspay.utils.DateUtil;
 
 @PropertySource("file:///var/capspay/login.properties")
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
-	private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
 	
 	@Autowired
 	Environment environment;
@@ -44,7 +40,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		boolean isMainServer = "Y".equals(environment.getProperty("MAIN_SERVER"));
 		response.setHeader("Server", "***");
 		response.setHeader("X-Frame-Option", "SAMEORIGIN");
-		logger.info("Entry into interceptor");
 		// No security for Java scripts and login page.
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/loginController/")
@@ -87,9 +82,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					&& !shortURL.toLowerCase().contains("commoncontroller")
 					&& !shortURL.contains("noteController")
 					&& !timecardGetSkip) {
-				logger.info("Entry before authorization");
 				boolean status = this.getAuthorizationStatus(userDto, shortURL);
-				logger.info("Exit after authorization");
 				if(!status) {
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
@@ -138,7 +131,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
 				} else {
-					logger.info("Entry before authorization GTN RPT");
 					return checkAuthorizationGtnRpt(request);
 				}
 			
@@ -165,13 +157,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if(userDto.getUserId() == null) {
 				return false;
 			}
-			logger.info("Entry before checkAccessToAPI");
 			status = userService.checkAccessToAPI(key);
 			if(status == null) {
-				logger.info("Entry before authorizeUser");
 				status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
-				logger.info("Exit after authorizeUser");
-				logger.info("Entry before runAsync");
 				CompletableFuture.runAsync(() -> {
 					try {
 						userService.updateRedisDataBySecurable(userDto);
@@ -180,7 +168,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					}
 					
 				});
-				logger.info("Exit  after runAsync");
 				return status;
 			}
 
@@ -266,7 +253,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				}
 			}
 		}
-		logger.info("Exit after authorization GTN RPT");
 		return status;
 	}
 
