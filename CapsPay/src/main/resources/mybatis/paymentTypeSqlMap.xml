@@ -41,7 +41,8 @@
 		                t1.is_sicktime_accrual isSickTimeAccrual,
 		                t1.is_worked_hours AS isWorkedHours,
 		                t1.Is_Pt_Worked_Hours AS isPtWorkedHours,
-		                t1.Is_Pt_Non_Worked_Hours AS isPtNonWorkedHours
+		                t1.Is_Pt_Non_Worked_Hours AS isPtNonWorkedHours,
+		                t1.Is_Fica_And_Med_Exempt AS isFicaAndMedExempt
 		FROM            capspay.Pr_Pay_Type t1
 		LEFT OUTER JOIN capspay.Sys_Security_User t2 ON t1.updated_by = t2.security_user_id
 		WHERE           t1.is_deleted = 0
