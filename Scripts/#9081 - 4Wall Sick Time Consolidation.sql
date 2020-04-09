@@ -23,7 +23,6 @@ WHERE ps.Is_Deleted=0
 --AND cl.Client_Name LIKE '%4wall%'
 --AND csp.Client_Sick_Time_Pool_Id=9
 AND csp.Pool_Name LIKE '%4WALL SICK TIME%'
-AND ps.Ssn='001861107'
 ) AS a
 
 IF OBJECT_ID('tempdb..#tmp_impacted_employee_list') IS NOT NULL
