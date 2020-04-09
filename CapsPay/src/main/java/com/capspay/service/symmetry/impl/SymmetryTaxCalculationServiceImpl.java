@@ -42,6 +42,7 @@ import com.capspay.service.gtn.impl.GtnServiceHelper;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.CalcMethod;
 import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
@@ -1460,56 +1461,163 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	}
 	// Load federal taxes 
 	private void loadFederalWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
-		
 		// Regular Pay
 		if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
-			ste.setWages(TAX_CODE_FEDERAL, 
-					WageType.REGULAR, 
-					getHours(gtnData.getFedHours()),  // hours 
-					getMoney(gtnData.getFedWages()),  // wages
-					Money.zero(), 					  // MTD
-					Money.zero(), 					  // QTD
-					getMoney(gtnData.getYtdFitWages())); // YTD
-			
+			if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+				ste.setWages(TAX_CODE_FEDERAL, 
+						WageType.REGULAR, 
+						getHours(gtnData.getFedHours()),  // hours 
+						getMoney(gtnData.getFedWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
+						Money.zero(), 					  // MTD
+						Money.zero(), 					  // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+			} else {
+				ste.setWages(TAX_CODE_FEDERAL, 
+						WageType.REGULAR, 
+						getHours(gtnData.getFedHours()),  // hours 
+						getMoney(gtnData.getFedWages()),  // wages
+						Money.zero(), 					  // MTD
+						Money.zero(), 					  // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+			}
+
+
 			ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 		}
-		
+
 		// Bonus Pay
 		if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) > 0) {
-			ste.setWages(TAX_CODE_FEDERAL, 
-					WageType.SUPPLEMENTAL, 
-					new Hours(0.00),  // hours 
-					getMoney(gtnData.getFedSupplementalWages()),  // wages
-					Money.zero(), 					  // MTD
-					Money.zero(), 					  // QTD
-					getMoney(gtnData.getYtdFitWages())); // YTD
-			
+			if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+				ste.setWages(TAX_CODE_FEDERAL, 
+						WageType.SUPPLEMENTAL, 
+						new Hours(0.00),  // hours 
+						getMoney(gtnData.getFedWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
+						Money.zero(), 					  // MTD
+						Money.zero(), 					  // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+			} else {
+				ste.setWages(TAX_CODE_FEDERAL, 
+						WageType.SUPPLEMENTAL, 
+						new Hours(0.00),  // hours 
+						getMoney(gtnData.getFedWages()),  // wages
+						Money.zero(), 					  // MTD
+						Money.zero(), 					  // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+			}
+
 			ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 		} 
-		
+
 		ste.setFederalParameters(gtnData.getIsExemptFwt() == 1 || gtnData.getIsExemptW4Fwt() == 1, 
 				gtnData.getFilingStatus() == null ? FederalFilingStatus.SINGLE: gtnData.getFilingStatus(), 
 						gtnData.getNumberExemptions(), gtnData.getIsRoundFwt() == 1, getMoney(gtnData.getAdditionalWh()), getMoney(gtnData.getYtdFitTaxes()), Money.zero());
-		
-		
+
+
+		//Exempting FICA and MED / MED2
+		if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
+
+			if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+				//Fica
+				WageType fica = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-FICA-000");
+				ste.setWages(GtnConstants.TAX_CODE_FEDERAL,
+						fica,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+				//ER Fica
+				WageType fica_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_FICA-000");
+				ste.setWages(TAX_CODE_FEDERAL,
+						fica_ER,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+				//MEDI
+				WageType medi = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
+				ste.setWages(TAX_CODE_FEDERAL,
+						medi,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+				//ER Fica
+				WageType medi_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
+				ste.setWages(TAX_CODE_FEDERAL,
+						medi_ER,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+			}
+		} 
+
+		// Bonus Pay
+		if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) > 0) {
+			if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+				//Fica
+				WageType fica = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-FICA-000");
+				ste.setWages(TAX_CODE_FEDERAL,
+						fica,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+				//ER Fica
+				WageType fica_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_FICA-000");
+				ste.setWages(TAX_CODE_FEDERAL,
+						fica_ER,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+
+				//MEDI
+				WageType medi = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
+				ste.setWages(TAX_CODE_FEDERAL,
+						medi,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+				//ER Fica
+				WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
+				ste.setWages(TAX_CODE_FEDERAL,
+						medi_ER,
+						getHours(gtnData.getFedHours()),  // hours
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						Money.zero(),                       // MTD
+						Money.zero(),                       // QTD
+						getMoney(gtnData.getYtdFitWages())); // YTD
+			}	
+			
+		}
+
 		ste.setFICAParameters(gtnData.getIsExemptFica() == 1, gtnData.getIsExemptFicaEmployer() == 1, getMoney(gtnData.getYtdFicaTaxes()), getMoney(gtnData.getYtdErFicaTaxes()), false);
-		
+
 		ste.setMedicareParameters(gtnData.getIsExemptMedi() == 1, getMoney(gtnData.getYtdMediTaxes()));
-		
+
 		if (gtnData.getIsExemptFuta() == 0) {
 			ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
 					new Hours(gtnData.getFedHours()), //0.00 #346 taxEngine
 					getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())),
 					Money.zero(),																	//MTD
 					Money.zero(),																	//QTD
-	                getMoney(gtnData.getYtdErFutaCalculatedOn()));	
-			
+					getMoney(gtnData.getYtdErFutaCalculatedOn()));	
+
 			ste.setUnemployment(TAX_CODE_FEDERAL, 
 					new Rate(gtnData.getFutaRate()), // FUTA Rate 
 					false);							 // Exempt										
 		}
 	}
-	
+
 	// Load state taxes and its miscellaneous parameter
 	private void loadStateWagesAndParms(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
 		int year = 0;

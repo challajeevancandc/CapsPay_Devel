@@ -136,6 +136,9 @@ public class PaymentType implements Serializable {
 	@Column(name = "Is_Pt_Non_Worked_Hours")
 	private Integer isPtNonWorkedHours;
 	
+	@Column(name = "Is_Fica_And_Med_Exempt")
+	private Integer isFicaAndMedExempt;
+	
 	
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -431,6 +434,14 @@ public class PaymentType implements Serializable {
 
 	public void setIsPtNonWorkedHours(Integer isPtNonWorkedHours) {
 		this.isPtNonWorkedHours = isPtNonWorkedHours;
+	}
+
+	public Integer getIsFicaAndMedExempt() {
+		return isFicaAndMedExempt;
+	}
+
+	public void setIsFicaAndMedExempt(Integer isFicaAndMedExempt) {
+		this.isFicaAndMedExempt = isFicaAndMedExempt;
 	}
 
 }
