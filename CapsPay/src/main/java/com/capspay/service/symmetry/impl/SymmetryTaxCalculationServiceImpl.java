@@ -1491,7 +1491,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setWages(TAX_CODE_FEDERAL, 
 						WageType.SUPPLEMENTAL, 
 						new Hours(0.00),  // hours 
-						getMoney(gtnData.getFedWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
+						getMoney(gtnData.getFedSupplementalWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
 						Money.zero(), 					  // MTD
 						Money.zero(), 					  // QTD
 						getMoney(gtnData.getYtdFitWages())); // YTD
@@ -1499,7 +1499,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setWages(TAX_CODE_FEDERAL, 
 						WageType.SUPPLEMENTAL, 
 						new Hours(0.00),  // hours 
-						getMoney(gtnData.getFedWages()),  // wages
+						getMoney(gtnData.getFedSupplementalWages()),  // wages
 						Money.zero(), 					  // MTD
 						Money.zero(), 					  // QTD
 						getMoney(gtnData.getYtdFitWages())); // YTD
@@ -1561,9 +1561,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
 				//Fica
 				WageType fica = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-FICA-000");
-				ste.setWages(TAX_CODE_FEDERAL,
-						fica,
-						getHours(gtnData.getFedHours()),  // hours
+				ste.setWages(TAX_CODE_FEDERAL, 
+						fica, 
+						new Hours(0.00), 
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
@@ -1572,7 +1572,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				WageType fica_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_FICA-000");
 				ste.setWages(TAX_CODE_FEDERAL,
 						fica_ER,
-						getHours(gtnData.getFedHours()),  // hours
+						new Hours(0.00),  // hours
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
@@ -1582,7 +1582,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				WageType medi = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
 				ste.setWages(TAX_CODE_FEDERAL,
 						medi,
-						getHours(gtnData.getFedHours()),  // hours
+						new Hours(0.00),  // hours
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
@@ -1591,7 +1591,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
 				ste.setWages(TAX_CODE_FEDERAL,
 						medi_ER,
-						getHours(gtnData.getFedHours()),  // hours
+						new Hours(0.00),  // hours
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
@@ -1699,7 +1699,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()), // is Exempt
 						StateRounding.DEFAULTROUNDING, // Rounding option
 						getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),  // Additional State Withholding 
-						getYtdStateTaxable(gtnData, stateGrossDto.getStateCode() + TAX_CODE_SIT),  // YTD
+						getYtdStateTaxable(gtnData, stateGrossDto.getStateCode() + DEFAULT_TAX_CODE),  // YTD
 						Money.zero(),  // Most Recent Withholding
 						nonResCertificate); //Has Non Res Certificate
 				
@@ -1735,7 +1735,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 			
 			if (gtnData.getIsNoWorkInResidentState() == 1) {
-				ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, 
+				ste.setStateParameters(gtnData.getResLocationCode().substring(0, 2) + DEFAULT_TAX_CODE, 
 						true,  // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, gtnData.getResLocationCode().substring(0, 2)),  // is Exempt
 						StateRounding.DEFAULTROUNDING,  // Rounding option
@@ -1744,7 +1744,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(), // Most Recent Withholding
 						hasStateNonResCertificate(gtnData, gtnData.getResLocationCode().substring(0, 2))); //Has Non Res Certificate
 				
-				ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
+				ste.setCalculationMethod(gtnData.getResLocationCode().substring(0, 2) + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 				//ste.setWages(gtnData.getResLocationCode().substring(0, 2) + TAX_CODE_SIT, WageType.SUPPLEMENTAL, new Hours(0.00), new Money(0.00), Money.zero(), Money.zero(), Money.zero());
 				
 				loadStateMiscellaneousParams(ste, gtnData, gtnData.getResLocationCode().substring(0, 2));
