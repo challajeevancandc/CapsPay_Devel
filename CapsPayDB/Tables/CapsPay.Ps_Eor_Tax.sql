@@ -23,7 +23,8 @@ CREATE TABLE [CapsPay].[Ps_Eor_Tax]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Timecard_Header_Void_Id] [bigint] NULL,
-[Is_Courtesy_Tax] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Courtesy_Tax] DEFAULT ((0))
+[Is_Courtesy_Tax] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Courtesy_Tax] DEFAULT ((0)),
+[Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Tax_Relief] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Eor_Tax] ADD CONSTRAINT [PK_Ps_Eor_Tax] PRIMARY KEY CLUSTERED  ([Ps_Eor_Tax_Id]) ON [PRIMARY]

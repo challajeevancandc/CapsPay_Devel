@@ -54,7 +54,10 @@ CREATE TABLE [CapsPay].[Pr_Tax_Non_Symmetry]
 [Flat_Cap_M] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___32312852] DEFAULT ((0.00)),
 [Flat_Cap_Q] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___33254C8B] DEFAULT ((0.00)),
 [Flat_Cap_Sa] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___341970C4] DEFAULT ((0.00)),
-[Flat_Cap_A] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___350D94FD] DEFAULT ((0.00))
+[Flat_Cap_A] [decimal] (9, 2) NOT NULL CONSTRAINT [DF__Pr_Tax_No__Flat___350D94FD] DEFAULT ((0.00)),
+[Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Is_Tax_Relief] DEFAULT ((0)),
+[Tax_Relief_Effective_Date] [date] NULL,
+[Tax_Relief_Rate] [decimal] (16, 6) NULL CONSTRAINT [DF_Pr_Tax_Non_Symmetry_Tax_Relief_Rate] DEFAULT ((0.00))
 ) ON [PRIMARY]
 GO
 -- Constraints and Indexes

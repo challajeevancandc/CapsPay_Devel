@@ -481,6 +481,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			// Delete old employee payments if any
 			gtnService.deleteEmployeeCheckPayments(invoiceGroupId);
+
+			//Tax Relief Process - CARES Act
+			gtnService.taxReliefInsert(invoiceGroupId, updateUser);
 			
 			// process employee payment
 			if (!paymentService.processEmployeePayments(invoiceGroupId, updateUser, isFinalized)) {

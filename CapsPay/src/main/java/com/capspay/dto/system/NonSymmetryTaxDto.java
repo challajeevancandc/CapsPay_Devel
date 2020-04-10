@@ -78,6 +78,10 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	private List<NonSymmetryTaxEmployeeTypeDto> nonSymmetryTaxEmployeeTypeDtoList;
 	private List<NonSymmetryTaxClientDto> nonSymmetryTaxClientDtoList;
+	
+	private Integer isTaxRelief;
+	private BigDecimal taxReliefRate;
+	private String taxReliefEffectiveDate;
 
 	public BigDecimal getFlatCapDaily() {
 		return flatCapDaily;
@@ -592,6 +596,30 @@ public class NonSymmetryTaxDto implements Serializable {
 
 	public void setIsBasedOnWorkedHours(Integer isBasedOnWorkedHours) {
 		this.isBasedOnWorkedHours = isBasedOnWorkedHours;
+	}
+
+	public Integer getIsTaxRelief() {
+		return isTaxRelief;
+	}
+
+	public void setIsTaxRelief(Integer isTaxRelief) {
+		this.isTaxRelief = isTaxRelief;
+	}
+
+	public BigDecimal getTaxReliefRate() {
+		return taxReliefRate;
+	}
+
+	public void setTaxReliefRate(BigDecimal taxReliefRate) {
+		this.taxReliefRate = taxReliefRate;
+	}
+
+	public String getTaxReliefEffectiveDate() {
+		return taxReliefEffectiveDate;
+	}
+
+	public void setTaxReliefEffectiveDate(String taxReliefEffectiveDate) {
+		this.taxReliefEffectiveDate = taxReliefEffectiveDate;
 	}
 
 }

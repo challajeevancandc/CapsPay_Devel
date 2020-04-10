@@ -99,7 +99,10 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						uncheckedValue : 0,
 						width : 235,
 						name : 'isActive',
-						checked : true
+						checked : true,
+						listeners : {
+							change : 'onActiveChecked'
+						}
 					}, {
 						xtype : 'datefield',
 						allowBlank : false,
@@ -126,6 +129,35 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					listeners : {
 						change : 'onEorSelect'
 					}
+				}, {
+					xtype : 'container',
+					margin : '5 0 5  0',
+					layout : {
+						type : 'hbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'checkbox',
+						fieldLabel : 'Tax Relief',
+						inputValue : 1,
+						uncheckedValue : 0,
+						width : 235,
+						name : 'isTaxRelief',
+						reference : 'taxReliefCb',
+						listeners : {
+							change : 'onTaxReliefChecked'
+						}
+					}, {
+						xtype : 'customnumberfield',
+						maxWidth : 180,
+						decimalPrecision : 6,
+						labelWidth : 100,
+						maxValue : 100,
+						disabled : true,
+						reference : 'taxReliefRateField',
+						fieldLabel : 'Tax Relief %',
+						name : 'taxReliefRate'
+					}]
 				}]
 			}, {
 				columnWidth : 0.50,
@@ -176,7 +208,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					}]
 				}, {
 					xtype : 'container',
-					margin : '5 0 5 0',
+					margin : '0 0 5 0',
 					layout : {
 						type : 'hbox',
 						align : 'stretch'
@@ -201,7 +233,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					}]
 				}, {
 					xtype : 'container',
-					margin : '5 0 5 0',
+					margin : '0 0 5 0',
 					layout : {
 						type : 'hbox',
 						align : 'stretch'
@@ -224,6 +256,17 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						fieldLabel : 'Allow EOR Opt Out',
 						name : 'isAllowEOROptOut'
 					}]
+				}, {
+					xtype : 'datefield',
+					allowBlank : false,
+					labelWidth : 150,
+					maxWidth : 250,
+					format : Helper.getDefaultDateFormat(),
+					minValue : new Date(),
+					disabled : true,
+					reference : 'taxReliefEffectiveDateField',
+					fieldLabel : 'Tax Relief Effective Date',
+					name : 'taxReliefEffectiveDate'
 				}]
 			}]
 		}, {

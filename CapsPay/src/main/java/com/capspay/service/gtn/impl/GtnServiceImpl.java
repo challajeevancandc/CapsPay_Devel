@@ -1028,4 +1028,11 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupPayDate");
 		return gtnCalculationDao.updateInvoiceGroupPayDate(invoiceGroupId, payDate, updateUser);
 	}
+	
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void taxReliefInsert(final Long invoiceGroupId, Integer updateUser) throws Exception {
+		logger.info("GtnServiceImpl -> taxReliefInsert");
+		gtnCalculationDao.taxReliefInsert(invoiceGroupId, updateUser);
+	}
 }

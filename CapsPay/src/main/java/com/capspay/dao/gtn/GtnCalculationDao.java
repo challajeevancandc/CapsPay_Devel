@@ -204,4 +204,6 @@ public interface GtnCalculationDao {
 	List<GtnStateW4Dto> getCurrentFedW4Info(Integer eorEmployeeId, String payDate);
 	
 	int getTotalExemptFromStateW4(Integer eorEmployeeId, String stateCode, String payDate);
+	
+	void taxReliefInsert(Long invoiceGroupId, Integer updateUser);
 }
