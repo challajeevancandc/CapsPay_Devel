@@ -80,7 +80,10 @@
 		           t1.flat_cap_m AS flatCapMonthly,
 		           t1.flat_cap_q AS flatCapQuarterly,
 		           t1.flat_cap_sa AS flatCapSemiAnnual,
-		           t1.flat_cap_a AS flatCapAnnual
+		           t1.flat_cap_a AS flatCapAnnual,
+		           t1.Is_Tax_Relief AS isTaxRelief,
+				   t1.Tax_Relief_Rate AS taxReliefRate,
+				   t1.Tax_Relief_Effective_Date AS taxReliefEffectiveDate
 		FROM       capspay.Pr_Tax_Non_Symmetry t1
 		INNER JOIN capspay.Pr_Tax_Type prtt ON prtt.tax_type_id = t1.tax_type_id
 		LEFT JOIN  capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by

@@ -774,5 +774,9 @@
 		       AND CAST(effective_date AS DATE) <= #{payDate}
 		       AND internal_param_name = 'TOTALEXEMPTIONS') ]]>
 	</select>
-	 
+	
+	<update id="taxReliefInsert" parameterType="java.util.Map">
+		EXEC CapsPay.usp_gtn_tax_relief_insert #{invoiceGroupId}, #{updateUser};
+	</update>
+	
 </mapper>
