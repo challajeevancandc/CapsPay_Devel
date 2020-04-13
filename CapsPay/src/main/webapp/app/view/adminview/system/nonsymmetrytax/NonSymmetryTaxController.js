@@ -174,6 +174,9 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 		if (me.lookupReference('employeeTypeCmb').getSelectedRecord()) {
 			nonSymmetryTax.employeeType = me.lookupReference('employeeTypeCmb').getSelectedRecord().get('employeeType');
 		}
+		nonSymmetryTax.isTaxRelief = me.lookupReference('taxReliefCb').getValue() ? 1 : 0;
+		nonSymmetryTax.taxReliefRate = me.lookupReference('taxReliefRateField').getValue();
+		nonSymmetryTax.taxReliefEffectiveDate =  me.lookupReference('taxReliefEffectiveDateField').getValue();
 		delete nonSymmetryTax.employeeTypeId;
 		//For Employee Type Multiselection List
 		var nonSymmetryTaxEmployeeTypeDtoList = [];
@@ -294,5 +297,32 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			return false;
 		}
 		return true;
+	},
+	
+	onActiveChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		var currentDate = new Date();
+		if (newValue) {
+			me.lookupReference('taxReliefCb').setDisabled(false);
+		} else {
+			me.lookupReference('taxReliefCb').setDisabled(true);
+			me.lookupReference('taxReliefCb').reset();
+		}
+	},
+	
+	onTaxReliefChecked : function(checkbox, newValue, oldValue, eOpts) {
+		var me = this;
+		var currentDate = new Date();
+		if (newValue) {
+			me.lookupReference('taxReliefRateField').setDisabled(false);
+			me.lookupReference('taxReliefRateField').setValue(100);
+			me.lookupReference('taxReliefEffectiveDateField').setDisabled(false);
+			if (Ext.isEmpty(me.lookupReference('taxReliefEffectiveDateField').getValue())) {
+				me.lookupReference('taxReliefEffectiveDateField').setValue(new Date());
+			}
+		} else {
+			me.lookupReference('taxReliefRateField').setDisabled(true);
+			me.lookupReference('taxReliefEffectiveDateField').setDisabled(true);
+		}
 	}
 });

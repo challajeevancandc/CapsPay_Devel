@@ -110,11 +110,14 @@ AS
                                    FROM   #emp) or rule_id is null)
 				   AND (Client_Sick_Time_Pool_Id is not null or eor_employee_id is not null or rule_id is not null)
 
-            UPDATE tch
-            SET    tch.Is_Sick_Time_Processed = 0
-            FROM   CapsPay.Tc_Timecard_Header tch
-                   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                   AND ps.is_deleted = 0
+;with sickflagupdatetchlist
+AS
+(Select tch.timecard_header_id
+FROM   #emp emp
+			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
+						AND ps.is_deleted = 0
+			JOIN CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+			and tch.is_deleted=0                                                   
                    JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                AND pb.is_deleted = 0
                    JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
@@ -122,33 +125,41 @@ AS
                    JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.is_deleted = 0
 				   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State
-				   JOIN #emp emp ON (emp.client_id = proj.Client_Id or emp.client_id is null)
-				                AND (emp.eor_employee_id = ps.Eor_Employee_Id or emp.eor_employee_id is null)
-								AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
-								AND (emp.client_id is not null or emp.eor_employee_id is not null or emp.rule_id is not null)
+				   AND (emp.client_id = proj.Client_Id)
+				   AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
             WHERE  tch.is_sick_time_processed = 1
-                   AND @P_Is_Delete_Data = 1;
-
-		    --Pool
-            UPDATE tch
-            SET    tch.Is_Sick_Time_Processed = 0
-            FROM   CapsPay.Tc_Timecard_Header tch
-                   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                   AND ps.is_deleted = 0
+                   AND @P_Is_Delete_Data = 1
+UNION ALL
+Select tch.timecard_header_id
+FROM   #emp emp
+			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
+						AND ps.is_deleted = 0
+			JOIN CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+			and tch.is_deleted=0                                                   
                    JOIN CapsPay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                AND pb.is_deleted = 0
                    JOIN CapsPay.Cl_Project proj ON proj.project_id = pb.project_id
                                                    AND proj.is_deleted = 0
-                   JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0				   
+                   JOIN capspay.cl_client cl ON cl.client_id=proj.Client_Id AND cl.Is_Deleted=0				   
 				   JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                          AND tcg.is_deleted = 0
 				   JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State
-				   JOIN #emp emp ON (emp.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id or emp.Client_Sick_Time_Pool_Id is null)
-				                AND (emp.eor_employee_id = ps.Eor_Employee_Id or emp.eor_employee_id is null)
-								AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
-								AND (emp.Client_Sick_Time_Pool_Id is not null or emp.eor_employee_id is not null or emp.rule_id is not null)
+				   AND (emp.Client_Sick_Time_Pool_Id = cl.Client_Sick_Time_Pool_Id)
+				   AND (emp.rule_id = sr.Rule_Id or emp.rule_id is null)
             WHERE  tch.is_sick_time_processed = 1
-                   AND @P_Is_Delete_Data = 1;
+                   AND @P_Is_Delete_Data = 1
+),
+distinctsickflagupdatetchlist
+AS
+(SELECT DISTINCT * FROM sickflagupdatetchlist)
+
+            UPDATE tch
+            SET    tch.Is_Sick_Time_Processed = 0
+            FROM   distinctsickflagupdatetchlist emp
+			JOIN CapsPay.Tc_Timecard_Header tch ON emp.timecard_header_id = tch.timecard_header_id
+			and tch.is_deleted=0                                                   
+            WHERE  tch.is_sick_time_processed = 1
+                   AND @P_Is_Delete_Data = 1
         END;
       ELSE
         BEGIN
@@ -898,6 +909,8 @@ AS
                              AND cur.eor_employee_id = hist.eor_employee_id
                              AND cur.rule_id = hist.rule_id;
 
+		  CREATE INDEX IX_#tmp_for_rehiregapcheck ON #tmp_for_rehiregapcheck(client_id,Client_Sick_Time_Pool_Id,Eor_Employee_Id,Rule_Id) INCLUDE(first_start_date,Last_Worked_Date,dg,is_new);
+
           SELECT isnull(cur.client_sick_time_pool_id, hist.client_sick_time_pool_id) AS client_sick_time_pool_id,
                  isnull(cur.eor_employee_id, hist.eor_employee_id) AS Eor_Employee_Id,
                  isnull(cur.first_start_date, CONVERT(DATE, GETDATE())) AS first_start_date,
@@ -910,8 +923,10 @@ AS
           JOIN   #cur cur ON cur.client_sick_time_pool_id = hist.client_sick_time_pool_id
                              AND cur.eor_employee_id = hist.eor_employee_id
                              AND cur.rule_id = hist.rule_id;
-
-          IF OBJECT_ID('tempdb..#pre_employee_work_days2') IS NOT NULL
+		  
+		  CREATE INDEX IX_#tmp_for_rehiregapcheck_pool ON #tmp_for_rehiregapcheck_pool(Client_Sick_Time_Pool_Id,Eor_Employee_Id,Rule_Id) INCLUDE(first_start_date,Last_Worked_Date,dg,is_new);
+          
+		  IF OBJECT_ID('tempdb..#pre_employee_work_days2') IS NOT NULL
             DROP TABLE #pre_employee_work_days2
 
           SELECT     DISTINCT
@@ -1431,16 +1446,86 @@ AS
             work_state,
             city
 
+		SELECT DISTINCT 
+				 client_sick_time_pool_id,
+				 client_id,
+                 eor_employee_id,
+                 work_state,
+                 city,
+                 rule_id,
+				 work_start_date,
+				 work_end_date,
+				 is_current_hours,
+				 is_negative_line,
+				 0 AS numberOfWorkDays,
+				 0 AS totalNumberOfWorkDays
+				 INTO #employee_work_days_final_distinct
+          FROM   #employee_work_days_final
+		  WHERE is_deleted=0
+
+          SELECT client_id,
+                 eor_employee_id,
+                 work_state,
+                 city,
+                 rule_id,
+                 SUM(CASE
+                       WHEN is_current_hours = 0 THEN
+                         CASE
+                           WHEN is_negative_line = 1 THEN
+                             (DATEDIFF(DAY, work_start_date, work_end_date)
+                              + 1) * -1
+                           ELSE
+                             DATEDIFF(DAY, work_start_date, work_end_date)
+                             + 1
+                         END
+                       ELSE
+                         0
+                     END) AS numberOfWorkDays,
+                 SUM(CASE
+                       WHEN is_negative_line = 1 THEN
+                         (DATEDIFF(DAY, work_start_date, work_end_date)
+                          + 1) * -1
+                       ELSE
+                         DATEDIFF(DAY, work_start_date, work_end_date)
+                         + 1
+                     END) AS totalNumberOfWorkDays
+          INTO   #work_days
+          FROM   #employee_work_days_final_distinct
+          GROUP  BY
+            client_id,
+            eor_employee_id,
+            work_state,
+            city,
+            rule_id
+
           SELECT client_sick_time_pool_id,
                  eor_employee_id,
                  work_state,
                  city,
                  rule_id,
-                 SUM(numberofworkdays) AS numberOfWorkDays,
-                 SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
+                 SUM(CASE
+                       WHEN is_current_hours = 0 THEN
+                         CASE
+                           WHEN is_negative_line = 1 THEN
+                             (DATEDIFF(DAY, work_start_date, work_end_date)
+                              + 1) * -1
+                           ELSE
+                             DATEDIFF(DAY, work_start_date, work_end_date)
+                             + 1
+                         END
+                       ELSE
+                         0
+                     END) AS numberOfWorkDays,
+                 SUM(CASE
+                       WHEN is_negative_line = 1 THEN
+                         (DATEDIFF(DAY, work_start_date, work_end_date)
+                          + 1) * -1
+                       ELSE
+                         DATEDIFF(DAY, work_start_date, work_end_date)
+                         + 1
+                     END) AS totalNumberOfWorkDays
           INTO   #pool_work_days
-          FROM   #employee_work_days_final
-          WHERE  is_deleted = 0
+          FROM   #employee_work_days_final_distinct
           GROUP  BY
             client_sick_time_pool_id,
             eor_employee_id,

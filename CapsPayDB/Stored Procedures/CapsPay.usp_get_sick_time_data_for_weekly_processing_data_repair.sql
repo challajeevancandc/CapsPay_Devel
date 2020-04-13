@@ -886,15 +886,13 @@ AS
         rule_id
 
       UPDATE Empd
-      SET    empd.totalnumberofworkdays = a.totalnumberofworkdays,
-             empd.total_worked_hours = a.total_worked_hours
+             SET empd.total_worked_hours = a.total_worked_hours
       FROM   #empdays empd
              JOIN (SELECT client_id,
                           eor_employee_id,
                           --rule_id,
                           work_state,
                           city,
-                          SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,
                           SUM(total_worked_hours) AS total_worked_hours
                    FROM   #empdays
                    GROUP  BY
@@ -904,6 +902,56 @@ AS
                     work_state,
                     city) a ON empd.eor_employee_id = a.eor_employee_id
                                AND empd.client_id = a.client_id
+                               /*
+                               /*this condition is failing when work dates prior to effective date, so switching to work_state and city join*/
+                               AND empd.rule_id=a.rule_id*/
+                               AND empd.work_state = a.work_state
+                               AND empd.city = a.city
+
+      UPDATE Empd
+             SET empd.numberOfWorkDays = a.numberOfWorkDays,
+			 empd.totalNumberOfWorkDays = a.totalNumberOfWorkDays
+      FROM   #empdays empd
+             JOIN (SELECT client_id,
+                          eor_employee_id,
+                          --rule_id,
+                          work_state,
+                          city,
+						  SUM(numberOfWorkDays) AS numberOfWorkDays,
+                          SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
+                   FROM   #work_days
+                   GROUP  BY
+                    client_id,
+                    eor_employee_id,
+                    --rule_id,
+                    work_state,
+                    city) a ON empd.eor_employee_id = a.eor_employee_id
+                               AND empd.client_id = a.client_id
+                               /*
+                               /*this condition is failing when work dates prior to effective date, so switching to work_state and city join*/
+                               AND empd.rule_id=a.rule_id*/
+                               AND empd.work_state = a.work_state
+                               AND empd.city = a.city;
+
+      UPDATE Empd
+             SET empd.numberOfWorkDays = a.numberOfWorkDays,
+			 empd.totalNumberOfWorkDays = a.totalNumberOfWorkDays
+      FROM   #empdays empd
+             JOIN (SELECT client_sick_time_pool_id,
+                          eor_employee_id,
+                          --rule_id,
+                          work_state,
+                          city,
+						  SUM(numberOfWorkDays) AS numberOfWorkDays,
+                          SUM(totalNumberOfWorkDays) AS totalNumberOfWorkDays
+                   FROM   #pool_work_days
+                   GROUP  BY
+                    client_sick_time_pool_id,
+                    eor_employee_id,
+                    --rule_id,
+                    work_state,
+                    city) a ON empd.eor_employee_id = a.eor_employee_id
+                               AND empd.client_sick_time_pool_id = a.client_sick_time_pool_id
                                /*
                                /*this condition is failing when work dates prior to effective date, so switching to work_state and city join*/
                                AND empd.rule_id=a.rule_id*/

@@ -171,6 +171,15 @@ public class NonSymmetryTax implements Serializable {
 	
 	@Column(name = "Flat_Cap_A", precision = 9, scale = 2)
 	private BigDecimal flatCapAnnual;
+	
+	@Column(name = "Is_Tax_Relief")
+	private Integer isTaxRelief;
+	
+	@Column(name = "Tax_Relief_Rate", precision = 9, scale = 6)
+	private BigDecimal taxReliefRate;
+	
+	@Column(name = "Tax_Relief_Effective_Date")
+	private String taxReliefEffectiveDate;
 
 	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
@@ -580,6 +589,30 @@ public class NonSymmetryTax implements Serializable {
 
 	public void setFlatCapAnnual(BigDecimal flatCapAnnual) {
 		this.flatCapAnnual = flatCapAnnual;
+	}
+
+	public Integer getIsTaxRelief() {
+		return isTaxRelief;
+	}
+
+	public void setIsTaxRelief(Integer isTaxRelief) {
+		this.isTaxRelief = isTaxRelief;
+	}
+
+	public BigDecimal getTaxReliefRate() {
+		return taxReliefRate;
+	}
+
+	public void setTaxReliefRate(BigDecimal taxReliefRate) {
+		this.taxReliefRate = taxReliefRate;
+	}
+
+	public String getTaxReliefEffectiveDate() {
+		return taxReliefEffectiveDate;
+	}
+
+	public void setTaxReliefEffectiveDate(String taxReliefEffectiveDate) {
+		this.taxReliefEffectiveDate = taxReliefEffectiveDate;
 	}
 
 }

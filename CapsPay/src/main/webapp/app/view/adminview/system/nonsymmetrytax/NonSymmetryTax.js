@@ -24,6 +24,15 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 	},
 	items : [{
 		xtype : 'customgrid',
+		viewConfig : {
+			enableTextSelection:true,
+			// based upon adjustment change the row color of grid row
+			getRowClass : function(record, rowIndex, rowParams, store) {
+				if (record.get('isTaxRelief') === 1) {
+					return 'bw-grid-adjustment-cp';
+				}
+			}
+		},
 		enableGridFilter : true,
 		// this model name property is used to add column level
 		// filter based upon model data type

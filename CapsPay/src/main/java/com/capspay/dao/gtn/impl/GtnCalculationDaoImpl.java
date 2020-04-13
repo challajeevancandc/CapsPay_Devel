@@ -767,4 +767,13 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("stateCode", stateCode);
 		return sessionTemplate.selectOne("gtnCalculationSqlMap.getTotalExemptFromStateW4", params);
 	}
+	
+	@Override
+	public void taxReliefInsert(Long invoiceGroupId, Integer updateUser) {
+		logger.info("GtnCalculationDaoImpl -> taxReliefInsert");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("gtnCalculationSqlMap.taxReliefInsert", params);
+	}
 }

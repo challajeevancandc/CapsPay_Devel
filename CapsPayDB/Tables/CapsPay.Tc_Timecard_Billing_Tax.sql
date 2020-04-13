@@ -34,7 +34,8 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Tax]
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Temp_Id] [bigint] NULL
+[Temp_Id] [bigint] NULL,
+[Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Tc_Timecard_Billing_Tax_Is_Tax_Relief] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] ADD CONSTRAINT [PK__Tc_Timec__B159845FF8F4453F] PRIMARY KEY CLUSTERED  ([Timecard_Billing_Tax_Id]) ON [PRIMARY]

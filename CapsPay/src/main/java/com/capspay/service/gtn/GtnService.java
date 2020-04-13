@@ -121,4 +121,6 @@ public interface GtnService {
 	void createPositivesForCustomCreditDebitAdjustments(Long invoiceGroupId, Integer updateUser) throws Exception;
 	
 	int updateInvoiceGroupPayDate(final Long invoiceGroupId, final String payDate, Integer updateUser) throws Exception;
+	
+	void taxReliefInsert(Long invoiceGroupId, Integer updateUser) throws Exception;
 }
