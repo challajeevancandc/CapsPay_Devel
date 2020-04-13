@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (me.eorEmployeeChangeOrNot()) {
 				if (!me.isEorEmployeeModified(tabReference)) {
 					return true;
-				} else if (me.isEorEmployeeDirectDepositChange(tabReference, currentTab)) {
+				} else if (!me.isEorEmployeeDirectDepositChange(tabReference, currentTab)) {
 					return true;
 				} else {
 					if (tabReference == "deductionsTab") {
