@@ -81,7 +81,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				} else {
 					achDebitBtn.disable();
 				}
-				//TODO flag check
 				
 				if(Permission.getIsMasterAdmin() 
 						&& invoiceGroupData.isAchDebit == 1 
@@ -152,6 +151,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('achDebitNoteBtn').disable();
 				me.lookupReference('btnRemapFringes').disable();
 				me.lookupReference('btnAddDDEffectiveDate').enable();
+				me.lookupReference('achDebitBtnUnclick').disable();
 			}
 
 			var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
