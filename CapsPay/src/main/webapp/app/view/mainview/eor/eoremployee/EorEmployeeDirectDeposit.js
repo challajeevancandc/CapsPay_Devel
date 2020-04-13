@@ -53,10 +53,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				itemId : 'isDirectDeposit',
 				reference : 'isDirectDepositCb',
 				name : 'isDirectDeposit'
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Paperless Check Stub',
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 300,
+				labelWidth : 120,
+				margin : '0 0 0 40',
+				itemId : 'isPaperlessCheckStub',
+				reference : 'isPaperlessCheckStubCb',
+				name : 'isPaperlessCheckStub'
 			}, {
 				xtype : 'button',
 				text : 'Save',
-				margin : '0 0 0 40',
+				margin : '0 0 0 80',
 				reference : 'saveEorEmployeeDirectDeposit',
 				handler : 'onSaveEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
 			}]
@@ -288,7 +299,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 							},
 							defaults : {
 								maxWidth : 100,
-								margin : '-1 0 0 10'
+								margin : '-1 0 0 10',
 							},
 							items :[{
 								xtype : 'displayfield',
@@ -305,15 +316,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 								name : 'percentAmount'
 							}]
 						}]
-					}, {
-						xtype : 'checkbox',
-						fieldLabel : 'Paperless Check Stub',
-						inputValue : 1,
-						uncheckedValue : 0,
-						labelWidth : 130,
-						margin : '10 0 0 10',
-						minWidth : 300,
-						name : 'isPaperlessCheckStub'
 					}]
 				}, {
 					xtype : 'fieldcontainer',
