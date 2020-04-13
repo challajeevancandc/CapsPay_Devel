@@ -606,6 +606,8 @@ AS
             WHERE  bg.is_deleted = 0
                    AND tch.timecard_header_id IS NOT NULL;
 
+
+
             INSERT INTO #tmp_gross_lines
             SELECT *,
                    row_number()
@@ -1162,6 +1164,7 @@ AS
         END;
       ELSE
         BEGIN
+						 
             INSERT INTO #tmp_gross_lines
             SELECT *,
                    row_number()
@@ -1709,6 +1712,7 @@ AS
                                               AND @P_Invoice_From = @P_Invoice_To)
                                           OR (@P_Batch_To IS NOT NULL
                                               AND @P_Batch_To = @P_Batch_To)))) AS a;
+		
         END;
 
       CREATE INDEX Ix_#tmp_gross_lines
@@ -1960,6 +1964,8 @@ AS
         frl.fr_fringe_line_id;
 
       ---------------------------------------------------------------------------------------
+	
+
       CREATE TABLE #tmp_work_dates
         (
            rownum                 INT IDENTITY PRIMARY KEY,
@@ -2124,7 +2130,100 @@ AS
         ON #generic_dates_stuff4 ( aggregate_by, eor_employee_id, schedule_occupation_id, fringe_effective_date )
         INCLUDE ( returnval );
 
+
       ---------------------------------------------------------------------------------------
+
+      SELECT     tcf.timecard_header_id,
+                             un_cont.contract_id,
+                             un_cont.union_local_id,
+                             tcd.timecard_day_id,
+                             MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date 
+							 INTO #temp_sq
+                  FROM       #tmp_tch_keys tchk
+                  INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+                                                      AND tcf.is_deleted = 0
+                  INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                            AND tcd.is_deleted = 0
+                  INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+                  INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                         AND sched_occ.is_deleted = 0
+                  INNER JOIN CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                          AND sched.is_deleted = 0
+                  INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                  AND un_cont.is_deleted = 0
+                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
+                                                              AND tcg.union_local_id = un_cont.union_local_id
+                                                              AND un_cont.is_deleted = 0
+                                                              AND tcg.timecard_header_id = tchk.timecard_header_id
+                                                              AND tcd.timecard_day_id = tcg.timecard_day_id
+                  WHERE      tcd.g_date >= frld.effective_date
+                  GROUP      BY
+                   tcf.timecard_header_id,
+                   tcd.timecard_day_id,
+                   un_cont.contract_id,
+                   un_cont.union_local_id
+
+--------------------------------------------------------------------------------
+SELECT     tcf.timecard_header_id,
+                                    un_cont.contract_id,
+                                    un_cont.union_local_id,
+                                    tcd.timecard_day_id,
+                                    MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date INTO #temp_sq1
+                         FROM       #tmp_tch_keys tchk
+                         INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+                                                             AND tcf.is_deleted = 0
+                         INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                                   AND tcd.is_deleted = 0
+                         INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                                          AND frld.is_deleted = 0
+                         INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                                AND sched_occ.is_deleted = 0
+                         INNER JOIN CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                                 AND sched.is_deleted = 0
+                         INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                         AND un_cont.is_deleted = 0
+                         INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
+                                                                     AND tcg.union_local_id = un_cont.union_local_id
+                                                                     AND un_cont.is_deleted = 0
+                                                                     AND tcg.timecard_header_id = tchk.timecard_header_id
+                                                                     AND tcd.timecard_day_id = tcg.timecard_day_id
+                         WHERE      tcd.g_date >= frld.effective_date
+                         GROUP      BY
+                          tcf.timecard_header_id,
+                          un_cont.contract_id,
+                          un_cont.union_local_id,
+                          tcd.timecard_day_id
+----------------------------------------------------------------------------------------
+SELECT     tcf.timecard_header_id,
+                                     isnull(un_cont.contract_id, tcg.contract_id) AS contract_id,
+                                     isnull(un_cont.union_local_id, tcg.union_local_id) AS union_local_id,
+                                     MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
+									 INTO #temp_sq2
+                          FROM       #tmp_tch_keys tchk
+                          INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+                                                              AND tcf.is_deleted = 0
+                          INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+                                                                    AND tcd.is_deleted = 0
+                          INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+                                                                           AND frld.is_deleted = 0
+                          INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+                                                                                 AND sched_occ.is_deleted = 0
+                          INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
+                                                                      AND tcd.timecard_day_id = tcg.timecard_day_id
+                                                                      AND tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+                          LEFT JOIN  CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+                                                                  AND sched.is_deleted = 0
+                          LEFT JOIN  CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+                                                                          AND tcg.contract_id = un_cont.contract_id
+                                                                          AND tcg.union_local_id = un_cont.union_local_id
+                                                                          AND un_cont.is_deleted = 0
+                          WHERE      tcd.g_date >= frld.effective_date
+                          GROUP      BY
+                           tcf.timecard_header_id,
+                           isnull(un_cont.contract_id, tcg.contract_id),
+                           isnull(un_cont.union_local_id, tcg.union_local_id)
+-----------------------------------------------------------------------------------------
+
       --fringes and deductions
       SELECT timecard_header_id,
              invoice_num,
@@ -2185,35 +2284,40 @@ AS
                                                        AND tcd.is_deleted = 0
              LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                       AND tcha.is_deleted = 0
-             LEFT JOIN  (SELECT     tcf.timecard_header_id,
-                                    un_cont.contract_id,
-                                    un_cont.union_local_id,
-                                    tcd.timecard_day_id,
-                                    MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
-                         FROM       #tmp_tch_keys tchk
-                         INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
-                                                             AND tcf.is_deleted = 0
-                         INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
-                                                                   AND tcd.is_deleted = 0
-                         INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                                          AND frld.is_deleted = 0
-                         INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                                                AND sched_occ.is_deleted = 0
-                         INNER JOIN CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
-                                                                 AND sched.is_deleted = 0
-                         INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                                         AND un_cont.is_deleted = 0
-                         INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
-                                                                     AND tcg.union_local_id = un_cont.union_local_id
-                                                                     AND un_cont.is_deleted = 0
-                                                                     AND tcg.timecard_header_id = tchk.timecard_header_id
-                                                                     AND tcd.timecard_day_id = tcg.timecard_day_id
-                         WHERE      tcd.g_date >= frld.effective_date
-                         GROUP      BY
-                          tcf.timecard_header_id,
-                          un_cont.contract_id,
-                          un_cont.union_local_id,
-                          tcd.timecard_day_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
+             LEFT JOIN 
+			 
+			  --(SELECT     tcf.timecard_header_id,
+     --                               un_cont.contract_id,
+     --                               un_cont.union_local_id,
+     --                               tcd.timecard_day_id,
+     --                               MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
+     --                    FROM       #tmp_tch_keys tchk
+     --                    INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+     --                                                        AND tcf.is_deleted = 0
+     --                    INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+     --                                                              AND tcd.is_deleted = 0
+     --                    INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+     --                                                                     AND frld.is_deleted = 0
+     --                    INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+     --                                                                           AND sched_occ.is_deleted = 0
+     --                    INNER JOIN CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+     --                                                            AND sched.is_deleted = 0
+     --                    INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+     --                                                                    AND un_cont.is_deleted = 0
+     --                    INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
+     --                                                                AND tcg.union_local_id = un_cont.union_local_id
+     --                                                                AND un_cont.is_deleted = 0
+     --                                                                AND tcg.timecard_header_id = tchk.timecard_header_id
+     --                                                                AND tcd.timecard_day_id = tcg.timecard_day_id
+     --                    WHERE      tcd.g_date >= frld.effective_date
+     --                    GROUP      BY
+     --                     tcf.timecard_header_id,
+     --                     un_cont.contract_id,
+     --                     un_cont.union_local_id,
+     --                     tcd.timecard_day_id) 
+						  
+						  
+						  #temp_sq1 AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
                                                                                AND max_fringe_effective_date.contract_id = ucon.contract_id
                                                                                AND max_fringe_effective_date.union_local_id = ucon.union_local_id
                                                                                AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
@@ -2286,33 +2390,38 @@ AS
                                                     AND ps.is_deleted = 0
               LEFT JOIN  CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                        AND tcha.is_deleted = 0
-              LEFT JOIN  (SELECT     tcf.timecard_header_id,
-                                     isnull(un_cont.contract_id, tcg.contract_id) AS contract_id,
-                                     isnull(un_cont.union_local_id, tcg.union_local_id) AS union_local_id,
-                                     MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
-                          FROM       #tmp_tch_keys tchk
-                          INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
-                                                              AND tcf.is_deleted = 0
-                          INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
-                                                                    AND tcd.is_deleted = 0
-                          INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
-                                                                           AND frld.is_deleted = 0
-                          INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                                                 AND sched_occ.is_deleted = 0
-                          INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
-                                                                      AND tcd.timecard_day_id = tcg.timecard_day_id
-                                                                      AND tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
-                          LEFT JOIN  CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
-                                                                  AND sched.is_deleted = 0
-                          LEFT JOIN  CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                                          AND tcg.contract_id = un_cont.contract_id
-                                                                          AND tcg.union_local_id = un_cont.union_local_id
-                                                                          AND un_cont.is_deleted = 0
-                          WHERE      tcd.g_date >= frld.effective_date
-                          GROUP      BY
-                           tcf.timecard_header_id,
-                           isnull(un_cont.contract_id, tcg.contract_id),
-                           isnull(un_cont.union_local_id, tcg.union_local_id)) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tc_ded.timecard_header_id
+              LEFT JOIN  
+			  
+			  --(SELECT     tcf.timecard_header_id,
+     --                                isnull(un_cont.contract_id, tcg.contract_id) AS contract_id,
+     --                                isnull(un_cont.union_local_id, tcg.union_local_id) AS union_local_id,
+     --                                MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
+     --                     FROM       #tmp_tch_keys tchk
+     --                     INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+     --                                                         AND tcf.is_deleted = 0
+     --                     INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+     --                                                               AND tcd.is_deleted = 0
+     --                     INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+     --                                                                      AND frld.is_deleted = 0
+     --                     INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+     --                                                                            AND sched_occ.is_deleted = 0
+     --                     INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tchk.timecard_header_id
+     --                                                                 AND tcd.timecard_day_id = tcg.timecard_day_id
+     --                                                                 AND tcg.schedule_occupation_id = sched_occ.schedule_occupation_id
+     --                     LEFT JOIN  CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+     --                                                             AND sched.is_deleted = 0
+     --                     LEFT JOIN  CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+     --                                                                     AND tcg.contract_id = un_cont.contract_id
+     --                                                                     AND tcg.union_local_id = un_cont.union_local_id
+     --                                                                     AND un_cont.is_deleted = 0
+     --                     WHERE      tcd.g_date >= frld.effective_date
+     --                     GROUP      BY
+     --                      tcf.timecard_header_id,
+     --                      isnull(un_cont.contract_id, tcg.contract_id),
+     --                      isnull(un_cont.union_local_id, tcg.union_local_id)) 
+						   
+						   
+				#temp_sq2		   AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tc_ded.timecard_header_id
                                                                                                                AND max_fringe_effective_date.contract_id = isnull(ucon.contract_id,
                                                                                                                                                            max_tcg_sched_occ.contract_id)
                                                                                                                AND max_fringe_effective_date.union_local_id = isnull(ucon.union_local_id,
@@ -2328,6 +2437,7 @@ AS
         fringe_effective_date,
         contractid,
         unionid;
+
 
       SELECT     gross.*,
                  d.union_dues AS dues,
@@ -2612,6 +2722,7 @@ AS
                            MAX(gross_fringe_quantity) < 0) tf ON tf.timecard_header_id = tcg.timecard_header_id
                                                                  AND tf.schedule_occupation_id = tcg.schedule_occupation_id;
 
+	
       /*      UPDATE Tcg
             SET    pay_amount = iif(isnull(tf.schwg_fringe_quantity, 0) != 0, tf.schwg_fringe_quantity, Tcg.pay_amount)
             FROM   #tmp_gross_results tcg
@@ -2674,6 +2785,9 @@ AS
                un_cont.union_local_id,
                un_cont.union_contract_id) AS max_rg;
 
+				  -- SELECT COUNT(*) FROM #temp_sq
+
+
       SELECT     '02-feedtot' AS record_type,
                  CASE
                    WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
@@ -2734,7 +2848,8 @@ AS
                  CONVERT(DECIMAL(18, 2), 0) AS dues,
                  CONVERT(DECIMAL(18, 2), 0) AS deductions_401k,
                  CONVERT(DECIMAL(18, 2), 0) AS IAP,
-                 max_fringe_effective_date.fringe_effective_date AS fringe_effective_date
+                 max_fringe_effective_date.fringe_effective_date AS fringe_effective_date 
+				 --'03-05-2019' AS fringe_effective_date
       INTO       #tmp_fringe_results
       FROM       #tmp_tch_keys tchk
       INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
@@ -2792,34 +2907,39 @@ AS
                                        AND max_rg.contract_id = cont.contract_id
                                        AND max_rg.union_local_id = un.union_local_id
       LEFT JOIN  #tmp_inv_batches invb ON invb.invoice_num = inv.invoice_num
-      LEFT JOIN  (SELECT     tcf.timecard_header_id,
-                             un_cont.contract_id,
-                             un_cont.union_local_id,
-                             tcd.timecard_day_id,
-                             MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
-                  FROM       #tmp_tch_keys tchk
-                  INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
-                                                      AND tcf.is_deleted = 0
-                  INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
-                                                            AND tcd.is_deleted = 0
-                  INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
-                  INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
-                                                                         AND sched_occ.is_deleted = 0
-                  INNER JOIN CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
-                                                          AND sched.is_deleted = 0
-                  INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
-                                                                  AND un_cont.is_deleted = 0
-                  INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
-                                                              AND tcg.union_local_id = un_cont.union_local_id
-                                                              AND un_cont.is_deleted = 0
-                                                              AND tcg.timecard_header_id = tchk.timecard_header_id
-                                                              AND tcd.timecard_day_id = tcg.timecard_day_id
-                  WHERE      tcd.g_date >= frld.effective_date
-                  GROUP      BY
-                   tcf.timecard_header_id,
-                   tcd.timecard_day_id,
-                   un_cont.contract_id,
-                   un_cont.union_local_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
+      --LEFT JOIN  (SELECT     tcf.timecard_header_id,
+      --                       un_cont.contract_id,
+      --                       un_cont.union_local_id,
+      --                       tcd.timecard_day_id,
+      --                       MAX(COALESCE(frld.effective_date, tcd.g_date, CONVERT(DATE, GETDATE()))) AS fringe_effective_date
+      --            FROM       #tmp_tch_keys tchk
+      --            INNER JOIN CapsPay.Tc_Fringe tcf ON tchk.timecard_header_id = tcf.timecard_header_id
+      --                                                AND tcf.is_deleted = 0
+      --            INNER JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_day_id = tcf.timecard_day_id
+      --                                                      AND tcd.is_deleted = 0
+      --            INNER JOIN CapsPay.Fr_Fringe_Line_Detail frld ON frld.fr_fringe_line_id = tcf.fr_fringe_line_id
+      --            INNER JOIN CapsPay.Hg_Schedule_Occupation sched_occ ON sched_occ.schedule_occupation_id = isnull(tcf.schedule_occupation_id, tcd.schedule_occupation_id)
+      --                                                                   AND sched_occ.is_deleted = 0
+      --            INNER JOIN CapsPay.Hg_Schedule sched ON sched.schedule_id = sched_occ.schedule_id
+      --                                                    AND sched.is_deleted = 0
+      --            INNER JOIN CapsPay.Hg_Union_Contract un_cont ON un_cont.union_contract_id = sched.union_contract_id
+      --                                                            AND un_cont.is_deleted = 0
+      --            INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.contract_id = un_cont.contract_id
+      --                                                        AND tcg.union_local_id = un_cont.union_local_id
+      --                                                        AND un_cont.is_deleted = 0
+      --                                                        AND tcg.timecard_header_id = tchk.timecard_header_id
+      --                                                        AND tcd.timecard_day_id = tcg.timecard_day_id
+      --            WHERE      tcd.g_date >= frld.effective_date
+      --            GROUP      BY
+      --             tcf.timecard_header_id,
+      --             tcd.timecard_day_id,
+      --             un_cont.contract_id,
+      --             un_cont.union_local_id) AS max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
+      --                                                                     AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
+      --                                                                     AND max_fringe_effective_date.contract_id = cont.contract_id
+      --                                                                     AND max_fringe_effective_date.union_local_id = un.union_local_id
+
+	  LEFT JOIN  #temp_sq AS  max_fringe_effective_date ON max_fringe_effective_date.timecard_header_id = tcf.timecard_header_id
                                                                            AND max_fringe_effective_date.timecard_day_id = tcf.timecard_day_id
                                                                            AND max_fringe_effective_date.contract_id = cont.contract_id
                                                                            AND max_fringe_effective_date.union_local_id = un.union_local_id

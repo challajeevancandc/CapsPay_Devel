@@ -119,7 +119,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			invoiceGroup.setCreatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedOn(DateUtil.getFullDate());
 			invoiceGroup.setUpdatedBy(updateUser);
-			
+			invoiceGroup.setIsAchDebit(0);
 			if (invoiceGroup.getBankDdId() == null || invoiceGroup.getBankDdId() == 0) {
 				invoiceGroup.setBankDdId(null);
 			}
