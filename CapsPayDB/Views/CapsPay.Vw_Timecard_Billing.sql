@@ -45,7 +45,8 @@ AS
          updated_on AS Updated_On,
          updated_by AS Updated_By,
          temp_id AS Temp_Id,
-         'D' AS Line_Type
+         'D' AS Line_Type,
+		 0 AS Is_Tax_Relief
   FROM   Capspay.Tc_Timecard_Billing_Deduction
   UNION ALL
   SELECT timecard_billing_fee_id AS Timecard_Billing_Id,
@@ -88,7 +89,8 @@ AS
          updated_on,
          updated_by,
          temp_id,
-         line_type AS Line_Type
+         line_type AS Line_Type,
+		 0 AS Is_Tax_Relief
   FROM   Capspay.Tc_Timecard_Billing_Fee
   UNION ALL
   SELECT timecard_billing_tax_id AS Timecard_Billing_Id,
@@ -131,7 +133,8 @@ AS
          updated_on,
          updated_by,
          temp_id,
-         'T' AS Line_Type
+         'T' AS Line_Type,
+		 Is_Tax_Relief
   FROM   Capspay.Tc_Timecard_Billing_Tax
   UNION ALL
   SELECT timecard_billing_workers_comp_id AS Timecard_Billing_Id,
@@ -174,7 +177,8 @@ AS
          updated_on,
          updated_by,
          temp_id,
-         'W' AS Line_Type
+         'W' AS Line_Type,
+		 0 AS Is_Tax_Relief
   FROM   Capspay.Tc_Timecard_Billing_Workers_Comp
 
 
