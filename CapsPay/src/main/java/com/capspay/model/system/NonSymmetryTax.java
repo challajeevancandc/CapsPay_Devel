@@ -175,7 +175,7 @@ public class NonSymmetryTax implements Serializable {
 	@Column(name = "Is_Tax_Relief")
 	private Integer isTaxRelief;
 	
-	@Column(name = "Tax_Relief_Rate", precision = 9, scale = 2)
+	@Column(name = "Tax_Relief_Rate", precision = 9, scale = 6)
 	private BigDecimal taxReliefRate;
 	
 	@Column(name = "Tax_Relief_Effective_Date")

@@ -15,7 +15,7 @@ public interface InvoiceService {
 	
 	public Integer updateInvoiceGroupOnHold(String invoiceGroups, Integer isOnHold) throws Exception;
 	
-	public Integer updateAchDebit(Long invoiceGroupId);
+	public Integer updateAchDebit(Long invoiceGroupId, int status);
 	
 	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser);
 	

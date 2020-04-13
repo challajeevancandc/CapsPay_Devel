@@ -306,6 +306,7 @@ AS
                           Ig.is_check_reissue AS Ischeckreissue,
                           @V_Total_Ig_Count AS Totalcount,
 						  ig.Is_ACH_Debit AS isAchDebit,
+						  SWITCHOFFSET((Ig.ach_debit_date)  AT TIME ZONE 'Pacific Standard Time', '+00:00') AS achDebitDate,
 					 ig.Is_ACH_Debit_Approved AS isAchDebitApproved,
 					 ig.ACH_Debit_Approve_Date AS achDebitApprovedDate,
 					 ig.ACH_Debit_Approve_By AS achDebitApprovedBy,

@@ -66,6 +66,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	
 	// ACH
 	private int isAchDebit;
+	private String achDebitDate;
 	private int isAchDebitApproved;
 	private Date achDebitApprovedDate;
 	private int achDebitApprovedBy;
@@ -559,6 +560,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setIsInvoiceLockedForACHDebit(Integer isInvoiceLockedForACHDebit) {
 		this.isInvoiceLockedForACHDebit = isInvoiceLockedForACHDebit;
+	}
+
+	public String getAchDebitDate() {
+		return achDebitDate;
+	}
+
+	public void setAchDebitDate(String achDebitDate) {
+		this.achDebitDate = achDebitDate;
 	}
 
 }

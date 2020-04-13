@@ -28,7 +28,7 @@ public interface InvoiceDao {
 
 	public void detachInvoiceGroup(InvoiceGroup invoiceGroup);
 	
-	public Integer updateAchDebit(Long invoiceGroupId);
+	public Integer updateAchDebit(Long invoiceGroupId, int status);
 	
 	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser);
 	
