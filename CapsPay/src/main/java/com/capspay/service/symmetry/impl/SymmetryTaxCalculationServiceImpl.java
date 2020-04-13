@@ -1464,7 +1464,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		// Regular Pay
 		if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
-			
 			ste.setWages(TAX_CODE_FEDERAL, 
 					WageType.REGULAR, 
 					getHours(gtnData.getFedHours()),  // hours 
@@ -1493,95 +1492,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				gtnData.getFilingStatus() == null ? FederalFilingStatus.SINGLE: gtnData.getFilingStatus(), 
 						gtnData.getNumberExemptions(), gtnData.getIsRoundFwt() == 1, getMoney(gtnData.getAdditionalWh()), getMoney(gtnData.getYtdFitTaxes()), Money.zero());
 		
-		//ste.calculateTaxes();
-		//Exempting FICA and MED / MED2
-		//FICA and MEDI exempt
-        if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
-            Money fedWages = getMoney(gtnData.getFedWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue()));
-            //Fica
-            WageType fica = ste.setCustomWageType(new WageType ("FICA",100), "00-000-0000-FICA-000");
-            ste.setWages(GtnConstants.TAX_CODE_FICA,
-                    fica,
-                    getHours(gtnData.getFedHours()),  // hours
-                    fedWages,  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-        	ste.setCalculationMethod(GtnConstants.TAX_CODE_FICA, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
-            //ER Fica
-            WageType fica_ER = ste.setCustomWageType(new WageType ("ER_FICA",101), "00-000-0000-ER_FICA-000");
-            ste.setWages("00-000-0000-ER_FICA-000",
-                    fica_ER,
-                    getHours(gtnData.getFedHours()),  // hours
-                    fedWages,  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-            ste.setCalculationMethod("00-000-0000-ER_FICA-000", CalcMethod.ANNUALIZED, CalcMethod.FLAT);
-           
-            //MEDI
-            WageType medi = ste.setCustomWageType(new WageType ("MEDI",102), "00-000-0000-MEDI%");
-            ste.setWages("00-000-0000-MEDI%",
-                    medi,
-                    getHours(gtnData.getFedHours()),  // hours
-                    fedWages,  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-            
-            ste.setCalculationMethod("00-000-0000-MEDI%", CalcMethod.ANNUALIZED, CalcMethod.FLAT);
-            //ER Fica
-            WageType medi_ER = ste.setCustomWageType(new WageType ("ER_MEDI",103), "00-000-0000-ER_MEDI-000");
-            ste.setWages("00-000-0000-ER_MEDI-000",
-                    medi_ER,
-                    getHours(gtnData.getFedHours()),  // hours
-                    fedWages,  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-            ste.setCalculationMethod("00-000-0000-ER_MEDI-000", CalcMethod.ANNUALIZED, CalcMethod.FLAT);
-        }
-       
-        // Bonus Pay
-        if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) > 0) {
-            //Fica
-            WageType fica = ste.setCustomSupplementalWageType(new WageType ("FICA",100), "00-000-0000-FICA-000");
-            ste.setWages(GtnConstants.TAX_CODE_FICA,
-                    fica,
-                    getHours(gtnData.getFedHours()),  // hours
-                    getMoney(gtnData.getFedSupplementalWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-            //ER Fica
-            WageType fica_ER = ste.setCustomSupplementalWageType(new WageType ("ER_FICA",101), "00-000-0000-ER_FICA-000");
-            ste.setWages("00-000-0000-ER_FICA-000",
-                    fica_ER,
-                    getHours(gtnData.getFedHours()),  // hours
-                    getMoney(gtnData.getFedSupplementalWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-           
-            //MEDI
-            WageType medi = ste.setCustomSupplementalWageType(new WageType ("MEDI",102), "00-000-0000-MEDI%");
-            ste.setWages("00-000-0000-MEDI%",
-                    medi,
-                    getHours(gtnData.getFedHours()),  // hours
-                    getMoney(gtnData.getFedSupplementalWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-            //ER Fica
-            WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ER_MEDI",103), "00-000-0000-ER_MEDI-000");
-            ste.setWages("00-000-0000-ER_MEDI-000",
-                    medi_ER,
-                    getHours(gtnData.getFedHours()),  // hours
-                    getMoney(gtnData.getFedSupplementalWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),  // wages
-                    Money.zero(),                       // MTD
-                    Money.zero(),                       // QTD
-                    getMoney(gtnData.getYtdFitWages())); // YTD
-        }
 		
 		ste.setFICAParameters(gtnData.getIsExemptFica() == 1, gtnData.getIsExemptFicaEmployer() == 1, getMoney(gtnData.getYtdFicaTaxes()), getMoney(gtnData.getYtdErFicaTaxes()), false);
 		
