@@ -636,16 +636,9 @@ AS
 
       IF OBJECT_ID('tempdb..#empmaxrecord') IS NOT NULL
         DROP TABLE #empmaxrecord;
-
-      SELECT mr.eor_employee_id,
-             mr.client_sick_time_pool_id,
-             mr.client_id,
-             mr.work_state,
-             mr.city,
-             t.rownum
-      INTO   #empmaxrecord
-      FROM   #tmp_final_data t
-      JOIN   (SELECT eor_employee_id,
+WITH mr
+AS
+(SELECT eor_employee_id,
                      isnull(client_sick_time_pool_id, 0) AS Client_Sick_Time_Pool_Id,
                      iif(client_sick_time_pool_id IS NOT NULL, 0, client_id) AS Client_Id,
                      work_state,
@@ -657,7 +650,16 @@ AS
                eor_employee_id,
                iif(client_sick_time_pool_id IS NOT NULL, 0, client_id),
                work_state,
-               city) AS mr ON mr.eor_employee_id = t.eor_employee_id
+               city)
+      SELECT mr.eor_employee_id,
+             mr.client_sick_time_pool_id,
+             mr.client_id,
+             mr.work_state,
+             mr.city,
+             t.rownum
+      INTO   #empmaxrecord
+      FROM   #tmp_final_data t
+      JOIN   mr ON mr.eor_employee_id = t.eor_employee_id
                               AND isnull(mr.client_id, 0) = iif(t.client_sick_time_pool_id IS NOT NULL, 0, t.client_id)
                               AND isnull(mr.client_sick_time_pool_id, 0) = isnull(t.client_sick_time_pool_id, 0)
                               AND mr.work_state = t.work_state
@@ -748,10 +750,9 @@ AS
                                                                       AND tcha.is_deleted = 0
                  WHERE  isnull(tcha.is_negative_adjustment, 0) = 1)
         BEGIN
-            UPDATE Zf
-            SET    zf.work_end_date = a.work_end_date
-            FROM   #zz_hourly_cards_list_final zf
-                   JOIN (SELECT    tcf.client_id,
+		;WITH workenddate
+		AS
+        (SELECT    tcf.client_id,
                                    tcf.eor_employee_id,
                                    tcf.rule_id,
                                    MAX(tcf.work_end_date) AS Work_End_Date
@@ -762,7 +763,11 @@ AS
                          GROUP     BY
                           tcf.client_id,
                           tcf.eor_employee_id,
-                          tcf.rule_id) AS a ON a.client_id = zf.client_id
+                          tcf.rule_id)
+            UPDATE Zf
+            SET    zf.work_end_date = a.work_end_date
+            FROM   #zz_hourly_cards_list_final zf
+                   JOIN workenddate AS a ON a.client_id = zf.client_id
                                                AND a.eor_employee_id = zf.eor_employee_id
                                                AND a.rule_id = zf.rule_id;
         END;
@@ -812,11 +817,11 @@ AS
         fdata.client_sick_time_pool_id,
         wdata.rule_id,
         fdata.work_state,
-        fdata.city
+        fdata.city;
 
-      UPDATE Pws
-      SET    pws.work_start_date = fempwd.work_start_date
-      FROM   (SELECT client_id,
+		;WITH fempwd
+		AS
+        (SELECT client_id,
                      eor_employee_id,
                      work_state,
                      city,
@@ -827,27 +832,20 @@ AS
                client_id,
                eor_employee_id,
                work_state,
-               city) fempwd
+               city)
+
+      UPDATE Pws
+      SET    pws.work_start_date = fempwd.work_start_date
+      FROM   fempwd
              JOIN #tmp_prev_work_start_date pws ON fempwd.client_id = pws.client_id
                                                    AND fempwd.eor_employee_id = pws.eor_employee_id
                                                    AND fempwd.work_state = pws.work_state
                                                    AND isnull(fempwd.city, '') = isnull(pws.city, '')
-      WHERE  Pws.work_start_date != fempwd.work_start_date
+      WHERE  Pws.work_start_date != fempwd.work_start_date;
 
-      SELECT client_id,
-             client_sick_time_pool_id,
-             eor_employee_id,
-             pool_sick_time_accrual_rule_id,
-             client_employee_sick_time_accrual_id,
-             client_sick_time_rule_id,
-             rule_id,
-             work_state,
-             isnull(city, '') AS city,
-             SUM(a.numberofworkdays) AS numberOfWorkDays,
-             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,
-             SUM(sick_time_hours) AS total_worked_hours
-      INTO   #empdays
-      FROM   (SELECT client_id,
+	  ;WITH consolworkdays
+	  AS
+      (SELECT client_id,
                      client_sick_time_pool_id,
                      eor_employee_id,
                      pool_sick_time_accrual_rule_id,
@@ -873,7 +871,22 @@ AS
                      work_state,
                      city
               FROM   #employee_work_days_final
-              WHERE  is_deleted = 0) AS a
+              WHERE  is_deleted = 0)
+
+      SELECT client_id,
+             client_sick_time_pool_id,
+             eor_employee_id,
+             pool_sick_time_accrual_rule_id,
+             client_employee_sick_time_accrual_id,
+             client_sick_time_rule_id,
+             rule_id,
+             work_state,
+             isnull(city, '') AS city,
+             SUM(a.numberofworkdays) AS numberOfWorkDays,
+             SUM(totalnumberofworkdays) AS totalNumberOfWorkDays,
+             SUM(sick_time_hours) AS total_worked_hours
+      INTO   #empdays
+      FROM   consolworkdays AS a
       GROUP  BY
         client_id,
         client_sick_time_pool_id,
@@ -883,12 +896,10 @@ AS
         pool_sick_time_accrual_rule_id,
         client_employee_sick_time_accrual_id,
         client_sick_time_rule_id,
-        rule_id
+        rule_id;
 
-      UPDATE Empd
-             SET empd.total_worked_hours = a.total_worked_hours
-      FROM   #empdays empd
-             JOIN (SELECT client_id,
+		WITH employeehours
+		AS (SELECT client_id,
                           eor_employee_id,
                           --rule_id,
                           work_state,
@@ -900,19 +911,22 @@ AS
                     eor_employee_id,
                     --rule_id,
                     work_state,
-                    city) a ON empd.eor_employee_id = a.eor_employee_id
+                    city)
+
+      UPDATE Empd
+             SET empd.total_worked_hours = a.total_worked_hours
+      FROM   #empdays empd
+             JOIN employeehours a ON empd.eor_employee_id = a.eor_employee_id
                                AND empd.client_id = a.client_id
                                /*
                                /*this condition is failing when work dates prior to effective date, so switching to work_state and city join*/
                                AND empd.rule_id=a.rule_id*/
                                AND empd.work_state = a.work_state
-                               AND empd.city = a.city
+                               AND empd.city = a.city;
 
-      UPDATE Empd
-             SET empd.numberOfWorkDays = a.numberOfWorkDays,
-			 empd.totalNumberOfWorkDays = a.totalNumberOfWorkDays
-      FROM   #empdays empd
-             JOIN (SELECT client_id,
+	  ;WITH employeeworkdays
+	  AS
+      (SELECT client_id,
                           eor_employee_id,
                           --rule_id,
                           work_state,
@@ -925,19 +939,22 @@ AS
                     eor_employee_id,
                     --rule_id,
                     work_state,
-                    city) a ON empd.eor_employee_id = a.eor_employee_id
+                    city)
+
+      UPDATE Empd
+             SET empd.numberOfWorkDays = a.numberOfWorkDays,
+			 empd.totalNumberOfWorkDays = a.totalNumberOfWorkDays
+      FROM   #empdays empd
+             JOIN employeeworkdays a ON empd.eor_employee_id = a.eor_employee_id
                                AND empd.client_id = a.client_id
                                /*
                                /*this condition is failing when work dates prior to effective date, so switching to work_state and city join*/
                                AND empd.rule_id=a.rule_id*/
                                AND empd.work_state = a.work_state
                                AND empd.city = a.city;
-
-      UPDATE Empd
-             SET empd.numberOfWorkDays = a.numberOfWorkDays,
-			 empd.totalNumberOfWorkDays = a.totalNumberOfWorkDays
-      FROM   #empdays empd
-             JOIN (SELECT client_sick_time_pool_id,
+	;WITH poolemployeeworkdays
+	AS
+    (SELECT client_sick_time_pool_id,
                           eor_employee_id,
                           --rule_id,
                           work_state,
@@ -950,7 +967,13 @@ AS
                     eor_employee_id,
                     --rule_id,
                     work_state,
-                    city) a ON empd.eor_employee_id = a.eor_employee_id
+                    city)
+
+      UPDATE Empd
+             SET empd.numberOfWorkDays = a.numberOfWorkDays,
+			 empd.totalNumberOfWorkDays = a.totalNumberOfWorkDays
+      FROM   #empdays empd
+             JOIN poolemployeeworkdays a ON empd.eor_employee_id = a.eor_employee_id
                                AND empd.client_sick_time_pool_id = a.client_sick_time_pool_id
                                /*
                                /*this condition is failing when work dates prior to effective date, so switching to work_state and city join*/
@@ -1004,15 +1027,9 @@ AS
                                 AND isnull(t1.client_sick_time_rule_id, 0) = isnull(t3.client_sick_time_rule_id, 0)
                                 AND t1.rule_id = t3.rule_id
       WHERE      ee.is_deleted = 0;
-
-      UPDATE Twfd
-      SET    twfd.first_worked_date = COALESCE(prevpool.work_start_date, fwdpool.work_start_date, Twfd.first_worked_date)
-      FROM   #tmp_weekly_final_data twfd
-             LEFT JOIN #tmp_prev_work_start_date prevpool ON prevpool.eor_employee_id = twfd.eor_employee_id
-                                                             AND prevpool.client_id = twfd.client_id
-                                                             AND prevpool.work_state = twfd.work_state
-                                                             AND prevpool.city = twfd.city
-             LEFT JOIN (SELECT client_id,
+	  ;WITH fwdpool
+	  AS
+      (SELECT client_id,
                                eor_employee_id,
                                work_state,
                                city,
@@ -1023,7 +1040,15 @@ AS
                          client_id,
                          eor_employee_id,
                          work_state,
-                         city) fwdpool ON fwdpool.eor_employee_id = twfd.eor_employee_id
+                         city)
+      UPDATE Twfd
+      SET    twfd.first_worked_date = COALESCE(prevpool.work_start_date, fwdpool.work_start_date, Twfd.first_worked_date)
+      FROM   #tmp_weekly_final_data twfd
+             LEFT JOIN #tmp_prev_work_start_date prevpool ON prevpool.eor_employee_id = twfd.eor_employee_id
+                                                             AND prevpool.client_id = twfd.client_id
+                                                             AND prevpool.work_state = twfd.work_state
+                                                             AND prevpool.city = twfd.city
+             LEFT JOIN fwdpool ON fwdpool.eor_employee_id = twfd.eor_employee_id
                                           AND fwdpool.client_id = twfd.client_id
                                           AND fwdpool.work_state = twfd.work_state
                                           AND fwdpool.city = twfd.city
@@ -1055,12 +1080,9 @@ AS
                                                    curyear
                                                END
                                         FROM   #tmpyear);
-
-      UPDATE Rg
-      SET    rg.first_start_date = zf.work_start_date,
-             rg.dg = isnull(DATEDIFF(DAY, Rg.last_worked_date, zf.work_start_date), 1)
-      FROM   #tmp_for_rehiregapcheck_pool rg
-             JOIN (SELECT client_sick_time_pool_id,
+	;WITH zf
+	AS
+    (SELECT client_sick_time_pool_id,
                           eor_employee_id,
                           rule_id,
                           MIN(work_start_date) AS work_start_date
@@ -1068,7 +1090,12 @@ AS
                    GROUP  BY
                     client_sick_time_pool_id,
                     eor_employee_id,
-                    rule_id) zf ON zf.client_sick_time_pool_id = rg.client_sick_time_pool_id
+                    rule_id)
+      UPDATE Rg
+      SET    rg.first_start_date = zf.work_start_date,
+             rg.dg = isnull(DATEDIFF(DAY, Rg.last_worked_date, zf.work_start_date), 1)
+      FROM   #tmp_for_rehiregapcheck_pool rg
+             JOIN zf ON zf.client_sick_time_pool_id = rg.client_sick_time_pool_id
                                    AND zf.eor_employee_id = rg.eor_employee_id
                                    AND rg.rule_id = zf.rule_id
       WHERE  YEAR(first_start_date) != (SELECT CASE
@@ -1131,12 +1158,10 @@ AS
                GROUP  BY
                 cl.client_sick_time_pool_id,
                 sw.eor_employee_id,
-                sw.rule_id)
-      UPDATE Org
-      SET    org.last_worked_date = a.last_worked_date,
-             org.dg = isnull(DATEDIFF(DAY, a.last_worked_date, Org.first_start_date), 1)
-      FROM   #tmp_for_rehiregapcheck_pool org
-             JOIN (SELECT sw.client_sick_time_pool_id,
+                sw.rule_id),
+	lastworkeddatedetails
+	AS
+    (SELECT sw.client_sick_time_pool_id,
                           sw.eor_employee_id,
                           sw.rule_id,
                           sw.last_worked_date AS Last_Worked_Date
@@ -1150,9 +1175,14 @@ AS
                                        AND NOT EXISTS (SELECT 1
                                                      FROM   #tmpyear
                                                      WHERE  iteration = 1
-                                                            AND prev_data = 1)*/) AS a ON org.client_sick_time_pool_id = a.client_sick_time_pool_id
-                                                                                                       AND org.eor_employee_id = a.eor_employee_id
-                                                                                                       AND org.rule_id = a.rule_id;
+                                                            AND prev_data = 1)*/)
+      UPDATE Org
+      SET    org.last_worked_date = a.last_worked_date,
+             org.dg = isnull(DATEDIFF(DAY, a.last_worked_date, Org.first_start_date), 1)
+      FROM   #tmp_for_rehiregapcheck_pool org
+             JOIN lastworkeddatedetails AS a ON org.client_sick_time_pool_id = a.client_sick_time_pool_id
+                                            AND org.eor_employee_id = a.eor_employee_id
+                                            AND org.rule_id = a.rule_id;
 
 	UPDATE rg SET rg.first_start_date=empd.work_start_date,
 				  rg.dg = isnull(DATEDIFF(DAY, rg.last_worked_date, empd.work_start_date), 1)
@@ -1182,10 +1212,9 @@ AS
 	AND rg.eor_employee_id=empd.eor_employee_id AND rg.rule_id=empd.rule_id
 	WHERE empd.is_rehire=1 AND empd.is_current_hours=1 AND rg.last_worked_date!=empd.work_end_date;
 
-      UPDATE Wf
-      SET    wf.first_worked_date = fempwd.work_start_date
-      FROM   #tmp_weekly_final_data wf
-             JOIN (SELECT client_id,
+	;WITH consolfempwd
+	AS
+    (SELECT client_id,
                           eor_employee_id,
                           work_state,
                           city,
@@ -1209,7 +1238,11 @@ AS
                    GROUP  BY
                     client_id,
                     eor_employee_id,
-                    work_state) AS fempwd ON fempwd.client_id = wf.client_id
+                    work_state)
+      UPDATE Wf
+      SET    wf.first_worked_date = fempwd.work_start_date
+      FROM   #tmp_weekly_final_data wf
+             JOIN consolfempwd AS fempwd ON fempwd.client_id = wf.client_id
                                        AND wf.eor_employee_id = fempwd.eor_employee_id
                                        AND fempwd.work_state = wf.work_state
                                        AND fempwd.city = wf.city
