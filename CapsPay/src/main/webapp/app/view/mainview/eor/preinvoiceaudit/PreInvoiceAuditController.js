@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
 		var achDebitBtn = me.lookupReference('achDebitBtn');
+		var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
 		var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
 		var achDebitNoteBtn = me.lookupReference('achDebitNoteBtn');
 		var approvedUserId = me.lookupReference('approvedUserId');
@@ -67,6 +68,16 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			achDebitBtn.enable();
 		} else {
 			achDebitBtn.disable();
+		}
+		
+		if(Permission.getIsMasterAdmin() 
+				&& selectedRecord.isAchDebit == 1 
+				&& selectedRecord.invoiceGroupStatus != 'Sent to GL'
+				&& selectedRecord.isInvoiceLockedForACHDebit == 0
+				&& Helper.checkTimeBefore430(selectedRecord.achDebitDate) == true ) {
+			achDebitBtnUnclick.enable();
+		} else {
+			achDebitBtnUnclick.disable();
 		}
 		
 		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 1) {
@@ -155,7 +166,40 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			}
 		});
 	},
-	
+	onACHDebitBtnUnClick : function() {
+		var me = this;
+		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;
+		var invoiceGroupData = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		if(Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == false 
+				|| invoiceGroupData.invoiceGroupStatus == 'Sent to GL'
+				|| invoiceGroupData.isInvoiceLockedForACHDebit == 1) {
+			Ext.Msg.show({
+				title : 'Error',
+				msg : 'Unclick COD not allowed',
+				icon : Ext.Msg.INFO,
+				buttons : Ext.Msg.OK
+			});
+			return;
+		}
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId
+		};
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to Unclick ACH Debit?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					me.updateACHDebit('invoiceController/updateAchDebitUnclick', paramsObject);
+					me.lookupReference('achDebitBtn').enable();
+					me.lookupReference('achDebitNoteBtn').enable();
+				} else {
+					return;
+				}
+			}
+		});
+	},
 	onACHDebitApprovedBtnClick : function() {
 		var me = this;
 		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;

@@ -109,10 +109,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	}
 	
 	@Override
-	public Integer updateAchDebit(Long invoiceGroupId) {
+	public Integer updateAchDebit(Long invoiceGroupId, int status) {
 		logger.info("InvoiceServiceImpl -> updateAchDebit");
 		try {
-			return invoiceDao.updateAchDebit(invoiceGroupId);
+			return invoiceDao.updateAchDebit(invoiceGroupId, status);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

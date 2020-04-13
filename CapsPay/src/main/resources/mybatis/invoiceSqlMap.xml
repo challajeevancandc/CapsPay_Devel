@@ -90,7 +90,9 @@
 			is_executive_pay AS isExecutivePay,
 			is_prior_year_w2 AS isPriorYearW2,
 			is_adjusted_pre_close_w2 AS isAdjustedPreCloseW2,
-			Dd_Effective_Date AS ddEffectiveDate
+			Dd_Effective_Date AS ddEffectiveDate,
+            Is_Invoice_Locked_For_ACH_Debit AS isInvoiceLockedForACHDebit,
+            is_ach_debit AS isAchDebit
 		FROM CapsPay.pr_invoice_group
 		WHERE invoice_group_id = #{invoiceGroupId}
 		AND is_deleted = 0; 		 
@@ -113,12 +115,22 @@
 		EXEC capspay.usp_post_gtn_by_invg #{invoiceGroupId, mode=INOUT}, #{isFinalized, mode=INOUT}, #{updateUser, mode=INOUT}, #{procedureReturnCode, mode=INOUT}, #{errorMessage, mode=INOUT};
 	</select>
 	
-	<update id="updateAchDebit" parameterType="java.lang.Long">
+	<update id="updateAchDebit" parameterType="java.util.Map">
 		UPDATE Capspay.Pr_Invoice_Group
-		SET     is_ach_debit = 1,
+		SET     is_ach_debit = #{achDebitStatus},
         		ach_debit_date = GETDATE()
 		WHERE  invoice_group_id = #{invoiceGroupId};	
 	</update>
+	
+	<update id="updateAchDebitRevert" parameterType="java.util.Map">
+		UPDATE Capspay.Pr_Invoice_Group
+		SET     is_ach_debit = 0,
+        		ach_debit_date = NULL
+		WHERE  invoice_group_id = #{invoiceGroupId};	
+	</update>
+	
+	
+	
 	
 	<update id="achDebitApprove" parameterType="java.util.Map">
 		UPDATE Capspay.Pr_Invoice_Group
