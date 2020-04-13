@@ -1297,16 +1297,86 @@ AS
             work_state,
             city
 
+		SELECT DISTINCT 
+				 client_sick_time_pool_id,
+				 client_id,
+                 eor_employee_id,
+                 work_state,
+                 city,
+                 rule_id,
+				 work_start_date,
+				 work_end_date,
+				 is_current_hours,
+				 is_negative_line,
+				 0 AS numberOfWorkDays,
+				 0 AS totalNumberOfWorkDays
+				 INTO #employee_work_days_final_distinct
+          FROM   #employee_work_days_final
+		  WHERE is_deleted=0
+
+          SELECT client_id,
+                 eor_employee_id,
+                 work_state,
+                 city,
+                 rule_id,
+                 SUM(CASE
+                       WHEN is_current_hours = 0 THEN
+                         CASE
+                           WHEN is_negative_line = 1 THEN
+                             (DATEDIFF(DAY, work_start_date, work_end_date)
+                              + 1) * -1
+                           ELSE
+                             DATEDIFF(DAY, work_start_date, work_end_date)
+                             + 1
+                         END
+                       ELSE
+                         0
+                     END) AS numberOfWorkDays,
+                 SUM(CASE
+                       WHEN is_negative_line = 1 THEN
+                         (DATEDIFF(DAY, work_start_date, work_end_date)
+                          + 1) * -1
+                       ELSE
+                         DATEDIFF(DAY, work_start_date, work_end_date)
+                         + 1
+                     END) AS totalNumberOfWorkDays
+          INTO   #work_days
+          FROM   #employee_work_days_final_distinct
+          GROUP  BY
+            client_id,
+            eor_employee_id,
+            work_state,
+            city,
+            rule_id
+
           SELECT client_sick_time_pool_id,
                  eor_employee_id,
                  work_state,
                  city,
                  rule_id,
-                 SUM(numberofworkdays) AS numberOfWorkDays,
-                 SUM(totalnumberofworkdays) AS totalNumberOfWorkDays
+                 SUM(CASE
+                       WHEN is_current_hours = 0 THEN
+                         CASE
+                           WHEN is_negative_line = 1 THEN
+                             (DATEDIFF(DAY, work_start_date, work_end_date)
+                              + 1) * -1
+                           ELSE
+                             DATEDIFF(DAY, work_start_date, work_end_date)
+                             + 1
+                         END
+                       ELSE
+                         0
+                     END) AS numberOfWorkDays,
+                 SUM(CASE
+                       WHEN is_negative_line = 1 THEN
+                         (DATEDIFF(DAY, work_start_date, work_end_date)
+                          + 1) * -1
+                       ELSE
+                         DATEDIFF(DAY, work_start_date, work_end_date)
+                         + 1
+                     END) AS totalNumberOfWorkDays
           INTO   #pool_work_days
-          FROM   #employee_work_days_final
-          WHERE  is_deleted = 0
+          FROM   #employee_work_days_final_distinct
           GROUP  BY
             client_sick_time_pool_id,
             eor_employee_id,
