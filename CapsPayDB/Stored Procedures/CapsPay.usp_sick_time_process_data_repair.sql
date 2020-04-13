@@ -114,7 +114,7 @@ AS
 AS
 (Select tch.timecard_header_id
 FROM   #emp emp
-			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = tch.eor_employee_id
+			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
 						AND ps.is_deleted = 0
 			JOIN CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
 			and tch.is_deleted=0                                                   
@@ -132,7 +132,7 @@ FROM   #emp emp
 UNION ALL
 Select tch.timecard_header_id
 FROM   #emp emp
-			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = tch.eor_employee_id
+			JOIN CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = emp.eor_employee_id
 						AND ps.is_deleted = 0
 			JOIN CapsPay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
 			and tch.is_deleted=0                                                   
