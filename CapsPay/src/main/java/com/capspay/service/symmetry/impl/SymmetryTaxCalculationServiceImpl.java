@@ -1605,16 +1605,30 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ste.setMedicareParameters(gtnData.getIsExemptMedi() == 1, getMoney(gtnData.getYtdMediTaxes()));
 
 		if (gtnData.getIsExemptFuta() == 0) {
-			ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
-					new Hours(gtnData.getFedHours()), //0.00 #346 taxEngine
-					getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())),
-					Money.zero(),																	//MTD
-					Money.zero(),																	//QTD
-					getMoney(gtnData.getYtdErFutaCalculatedOn()));	
+			if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+				ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
+						new Hours(gtnData.getFedHours()), //0.00 #346 taxEngine
+						getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),
+						Money.zero(),																	//MTD
+						Money.zero(),																	//QTD
+						getMoney(gtnData.getYtdErFutaCalculatedOn()));	
 
-			ste.setUnemployment(TAX_CODE_FEDERAL, 
-					new Rate(gtnData.getFutaRate()), // FUTA Rate 
-					false);							 // Exempt										
+				ste.setUnemployment(TAX_CODE_FEDERAL, 
+						new Rate(gtnData.getFutaRate()), // FUTA Rate 
+						false);	
+			} else {
+				ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
+						new Hours(gtnData.getFedHours()), //0.00 #346 taxEngine
+						getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())),
+						Money.zero(),																	//MTD
+						Money.zero(),																	//QTD
+						getMoney(gtnData.getYtdErFutaCalculatedOn()));	
+
+				ste.setUnemployment(TAX_CODE_FEDERAL, 
+						new Rate(gtnData.getFutaRate()), // FUTA Rate 
+						false);	
+			}
+									 // Exempt										
 		}
 		
 		loadFederalMiscellaneousParams(ste, gtnData);		
