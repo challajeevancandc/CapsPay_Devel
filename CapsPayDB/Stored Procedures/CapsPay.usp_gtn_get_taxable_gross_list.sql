@@ -296,7 +296,7 @@ AS
                                 ELSE
                                   tcg.pay_units
                               END) AS sumActualWorkHours,
-                          SUM(tcg.pay_amount) AS sumTaxableAmount,
+                         SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then 0 else  tcg.pay_amount end) AS sumTaxableAmount,
                           @V_num_Of_Inv AS numberOfInvoicesInInvoiceGroup,
                           tcg.is_worked_hours AS isWorkedHours
           FROM            Capspay.Pr_Invoice_Group ig
