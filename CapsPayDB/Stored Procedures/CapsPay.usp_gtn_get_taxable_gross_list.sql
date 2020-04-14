@@ -304,7 +304,7 @@ AS
                                 ELSE
                                   tcg.pay_units
                               END) AS sumActualWorkHours,
-                          SUM(tcg.pay_amount) AS sumTaxableAmount,
+                         SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then 0 else  tcg.pay_amount end) AS sumTaxableAmount,
 						  SUM(CASE
 						       WHEN tcg.isFicaAndMedExempt = 1 THEN
 							    tcg.pay_amount
