@@ -3937,7 +3937,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	loadEorEmployeeDirectDepositTabList : function() {
 		var me = this;
 		var isPaperlessCheckstub = 0;
-		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 		var eorEmployeeDirectDepositStore = me.getStore('eorEmployeeDirectDepositListTab');
 		me.deletedDirectDepositRecords = [];
 		if (me.lookupReference('eorEmployeeId').getValue()) {
@@ -3947,9 +3946,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			eorEmployeeDirectDepositStore.load();
 		}
 		var recordCount = eorEmployeeDirectDepositStore.getCount();
-		for (var i = 0; i < recordCount; i++ ) {
-			var record = eorEmployeeDirectDepositStore.getAt(i);
-				isPaperlessCheckstub = record.get('isPaperlessCheckStub');
+		if(recordCount > 0) {
+		 isPaperlessCheckstub = eorEmployeeDirectDepositStore.getAt(0).get('isPaperlessCheckStub');
 		}
 		if(isPaperlessCheckstub == 1){
 		me.lookupReference('isPaperlessCheckStubCb').setValue(1);
@@ -4097,33 +4095,27 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Helper.showMessage('Payment Error', "No more than 3 order of payments can be added", null, Ext.MessageBox.INFO);
 			return false;
 		}
+		
 		if (recordCount > 0) {
+			var totalPercent = 0;
 			var availBal = 1.00;
 			var splitBy = null;
 			for (var i = 0; i < recordCount; i++ ) {
 				var record = directDepositListStore.getAt(i);
 				splitBy = record.get('splitBy');
-				if (splitBy == 'F' && record.get('limitAmount')==0.00) {
-					availBal =  record.get('limitAmount');
-				}
-			}		
-			if (availBal != 0.00 && splitBy == 'F') {
-				Helper.showMessage('Payment Error', "The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.", null, Ext.MessageBox.INFO);
-				return false;
-			}
-		}
-		if (recordCount > 0) {
-			var totalPercent = 0;
-			var splitBy = null;
-			for (var i = 0; i < recordCount; i++ ) {
-				var record = directDepositListStore.getAt(i);
-				if (record.get('splitBy') == 'P') {
+				if (splitBy == 'P') {
 					totalPercent = totalPercent + record.get('percentAmount');
-					splitBy = 'P';
+				}
+				else if (splitBy == 'F' && record.get('limitAmount')==0.00) {
+					availBal =  record.get('limitAmount');
 				}
 			}		
 			if (totalPercent != 100 && splitBy == 'P') {
 				Helper.showMessage('Payment Error', "Check your percentages. Please make sure the percentage amounts add up to 100%", null, Ext.MessageBox.INFO);
+				return false;
+			}
+			if (availBal != 0.00 && splitBy == 'F') {
+				Helper.showMessage('Payment Error', "The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.", null, Ext.MessageBox.INFO);
 				return false;
 			}
 		}
