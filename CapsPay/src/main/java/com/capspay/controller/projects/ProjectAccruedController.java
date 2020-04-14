@@ -10,12 +10,14 @@ import java.util.List;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.io.IOUtils;
+import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFCellStyle;
 import org.apache.poi.hssf.usermodel.HSSFFont;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
+import org.apache.poi.ss.usermodel.CellStyle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,12 +110,13 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			String sortDirection="asc";
 			String filter = null;
 
-			
+
 
 			ProjectAccruedDtoList = projectAccruedService.getProjectProjectAccruedList(projectId, startOfWeekFrom, startOfWeekTo, fringeTypeId, showPendingBatches, filter, sortColumn, sortDirection, startIndex, pageSize);
-			
-			
 
+
+			CellStyle cellstyle = workbook.createCellStyle();
+			cellstyle.setDataFormat(workbook.createDataFormat().getFormat("0.00"));
 			logger.info("ProjectAccruedDtoList    :    " + ProjectAccruedDtoList.size());
 			for(int i=0; i < ProjectAccruedDtoList.size() - 1; i++) {
 				HSSFRow rowObj = sheet.createRow((short)(i+1));
@@ -125,9 +128,32 @@ public class ProjectAccruedController extends ErrorHandlingController {
 				rowObj.createCell(5).setCellValue(ProjectAccruedDtoList.get(i).getBatchNumber());
 				rowObj.createCell(6).setCellValue(ProjectAccruedDtoList.get(i).getFromDate());
 				rowObj.createCell(7).setCellValue(ProjectAccruedDtoList.get(i).getToDate());
-				rowObj.createCell(8).setCellValue(ProjectAccruedDtoList.get(i).getAmount());
-				rowObj.createCell(9).setCellValue(ProjectAccruedDtoList.get(i).getPaidHnw());
-				rowObj.createCell(10).setCellValue(ProjectAccruedDtoList.get(i).getPayoutBalance());
+				HSSFCell  cellAccount = rowObj.createCell(8);
+				if(ProjectAccruedDtoList.get(i).getAmount() != null 
+						&& !ProjectAccruedDtoList.get(i).getAmount().isEmpty()) {
+					cellAccount.setCellValue(Double.parseDouble(ProjectAccruedDtoList.get(i).getAmount()));
+				} else {
+					cellAccount.setCellValue(0.0F);
+				}
+				cellAccount.setCellStyle(cellstyle);
+
+				HSSFCell  cellHnw = rowObj.createCell(9);
+				if(ProjectAccruedDtoList.get(i).getPaidHnw() != null 
+						&& !ProjectAccruedDtoList.get(i).getPaidHnw().isEmpty() ) {
+					cellHnw.setCellValue(Double.parseDouble(ProjectAccruedDtoList.get(i).getPaidHnw()));
+				} else {
+					cellHnw.setCellValue(0.0F);
+				}
+				cellHnw.setCellStyle(cellstyle);
+
+				HSSFCell  cellPayoutBalance = rowObj.createCell(10);
+				if(ProjectAccruedDtoList.get(i).getPayoutBalance() != null 
+						&& !ProjectAccruedDtoList.get(i).getPayoutBalance().isEmpty()) {
+					cellPayoutBalance.setCellValue(Double.parseDouble(ProjectAccruedDtoList.get(i).getPayoutBalance()));
+				} else {
+					cellPayoutBalance.setCellValue(0.0F);
+				}
+				cellPayoutBalance.setCellStyle(cellstyle);
 			}
 
 			String filePath = environment.getProperty("FILESERVER_TMPPATH");
