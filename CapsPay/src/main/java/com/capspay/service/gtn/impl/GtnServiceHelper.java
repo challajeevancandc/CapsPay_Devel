@@ -532,7 +532,6 @@ public class GtnServiceHelper {
 		if (nonSymmetryTaxList != null && !nonSymmetryTaxList.isEmpty()) {
 			
 			for (GtnNonSymmetryTaxDataDto nonSymmetryTax : nonSymmetryTaxList) {
-				
 				List<String> employeeTypes = new ArrayList<String>();
 				
 				if (StringUtils.isNotBlank(nonSymmetryTax.getEmployeeTypes())) {
@@ -866,6 +865,13 @@ public class GtnServiceHelper {
 					if (taxable.compareTo(BigDecimal.ZERO) > 0) {
 						
 						calculatedOn = getCalculatedOnAmount(gtnData, nonSymmetryTax, taxable);
+						
+						if(gtnData.getNonTaxableFicaAndMediGrossValue() != null 
+								&& gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0 
+								&& (nonSymmetryTax.getTaxType().contains("FICA") || nonSymmetryTax.getTaxType().contains("MEDI") )) {
+							taxable = taxable.subtract(gtnData.getNonTaxableFicaAndMediGrossValue());
+						}
+						
 						
 						if (nonSymmetryTax.getCalculatedBy().equals(GtnConstants.PAY_RATE_PERCENT)) {
 							// Percent
