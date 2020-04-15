@@ -262,7 +262,6 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 					labelWidth : 150,
 					maxWidth : 250,
 					format : Helper.getDefaultDateFormat(),
-					minValue : new Date(),
 					disabled : true,
 					reference : 'taxReliefEffectiveDateField',
 					fieldLabel : 'Tax Relief Effective Date',
