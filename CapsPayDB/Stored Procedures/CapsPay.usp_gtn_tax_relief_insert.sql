@@ -61,7 +61,6 @@ AS
              WHERE  ig.Invoice_Group_Id = @P_Invoice_Group_Id
                     AND non_sym.Is_Active = 1
                     AND non_sym.Is_Tax_Relief = 1
-                    AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
                     AND (   non_sym_et.Employee_Type_Id IS NULL
                             OR non_sym_et.Employee_Type_Id = ps.Employee_Type_Id )
                     AND (   non_sym.Eor_Id IS NULL
@@ -184,7 +183,6 @@ AS
              WHERE  ig.Invoice_Group_Id = @P_Invoice_Group_Id
                     AND non_sym.Is_Active = 1
                     AND non_sym.Is_Tax_Relief = 1
-                    AND ISNULL(tcha.Is_Negative_Adjustment, 0) = 0
                     AND (   non_sym_et.Employee_Type_Id IS NULL
                             OR non_sym_et.Employee_Type_Id = ps.Employee_Type_Id )
                     AND (   non_sym.Eor_Id IS NULL
