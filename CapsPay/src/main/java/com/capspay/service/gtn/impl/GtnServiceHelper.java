@@ -870,6 +870,7 @@ public class GtnServiceHelper {
 								&& gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0 
 								&& (nonSymmetryTax.getTaxType().contains("FICA") || nonSymmetryTax.getTaxType().contains("MEDI") )) {
 							taxable = taxable.subtract(gtnData.getNonTaxableFicaAndMediGrossValue());
+							calculatedOn = calculatedOn.subtract(gtnData.getNonTaxableFicaAndMediGrossValue());
 						}
 						
 						
