@@ -322,6 +322,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxControlle
 			}
 		} else {
 			me.lookupReference('taxReliefRateField').setDisabled(true);
+			me.lookupReference('taxReliefRateField').reset();
 			me.lookupReference('taxReliefEffectiveDateField').setDisabled(true);
 		}
 	}
