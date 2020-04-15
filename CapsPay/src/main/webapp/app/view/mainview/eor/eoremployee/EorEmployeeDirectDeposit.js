@@ -299,7 +299,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 							},
 							defaults : {
 								maxWidth : 100,
-								margin : '-1 0 0 10',
+								margin : '-1 0 0 10'
 							},
 							items :[{
 								xtype : 'displayfield',
