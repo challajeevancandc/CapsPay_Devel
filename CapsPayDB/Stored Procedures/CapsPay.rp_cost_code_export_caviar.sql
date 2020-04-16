@@ -286,10 +286,15 @@ AS
         @P_Eor_Id
 
       /* Caviar fix to remove the leading "C" from the job number: "CO-12345" to match the format Entertainment Partners used */
-      UPDATE #tworking
+/*      UPDATE #tworking
       SET    po_number = SUBSTRING(po_number, 2, LEN(po_number))
       WHERE  LEFT(po_number, 1) = 'C'
              AND SUBSTRING(po_number, 3, 1) = '-';
+*/
+      UPDATE #tworking
+      SET    po_number = SUBSTRING(po_number, 2, LEN(po_number))
+      WHERE  SUBSTRING(po_number, 3, 1) = '-';
+
 
       INSERT INTO #tresult
                   (record_type,
