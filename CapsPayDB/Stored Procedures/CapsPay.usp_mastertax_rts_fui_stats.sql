@@ -8,7 +8,8 @@ CREATE PROCEDURE [CapsPay].[usp_mastertax_rts_fui_stats] (@P_Quarter_Start_Date 
                                                        @P_User_Id            BIGINT)
 AS
   BEGIN
-  /* step #3 */
+  /* step #3 
+  */
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -234,6 +235,230 @@ AS
            month_3_day_12    [INT] DEFAULT ('0')
         );
 
+
+
+
+      SELECT     inv_grp.eor_id,
+                  MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
+                  eemast.ssn,
+                  @Pay_Year AS cyear,
+                  CASE
+                    WHEN MAX(tt.timecard_type) = 'HRC'
+                         AND MAX(pcGross.work_end_date) != MIN(pcGross.work_start_date) THEN
+                      DATEDIFF(Dy, MIN(pcGross.work_start_date), MAX(pcGross.work_end_date))
+                      + 1
+                    ELSE
+                      COUNT(CASE
+                              WHEN isnull(pcGross.actual_work_hours, 0) != 0
+                                    OR (tcHeader.rate_units = 'H'
+                                        AND isnull(pcGross.g_hours, 0) != 0) THEN
+                                pcGross.work_start_date
+                              ELSE
+                                NULL
+                            END)
+                  END AS work_days,
+                  SUM(isnull(pcGross.actual_work_hours, 0)) AS actual_work_hours,
+                  SUM(CASE
+                        WHEN MONTH(inv_grp.pay_date) = @Month1 THEN
+                          1
+                        ELSE
+                          0
+                      END) AS month_1,
+                  SUM(CASE
+                        WHEN pcGross.work_start_date BETWEEN @Month1_Day_7 AND @Month1_Day_17
+                              OR pcGross.work_end_date BETWEEN @Month1_Day_7 AND @Month1_Day_17 THEN
+                          1
+                        ELSE
+                          0
+                      END) AS month_1_day_12
+	   INTO #month_1_data
+       FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+       INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                                                       AND inv_grp.is_deleted = 0
+       INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
+                                                       AND batch.is_deleted = 0
+       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader (Nolock) ON tcHeader.batch_id = batch.batch_id
+                                                                    AND tcHeader.is_deleted = 0
+       INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross (Nolock) ON pcGross.timecard_header_id = tcHeader.timecard_header_id
+                                                                  AND pcGross.is_deleted = 0
+       INNER JOIN [capspay].Tc_Timecard_Type tt (Nolock) ON tcheader.timecard_type_id = tt.timecard_type_id
+                                                            AND tt.is_deleted = 0
+       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
+                                                           AND sheet.is_deleted = 0
+       INNER JOIN [CapsPay].Ps_Eor_Tax eor_tax (Nolock) ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                                           AND eor_tax.is_deleted = 0
+       INNER JOIN [CapsPay].Eo_Eor_Employee eor_emp (Nolock) ON sheet.eor_employee_id = eor_emp.eor_employee_id
+                                                                AND eor_emp.is_deleted = 0
+       INNER JOIN [capspay].Eo_Eor_Employee_Master eemast (Nolock) ON eor_emp.eor_employee_master_id = eemast.eor_employee_master_id
+                                                                      AND eemast.is_deleted = 0
+       INNER JOIN [CapsPay].Pr_Tax_Type taxType (Nolock) ON eor_tax.tax_type_id = taxType.tax_type_id
+                                                            AND taxType.is_fed = 1
+                                                            AND taxType.is_deleted = 0
+       LEFT JOIN  [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
+                                                                  AND emp_type.is_deleted = 0
+       WHERE      -- inv_grp.Eor_Id = '1' AND
+        inv_grp.is_deleted = 0
+        AND inv_grp.is_sent_to_accounting = 1
+        AND taxType.is_fed = 1
+        AND taxType.tax_type = @Taxsubtype
+        AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month1_End
+        AND emp_type.employee_type != 'CORP'
+       GROUP      BY
+        inv_grp.eor_id,-- eor_emp.Eor_Employee_Id,
+        eemast.ssn
+		
+
+SELECT     inv_grp.eor_id,
+                  MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
+                  eemast.ssn,
+                  @Pay_Year AS cyear,
+                  CASE
+                    WHEN MAX(tt.timecard_type) = 'HRC'
+                         AND (MAX(pcGross.work_end_date) != MIN(pcGross.work_start_date)) THEN
+                      DATEDIFF(Dy, MIN(pcGross.work_start_date), MAX(pcGross.work_end_date))
+                      + 1
+                    -- 	COUNT(DISTINCT CASE WHEN ISNULL(pcGross.actual_work_hours,0) != 0 OR (pcGross.rate_units = 'H' AND ISNULL(pcGross.pay_units,0) != 0) THEN pcGross.work_start_date ELSE NULL END)
+                    ELSE
+                      COUNT(DISTINCT CASE
+                                       WHEN isnull(pcGross.actual_work_hours, 0) != 0
+                                             OR (tcHeader.rate_units = 'H'
+                                                 AND isnull(pcGross.g_hours, 0) != 0) THEN
+                                         pcGross.work_start_date
+                                       ELSE
+                                         NULL
+                                     END)
+                  END AS work_days,
+                  SUM(isnull(pcGross.actual_work_hours, 0)) AS actual_work_hours,
+                  SUM(CASE
+                        WHEN MONTH(inv_grp.pay_date) = @Month2 THEN
+                          1
+                        ELSE
+                          0
+                      END) AS month_2,
+                  SUM(CASE
+                        WHEN pcGross.work_start_date BETWEEN @Month2_Day_7 AND @Month2_Day_17
+                              OR pcGross.work_end_date BETWEEN @Month2_Day_7 AND @Month2_Day_17 THEN
+                          1
+                        ELSE
+                          0
+                      END) AS month_2_day_12
+		INTO #month_2_data
+       FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+       INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                                                       AND inv_grp.is_deleted = 0
+       INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
+                                                       AND batch.is_deleted = 0
+       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader (Nolock) ON batch.batch_id = tcHeader.batch_id
+                                                                    AND tcheader.is_deleted = 0
+       INNER JOIN [capspay].Tc_Timecard_Type tt (Nolock) ON tcheader.timecard_type_id = tt.timecard_type_id
+                                                            AND tt.is_deleted = 0
+       INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross (Nolock) ON tcHeader.timecard_header_id = pcGross.timecard_header_id
+                                                                  AND pcGross.is_deleted = 0
+       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
+                                                           AND sheet.is_deleted = 0
+                                                           AND batch.batch_id = tcHeader.batch_id
+                                                           AND batch.is_deleted = 0
+                                                           AND tcHeader.is_deleted = 0
+       INNER JOIN [CapsPay].Ps_Eor_Tax eor_tax (Nolock) ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                                           AND eor_tax.is_deleted = 0
+       INNER JOIN [CapsPay].Eo_Eor_Employee eor_emp (Nolock) ON sheet.eor_employee_id = eor_emp.eor_employee_id
+                                                                AND eor_emp.is_deleted = 0
+       INNER JOIN [capspay].Eo_Eor_Employee_Master eemast (Nolock) ON eor_emp.eor_employee_master_id = eemast.eor_employee_master_id
+                                                                      AND eemast.is_deleted = 0
+       INNER JOIN [CapsPay].Pr_Tax_Type taxType (Nolock) ON eor_tax.tax_type_id = taxType.tax_type_id
+                                                            AND taxType.is_fed = 1
+                                                            AND taxType.is_deleted = 0
+       LEFT JOIN  [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
+                                                                  AND emp_type.is_deleted = 0
+       WHERE      -- inv_grp.Eor_Id = '1' AND 
+        inv_grp.is_deleted = 0
+        AND inv_grp.is_sent_to_accounting = 1
+        AND taxType.is_fed = 1
+        AND taxType.tax_type = @Taxsubtype
+        AND inv_grp.pay_date BETWEEN @Month2_Start AND @Month2_End
+        AND emp_type.employee_type != 'CORP'
+       GROUP      BY
+        inv_grp.eor_id,-- eor_emp.Eor_Employee_Id,
+        eemast.ssn
+
+
+
+SELECT     inv_grp.eor_id,
+                  MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
+                  eemast.ssn,
+                  @Pay_Year AS cyear,
+                  CASE
+                    WHEN MAX(tt.timecard_type) = 'HRC'
+                         AND MAX(pcGross.work_end_date) != MIN(pcGross.work_start_date) THEN
+                      DATEDIFF(Dy, MIN(pcGross.work_start_date), MAX(pcGross.work_end_date))
+                      + 1
+                    ELSE -- COUNT(CASE WHEN ISNULL(pcGross.actual_work_hours,0) != 0 OR (pcGross.rate_units = 'H' AND ISNULL(pcGross.pay_units,0) != 0 THEN pcGross.work_start_date	ELSE NULL END)
+                      COUNT(DISTINCT CASE
+                                       WHEN isnull(pcGross.actual_work_hours, 0) != 0
+                                             OR (tcHeader.rate_units = 'H'
+                                                 AND isnull(pcGross.g_hours, 0) != 0) THEN
+                                         pcGross.work_start_date
+                                       ELSE
+                                         NULL
+                                     END)
+                  END AS work_days,
+                  SUM(isnull(pcGross.actual_work_hours, 0)) AS actual_work_hours,
+                  SUM(CASE
+                        WHEN MONTH(inv_grp.pay_date) = @Month3 THEN
+                          1
+                        ELSE
+                          0
+                      END) AS month_3,
+                  SUM(CASE
+                        WHEN pcGross.work_start_date BETWEEN @Month3_Day_7 AND @Month3_Day_17
+                              OR pcGross.work_end_date BETWEEN @Month3_Day_7 AND @Month3_Day_17 THEN
+                          1
+                        ELSE
+                          0
+                      END) AS month_3_day_12
+	   INTO #month_3_data
+       FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
+       INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
+                                                       AND inv.is_deleted = 0
+                                                       AND inv_grp.is_deleted = 0
+       INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
+                                                       AND batch.is_deleted = 0
+       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader (Nolock) ON tcheader.batch_id = batch.batch_id
+                                                                    AND tcHeader.is_deleted = 0
+       INNER JOIN [capspay].Tc_Timecard_Type tt (Nolock) ON tcheader.timecard_type_id = tt.timecard_type_id
+                                                            AND tt.is_deleted = 0
+       INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross (Nolock) ON tcHeader.timecard_header_id = pcGross.timecard_header_id
+                                                                  AND pcGross.is_deleted = 0
+       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
+                                                           AND sheet.is_deleted = 0
+                                                           AND tcHeader.batch_id = batch.batch_id
+                                                           AND tcHeader.is_deleted = 0
+       INNER JOIN [CapsPay].Ps_Eor_Tax eor_tax (Nolock) ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
+                                                           AND eor_tax.is_deleted = 0
+       INNER JOIN [CapsPay].Eo_Eor_Employee eor_emp (Nolock) ON sheet.eor_employee_id = eor_emp.eor_employee_id
+                                                                AND eor_emp.is_deleted = 0
+       INNER JOIN [capspay].Eo_Eor_Employee_Master eemast (Nolock) ON eor_emp.eor_employee_master_id = eemast.eor_employee_master_id
+                                                                      AND eemast.is_deleted = 0
+       INNER JOIN [CapsPay].Pr_Tax_Type taxType (Nolock) ON eor_tax.tax_type_id = taxType.tax_type_id
+                                                            AND taxType.is_fed = 1
+                                                            AND taxType.is_deleted = 0
+       LEFT JOIN  [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
+                                                                  AND emp_type.is_deleted = 0
+       WHERE      -- inv_grp.Eor_Id = '1'      AND 
+        inv_grp.is_deleted = 0
+        AND inv_grp.is_sent_to_accounting = 1
+        AND taxType.is_fed = 1
+        AND taxType.tax_type = @Taxsubtype
+        AND inv_grp.pay_date BETWEEN @Month3_Start AND @Month3_End
+        AND emp_type.employee_type != 'CORP'
+       GROUP      BY
+        inv_grp.eor_id,-- eor_emp.Eor_Employee_Id,
+        eemast.ssn
+
+
+
       INSERT INTO #fui_stats
                   (eor_id,
                    mastertax_eor,
@@ -322,220 +547,13 @@ AS
       LEFT JOIN  [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
                                                                  AND emp_type.is_deleted = 0
       LEFT JOIN  -- month 1 data
-      (SELECT     inv_grp.eor_id,
-                  MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
-                  eemast.ssn,
-                  @Pay_Year AS cyear,
-                  CASE
-                    WHEN MAX(tt.timecard_type) = 'HRC'
-                         AND MAX(pcGross.work_end_date) != MIN(pcGross.work_start_date) THEN
-                      DATEDIFF(Dy, MIN(pcGross.work_start_date), MAX(pcGross.work_end_date))
-                      + 1
-                    ELSE
-                      COUNT(CASE
-                              WHEN isnull(pcGross.actual_work_hours, 0) != 0
-                                    OR (tcHeader.rate_units = 'H'
-                                        AND isnull(pcGross.g_hours, 0) != 0) THEN
-                                pcGross.work_start_date
-                              ELSE
-                                NULL
-                            END)
-                  END AS work_days,
-                  SUM(isnull(pcGross.actual_work_hours, 0)) AS actual_work_hours,
-                  SUM(CASE
-                        WHEN MONTH(inv_grp.pay_date) = @Month1 THEN
-                          1
-                        ELSE
-                          0
-                      END) AS month_1,
-                  SUM(CASE
-                        WHEN pcGross.work_start_date BETWEEN @Month1_Day_7 AND @Month1_Day_17
-                              OR pcGross.work_end_date BETWEEN @Month1_Day_7 AND @Month1_Day_17 THEN
-                          1
-                        ELSE
-                          0
-                      END) AS month_1_day_12
-       FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
-       INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                       AND inv.is_deleted = 0
-                                                       AND inv_grp.is_deleted = 0
-       INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
-                                                       AND batch.is_deleted = 0
-       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader (Nolock) ON tcHeader.batch_id = batch.batch_id
-                                                                    AND tcHeader.is_deleted = 0
-       INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross (Nolock) ON pcGross.timecard_header_id = tcHeader.timecard_header_id
-                                                                  AND pcGross.is_deleted = 0
-       INNER JOIN [capspay].Tc_Timecard_Type tt (Nolock) ON tcheader.timecard_type_id = tt.timecard_type_id
-                                                            AND tt.is_deleted = 0
-       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
-                                                           AND sheet.is_deleted = 0
-       INNER JOIN [CapsPay].Ps_Eor_Tax eor_tax (Nolock) ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
-                                                           AND eor_tax.is_deleted = 0
-       INNER JOIN [CapsPay].Eo_Eor_Employee eor_emp (Nolock) ON sheet.eor_employee_id = eor_emp.eor_employee_id
-                                                                AND eor_emp.is_deleted = 0
-       INNER JOIN [capspay].Eo_Eor_Employee_Master eemast (Nolock) ON eor_emp.eor_employee_master_id = eemast.eor_employee_master_id
-                                                                      AND eemast.is_deleted = 0
-       INNER JOIN [CapsPay].Pr_Tax_Type taxType (Nolock) ON eor_tax.tax_type_id = taxType.tax_type_id
-                                                            AND taxType.is_fed = 1
-                                                            AND taxType.is_deleted = 0
-       LEFT JOIN  [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
-                                                                  AND emp_type.is_deleted = 0
-       WHERE      -- inv_grp.Eor_Id = '1' AND
-        inv_grp.is_deleted = 0
-        AND inv_grp.is_sent_to_accounting = 1
-        AND taxType.is_fed = 1
-        AND taxType.tax_type = @Taxsubtype
-        AND inv_grp.pay_date BETWEEN @Month1_Start AND @Month1_End
-        AND emp_type.employee_type != 'CORP'
-       GROUP      BY
-        inv_grp.eor_id,-- eor_emp.Eor_Employee_Id,
-        eemast.ssn) AS month_1_data ON inv_grp.eor_id = month_1_data.eor_id
-                                       AND eor_emp.eor_employee_id = month_1_data.eor_employee_id
+		#month_1_data AS month_1_data ON inv_grp.eor_id = month_1_data.eor_id
+                                      AND eor_emp.eor_employee_id = month_1_data.eor_employee_id
       LEFT JOIN  -- month 2 data
-      (SELECT     inv_grp.eor_id,
-                  MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
-                  eemast.ssn,
-                  @Pay_Year AS cyear,
-                  CASE
-                    WHEN MAX(tt.timecard_type) = 'HRC'
-                         AND (MAX(pcGross.work_end_date) != MIN(pcGross.work_start_date)) THEN
-                      DATEDIFF(Dy, MIN(pcGross.work_start_date), MAX(pcGross.work_end_date))
-                      + 1
-                    -- 	COUNT(DISTINCT CASE WHEN ISNULL(pcGross.actual_work_hours,0) != 0 OR (pcGross.rate_units = 'H' AND ISNULL(pcGross.pay_units,0) != 0) THEN pcGross.work_start_date ELSE NULL END)
-                    ELSE
-                      COUNT(DISTINCT CASE
-                                       WHEN isnull(pcGross.actual_work_hours, 0) != 0
-                                             OR (tcHeader.rate_units = 'H'
-                                                 AND isnull(pcGross.g_hours, 0) != 0) THEN
-                                         pcGross.work_start_date
-                                       ELSE
-                                         NULL
-                                     END)
-                  END AS work_days,
-                  SUM(isnull(pcGross.actual_work_hours, 0)) AS actual_work_hours,
-                  SUM(CASE
-                        WHEN MONTH(inv_grp.pay_date) = @Month2 THEN
-                          1
-                        ELSE
-                          0
-                      END) AS month_2,
-                  SUM(CASE
-                        WHEN pcGross.work_start_date BETWEEN @Month2_Day_7 AND @Month2_Day_17
-                              OR pcGross.work_end_date BETWEEN @Month2_Day_7 AND @Month2_Day_17 THEN
-                          1
-                        ELSE
-                          0
-                      END) AS month_2_day_12
-       FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
-       INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                       AND inv.is_deleted = 0
-                                                       AND inv_grp.is_deleted = 0
-       INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
-                                                       AND batch.is_deleted = 0
-       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader (Nolock) ON batch.batch_id = tcHeader.batch_id
-                                                                    AND tcheader.is_deleted = 0
-       INNER JOIN [capspay].Tc_Timecard_Type tt (Nolock) ON tcheader.timecard_type_id = tt.timecard_type_id
-                                                            AND tt.is_deleted = 0
-       INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross (Nolock) ON tcHeader.timecard_header_id = pcGross.timecard_header_id
-                                                                  AND pcGross.is_deleted = 0
-       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
-                                                           AND sheet.is_deleted = 0
-                                                           AND batch.batch_id = tcHeader.batch_id
-                                                           AND batch.is_deleted = 0
-                                                           AND tcHeader.is_deleted = 0
-       INNER JOIN [CapsPay].Ps_Eor_Tax eor_tax (Nolock) ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
-                                                           AND eor_tax.is_deleted = 0
-       INNER JOIN [CapsPay].Eo_Eor_Employee eor_emp (Nolock) ON sheet.eor_employee_id = eor_emp.eor_employee_id
-                                                                AND eor_emp.is_deleted = 0
-       INNER JOIN [capspay].Eo_Eor_Employee_Master eemast (Nolock) ON eor_emp.eor_employee_master_id = eemast.eor_employee_master_id
-                                                                      AND eemast.is_deleted = 0
-       INNER JOIN [CapsPay].Pr_Tax_Type taxType (Nolock) ON eor_tax.tax_type_id = taxType.tax_type_id
-                                                            AND taxType.is_fed = 1
-                                                            AND taxType.is_deleted = 0
-       LEFT JOIN  [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
-                                                                  AND emp_type.is_deleted = 0
-       WHERE      -- inv_grp.Eor_Id = '1' AND 
-        inv_grp.is_deleted = 0
-        AND inv_grp.is_sent_to_accounting = 1
-        AND taxType.is_fed = 1
-        AND taxType.tax_type = @Taxsubtype
-        AND inv_grp.pay_date BETWEEN @Month2_Start AND @Month2_End
-        AND emp_type.employee_type != 'CORP'
-       GROUP      BY
-        inv_grp.eor_id,-- eor_emp.Eor_Employee_Id,
-        eemast.ssn) AS month_2_data ON inv_grp.eor_id = month_2_data.eor_id
+        #month_2_data AS month_2_data ON inv_grp.eor_id = month_2_data.eor_id
                                        AND eor_emp.eor_employee_id = month_2_data.eor_employee_id
       LEFT JOIN  -- month 3 data
-      (SELECT     inv_grp.eor_id,
-                  MAX(eor_emp.eor_employee_id) AS Eor_Employee_Id,
-                  eemast.ssn,
-                  @Pay_Year AS cyear,
-                  CASE
-                    WHEN MAX(tt.timecard_type) = 'HRC'
-                         AND MAX(pcGross.work_end_date) != MIN(pcGross.work_start_date) THEN
-                      DATEDIFF(Dy, MIN(pcGross.work_start_date), MAX(pcGross.work_end_date))
-                      + 1
-                    ELSE -- COUNT(CASE WHEN ISNULL(pcGross.actual_work_hours,0) != 0 OR (pcGross.rate_units = 'H' AND ISNULL(pcGross.pay_units,0) != 0 THEN pcGross.work_start_date	ELSE NULL END)
-                      COUNT(DISTINCT CASE
-                                       WHEN isnull(pcGross.actual_work_hours, 0) != 0
-                                             OR (tcHeader.rate_units = 'H'
-                                                 AND isnull(pcGross.g_hours, 0) != 0) THEN
-                                         pcGross.work_start_date
-                                       ELSE
-                                         NULL
-                                     END)
-                  END AS work_days,
-                  SUM(isnull(pcGross.actual_work_hours, 0)) AS actual_work_hours,
-                  SUM(CASE
-                        WHEN MONTH(inv_grp.pay_date) = @Month3 THEN
-                          1
-                        ELSE
-                          0
-                      END) AS month_3,
-                  SUM(CASE
-                        WHEN pcGross.work_start_date BETWEEN @Month3_Day_7 AND @Month3_Day_17
-                              OR pcGross.work_end_date BETWEEN @Month3_Day_7 AND @Month3_Day_17 THEN
-                          1
-                        ELSE
-                          0
-                      END) AS month_3_day_12
-       FROM       [CapsPay].Pr_Invoice_Group inv_grp (Nolock)
-       INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
-                                                       AND inv.is_deleted = 0
-                                                       AND inv_grp.is_deleted = 0
-       INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
-                                                       AND batch.is_deleted = 0
-       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader (Nolock) ON tcheader.batch_id = batch.batch_id
-                                                                    AND tcHeader.is_deleted = 0
-       INNER JOIN [capspay].Tc_Timecard_Type tt (Nolock) ON tcheader.timecard_type_id = tt.timecard_type_id
-                                                            AND tt.is_deleted = 0
-       INNER JOIN [CapsPay].Tc_Timecard_Gross pcGross (Nolock) ON tcHeader.timecard_header_id = pcGross.timecard_header_id
-                                                                  AND pcGross.is_deleted = 0
-       INNER JOIN [CapsPay].Ps_Pay_Sheet sheet (Nolock) ON tcHeader.pay_sheet_id = sheet.pay_sheet_id
-                                                           AND sheet.is_deleted = 0
-                                                           AND tcHeader.batch_id = batch.batch_id
-                                                           AND tcHeader.is_deleted = 0
-       INNER JOIN [CapsPay].Ps_Eor_Tax eor_tax (Nolock) ON tcHeader.timecard_header_id = eor_tax.timecard_header_id
-                                                           AND eor_tax.is_deleted = 0
-       INNER JOIN [CapsPay].Eo_Eor_Employee eor_emp (Nolock) ON sheet.eor_employee_id = eor_emp.eor_employee_id
-                                                                AND eor_emp.is_deleted = 0
-       INNER JOIN [capspay].Eo_Eor_Employee_Master eemast (Nolock) ON eor_emp.eor_employee_master_id = eemast.eor_employee_master_id
-                                                                      AND eemast.is_deleted = 0
-       INNER JOIN [CapsPay].Pr_Tax_Type taxType (Nolock) ON eor_tax.tax_type_id = taxType.tax_type_id
-                                                            AND taxType.is_fed = 1
-                                                            AND taxType.is_deleted = 0
-       LEFT JOIN  [CapsPay].Aa_Employee_Type emp_type (Nolock) ON sheet.employee_type_id = emp_type.employee_type_id
-                                                                  AND emp_type.is_deleted = 0
-       WHERE      -- inv_grp.Eor_Id = '1'      AND 
-        inv_grp.is_deleted = 0
-        AND inv_grp.is_sent_to_accounting = 1
-        AND taxType.is_fed = 1
-        AND taxType.tax_type = @Taxsubtype
-        AND inv_grp.pay_date BETWEEN @Month3_Start AND @Month3_End
-        AND emp_type.employee_type != 'CORP'
-       GROUP      BY
-        inv_grp.eor_id,-- eor_emp.Eor_Employee_Id,
-        eemast.ssn) AS month_3_data ON inv_grp.eor_id = month_3_data.eor_id
+        #month_3_data AS month_3_data ON inv_grp.eor_id = month_3_data.eor_id
                                        AND eor_emp.eor_employee_id = month_3_data.eor_employee_id
       WHERE
         -- inv_grp.Eor_Id = '1' AND 
@@ -746,6 +764,3 @@ AS
       PRINT concat('120  all done : ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
   END 
 
-GO
-GRANT EXECUTE ON  [CapsPay].[usp_mastertax_rts_fui_stats] TO [db_executor]
-GO
