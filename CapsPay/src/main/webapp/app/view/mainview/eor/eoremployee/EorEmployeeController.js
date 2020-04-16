@@ -28,6 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	isPaidEmployee : 0,
 	deletedDirectDepositRecords : [],
 	isDDModified : false,
+	paperlessCheckStubs : null,
 	
 	onTabChange : function(tab, newTab, currentTab) {
 		var me = this;
@@ -60,7 +61,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.loadEorEmployeeDeductionNoteTabList();
 						me.lookupReference('deductionTypeCombo').getStore().load();
 					} else if (tabReference == "directDepositTab") {
-						me.loadEorEmployeeDirectDepositTabList();
+						if (!me.isDDModified) {
+							me.loadEorEmployeeDirectDepositTabList();
+						}
 						me.loadEorEmployeeDirectDepositNoteTabList();
 					} else if (tabReference == "garnishmentsTab") {
 						me.loadEorEmployeeGarnishmentTabList();
@@ -378,13 +381,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	isEorEmployeeDirectDepositChange : function(tab, currentTab) {
 		var me = this;
+		var isPaperlessCheckStub = me.lookupReference('isPaperlessCheckStubCb').getValue() ? 1 : 0;
 		if (tab == 'directDepositTab') {
 			return true;
-		} else if(me.isDDModified == true){
+		} else if (me.isDDModified || me.paperlessCheckStubs != isPaperlessCheckStub) {
 			Helper.showMessage('Payment Alert', "Please use the Direct Deposit Save button to save the updated Direct Deposit information.", null, Ext.MessageBox.INFO);
 			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('directDepositTab'), true);
 			return false;
-		}else if (me.lookupReference('directDepositTab') != undefined && currentTab.getReference() == 'directDepositTab') {
+		} else if (me.lookupReference('directDepositTab') != undefined && currentTab.getReference() == 'directDepositTab') {
 			if (me.getStore('eorEmployeeDirectDepositListTab').getCount() == 0 && me.lookupReference('isDirectDepositCb').getValue()) {
 				var validateMsg = "Direct deposit is selected for this employee which requires at least one payment.<br/>Press 'Yes' to remove Direct deposit.<br/>Or<br/>Press 'No' to return to Direct Deposit to make a payment entry.";
 				Ext.Msg.show({
@@ -766,6 +770,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (isDirectDepositCb) {
 			isDirectDepositCb.setValue(0);
 		}
+		me.isDDModified = false;
 
 		if (!me.lookupReference('directDepositTab').tab.isHidden()) {
 			me.onClearEorEmployeeDirectDepositBtnClick();
@@ -864,6 +869,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.prevW4Federal = null;
 		me.prevCurrentW4Federal = null;
 		me.eorEmployeeDataDetail = null;
+		me.isDDModified = false;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
 		me.getStore('eorEmployeeDataNoteList').removeAll();
@@ -3936,6 +3942,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	/* Direct Deposit Starts */
 	loadEorEmployeeDirectDepositTabList : function() {
 		var me = this;
+		me.isDDModified = false;
 		var isPaperlessCheckstub = 0;
 		var eorEmployeeDirectDepositStore = me.getStore('eorEmployeeDirectDepositListTab');
 		me.deletedDirectDepositRecords = [];
@@ -3946,15 +3953,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			eorEmployeeDirectDepositStore.load();
 		}
 		var recordCount = eorEmployeeDirectDepositStore.getCount();
-		if(recordCount > 0) {
-		 isPaperlessCheckstub = eorEmployeeDirectDepositStore.getAt(0).get('isPaperlessCheckStub');
+		if (recordCount > 0) {
+			isPaperlessCheckstub = eorEmployeeDirectDepositStore.getAt(0).get('isPaperlessCheckStub');
+			me.paperlessCheckStubs = isPaperlessCheckstub;
 		}
-		if(isPaperlessCheckstub == 1){
-		me.lookupReference('isPaperlessCheckStubCb').setValue(1);
-		}else{
-			me.lookupReference('isPaperlessCheckStubCb').setValue(0);
-		}
+		me.lookupReference('isPaperlessCheckStubCb').setValue(isPaperlessCheckstub);
 	},
+	
 	onEorEmployeeDirectDepositGridSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
@@ -3993,9 +3998,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var formFieldValues = me.currentForm.getValues();
 			formFieldValues.deleted = 0;
 			formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
-			formFieldValues.isPaperlessCheckStub = me.lookupReference('isPaperlessCheckStubCb').getValue();
+			formFieldValues.isPaperlessCheckStub = me.lookupReference('isPaperlessCheckStubCb').getValue() ? 1 : 0;
 			me.lookupReference('isDirectDepositCb').setValue(1);
 			formFieldValues.isDirectDeposit = 1;
+			formFieldValues.updateUser = Helper.getLoginUserId();
 			formFieldValues.userId = Helper.getLoginData().userId;
 			formFieldValues.sequence = me.lookupReference('sequence').getValue();
 			
@@ -4017,7 +4023,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 	},
 	
-
 	checkBankAccountExistOrNot : function(formFieldValues) {
 		var me = this;
 		var paramsObject = {
@@ -4085,10 +4090,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 	onSaveEorEmployeeDirectDepositBtnClick : function(btn) {
 		var me = this;
-		me.isDDModified = false;
 		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 		me.currentGrid = me.lookupReference('eorEmployeeDirectDepositGrid');
-		var isPaperlessCheckstub = me.lookupReference('isPaperlessCheckStubCb').getValue() ==true ? 1 : 0;
+		var isPaperlessCheckstub = me.lookupReference('isPaperlessCheckStubCb').getValue() ? 1 : 0;
 		var directDepositListStore = me.currentGrid.getStore();
 		var recordCount = directDepositListStore.getCount();
 		if (recordCount > 3) {
@@ -4105,16 +4109,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				splitBy = record.get('splitBy');
 				if (splitBy == 'P') {
 					totalPercent = totalPercent + record.get('percentAmount');
-				}
-				else if (splitBy == 'F' && record.get('limitAmount')==0.00) {
+				} else if (splitBy == 'F' && record.get('limitAmount')==0.00) {
 					availBal =  record.get('limitAmount');
 				}
-			}		
+			}
 			if (totalPercent != 100 && splitBy == 'P') {
 				Helper.showMessage('Payment Error', "Check your percentages. Please make sure the percentage amounts add up to 100%", null, Ext.MessageBox.INFO);
 				return false;
-			}
-			if (availBal != 0.00 && splitBy == 'F') {
+			} else if (availBal != 0.00 && splitBy == 'F') {
 				Helper.showMessage('Payment Error', "The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.", null, Ext.MessageBox.INFO);
 				return false;
 			}
@@ -4166,6 +4168,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						currentGrid.getStore().load();
 						currentForm.reset();
 					}
+					me.paperlessCheckStubs = me.lookupReference('isPaperlessCheckStubCb').getValue() ? 1 : 0;
+					me.isDDModified = false;
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -4207,8 +4211,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				delete directDepositSelectedRecord.data.id;
 				me.deletedDirectDepositRecords.push(directDepositSelectedRecord);
 				directDepositStore.removeAt(recordIndex);
+				me.isDDModified = true;
 			} else {
 				directDepositStore.removeAt(recordIndex);
+				if (directDepositStore.getCount() == 0 && me.deletedDirectDepositRecords.length == 0) {
+					me.isDDModified = false;
+				}
 			}
 			
 			//reset order of payment 
