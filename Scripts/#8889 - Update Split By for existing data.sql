@@ -1,0 +1,1 @@
+UPDATE CapsPay.Eo_Eor_Employee_Payment SET Split_By = 'F' WHERE Is_Deleted = 0 AND Split_By IS NULL
