@@ -759,9 +759,10 @@ exec rp_cost_code_fringe
         INSERT  #stt_billings2
                 SELECT DISTINCT
                         b.ideor,
-                        cl.cost_group_id as idCost_group,
+						ISNULL(proj.Cost_Group_Id,cl.cost_group_id) AS idCost_group,
                         COALESCE(tk1_val, '') AS tk1_val
                 FROM    #stt_billings b
+				        INNER JOIN CapsPay.Cl_Project proj ON b.idproject=proj.Project_Id
                         INNER JOIN CapsPay.cl_client cl ON b.idclient = cl.Client_Id;
 		
         IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
@@ -777,9 +778,10 @@ exec rp_cost_code_fringe
         INSERT  #stt_fringes2
                 SELECT DISTINCT
                         b.ideor,
-                        cl.cost_group_id as idcost_group,
+                        ISNULL(proj.Cost_Group_Id,cl.cost_group_id) AS idCost_group,
                         COALESCE(tk1_val, '') AS tk1_val
                 FROM    #stt_fringes b
+				        INNER JOIN CapsPay.Cl_Project proj ON b.idproject=proj.Project_Id
                         INNER JOIN CapsPay.cl_client cl ON b.idclient = cl.Client_Id;
 		
         IF OBJECT_ID('tempdb..#stt_batch_billings2') IS NOT NULL
@@ -795,9 +797,10 @@ exec rp_cost_code_fringe
         INSERT  #stt_batch_billings2
                 SELECT DISTINCT
                         b.ideor,
-                        cl.cost_group_id as idcost_group,
+                        ISNULL(proj.Cost_Group_Id,cl.cost_group_id) AS idCost_group,
                         COALESCE(tk1_val, '') AS tk1_val
                 FROM    #stt_batch_billings b
+				        INNER JOIN CapsPay.Cl_Project proj ON b.idproject=proj.Project_Id
                         INNER JOIN CapsPay.Cl_Client cl ON b.idclient = cl.Client_Id;
 			
         INSERT  INTO #tWorking
@@ -1162,8 +1165,7 @@ exec rp_cost_code_fringe
                                               OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = e.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
-                                                              cl_project.cost_group_id)
+                                          AND cc.idcost_group = COALESCE(cl_project.cost_group_id,cl_client.cost_group_id )
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(e.tk1_val,
                                                               '')
                         LEFT JOIN [CapsPay].cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = cl_project.client_prod_job_num_id
@@ -1575,8 +1577,8 @@ exec rp_cost_code_fringe
                                               OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = b.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
-                                                              cl_project.cost_group_id)
+                                          AND cc.idcost_group = COALESCE(cl_project.cost_group_id,
+                                                              cl_client.cost_group_id)
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(b.tk1_val,
                                                               '')
                         LEFT JOIN cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = cl_project.client_prod_job_num_id
@@ -1943,8 +1945,8 @@ exec rp_cost_code_fringe
                                               OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = f.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
-                                                              cl_project.cost_group_id)
+                                          AND cc.idcost_group = COALESCE(cl_project.cost_group_id,
+                                                             cl_client.cost_group_id )
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(f.tk1_val,
                                                               '')
                         LEFT JOIN [CapsPay].cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = cl_project.client_prod_job_num_id
@@ -2284,8 +2286,8 @@ exec rp_cost_code_fringe
                                               OR @peor = cc_cost_group.eor_id
                                             )
                                   ) cc ON cc.ideor = b.ideor
-                                          AND cc.idcost_group = COALESCE(cl_client.cost_group_id,
-                                                              cl_project.cost_group_id)
+                                          AND cc.idcost_group = COALESCE(cl_project.cost_group_id,
+                                                              cl_client.cost_group_id)
                                           AND COALESCE(cc.tk1_val, '') = COALESCE(b.tk1_val,
                                                               '')	
                         LEFT JOIN [CapsPay].cl_client_prod_job_num ON cl_client_prod_job_num.client_prod_job_num_id = b.idclient_prod_job_num
