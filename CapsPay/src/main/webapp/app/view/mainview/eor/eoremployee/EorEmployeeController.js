@@ -3957,6 +3957,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (recordCount > 0) {
 			isPaperlessCheckstub = eorEmployeeDirectDepositStore.getAt(0).get('isPaperlessCheckStub');
 			me.paperlessCheckStubs = isPaperlessCheckstub;
+		} else {
+			me.paperlessCheckStubs = 0;
 		}
 		me.lookupReference('isPaperlessCheckStubCb').setValue(isPaperlessCheckstub);
 	},
@@ -4100,24 +4102,27 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Helper.showMessage('Payment Error', "No more than 3 order of payments can be added", null, Ext.MessageBox.INFO);
 			return false;
 		}
-		
 		if (recordCount > 0) {
 			var totalPercent = 0;
-			var availBal = 1.00;
+			var limitBalance = 0;
 			var splitBy = null;
 			for (var i = 0; i < recordCount; i++ ) {
 				var record = directDepositListStore.getAt(i);
 				splitBy = record.get('splitBy');
 				if (splitBy == 'P') {
 					totalPercent = totalPercent + record.get('percentAmount');
-				} else if (splitBy == 'F' && record.get('limitAmount')==0.00) {
-					availBal =  record.get('limitAmount');
+				} else if (splitBy == 'F') {
+					if ((recordCount - 1) != i && record.get('limitAmount') == 0) {
+						limitBalance = limitBalance + record.get('limitAmount');
+					} else if ((recordCount - 1) == i && record.get('limitAmount') != 0) {
+						limitBalance = limitBalance + record.get('limitAmount');
+					}
 				}
 			}
 			if (totalPercent != 100 && splitBy == 'P') {
 				Helper.showMessage('Payment Error', "Check your percentages. Please make sure the percentage amounts add up to 100%", null, Ext.MessageBox.INFO);
 				return false;
-			} else if (availBal != 0.00 && splitBy == 'F') {
+			} else if (limitBalance != 0 && splitBy == 'F') {
 				Helper.showMessage('Payment Error', "The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.", null, Ext.MessageBox.INFO);
 				return false;
 			}
@@ -4170,6 +4175,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						currentForm.reset();
 					}
 					me.paperlessCheckStubs = me.lookupReference('isPaperlessCheckStubCb').getValue() ? 1 : 0;
+					me.deletedDirectDepositRecords = [];
 					me.isDDModified = false;
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
