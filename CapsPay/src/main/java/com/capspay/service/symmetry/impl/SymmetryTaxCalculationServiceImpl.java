@@ -1472,6 +1472,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(), 					  // QTD
 						getMoney(gtnData.getYtdFitWages())); // YTD
 			} else {
+				//Families First Coronavirus Response Act (FFRCA) - To Exempt ER_FICA Tax
+//				WageType sickPayType = ste.setCustomWageType(new WageType("FFCRA-Sick Pay", 101), "00-000-0000-ER_FICA-000");
+//				ste.setWages(TAX_CODE_FEDERAL,
+//						sickPayType,
+//						new Hours(gtnData.getFedHours()),
+//						new Money(gtnData.getFedWages()),
+//						Money.zero(),
+//						Money.zero(),
+//						getMoney(gtnData.getYtdFitWages()));
 				ste.setWages(TAX_CODE_FEDERAL, 
 						WageType.REGULAR, 
 						getHours(gtnData.getFedHours()),  // hours 
