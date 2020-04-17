@@ -620,6 +620,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else if (searchType == "SSN4LastName") {
 				var ssn = txtEmployee.getValue();
 				var lastName = txtEmployee1.getValue();
+				lastName = lastName.replace(/'/g, "''");
 				ssn = ssn.replace(/-/g, "");
 				var regExp = /^\d{4}$/;
 				if (!regExp.test(ssn)) {

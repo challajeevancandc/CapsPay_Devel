@@ -123,6 +123,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		} else if (searchType == "SSN4LastName") {
 			var ssn = me.lookupReference('txtEmployee').getValue();
 			var lastName = me.lookupReference('txtEmployee1').getValue();
+			lastName = lastName.replace(/'/g, "''");
 			ssn = ssn.replace(/-/g, "");
 			var regExp = /^\d{4}$/;
 			if (!regExp.test(ssn)) {
@@ -146,6 +147,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		} else {
 			var lastName = me.lookupReference('txtEmployee').getValue();
 			var firstName = me.lookupReference('txtEmployee1').getValue();
+			lastName = lastName.replace(/'/g, "''");
+			firstName = firstName.replace(/'/g, "''");
 			params.searchBy = lastName + '#' + firstName;
 			me.getEorEmployeeList(params);
 		}
