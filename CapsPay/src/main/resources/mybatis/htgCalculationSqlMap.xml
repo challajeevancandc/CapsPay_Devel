@@ -1249,7 +1249,47 @@
 	<select id="getPreviousTotalHours" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgPreviousTcDayDetails">
 	
     Exec CapsPay.usp_get_previous_timecard_total_hours #{timecardHeaderId},#{projectEmployeeId},#{startOfWeek},#{dayNumber} 
-    				
+
+	</select>
+	
+	<select id="getSohRule" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgSohRule">
+		SELECT    TOP(1)      
+			soh.Spread_Of_Hours_Rule_Id AS sohRuleId,
+            soh.Soh_Rule_Name AS ruleName,
+			soh.Description AS description,
+            sohh.effective_date AS effectiveDate,
+            sohh.Elapsed_Hours AS elapsedHours,
+            sohh.Minimum_Rate AS minimumWage
+		FROM            Capspay.Hg_Spread_Of_Hours_Rule_Assignment soha WITH (NOLOCK) 
+		JOIN            Capspay.Hg_Spread_Of_Hours_Rule soh WITH (NOLOCK) ON soh.Spread_Of_Hours_Rule_Id = soha.Spread_Of_Hours_Rule_Id
+		                                                 AND soh.is_active = 1
+		                                                 AND soh.is_deleted = 0
+		JOIN            Capspay.Hg_Spread_Of_Hours_Rule_Header sohh WITH (NOLOCK) ON sohh.Spread_Of_Hours_Rule_Id = soh.Spread_Of_Hours_Rule_Id
+		                                                         AND sohh.is_deleted = 0
+		JOIN            Capspay.Hg_contract hc WITH (NOLOCK) ON hc.contract_id = soha.contract_id
+		                                          AND hc.is_deleted = 0
+		LEFT OUTER JOIN Capspay.Hg_union_contract huc WITH (NOLOCK) ON huc.contract_id = hc.contract_id
+		                                                 AND soha.union_contract_id = huc.union_contract_id
+		LEFT OUTER JOIN Capspay.Ax_union_local unl WITH (NOLOCK) ON unl.union_local_id = huc.union_local_id
+		WHERE           soha.contract_id = #{contractId}
+		                AND (soha.union_contract_id = #{unionContractId} OR COALESCE(soha.union_contract_id, '') = '')
+		                AND (soha.schedule_id = #{scheduleId} OR COALESCE(soha.schedule_id, '') = '')
+		                AND (soha.schedule_occupation_id = #{scheduleOccupationId} OR COALESCE(soha.schedule_occupation_id, '') = '')
+		                AND soha.Work_State = #{workState}
+		                AND soha.is_deleted = 0
+		                <![CDATA[
+		                AND sohh.effective_date = (SELECT MAX(t6.effective_date)
+		                                          FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
+		                                          WHERE  t6.Spread_Of_Hours_Rule_Id = soh.Spread_Of_Hours_Rule_Id
+		                                                 AND t6.is_deleted = 0
+		                                                 AND t6.effective_date <= #{effectiveDate}
+		                                         )
+		                ]]>
+		ORDER           BY
+		  COALESCE(soha.schedule_occupation_id, -1) DESC,
+		  COALESCE(soha.schedule_id, -1) DESC,
+		  COALESCE(soha.union_contract_id, -1) DESC
+
 	</select>	
 	
 	<update id="updateHtgLogTimecardHeader" parameterType="java.util.Map">		

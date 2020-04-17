@@ -70,6 +70,7 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSohRule;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.htg.HtgTimecardDayDto;
 import com.capspay.dto.htg.HtgTimecardHeaderDto;
@@ -654,6 +655,25 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					HtgOtRule tempOtRule = htgCalculationDao.getOtRuleByRuleForDay1to5(otRule.getOtRuleHeaderId());
 					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
+				}
+				
+				if (htgDetails.getProjectSpecialRule() == null && htgDetails.getProjectSpecialRuleId() == 0) {
+					// Load SOH Rule
+					HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
+
+					if (sohRule != null) {
+						htgDetails.getSohRules().put(tcd.getGridDate(), sohRule);
+					}
+				}
+				
+
+				
+				
+				//Load SOH Rule
+				HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
+								
+				if (sohRule != null) {
+					htgDetails.getSohRules().put(tcd.getGridDate(), sohRule);
 				}
 			}
 
@@ -3318,6 +3338,58 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 	}
 	
+<<<<<<< HEAD
+=======
+	private HtgSohRule loadSohRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
+
+		HtgSohRule sohRule = new HtgSohRule();
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+
+		
+		params.put("contractId", tch.getContractId());
+		params.put("unionId", tch.getUnionId());
+		params.put("unionContractId", tch.getContractUnionId());
+		params.put("scheduleId", tch.getScheduleId());
+
+		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
+		} else {
+			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
+		}
+
+		params.put("effectiveDate", tcd.getGridDate());
+		
+		String workState = null;
+		String locationCode = null;
+		if (StringUtils.isNotBlank(tcd.getWorkState())) {
+			workState = tcd.getWorkState();
+			locationCode = tcd.getLocationCode();
+		} else {
+			workState = tch.getWorkState();
+			locationCode = tch.getLocationCode();
+		}
+
+		if(locationCode != null && locationCode.contains("NYC")) {
+			params.put("workState", "NYC");
+		} else {
+			params.put("workState", workState);
+		}
+		
+		if(workState != null && workState.equals("NY")) {
+			sohRule = htgCalculationDao.getSohRule(params);
+			return sohRule;
+		} else {
+			return null;
+		}
+		
+		
+	}
+
+		
+	
+	
+>>>>>>> c9515c44a... #8750 Fetching SOH Rule based on TC params in HTG process
 	public void setHtgService(HtgService htgService) {
 		this.htgService = htgService;
 	}

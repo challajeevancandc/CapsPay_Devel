@@ -17,6 +17,7 @@ import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSohRule;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
@@ -88,4 +89,6 @@ public interface HtgCalculationDao {
 	
 	HtgPreviousTcDayDetails getPreviousTotalHours(Integer projectEmployeeId, Long timecardHeaderId, int dayNumber,
 			String startOfWeek);
+	
+	HtgSohRule getSohRule(Map<String, Object> params);
 }

@@ -136,7 +136,9 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 [Night_Premium_Id] [int] NULL,
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
-[Is_Disallow_InOut_Times] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Di__61DC2DC5] DEFAULT ((0))
+[Is_Disallow_InOut_Times] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Di__61DC2DC5] DEFAULT ((0)),
+[Spread_Of_Hours_Rule_Id] [smallint] NULL,
+[SOH_Rule_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] ADD CONSTRAINT [PK_Tc_Timecard_Day] PRIMARY KEY CLUSTERED  ([Timecard_Day_Id]) ON [PRIMARY]
@@ -172,4 +174,6 @@ GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Schedule_Occupation_Id_Hg_Schedule_Occupation] FOREIGN KEY ([Schedule_Occupation_Id]) REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Timecard_Header_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Day] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Day_Spread_Of_Hours_Rule_Id_Hg_Spread_Of_Hours_Rule] FOREIGN KEY ([Spread_Of_Hours_Rule_Id]) REFERENCES [CapsPay].[Hg_Spread_Of_Hours_Rule] ([Spread_Of_Hours_Rule_Id])
 GO

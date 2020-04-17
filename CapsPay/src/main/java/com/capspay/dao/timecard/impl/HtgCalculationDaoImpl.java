@@ -28,6 +28,7 @@ import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSohRule;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
@@ -225,5 +226,10 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		params.put("dayNumber", dayNumber);
 		params.put("startOfWeek", startOfWeek);
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getPreviousTotalHours", params);
+	}
+
+	@Override
+	public HtgSohRule getSohRule(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRule", params);
 	}
 }

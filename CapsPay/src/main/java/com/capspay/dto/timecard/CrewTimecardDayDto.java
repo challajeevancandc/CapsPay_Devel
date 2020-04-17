@@ -229,6 +229,9 @@ public class CrewTimecardDayDto implements Serializable {
 	private BigDecimal pensionUnits = BigDecimal.ZERO;
 	private Integer isDisallowInOutTimes = 0;
 	
+	private Integer sohRuleId;
+	private String sohRuleName;
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1699,6 +1702,22 @@ public class CrewTimecardDayDto implements Serializable {
 
 	public void setIsDisallowInOutTimes(Integer isDisallowInOutTimes) {
 		this.isDisallowInOutTimes = isDisallowInOutTimes;
+	}
+
+	public Integer getSohRuleId() {
+		return sohRuleId;
+	}
+
+	public void setSohRuleId(Integer sohRuleId) {
+		this.sohRuleId = sohRuleId;
+	}
+
+	public String getSohRuleName() {
+		return sohRuleName;
+	}
+
+	public void setSohRuleName(String sohRuleName) {
+		this.sohRuleName = sohRuleName;
 	}
 	
 }
