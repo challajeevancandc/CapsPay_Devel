@@ -389,6 +389,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0) {
 					timecardDay.setContractUnionScheduleOccupationId(null);
 				}
+				if (timecardDay.getSohRuleId() == null || timecardDay.getSohRuleId() == 0) {
+					timecardDay.setSohRuleId(null);
+				}
 				if (timecardDay.getDeleted() == 0 && crewTimecardDto.getRateUnit().equalsIgnoreCase(HtgConstants.RATE_UNIT_WEEK)) {
 					if (timecardDay.getTimeOut().subtract(timecardDay.getTimeIn()).compareTo(hourlyRate) <= 0) {
 						totalHours = totalHours.add(timecardDay.getTimeOut().subtract(timecardDay.getTimeIn().add(timecardDay.getMeal1TimeIn().subtract(timecardDay.getMeal1TimeOut()))));

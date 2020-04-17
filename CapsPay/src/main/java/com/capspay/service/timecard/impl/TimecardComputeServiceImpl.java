@@ -70,6 +70,7 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgPreviousTcDayDetails;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSohRule;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.htg.HtgTimecardDayDto;
 import com.capspay.dto.htg.HtgTimecardHeaderDto;
@@ -655,6 +656,14 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					HtgOtRule tempOtRule = htgCalculationDao.getOtRuleByRuleForDay1to5(otRule.getOtRuleHeaderId());
 					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
+				}
+				
+				
+				//Load SOH Rule
+				HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
+								
+				if (sohRule != null) {
+					htgDetails.getSohRules().put(tcd.getGridDate(), sohRule);
 				}
 			}
 
@@ -3310,6 +3319,42 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 			
 		}
+	}
+	
+	private HtgSohRule loadSohRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
+
+		HtgSohRule sohRule = new HtgSohRule();
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+
+		
+		params.put("contractId", tch.getContractId());
+		params.put("unionId", tch.getUnionId());
+		params.put("unionContractId", tch.getContractUnionId());
+		params.put("scheduleId", tch.getScheduleId());
+
+		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
+		} else {
+			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
+		}
+
+		params.put("effectiveDate", tcd.getGridDate());
+		
+		if (StringUtils.isNotBlank(tcd.getWorkState())) {
+			params.put("workState", tcd.getWorkState());
+		} else {
+			params.put("workState", tch.getWorkState());
+		}
+
+		
+		sohRule = htgCalculationDao.getSohRule(params);
+		
+		if (sohRule != null) {
+			tcd.setSohRuleId(sohRule.getSohRuleId());
+			tcd.setSohRuleName(sohRule.getRuleName());
+		}
+		return sohRule;
 	}
 	
 	public void setHtgService(HtgService htgService) {

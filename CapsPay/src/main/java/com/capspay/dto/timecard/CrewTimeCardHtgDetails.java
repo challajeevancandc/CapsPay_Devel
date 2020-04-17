@@ -14,6 +14,7 @@ import com.capspay.dto.htg.HtgNpRule;
 import com.capspay.dto.htg.HtgOtPremiumMultiplierDto;
 import com.capspay.dto.htg.HtgOtRule;
 import com.capspay.dto.htg.HtgRvRule;
+import com.capspay.dto.htg.HtgSohRule;
 
 public class CrewTimeCardHtgDetails implements Serializable {
 
@@ -194,6 +195,9 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	// OT details
 	private List<HtgOtPremiumMultiplierDto> otPremiumMultiplierList = new ArrayList<HtgOtPremiumMultiplierDto>();
+	
+	//Soh Rules
+	private Map<String, HtgSohRule> sohRules = new HashMap<String, HtgSohRule>();
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1177,6 +1181,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 
 	public void setIsSickTimeAccrual(int isSickTimeAccrual) {
 		this.isSickTimeAccrual = isSickTimeAccrual;
+	}
+
+	public Map<String, HtgSohRule> getSohRules() {
+		return sohRules;
+	}
+
+	public void setSohRules(Map<String, HtgSohRule> sohRules) {
+		this.sohRules = sohRules;
 	}
 
 }

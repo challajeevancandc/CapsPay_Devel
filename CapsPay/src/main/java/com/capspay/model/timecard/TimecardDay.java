@@ -427,6 +427,12 @@ public class TimecardDay implements Serializable {
 	@Column(name = "Is_Disallow_InOut_Times")
 	private Integer isDisallowInOutTimes;
 	
+	@Column(name = "Spread_Of_Hours_Rule_Id")
+	private Integer sohRuleId;
+	
+	@Column(name = "SOH_Rule_Name")
+	private String sohRuleName;
+	
 	public Long getTimecardDayId() {
 		return timecardDayId;
 	}
@@ -1513,6 +1519,22 @@ public class TimecardDay implements Serializable {
 
 	public void setIsDisallowInOutTimes(Integer isDisallowInOutTimes) {
 		this.isDisallowInOutTimes = isDisallowInOutTimes;
+	}
+
+	public Integer getSohRuleId() {
+		return sohRuleId;
+	}
+
+	public void setSohRuleId(Integer sohRuleId) {
+		this.sohRuleId = sohRuleId;
+	}
+
+	public String getSohRuleName() {
+		return sohRuleName;
+	}
+
+	public void setSohRuleName(String sohRuleName) {
+		this.sohRuleName = sohRuleName;
 	}
 
 }
