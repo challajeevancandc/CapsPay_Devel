@@ -1780,7 +1780,7 @@ AS
                                                   AND Cc_Cat_Type.is_deleted = 0
                 WHERE      (COALESCE(@P_Eor, '') = ''
                              OR @P_Eor = Cc_Cost_Group.eor_id)) cc ON cc.ideor = b.ideor
-                                                                      AND cc.idcost_group = COALESCE(clc.cost_group_id, clp.cost_group_id)
+                                                                      AND cc.idcost_group = COALESCE(clp.cost_group_id,clc.cost_group_id)
                                                                       AND COALESCE(cc.tk1_val, '') = COALESCE(b.tk1_val, '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = clp.client_prod_job_num_id
                                                   AND Cl_Client_Prod_Job_Num.client_id = clc.client_id
@@ -2183,7 +2183,7 @@ AS
                                                   AND Cc_Cat_Type.is_deleted = 0
                 WHERE      (COALESCE(@P_Eor, '') = ''
                              OR @P_Eor = Cc_Cost_Group.eor_id)) cc ON cc.ideor = f.ideor
-                                                                      AND cc.idcost_group = COALESCE(clc.cost_group_id, clp.cost_group_id)
+                                                                      AND cc.idcost_group = COALESCE(clp.cost_group_id,clc.cost_group_id)
                                                                       AND COALESCE(cc.tk1_val, '') = COALESCE(f.tk1_val, '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = clp.client_prod_job_num_id
                                                   AND Cl_Client_Prod_Job_Num.client_id = clc.client_id
@@ -2560,7 +2560,7 @@ AS
                                                   AND Cc_Cat_Type.is_deleted = 0
                 WHERE      (COALESCE(@P_Eor, '') = ''
                              OR @P_Eor = Cc_Cost_Group.eor_id)) cc ON cc.ideor = b.ideor
-                                                                      AND cc.idcost_group = COALESCE(clc.cost_group_id, clp.cost_group_id)
+                                                                      AND cc.idcost_group = COALESCE(clp.cost_group_id,clc.cost_group_id)
                                                                       AND COALESCE(cc.tk1_val, '') = COALESCE(b.tk1_val, '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num ON Cl_Client_Prod_Job_Num.client_prod_job_num_id = b.idclient_prod_job_num
                                                   AND Cl_Client_Prod_Job_Num.is_deleted = 0
@@ -3185,3 +3185,4 @@ AS
         DROP TABLE #tmp_client_id
   END 
 
+  GO
