@@ -881,10 +881,11 @@ AS
 
       SELECT     DISTINCT
                  b.ideor,
-                 cost_group_id,
+				 ISNULL(proj.Cost_Group_Id,cl.cost_group_id) AS cost_group_id,
                  COALESCE(tk1_val, '') AS tk1_val
       INTO       #stt_billings2
       FROM       #stt_billings b
+	  INNER JOIN CapsPay.Cl_Project proj ON b.idproject=proj.Project_Id
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
 
       IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
@@ -1331,7 +1332,7 @@ AS
                                                           AND cc_type.is_deleted = 0
                 WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                              OR @P_Eor_Id = cc_group.eor_id)) cc ON cc.eor_id = e.eor_id
-                                                                    AND cc.cost_group_id = COALESCE(cl.cost_group_id, proj.cost_group_id)
+                                                                    AND cc.cost_group_id = COALESCE(proj.cost_group_id, cl.cost_group_id)
                                                                     AND isnull((cc.tk1_val), '') = isnull((e.tk1_val), '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = e.client_prod_job_num_id
                                                        AND cpjn.is_deleted = 0
@@ -1739,7 +1740,7 @@ AS
                                                             AND cc_type.is_deleted = 0
                   WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = cc_group.eor_id)) cc ON cc.eor_id = b.ideor
-                                                                      AND cc.cost_group_id = COALESCE(cl.cost_group_id, proj.cost_group_id)
+                                                                      AND cc.cost_group_id = COALESCE(proj.cost_group_id,cl.cost_group_id)
                                                                       AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = b.idclient_prod_job_num
                                                         AND cpjn.is_deleted = 0
@@ -2148,7 +2149,7 @@ AS
                                                             AND cc_type.is_deleted = 0
                   WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                                OR @P_Eor_Id = cc_group.eor_id)) cc ON cc.eor_id = f.ideor
-                                                                      AND cc.cost_group_id = COALESCE(cl.cost_group_id, proj.cost_group_id)
+                                                                      AND cc.cost_group_id = COALESCE(proj.cost_group_id,cl.cost_group_id)
                                                                       AND isnull((cc.tk1_val), '') = isnull((f.tk1_val), '')
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = f.idclient_prod_job_num
                                                         AND cpjn.is_deleted = 0
@@ -2521,7 +2522,7 @@ AS
                                                           AND cc_type.is_deleted = 0
                 WHERE      (isnull(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                              OR @P_Eor_Id = cc_group.eor_id)) cc ON cc.eor_id = b.ideor
-                                                                    AND cc.cost_group_id = COALESCE(cl.cost_group_id, proj.cost_group_id)
+                                                                    AND cc.cost_group_id = COALESCE(proj.cost_group_id, cl.cost_group_id)
                                                                     AND isnull((cc.tk1_val), '') = isnull((b.tk1_val), '')
       LEFT JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON cpjn.client_prod_job_num_id = b.idclient_prod_job_num
                                                        AND cpjn.is_deleted = 0
