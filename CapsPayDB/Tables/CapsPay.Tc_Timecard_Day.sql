@@ -137,7 +137,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Day]
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
 [Is_Disallow_InOut_Times] [bit] NULL CONSTRAINT [DF__Tc_Timeca__Is_Di__61DC2DC5] DEFAULT ((0)),
-[Spread_Of_Hours_Rule_Id] [smallint] NULL,
+[Spread_Of_Hours_Rule_Id] [int] NULL,
 [SOH_Rule_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
