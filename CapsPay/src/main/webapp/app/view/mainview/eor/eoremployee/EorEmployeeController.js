@@ -4888,6 +4888,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'REDUCEDWITHHOLDING':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
+				case 'REDUCED_WH_AMT':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
 				case 'ADDITIONALWH-NYC':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
@@ -4901,6 +4904,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'NONRESPERCENTAGE':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
+				case 'DEPENDENTS_AMT':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
+				case 'DEDUCTIONS':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
+				case 'OTHER_INCOME':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 
@@ -4944,6 +4956,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					fields = me.createRadioField(paramsList[i], i);
 					break;
 				case '2020_W4':
+					fields = me.createRadioField(paramsList[i], i);
+					break;
+				case 'TWO_JOBS':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
 				//Params for Detroit Income Tax

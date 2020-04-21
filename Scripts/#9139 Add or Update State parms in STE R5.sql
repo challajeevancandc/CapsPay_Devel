@@ -49,12 +49,6 @@ WHERE  stateabbrev = 'CT'
        AND stateno = '09'
        AND internalparmname = 'REDUCEDWITHHOLDING';
 
-UPDATE CapsPay.Symmetry_Taxes_State_Parms
-SET    taxterminationdate = '2019-12-31'
-WHERE  stateabbrev = 'GU'
-       AND stateno = '66'
-       AND internalparmname = 'FILINGSTATUS';
-
 IF NOT EXISTS (SELECT 1
                FROM   CapsPay.Symmetry_Taxes_State_Parms
                WHERE  stateAbbrev = 'GU'
@@ -211,12 +205,6 @@ VALUES
         N'Set to ''TRUE'' if W4 Box 2 (c) is checked.'
     );
 END;
-
-UPDATE CapsPay.Symmetry_Taxes_State_Parms
-SET    taxterminationdate = '2019-12-31'
-WHERE  stateabbrev = 'MP'
-       AND stateno = '69'
-       AND internalparmname = 'FILINGSTATUS';
 
 IF NOT EXISTS (SELECT 1
                FROM   CapsPay.Symmetry_Taxes_State_Parms
@@ -424,13 +412,6 @@ VALUES
         N'''S''-single, ''MJ''-married/civil union filing jointly, ''MS''-married/civil union filing separately, ''MH''-married, but w/h at higher single rate.'
     );
 END;
-
-
-UPDATE CapsPay.Symmetry_Taxes_State_Parms
-SET    taxterminationdate = '2019-12-31'
-WHERE  stateabbrev = 'VI'
-       AND stateno = '78'
-       AND internalparmname = 'FILINGSTATUS';
 
 IF NOT EXISTS (SELECT 1
                FROM   CapsPay.Symmetry_Taxes_State_Parms
