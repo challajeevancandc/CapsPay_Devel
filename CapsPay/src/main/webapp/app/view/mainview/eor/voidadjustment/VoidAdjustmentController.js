@@ -1065,94 +1065,91 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(params.searchBy);
 		}
 		// ssn = ssn.replace(/-/g, "");
-		var regExp = /^\d{9}$/;
-		if (regExp.test(params.searchBy)) {
-			Helper.showProgressWin('Loading...', 'Please wait...');
-			var eorEmployeeCheckSearchStore = eorEmployeeCheckSearchViewController.getStore('eorEmpolyeeSearchList');
-			eorEmployeeCheckSearchStore.getProxy().setExtraParams(params);
-			eorEmployeeCheckSearchStore.load(function(records, operation, success) {
-				if (success) {
-					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
+		Helper.showProgressWin('Loading...', 'Please wait...');
+		var eorEmployeeCheckSearchStore = eorEmployeeCheckSearchViewController.getStore('eorEmpolyeeSearchList');
+		eorEmployeeCheckSearchStore.getProxy().setExtraParams(params);
+		eorEmployeeCheckSearchStore.load(function(records, operation, success) {
+			if (success) {
+				var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
 
-					if (eorEmployeeCheckSearchStore.getCount() == 0) {
-						Ext.MessageBox.hide();
-						if (!isTargetssn) {
-							eorEmployeeCheckSearchWindow.destroy();
-							// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
-							if (searchType == "SSN") {
-								Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
-							} else if (searchType == "SSN4LastName") {
-								Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
-							} else if (searchType == "Names") {
-								Helper.showMessage('No Employee', 'No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
-							} else if (searchType == "Phone") {
-								Helper.showMessage('No Employee', 'No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
-							} else if (searchType == "Corp") {
-								Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
-							} else if (searchType == "CorpFedId") {
-								Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
-							}
-						} else {
-							Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtTargetssn').getValue() + '.', null, Ext.MessageBox.ERROR);
-						}
-					} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
-						if (isTargetssn) {
-							var ssn = me.lookupReference('txtTargetssn').getValue();
-							ssn = ssn.replace(/-/g, "");
-							if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
-								Ext.MessageBox.hide();
-								eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
-								eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
-							} else {
-								Ext.MessageBox.hide();
-								var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
-								me.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
-								me.lookupReference('txtTargetEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
-								me.lookupReference('dspTargetEmployee').setValue(currentEmployee);
-								me.lookupReference('dspTargetCorporation').setValue(selectedRecord.get('corporationName'));
-								// close the window
-								eorEmployeeCheckSearchWindow.destroy();
-							}
-						} else {
-							var ssn = me.lookupReference('txtSSN').getValue();
-							ssn = ssn.replace(/-/g, "");
-							if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
-								Ext.MessageBox.hide();
-								eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
-								eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
-							} else {
-								var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
-								me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
-								me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
-								me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
-								me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
-								// close the window
-								// eorEmployeeCheckSearchWindow.destroy();
-								me.getVoidAdjustmentList();
-							}
+				if (eorEmployeeCheckSearchStore.getCount() == 0) {
+					Ext.MessageBox.hide();
+					eorEmployeeCheckSearchWindow.destroy();
+					if (!isTargetssn) {
+						// Helper.showMessage('Error','No Employee found for me criteria.',null,Ext.MessageBox.ERROR);
+						if (searchType == "SSN") {
+							Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (searchType == "SSN4LastName") {
+							Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (searchType == "Names") {
+							Helper.showMessage('No Employee', 'No Employee with this Last Name ' + me.lookupReference('txtEmployee').getValue() + ', First Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (searchType == "Phone") {
+							Helper.showMessage('No Employee', 'No Employee with phone1 like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (searchType == "Corp") {
+							Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						} else if (searchType == "CorpFedId") {
+							Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 						}
 					} else {
-						Ext.MessageBox.hide();
-						var ssn = me.lookupReference('txtSSN').getValue();
+						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtTargetssn').getValue() + '.', null, Ext.MessageBox.ERROR);
+					}
+				} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
+					if (isTargetssn) {
+						var ssn = me.lookupReference('txtTargetssn').getValue();
 						ssn = ssn.replace(/-/g, "");
 						if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+							Ext.MessageBox.hide();
 							eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 							eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
 						} else {
-							if (params.searchType == "SSN4LastName") {
-								eorEmployeeCheckSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-								eorEmployeeCheckSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-							} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
-								eorEmployeeCheckSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
-							} else {
-								eorEmployeeCheckSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
-								eorEmployeeCheckSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
-							}
+							Ext.MessageBox.hide();
+							var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
+							me.lookupReference('txtTargetssn').setValue(selectedRecord.get('ssn'));
+							me.lookupReference('txtTargetEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+							me.lookupReference('dspTargetEmployee').setValue(currentEmployee);
+							me.lookupReference('dspTargetCorporation').setValue(selectedRecord.get('corporationName'));
+							// close the window
+							eorEmployeeCheckSearchWindow.destroy();
+						}
+					} else {
+						var ssn = me.lookupReference('txtSSN').getValue();
+						ssn = ssn.replace(/-/g, "");
+						if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+							Ext.MessageBox.hide();
+							eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+							eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
+						} else {
+							var currentEmployee = selectedRecord.get('lastName') + ', ' + selectedRecord.get('firstName');
+							me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+							me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
+							me.lookupReference('dspCurrentEmployee').setValue(currentEmployee);
+							me.lookupReference('dspCurrentCorporation').setValue(selectedRecord.get('corporationName'));
+							// close the window
+							// eorEmployeeCheckSearchWindow.destroy();
+							me.getVoidAdjustmentList();
+						}
+					}
+				} else {
+					Ext.MessageBox.hide();
+					var ssn = me.lookupReference('txtSSN').getValue();
+					ssn = ssn.replace(/-/g, "");
+					if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
+						eorEmployeeCheckSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
+						eorEmployeeCheckSearchViewController.lookupReference('txtSSN').setValue(ssn);
+					} else {
+						if (params.searchType == "SSN4LastName") {
+							eorEmployeeCheckSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+							eorEmployeeCheckSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
+						} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId") {
+							eorEmployeeCheckSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+						} else {
+							eorEmployeeCheckSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+							eorEmployeeCheckSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
 						}
 					}
 				}
-			});
-		}
+			}
+		});
 		me.lookupReference('empSearchCombo').setValue('SSN');
 		if (isTargetssn) {
 			eorEmployeeCheckSearchViewController.lookupReference('targetSSN').setValue(isTargetssn);
