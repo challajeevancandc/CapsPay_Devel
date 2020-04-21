@@ -193,10 +193,13 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var pass = formPanel.down('textfield[name=password]').getValue();
 
 		if (formPanel.isValid()) {
+			Helper.pwd = pass;
+			var encrypted = this.encryptData(pass);
 			var me = this;
 			Ext.Ajax.request({
 				url : 'loginController/login',
 				jsonData : formPanel.getValues(),
+				jsonData : {'userId':user,'password':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
