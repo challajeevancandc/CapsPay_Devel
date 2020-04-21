@@ -8,6 +8,8 @@ SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; 
 
 Begin
+print 1;
+/*
 SELECT * INTO #billing FROM OPENQUERY(ls_am8,'
 SELECT 
 	zz.ccustno
@@ -322,5 +324,5 @@ IF OBJECT_ID('tempdb..#temp') IS NOT NULL
 DROP TABLE #temp
 IF OBJECT_ID('tempdb..#main') IS NOT NULL
 DROP TABLE #main
-
+*/
 End
