@@ -445,7 +445,7 @@ $P{pUserId}]]>
 					<font fontName="Times New Roman" size="8"/>
 					<paragraph lineSpacing="1_1_2"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{caddr1}]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{caddr2}.isEmpty()?$F{caddr1}:$F{caddr1}+","+"\n"+$F{caddr2}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="fb366122-8111-43f3-9991-2f25a528e804" mode="Transparent" x="636" y="0" width="25" height="11">
