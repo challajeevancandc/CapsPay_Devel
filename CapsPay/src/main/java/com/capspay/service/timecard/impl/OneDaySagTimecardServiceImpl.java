@@ -844,6 +844,10 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				if (timecardDay.getContractUnionScheduleOccupationId() == null || timecardDay.getContractUnionScheduleOccupationId() == 0) {
 					timecardDay.setContractUnionScheduleOccupationId(null);
 				}
+				if(tcd.getSohRuleId() != null && tcd.getSohRuleId() > 0) {
+					timecardDay.setSohRuleId(tcd.getSohRuleId());
+					timecardDay.setSohRuleName(tcd.getSohRuleName());
+				}
 				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}

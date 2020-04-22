@@ -5801,6 +5801,11 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 								'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + ' - COD Rule - ' + record.get('codRuleName')
 							});
 						}
+						if (record.get('sohRuleName') != null && !Ext.isEmpty(record.get('sohRuleName')) && record.get('sohRuleName').toUpperCase() != 'NONE') {
+							rulesStore.add({
+								'ruleName' : Ext.util.Format.date(record.get('gridDate') + ' ', 'm-d') + ' - SOH Rule - ' + record.get('sohRuleName')
+							});
+						}
 
 					});
 				}

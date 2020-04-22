@@ -174,7 +174,9 @@ AS
                           tcd.sick_or_vacation_hrs AS sickOrVacationHours,
 						  tcd.G_Pension_Gross AS pensionGross,
 						  tcd.G_Pension_Units AS pensionUnits,
-						  tcd.Is_Disallow_InOut_Times AS isDisallowInOutTimes
+						  tcd.Is_Disallow_InOut_Times AS isDisallowInOutTimes,
+						  tcd.Spread_Of_Hours_Rule_Id AS sohRuleId,
+						  tcd.SOH_Rule_Name AS sohRuleName
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tch.is_deleted = 0

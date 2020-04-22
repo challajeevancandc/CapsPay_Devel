@@ -991,6 +991,51 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 				}
 				
+				
+				
+				// SOH rule apply
+				HtgSohRule htgSohRule = htgDetails.getSohRules().get(gridDate);
+				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) 
+						&& htgSohRule != null ) {
+					
+					BigDecimal totalElapsedHours = tcd.getTimeOut().subtract(tcd.getTimeIn());
+					
+					if(totalElapsedHours.compareTo(BigDecimal.ZERO) == 0) {
+						totalElapsedHours = tcd.getGuaranteeHours();
+					}
+					
+					//Removing meal 
+					BigDecimal totalWorkedHours = totalElapsedHours.subtract(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut())).subtract(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
+					
+					if(totalWorkedHours.doubleValue() >= 10) {
+						TimecardGrossDto tcg = new TimecardGrossDto();
+						// (totalWorkedHours + 1 ) * grossValue
+						BigDecimal calculatedPay  = (totalWorkedHours.add(BigDecimal.ONE)).multiply(htgSohRule.getMinimumWage());
+						BigDecimal actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
+						if(actualPay.compareTo(calculatedPay) < 0) {
+							// use actual pay
+							//use calculated Pay
+							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
+							tcg.setMp1Units(0);
+							tcg.setMp2Units(0);
+							tcg.setHours(BigDecimal.ONE);
+							tcg.setActualWorkHours(BigDecimal.ONE);
+							tcg.setMultiplier(new BigDecimal(100));
+							tcg.setCalcPayRate(htgSohRule.getMinimumWage());
+							tcg.setGross(htgSohRule.getMinimumWage());
+							tcg.setDeleted(0);
+							tcg.setPayType("10");
+	 						tcd.getTimecardGrossList().add(tcg);
+	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
+	 						tcd.setSohRuleName(htgSohRule.getRuleName());
+						}
+						
+						
+						
+					}
+					
+				}
+				
 				// reset weekly hours after 7th day
 				if (tcd.getGridDayNumber() == 7) {
 					htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
@@ -1000,6 +1045,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 
 			} 
+			
+			
+			
 			
 			// TODO: Caclulate weekly guar hours
 			
@@ -3341,20 +3389,28 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		params.put("effectiveDate", tcd.getGridDate());
 		
+		String workState = null;
 		if (StringUtils.isNotBlank(tcd.getWorkState())) {
-			params.put("workState", tcd.getWorkState());
+			workState = tcd.getWorkState();
 		} else {
-			params.put("workState", tch.getWorkState());
+			workState = tch.getWorkState();
 		}
 
+		params.put("workState", workState);
 		
-		sohRule = htgCalculationDao.getSohRule(params);
-		
-		if (sohRule != null) {
-			tcd.setSohRuleId(sohRule.getSohRuleId());
-			tcd.setSohRuleName(sohRule.getRuleName());
+		if(workState != null && workState.equals("NY")) {
+			sohRule = htgCalculationDao.getSohRule(params);
+			
+			if (sohRule != null) {
+				tcd.setSohRuleId(sohRule.getSohRuleId());
+				tcd.setSohRuleName(sohRule.getRuleName());
+			}
+			return sohRule;
+		} else {
+			return null;
 		}
-		return sohRule;
+		
+		
 	}
 	
 	public void setHtgService(HtgService htgService) {

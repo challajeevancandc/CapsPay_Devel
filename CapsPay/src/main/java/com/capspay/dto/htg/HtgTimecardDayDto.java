@@ -151,6 +151,9 @@ public class HtgTimecardDayDto implements Serializable {
 	private BigDecimal totalHours = BigDecimal.ZERO;
 	
 	private Map<Integer, List<HtgDayPunchData>> npDetails = new HashMap<Integer, List<HtgDayPunchData>>();
+	private String sohRuleName;
+	
+	private Integer sohRuleId;
 	
 
 	public Integer getContractUnionScheduleOccupationId() {
@@ -970,4 +973,19 @@ public class HtgTimecardDayDto implements Serializable {
 		this.npDetails = npDetails;
 	}
 
+	public String getSohRuleName() {
+		return sohRuleName;
+	}
+
+	public void setSohRuleName(String sohRuleName) {
+		this.sohRuleName = sohRuleName;
+	}
+
+	public Integer getSohRuleId() {
+		return sohRuleId;
+	}
+
+	public void setSohRuleId(Integer sohRuleId) {
+		this.sohRuleId = sohRuleId;
+	}
 }

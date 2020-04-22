@@ -308,7 +308,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 				timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
 				timecardDay.setUpdateDatetime(Calendar.getInstance().getTime());
-
+				timecardDay.setSohRuleId(timecardDayDto.getSohRuleId());
+				timecardDay.setSohRuleName(timecardDayDto.getSohRuleName());
 				if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() == 0) {
 					timecardDay.setTimecardDayId(null);
 				} else {
@@ -412,7 +413,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setLocationId(crewTimecardDto.getHomeStateLocationId());
 					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
-				
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
