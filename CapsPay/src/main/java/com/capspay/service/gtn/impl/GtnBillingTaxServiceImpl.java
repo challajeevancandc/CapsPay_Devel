@@ -98,7 +98,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					
 					logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
-					
+					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
 					gtnData.setApplicableTaxList(billingTaxList);
 					gtnData.setSutaRates(billingSutaRates);
 					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
@@ -168,7 +168,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 											|| gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1)) {
 								
 								gtnData.setWcCode(grossRow.getWcCode());
-								
+								gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
 								if (!grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_USA) && !grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_US)) {
 									//For work outside the US, substitute US Resident address
 									grossRow.setWorkGeoCode(gtnData.getResLocationCode());
@@ -266,6 +266,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevPayPeriod = grossRow.getPayPeriod();
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
+							
 							resetData(gtnData);
 							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
@@ -341,6 +342,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							// START STE Process
 							
 							gtnData.setIsBilling(1);
+							
 							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
 							
 							// Calculate non symmetry taxes

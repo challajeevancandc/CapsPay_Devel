@@ -88,8 +88,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
 			
-			
 			if (grossList != null && !grossList.isEmpty()) {
+				
+				
 				
 				Iterator<TaxableGrossDto> listIteror = grossList.iterator();
 				
@@ -111,7 +112,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 				  
-					gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
+					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
 					gtnData.setApplicableTaxList(eorTaxList);
 					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
 					
@@ -234,6 +235,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
+							gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
 								
 								gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
@@ -326,7 +328,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								gtnData.setWorkPeriod(grossRow.getWorkPeriod());
 								gtnData.setWorkMonth(grossRow.getWorkMonth());
 								gtnData.setWorkQuarter(grossRow.getWorkQuarter());
-								
+								gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
 								if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 									//Load State W-4 Info, if required
 									gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState());
