@@ -1088,6 +1088,11 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 								'ruleName' : Ext.util.Format.date(record.gridDate, 'm-d') + ' - COD Rule - ' + record.codRuleName
 							});
 						}
+						if (record.sohRuleName != null && !Ext.isEmpty(record.sohRuleName) && record.sohRuleName.toUpperCase() != 'NONE') {
+							rulesStore.add({
+								'ruleName' : Ext.util.Format.date(record.gridDate + ' ', 'm-d') + ' - SOH Rule - ' + record.sohRuleName
+							});
+						}
 
 					});
 				}
