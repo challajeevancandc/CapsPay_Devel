@@ -450,7 +450,7 @@ AS
           WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
 
           --update denormalized columns
-          UPDATE Capspay.Ps_Pay_Sheet
+          UPDATE ps2
           SET    payee = x1.payee,
                  employee_type_id = x1.employee_type_id,
                  is_pay_to_agent = x1.is_pay_to_agent,
@@ -472,9 +472,14 @@ AS
                                                NULL
                                            END END,
                  eor_employee_address_mail_id = COALESCE(x1.eor_employee_address_mail_id, ps2.eor_employee_address_mail_id)
+/* OLD CODE
           FROM   Capspay.Ps_Pay_Sheet ps2,
                  #zz_invg_paysheets x1
           WHERE  ps2.pay_sheet_id = x1.pay_sheet_id
+*/
+          FROM   Capspay.Ps_Pay_Sheet ps2
+          INNER JOIN  #zz_invg_paysheets x1
+          ON ps2.pay_sheet_id = x1.pay_sheet_id
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1
@@ -627,7 +632,7 @@ AS
                      tcg.timecard_header_id,
                      SUM(tcg.pay_amount) AS gross,
                      SUM(IIF(ded_type.deduction_type = 'CANADA', tc_ded.amount, 0)) AS ded_amount,
-					tcg.is_cfwt_exempt
+                     tcg.is_cfwt_exempt
           INTO       #tmp_canada_deductions
           FROM       #tmp_gross_lines tcg
           INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcg.timecard_header_id
@@ -698,7 +703,7 @@ AS
                      NULL AS Invoice_id,
                      NULL AS Invoice_sheet_id,
                      'GTN' AS Message_type,
-                     'Timecard -' + CONVERT(VARCHAR(200),tcg.Timecard_Header_Id) + ' work state in gross does not match with locaiton setup' AS [Message],
+                     'Timecard -' + CONVERT(VARCHAR(200),tcg.Timecard_Header_Id) + ' work state in gross does not match with location setup' AS [Message],
                      0 AS Deleted,
                      GETDATE() AS Created_on,
                      @P_User_Id AS Created_by,
@@ -812,7 +817,7 @@ AS
                  @P_User_Id AS Created_by,
                  invoice_group_id,
                  'E' AS Severity
-          FROM   #tmp_canada_deductions canada
+           FROM   #tmp_canada_deductions canada
           WHERE  ISNULL(gross, 0) > 0
                  AND ISNULL(ded_amount, 0) > 0
                  AND ISNULL(is_cfwt_exempt, 0) = 1
