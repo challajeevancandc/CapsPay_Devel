@@ -1,6 +1,6 @@
 
 
-CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Employee_Id INT,
+ALTER PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
                                                                     @P_All_Chk_Dates   BIT,
                                                                     @P_CheckNumber     INT,
@@ -325,12 +325,6 @@ AS
                                      0
                                  END) AS sutaWh,
                              SUM(CASE
-                                   WHEN eor_tax.is_courtesy_tax = 1
-                                        AND tax_type.state = sg.work_state THEN
-                                     sg.grossExclPreTax
-                                   WHEN eor_tax.is_courtesy_tax = 1
-                                        AND tax_type.state != isnull(sg.work_state, '') THEN
-                                     0
                                    WHEN tax_type.is_employer = 0
                                         AND tax_type.tax_type LIKE '%-SIT-%' THEN
                                      eor_tax.amount_calculated_on
