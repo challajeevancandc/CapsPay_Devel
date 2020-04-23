@@ -1,6 +1,6 @@
 
 
-ALTER PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Employee_Id INT,
+CREATE PROCEDURE [CapsPay].[usp_ph_inquiry_employee_pay_hist_state] @P_Eor_Employee_Id INT,
                                                                     @P_Pay_Sheet_Id    BIGINT,
                                                                     @P_All_Chk_Dates   BIT,
                                                                     @P_CheckNumber     INT,
