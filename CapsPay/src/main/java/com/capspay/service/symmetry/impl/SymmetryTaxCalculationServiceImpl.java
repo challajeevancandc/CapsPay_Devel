@@ -305,21 +305,69 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					&& gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
 				// ste.clearPayrollCalculations();
-				if (gtnData.getIsSupplementalPay() == 0) {
-					ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
-							new Hours(gtnData.getFedHours()),			                                    //Hours
-							getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-							Money.zero(), 																		//MTD
-							Money.zero(), 																		//QTD
-							getMoney(gtnData.getYtdMediWages()));											//YTD
+				
+				
+				if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+					//Exempting FICA and MED / MED2
+					if (gtnData.getIsSupplementalPay() == 0) {
+						//MEDI
+						WageType medi = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
+						ste.setWages(TAX_CODE_FEDERAL,
+								medi,
+								getHours(gtnData.getFedHours()),  // hours
+								getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(),                       // QTD
+								getMoney(gtnData.getYtdFitWages())); // YTD
+						//ER Fica
+						WageType medi_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
+						ste.setWages(TAX_CODE_FEDERAL,
+								medi_ER,
+								getHours(gtnData.getFedHours()),  // hours
+								getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(),                       // QTD
+								getMoney(gtnData.getYtdFitWages())); // YTD
+
+					} else {
+							//MEDI
+							WageType medi = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
+							ste.setWages(TAX_CODE_FEDERAL,
+									medi,
+									new Hours(0.00),  // hours
+									getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+									Money.zero(),                       // MTD
+									Money.zero(),                       // QTD
+									getMoney(gtnData.getYtdFitWages())); // YTD
+							//ER Fica
+							WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
+							ste.setWages(TAX_CODE_FEDERAL,
+									medi_ER,
+									new Hours(0.00),  // hours
+									getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+									Money.zero(),                       // MTD
+									Money.zero(),                       // QTD
+									getMoney(gtnData.getYtdFitWages())); // YTD
+						
+					}
 				} else {
-					ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
-							new Hours(gtnData.getFedHours()),			                                    //Hours
-							getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-							Money.zero(), 																		//MTD
-							Money.zero(), 																		//QTD
-							getMoney(gtnData.getYtdMediWages()));											//YTD
-				}
+					if (gtnData.getIsSupplementalPay() == 0) {
+						ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
+								new Hours(gtnData.getFedHours()),			                                    //Hours
+								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
+								Money.zero(), 																		//MTD
+								Money.zero(), 																		//QTD
+								getMoney(gtnData.getYtdMediWages()));											//YTD
+					} else {
+						ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
+								new Hours(gtnData.getFedHours()),			                                    //Hours
+								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
+								Money.zero(), 																		//MTD
+								Money.zero(), 																		//QTD
+								getMoney(gtnData.getYtdMediWages()));											//YTD
+					}
+				} 
+				
 				
 				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediTaxes()));
 				
@@ -490,21 +538,68 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					&& gtnData.getYtdMediWages().compareTo(gtnData.getYtdFitWages()) > 0 && gtnData.getIsBilling() == 0) {
 				// Calculated MEDICARE and MEDICARE 2 taxes separately
 				// ste.clearPayrollCalculations();
-				if (gtnData.getIsSupplementalPay() == 0) {
-					ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
-							new Hours(gtnData.getFedHours()),			                                    //Hours
-							getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-							Money.zero(), 																		//MTD
-							Money.zero(), 																		//QTD
-							getMoney(gtnData.getYtdMediWages()));											//YTD
+				if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+					//Exempting FICA and MED / MED2
+					if (gtnData.getIsSupplementalPay() == 0) {
+						//MEDI
+						WageType medi = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
+						ste.setWages(TAX_CODE_FEDERAL,
+								medi,
+								getHours(gtnData.getFedHours()),  // hours
+								getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(),                       // QTD
+								getMoney(gtnData.getYtdFitWages())); // YTD
+						//ER Fica
+						WageType medi_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
+						ste.setWages(TAX_CODE_FEDERAL,
+								medi_ER,
+								getHours(gtnData.getFedHours()),  // hours
+								getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(),                       // QTD
+								getMoney(gtnData.getYtdFitWages())); // YTD
+
+					} else {
+							//MEDI
+							WageType medi = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
+							ste.setWages(TAX_CODE_FEDERAL,
+									medi,
+									new Hours(0.00),  // hours
+									getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+									Money.zero(),                       // MTD
+									Money.zero(),                       // QTD
+									getMoney(gtnData.getYtdFitWages())); // YTD
+							//ER Fica
+							WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
+							ste.setWages(TAX_CODE_FEDERAL,
+									medi_ER,
+									new Hours(0.00),  // hours
+									getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+									Money.zero(),                       // MTD
+									Money.zero(),                       // QTD
+									getMoney(gtnData.getYtdFitWages())); // YTD
+						
+					}
 				} else {
-					ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
-							new Hours(gtnData.getFedHours()),			                                    //Hours
-							getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-							Money.zero(), 																		//MTD
-							Money.zero(), 																		//QTD
-							getMoney(gtnData.getYtdMediWages()));											//YTD
+					if (gtnData.getIsSupplementalPay() == 0) {
+						ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
+								new Hours(gtnData.getFedHours()),			                                    //Hours
+								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
+								Money.zero(), 																		//MTD
+								Money.zero(), 																		//QTD
+								getMoney(gtnData.getYtdMediWages()));											//YTD
+					} else {
+						ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
+								new Hours(gtnData.getFedHours()),			                                    //Hours
+								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
+								Money.zero(), 																		//MTD
+								Money.zero(), 																		//QTD
+								getMoney(gtnData.getYtdMediWages()));											//YTD
+					}
 				}
+				
+				
 				
 				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediTaxes()));
 				
