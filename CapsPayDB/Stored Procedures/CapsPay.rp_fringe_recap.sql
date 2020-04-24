@@ -438,7 +438,7 @@ AS
               INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                                    AND batch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-              INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
+              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Gross gross ON tcHed.timecard_header_id = gross.timecard_header_id
@@ -527,7 +527,7 @@ AS
               INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                                    AND batch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-              INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
+              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Tc_Expense expense ON tcHed.timecard_header_id = expense.timecard_header_id
@@ -616,7 +616,7 @@ AS
               INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                                    AND batch.is_deleted = 0
               INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-              INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
+              INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
               INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                              AND tcHed.is_deleted = 0
               INNER JOIN Capspay.Tc_Other_Pay other ON tcHed.timecard_header_id = other.timecard_header_id
@@ -715,7 +715,7 @@ AS
       INNER JOIN Capspay.Pa_Batch batch ON inv.invoice_id = batch.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-      INNER JOIN Capspay.Cl_Client clc ON inv_grp.client_id = clc.client_id
+      INNER JOIN Capspay.Cl_Client clc ON proj.client_id = clc.client_id
 	  LEFT JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = batch.Batch_Id AND tch.Is_Deleted=0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(batch.client_prod_job_num_id, proj.client_prod_job_num_id, 0) = cliProd.client_prod_job_num_id
       WHERE      (inv_grp.eor_id = @P_Eor
@@ -1285,7 +1285,7 @@ AS
       INTO   #tmpkeysbatch
       FROM   #tmpkeys;
 
-      SELECT     inv_grp.client_id AS idclient,
+      SELECT     proj.client_id AS idclient,
                  batch.invoice_id AS idinvoice,
                  @P_Aggregate_By AS aggregate_by,
                  CASE
@@ -1376,7 +1376,7 @@ AS
                                                            AND cliProd.is_deleted = 0
       WHERE      @P_Aggregate_By != 'Employee'
       GROUP      BY
-        inv_grp.client_id,
+        proj.client_id,
         batch.invoice_id,
         CASE
           WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -1714,7 +1714,7 @@ AS
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
-      INNER JOIN Capspay.Cl_Client cli ON inv_grp.client_id = cli.client_id
+      INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
       INNER JOIN Capspay.Ax_Office office ON COALESCE(inv_grp.invoice_office_id, batch.invoice_office_id) = office.office_id
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
@@ -1766,7 +1766,7 @@ AS
       --AND ISNULL(#tmpkeys.idScheduleOccupation,0) = ISNULL(pcGross.idScheduleOccupation,0)
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON #tmpkeys.ideor_loan_out_corp = loan_out.eor_loan_out_corp_id
       INNER JOIN #tmpinvoice ON inv.invoice_id = #tmpinvoice.idinvoice
-      LEFT JOIN  #fragg ON inv_grp.client_id = #fragg.idclient
+      LEFT JOIN  #fragg ON proj.client_id = #fragg.idclient
                            AND ((CASE
                                    WHEN @P_Aggregate_By = 'Invoice' THEN
                                      CAST(inv.invoice_num AS VARCHAR(20))
