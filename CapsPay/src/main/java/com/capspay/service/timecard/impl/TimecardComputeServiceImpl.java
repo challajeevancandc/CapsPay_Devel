@@ -58,6 +58,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.system.PayTypeMappingDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.htg.HtgCdRule;
@@ -75,10 +76,14 @@ import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.htg.HtgTimecardDayDto;
 import com.capspay.dto.htg.HtgTimecardHeaderDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
+import com.capspay.dto.setup.PaymentTypeDto;
+import com.capspay.dto.system.PayTypeMappingDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.model.rules.SOHRule;
+import com.capspay.model.system.PayTypeMapping;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
@@ -109,6 +114,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	@Autowired
 	private HtgService htgService;
+	
+	@Autowired
+	PayTypeMappingDao payTypeMappingDao;
 
 	@Override
 	public void processExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) {
@@ -691,7 +699,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Need to Pro-rate Weekly Guarantee and "1.5X After" hours
 		// TODO: 7154
 		
-		startHtgService(tch, htgDetails);
+		HtgTimecardHeaderDto HtgTimecardHeaderDto = startHtgService(tch, htgDetails);
+		
+		
 		
 		if (htgDetails.getHasPriorTcHours() == 1) {
 			tch.getMessageList().add(new MessageDto(0, "Counted hours from prior timecard(s)"));
@@ -736,6 +746,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tcg.setActualWorkHours(BigDecimal.ZERO);
 
 					tcd.getTimecardGrossList().add(tcg);
+				}
+				
+				if(HtgTimecardHeaderDto.getTimecardDayIdsForSohRule().contains(tcd.getGridDate())) {
+					HtgSohRule sohRule = htgDetails.getSohRules().get(tcd.getGridDate());
+					tcd.setSohRuleId(sohRule.getSohRuleId());
+					tcd.setSohRuleName(sohRule.getRuleName());
 				}
 			}
 		}
@@ -824,7 +840,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					htgTcd.setTimeIn(BigDecimal.ZERO);
 					htgTcd.setTimeOut(BigDecimal.ZERO);
 				}
-				
 				tch.getTimecardDayList().add(htgTcd);
 			}
 			
@@ -1000,6 +1015,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					
 					BigDecimal totalElapsedHours = tcd.getTimeOut().subtract(tcd.getTimeIn());
 					
+					if(htgSohRule.getElapsedHours() == null){
+						htgSohRule.setElapsedHours(BigDecimal.ZERO);
+					}
 					if(totalElapsedHours.compareTo(BigDecimal.ZERO) == 0) {
 						totalElapsedHours = tcd.getGuaranteeHours();
 					}
@@ -1007,12 +1025,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					//Removing meal 
 					BigDecimal totalWorkedHours = totalElapsedHours.subtract(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut())).subtract(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
 					
-					if(totalWorkedHours.doubleValue() >= 10) {
+					if(totalWorkedHours.doubleValue() >= htgSohRule.getElapsedHours().doubleValue()) {
 						TimecardGrossDto tcg = new TimecardGrossDto();
-						// (totalWorkedHours + 1 ) * grossValue
+						// Formula  : (totalWorkedHours + 1 ) * minimumwage
 						BigDecimal calculatedPay  = (totalWorkedHours.add(BigDecimal.ONE)).multiply(htgSohRule.getMinimumWage());
 						BigDecimal actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
 						if(actualPay.compareTo(calculatedPay) < 0) {
+							PayTypeMappingDto payDto = this.getPayTypeMappingByPaycode(originalTch, tcd);
 							// use actual pay
 							//use calculated Pay
 							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
@@ -1024,17 +1043,20 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							tcg.setCalcPayRate(htgSohRule.getMinimumWage());
 							tcg.setGross(htgSohRule.getMinimumWage());
 							tcg.setDeleted(0);
-							tcg.setPayType("10");
+							if(payDto != null) {
+								tcg.setPayType(payDto.getPayTypeCode());
+							}
 	 						tcd.getTimecardGrossList().add(tcg);
 	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
 	 						tcd.setSohRuleName(htgSohRule.getRuleName());
-						}
-						
-						
-						
+	 						tch.getTimecardDayIdsForSohRule().add(tcd.getGridDate());
+						} 
 					}
 					
 				}
+				
+				//update tch data
+				
 				
 				// reset weekly hours after 7th day
 				if (tcd.getGridDayNumber() == 7) {
@@ -1064,7 +1086,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			for (int i = 0; i < timecardDayCount; i++) {
 				HtgTimecardDayDto htgTcd = timecardDayList.get(i);
-				CrewTimecardDayDto tcd = originalDayList.get(i);
+				CrewTimecardDayDto tcd = originalDayList.get(i);				
 				
 				String gridDate = tcd.getGridDate();
 				HtgCdRule cdRule = htgDetails.getCdRules().get(gridDate);
@@ -3400,17 +3422,28 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		if(workState != null && workState.equals("NY")) {
 			sohRule = htgCalculationDao.getSohRule(params);
-			
-			if (sohRule != null) {
-				tcd.setSohRuleId(sohRule.getSohRuleId());
-				tcd.setSohRuleName(sohRule.getRuleName());
-			}
 			return sohRule;
 		} else {
 			return null;
 		}
 		
 		
+	}
+	
+	private PayTypeMappingDto getPayTypeMappingByPaycode(CrewTimecardHeaderDto tch, HtgTimecardDayDto tcd) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractId", tch.getContractId());
+		params.put("unionId", tch.getUnionId());
+		params.put("scheduleId", tch.getScheduleId());
+
+		if (tcd.getContractUnionScheduleOccupationId() > 0) {
+			params.put("occupationId", tcd.getContractUnionScheduleOccupationId());
+		} else {
+			params.put("occupationId", tch.getContractUnionScheduleOccupationId());
+		}
+		params.put("payCode", HtgConstants.PAY_TYPE_SOH_CODE);
+		PayTypeMappingDto payTypeMapping = payTypeMappingDao.getPayTypeMappingByPaycode(params);
+		return payTypeMapping;
 	}
 	
 	public void setHtgService(HtgService htgService) {
