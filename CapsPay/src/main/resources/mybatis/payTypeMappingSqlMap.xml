@@ -50,4 +50,55 @@
 		        payTypeCode; 
 
     </select>
+    
+    <select id="getPayTypeMappingByPaycode" resultType="com.capspay.dto.system.PayTypeMappingDto" parameterType="java.util.Map">
+		SELECT top 1 t1.gross_mapping_id AS grossMappingId,
+		        t1.htg_pay_code AS htgPayCode,
+		        t1.g_mult AS multiplier,
+		        COALESCE(t1.day_number, '') AS dayNumber,
+		        COALESCE(t1.work_status_desc, '') AS workStatusDescription,
+		        t1.is_compable AS compable,
+		        t1.is_taxable AS taxable,
+		        t1.is_billable AS billable,
+		        t1.is_holidayable AS holidayable,
+		        t1.is_vacationable AS vacationable,
+		        t1.meal_penalty AS mealPenalty,
+		        t1.pay_type_code AS payTypeCode,
+		        COALESCE(t1.contract_id, '') AS contractId,
+		        COALESCE(t3.contract_name, '') AS contractName,
+		        COALESCE(t1.union_contract_id, '') AS contractUnionId,
+		        COALESCE(t5.union_id, '') AS unionId,
+		        COALESCE(t1.schedule_id, '') AS contractUnionScheduleId,
+		        COALESCE(t6.schedule_name, '') AS scheduleName,
+		        COALESCE(t1.schedule_occupation_id, '') AS contractUnionScheduleOccupationId,
+		        COALESCE(t7.occ_code, '') AS occupationCode,
+		        COALESCE(t1.incl_gold_hrs_in_weekly_gty, '') AS includeGoldHrsInWeeklyGty,
+		        t1.sort_order AS sortOrder,
+		        t1.is_deleted AS deleted,
+		        t1.update_count AS updateCount,
+		        t2.user_id AS userId,
+			   t1.Updated_On AS updateDatetime
+		FROM    capspay.su_paytype_mapping t1
+		        LEFT JOIN capspay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        LEFT OUTER JOIN capspay.hg_contract t3 ON t3.contract_id = t1.contract_id
+		        LEFT OUTER JOIN capspay.hg_union_contract t4 ON t4.union_contract_id = t1.union_contract_id
+		        LEFT OUTER JOIN capspay.ax_union_local t5 ON t4.union_local_id = t5.union_local_id
+		        LEFT OUTER JOIN capspay.hg_schedule t6 ON t6.schedule_id = t1.schedule_id
+		        LEFT OUTER JOIN capspay.hg_schedule_occupation t7 ON t7.schedule_occupation_id = t1.schedule_occupation_id
+		WHERE   t1.is_deleted = 0
+				AND (t3.is_active IS NULL OR t3.is_active = 1)
+				AND t1.contract_id = #{contractId}
+				AND t1.htg_pay_code = #{payCode} 
+				 <if test="scheduleId !=null and  scheduleId != 0">
+					AND (t1.schedule_id = #{scheduleId} OR t1.schedule_id IS NULL)
+       			 </if>
+       			 <if test="unionId !=null">
+					AND (t5.union_id = #{unionId} OR t5.union_id IS NULL OR LEN(t5.union_id) IS NULL )
+       			 </if>
+       			  <if test="occupationCode !=null and  occupationCode != 0">
+					AND (t1.Schedule_Occupation_Id = #{occupationId} OR t1.Schedule_Occupation_Id IS NULL);
+				 </if>
+								
+    </select>
+    
 </mapper>

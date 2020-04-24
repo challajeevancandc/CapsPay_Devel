@@ -316,8 +316,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 
 				timecardDay.setUpdateUser(timecardHeader.getUpdateUser());
 				timecardDay.setUpdateDatetime(Calendar.getInstance().getTime());
-				timecardDay.setSohRuleId(timecardDayDto.getSohRuleId());
-				timecardDay.setSohRuleName(timecardDayDto.getSohRuleName());
+				//timecardDay.setSohRuleId(timecardDayDto.getSohRuleId());
+				//timecardDay.setSohRuleName(timecardDayDto.getSohRuleName());
 				if (timecardDayDto.getTimecardDayId() == null || timecardDayDto.getTimecardDayId() == 0) {
 					timecardDay.setTimecardDayId(null);
 				} else {
