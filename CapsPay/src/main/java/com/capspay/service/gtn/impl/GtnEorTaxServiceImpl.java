@@ -235,16 +235,16 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 						while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()) {
 							prevWorkPeriod = grossRow.getWorkPeriod();
 							gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
-							if(grossRow.getIsSupplementalPay() == 0) {
-								gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							} else {
-								gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							}
+							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
 								
 								gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
 								gtnData.setWcCode(grossRow.getWcCode());
-								
+								if(grossRow.getIsSupplementalPay() == 0) {
+									gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								} else {
+									gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								}
 								if (grossRow.getRegisteredCorp() == 0) {
 									gtnData.getStateUnregisteredCorps().add(grossRow.getWorkGeoCode().substring(0, 2));
 								}
@@ -324,11 +324,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							prevWorkLocation = grossRow.getLocationId();
 							
 							resetData(gtnData);
-							if(grossRow.getIsSupplementalPay() == 0) {
-								gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							} else {
-								gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							}
+							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() && prevWorkPeriod == grossRow.getWorkPeriod()) {
 								gtnData.setPayPeriod(grossRow.getPayPeriod());
 								gtnData.setPayMonth(grossRow.getPayMonth());
@@ -336,7 +332,11 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								gtnData.setWorkPeriod(grossRow.getWorkPeriod());
 								gtnData.setWorkMonth(grossRow.getWorkMonth());
 								gtnData.setWorkQuarter(grossRow.getWorkQuarter());
-								
+								if(grossRow.getIsSupplementalPay() == 0) {
+									gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								} else {
+									gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								}
 								if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 									//Load State W-4 Info, if required
 									gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState());

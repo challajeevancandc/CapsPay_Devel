@@ -161,11 +161,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							prevTimecardHeaderId = grossRow.getTimecardHeaderId();
 							
 							resetData(gtnData);
-							if(grossRow.getIsSupplementalPay() == 0) {
-								gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							} else {
-								gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							}
+							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId()
 									&& prevPayPeriod == grossRow.getPayPeriod()
 									&& prevWorkPeriod == grossRow.getWorkPeriod()
@@ -173,7 +169,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 											|| gtnData.getNumberOfInvoicesInInvoiceGroup() <= 1)) {
 								
 								gtnData.setWcCode(grossRow.getWcCode());
-								
+								if(grossRow.getIsSupplementalPay() == 0) {
+									gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								} else {
+									gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								}
 								if (!grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_USA) && !grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_US)) {
 									//For work outside the US, substitute US Resident address
 									grossRow.setWorkGeoCode(gtnData.getResLocationCode());
@@ -274,11 +274,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							
 							resetData(gtnData);
 							
-							if(grossRow.getIsSupplementalPay() == 0) {
-								gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							} else {
-								gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
-							}
+							
 							while (grossRow != null && previousEorEmployeeId == grossRow.getEorEmployeeId() 
 									&& prevWorkPeriod == grossRow.getWorkPeriod() 																//Perform Calculations on a "Period" basis, e.g. Weekly, Monthly, etc. 
 									&& (prevTimecardHeaderId == grossRow.getTimecardHeaderId() 													//Break on TCH if 1 Invoice per Batch
@@ -292,7 +288,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								gtnData.setWorkPeriod(grossRow.getWorkPeriod());
 								gtnData.setWorkMonth(grossRow.getWorkMonth());
 								gtnData.setWorkQuarter(grossRow.getWorkQuarter());
-								
+								if(grossRow.getIsSupplementalPay() == 0) {
+									gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								} else {
+									gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+								}
 								if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 									//Load State W-4 Info, if required
 									gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState());
