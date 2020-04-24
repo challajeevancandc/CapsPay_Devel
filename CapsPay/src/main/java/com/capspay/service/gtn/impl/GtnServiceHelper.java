@@ -125,7 +125,6 @@ public class GtnServiceHelper {
 					// Reg pay gross
 					gtnData.setFedWages(gtnData.getFedWages().add(gtnGrossDataDetail.getWages()));
 					gtnData.setFedHours(gtnData.getFedHours().add(gtnGrossDataDetail.getHours()));
-
 					addWagesToState(gtnData, gtnGrossDataDetail);
 					
 				} else {
@@ -871,6 +870,12 @@ public class GtnServiceHelper {
 								&& (nonSymmetryTax.getTaxType().contains("FICA") || nonSymmetryTax.getTaxType().contains("MEDI") )) {
 							taxable = taxable.subtract(gtnData.getNonTaxableFicaAndMediGrossValue());
 							calculatedOn = calculatedOn.subtract(gtnData.getNonTaxableFicaAndMediGrossValue());
+						}
+						if(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue() != null 
+								&& gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().intValue() > 0 
+								&& (nonSymmetryTax.getTaxType().contains("FICA") || nonSymmetryTax.getTaxType().contains("MEDI") )) {
+							taxable = taxable.subtract(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue());
+							calculatedOn = calculatedOn.subtract(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue());
 						}
 						
 						
