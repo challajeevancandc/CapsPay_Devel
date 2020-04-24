@@ -58,6 +58,7 @@ public class HtgTimecardHeaderDto implements Serializable {
 	List<HtgTimecardDayDto> timecardDayList = new ArrayList<HtgTimecardDayDto>();
 
 	private List<MessageDto> messageList = new ArrayList<MessageDto>();
+	private List<String> timecardDayIdsForSohRule = new ArrayList<String>();
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -249,6 +250,14 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	public void setProdFeeUnits(String prodFeeUnits) {
 		this.prodFeeUnits = prodFeeUnits;
+	}
+
+	public List<String> getTimecardDayIdsForSohRule() {
+		return timecardDayIdsForSohRule;
+	}
+
+	public void setTimecardDayIdsForSohRule(List<String> timecardDayIdsForSohRule) {
+		this.timecardDayIdsForSohRule = timecardDayIdsForSohRule;
 	}
 
 }
