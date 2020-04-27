@@ -17,8 +17,8 @@ INSERT INTO SymmetryTaxes..jurisdiction_parms ( stateAbbrev,
                                  uTaxID,
                                  dataType,
                                  isOptional,
-                                 originalStateMiscParm,
-								 Trial407)
+                                 originalStateMiscParm/*,
+								 Trial407*/)
 Select distinct spar.stateabbrev,
 spar.stateno,
 spar.description,
@@ -38,10 +38,10 @@ spar.helptext,
 ti.utaxid,
 1,
 0,
-1,
-'T'
+1/*,
+'T'*/
 From capspay.Symmetry_Taxes_State_Parms spar
-join symmetrytaxes..tax_info ti on spar.stateno=ti.loccodestate and ti.taxdescription like '%state tax'
+join symmetrytaxes..tax_info ti on spar.stateno=ti.loccodestate and (ti.taxdescription like '%state tax' or ti.taxdescription='District of Columbia Tax' or ti.taxdescription='Puerto Rico Territory Tax')
 left join symmetrytaxes..jurisdiction_parms par on spar.stateabbrev=par.stateabbrev and spar.internalparmName=par.internalparmname
 where par.stateno is null
 Order By spar.stateabbrev,spar.internalparmname
