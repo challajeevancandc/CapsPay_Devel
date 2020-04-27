@@ -30,7 +30,7 @@ Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 		type : 'float'
 	},{
 		name : 'percentAmount',
-		type : 'float'
+		type : 'int'
 	},{
 		name : 'splitBy',
 		type : 'string'

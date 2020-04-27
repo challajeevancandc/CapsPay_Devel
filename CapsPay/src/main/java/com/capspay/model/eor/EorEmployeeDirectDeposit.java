@@ -71,7 +71,7 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	private String splitBy;
 	
 	@Column(name = "Percent_Amount")
-	private BigDecimal percentAmount;
+	private Integer percentAmount;
 
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -200,15 +200,7 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	public void setIsPaperlessCheckStub(Integer isPaperlessCheckStub) {
 		this.isPaperlessCheckStub = isPaperlessCheckStub;
 	}
-
-	public BigDecimal getPercentAmount() {
-		return percentAmount;
-	}
-
-	public void setPercentAmount(BigDecimal percentAmount) {
-		this.percentAmount = percentAmount;
-	}
-
+	
 	public String getSplitBy() {
 		return splitBy;
 	}
@@ -216,5 +208,12 @@ public class EorEmployeeDirectDeposit implements Serializable {
 	public void setSplitBy(String splitBy) {
 		this.splitBy = splitBy;
 	}
-	
+
+	public Integer getPercentAmount() {
+		return percentAmount;
+	}
+
+	public void setPercentAmount(Integer percentAmount) {
+		this.percentAmount = percentAmount;
+	}
 }

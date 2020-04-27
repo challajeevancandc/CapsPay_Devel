@@ -42,7 +42,7 @@ public class GtnEmployeePaymentDto implements Serializable {
 
 	private BigDecimal limitAmount = BigDecimal.ZERO;
 	
-	private BigDecimal percentAmount = BigDecimal.ZERO;
+	private Integer percentAmount;
 	
 	private String memoLine;
 
@@ -280,12 +280,11 @@ public class GtnEmployeePaymentDto implements Serializable {
 		this.isFinalize = isFinalize;
 	}
 
-	public BigDecimal getPercentAmount() {
+	public Integer getPercentAmount() {
 		return percentAmount;
 	}
 
-	public void setPercentAmount(BigDecimal percentAmount) {
+	public void setPercentAmount(Integer percentAmount) {
 		this.percentAmount = percentAmount;
-	}	
-
+	}
 }

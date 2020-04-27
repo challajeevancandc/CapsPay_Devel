@@ -7,10 +7,35 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 [Update_Count] [INT] NULL,
 [Updated_On] [DATETIME] NULL,
 [Updated_By] [INT] NULL,
+[Client_Contacts] [VARCHAR](500) NULL,
+[Check_Delivery] [VARCHAR](50) NULL,
+[Other_Check_Delivery] [VARCHAR](500) NULL,
+[Invoice_Delivery] [VARCHAR](50) NULL,
+[Other_Invoice_Delivery] [VARCHAR](500) NULL,
+[Is_Non_Union_Only] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Non_Union_Only] DEFAULT ((0)),
+[Signatory_To] [VARCHAR](500) NULL,
+[Is_Upload_Files] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Upload_Files] DEFAULT ((0)),
+[Upload_File_Type] [VARCHAR](500) NULL,
+[Is_Line_Numbers] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Line_Numbers] DEFAULT ((0)),
+[Is_Uses_Interface] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Uses_Interface] DEFAULT ((0)),
+[Interface_Format] [VARCHAR](500) NULL,
+[Uses_Software] [TINYINT] NULL,
+[Etc_Used_For] [TINYINT] NULL,
+[Is_Set_Work_Week] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Set_Work_Week] DEFAULT ((0)),
+[Work_Week] [VARCHAR](500) NULL,
+[Egnyte_Folder_Name] [VARCHAR](500) NULL,
+[Sftp_Folder_Name] [VARCHAR](500) NULL,
+[Is_Accepts_Non_Union_Guarantees] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Accepts_Non_Union_Guarantees] DEFAULT ((0)),
+[Is_Round_To_The_Penny] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Round_To_The_Penny] DEFAULT ((0)),
+[Is_Set_Work_Week_Processing] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Set_Work_Week_Processing] DEFAULT ((0)),
+[Additional_Processing_Protocol] [VARCHAR](2000) NULL,
+[Questions_Sent_To] [VARCHAR](500) NULL,
+[Audit_Is_Sent_To] [VARCHAR](500) NULL,
+[Find_Approval_Is_From] [VARCHAR](500) NULL,
+[Invoice_Is_Sent_To] [VARCHAR](500) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Protocol] ADD CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED  ([Client_Protocol_Id]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Protocol] ADD CONSTRAINT [FK_Cl_Client_Protocol_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
-

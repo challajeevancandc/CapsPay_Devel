@@ -232,7 +232,11 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
 							
 							net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
-						} else {
+						}else if (gtnEmployeePaymentDto.getPercentAmount().compareTo(0) > 0 && net.compareTo(BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount())) >= 0) {
+							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount()).multiply(totalNet).divide(new BigDecimal(100)), BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount()).multiply(totalNet).divide(new BigDecimal(100)), 
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
+							net = net.subtract(BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount()).multiply(totalNet).divide(new BigDecimal(100)));
+						}else {
 							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
 									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
 							net = BigDecimal.ZERO;
