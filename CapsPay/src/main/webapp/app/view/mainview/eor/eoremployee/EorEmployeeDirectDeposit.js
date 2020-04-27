@@ -127,8 +127,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				text : 'Percent Amount',
 				dataIndex : 'percentAmount',
 				// flex : 1,
-				minWidth : 120,
-				renderer : Ext.util.Format.numberRenderer('0.00')
+				minWidth : 120
 			}],
 			bind : {
 				store : '{eorEmployeeDirectDepositListTab}'
@@ -310,8 +309,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 								reference : 'flatAmount',
 								name : 'limitAmount'
 							}, {
-								xtype : 'customnumberfield',
+								xtype : 'numberfield',
 								maxValue : 100,
+								minValue : 0,
+								allowDecimals : false,
+								hideTrigger : true,
+			                    keyNavEnabled : false,
+			                    mouseWheelEnabled : false,
 								reference : 'percentAmount',
 								name : 'percentAmount'
 							}]
@@ -474,8 +478,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					name : 'updateDatetime'
 				}]
 			}]
-
-
 	}] 
 }]
 });
