@@ -43,17 +43,8 @@ public class ClientProtocolsController extends ErrorHandlingController {
 	public @ResponseBody ClientProtocolsDto saveReportProtocolDetails(@RequestBody ClientProtocolsDto clientProtocolsDto) throws Exception {
 		logger.info("ClientProtocolsController -> saveReportProtocolDetailList");
 		clientProtocolsDto = encodeClass(ClientProtocolsDto.class, clientProtocolsDto);
-		if(clientProtocolsDto.getClientProtocolDescription() == null || clientProtocolsDto.getClientProtocolDescription().trim().isEmpty()) {
-			throw new Exception("Invalid client protocol description");
-		}
 		if(clientProtocolsDto.getClientId() == null ) {
-			throw new Exception("Client Id Can not be null");
-		}
-		List<ClientProtocolsDto> clientProtocols = clientProtocolsService.getClientProtocolsDetails(clientProtocolsDto.getClientId().longValue());
-		if(clientProtocols != null && !clientProtocols.isEmpty()) {
-			if(clientProtocolsDto.getClientProtocolId() == null) {
-				throw new Exception("Client cannot have multiple Protocols");
-			}
+			throw new Exception("Client Id can not be null");
 		}
 		return clientProtocolsService.saveOrUpdateClientProtocols(clientProtocolsDto);
 	}	

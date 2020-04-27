@@ -20,6 +20,30 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsModel', 
 					rootProperty : ''
 				}
 			}
+		},		
+		checkDeliveryList : {
+			fields : ['checkDelivery'],
+			data : [{
+				"checkDelivery" : "MAIL"
+			}, {
+				"checkDelivery" : "PICK UP"
+			}, {
+				"checkDelivery" : "RUNNER",
+			}, {
+				"checkDelivery" : "OTHER",
+			}]
+		},		
+		invoiceDeliveryList : {
+			fields : ['invoiceDelivery'],
+			data : [{
+				"invoiceDelivery" : "EMAIL"
+			}, {
+				"invoiceDelivery" : "EGNYTE"
+			}, {
+				"invoiceDelivery" : "RUNNER",
+			}, {
+				"invoiceDelivery" : "OTHER",
+			}]
 		}
 	}
 });
