@@ -115,7 +115,7 @@ public class InvoiceGroup implements Serializable {
 	private Integer isInvoiceLockedForACHDebit = 0;
 	
 	@Column(name="is_ach_debit")
-	private Integer isAchDebit = 0;
+	private Integer isAchDebit;
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
