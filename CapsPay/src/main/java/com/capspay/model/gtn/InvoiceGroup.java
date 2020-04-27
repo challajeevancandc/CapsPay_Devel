@@ -112,7 +112,7 @@ public class InvoiceGroup implements Serializable {
 	private Date ddEffectiveDate;
 	
 	@Column(name="Is_Invoice_Locked_For_ACH_Debit")
-	private Integer isInvoiceLockedForACHDebit = 0;
+	private Integer isInvoiceLockedForACHDebit;
 	
 	@Column(name="is_ach_debit")
 	private Integer isAchDebit;
