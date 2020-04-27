@@ -17,7 +17,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 [Updated_By] [int] NULL,
 [Is_Paperless_Check_Stub] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Is_Paperless_Check_Stub] DEFAULT ((0)),
 [Split_By] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Percent_Amount] [decimal] (16, 2) NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Percent_Amount] DEFAULT ((0.00))
+[Percent_Amount] [TINYINT] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED ([Eor_Employee_Payment_Id]) ON [PRIMARY]

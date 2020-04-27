@@ -28,7 +28,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private Integer isDirectDeposit = 0;
 	private String message;
 	private String splitBy;
-	private BigDecimal percentAmount;
+	private Integer percentAmount;
     
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -190,12 +190,11 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 		this.splitBy = splitBy;
 	}
 
-	public BigDecimal getPercentAmount() {
+	public Integer getPercentAmount() {
 		return percentAmount;
 	}
 
-	public void setPercentAmount(BigDecimal percentAmount) {
+	public void setPercentAmount(Integer percentAmount) {
 		this.percentAmount = percentAmount;
 	}
-
 }
