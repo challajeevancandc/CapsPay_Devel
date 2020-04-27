@@ -27,16 +27,397 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 		xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
 		name : 'updateCount'
+	}, {
+		xtype : 'fieldset',
+		title : 'Client Setup Protocol',
+		reference : 'fieldSetClientSetupProtocol',
+		collapsible : false,
+		cls : 'garnishmentTab',
+		items : [{
+			xtype : 'container',
+			layout : 'hbox',
+			items : [{
+				xtype : 'container',
+				layout : 'vbox',
+				layout : {
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 120
+//					width: 300
+				},
+				items : [{
+					xtype : 'textareafield',
+					fieldLabel: 'Client Contact(s)',
+					width : 350,
+					maxLength : 500,
+					height:30,
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'clientContacts',
+					reference : 'clientContacts'
+				}, {
+					xtype : 'combobox',
+					fieldLabel: 'Check Delivery',
+					selectOnFocus : true,
+					forceSelection : true,
+					valueField : 'checkDelivery',
+					displayField : 'checkDelivery',
+					queryMode : 'local',
+					bind : {
+						store : '{checkDeliveryList}'
+					},
+					width : 250,
+					name : 'checkDelivery',
+					reference : 'checkDelivery'
+				}, {
+					xtype : 'textfield',
+					fieldLabel: 'Other Delivery',
+					width : 350,
+					maxLength : 500,
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'otherCheckDelivery',
+					reference : 'otherCheckDelivery'
+				}, {
+					xtype : 'combobox',
+					fieldLabel: 'Invoice Delivery',
+					selectOnFocus : true,
+					forceSelection : true,
+					valueField : 'invoiceDelivery',
+					displayField : 'invoiceDelivery',
+					queryMode : 'local',
+					bind : {
+						store : '{invoiceDeliveryList}'
+					},
+					width : 250,
+					name : 'invoiceDelivery',
+					reference : 'invoiceDelivery'
+				}, {
+					xtype : 'textfield',
+					fieldLabel: 'Other Delivery',
+					width : 350,
+					maxLength : 500,
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'otherInvoiceDelivery',
+					reference : 'otherInvoiceDelivery'
+				}, {
+					xtype : 'radiogroup',
+					fieldLabel: 'Non-Union Only?',
+					columns: 2,
+					width: 230,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isNonUnionOnly',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isNonUnionOnly',
+				    	inputValue: '0'
+				    }]
+				}, {
+					xtype : 'textareafield',
+					fieldLabel: 'Signatory To',
+					width : 350,
+					maxLength : 500,
+					height:30,
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'signatoryTo',
+					reference : 'signatoryTo'
+				}, {
+					xtype : 'radiogroup',
+					fieldLabel: 'Upload Files',
+					columns: 2,
+					width: 230,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isUploadFiles',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isUploadFiles',
+				    	inputValue: '0'
+				    }]
+				}, {
+					xtype : 'textfield',
+					fieldLabel: 'Upload File Type',
+					width : 350,
+					maxLength : 500,
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'uploadFileType',
+					reference : 'uploadFileType'
+				}]
+			},{
+				xtype : 'container',
+				layout : 'vbox',
+				layout : {
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					margin : '0 0 0 10',
+					labelWidth : 100,
+					width: 210
+				},
+				items : [{
+					xtype : 'radiogroup',
+					fieldLabel: 'Line Numbers?',
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isLineNumbers',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isLineNumbers',
+				    	inputValue: '0'
+				    }]
+				}, {
+					xtype : 'radiogroup',
+					fieldLabel: 'Uses Interface?',
+					margin : '20 0 0 10',
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isUsesInterface',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isUsesInterface',
+				    	inputValue: '0'
+				    }]
+				}, {
+					xtype : 'textfield',
+					fieldLabel: 'Interface Format',
+					width : 350,
+					maxLength : 500,
+					margin : '15 0 0 10',
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'interfaceFormat',
+					reference : 'interfaceFormat'
+				}, {
+					xtype : 'radiogroup',
+					fieldLabel: 'Uses Software',
+					margin : '5 0 0 10',
+					width: 300,
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'CAPSPAY',
+				    	 name: 'usesSoftware',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'ETC',
+				    	name: 'usesSoftware',
+				    	inputValue: '2'
+				    }]
+				}, {
+					xtype : 'radiogroup',
+					fieldLabel: 'ETC Used For',
+					margin : '5 0 0 10',
+					width: 304,
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'TIMECARDS',
+				    	 name: 'etcUsedFor',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'ONBOARDING',
+				    	name: 'etcUsedFor',
+				    	inputValue: '2'
+				    }]
+				}, {
+					xtype : 'radiogroup',
+					fieldLabel: 'Set Work Week?',
+					margin : '5 0 0 10',
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isSetWorkWeek',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isSetWorkWeek',
+				    	inputValue: '0'
+				    }]
+				}, {
+					xtype : 'textfield',
+					fieldLabel: 'Work Week Is',
+					width : 350,
+					maxLength : 500,
+					margin : '5 0 0 10',
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'workWeek',
+					reference : 'workWeek'
+				}]
+			}, {
+				xtype : 'container',
+				layout : 'vbox',
+				layout : {
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 140
+//					width: 300
+				},
+				items : [{
+					xtype : 'textfield',
+					fieldLabel: 'EGNYTE Folder Name',
+					margin : '0 0 0 10',
+					width : 350,
+					maxLength : 500,
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'egnyteFolderName',
+					reference : 'egnyteFolderName'
+				}, {
+					xtype : 'textfield',
+					fieldLabel: 'SFTP Folder Name',
+					margin : '15 0 0 10',
+					width : 350,
+					maxLength : 500,
+					vtype : 'alphaNemericWithSpecialChar',
+					name : 'sftpFolderName',
+					reference : 'sftpFolderName'
+				}]
+			}]
+		}]
 	},
+	
+	
+	//Processing Protocol
 	{
-		xtype : 'textarea',
-		fieldLabel : 'Client Protocol ',
-		margin : '20 0 0 0',
-		maxWidth : 1000,
-		maxLength : 1000,
-		height:150,
-		vtype : 'alphaNemericWithSpecialChar', 
-		name : 'clientProtocolDescription'
+		xtype : 'fieldset',
+		title : 'Processing Protocol',
+		reference : 'fieldSetProcessingProtocol',
+		collapsible : false,
+		cls : 'garnishmentTab',
+		items : [{
+			xtype : 'container',
+			layout : 'hbox',
+			items : [{
+				xtype : 'container',
+				layout : 'vbox',
+				defaults : {
+					xtype : 'radiogroup',
+					margin : '10 0 0 0',
+					labelWidth : 180,
+					width: 300
+				},
+				items : [{
+					fieldLabel: 'Accepts Non-Union Guarantees?',
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isAcceptsNonUnionGuarantees',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isAcceptsNonUnionGuarantees',
+				    	inputValue: '0'
+				    }]
+				}, {
+					fieldLabel: 'Round to the Penny?',
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isRoundToThePenny',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isRoundToThePenny',
+				    	inputValue: '0'
+				    }]
+				}, {
+					fieldLabel: 'Set Work Week?',					
+					columns: 2,
+					vertical: true,
+					items: [{				    	 
+				    	 boxLabel: 'Yes',
+				    	 name: 'isSetWorkWeekProcessing',
+				    	 inputValue: '1'
+				    }, {
+				    	boxLabel: 'No',
+				    	name: 'isSetWorkWeekProcessing',
+				    	inputValue: '0'
+				    }]
+				}]
+			}, {
+				xtype : 'textarea',
+				fieldLabel: 'Additional Processing Protocol',
+				margin : '0 0 0 50',
+				labelAlign : 'top',
+				width : 850,
+				maxLength : 2000,
+				height:100,
+				vtype : 'alphaNemericWithSpecialChar', 
+				name : 'additionalProcessingProtocol'
+			}]
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Questions are sent to',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 350,
+			maxLength : 500,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'questionsSentTo'
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Audit is sent to',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 350,
+			maxLength : 500,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'auditIsSentTo'
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Find Approval is from',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 350,
+			maxLength : 500,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'findApprovalIsFrom'
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Invoice is sent to',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 350,
+			maxLength : 500,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'invoiceIsSentTo'
+		}]
+	}, 
+	
+	//Invoice Protocol
+	{
+		xtype : 'fieldset',
+		title : 'Invoice Protocol',
+		reference : 'fieldSetInvoiceProtocol',
+		collapsible : false,
+		cls : 'garnishmentTab',
+		items : [{
+			xtype : 'textarea',
+			maxWidth : 1200,
+			maxLength : 1000,
+			height:100,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'invoiceProtocol'
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

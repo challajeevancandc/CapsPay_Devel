@@ -45,7 +45,8 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 		} else {
 			Helper.showMessage('Warning', "Invalid Client Protocol!", null, Ext.MessageBox.ALERT);
 		}
-	}, 
+	},
+	
 	saveFormDetails : function(currentForm, formValues){
 		// add login user id
 		formValues.updateUser = Helper.getLoginUserId();
@@ -64,6 +65,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 					var record = Ext.decode(response.responseText);
 					if (record != undefined) {
 						Helper.showMessage('Info', 'Client protocol data has been updated successfully.', null, Ext.MessageBox.INFO);
+						me.populateClientProtocolsList();
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
