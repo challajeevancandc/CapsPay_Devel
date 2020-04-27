@@ -620,7 +620,10 @@ public enum URLDetails {
 	PAYTYPECONTROLLER_GETPAYTYPEDETAILBYPAYTYPE(616),
 	PAYTYPECONTROLLER_GETPAYTYPEDETAILBYPAYTYPEID(617),
 	VENUEINTERFACECONTROLLER_VENUEINTERFACEPROCESS(618),
-	EOREMPLOYEECONTROLLER_CHECKDIRECTDEPOSITBANKACCOUNTEXISTORNOT(619);
+	/***************************Moved to PROD from Security changes******************************/
+	EOREMPLOYEECONTROLLER_CHECKDIRECTDEPOSITBANKACCOUNTEXISTORNOT(619),
+	INVOICECONTROLLER_UPDATEACHDEBITUNCLICK(620);
+
 
 
 	private String url = null;
@@ -646,15 +649,4 @@ public enum URLDetails {
 		URLDetails value = URLDetails.valueOf(url.toUpperCase().replace("/", "_"));
 		return value.getUrlId();
 	}
-
-
-	public static void main(String[] args) {
-		URLDetails.getUrlIdByURL("");
-	}
-
-
-
-
-
-
 }
