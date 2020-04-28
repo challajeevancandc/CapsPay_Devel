@@ -342,10 +342,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			Map<String, String> reportResults;
 			
+			if (report.getReportName().equals("Union Report - DGA") && !parameters.get("pRptFmt").equals("CSV")) {	
+			   report.setStoreProcedureName(null);
+			}
+			
 			if (report.getReportName().equals("SAG PPHP Report - XML") &&  parameters.get("pRptFmt").equals("XML")) { // TODO : change it
 				reportResults = buildSagXmlFile(parametersCopy, report, baseDir, exportDirectory, true);
 			} 
 			else if (report.getReportName().equals("SAG PPHP Report - XML") && parameters.get("pRptFmt").equals("CSV") && StringUtils.isNotBlank(report.getStoreProcedureName())) {
+				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
+			}else if (report.getReportName().equals("Union Report - DGA") && parameters.get("pRptFmt").equals("CSV") && StringUtils.isNotBlank(report.getStoreProcedureName())) {
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);
 			} else if (StringUtils.isNotBlank(report.getStoreProcedureName())) {
 				reportResults = buildStoredProcedureReport(parametersCopy, report, baseDir, exportDirectory, useOutPath);

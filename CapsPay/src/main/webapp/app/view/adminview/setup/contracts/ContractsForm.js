@@ -224,6 +224,21 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			}, {
 				fieldLabel : 'Hide Unpaid Travel on Timecard',
 				name : 'isHideUnpaidTravel'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				bind : {
+					store : '{dgaAgreemntCodesComboList}'
+				},
+				listConfig : {
+					minWidth : 300
+				},
+				queryMode : 'local',
+				valueField : 'dgaAgreeCode',
+				displayField : 'dgaAgreeName',
+				fieldLabel : 'DGA Agreement Code',	
+				forceSelection : true,
+				name : 'dgaAgreemntCode'
 			}]
 		}]
 	}, {

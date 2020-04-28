@@ -51,6 +51,7 @@ public class ContractDto implements Serializable {
 	private Integer isApplyProducersWeek;
 	private Integer isDisplayEmployerContributions;
 	private Integer isHideUnpaidTravel;
+	private String dgaAgreemntCode;
 
 	public Integer getContractId() {
 		return contractId;
@@ -332,4 +333,12 @@ public class ContractDto implements Serializable {
 		this.isHideUnpaidTravel = isHideUnpaidTravel;
 	}
 
+	public String getDgaAgreemntCode() {
+		return dgaAgreemntCode;
+	}
+
+	public void setDgaAgreemntCode(String dgaAgreemntCode) {
+		this.dgaAgreemntCode = dgaAgreemntCode;
+	}
+	
 }

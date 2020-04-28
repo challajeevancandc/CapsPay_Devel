@@ -68,6 +68,37 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		dgaAgreemntCodesComboList : {
+			fields : ['dgaAgreeCode', 'dgaAgreeName'],
+			data : [{
+				"dgaAgreeCode" : "B",
+				"dgaAgreeName" : "Basic Agreement"
+			}, {
+				"dgaAgreeCode" : "T",
+				"dgaAgreeName" : "Freelance Live & Tape Agreement"
+			}, {
+				"dgaAgreeCode" : "C",
+				"dgaAgreeName" : "Commercial"
+			}, {
+				"dgaAgreeCode" : "M",
+				"dgaAgreeName" : "Midwest"
+			},{
+				"dgaAgreeCode" : "N",
+				"dgaAgreeName" : "Network"
+			},{
+				"dgaAgreeCode" : "S",
+				"dgaAgreeName" : "Special or Other Agreement"
+			},{
+				"dgaAgreeCode" : "K",
+				"dgaAgreeName" : "Network Cable Agreement"
+			},{
+				"dgaAgreeCode" : "A",
+				"dgaAgreeName" : "Station Agreement"
+			},{
+				"dgaAgreeCode" : "R",
+				"dgaAgreeName" : "Residuals Only"
+			}]
 		}
 	/* declaration end */
 	}
