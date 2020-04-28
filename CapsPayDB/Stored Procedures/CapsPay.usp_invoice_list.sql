@@ -297,6 +297,19 @@ AS
                                     AND Inv.Is_deleted = 0
                     FOR   XML PATH(''),
                               TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Clientname,
+					 STUFF((SELECT     DISTINCT
+                                    CONCAT(Cl.am_customer_num, ',')
+                           FROM     Capspay.Cl_client cl
+                                    INNER JOIN Capspay.Cl_project proj ON Proj.Client_id = Cl.Client_id
+                                                              AND Proj.Is_deleted = 0
+                                    INNER JOIN Capspay.Pa_batch pb ON Pb.Project_id = Proj.Project_id
+                                                              AND Pb.Is_deleted = 0
+                                    INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
+                                                              AND Inv.Is_deleted = 0
+                           WHERE    Inv.Invoice_group_id = Tig.Invoice_group_id
+                                    AND Inv.Is_deleted = 0
+                    FOR   XML PATH(''),
+                              TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS amCustomerNum,
                     STUFF((SELECT     DISTINCT
                                     CONCAT(Proj.Proj_name, ',')
                            FROM     Capspay.Cl_project proj
@@ -374,7 +387,7 @@ AS
 					ig.Invoice_Amount  AS Invoicetotal,
                     Ig.Is_executive_pay AS Isexecutivepay,
                     Batch_type.Batch_type AS Batchtype,
-                    Cl.Am_customer_num AS Amcustomernumber,
+                    igbi.amCustomerNum AS Amcustomernumber,
                     Cl.Has_outstanding_balance AS Hasoutstandingbalance,
                     @V_Total_Ig_Count AS Totalcount,
                     Ig.Is_ach_debit AS Isachdebit,
