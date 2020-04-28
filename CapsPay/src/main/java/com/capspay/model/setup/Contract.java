@@ -123,6 +123,9 @@ public class Contract implements Serializable {
 	
 	@Column(name = "Is_Hide_Unpaid_Travel")
 	private Integer isHideUnpaidTravel;
+	
+	@Column(name = "DGA_Agreement_Code")
+	private String dgaAgreemntCode;
 
 	public Integer getContractId() {
 		return contractId;
@@ -363,6 +366,14 @@ public class Contract implements Serializable {
 
 	public void setIsHideUnpaidTravel(Integer isHideUnpaidTravel) {
 		this.isHideUnpaidTravel = isHideUnpaidTravel;
+	}
+
+	public String getDgaAgreemntCode() {
+		return dgaAgreemntCode;
+	}
+
+	public void setDgaAgreemntCode(String dgaAgreemntCode) {
+		this.dgaAgreemntCode = dgaAgreemntCode;
 	}
 
 }
