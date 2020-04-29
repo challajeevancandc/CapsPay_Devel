@@ -59,7 +59,8 @@
 		                t1.is_active AS isActive,
 		                t1.is_apply_producers_week AS isApplyProducersWeek,
 		                t1.is_display_employer_contributions AS isDisplayEmployerContributions,
-		                t1.is_hide_unpaid_travel AS isHideUnpaidTravel
+		                t1.is_hide_unpaid_travel AS isHideUnpaidTravel,
+		                t1.DGA_Agreement_Code AS dgaAgreemntCode
 		FROM            capspay.Hg_Contract t1
 		LEFT JOIN       capspay.Hg_Contract_Type ct ON t1.contract_type_id = ct.contract_type_id
 		                                               AND ct.is_deleted = 0
