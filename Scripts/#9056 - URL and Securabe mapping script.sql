@@ -1,6 +1,33 @@
 
 SET IDENTITY_INSERT [CapsPay].[API_URLs] ON 
 GO
+
+IF NOT EXISTS (SELECT 1
+               FROM   [CapsPay].[Api_Urls]
+               WHERE  URL IN ('fmsController/saveEorEmployeeDraftData'))
+BEGIN
+INSERT INTO [CapsPay].[API_URLs]
+           ([Api_Url_Id]
+		   ,[URL]
+           ,[Description]
+           ,[Is_Deleted]
+           ,[Created_On]
+           ,[Created_By]
+           ,[Updated_On]
+           ,[Updated_By])
+     VALUES
+           (629
+		   ,'fmsController/saveEorEmployeeDraftData'
+           ,'Save Eor Employee Draft Data'
+           ,0
+           ,GETDATE()
+           ,27169
+           ,GETDATE()
+           ,27169)
+END;
+GO
+
+
 IF NOT EXISTS (SELECT 1
                FROM   [CapsPay].[Api_Urls]
                WHERE  URL IN ('projectAccruedController/exportProjectAccruedData'))
