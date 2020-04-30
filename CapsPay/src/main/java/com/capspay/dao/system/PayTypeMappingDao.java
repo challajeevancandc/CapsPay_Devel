@@ -11,6 +11,4 @@ public interface PayTypeMappingDao {
 	List<PayTypeMappingDto> getPayTypeMappingList();
 
 	PayTypeMapping saveOrUpdatePayTypeMapping(PayTypeMapping payTypeMapping);
-
-	PayTypeMappingDto getPayTypeMappingByPaycode(Map<String, Object> params);
 }

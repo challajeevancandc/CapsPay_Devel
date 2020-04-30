@@ -1044,7 +1044,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						BigDecimal calculatedPay  = (totalWorkedHours.add(BigDecimal.ONE)).multiply(htgSohRule.getMinimumWage());
 						BigDecimal actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
 						if(actualPay.compareTo(calculatedPay) < 0) {
-							PayTypeMappingDto payDto = this.getPayTypeMappingByPaycode(originalTch, tcd);
 							// use actual pay
 							//use calculated Pay
 							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
@@ -1056,9 +1055,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							tcg.setCalcPayRate(htgSohRule.getMinimumWage());
 							tcg.setGross(htgSohRule.getMinimumWage());
 							tcg.setDeleted(0);
-							if(payDto != null) {
-								tcg.setPayType(payDto.getPayTypeCode());
-							}
 	 						tcd.getTimecardGrossList().add(tcg);
 	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
 	 						tcd.setSohRuleName(htgSohRule.getRuleName());
@@ -3454,6 +3450,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 	}
 
+<<<<<<< HEAD
 	private PayTypeMappingDto getPayTypeMappingByPaycode(CrewTimecardHeaderDto tch, HtgTimecardDayDto tcd) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractId", tch.getContractId());
@@ -3470,6 +3467,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return payTypeMapping;
 	}
 	
+=======
+>>>>>>> 8bb0a6c1b... #8750 review changes
 	public void setHtgService(HtgService htgService) {
 		this.htgService = htgService;
 	}
