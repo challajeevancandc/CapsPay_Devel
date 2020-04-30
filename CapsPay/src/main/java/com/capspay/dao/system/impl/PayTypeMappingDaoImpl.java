@@ -43,13 +43,6 @@ public class PayTypeMappingDaoImpl implements PayTypeMappingDao {
 		return payTypeMapping;
 	}
 	
-	@Override
-	public PayTypeMappingDto getPayTypeMappingByPaycode(Map<String, Object> params) {
-		logger.info("PayTypeMappingDaoImpl -> getPayTypeMappingByPaycode");
-		PayTypeMappingDto payTypeMapping = sessionTemplate.selectOne("payTypeMappingSqlMap.getPayTypeMappingByPaycode", params);
-		return payTypeMapping;
-	}
-
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -53,6 +53,12 @@ public class SOHRuleAssignment implements Serializable {
 
 	@Column(name = "Update_Count")
 	private Integer updateCount;
+	
+	@Column(name = "Created_On")
+	private Date createDatetime;
+
+	@Column(name = "Created_By")
+	private Integer createUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
@@ -155,5 +161,20 @@ public class SOHRuleAssignment implements Serializable {
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-		
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public Integer getCreateUser() {
+		return createUser;
+	}
+
+	public void setCreateUser(Integer createUser) {
+		this.createUser = createUser;
+	}
 }

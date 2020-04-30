@@ -92,6 +92,8 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (sohRule.getSohRuleId() == null || sohRule.getSohRuleId() <= 0) {
 				sohRule.setSohRuleId(null);
 				sohRule.setUpdateCount(0);
+				sohRule.setCreateDatetime(new Date());
+				sohRule.setCreateUser(sohRulesDto.getUpdateUser());
 			} else {
 				sohRule.setUpdateCount(sohRulesDto.getUpdateCount() + 1);
 			}
@@ -107,6 +109,8 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 				if (sohRulesHeader.getSohRuleHeaderId() == null || sohRulesHeader.getSohRuleHeaderId() <= 0) {
 					sohRulesHeader.setSohRuleHeaderId(null);
 					sohRulesHeader.setUpdateCount(1);
+					sohRulesHeader.setCreateDatetime(new Date());
+					sohRulesHeader.setCreateUser(sohRulesDto.getUpdateUser());
 				} else {
 					sohRulesHeader.setUpdateCount(sohRule.getUpdateCount());
 				}
@@ -121,7 +125,6 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 				sohRulesHeader.setDeleted(sohRule.getDeleted());
 				sohRulesHeader.setUpdateDatetime(new Date());
 				sohRulesHeader.setUpdateUser(sohRule.getUpdateUser());
-				
 				sohRulesHeader = sohRulesDao.saveOrUpdateSOHRulesHeader(sohRulesHeader);
 			}
 			BeanUtils.copyProperties(sohRule, sohRulesDto);

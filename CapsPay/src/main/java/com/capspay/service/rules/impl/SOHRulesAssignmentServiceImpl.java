@@ -75,10 +75,13 @@ public class SOHRulesAssignmentServiceImpl extends ConcurrencyControllServiceUti
 			}
 			if (sohRuleAssignment.getSohRuleId() == null || sohRuleAssignment.getSohRuleId() == 0) {
 				sohRuleAssignment.setSohRuleId(null);
+				sohRuleAssignment.setCreateUser(sohRulesAssignmentDto.getUpdateUser());
+				sohRuleAssignment.setCreateDatetime(new Date());
 			}
 			
 			sohRuleAssignment.setUpdateDatetime(new Date());
 			sohRuleAssignment.setEffectiveDate(effectiveDate);
+			
 			sohRuleAssignment = this.sohRulesAssignmentDao.saveOrUpdateSOHRulesAssignment(sohRuleAssignment);
 			BeanUtils.copyProperties(sohRuleAssignment, sohRulesAssignmentDto);
 			return sohRulesAssignmentDto;
