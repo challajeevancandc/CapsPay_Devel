@@ -22,10 +22,12 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 	items : [{
 		xtype : 'hiddenfield',
 		fieldLabel : 'Client Protocol Id',
+		reference : 'clientProtocolId',
 		name : 'clientProtocolId'
 	},  {
 		xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
+		reference : 'updateCount',
 		name : 'updateCount'
 	}, {
 		xtype : 'fieldset',
