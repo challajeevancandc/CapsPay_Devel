@@ -29,12 +29,13 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 [Is_Active] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Ac__716C97C7] DEFAULT ((1)),
 [Is_Apply_Producers_Week] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Ap__5372208C] DEFAULT ((0)),
 [is_display_employer_contributions] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__is_di__6D86F84A] DEFAULT ((0)),
-[Is_Hide_Unpaid_Travel] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Hi__7C9431B0] DEFAULT ((0))
+[Is_Hide_Unpaid_Travel] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Hi__7C9431B0] DEFAULT ((0)),
+[DGA_Agreement_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED  ([Contract_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED ([Contract_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Active] ON [CapsPay].[Hg_Contract] ([Is_Active]) INCLUDE ([Is_Sick_Time_Accrual], [Is_Half_Day_Allowed], [Is_Force_Prem_Ot_Based_10], [Is_Hide_Drive_Time], [Is_Deleted], [Is_Non_Union], [Contract_Type_Id], [Is_Prev_Wk_Consec_Days], [Is_Sunday_Is_Day_7], [Is_Calc_Fringes], [Is_Hire_Locations_Not_Required], [Is_Same_Bump_On_Premium_Day], [Is_Ndb_Allowed], [Time_Rounding_Day_Mins], [Ot_Rounding_Mins], [Is_Gold_Time_Supported], [Travel_Hours_Min], [Travel_Hours_Max], [Am_Contract_Type], [Contract_Id], [Contract_Name], [Description], [Time_Rounding_Punch_Mins]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Active] ON [CapsPay].[Hg_Contract] ([Is_Active]) INCLUDE ([Contract_Id], [Contract_Name], [Description], [Time_Rounding_Punch_Mins], [Time_Rounding_Day_Mins], [Ot_Rounding_Mins], [Is_Gold_Time_Supported], [Travel_Hours_Min], [Travel_Hours_Max], [Am_Contract_Type], [Is_Prev_Wk_Consec_Days], [Is_Sunday_Is_Day_7], [Is_Calc_Fringes], [Is_Hire_Locations_Not_Required], [Is_Same_Bump_On_Premium_Day], [Is_Ndb_Allowed], [Is_Half_Day_Allowed], [Is_Force_Prem_Ot_Based_10], [Is_Hide_Drive_Time], [Is_Deleted], [Is_Non_Union], [Contract_Type_Id], [Is_Sick_Time_Accrual]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Contract_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
 GO
