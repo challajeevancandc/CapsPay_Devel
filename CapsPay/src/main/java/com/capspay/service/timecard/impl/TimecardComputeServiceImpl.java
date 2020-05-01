@@ -1031,7 +1031,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						BigDecimal calculatedPay  = (totalWorkedHours.add(BigDecimal.ONE)).multiply(htgSohRule.getMinimumWage());
 						BigDecimal actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
 						if(actualPay.compareTo(calculatedPay) < 0) {
-							PayTypeMappingDto payDto = this.getPayTypeMappingByPaycode(originalTch, tcd);
 							// use actual pay
 							//use calculated Pay
 							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
@@ -1043,9 +1042,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							tcg.setCalcPayRate(htgSohRule.getMinimumWage());
 							tcg.setGross(htgSohRule.getMinimumWage());
 							tcg.setDeleted(0);
-							if(payDto != null) {
-								tcg.setPayType(payDto.getPayTypeCode());
-							}
 	 						tcd.getTimecardGrossList().add(tcg);
 	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
 	 						tcd.setSohRuleName(htgSohRule.getRuleName());
@@ -3429,23 +3425,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		
 	}
-	
-	private PayTypeMappingDto getPayTypeMappingByPaycode(CrewTimecardHeaderDto tch, HtgTimecardDayDto tcd) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("contractId", tch.getContractId());
-		params.put("unionId", tch.getUnionId());
-		params.put("scheduleId", tch.getScheduleId());
 
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
-			params.put("occupationId", tcd.getContractUnionScheduleOccupationId());
-		} else {
-			params.put("occupationId", tch.getContractUnionScheduleOccupationId());
-		}
-		params.put("payCode", HtgConstants.PAY_TYPE_SOH_CODE);
-		PayTypeMappingDto payTypeMapping = payTypeMappingDao.getPayTypeMappingByPaycode(params);
-		return payTypeMapping;
-	}
-	
 	public void setHtgService(HtgService htgService) {
 		this.htgService = htgService;
 	}
