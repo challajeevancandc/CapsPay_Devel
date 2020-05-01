@@ -22,10 +22,20 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsControll
 		clientProtocolsListStore.load(function(records, operation, success) {
 			if (success) {
 				if (clientProtocolsListStore.getAt(0) != null) {
+					me.lookupReference('clientProtocolsForm').reset();
 					me.lookupReference('clientProtocolsForm').loadRecord(clientProtocolsListStore.getAt(0));
 				}
 			}
 		});
+	},
+	
+	onClearBtnClick : function(btn) {
+		var me = this;
+		var clientProtocolId = me.lookupReference('clientProtocolId').getValue();
+		var updateCount = me.lookupReference('updateCount').getValue(); 
+		me.lookupReference('clientProtocolsForm').reset();
+		me.lookupReference('clientProtocolId').setValue(clientProtocolId);
+		me.lookupReference('updateCount').setValue(updateCount);
 	},
 
 	onSaveBtnClick : function(btn) {

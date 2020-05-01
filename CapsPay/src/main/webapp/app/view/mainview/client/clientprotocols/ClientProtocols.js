@@ -34,6 +34,12 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocols', {
 			handler : 'onSaveBtnClick'
 		}, {
 			xtype : 'button',
+			text : 'Clear',
+			margin : '0 0 0 10',
+			reference : 'clientProtocolClearBtn',
+			handler : 'onClearBtnClick'
+		}, {
+			xtype : 'button',
 			text : 'Refresh',
 			margin : '0 0 0 10',
 			reference : 'clientProtocolRefreshBtn',
