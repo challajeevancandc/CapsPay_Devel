@@ -1410,7 +1410,7 @@ AS
       -- Aggregates
       --
       INSERT #fragg
-      SELECT     inv_cli.client_id,
+      SELECT     cli.client_id,
                  CASE
                    WHEN ISNULL(clAddr.production_company, '') != '' THEN
                      clAddr.production_company
@@ -1481,7 +1481,7 @@ AS
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
       GROUP      BY
-        inv_cli.client_id,
+        cli.client_id,
         CASE
           WHEN ISNULL(clAddr.production_company, '') != '' THEN
             clAddr.production_company
