@@ -4018,7 +4018,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					formFieldValues.sequence = recordCount + 1;
 				}
 			}
-			
+			me.showProgressWindow('Adding, please wait...', 'Adding...');
 			if (me.isDirectDepositValidContent(formFieldValues)) {
 				//check Bank Account Exist Or Not
 				me.checkBankAccountExistOrNot(formFieldValues);
@@ -4040,6 +4040,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			success : function(response) {
 				try {
 					var result = response.responseText;
+					Ext.MessageBox.hide();
 					if (!Ext.isEmpty(result)) {
 						Helper.showMessage('Payment Alert', result, null, Ext.MessageBox.INFO);
 						return false;
@@ -4053,6 +4054,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			},
 			failure : function(response) {
+				Ext.MessageBox.hide();
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
@@ -4250,6 +4252,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 		
+		if (splitBy.splitBy == 'P' && me.lookupReference('percentAmount').getValue() == 0) {
+			Helper.showMessage('Payment Alert', "Percentage Amount cannot be 0", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		
 		if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
 			Helper.showMessage('Payment Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
 			bankRouteDD.focus();
@@ -4277,10 +4284,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	isDirectDepositValidContent : function(formFieldValues) {
 		var me = this;
 		if (me.checkDuplicate(formFieldValues)) {
+			Ext.MessageBox.hide();
 			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated.<br/>Please use a different Bank Account.", null, Ext.MessageBox.INFO);
 			me.lookupReference('bankNameDD').focus();
 			return false;
 		} else if (me.checkForDifferentSplitByAmount(formFieldValues)) {
+			Ext.MessageBox.hide();
 			Helper.showMessage('Payment Alert', "Only one method can be used to divide payments. Please select all Flat or all Percentage splits.", null, Ext.MessageBox.INFO);
 			return false;
 		}
