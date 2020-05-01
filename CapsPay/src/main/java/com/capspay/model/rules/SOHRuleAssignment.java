@@ -45,9 +45,6 @@ public class SOHRuleAssignment implements Serializable {
 	@Column(name = "Schedule_Occupation_Id")
 	private Integer contractUnionScheduleOccupationId;
 
-	@Column(name = "Work_State")
-	private String workState;
-
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 
@@ -120,14 +117,6 @@ public class SOHRuleAssignment implements Serializable {
 
 	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
-	}
-
-	public String getWorkState() {
-		return workState;
-	}
-
-	public void setWorkState(String workState) {
-		this.workState = workState;
 	}
 
 	public Integer getDeleted() {

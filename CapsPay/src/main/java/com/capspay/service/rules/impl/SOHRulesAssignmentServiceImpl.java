@@ -1,6 +1,5 @@
 package com.capspay.service.rules.impl;
 
-import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -34,8 +33,6 @@ public class SOHRulesAssignmentServiceImpl extends ConcurrencyControllServiceUti
 	@Autowired
 	SOHRulesAssignmentDao sohRulesAssignmentDao;
 	
-	SimpleDateFormat simpleDateFormat = new SimpleDateFormat("yyyy-M-dd");
-
 	@Override
 	public List<SOHRulesAssignmentDto> getSOHRuleAssignmentList(Integer contractId) throws Exception {
 		logger.info("SOHRuleAssignmentServiceImpl -> getSOHRuleAssignmentList");
@@ -50,7 +47,6 @@ public class SOHRulesAssignmentServiceImpl extends ConcurrencyControllServiceUti
 	@Override
 	public SOHRulesAssignmentDto saveOrUpdateSOHRulesAssignment(SOHRulesAssignmentDto sohRulesAssignmentDto) throws Exception {
 		logger.info("SOHRuleAssignmentServiceImpl -> saveOrUpdateSOHRulesAssignment");
-		Date effectiveDate = simpleDateFormat.parse("2008-01-01");
 		try {
 			SOHRuleAssignment sohRuleAssignment = new SOHRuleAssignment();
 			if (sohRuleAssignment.getSohRuleAssignmentId() != null && sohRuleAssignment.getSohRuleAssignmentId() > 0) {
@@ -80,7 +76,6 @@ public class SOHRulesAssignmentServiceImpl extends ConcurrencyControllServiceUti
 			}
 			
 			sohRuleAssignment.setUpdateDatetime(new Date());
-			sohRuleAssignment.setEffectiveDate(effectiveDate);
 			
 			sohRuleAssignment = this.sohRulesAssignmentDao.saveOrUpdateSOHRulesAssignment(sohRuleAssignment);
 			BeanUtils.copyProperties(sohRuleAssignment, sohRulesAssignmentDto);

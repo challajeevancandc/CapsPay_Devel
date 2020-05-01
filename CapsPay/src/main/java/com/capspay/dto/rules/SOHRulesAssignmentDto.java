@@ -11,10 +11,8 @@ public class SOHRulesAssignmentDto implements Serializable {
 	private Integer sohRuleId;
 	private Integer contractId;
 	private Integer contractUnionId;
-	private Date effectiveDate;
 	private Integer contractUnionScheduleId;
 	private Integer contractUnionScheduleOccupationId;
-	private String workState;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -59,14 +57,6 @@ public class SOHRulesAssignmentDto implements Serializable {
 		this.contractUnionId = contractUnionId;
 	}
 
-	public Date getEffectiveDate() {
-		return effectiveDate;
-	}
-
-	public void setEffectiveDate(Date effectiveDate) {
-		this.effectiveDate = effectiveDate;
-	}
-
 	public Integer getContractUnionScheduleId() {
 		return contractUnionScheduleId;
 	}
@@ -81,14 +71,6 @@ public class SOHRulesAssignmentDto implements Serializable {
 
 	public void setContractUnionScheduleOccupationId(Integer contractUnionScheduleOccupationId) {
 		this.contractUnionScheduleOccupationId = contractUnionScheduleOccupationId;
-	}
-
-	public String getWorkState() {
-		return workState;
-	}
-
-	public void setWorkState(String workState) {
-		this.workState = workState;
 	}
 
 	public Integer getDeleted() {

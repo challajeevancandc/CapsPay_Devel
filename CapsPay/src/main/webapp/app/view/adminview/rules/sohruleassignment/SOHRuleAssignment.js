@@ -99,10 +99,6 @@ Ext.define('CapsPay.view.adminview.rules.sohruleassignment.SOHRuleAssignment', {
 			width : 300,
 			dataIndex : 'occupationCode'
 		}, {
-			text : 'Work State',
-			width : 100,
-			dataIndex : 'workState'
-		}, {
 			text : 'Rule Name',
 			width : 100,
 			flex : 1,

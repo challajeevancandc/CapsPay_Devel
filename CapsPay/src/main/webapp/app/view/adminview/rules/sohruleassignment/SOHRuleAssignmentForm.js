@@ -76,22 +76,6 @@ Ext.define('CapsPay.view.adminview.rules.sohruleassignment.SOHRuleAssignmentForm
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
-		queryMode : 'local',
-		displayField : 'name',
-		valueField : 'state',
-		fieldLabel : 'Work State',
-		anchor : '100%',
-		maxWidth : 325,
-		bind : {
-			store : '{stateList}'
-		},
-		listConfig : {
-			minWidth : 200
-		},
-		name : 'workState'
-	}, {
-		xtype : 'combo',
-		selectOnFocus : true,
 		allowBlank : false,
 		queryMode : 'local',
 		displayField : 'ruleName',

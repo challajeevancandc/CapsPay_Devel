@@ -37,9 +37,6 @@ Ext.define('CapsPay.model.rules.SOHRuleAssignment', {
 		name : 'unionId',
 		type : 'string'
 	}, {
-		name : 'workState',
-		type : 'string'
-	}, {
 		name : 'deleted',
 		type : 'int'
 	}, {

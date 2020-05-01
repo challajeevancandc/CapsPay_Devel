@@ -16,11 +16,9 @@
 		         COALESCE(sch.Schedule_Name, '') AS scheduleName,
 		         COALESCE(soha.Schedule_Occupation_Id, '') AS contractUnionScheduleOccupationId,
 		         COALESCE(occ.Occ_Code, '') AS occupationCode,
-		         soha.Work_State AS workState,
 		         soha.Is_Deleted AS deleted,
 		         soha.Update_Count AS updateCount,
 		         soha.Updated_By AS updateUser,
-		         soha.Effective_Date AS effectiveDate,
 		         ssu.User_Id AS userId,
 		         soha.Updated_On AS updateDatetime
 		FROM     CapsPay.Hg_Spread_Of_Hours_Rule_Assignment soha
@@ -37,7 +35,6 @@
 		ORDER BY COALESCE(ul.Union_Id, ''),
 		         COALESCE(sch.Schedule_Name, ''),
 		         COALESCE(occ.Occ_Code, ''),
-		         soha.Work_State,
 		         soh.Soh_Rule_Name;
 	</select>
 </mapper>
