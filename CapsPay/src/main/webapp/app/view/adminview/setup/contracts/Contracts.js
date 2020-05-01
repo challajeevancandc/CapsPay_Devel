@@ -184,6 +184,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'isApplyProducersWeek'
+		},{
+			text : 'DGA Agreement Code',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'dgaAgreemntCode'
 		}],
 		bind : {
 			store : '{setUpContractsList}'
