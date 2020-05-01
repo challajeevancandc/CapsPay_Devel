@@ -29,9 +29,9 @@ AS
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  DECLARE @RC int
+	  
 
-
-	  /*
+/*
 DECLARE @RC int
 DECLARE @P_Office_Id_From int
 DECLARE @P_Client_Name_From varchar(100)
@@ -44,8 +44,8 @@ DECLARE @P_Invoice_Number_From bigint
 DECLARE @P_Invoice_Number_To bigint
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date='2018-11-05'
-DECLARE @P_Invoice_Date_To date='2018-11-05'
+DECLARE @P_Invoice_Date_From date='2020-03-17'
+DECLARE @P_Invoice_Date_To date='2020-03-17'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Invoice_State smallint
@@ -74,8 +74,6 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
   ,@P_Order_By
   ,@P_Eor_Id
   ,@P_User_Id
-
-
 */
 
 
@@ -163,7 +161,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
            [mj_num]                    [INT] NULL,
            [mj_name]                   [VARCHAR] (50) NULL,
            [ms_num]                    [INT] NULL,
-           [ms_name]                   [VARCHAR] (50) NULL
+           [ms_name]                   [VARCHAR] (50) NULL,
+		   [Pay_Code]                  [VARCHAR] (50) NULL,
+		   [Type]                      [VARCHAR] (50) NULL
         );
 
       IF @P_Invoice_State IS NULL
@@ -202,6 +202,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 
 	  IF OBJECT_ID('tempdb..#t_swr') IS NOT NULL
         DROP TABLE #t_swr
+
 
       ----------------------------------------------------------------------------------------------------
       --  --------------------------
@@ -327,7 +328,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 
 			SELECT DISTINCT #tmpkeys.invoice_id, #tmpkeys.invoice_group_id, ba.batch_id, ba.batch_type 
 			INTO #tmpbatch_types
-			FROM #tmpkeys JOIN CapsPay.pa_batch ba ON ba.invoice_id = #tmpkeys.invoice_id;
+			FROM #tmpkeys JOIN [CapsPay].pa_batch ba ON ba.invoice_id = #tmpkeys.invoice_id;
 
 	SELECT ig.invoice_group_id, invoice_id.invoice_id_count
 	INTO #tmp_invoice_count
@@ -348,7 +349,12 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		GROUP BY invoice_group_id
 	) invoice_id
 	ON ig.invoice_group_id = invoice_id.invoice_group_id
+/* OLD CODE
 	ORDER BY 2 DESC, 1
+*/
+	ORDER BY invoice_id.invoice_id_count DESC , ig.invoice_group_id
+	
+
 
 	UPDATE #tmpKeys SET #tmpKeys.Invoice_Id_Count = #tmp_invoice_count.Invoice_Id_Count FROM #tmpKeys JOIN #tmp_invoice_count on #tmpKeys.Invoice_Group_id =#tmp_invoice_count.Invoice_group_id;
 
@@ -603,10 +609,10 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		inv.cc_prodco = cli.cc_prodco,
 		inv.cc_project = proj.cc_project
 	  FROM #rp_invoice_to_am inv
-	  JOIN capspay.cl_project proj
+	  JOIN [CapsPay].cl_project proj
 		ON inv.idProject = proj.project_id
 		AND proj.is_deleted = 0
-	  JOIN capspay.cl_client cli
+	  JOIN [CapsPay].cl_client cli
 		ON proj.client_id = cli.client_id
 		AND cli.is_deleted = 0
 
@@ -673,14 +679,14 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       FROM   #rp_invoice_to_am inv
              JOIN [CapsPay].Cl_Client_Billing_Contact con  (NOLOCK) ON inv.idclient = con.client_id
                                                              AND con.is_deleted = 0
-             JOIN Cl_Client cli  (NOLOCK) ON inv.idclient = cli.client_id
+             JOIN [CapsPay].Cl_Client cli  (NOLOCK) ON inv.idclient = cli.client_id
                                    AND cli.is_deleted = 0
-             JOIN Cl_Client_Type clt  (NOLOCK) ON cli.client_type_id = clt.client_type_id
+             JOIN [CapsPay].Cl_Client_Type clt  (NOLOCK) ON cli.client_type_id = clt.client_type_id
                                         AND clt.is_deleted = 0
-             JOIN Cl_Project proj  (NOLOCK) ON inv.idproject = proj.project_id
+             JOIN [CapsPay].Cl_Project proj  (NOLOCK) ON inv.idproject = proj.project_id
                                      AND proj.is_deleted = 0
-             JOIN Ax_Product_Line  (NOLOCK) ON cli.product_line_id = Ax_Product_Line.product_line_id
-             JOIN Aa_Eor  (NOLOCK) ON inv.ideor = Aa_Eor.eor_id
+             JOIN [CapsPay].Ax_Product_Line  (NOLOCK) ON cli.product_line_id = Ax_Product_Line.product_line_id
+             JOIN [CapsPay].Aa_Eor  (NOLOCK) ON inv.ideor = Aa_Eor.eor_id
                             AND Aa_Eor.is_deleted = 0
              LEFT JOIN [CapsPay].Sys_Security_User  (NOLOCK) ON security_user_id = @P_User_Id;
 
@@ -691,7 +697,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       UPDATE #rp_invoice_to_am
       SET    #rp_invoice_to_am.cpcustno = cli.am_customer_num
       FROM   #rp_invoice_to_am inv (NOLOCK)
-             JOIN Capspay.Cl_Client cli  (NOLOCK) ON inv.client_parent_id = cli.client_id
+             JOIN [CapsPay].Cl_Client cli  (NOLOCK) ON inv.client_parent_id = cli.client_id
       WHERE  inv.client_parent_id IS NOT NULL;
 
       UPDATE #rp_invoice_to_am
@@ -706,16 +712,16 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                              MIN(tcd.[g_date]) min_work_date,
                              MAX(tcd.[g_date]) max_work_date
                    FROM      #rp_invoice_to_am (NOLOCK)
-                   JOIN      Pr_Invoice_Group ig  (NOLOCK) ON #rp_Invoice_To_Am.idinvoice_group = ig.invoice_group_id
+                   JOIN      [CapsPay].Pr_Invoice_Group ig  (NOLOCK) ON #rp_Invoice_To_Am.idinvoice_group = ig.invoice_group_id
                                                     AND ig.is_deleted = 0
-                   JOIN      Pr_Invoice inv  (NOLOCK) ON #rp_Invoice_To_Am.idinvoice_group = inv.invoice_group_id
+                   JOIN      [CapsPay].Pr_Invoice inv  (NOLOCK) ON #rp_Invoice_To_Am.idinvoice_group = inv.invoice_group_id
 											   AND #rp_invoice_to_am.idinvoice = inv.invoice_id
                                                AND inv.is_deleted = 0
-                   JOIN      Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
+                   JOIN      [CapsPay].Pa_Batch ba  (NOLOCK) ON inv.invoice_id = ba.invoice_id
                                             AND ba.is_deleted = 0
-                   LEFT JOIN Tc_Timecard_Header tch  (NOLOCK) ON ba.batch_id = tch.batch_id
+                   LEFT JOIN [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON ba.batch_id = tch.batch_id
                                                        AND tch.is_deleted = 0
-                   LEFT JOIN Tc_Timecard_Day tcd  (NOLOCK) ON tch.timecard_header_id = tcd.timecard_header_id
+                   LEFT JOIN [CapsPay].Tc_Timecard_Day tcd  (NOLOCK) ON tch.timecard_header_id = tcd.timecard_header_id
                                                     AND tch.is_deleted = 0
                    GROUP     BY
                     #rp_Invoice_To_Am.idinvoice_group) agg ON #rp_Invoice_To_Am.idinvoice_group = agg.idinvoice_group;
@@ -755,7 +761,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
            [exp_gl_acct]        [CHAR](50) NULL,
            [invoice_group_id]   [INT] NULL,
            [acct_id]            [CHAR](30) NULL,
-           [distribution]       [DECIMAL](18, 6) NULL
+           [distribution]       [DECIMAL](18, 6) NULL,
+		   [Pay_Code]           [VARCHAR] (50) NULL,
+		   [Type]               [VARCHAR] (50) NULL
         );
 		
       INSERT INTO #tmptx
@@ -788,7 +796,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+				   pay_code,
+				   type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id),
                  '1' AS category,
@@ -820,7 +830,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  -- LEFT(dedType.gl_acct, 20) AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 dedType.Deduction_Type,
+				 'DED'
       FROM       #tmpkeys (Nolock)
       JOIN       [CapsPay].Pa_Batch batch (Nolock) ON #tmpkeys.invoice_id = batch.invoice_id
                                                       AND batch.is_deleted = 0
@@ -837,6 +849,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       GROUP      BY
         tch.timecard_header_id,
         dedType.description,
+		dedType.deduction_type,
         billing.deduction_type_id,
         dedType.gl_acct_debit,
         batch.invoice_id,
@@ -867,7 +880,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               lia_gl_acct,
               invoice_group_id,
               acct_id,
-              distribution)
+              distribution,
+			  pay_code,
+			  type)
       SELECT    inv.invoice_id,
                 MAX(ba.batch_id) batch_id,
                 '1' AS category,
@@ -889,7 +904,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                 '0000-00-00' AS lia_gl_acct,
                 ig.invoice_group_id,
                 NULL AS acct_id,
-                NULL AS distribution
+                NULL AS distribution,
+				et.expense_code,
+				'DED'
       FROM      #tmpkeys (Nolock)
       JOIN      [CapsPay].Pr_Invoice_Group ig (Nolock) ON #tmpkeys.invoice_group_id = ig.invoice_group_id
                                                           AND ig.is_deleted = 0
@@ -968,7 +985,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  1 AS category,
@@ -997,20 +1016,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+	  INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -1020,6 +1043,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         AND batch.is_deleted = 0
       GROUP      BY
         batch.invoice_id,
+		payType.pay_type,
         -- batch.batch_id,
         isnull((COALESCE(tcg.rev_mask, tcg.rev_mask_corp, '4010-00-00')), '4010-00-00'),
         isnull((tcg.rev_mask), '4010-00-00'),
@@ -1056,7 +1080,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  1 AS category,
@@ -1085,20 +1111,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -1109,7 +1139,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       GROUP      BY
         --tch.timecard_header_id,
         --unLocal.description,
-        --payType.description,
+        payType.Pay_Type,
         --tcg.work_state,
         --payType.pay_type_id,
         batch.invoice_id
@@ -1145,7 +1175,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  1 AS category,
@@ -1174,7 +1206,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
       INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
@@ -1183,11 +1217,13 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -1201,10 +1237,11 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.Pay_Type,
         batch.invoice_id
 		-- , batch.batch_id
 		;
-
+		-- ---------------------------------------------------------------------------------------------------------------------------------------
       INSERT #tmptx
              (invoice_id,
               batch_id,
@@ -1234,7 +1271,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  1 AS category,
@@ -1263,7 +1302,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.pay_type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
       INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
@@ -1272,11 +1313,13 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type = 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -1290,6 +1333,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.pay_type,
         batch.invoice_id
 		-- ,  batch.batch_id;
 
@@ -1322,7 +1366,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  1 AS category,
@@ -1351,7 +1397,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.pay_type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
       INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
@@ -1360,11 +1408,13 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type = 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -1378,6 +1428,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.pay_type,
         batch.invoice_id
 		-- ,         batch.batch_id;
 
@@ -1410,7 +1461,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  1 AS category,
@@ -1439,20 +1492,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.pay_type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type = 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -1466,6 +1523,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.pay_type,
         batch.invoice_id
 		-- , batch.batch_id;
 
@@ -1498,7 +1556,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id),
                  1 AS category,
@@ -1527,16 +1587,18 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.pay_type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
 		AND payType.is_Deleted = 0
       INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
 		and unLocal.is_Deleted = 0
@@ -1550,6 +1612,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         payType.description,
         tcg.work_state,
         -- payType.pay_type_id,
+		payType.pay_type,
         batch.invoice_id
 		-- , batch.batch_id
 		;
@@ -1583,7 +1646,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+				   Pay_Code,
+			       Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  1 AS category,
@@ -1612,15 +1677,17 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+ 				 other_pay.other_pay_code,
+  			     'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Capspay.Pa_Batch batch (Nolock) ON #tmpkeys.invoice_id = batch.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON #tmpkeys.invoice_id = batch.invoice_id
                                                     AND batch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON batch.batch_id = tch.batch_id
+      INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON batch.batch_id = tch.batch_id
                                                             AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
+      INNER JOIN [CapsPay].Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
                                                         AND other.is_deleted = 0
-      INNER JOIN Capspay.As_Other_Pay_Definition other_pay (Nolock) ON other.other_pay_definition_id = other_pay.other_pay_definition_id
+      INNER JOIN [CapsPay].As_Other_Pay_Definition other_pay (Nolock) ON other.other_pay_definition_id = other_pay.other_pay_definition_id
 			AND other_pay.is_deleted = 0
       LEFT JOIN  [CapsPay].Hg_Schedule_Occupation hgSchOcc (Nolock) ON other.schedule_occupation_id = hgSchOcc.schedule_occupation_id
 			AND hgSchOcc.is_deleted = 0
@@ -1637,6 +1704,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		#tmpkeys.invoice_group_id,
         batch.invoice_id,
         -- batch.batch_id,
+		other_pay.other_pay_code,
         other_pay.[other_pay_definition_id],
         other_pay.description,
         other.sort_order
@@ -1665,7 +1733,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               exp_gl_acct,
               invoice_group_id,
               acct_id,
-              distribution)
+              distribution,
+			  Pay_Code,
+			  Type)
       SELECT     inv.invoice_id,
                  0 AS batch_id,
                  2 AS category,
@@ -1689,9 +1759,11 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS exp_gl_acct,
                  inv.invoice_group_id,
                  NULL AS acct_id,
-                 NULL AS distribution
+                 NULL AS distribution,
+ 				 frType.fringe_type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Capspay.Pa_Batch ba (Nolock) ON #tmpkeys.invoice_id = ba.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch ba (Nolock) ON #tmpkeys.invoice_id = ba.invoice_id
                                                  AND ba.is_deleted = 0
       INNER JOIN [CapsPay].Pr_Invoice inv (Nolock)
       -- ON ig.invoice_group_id = inv.invoice_group_id                                                      AND ig.is_deleted = 0                                                      AND inv.is_deleted = 0
@@ -1723,11 +1795,12 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         inv.invoice_id,
         inv.invoice_group_id,
         uloc.description,
-        frType.lia_gl_acct
+        frType.lia_gl_acct,
+		frType.Fringe_Type
       ORDER      BY
         uloc.description
 
-
+		-- select * from capspay.fr_fringe_type where is_deleted = 0
 
 	/* 2017-04-29 */
 	UPDATE #tmpTx SET #tmpTx.lia_gl_acct = '4850-00-00', #tmpTx.gl_account = '4850-00-00' FROM #tmpTx JOIN #tmpbatch_types ON #tmpTx.invoice_id = #tmpbatch_types.invoice_id WHERE #tmpTx.item_type = 'Union Fringes' AND #tmpTx.lia_gl_acct = '2640-00-00' AND #tmpbatch_types.batch_type NOT IN ('Adjustment', 'FeeOnly', 'Reissue-Checks');
@@ -1761,7 +1834,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+				   Pay_Code,
+			       Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) as batch_id,
                  4 AS category,
@@ -1790,17 +1865,19 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  taxType.lia_gl_acct AS lia_gl_acct,
                  taxType.rev_gl_acct AS rev_gl_acct,
-                 taxType.exp_gl_acct AS exp_gl_acct
+                 taxType.exp_gl_acct AS exp_gl_acct,
+				 taxType.Mastertax_Code,
+				 'TAX'
       FROM       #tmpkeys (NOLOCK)
-      INNER JOIN Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
                                            AND batch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
+      INNER JOIN [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
+      INNER JOIN [CapsPay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                             AND ps.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Billing_Tax billing  (NOLOCK) ON tch.timecard_header_id = billing.timecard_header_id
+      INNER JOIN [CapsPay].Tc_Timecard_Billing_Tax billing  (NOLOCK) ON tch.timecard_header_id = billing.timecard_header_id
                                                             AND billing.is_deleted = 0
-      INNER JOIN Capspay.Pr_Tax_Type taxType  (NOLOCK) ON billing.tax_type_id = taxType.tax_type_id
+      INNER JOIN [CapsPay].Pr_Tax_Type taxType  (NOLOCK) ON billing.tax_type_id = taxType.tax_type_id
                                                 AND taxType.is_employer = 1
       WHERE      batch.is_deleted = 0
       GROUP      BY
@@ -1810,6 +1887,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         taxType.tax_type_id,
         batch.invoice_id,
         -- batch.batch_id,
+		taxType.Mastertax_Code,
         taxType.tax_type,
         taxType.lia_gl_acct,
         taxType.rev_gl_acct,
@@ -1836,7 +1914,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    [exp_gl_acct],-- [char](50) NULL,
                    [invoice_group_id],-- [int] NULL,
                    [acct_id],-- [char](30) NULL,
-                   [distribution] -- [decimal](18, 6) NULL
+                   [distribution], -- [decimal](18, 6) NULL
+				   [Pay_Code],
+				   [Type]
       )
       SELECT inv.invoice_id,
              0 AS batch_id,
@@ -1858,7 +1938,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
              '4310-00-00' AS exp_gl_acct,
              ig.invoice_group_id,
              NULL AS acct_id,
-             NULL AS distribution
+             NULL AS distribution,
+			 wcode.wc_code,
+			 'WORKCOMP'
       FROM   #tmpkeys
       JOIN   [CapsPay].Pr_Invoice_Group ig (Nolock) ON #tmpkeys.invoice_group_id = ig.invoice_group_id
                                                        AND ig.is_deleted = 0
@@ -1876,12 +1958,16 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                           AND ba.is_deleted = 0
       JOIN   [CapsPay].Tc_Timecard_Billing_Workers_Comp tcb (Nolock) ON tch.timecard_header_id = tcb.timecard_header_id
                                                                         AND tcb.is_deleted = 0
+      JOIN   [CapsPay].Cf_Wc_Code wcode (Nolock) ON tcb.wc_code_id = wcode.wc_code_id
+                                                                        AND wcode.is_deleted = 0
       GROUP  BY
         ig.invoice_group_id,
         inv.invoice_id,
         tcb.work_state,
-        tcb.wc_code_id
-
+        tcb.wc_code_id,
+		wcode.Wc_Code
+		-- SELECT TOP 25 * FROM capspay.Tc_Timecard_Billing_Workers_Comp where is_deleted = 0
+		-- select * from capspay.cf_wc_code
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -1911,7 +1997,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+				   Pay_Code,
+				   Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '6' AS category,
@@ -1940,19 +2028,21 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  gl.gl_acct AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 feeType.Fee_Type,
+				 'FEE'
       FROM       #tmpkeys (NOLOCK)
-      JOIN       Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
+      JOIN       [CapsPay].Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
                                            AND batch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
+      INNER JOIN [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Billing_Fee billing  (NOLOCK) ON tch.timecard_header_id = billing.timecard_header_id
+      INNER JOIN [CapsPay].Tc_Timecard_Billing_Fee billing  (NOLOCK) ON tch.timecard_header_id = billing.timecard_header_id
                                                             AND billing.is_deleted = 0
-      LEFT JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
+      LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
+      LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
                                           AND gl.is_deleted = 0
-      LEFT JOIN  Capspay.Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
+      LEFT JOIN  [CapsPay].Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
                                          AND lu.value = COALESCE(feeType.rate_type, billing.calc_by)
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
         billing.line_type IN ('F', 'R')
@@ -1966,10 +2056,11 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         billing.fr_fringe_line_id,
         batch.invoice_id,
         -- batch.batch_id,
+	    feeType.Fee_Type,
         lu.description,
         feeType.rate_type;
 
-
+/*
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -1999,7 +2090,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+				   pay_code,
+				   type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) batch_id,
                  '6' AS category,
@@ -2028,21 +2121,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  gl.gl_acct AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 feeType.Fee_Type,
+				 'FEE'
       FROM       #tmpkeys (NOLOCK)
-      JOIN       Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
+      JOIN       [CapsPay].Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
                                            AND batch.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch_Fee billing  (NOLOCK) ON batch.batch_id = billing.batch_id
+      INNER JOIN [CapsPay].Pa_Batch_Fee billing  (NOLOCK) ON batch.batch_id = billing.batch_id
                                                             AND billing.is_deleted = 0
-      LEFT JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
+      LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-      LEFT JOIN  Capspay.Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
+      LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
                                           AND gl.is_deleted = 0
-      LEFT JOIN  Capspay.Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
+      LEFT JOIN  [CapsPay].Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
                                          AND lu.value = feeType.rate_type
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
 		 batch.is_deleted = 0
       GROUP      BY
+	    feeType.Fee_Type,
         feeType.description,
         billing.fee_type_id,
         gl.gl_acct,
@@ -2050,14 +2146,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         -- batch.batch_id,
         lu.description,
         feeType.rate_type;
-
-
-
-
-
-
-
-
+*/
       INSERT #tmptx
              (invoice_id,
               batch_id,
@@ -2087,7 +2176,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) batch_id,
                  '7' AS category,
@@ -2121,19 +2212,21 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  LEFT(gl.gl_acct, 20) AS lia_gl_acct,
                  LEFT(gl.gl_acct, 20) AS rev_gl_acct,
-                 LEFT(gl.gl_acct, 20) AS exp_gl_acct
+                 LEFT(gl.gl_acct, 20) AS exp_gl_acct,
+				 feeType.Fee_Type,
+				 'FEE'
       FROM       #tmpkeys (NOLOCK)
-      INNER JOIN Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
                                            AND batch.is_deleted = 0
-      INNER JOIN Capspay.Pa_Batch_Billing billing  (NOLOCK) ON batch.batch_id = billing.batch_id
+      INNER JOIN [CapsPay].Pa_Batch_Billing billing  (NOLOCK) ON batch.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
-      LEFT JOIN  Capspay.Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
+      LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-      INNER JOIN Capspay.Cl_Project proj  (NOLOCK) ON batch.project_id = proj.project_id
+      INNER JOIN [CapsPay].Cl_Project proj  (NOLOCK) ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
       INNER JOIN [CapsPay].[Pr_Gl_Acct] gl  (NOLOCK) ON feetype.glacct_id = gl.glacct_id
                                               AND gl.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Client_Fee clientfee  (NOLOCK) ON proj.client_id = clientfee.client_id
+      LEFT JOIN  [CapsPay].Cl_Client_Fee clientfee  (NOLOCK) ON proj.client_id = clientfee.client_id
                                                     AND billing.fee_type_id = clientfee.fee_type_id
                                                     AND clientfee.is_deleted = 0
       --WHERE      batch.invoice_id = @P_Invoice_Id
@@ -2186,9 +2279,11 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                              AND tcg.is_deleted = 0
       INNER JOIN [Capspay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [Capspay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id =COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
       WHERE      
@@ -2212,9 +2307,11 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                              AND tcg.is_deleted = 0
       INNER JOIN [Capspay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
       INNER JOIN [Capspay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
 	  INNER JOIN [CapsPay].Tc_Timecard_Billing_Fee f (NOLOCK) ON f.Timecard_Header_Id = tcg.Timecard_Header_Id
@@ -2259,7 +2356,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 	  INTO #t_swr
 	  FROM       #t_swrg (Nolock)
 	  INNER JOIN #t_swrr (NOLOCK) ON  #t_swrg.Invoice_Id = #t_swrr.Invoice_Id
-	  INNER JOIN capspay.Pr_Invoice inv (NOLOCK)
+	  INNER JOIN [CapsPay].Pr_Invoice inv (NOLOCK)
 	  ON #t_swrg.Invoice_Id = inv.Invoice_Id
 	  AND inv.is_deleted = 0
 	  
@@ -2293,7 +2390,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+				   Pay_Code,
+				   Type)
       SELECT     #t_swr.invoice_id,
                  #t_swr.batch_id AS batch_id,
                  '6' AS category,
@@ -2322,7 +2421,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  #t_swr.debit_gl_acct AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 'REV RECOG',
+				 'REV RECOG'
       FROM       #t_swr (NOLOCK);
 
 
@@ -2357,7 +2458,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+			       Pay_Code,
+			       Type)
       SELECT     #t_swr.invoice_id,
                  #t_swr.batch_id AS batch_id,
                  '6' AS category,
@@ -2386,7 +2489,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  #t_swr.credit_gl_acct AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 'REV RECOG',
+				 'REV RECOG'
       FROM       #t_swr (NOLOCK);
 	  /* TICKET #6077 end */
 
@@ -2420,7 +2525,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT #tmpkeys.invoice_id,
              MAX(#tmptx.batch_id) batch_id,
              '0' AS category,
@@ -2449,7 +2556,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
              '0000-00-00' AS gl_acct_deduction,
              LEFT('0000-00-00', 20) AS lia_gl_acct,
              LEFT('0000-00-00', 20) AS rev_gl_acct,
-             LEFT('0000-00-00', 20) AS exp_gl_acct
+             LEFT('0000-00-00', 20) AS exp_gl_acct,
+			 'INV TOT',
+			 'INV TOT'
       FROM   #tmpkeys
       LEFT JOIN   #tmptx ON #tmpkeys.invoice_id = #tmptx.invoice_id
       GROUP  BY
@@ -2474,7 +2583,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    billed_on,
                    item_amount,
                    gl_account,
-                   gl_acct_deduction)
+                   gl_acct_deduction,
+			       Pay_Code,
+			       Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) batch_id,
                  '80' AS category,
@@ -2488,7 +2599,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  SUM(isnull(ded.amount_calculated_on, 0)) AS billed_on,
                  -(isnull(ROUND(SUM(isnull(ded.amount, 0)), 2), 0)) AS item_amount,
                  LEFT(dedType.gl_acct_credit, 20) AS gl_acct_deduction,
-                 LEFT(dedType.gl_acct_credit, 20) AS gl_acct_deduction
+                 LEFT(dedType.gl_acct_credit, 20) AS gl_acct_deduction,
+				 dedType.Deduction_Type,
+				 'DED'
       FROM       #tmpkeys (Nolock)
       JOIN       [CapsPay].Pa_Batch batch (Nolock) ON #tmpkeys.invoice_id = batch.invoice_id
                                                       AND batch.is_deleted = 0
@@ -2508,7 +2621,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         dedType.description,
         ded.deduction_type_id,
         dedType.gl_acct_credit,
-        batch.invoice_id
+        batch.invoice_id,
+		dedType.Deduction_Type
 		-- , batch.batch_id
 		;
 
@@ -2527,7 +2641,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               billed_on,
               item_amount,
               gl_account,
-              invoice_group_id)
+              invoice_group_id,
+			  Pay_Code,
+			  Type)
       SELECT    inv.invoice_id,
                 MAX(ba.batch_id) batch_id,
                 '81' AS category,
@@ -2540,7 +2656,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                 SUM(isnull(tcb.expense_quantity, 0)) AS billed_on,
                 ROUND(SUM(isnull(tcb.expense_amount, 0)), 2) AS item_amount,
                 COALESCE(tcb.exp_mask, tcb.exp_mask_corp, '6850-00-00') AS gl_account,
-                ig.invoice_group_id
+                ig.invoice_group_id,
+				et.Expense_Code,
+				'PAY'
       FROM      #tmpkeys (Nolock)
       JOIN      [CapsPay].Pr_Invoice_Group ig (Nolock) ON #tmpkeys.invoice_group_id = ig.invoice_group_id
                                                           AND ig.is_deleted = 0
@@ -2614,7 +2732,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) batch_id,
                  '82' AS category,
@@ -2643,20 +2763,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.pay_type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -2671,6 +2795,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --tcg.work_state,
         --payType.pay_type_id,
         batch.invoice_id,
+		payType.pay_type,
         -- batch.batch_id,
         isnull((COALESCE(tcg.exp_mask, tcg.exp_mask_corp, '5110-00-00')), '5110-00-00'),
         isnull((tcg.rev_mask), '4010-00-00'),
@@ -2708,7 +2833,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) batch_id,
                  '83' AS category,
@@ -2737,20 +2864,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -2764,6 +2895,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.Pay_Type,
         batch.invoice_id
 		-- , batch.batch_id;
 
@@ -2796,7 +2928,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '84' AS category,
@@ -2825,20 +2959,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type != 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -2852,6 +2990,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.Pay_Type,
         batch.invoice_id
 		-- , batch.batch_id;
 
@@ -2884,7 +3023,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '85' AS category,
@@ -2913,7 +3054,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
       INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
@@ -2922,11 +3065,13 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type = 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -2940,6 +3085,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.Pay_Type,
         batch.invoice_id
 		-- , batch.batch_id
 		;
@@ -2973,7 +3119,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '86' AS category,
@@ -3002,20 +3150,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type = 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -3029,6 +3181,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.Pay_Type,
         batch.invoice_id
 		-- , batch.batch_id
 		;
@@ -3062,7 +3215,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) as batch_id,
                  '87' AS category,
@@ -3091,20 +3246,24 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
       INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON tch.batch_id = Batch.batch_id
                                                               AND tch.is_deleted = 0
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Eo_Eor_Employee ee (Nolock) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
+                                                              AND ee.is_deleted = 0
       INNER JOIN [capspay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                               AND ps.is_deleted = 0
-      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON ps.employee_type_id = et.employee_type_id
+      INNER JOIN [capspay].Aa_Employee_Type et  (NOLOCK) ON et.employee_type_id = COALESCE(ps.employee_type_id, ee.employee_type_id)
                                                   AND et.is_deleted = 0
                                                   AND et.employee_type = 'CORP'
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -3118,6 +3277,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --payType.description,
         --tcg.work_state,
         --payType.pay_type_id,
+		payType.Pay_Type,
         batch.invoice_id
 		-- , batch.batch_id
 		;
@@ -3151,7 +3311,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
               gl_acct_deduction,
               lia_gl_acct,
               rev_gl_acct,
-              exp_gl_acct)
+              exp_gl_acct,
+			  Pay_Code,
+			  Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '88' AS category,
@@ -3180,7 +3342,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 payType.Pay_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
       INNER JOIN Pa_Batch batch (Nolock) ON batch.invoice_id = #tmpkeys.invoice_id
                                             AND batch.is_deleted = 0
@@ -3189,8 +3353,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                                                               AND Batch.is_deleted = 0
       INNER JOIN [Capspay].Tc_Timecard_Gross tcg (Nolock) ON tcg.timecard_header_id = tch.timecard_header_id
                                                              AND tcg.is_deleted = 0
-      INNER JOIN Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
-      INNER JOIN Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
+      INNER JOIN [CapsPay].Pr_Pay_Type payType (Nolock) ON tcg.pay_type_id = payType.pay_type_id
+      INNER JOIN [CapsPay].Ax_Union_Local unLocal (Nolock) ON tcg.union_local_id = unLocal.union_local_id
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
         payType.is_taxable = 0
         AND payType.is_vacation = 0
@@ -3201,6 +3365,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         unLocal.description,
         payType.description,
         tcg.work_state,
+		payType.Pay_Type,
         -- payType.pay_type_id,
         batch.invoice_id
 		-- , batch.batch_id
@@ -3235,7 +3400,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    gl_acct_deduction,
                    lia_gl_acct,
                    rev_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+			       Pay_Code,
+			       Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '89' AS category,
@@ -3264,15 +3431,17 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
                  '0000-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct
+                 '0000-00-00' AS exp_gl_acct,
+				 other_pay.Other_Pay_Code,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
-      INNER JOIN Capspay.Pa_Batch batch (Nolock) ON #tmpkeys.invoice_id = batch.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON #tmpkeys.invoice_id = batch.invoice_id
                                                     AND batch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch (Nolock) ON batch.batch_id = tch.batch_id
+      INNER JOIN [CapsPay].Tc_Timecard_Header tch (Nolock) ON batch.batch_id = tch.batch_id
                                                             AND tch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
+      INNER JOIN [CapsPay].Tc_Other_Pay other (Nolock) ON tcH.timecard_header_id = other.timecard_header_id
                                                         AND other.is_deleted = 0
-      INNER JOIN Capspay.As_Other_Pay_Definition other_pay (Nolock) ON other.other_pay_definition_id = other_pay.other_pay_definition_id
+      INNER JOIN [CapsPay].As_Other_Pay_Definition other_pay (Nolock) ON other.other_pay_definition_id = other_pay.other_pay_definition_id
       LEFT JOIN  [CapsPay].Hg_Schedule_Occupation hgSchOcc (Nolock) ON other.schedule_occupation_id = hgSchOcc.schedule_occupation_id
       LEFT JOIN  [CapsPay].Hg_Schedule hgSch (Nolock) ON hgSchOcc.schedule_id = hgSch.schedule_id
                                                          AND hgSch.is_deleted = 0
@@ -3289,6 +3458,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		tch.Timecard_Header_Id,
         batch.invoice_id,
         -- batch.batch_id,
+		other_pay.Other_Pay_Code,
         other_pay.[other_pay_definition_id],
         other_pay.description,
         other.sort_order
@@ -3314,7 +3484,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    calc_rate,
                    rate_type,
                    item_amount,
-                   tax_state)
+                   tax_state,
+				   Pay_Code,
+			       Type)
       SELECT     batch.invoice_id,
                  MAX(batch.batch_id) AS batch_id,
                  '91' AS category,
@@ -3335,17 +3507,19 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  NULL AS calc_rate,
                  '' AS rate_type,
                  -(ROUND(SUM(isnull(tax.amount, 0)), 2)) AS item_amount,
-                 taxType.state AS tax_state
+                 taxType.state AS tax_state,
+				 taxType.Mastertax_Code,
+				 'TAX'
       FROM       #tmpkeys (NOLOCK)
-      INNER JOIN Capspay.Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
+      INNER JOIN [CapsPay].Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
                                            AND batch.is_deleted = 0
-      INNER JOIN Capspay.Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
+      INNER JOIN [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON Batch.batch_id = tch.batch_id
                                                    AND tch.is_deleted = 0
-      INNER JOIN Capspay.Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
+      INNER JOIN [CapsPay].Ps_Pay_Sheet ps  (NOLOCK) ON tch.pay_sheet_id = ps.pay_sheet_id
                                             AND ps.is_deleted = 0
-      INNER JOIN Capspay.Ps_Eor_Tax tax  (NOLOCK) ON tch.timecard_header_id = tax.timecard_header_id
+      INNER JOIN [CapsPay].Ps_Eor_Tax tax  (NOLOCK) ON tch.timecard_header_id = tax.timecard_header_id
                                            AND tax.is_deleted = 0
-      INNER JOIN Capspay.Pr_Tax_Type taxType  (NOLOCK) ON tax.tax_type_id = taxType.tax_type_id
+      INNER JOIN [CapsPay].Pr_Tax_Type taxType  (NOLOCK) ON tax.tax_type_id = taxType.tax_type_id
                                                 AND taxType.is_employer = 0
       WHERE      batch.is_deleted = 0
       GROUP      BY
@@ -3356,7 +3530,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         batch.invoice_id,
         -- batch.batch_id,
         taxType.tax_type,
-        taxType.lia_gl_acct;
+        taxType.lia_gl_acct,
+		taxType.Mastertax_Code;
 
 
 
@@ -3370,16 +3545,16 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 	  SELECT #tmp_net_pay.invoice_group_id, #tmp_net_pay.check_number, b.gl_acct, b.bank_id
 	  INTO #tmp_bank_detail
 	  FROM #tmp_net_pay (NOLOCK) 
-	  JOIN CapsPay.pr_invoice_group ig (NOLOCK) 
+	  JOIN [CapsPay].pr_invoice_group ig (NOLOCK) 
 	  ON #tmp_net_pay.invoice_group_id = ig.invoice_group_id
-	  JOIN CapsPay.ps_pay_sheet ps  (NOLOCK) 
+	  JOIN [CapsPay].ps_pay_sheet ps  (NOLOCK) 
 		ON ps.invoice_group_id = ig.invoice_group_id
 		and ps.is_deleted = 0
-	  JOIN CapsPay.ps_payment chk (NOLOCK) 
+	  JOIN [CapsPay].ps_payment chk (NOLOCK) 
 		ON	ps.pay_sheet_id = chk.pay_sheet_id
 		AND chk.is_deleted = 0
 		AND chk.check_number IS NOT NULL
-	  JOIN CapsPay.aa_bank b  (NOLOCK) ON b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
+	  JOIN [CapsPay].aa_bank b  (NOLOCK) ON b.bank_id = COALESCE(chk.bank_id, ig.bank_id, ig.bank_dd_id)
 
 	  UPDATE #tmp_net_pay
 	  SET #tmp_net_pay.bank_id = #tmp_bank_detail.bank_id,
@@ -3403,7 +3578,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    billed_on,
                    item_amount,
                    gl_account,
-                   gl_acct_deduction)
+                   gl_acct_deduction,
+				   Pay_Code,
+			       Type)
       SELECT     #tmpkeys.invoice_id AS invoice_id,
                  0 AS batch_id,
                  '92' AS category,
@@ -3417,7 +3594,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  ROUND((SUM(isnull(ded.amount_calculated_on, 0)) / CASE WHEN ISNULL(MIN(#tmpKeys.invoice_id_count), 0) = 0 THEN 1 ELSE MIN(#tmpKeys.invoice_id_count) END), 2) AS billed_on,
                  ROUND(((-(isnull(ROUND(SUM(isnull(ded.amount, 0)), 2), 0))) / CASE WHEN ISNULL(MIN(#tmpKeys.invoice_id_count), 0) = 0 THEN 1 ELSE MIN(#tmpKeys.invoice_id_count) END), 2) AS item_amount,
                  LEFT(gt.gl_acct, 20) AS gl_acct_deduction,
-                 LEFT(gt.gl_acct, 20) AS gl_acct_deduction
+                 LEFT(gt.gl_acct, 20) AS gl_acct_deduction,
+				 'NET PAY',
+				 'GARN'
       FROM       #tmpkeys (Nolock)
       JOIN       [CapsPay].Ps_Pay_Sheet ps (Nolock) ON #tmpkeys.invoice_group_id = ps.invoice_group_id
                                                        AND ps.is_deleted = 0
@@ -3433,7 +3612,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		#tmpkeys.invoice_id
         -- #tmpkeys.invoice_group_id;
 
-
+/* temporarily remove until gc is working
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -3448,7 +3627,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    billed_on,
                    item_amount,
                    gl_account,
-                   gl_acct_deduction)
+                   gl_acct_deduction,
+				   Pay_Code,
+			       Type)
       SELECT     (#tmpkeys.invoice_id) AS invoice_id,
                  0 AS batch_id,
                  '92' AS category,
@@ -3462,7 +3643,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  ROUND((SUM(isnull(ded.amount, 0)) / CASE WHEN ISNULL(MIN(#tmpKeys.invoice_id_count), 0) = 0 THEN 1 ELSE MIN(#tmpKeys.invoice_id_count) END), 2) AS billed_on,
                  ROUND((isnull(ROUND(SUM(isnull(ded.amount, 0)), 2), 0) / CASE WHEN ISNULL(MIN(#tmpKeys.invoice_id_count), 0) = 0 THEN 1 ELSE MIN(#tmpKeys.invoice_id_count) END), 2) AS item_amount,
                  LEFT(gt.gl_acct, 20) AS gl_acct_deduction,
-                 LEFT(gt.gl_acct, 20) AS gl_acct_deduction
+                 LEFT(gt.gl_acct, 20) AS gl_acct_deduction,
+				 gt.Garnishment_Type,
+				 'PAY'
       FROM       #tmpkeys (Nolock)
       JOIN       [CapsPay].Ps_Pay_Sheet ps (Nolock) ON #tmpkeys.invoice_group_id = ps.invoice_group_id
                                                        AND ps.is_deleted = 0
@@ -3477,7 +3660,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         gt.gl_acct,
         #tmpkeys.invoice_id
 --        #tmpkeys.invoice_group_id;
-
+*/
 
 
 
@@ -3496,7 +3679,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    billed_on,
                    item_amount,
                    gl_account,
-                   gl_acct_deduction)
+                   gl_acct_deduction,
+				   Pay_Code,
+			       Type)
       SELECT     (#tmpkeys.invoice_id) AS invoice_id,
                  0 AS batch_id,
                  '92' AS category,
@@ -3510,7 +3695,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  ROUND((SUM(isnull(ded.amount_calculated_on, 0)) / CASE WHEN ISNULL(MIN(#tmpKeys.invoice_id_count), 0) = 0 THEN 1 ELSE MIN(#tmpKeys.invoice_id_count) END), 2) AS billed_on,
                  ROUND((-(isnull(ROUND(SUM(isnull(ded.amount, 0)), 2), 0)) / CASE WHEN ISNULL(MIN(#tmpKeys.invoice_id_count), 0) = 0 THEN 1 ELSE MIN(#tmpKeys.invoice_id_count) END), 2) AS item_amount,
                  LEFT(smt.gl_acct, 20) AS gl_acct_deduction,
-                 LEFT(smt.gl_acct, 20) AS gl_acct_deduction
+                 LEFT(smt.gl_acct, 20) AS gl_acct_deduction,
+				 'NET PAY',
+				 'MTF'
       FROM       #tmpkeys (Nolock)
       JOIN       [CapsPay].Ps_Pay_Sheet ps (Nolock) ON #tmpkeys.invoice_group_id = ps.invoice_group_id
                                                        AND ps.is_deleted = 0
@@ -3557,7 +3744,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                    calc_rate,
                    rate_type,
                    item_amount,
-                   tax_state)
+                   tax_state,
+				   Pay_Code,
+			       Type)
       SELECT     invoice_id AS invoice_id,
                  -1 AS batch_id,
                  '95' AS category,
@@ -3578,7 +3767,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  NULL AS calc_rate,
                  '' AS rate_type,
                  -(ROUND(isnull(SUM(isnull(net_pay, 0)), 0), 2)) AS item_amount,
-                 '' AS tax_state
+                 '' AS tax_state,
+				 'NET PAY',
+				 'NET PAY'
       FROM       #tmp_net_pay (NOLOCK) 
 	  GROUP BY invoice_group_id, invoice_id, bank_id, gl_acct
 
@@ -3587,7 +3778,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       UPDATE #tmptx
       SET    #tmptx.invoice_group_id = Pr_Invoice.invoice_group_id
       FROM   #tmptx
-             JOIN Pr_Invoice  (NOLOCK) ON #tmptx.invoice_id = Pr_Invoice.invoice_id
+             JOIN [CapsPay].Pr_Invoice  (NOLOCK) ON #tmptx.invoice_id = Pr_Invoice.invoice_id
 
 	
       --  ------------------------------
@@ -3628,7 +3819,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
              --lia_gl_acct,
              --rev_gl_acct,
              --exp_gl_acct,
-             invoice_group_id
+             invoice_group_id,
+			 Pay_Code,
+			 Type
       INTO   #tmptxout
       FROM   #tmptx (NOLOCK) 
       WHERE  item_amount != 0 OR item_type = 'Invoice total'
@@ -3671,7 +3864,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         sort_order,
         union_name,
         state,
-        item_description
+        item_description,
+		pay_code,
+		type
       ORDER  BY
         invoice_id,
         category,
@@ -3905,9 +4100,9 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 	  DELETE FROM #tmpTxOut where idInvoice_group IN (SELECT idInvoice_group FROM #tmpExclude2);
 	  */
 
-	  UPDATE CapsPay.pr_invoice_group
+	  UPDATE ig
 	  SET Posted_To_AR = GETDATE()
-	  FROM CapsPay.pr_invoice_group ig
+	  FROM [CapsPay].pr_invoice_group ig
 	  JOIN #tmpkeys k
 	  ON ig.Invoice_Group_Id = k.invoice_group_id
 	  AND ig.is_deleted = 0
@@ -3922,7 +4117,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
              #tmpTxOut.mj_num = tca.Major_Client_Number,
              #tmpTxOut.mj_name = tca.Major_Client_Name
 	  FROM #tmpTxOut
-	  JOIN Capspay.Aa_Tca_Hierarchy tca
+	  JOIN [CapsPay].Aa_Tca_Hierarchy tca
 	  ON #tmpTxOut.cc_prodco = tca.cc_prodco;
 
       SELECT idclient,
@@ -3988,11 +4183,17 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  concat(SUBSTRING(gl_account, 1, 8), SUBSTRING(acct_mask, 9, 2))
                ELSE
                  gl_account
-             END AS GL_Account
+             END AS GL_Account,
+			  Pay_Code,
+			  Type
       FROM   #tmpTxOut (NOLOCK) 
 	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
 
+
       -- Temp tables
+      IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
+        DROP TABLE #tmpTx
+
       IF OBJECT_ID('tempdb..#tmpTxOut') IS NOT NULL
         DROP TABLE #tmpTxOut
 
@@ -4038,7 +4239,3 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 
   ----------------------------------------------------------------------------------------------------
   END
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_invoice_to_oracle] TO [db_executor]
-GO
-
