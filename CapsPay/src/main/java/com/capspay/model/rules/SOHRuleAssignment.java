@@ -33,9 +33,6 @@ public class SOHRuleAssignment implements Serializable {
 	@Column(name = "Contract_Id")
 	private Integer contractId;
 
-	@Column(name = "Effective_Date")
-	private Date effectiveDate;
-
 	@Column(name = "Union_Contract_Id")
 	private Integer contractUnionId;
 
@@ -85,14 +82,6 @@ public class SOHRuleAssignment implements Serializable {
 
 	public void setContractId(Integer contractId) {
 		this.contractId = contractId;
-	}
-
-	public Date getEffectiveDate() {
-		return effectiveDate;
-	}
-
-	public void setEffectiveDate(Date effectiveDate) {
-		this.effectiveDate = effectiveDate;
 	}
 
 	public Integer getContractUnionId() {
