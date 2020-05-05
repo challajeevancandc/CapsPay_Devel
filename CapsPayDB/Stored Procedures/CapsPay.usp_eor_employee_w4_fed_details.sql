@@ -2,6 +2,7 @@ CREATE PROCEDURE CapsPay.usp_eor_employee_w4_fed_details (@P_Invoice_Group_Id BI
                                                           @P_Batch_Id         BIGINT,
                                                           @P_Eor_Employee_Id  BIGINT,
                                                           @P_Pay_Date         DATE)
+WITH RECOMPILE
 AS
   BEGIN
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
