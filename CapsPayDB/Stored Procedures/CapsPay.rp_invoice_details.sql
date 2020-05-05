@@ -1,6 +1,3 @@
-USE [Caps_Pay_Payroll_Test]
-GO
-/****** Object:  StoredProcedure [CapsPay].[rp_invoice_details]    Script Date: 01-05-2020 17:12:25 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -655,7 +652,7 @@ AS
                            END AS item_description,
                            MAX(sort_order) AS sort_order,
                            SUM(amount) AS amount,
-						   ISNULL(#tmptx.is_tax_relief,0) AS is_tax_relief
+						   ISNULL(is_tax_relief,0) AS is_tax_relief
                     FROM   #tmptx
                     GROUP  BY
                      #tmptx.idinvoice,
@@ -685,7 +682,7 @@ AS
                          0
                      END,
                      #tmptx.idinvoice,
-					 ISNULL(#tmptx.is_tax_relief,0)) AS a
+					 ISNULL(is_tax_relief,0)) AS a
         INNER JOIN(SELECT DISTINCT
                           invoice_id,
                           batch_type

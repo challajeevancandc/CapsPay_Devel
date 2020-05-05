@@ -84,7 +84,8 @@ AS
                 sort_order INT ,
                 amount DECIMAL(18, 2) ,
                 invoice_id BIGINT ,
-                batch_type VARCHAR(50)
+                batch_type VARCHAR(50),
+				is_tax_relief VARCHAR(10)
             );
 
         DECLARE @invoice_id BIGINT;
