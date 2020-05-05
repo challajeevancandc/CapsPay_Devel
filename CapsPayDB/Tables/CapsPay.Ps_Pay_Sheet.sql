@@ -29,7 +29,7 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [Eor_Employee_Address_Res_Id] [bigint] NULL,
 [Eor_Employee_Address_Mail_Id] [bigint] NULL,
 [Eor_Employee_W4_Fed_Id] [bigint] NULL,
-[Net_Amount] [decimal] (18, 2) NULL CONSTRAINT [DF_Ps_Pay_Sheet_Net_Amount] DEFAULT ((0.00)),
+[Net_Amount] [decimal] (20, 2) NULL CONSTRAINT [DF_Ps_Pay_Sheet_Net_Amount] DEFAULT ((0.00)),
 [Expense_Check_Number] [int] NULL,
 [Check_Number] [int] NULL,
 [Is_Error] [bit] NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Error] DEFAULT ((0)),
