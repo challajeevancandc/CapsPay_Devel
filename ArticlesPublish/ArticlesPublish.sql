@@ -10,8 +10,8 @@ EXEC sp_changepublication
 @value = 'FALSE'
 GO
 
---drop commands
-EXEC sp_dropsubscription @publication=N'CAPSPAYPUB', @article=N'ArticlesPublish', @subscriber=N'all'
+-- --drop commands
+-- EXEC sp_dropsubscription @publication=N'CAPSPAYPUB', @article=N'ArticlesPublish', @subscriber=N'all'
 
 --add commands
 --DECLARE @artid INT;
