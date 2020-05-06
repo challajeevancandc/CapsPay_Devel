@@ -213,7 +213,8 @@ AS
            fee_vac               DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
            fee_adv               DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
            fee_other             DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
-           fee_handling          DECIMAL(18, 2) DEFAULT '0.00' NOT NULL
+           fee_handling          DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
+		   is_tax_relief      BIT NULL
         )
 
       CREATE TABLE #fragg
@@ -948,7 +949,8 @@ AS
               fee_vac,
               fee_adv,
               fee_other,
-              fee_handling)
+              fee_handling,
+			  is_tax_relief)
       SELECT     #tmpkeys.idtimecard_header,
                  COALESCE(taxes.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                  #tmpkeys.idunionlocal,
@@ -998,7 +1000,8 @@ AS
                  0 AS fee_vac,
                  0 AS fee_adv,
                  0 AS fee_other,
-                 0 AS fee_handling
+                 0 AS fee_handling,
+				 ISNULL(taxes.is_tax_relief, 0)  AS is_tax_relief
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Billing_Tax taxes ON #tmpkeys.idtimecard_header = taxes.timecard_header_id
                                                           AND #tmpkeys.idclient_prod_job_num = COALESCE(taxes.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
@@ -1030,7 +1033,8 @@ AS
                ELSE
                  taxes.state
              END)
-        END
+        END,
+		ISNULL(taxes.is_tax_relief, 0)
 
       --
       -- Workers Comp
@@ -1561,7 +1565,8 @@ AS
            order_by_1          VARCHAR(150),
            order_by_2          VARCHAR(150),
            eor_name            VARCHAR(150),
-           logo_path           VARCHAR(8000)
+           logo_path           VARCHAR(8000),
+		   is_tax_relief      BIT NULL
         )
 
       INSERT #tresult
@@ -1703,7 +1708,8 @@ AS
                      ''
                    ELSE
                      MAX(eor.logo_path)
-                 END AS logo_path
+                 END AS logo_path,
+				 ISNULL(billing.is_tax_relief,0) AS is_tax_relief
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON #tmpkeys.idtimecard_header = tcHed.timecard_header_id
                                                      AND tcHed.is_deleted = 0
@@ -1735,12 +1741,14 @@ AS
                          SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
                          SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
                          + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling,
+						 ISNULL(billing.is_tax_relief,0) AS is_tax_relief
                   FROM   #tmpbilling billing
                   GROUP  BY
                    billing.idtimecard_header,
                    billing.idclient_prod_job_num,
-                   billing.idunionlocal) billing ON #tmpkeys.idtimecard_header = billing.idtimecard_header
+                   billing.idunionlocal,
+				   ISNULL(billing.is_tax_relief,0)) billing ON #tmpkeys.idtimecard_header = billing.idtimecard_header
                                                     AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(billing.idclient_prod_job_num, 0)
                                                     AND ISNULL(#tmpkeys.idunionlocal, 0) = ISNULL(billing.idunionlocal, 0)
       LEFT JOIN  (SELECT pcGross.idtimecard_header,
@@ -1797,7 +1805,8 @@ AS
         #fragg.batches,
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.prod_job_num, ''), ''),
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.description, ''), ''),
-        cli.client_id
+        cli.client_id,
+		ISNULL(billing.is_tax_relief,0)
 
       INSERT #tresult
       SELECT     billing.aggregate_by AS aggregate_by,
@@ -1879,7 +1888,8 @@ AS
                      ''
                    ELSE
                      eor.logo_path
-                 END AS logo_path
+                 END AS logo_path,
+				 0 AS is_tax_relief
       FROM       (SELECT billing.idinvoice,
                          billing.idclient_prod_job_num,
                          billing.aggregate_by,
@@ -1966,7 +1976,7 @@ AS
             ''
           ELSE
             eor.logo_path
-        END;
+        END	;
 
       SELECT aggregate_by,
              aggregate_by_value,
@@ -2020,7 +2030,8 @@ AS
              order_by_2,
              eor_name,
              logo_path,
-             @V_Param_String AS params
+             @V_Param_String AS params,
+			 is_tax_relief
       FROM   #tresult
       ORDER  BY
         client_name,
