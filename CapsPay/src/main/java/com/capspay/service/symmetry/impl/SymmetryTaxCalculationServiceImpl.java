@@ -1730,6 +1730,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			}
 									 // Exempt										
 		}
+		
+		loadFederalMiscellaneousParams(ste, gtnData);		
 	}
 
 	// Load state taxes and its miscellaneous parameter
@@ -1870,20 +1872,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private void loadStateMiscellaneousParams(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
 
 		List<GtnStateW4Dto> stateParmsList = gtnData.getStateW4InfoList().get(stateCode);
-		List<GtnStateW4Dto> fedParmsList = gtnData.getStateW4InfoList().get("00");
 		
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
-			if (fedParmsList != null && !fedParmsList.isEmpty()) {
-				for (GtnStateW4Dto fedParam : fedParmsList) {
-					System.out.println("Loaded Federal miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
-					try {
-						ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
-					} catch (Exception e) {
-						ste.getErrorNo();
-						logger.error(e.getMessage());
-					}
-				}
-			}
+			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
@@ -1894,7 +1885,23 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 			}
 		}
+	}
+	
+	// Load miscellaneous parameters for the 2020 Federal
+	private void loadFederalMiscellaneousParams(STEPayrollCalculator ste, GtnGrossData gtnData) throws STEException {
+		List<GtnStateW4Dto> fedParmsList = gtnData.getStateW4InfoList().get("00");
 		
+		if (fedParmsList != null && !fedParmsList.isEmpty()) {
+			for (GtnStateW4Dto fedParam : fedParmsList) {
+				System.out.println("Loaded Federal miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
+				try {
+					ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
+				} catch (Exception e) {
+					ste.getErrorNo();
+					logger.error(e.getMessage());
+				}
+			}
+		}		
 	}
 	
 	// Load SUTA Taxes
