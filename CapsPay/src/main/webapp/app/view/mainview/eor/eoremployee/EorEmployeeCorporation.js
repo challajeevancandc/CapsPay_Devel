@@ -105,14 +105,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				margin : '5 0 0 5',
 				width : '30%',
 				maxWidth : 300,
-				name : 'address1'
+				name : 'address1',
+				maxLength : 50
 			}, {
 				xtype : 'customtextfield',
 				fieldLabel : 'Address2',
 				margin : '5 0 0 10',
 				width : '30%',
 				maxWidth : 300,
-				name : 'address2'
+				name : 'address2',
+				maxLength : 50
 			}]
 		}, {
 			xtype : 'fieldcontainer',
