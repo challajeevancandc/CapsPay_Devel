@@ -642,4 +642,14 @@
 				AND tcha.Is_Deleted = 99
 		        AND tcha.Timecard_Header_Id = #{timecardHeaderOverridenFromId};
     </update>
+    
+    <update id="updateTimecardDayOccupation" parameterType="java.lang.Long">
+		UPDATE tcd
+		SET    tcd.Occupation_Id = tcg.Occupation_Id
+		FROM   CapsPay.Tc_Timecard_Day tcd
+		       JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+		                                             AND tcg.Is_Deleted = 0
+		WHERE  tcd.Is_Deleted = 0
+		       AND tcd.Timecard_Header_Id = #{timecardHeaderId};
+     </update>
     </mapper>

@@ -269,6 +269,12 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		this.sessionTemplate.update("hourTimecardSqlMap.updateTimecardAdjustment", params);
 	}
 	
+	@Override
+	public void updateTimecardDayOccupation(Long timecardHeaderId) {
+		logger.info("HourTimecardDaoImpl -> updateTimecardDayOccupation");
+		sessionTemplate.update("hourTimecardSqlMap.updateTimecardDayOccupation", timecardHeaderId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

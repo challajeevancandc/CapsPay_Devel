@@ -25,4 +25,6 @@ public interface HourTimecardService {
 	public HomeStateDto validateHomeState(HomeStateDto homeStateDto) throws Exception;
 	
 	public void deleteTimecardMessages(Map<String, Object> params) throws Exception;
+	
+	public void updateTimecardDayOccupation(Long timecardHeaderId) throws Exception;
 }

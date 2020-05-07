@@ -79,5 +79,7 @@ public interface HourTimecardDao {
 	public HomeStateDto getHomeStateLocationId(Integer projectId,Integer eorEmployeeId);
 	
 	public void updateTimecardAdjustment(Long timecardHeaderId, Long timecardHeaderOverridenFromId, Integer updateUser);
+	
+	public void updateTimecardDayOccupation(Long timecardHeaderId);
 }
  
