@@ -1,0 +1,166 @@
+/**
+ * 
+ */
+package com.capspay.quartz.schedule;
+
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.ResourceBundle;
+
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
+import org.apache.http.entity.StringEntity;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+import com.capspay.dao.eor.EorDao;
+import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.CheckstubFmsDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.model.system.ScheduleErrorLog;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FMSDataVO;
+import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.eor.InvoicePacketService;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.EmailService;
+import com.capspay.utils.HttpClientUtil;
+import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+/**
+ * @author vyella
+ *
+ */
+@Component("automateInvoicePacketsService")
+public class AutomateInvoicePacketsService {
+	private static final Logger logger = LoggerFactory.getLogger(AutomateInvoicePacketsService.class);
+
+	
+	@Autowired
+	Environment environment;
+
+	@Autowired
+	InvoiceDao invoiceDao;
+
+	@Autowired
+	EmailService emailService;
+	
+	@Autowired
+	InvoicePacketService invoicePacketService;
+	
+	@Autowired
+	EorDao eorDao;
+	
+	@Autowired
+	SubmitReportService submitReportService;
+	
+	
+
+	public String processInvoiceReporstsAutomation() {
+		logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
+
+		StringBuilder errorMessagesList = new StringBuilder();
+		try {
+			int isCheckIntervalEnabled = 1;
+			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
+			/*if (scheduleStatus != null && scheduleStatus.equals("true")) {
+				String scheduleJob = "FMS_Invoice_Upload";
+				isCheckIntervalEnabled = eorDao.fetchCheckstubIntervalDetails(interval,scheduleJob);
+			}*/ 
+			String environmentName = "";
+			if (isCheckIntervalEnabled == 0) {
+				return null;
+			}
+			AuthResponse authResponse = authenticate();
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				throw new AuthenticationException();
+			}
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
+					null, null, null, null, null, null, null, null, null, 0, 200, 1);
+			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
+				try {
+					invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse);
+				} catch (Exception e) {
+					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
+						errorMessagesList.append(e.getMessage()).append(" \n");
+						ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
+						if (preInvoiceAuditDto.getInvoiceGroupId() != null) {
+							fmsErrorLog.setCategoryId(String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
+						}
+						fmsErrorLog.setErrorMessage(e.getMessage());
+						fmsErrorLog.setDeleted(0);
+						fmsErrorLog.setUpdateDatetime(new Date());
+						fmsErrorLog.setCategoryType(ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE);
+						submitReportService.saveFmsData(fmsErrorLog);
+					}
+				}
+			}
+			logger.info("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
+			if (errorMessagesList.length() > 0) {
+				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+				Date date = new Date();
+				logger.info("environmentName : " + environmentName);
+				String subject = "Errored: Upload Invoice to FMS - " + environmentName + " "
+						+ format.format(date);
+				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
+						subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
+			}
+
+		} catch (Exception e) {
+			e.printStackTrace();
+			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+			Date date = new Date();
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			String environmentName = "";
+			if (!"PROD".equals(serverEnvironment)) {
+				environmentName = serverEnvironment;
+			}
+			logger.info("environmentName : " + environmentName);
+			String subject = "Errored: Upload Invoice to FMS - " + environmentName + "" + format.format(date);
+			emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null, subject,
+					"Schedule job failed due to Error : " + e.getLocalizedMessage());
+		}
+		return null;
+	}
+
+	/**
+	 * 
+	 * @return
+	 * @throws Exception
+	 */
+	private  AuthResponse authenticate() throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		try {
+			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", "application/json");
+			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return authResponse;
+	}
+
+}

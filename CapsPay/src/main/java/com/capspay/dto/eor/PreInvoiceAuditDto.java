@@ -80,6 +80,13 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String creditTerms;
 	private String ddEffectiveDate;
 	private Integer isInvoiceLockedForACHDebit;
+	private String amcustomerNumber;
+	private Integer projectOrgId;
+	private String fileRefId;
+	private Integer clientOrgId;
+	private Integer clientParentOrgId;
+	
+	
 	
 	
 	public Integer getOfficeId() {
@@ -570,4 +577,43 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.achDebitDate = achDebitDate;
 	}
 
+	public String getAmcustomerNumber() {
+		return amcustomerNumber;
+	}
+
+	public void setAmcustomerNumber(String amcustomerNumber) {
+		this.amcustomerNumber = amcustomerNumber;
+	}
+
+	public Integer getProjectOrgId() {
+		return projectOrgId;
+	}
+
+	public void setProjectOrgId(Integer projectOrgId) {
+		this.projectOrgId = projectOrgId;
+	}
+
+	public String getFileRefId() {
+		return fileRefId;
+	}
+
+	public void setFileRefId(String fileRefId) {
+		this.fileRefId = fileRefId;
+	}
+
+	public Integer getClientOrgId() {
+		return clientOrgId;
+	}
+
+	public void setClientOrgId(Integer clientOrgId) {
+		this.clientOrgId = clientOrgId;
+	}
+
+	public Integer getClientParentOrgId() {
+		return clientParentOrgId;
+	}
+
+	public void setClientParentOrgId(Integer clientParentOrgId) {
+		this.clientParentOrgId = clientParentOrgId;
+	}
 }
