@@ -72,13 +72,13 @@ public class AutomateInvoicePacketsService {
 
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
-			int isCheckIntervalEnabled = 1;
+			int isCheckIntervalEnabled = 0;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
-			/*if (scheduleStatus != null && scheduleStatus.equals("true")) {
+			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				String scheduleJob = "FMS_Invoice_Upload";
 				isCheckIntervalEnabled = eorDao.fetchCheckstubIntervalDetails(interval,scheduleJob);
-			}*/ 
+			} 
 			String environmentName = "";
 			if (isCheckIntervalEnabled == 0) {
 				return null;
