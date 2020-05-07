@@ -408,7 +408,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 	//Invoice Protocol
 	{
 		xtype : 'fieldset',
-		title : 'Invoice Protocol',
+		title : 'Invoicing Protocol',
 		reference : 'fieldSetInvoiceProtocol',
 		collapsible : false,
 		cls : 'garnishmentTab',
