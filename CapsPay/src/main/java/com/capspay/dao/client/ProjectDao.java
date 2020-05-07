@@ -31,4 +31,6 @@ public interface ProjectDao {
 	String getProjectNameById(Integer projectId);
 
 	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId);
+	
+	void updateProjectOrgDetails(Integer projectId, Integer projectOrgId);
 }

@@ -1,0 +1,49 @@
+/**
+ * 
+ */
+package com.capspay.dao.system.impl;
+
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
+import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.system.ScheduleErrorLogDao;
+import com.capspay.model.system.ScheduleErrorLog;
+
+/**
+ * @author vyella
+ *
+ */
+@Repository
+@Transactional
+public class ScheduleErrorLogDaoImpl implements ScheduleErrorLogDao {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ScheduleErrorLogDaoImpl.class);
+
+	@PersistenceContext
+	private EntityManager entityManager;
+
+	@Autowired
+	private SqlSessionTemplate sessionTemplate;
+	
+	@Override
+	public void saveFmsData(ScheduleErrorLog fmsErrorLog) {
+		System.out.println("Entry into saveFmsData ");
+		fmsErrorLog = entityManager.merge(fmsErrorLog);
+	}
+	
+	public void setEntityManager(EntityManager entityManager) {
+		this.entityManager = entityManager;
+	}
+
+	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
+		this.sessionTemplate = sessionTemplate;
+	}
+
+}

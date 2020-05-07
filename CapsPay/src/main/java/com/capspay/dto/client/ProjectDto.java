@@ -147,10 +147,14 @@ public class ProjectDto implements Serializable {
 	private Integer offsetRecordCount;
 	private String payFrequency;
 	private Integer extrasProjectTypeId;
+
 	private int isLatestContractType = 0;
 	private String prevContractType;
 	private Integer prevContractTypeId;
 	private Boolean isAdmin;
+
+	private Integer projectOrgId;
+
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1190,6 +1194,13 @@ public class ProjectDto implements Serializable {
 
 	public void setIsAdmin(Boolean isAdmin) {
 		this.isAdmin = isAdmin;
+
+	public Integer getProjectOrgId() {
+		return projectOrgId;
+	}
+
+	public void setProjectOrgId(Integer projectOrgId) {
+		this.projectOrgId = projectOrgId;
 	}
 	
 }
