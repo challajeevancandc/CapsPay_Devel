@@ -4,8 +4,6 @@ import java.io.File;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.codehaus.jackson.map.ObjectMapper;
-import org.json.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -47,6 +45,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 	@Autowired
 	CreateOrgService createOrgService;
+	
 
 
 	@Override
@@ -77,6 +76,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			// If report not found in directory generating again
 			if (!resultFile.exists()) {
 				PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
+				submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 				submitReportService.generateReports(preAuditDtoForReports, false);
 			}
 			
@@ -101,7 +101,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		dto.setInvoiceGroupStatus(preInvoiceAuditDto.getInvoiceGroupStatus());
 		dto.setProjectId(preInvoiceAuditDto.getProjectId());
 		dto.setIsCheckReissue(preInvoiceAuditDto.getIsCheckReissue());
-		dto.setUserId(preInvoiceAuditDto.getUserId());
+		dto.setUserId(String.valueOf(preInvoiceAuditDto.getUpdateUser()));
 		return dto;
 	}
 
