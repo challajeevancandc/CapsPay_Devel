@@ -153,6 +153,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		TimecardHeaderDto timecardOverride = new TimecardHeaderDto();
 		
+		Map<String, Integer> saveProjectEmployeeMap = new HashMap<String, Integer>();
 		try {
 			
 			Map<Integer, HashMap<Integer, Integer>> projectOccupationMap = new HashMap<Integer, HashMap<Integer, Integer>>();
@@ -266,13 +267,13 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							hourTimecardDto.setContractUnionScheduleOccupationId(projectEmployeeOccupation.getContractUnionScheduleOccupationId());
 							hourTimecardDto.setHourlyPayRate(projectEmployeeOccupation.getHourlyPayRate());
 							
-							HashMap<Integer, Integer> occupation = projectOccupationMap.get(projectEmployee.getProjectEmployeeId());
+							HashMap<Integer, Integer> occupation = projectOccupationMap.get(projectEmployeeOccupation.getProjectEmployeeId());
 							
 							if (occupation == null) {
 								occupation = new HashMap<Integer, Integer>();
 							}
 							occupation.put(projectEmployeeOccupation.getContractUnionScheduleOccupationId(), projectEmployeeOccupation.getOccupationId());
-							projectOccupationMap.put(projectEmployee.getProjectEmployeeId(), occupation);
+							projectOccupationMap.put(projectEmployeeOccupation.getProjectEmployeeId(), occupation);
 						}
 					}
 				}
@@ -610,8 +611,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									detailProjectEmployeeOccupationDto.setUpdateCount(0);
 									detailProjectEmployeeOccupationDto.setUpdateDatetime(new Date());
 									detailProjectEmployeeOccupationDto.setRateUnits(hourTimecardDto.getRateUnit());
-									detailProjectEmployeeOccupationDto.setPayRate(hourTimecardDto.getPayRate());
-									detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
+									detailProjectEmployeeOccupationDto.setPayRate(hourTimecardGross.getPayRate());
+									detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardGross.getHourlyPayRate());
 									detailProjectEmployeeOccupationDto.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
 									detailProjectEmployeeOccupationDto.setDeleted(0);
 									BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, projectEmployeeOccupation);
@@ -631,8 +632,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 								
 							} else if (hourTimecardGross.getDeleted() == 0 ) {
-								projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(hourTimecardDto.getClientEmployeeId(), 
-										hourTimecardGross.getContractId(), hourTimecardGross.getContractUnionId(), hourTimecardGross.getContractUnionScheduleId(), hourTimecardDto.getProjectId());
+								
+								String projectEmployeeKey = hourTimecardGross.getContractId()+"_"+hourTimecardGross.getContractUnionId()+"_"+hourTimecardGross.getContractUnionScheduleId();
+								if (!saveProjectEmployeeMap.containsKey(projectEmployeeKey)) {
+									projectEmployeeForTimecardDto = hourTimecardDao.getExistingProjectEmployee(hourTimecardDto.getClientEmployeeId(), 
+											hourTimecardGross.getContractId(), hourTimecardGross.getContractUnionId(), hourTimecardGross.getContractUnionScheduleId(), hourTimecardDto.getProjectId());
+								} else {
+									projectEmployeeForTimecardDto = new ProjectEmployeeForTimecardDto();
+									projectEmployeeForTimecardDto.setProjectEmployeeId(saveProjectEmployeeMap.get(projectEmployeeKey));
+									projectEmployeeForTimecardDto.setContractId(hourTimecardGross.getContractId());
+									projectEmployeeForTimecardDto.setContractUnionId(hourTimecardGross.getContractUnionId());
+								}
 								
 								if (projectEmployeeForTimecardDto == null) {
 									ProjectEmployee detailPrjEmployee = new ProjectEmployee();
@@ -655,14 +665,17 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 									detailPrjEmployee.setContractUnionScheduleId(hourTimecardGross.getContractUnionScheduleId());
 									detailPrjEmployee.setSource(ApplicationConstants.HRC);
 									detailPrjEmployee = hourTimecardDao.saveOrUpdateProjectEmployee(detailPrjEmployee);
+									if (detailPrjEmployee.getProjectEmployeeId() != null) {
+										saveProjectEmployeeMap.put(projectEmployeeKey, detailPrjEmployee.getProjectEmployeeId());
+									}
 									BeanUtils.copyProperties(detailPrjEmployee, timecardGrossDto);
 									
 //									// Create EmOccupation
 									timecardGrossDto.setOccupationId(null);
 									BeanUtils.copyProperties(timecardGrossDto, detailProjectEmployeeOccupationDto);
 									detailProjectEmployeeOccupationDto.setRateUnits(hourTimecardDto.getRateUnit());
-									detailProjectEmployeeOccupationDto.setPayRate(hourTimecardDto.getPayRate());
-									detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
+									detailProjectEmployeeOccupationDto.setPayRate(hourTimecardGross.getPayRate());
+									detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardGross.getHourlyPayRate());
 									detailProjectEmployeeOccupationDto.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
 									detailProjectEmployeeOccupationDto.setUpdateDatetime(new Date());
 									BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, projectEmployeeOccupation);
@@ -697,8 +710,8 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 										detailProjectEmployeeOccupationDto.setUpdateCount(0);
 										detailProjectEmployeeOccupationDto.setUpdateDatetime(new Date());
 										detailProjectEmployeeOccupationDto.setRateUnits(hourTimecardDto.getRateUnit());
-										detailProjectEmployeeOccupationDto.setPayRate(hourTimecardDto.getPayRate());
-										detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardDto.getHourlyPayRate());
+										detailProjectEmployeeOccupationDto.setPayRate(hourTimecardGross.getPayRate());
+										detailProjectEmployeeOccupationDto.setHourlyPayRate(hourTimecardGross.getHourlyPayRate());
 										detailProjectEmployeeOccupationDto.setEffectiveDate(hourTimecardDto.getWorkStartWeek());
 										detailProjectEmployeeOccupationDto.setDeleted(0);
 										BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, projectEmployeeOccupation);
@@ -956,4 +969,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		timecardMsgDao.deleteTimecardMessage(params);
 	}
 
+	@Override
+	public void updateTimecardDayOccupation(Long timecardHeaderId) throws Exception {
+		logger.info("HourTimecardServiceImpl -> updateTimecardDayOccupation");
+		this.hourTimecardDao.updateTimecardDayOccupation(timecardHeaderId);
+	}
 }

@@ -125,6 +125,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
+			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
 			
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
 				List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
