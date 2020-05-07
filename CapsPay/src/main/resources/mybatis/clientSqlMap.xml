@@ -258,4 +258,16 @@
 		WHERE   client_id = #{clientId}
 				AND is_deleted = 0;
 	</update>
+	
+	
+	 <update id="updateClientOrgDetails" parameterType="java.util.Map">
+	    UPDATE  capspay.cl_client
+		SET     client_org_id=#{clientOrgId},
+				parent_client_org_id=#{parentClientOrgId},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   client_id = #{clientId}
+				AND is_deleted = 0;
+	</update>
+	
 </mapper>

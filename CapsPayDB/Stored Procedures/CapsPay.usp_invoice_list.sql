@@ -20,7 +20,8 @@ CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                               @P_Pay_Date_From    DATE,
                                               @P_Pay_Date_To      DATE,
                                               @P_Pageoffset       INT,
-                                              @P_Pagelimit        INT)
+                                              @P_Pagelimit        INT,
+											  @Is_Fms_Request BIT)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -87,8 +88,16 @@ AS
                 Invoice_group_id BIGINT
             );		  
 
-		  INSERT  INTO  #tmp_ig_list_all
-		  SELECT DISTINCT Ig.Invoice_group_id
+		 IF (@Is_Fms_Request IS NOT NULL AND @Is_Fms_Request = 1 )
+        BEGIN
+		INSERT  INTO  #tmp_ig_list_all	
+		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0 
+		  AND Ig.file_reference_id IS NULL AND Ig.is_ready_to_push_fms=1
+		END;
+	ELSE
+		BEGIN
+		INSERT  INTO  #tmp_ig_list_all	
+		SELECT DISTINCT Ig.Invoice_group_id
             FROM    Capspay.Pr_invoice_group ig
                     INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
                                                          AND Inv.Is_deleted = 0
@@ -137,6 +146,8 @@ AS
                     AND ( @P_Batch_Type IS NULL
                           OR Pb.Batch_type = @P_Batch_Type
                         );
+		END;
+		 
 
 		  CREATE INDEX Ix_tmp_ig_list_all ON #tmp_ig_list_all(Invoice_group_id);
 
@@ -413,7 +424,11 @@ AS
 					IIF(SUBSTRING(igbi.creditTerms,LEN(igbi.creditTerms),LEN(igbi.creditTerms))=',',SUBSTRING(igbi.creditTerms,1,LEN(igbi.creditTerms)-1),igbi.creditTerms) AS creditTerms,
 					--DATEPART(, Checks_Printed_On) AS timePrinted
 					FORMAT(ig.Dd_Effective_Date, 'yyyy-MM-dd') AS ddEffectiveDate,
-					ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit
+					ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit,
+					ig.file_reference_id AS fileRefId,
+					proj.project_org_id AS projectOrgId,
+					cl.client_org_id AS clientOrgId,
+					cl.parent_client_org_id AS clientParentOrgId
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0

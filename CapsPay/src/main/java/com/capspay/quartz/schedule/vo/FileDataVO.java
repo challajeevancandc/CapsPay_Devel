@@ -32,6 +32,13 @@ public class FileDataVO {
 	private String eorId;
 	private Long paySheetId;
 	private Boolean isOverride;
+	private Long invoiceGroupId;
+	private Boolean isInvoiceReport;
+	private Integer clientParentId;
+	private String clientParentName;
+	private Integer clientParentOrgId;
+	private String token;
+	
 	
 	public String getFileName() {
 		return fileName;
@@ -201,6 +208,40 @@ public class FileDataVO {
 	public void setIsOverride(Boolean isOverride) {
 		this.isOverride = isOverride;
 	}
-	
-	
+	public Long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+	public void setInvoiceGroupId(Long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
+	}
+	public Boolean getIsInvoiceReport() {
+		return isInvoiceReport;
+	}
+	public void setIsInvoiceReport(Boolean isInvoiceReport) {
+		this.isInvoiceReport = isInvoiceReport;
+	}
+	public Integer getClientParentId() {
+		return clientParentId;
+	}
+	public void setClientParentId(Integer clientParentId) {
+		this.clientParentId = clientParentId;
+	}
+	public String getClientParentName() {
+		return clientParentName;
+	}
+	public void setClientParentName(String clientParentName) {
+		this.clientParentName = clientParentName;
+	}
+	public Integer getClientParentOrgId() {
+		return clientParentOrgId;
+	}
+	public void setClientParentOrgId(Integer clientParentOrgId) {
+		this.clientParentOrgId = clientParentOrgId;
+	}
+	public String getToken() {
+		return token;
+	}
+	public void setToken(String token) {
+		this.token = token;
+	}
 }

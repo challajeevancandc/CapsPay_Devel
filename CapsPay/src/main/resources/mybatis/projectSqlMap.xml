@@ -47,5 +47,14 @@
 		        AND Is_Deleted = 0;    
     
     </update>
+    
+    <update id="updateProjectOrgDetails" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     project_org_id=#{projectOrgId},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
 </mapper>
 
