@@ -321,6 +321,16 @@ AS
                                     AND Inv.Is_deleted = 0
                     FOR   XML PATH(''),
                               TYPE).value('.', 'NVARCHAR(MAX)'), 1, 0, '') AS Projectname,
+							  
+					(SELECT     MAX(Proj.Report_group_id)
+                           FROM     Capspay.Cl_project proj
+                                    INNER JOIN Capspay.Pa_batch pb ON Pb.Project_id = Proj.Project_id
+                                                              AND Pb.Is_deleted = 0
+                                    INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_id = Pb.Invoice_id
+                                                              AND Inv.Is_deleted = 0
+                           WHERE    Inv.Invoice_group_id = Tig.Invoice_group_id
+                                    AND Inv.Is_deleted = 0 ) AS reportGrpId,
+									
                     STUFF((SELECT     DISTINCT
                                     CONCAT(Inv.Credit_Terms, ',')
                            FROM     Capspay.Pr_invoice inv
@@ -383,7 +393,7 @@ AS
                     ISNULL(Chks.To_check_num, '') AS Tochecknumber,
                     ig.Check_Count AS Checkscount,
 					ig.Net_Amount AS Netamount,
-                    ISNULL(Proj.Report_group_id, 0) AS Reportgroupid,
+                    ISNULL(Igbi.reportGrpId, 0) AS Reportgroupid,
 					ig.Invoice_Amount  AS Invoicetotal,
                     Ig.Is_executive_pay AS Isexecutivepay,
                     Batch_type.Batch_type AS Batchtype,
