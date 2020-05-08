@@ -3,6 +3,8 @@
  */
 package com.capspay.dao.system;
 
+import java.util.Map;
+
 import com.capspay.model.system.ScheduleErrorLog;
 
 /**
@@ -11,6 +13,6 @@ import com.capspay.model.system.ScheduleErrorLog;
  */
 public interface ScheduleErrorLogDao {
 
-	public void saveFmsData(ScheduleErrorLog fmsErrorLog);
+	public void saveFmsData(ScheduleErrorLog fmsErrorLog, Map<String, String> params);
 
 }
