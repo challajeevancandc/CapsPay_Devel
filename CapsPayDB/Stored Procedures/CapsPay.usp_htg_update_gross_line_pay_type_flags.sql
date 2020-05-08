@@ -73,7 +73,7 @@ AS
                                                                           AND 0 = Proj_emp.is_deleted
                   INNER JOIN      Capspay.Hg_Schedule sched ON Proj_emp.schedule_id = Sched.schedule_id
                                                                AND 0 = Sched.is_deleted
-                  LEFT JOIN       Capspay.Em_Occupation occ ON Tcd.occupation_id = Occ.occupation_id
+                  LEFT JOIN       Capspay.Em_Occupation occ ON COALESCE(tcd.occupation_id,tcg.occupation_id) = Occ.occupation_id
                                                                AND 0 = Occ.is_deleted
                   LEFT JOIN       Capspay.Hg_Schedule_Occupation sched_occ ON Occ.schedule_occupation_id = Sched_occ.schedule_occupation_id
                                                                               AND 0 = Sched_occ.is_deleted
