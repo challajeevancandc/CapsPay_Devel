@@ -2,6 +2,7 @@ package com.capspay.service.eor.impl;
 
 import java.io.File;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.json.simple.parser.JSONParser;
@@ -12,6 +13,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.client.ClientDao;
+import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -46,13 +49,15 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Autowired
 	CreateOrgService createOrgService;
 	
+	@Autowired
+	ClientDao clientDao;
 
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse) throws Exception{
 		Map<String, FMSDataVO> responseMap = new HashMap<String, FMSDataVO>();
 		try {
-			Map<String, Object> map = prepareUploadMetaData(preInvoiceAuditDto);
+			
 			String fileName = this.getCollatedNameNew(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), preInvoiceAuditDto.getInvoiceList(),
 					false,preInvoiceAuditDto.getBatchList(), preInvoiceAuditDto.getInvoiceGroupId());
 			FileDataVO fileDetailsVo = new FileDataVO();
@@ -81,8 +86,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			
 			fileDetailsVo.setIsInvoiceReport(true);
-			
-			if(preInvoiceAuditDto.getProjectOrgId()  != null && preInvoiceAuditDto.getProjectOrgId() != 0) {
+			Map<String, Object> map = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+			if(fileDetailsVo.getProjectOrganizationId()  != null) {
 				responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
 			}
 			return responseMap;
@@ -107,9 +112,15 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 
 	//TODO : add metadata 
-	private Map<String, Object> prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto) throws ParseException {
+	private Map<String, Object> prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser parser = new JSONParser();
+		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
+			List<ClientHeaderComboDto> clientDetails = clientDao.getCurrentClientDetailByClientId(preInvoiceAuditDto.getClientParentId());
+			if(clientDetails != null && !clientDetails.isEmpty()) {
+				fileDataVO.setClientParentName(clientDetails.get(0).getClientName());
+			}
+		}
 		org.json.simple.JSONArray json = (org.json.simple.JSONArray) parser.parse(environment.getProperty("INVOICE_META_DATA"));
 		for (int i = 0; i < json.size(); i++) {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
@@ -123,13 +134,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("AM_CUST_NUM").toString(), preInvoiceAuditDto.getAmcustomerNumber());	
 			}
 			if(obj.get("P_CL_NAME") != null) {
-				map.put(obj.get("P_CL_NAME").toString(), preInvoiceAuditDto.getClientName()); //parent clName
+				map.put(obj.get("P_CL_NAME").toString(), fileDataVO.getClientParentName()); //parent clName
 			}
 			if(obj.get("P_CL_ID") != null) {
-				map.put(obj.get("P_CL_ID").toString(), preInvoiceAuditDto.getClientId()); //parent clId
+				map.put(obj.get("P_CL_ID").toString(), preInvoiceAuditDto.getClientParentId()); //parent clId
 			}
 			if(obj.get("JOB_ID") != null) {
-				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getProjectId()); // job id
+				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getJobId()); // job id
 			}
 			if(obj.get("INVOICE_DATE") != null) {
 				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getDate());

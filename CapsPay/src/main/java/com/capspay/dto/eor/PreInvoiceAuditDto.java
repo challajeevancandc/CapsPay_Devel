@@ -84,6 +84,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String fileRefId;
 	private Integer clientOrgId;
 	private Integer clientParentOrgId;
+	private Integer clientParentId;
+	private Integer jobId;
 	
 	
 	
@@ -606,5 +608,21 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setClientParentOrgId(Integer clientParentOrgId) {
 		this.clientParentOrgId = clientParentOrgId;
+	}
+
+	public Integer getClientParentId() {
+		return clientParentId;
+	}
+
+	public void setClientParentId(Integer clientParentId) {
+		this.clientParentId = clientParentId;
+	}
+
+	public Integer getJobId() {
+		return jobId;
+	}
+
+	public void setJobId(Integer jobId) {
+		this.jobId = jobId;
 	}
 }
