@@ -3,7 +3,6 @@ package com.capspay.quartz.schedule;
 import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -133,19 +132,12 @@ public class UploadAPIService {
 			for(Metadata metadata : metadataResponseVO.getResult().getItems()) {
 				key = metadata.getId().toUpperCase();
 				if(map.containsKey(key)) {
+					if(map.get(key) == null) {
+						continue;
+					}
 					FMSMeta = new FMSMeta();
 					FMSMeta.setKey(metadata.getId());
-					if(key.equals("WORKSTARTDATE") || key.equals("WORKENDDATE")) {
-						try {
-							SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
-							String strDate = formatter.format(map.get(key));  
-							FMSMeta.setVal(strDate);
-						} catch (Exception e) {
-							e.printStackTrace();
-						}
-					} else {
-						FMSMeta.setVal(map.get(key));
-					}
+					FMSMeta.setVal(map.get(key));
 					FMSMetaList.add(FMSMeta);
 				}
 			}
