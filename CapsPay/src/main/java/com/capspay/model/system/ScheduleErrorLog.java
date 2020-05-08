@@ -15,10 +15,10 @@ import javax.persistence.Table;
 public class ScheduleErrorLog implements Serializable {
 	
 	// This category from Checkstub reports
-	public static final Integer CHECKSTUB_REPORTS_CATEGORY_TYPE=1;
+	public static final String CHECKSTUB_REPORTS_CATEGORY_TYPE="FMS_Checkstub_Upload";
 	
 	// This category from INVOICE reports
-	public static final Integer INVOICE_REPORTS_CATEGORY_TYPE=2;
+	public static final String INVOICE_REPORTS_CATEGORY_TYPE="FMS_Invoice_Upload";
 	
 	/**
 	 * 

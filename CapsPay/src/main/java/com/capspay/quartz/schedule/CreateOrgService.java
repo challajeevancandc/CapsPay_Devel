@@ -78,6 +78,7 @@ public class CreateOrgService {
 			if(fileDataVO.getClientParentId() != null 
 					&& fileDataVO.getClientParentId() > 0) {
 				List<ClientHeaderComboDto> parentclientDetails = clientDao.getCurrentClientDetailByClientId(fileDataVO.getClientParentId());
+				fileDataVO.setClientParentName(parentclientDetails.get(0).getClientName());
 				//Create Client Organization
 				 Integer parentClientOrgId = createOrganization(null,  parentclientDetails.get(0).getClientName(), token, fileDataVO.getClientParentId());
 				if(parentClientOrgId != null) {
