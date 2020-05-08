@@ -68,6 +68,7 @@ AS
 
       IF OBJECT_ID('tempdb..#wc_State_effective') IS NOT NULL
         DROP TABLE #wc_state_effective
+		
 
       CREATE TABLE #tmp_client_id
         (
@@ -211,7 +212,8 @@ AS
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  CAST(0.0000 AS DECIMAL(20, 6)) AS calc_rate,
                  CAST(NULL AS CHAR(50)) AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 0 AS is_tax_relief
       INTO       #bea2tx
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
@@ -241,7 +243,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  is_tax_relief)
       SELECT     'Union Fringes' AS category,
                  2 AS category_order,
                  isnull(frType.fringe_sub_type, '') AS item_description,
@@ -256,7 +259,8 @@ AS
                  SUM(isnull(billing.fringe_quantity, 0)) AS billed_on,
                  isnull(billing.fringe_rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  billing.calc_by AS rate_type,
-                 SUM(isnull(billing.fringe_amount, 0)) AS bill_amount
+                 SUM(isnull(billing.fringe_amount, 0)) AS bill_amount,
+				 0 AS is_tax_relief
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -300,7 +304,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  is_tax_relief)
       SELECT     CAST('Employer Taxes' AS CHAR(50)) AS category,
                  3 AS category_order,
                  isnull(taxType.description, '') AS item_description,
@@ -314,7 +319,8 @@ AS
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  isnull(billing.tax_rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  '%' AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 ISNULL(billing.Is_Tax_Relief, 0)  AS is_tax_relief
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -326,7 +332,8 @@ AS
         taxType.sort_order,
         isnull(taxType.description, ''),
         billing.work_state,
-        billing.tax_rate
+        billing.tax_rate,
+		ISNULL(billing.Is_Tax_Relief, 0)
 
       -- -------------------------------------
       --  W/C
@@ -369,7 +376,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  is_tax_relief)
       SELECT     CAST('Workers Compensation' AS CHAR(50)) AS category,
                  4 AS category_order,
                  isnull(wcType.description, '') AS item_description,
@@ -384,7 +392,8 @@ AS
                  -- isnull(wc.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
 				 CASE WHEN SUM(isnull(billing.amount_billed_on, 0)) = 0 THEN 0 ELSE ROUND((100.0 * (SUM(isnull(billing.amount, 0)) / SUM(isnull(billing.amount_billed_on, 0)))), 2) END  AS calc_rate,
                  billing.calc_by AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 0 AS is_tax_relief
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -431,7 +440,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  is_tax_relief)
       SELECT     CAST('Handling Fees' AS CHAR(50)) AS category,
                  6 AS category_order,
                  isnull(feeType.description, '') AS item_description,
@@ -445,7 +455,8 @@ AS
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  isnull(feeType.rate, CONVERT(DECIMAL(20, 6), 0.000000)) AS calc_rate,
                  billing.calc_by AS rate_type,
-                 SUM(isnull(billing.amount, 0)) AS bill_amount
+                 SUM(isnull(billing.amount, 0)) AS bill_amount,
+				 0 AS is_tax_relief
       FROM       #bea2keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #bea2keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -474,7 +485,8 @@ AS
               billed_on,
               calc_rate,
               rate_type,
-              bill_amount)
+              bill_amount,
+			  is_tax_relief)
       SELECT     CAST('Handling Fees' AS CHAR(50)) AS category,
                  6 AS category_order,
                  COALESCE(billing.description, ISNULL(feeType.description, '')) AS item_description,
@@ -491,7 +503,8 @@ AS
                  --    0.0000 AS calc_rate,
                  billing.calc_by AS rate_type,
                  --    feeType.ratetype,
-                 SUM(ISNULL(billing.amount, 0)) AS bill_amount
+                 SUM(ISNULL(billing.amount, 0)) AS bill_amount,
+				 0 AS is_tax_relief
       FROM       (SELECT DISTINCT Batch_id FROM #bea2keys) AS #bea2keys
       INNER JOIN Capspay.Pa_Batch_Billing billing ON #bea2keys.batch_id = billing.batch_id
                                                      AND billing.is_deleted = 0
@@ -538,7 +551,6 @@ AS
         DROP TABLE #wc_state_effective
   ----------------------------------------------------------------------------------------------------
   END
-
 
 GO
 
