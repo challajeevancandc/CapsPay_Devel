@@ -1,10 +1,15 @@
 package com.capspay.service.eor.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.io.File;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -14,15 +19,20 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoicePacketService;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.reports.ReportUtil;
 
 /**
  * 
@@ -51,15 +61,22 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 	@Autowired
 	ClientDao clientDao;
+	
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
+	
+	@Autowired
+	SubmitReportDao submitReportDao;
+	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
 
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse) throws Exception{
 		Map<String, FMSDataVO> responseMap = new HashMap<String, FMSDataVO>();
 		try {
-			
-			String fileName = this.getCollatedNameNew(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), preInvoiceAuditDto.getInvoiceList(),
-					false,preInvoiceAuditDto.getBatchList(), preInvoiceAuditDto.getInvoiceGroupId());
+			String fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
 			
@@ -174,15 +191,23 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		return map;
 	}
 
-	public  String getCollatedNameNew(String clNmae , String projectName,
+	// Backup method
+	private String getCollatedNameNew(String clNmae , String projectName,
 			String invoiceNumber, boolean isConsolidate,
-			String batchNumber, Long invoiceGroupId) {
+			String batchNumber, Long invoiceGroupId) throws Exception {
 		StringBuffer colName = new StringBuffer();
+		
+		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
+		String clientName = this.prepareClientName(dataFromDbForReports);
+		projectName = this.prepareProjectName(dataFromDbForReports);
 		projectName = projectName.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
 		String invoiceStatus  = "INVOICE";
 
 		if(invoiceNumber.contains(",")) {
 			invoiceNumber = invoiceNumber.split(",")[0];
+		}
+		if(batchNumber.contains("*")) {
+			batchNumber = batchNumber.replaceAll("*", "");
 		}
 		clNmae = clNmae.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
 		if(batchNumber.contains(",")) {
@@ -194,4 +219,75 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		String finalStr = colName.toString().replaceAll(" +", " ");
 		return finalStr;
 	}
+	
+	private String prepareClientName(List<PreInvoiceAuditDto> dataFromDbForReports) {
+		List<Integer> clientIds  = new ArrayList<Integer>();
+		HashMap<String,String> map = new HashMap<>();
+		for (PreInvoiceAuditDto preInvoiceAuditDto : dataFromDbForReports) {
+			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getClientId()))) {
+				clientIds.add(preInvoiceAuditDto.getClientId());
+				map.put(String.valueOf(preInvoiceAuditDto.getClientId()), preInvoiceAuditDto.getClientName());
+				//System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
+			}
+		}
+		Collections.sort(clientIds);
+		return this.commaSeperatedStringByList(clientIds, map);
+	}
+	private String commaSeperatedStringByList(List<Integer> clientIds, HashMap<String,String> map ) {
+		String namesStr = "";
+		for(Integer name : clientIds)
+		{
+			if(namesStr.length() > 0) {
+				namesStr = namesStr+","+map.get(String.valueOf(name));
+			} else {
+				namesStr = namesStr+map.get(String.valueOf(name));
+			}
+		}
+		return namesStr;
+	}
+	private String prepareProjectName(List<PreInvoiceAuditDto> dataFromDbForReports) {
+		List<Integer> projectIds  = new ArrayList<Integer>();
+		HashMap<String,String> map = new HashMap<>();
+		for (PreInvoiceAuditDto preInvoiceAuditDto : dataFromDbForReports) {
+			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getProjectId())) && !projectIds.contains(preInvoiceAuditDto.getProjectId())) {
+				projectIds.add(preInvoiceAuditDto.getProjectId());
+				map.put(String.valueOf(preInvoiceAuditDto.getProjectId()), preInvoiceAuditDto.getProjectName());
+			}
+		}
+		Collections.sort(projectIds);
+		return this.commaSeperatedStringByList(projectIds, map);
+	}
+	
+	private String getReportName(Integer projectId, Integer reportGroupId, Long invoiceGroupId, String clName, String projectName) throws Exception {
+		String collatedName = null;
+		List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
+		if (automationDetail.size() == 0) {
+			// If not reports set up under report group
+			String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
+			logger.error(errorMessage);
+		} else {
+			List<Object[]> consolidatedReports = submitReportDao.adjestmentConsolidatedReportInfo(invoiceGroupId);
+			if(consolidatedReports == null || consolidatedReports.isEmpty()) {
+				List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
+				String clientName = this.prepareClientName(dataFromDbForReports);
+				projectName = this.prepareProjectName(dataFromDbForReports);
+				PreInvoiceAuditDto dataFromDbForReport  = null;
+				if(!dataFromDbForReports.isEmpty()) {
+					dataFromDbForReport  = dataFromDbForReports.get(0);
+					if(dataFromDbForReports.size() > 1) {
+						dataFromDbForReport.setBatchList(",");
+					}
+				}
+
+				collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+			} else {
+				collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, false);
+			}
+			if(collatedName.length() > 200) {
+				collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, false);
+			}
+		}
+		return collatedName;
+	}
+	
 }
