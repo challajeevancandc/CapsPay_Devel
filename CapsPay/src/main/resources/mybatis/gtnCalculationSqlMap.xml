@@ -780,4 +780,39 @@
 		EXEC CapsPay.usp_gtn_tax_relief_insert #{invoiceGroupId}, #{updateUser};
 	</update>
 	
+	<select id="getEorEmployeeCheckAmount" parameterType="java.util.Map" resultType="java.math.BigDecimal">
+		<![CDATA[
+		       SELECT Sum(pay.Amount) AS amount
+				FROM   CapsPay.Ps_Payment pay
+				       JOIN CapsPay.Ps_Pay_Sheet ps
+				         ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
+				            AND ps.Is_Deleted = 0
+				       JOIN CapsPay.Pr_Invoice_Group ig
+				         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+				            AND ig.Is_Deleted = 0
+				WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
+				       AND ps.Eor_Employee_Id = #{eorEmployeeId}
+				       AND pay.Is_Deleted = 0 
+		        ]]>
+	</select>
+	
+	<update id="updateEorEmployeeCheckAmount" parameterType="java.util.Map">
+		UPDATE CapsPay.Ps_Payment
+		SET    Amount =  Amount + #{diffAmount},
+		       Limit_Amount = Limit_Amount + #{diffAmount}
+		WHERE  Ps_Payment_Id IN (SELECT TOP 1 pay.Ps_Payment_Id
+		                         FROM   CapsPay.Ps_Payment pay
+		                                JOIN CapsPay.Ps_Pay_Sheet ps
+		                                  ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
+		                                     AND ps.Is_Deleted = 0
+		                                JOIN CapsPay.Pr_Invoice_Group ig
+		                                  ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
+		                                     AND ig.Is_Deleted = 0
+		                         WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
+		                         		AND ps.Eor_Employee_Id = #{eorEmployeeId}
+		                                AND pay.Is_Deleted = 0
+		                         ORDER  BY pay.Amount DESC,
+		                                   pay.Payment_Number) 
+	</update>
+	
 </mapper>
