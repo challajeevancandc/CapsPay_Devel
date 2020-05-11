@@ -145,6 +145,26 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 	
+	@Override
+	public String checkSOHInUse(Integer sohRuleId) throws Exception {
+		try {
+			return sohRulesDao.checkSOHInUse(sohRuleId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public String checkSOHUseInAssignment(Integer sohRuleId) throws Exception {
+		try {
+			return sohRulesDao.checkSOHUseInAssignment(sohRuleId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setSohRulesDao(SOHRulesDao sohRulesDao) {
 		this.sohRulesDao = sohRulesDao;
 	}

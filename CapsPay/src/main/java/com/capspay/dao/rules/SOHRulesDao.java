@@ -23,4 +23,8 @@ public interface SOHRulesDao {
 	void deleteSOHRulesHeader(Integer sohRuleId, Integer updateUser);
 	
 	List<SOHRulesDto> getSOHRulesComboList();
+	
+	String checkSOHInUse(Integer sohRuleId);
+	
+	String checkSOHUseInAssignment(Integer sohRuleId);
 }

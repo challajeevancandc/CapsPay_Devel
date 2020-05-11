@@ -747,12 +747,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 					tcd.getTimecardGrossList().add(tcg);
 				}
-				
-				if(HtgTimecardHeaderDto.getTimecardDayIdsForSohRule().contains(tcd.getGridDate())) {
-					HtgSohRule sohRule = htgDetails.getSohRules().get(tcd.getGridDate());
-					tcd.setSohRuleId(sohRule.getSohRuleId());
-					tcd.setSohRuleName(sohRule.getRuleName());
-				}
 			}
 		}
 
@@ -1012,7 +1006,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				HtgSohRule htgSohRule = htgDetails.getSohRules().get(gridDate);
 				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) 
 						&& htgSohRule != null ) {
-					
+					boolean isSOHApplied = false;
 					BigDecimal totalElapsedHours = tcd.getTimeOut().subtract(tcd.getTimeIn());
 					
 					if(htgSohRule.getElapsedHours() == null){
@@ -1033,6 +1027,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						if(actualPay.compareTo(calculatedPay) < 0) {
 							// use actual pay
 							//use calculated Pay
+							isSOHApplied = true;
 							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
 							tcg.setMp1Units(0);
 							tcg.setMp2Units(0);
@@ -1046,9 +1041,21 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
 	 						tcd.setSohRuleName(htgSohRule.getRuleName());
 	 						tch.getTimecardDayIdsForSohRule().add(tcd.getGridDate());
-						} 
+	 						if (originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+	 							originalTch.getTimecardDayList().get(i).setSohRuleId(htgSohRule.getSohRuleId());
+	 							originalTch.getTimecardDayList().get(i).setSohRuleName(htgSohRule.getRuleName());
+	 						}
+						}
 					}
-					
+					if (!isSOHApplied && originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+						originalTch.getTimecardDayList().get(i).setSohRuleId(null);
+						originalTch.getTimecardDayList().get(i).setSohRuleName(null);
+					}	
+				} else {
+					if (originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+						originalTch.getTimecardDayList().get(i).setSohRuleId(null);
+						originalTch.getTimecardDayList().get(i).setSohRuleName(null);
+					}
 				}
 				
 				//update tch data

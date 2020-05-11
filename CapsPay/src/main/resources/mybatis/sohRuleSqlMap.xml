@@ -68,4 +68,24 @@
 		WHERE t1.Is_Deleted = 0
 		ORDER BY t1.Soh_Rule_Name;
 	</select>
+	
+	<select id="checkSOHInUse" parameterType ="java.lang.Integer" resultType="java.lang.String">
+		SELECT MAX(tch.Timecard_Header_Id)
+		FROM   CapsPay.Hg_Spread_Of_Hours_Rule soh
+		       JOIN CapsPay.Tc_Timecard_Day tcd ON tcd.Spread_Of_Hours_Rule_Id = soh.Spread_Of_Hours_Rule_Id
+		                                           AND tcd.Is_Deleted = 0
+		       JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+		                                              AND tch.Is_Deleted = 0
+		WHERE  soh.Spread_Of_Hours_Rule_Id = #{sohRuleId}
+		       AND soh.Is_Deleted = 0;
+	</select>
+	
+	<select id="checkSOHUseInAssignment" parameterType ="java.lang.Integer" resultType="java.lang.String">
+		SELECT MAX(soha.Spread_Of_Hours_Rule_Assignment_Id)
+		FROM   CapsPay.Hg_Spread_Of_Hours_Rule_Assignment soha
+		       JOIN CapsPay.Hg_Spread_Of_Hours_Rule soh ON soh.Spread_Of_Hours_Rule_Id = soha.Spread_Of_Hours_Rule_Id
+		                                                   AND soh.Is_Deleted = 0
+		WHERE  soh.Spread_Of_Hours_Rule_Id = #{sohRuleId}
+		       AND soha.Is_Deleted = 0;
+	</select>
 </mapper>
