@@ -776,4 +776,24 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("gtnCalculationSqlMap.taxReliefInsert", params);
 	}
+
+	@Override
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
+		logger.info("GtnCalculationDaoImpl -> getEorEmployeeCheckAmount");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);	
+		return sessionTemplate.selectOne("gtnCalculationSqlMap.getEorEmployeeCheckAmount", params);
+	}
+
+	@Override
+	public void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount) {
+		logger.info("GtnCalculationDaoImpl -> updateEorEmployeeCheckAmount");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("diffAmount", diffAmount);
+		sessionTemplate.update("gtnCalculationSqlMap.updateEorEmployeeCheckAmount", params);
+		
+	}
 }

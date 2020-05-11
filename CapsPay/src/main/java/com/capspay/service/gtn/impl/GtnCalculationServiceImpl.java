@@ -1206,5 +1206,18 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("GtnCalculationServiceImpl -> updatePayDateInPaySheet");
 		checkPrintingDao.updatePayDateInPaySheet(checkPrintingDtos);
 	}
+
+	@Override
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
+		logger.info("getEorEmployeeCheckAmount");
+		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+
+	}
+
+	@Override
+	public void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount) {
+		gtnCalculationDao.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);
+		
+	}
 }
 
