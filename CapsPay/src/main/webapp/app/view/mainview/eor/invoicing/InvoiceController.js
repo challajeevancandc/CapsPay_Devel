@@ -89,7 +89,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						&& Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == true ) {
 					achDebitBtnUnclick.enable();
 				} else {
-					achDebitBtnUnclick.disable();
+					if(Permission.getIsMasterAdmin()) {
+						achDebitBtnUnclick.disable();
+					} else {
+						achDebitBtnUnclick.hide();
+					}
 				}
 
 				if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupData.isAchDebitApproved != 1) {
@@ -151,7 +155,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('achDebitNoteBtn').disable();
 				me.lookupReference('btnRemapFringes').disable();
 				me.lookupReference('btnAddDDEffectiveDate').enable();
-				me.lookupReference('achDebitBtnUnclick').disable();
+				if(!Permission.getIsMasterAdmin()){
+					me.lookupReference('achDebitBtnUnclick').hide();
+				} else {
+					me.lookupReference('achDebitBtnUnclick').disable();
+				}
 			}
 
 			var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
@@ -381,6 +389,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnAddDDEffectiveDate').disable();
 			me.lookupReference('achDebitBtnUnclick').disable();
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
+			if(!Permission.getIsMasterAdmin()){
+				me.lookupReference('achDebitBtnUnclick').hide();
+			} else {
+				me.lookupReference('achDebitBtnUnclick').disable();
+			}
 		}
 	},
 	

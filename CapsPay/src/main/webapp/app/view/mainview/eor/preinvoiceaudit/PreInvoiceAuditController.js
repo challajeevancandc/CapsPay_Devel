@@ -77,8 +77,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				&& Helper.checkTimeBefore430(selectedRecord.achDebitDate) == true ) {
 			achDebitBtnUnclick.enable();
 		} else {
-			achDebitBtnUnclick.disable();
+			if(!Permission.getIsMasterAdmin()){
+				achDebitBtnUnclick.hide();
+			} else {
+				achDebitBtnUnclick.disable();
+			}
 		}
+		
+		
 		
 		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 1) {
 			achDebitApprovedBtn.enable();
@@ -141,6 +147,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('achDebitNoteBtn').disable();
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
+			if(!Permission.getIsMasterAdmin()){
+				me.lookupReference('achDebitBtnUnclick').hide();
+			} else {
+				me.lookupReference('achDebitBtnUnclick').disable();
+			}
 		}
 	},
 	
