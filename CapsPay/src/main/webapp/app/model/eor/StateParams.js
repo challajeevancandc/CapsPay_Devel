@@ -67,5 +67,8 @@ Ext.define('CapsPay.model.eor.StateParams', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'isCurrentStateW4',
+		type : 'int'
 	}]
 });

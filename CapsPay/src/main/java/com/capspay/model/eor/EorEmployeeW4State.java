@@ -50,6 +50,9 @@ public class EorEmployeeW4State implements Serializable {
 	
 	@Column(name = "Created_On")
 	private Date createDatetime;
+	
+	@Column(name = "Is_Current_State_W4")
+	private Integer isCurrentStateW4;
 
 	public Long getEorEmployeeW4StateId() {
 		return eorEmployeeW4StateId;
@@ -137,6 +140,14 @@ public class EorEmployeeW4State implements Serializable {
 
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
+	}
+
+	public Integer getIsCurrentStateW4() {
+		return isCurrentStateW4;
+	}
+
+	public void setIsCurrentStateW4(Integer isCurrentStateW4) {
+		this.isCurrentStateW4 = isCurrentStateW4;
 	}
 
 }

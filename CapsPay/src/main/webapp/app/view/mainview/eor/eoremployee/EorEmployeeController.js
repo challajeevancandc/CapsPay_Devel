@@ -5270,6 +5270,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				value : record.get('internalParamName'),
 				anchor : '70%'
 			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'IsCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
+				anchor : '70%'
+			}, {
 				xtype : 'combo',
 				fieldLabel : record.get('description'),
 				labelWidth : 160,
@@ -5336,6 +5343,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				hidden : true,
 				name : 'internalParamName',
 				value : record.get('internalParamName'),
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'isCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
 				anchor : '70%'
 			}, {
 				xtype : 'numberfield',
@@ -5406,6 +5420,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				value : record.get('internalParamName'),
 				anchor : '70%'
 			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'isCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
+				anchor : '70%'
+			}, {
 				xtype : 'customnumberfield',
 				labelSeparator : '',
 				fieldLabel : record.get('description'),
@@ -5469,6 +5490,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				hidden : true,
 				name : 'internalParamName',
 				value : record.get('internalParamName'),
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'isCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
 				anchor : '70%'
 			}, {
 				xtype : 'numberfield',
@@ -5552,6 +5580,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				value : record.get('internalParamName'),
 				anchor : '70%'
 			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'isCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
+				anchor : '70%'
+			}, {
 				xtype : 'numberfield',
 				labelSeparator : '',
 				labelWidth : 160,
@@ -5620,6 +5655,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				hidden : true,
 				name : 'internalParamName',
 				value : record.get('internalParamName'),
+				anchor : '70%'
+			}, {
+				xtype : 'customtextfield',
+				fieldLabel : 'isCurrentStateW4',
+				hidden : true,
+				name : 'isCurrentStateW4',
+				value : record.get('isCurrentStateW4'),
 				anchor : '70%'
 			}, {
 				xtype : 'radiogroup',

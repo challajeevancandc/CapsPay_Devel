@@ -1825,4 +1825,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		emailService.sendEmailInHTMLFormat(ccmails, ApplicationConstants.EMPTY_STRING, subject, message);
 	}
 
+	@Override
+	public void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> deleteEorEmployeeCurrentStateW4InternalParams");
+		try {
+			eorEmployeeDao.deleteEorEmployeeCurrentStateW4InternalParams(eorEmployeeId, state, currentW4);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }

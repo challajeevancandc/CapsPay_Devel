@@ -10,7 +10,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_W4_State]
 [Update_Count] [int] NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_State_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Current_State_W4] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_W4_State_Is_Current_State_W4] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_State] ADD CONSTRAINT [PK_Eo_Eor_Employee_W4_State] PRIMARY KEY CLUSTERED  ([Eor_Employee_W4_State_Id]) ON [PRIMARY]

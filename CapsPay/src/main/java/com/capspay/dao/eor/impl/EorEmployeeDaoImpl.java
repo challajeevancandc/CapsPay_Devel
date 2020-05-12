@@ -665,4 +665,16 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return eorEmployeeEmergencyContactDto;
 	}
 
+	@Override
+    public void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeCurrentStateW4InternalParams");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("state", state);
+		if (currentW4) {
+			sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeePreviousStateW4InternalParams", params);
+		} else {
+			sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeCurrentStateW4InternalParams", params);
+		}
+	}
 }

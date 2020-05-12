@@ -25,6 +25,7 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 	private Date createDatetime;
 	private Integer updateUser;
 	private String userId;
+	private Integer isCurrentStateW4;
 
 	public String getInternalParamName() {
 		return internalParamName;
@@ -168,6 +169,14 @@ public class EorEmployeeW4StateParamDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getIsCurrentStateW4() {
+		return isCurrentStateW4;
+	}
+
+	public void setIsCurrentStateW4(Integer isCurrentStateW4) {
+		this.isCurrentStateW4 = isCurrentStateW4;
 	}
 
 }

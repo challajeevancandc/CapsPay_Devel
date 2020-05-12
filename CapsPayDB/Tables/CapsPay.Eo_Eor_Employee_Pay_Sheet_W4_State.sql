@@ -8,6 +8,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Pay_Sheet_W4_State](
 	[Internal_Param_Name] [VARCHAR](128) NULL,
 	[Value] [VARCHAR](20) NULL,
 	[Is_Deleted] [BIT] NULL,
+	[Is_Current_State_W4] [BIT] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_Pay_Sheet_W4_State_Is_Current_State_W4] DEFAULT ((0)),
  CONSTRAINT [PK_Eo_Eor_Employee_Pay_Sheet_W4_State] PRIMARY KEY CLUSTERED 
 (
 	[Eor_Employee_Pay_Sheet_W4__Id] ASC
