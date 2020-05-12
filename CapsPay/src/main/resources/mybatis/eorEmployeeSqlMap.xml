@@ -679,6 +679,7 @@
 		          t0.listvalues AS listValues,
 		          t0.defaultvalue AS defaultValue,
 		          t0.helptext AS helpText,
+		          t0.is_current_state_w4 AS isCurrentStateW4,
 		          COALESCE(t1.eor_employee_w4_state_id, '') AS eorEmployeeW4StateId,
 		          COALESCE(t1.effective_date, '') AS effectiveDate,
 		          COALESCE(t1.created_on, '') AS createDatetime,
@@ -692,6 +693,7 @@
 		FROM      capspay.symmetry_taxes_state_parms AS t0
 		LEFT JOIN capspay.eo_eor_employee_w4_state t1 ON t0.stateabbrev = t1.[State]
 		                                         AND t0.internalparmname = t1.Internal_Param_Name
+		                                         AND t0.is_current_state_w4 = t1.is_current_state_w4
 		                                         AND t1.Eor_Employee_Id = #{eorEmployeeId}
 		                                         AND t1.Is_Deleted = 0
 		                                         AND t1.Effective_Date = #{effectiveDate}
@@ -965,6 +967,24 @@
 		        AND emp.Eor_Id = #{eorId}
 		        AND emp_m.ssn = #{SSN}
 		        AND emp.is_deleted = 0		        
+    </update>
+    
+    <update id="deleteEorEmployeePreviousStateW4InternalParams" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee_W4_State
+		SET    Is_Deleted = 1
+		WHERE  Internal_Param_Name = 'FILINGSTATUS'
+		       AND Eor_Employee_Id = #{eorEmployeeId}
+		       AND State = #{state}
+		       AND Is_Current_State_W4 = 0;
+    </update>
+    
+    <update id="deleteEorEmployeeCurrentStateW4InternalParams" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee_W4_State
+		SET    Is_Deleted = 1
+		WHERE  Internal_Param_Name = 'FILINGSTATUS'
+		       AND Eor_Employee_Id = #{eorEmployeeId}
+		       AND State = #{state}
+		       AND Is_Current_State_W4 = 1;
     </update>
 </mapper>
 
