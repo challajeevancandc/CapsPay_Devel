@@ -206,4 +206,8 @@ public interface GtnCalculationDao {
 	int getTotalExemptFromStateW4(Integer eorEmployeeId, String stateCode, String payDate);
 	
 	void taxReliefInsert(Long invoiceGroupId, Integer updateUser);
+
+	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId);
+
+	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 }

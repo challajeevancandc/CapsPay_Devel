@@ -304,6 +304,12 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 				logger.info("saveEmployeeCheck - Completed");
 			}
 		}
+		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+		if (totalNet.compareTo(checkAmount) != 0) {
+			BigDecimal diffAmount = totalNet.subtract(checkAmount);
+			gtnCalculationDao.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);
+		}
+		
 		logger.info("checkForPayments - Completed");
 	}
 

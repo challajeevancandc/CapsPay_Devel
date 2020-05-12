@@ -325,7 +325,6 @@ import com.symmetry.ste.FederalFilingStatus;
 		int year = 0;
 		if (stateHasSwt(stateCode)) {
 			List<GtnStateW4Dto> stateW4List = null;
-			List<GtnStateW4Dto> currentFedW4List = null;
 			
 			if (gtnData.getIsAdjustOrigFedStateW4() == 1 && StringUtils.isNotBlank(gtnData.getOrigW4PayDate())) {
 				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getOrigW4PayDate());
@@ -394,14 +393,6 @@ import com.symmetry.ste.FederalFilingStatus;
 				}
 			}
 			gtnData.getStateW4InfoList().put(stateCode, stateW4List);
-			
-			//get Current 2020 w4 federal data
-			if (gtnData.getIsCurrentW4Federal() == 1) {
-				logger.info("loadCurrentFederalW4Info - Started");
-				currentFedW4List = gtnCalculationDao.getCurrentFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate());
-				gtnData.getStateW4InfoList().put("00", currentFedW4List);
-				logger.info("loadCurrentFederalW4Info - Completed");
-			}
 		}
 		logger.info("loadStateW4Info - Completed");
 	}
@@ -471,11 +462,18 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnData.setIsCurrentW4Federal(0);
 		}
 		
+		//get Current 2020 w4 federal data
+		if (gtnData.getIsCurrentW4Federal() == 1) {
+			List<GtnStateW4Dto> currentFedW4List = null;
+			logger.info("loadCurrentFederalW4Info - Started");
+			currentFedW4List = gtnCalculationDao.getCurrentFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate());
+			gtnData.getStateW4InfoList().put("00", currentFedW4List);
+			logger.info("loadCurrentFederalW4Info - Completed");
+		}
 		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
 		logger.info("loadEmployeeInfo - Completed");
 		return true;
 	}
-	
 	
 	private void addQtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> qtdGrossList) {
 		for (GtnYtdTaxGrossDto qtdGross : qtdGrossList) {
@@ -1205,6 +1203,19 @@ import com.symmetry.ste.FederalFilingStatus;
 	public void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
 		logger.info("GtnCalculationServiceImpl -> updatePayDateInPaySheet");
 		checkPrintingDao.updatePayDateInPaySheet(checkPrintingDtos);
+	}
+
+	@Override
+	public BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId,Integer eorEmployeeId) {
+		logger.info("getEorEmployeeCheckAmount");
+		return gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+
+	}
+
+	@Override
+	public void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount) {
+		gtnCalculationDao.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);
+		
 	}
 }
 
