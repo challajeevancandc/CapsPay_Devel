@@ -585,14 +585,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						}
 
 						// Negotiate rate.
-						if (!isExempt) {
+						if (!isExempt &&  !"SOH".equals(tcg.getPayTypeCode())) {
 							if (timecardDayDto.getPayRate().compareTo(BigDecimal.ZERO) > 0) {
 								tcg.setPayRate(timecardDayDto.getPayRate());
 							} else {
 								tcg.setPayRate(crewTimecardDto.getNegotiationRate());
 							}
 
-							if (!"RESTV".equals(tcg.getPayTypeCode()) && !tcg.getPayTypeCode().equals("MP")) {
+							if (!"RESTV".equals(tcg.getPayTypeCode()) && !tcg.getPayTypeCode().equals("MP") && !"SOH".equals(tcg.getPayTypeCode())) {
 								if (timecardDayDto.getHourlyPayRate().compareTo(BigDecimal.ZERO) > 0) {
 									if (crewTimecardDto.getIsScaleOT() == 0 &&  !isShowDailyRate) {
 										tcg.setCalcPayRate(timecardDayDto.getHourlyPayRate());
@@ -612,12 +612,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 								tcg.setHourlyScaleRate(crewTimecardDto.getHourlyScaleRate());
 							}
 						}
-						if (timecardDayDto.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
-							tcg.setHourlyOtRate(timecardDayDto.getHourlyOtRate());
-						} else {
-							tcg.setHourlyOtRate(crewTimecardDto.getHourlyOTRate());
+						if(!"SOH".equals(tcg.getPayTypeCode())) {
+							if (timecardDayDto.getHourlyOtRate().compareTo(BigDecimal.ZERO) > 0) {
+								tcg.setHourlyOtRate(timecardDayDto.getHourlyOtRate());
+							} else {
+								tcg.setHourlyOtRate(crewTimecardDto.getHourlyOTRate());
+							}
 						}
-
+						
 						if (StringUtils.isNotBlank(timecardDayDto.getWorkState())) {
 							tcg.setWorkState(timecardDayDto.getWorkState());
 						} else {

@@ -1019,13 +1019,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				//update tch data
 				
-				
-				
 				// SOH rule apply
 				HtgSohRule htgSohRule = htgDetails.getSohRules().get(gridDate);
 				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) 
 						&& htgSohRule != null ) {
-					
+					boolean isSOHApplied = false;
 					BigDecimal totalElapsedHours = tcd.getTimeOut().subtract(tcd.getTimeIn());
 					
 					if(htgSohRule.getElapsedHours() == null){
@@ -1035,35 +1033,89 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						totalElapsedHours = tcd.getGuaranteeHours();
 					}
 					
-					//Removing meal 
-					BigDecimal totalWorkedHours = totalElapsedHours.subtract(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut())).subtract(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
 					
-					if(totalWorkedHours.doubleValue() >= htgSohRule.getElapsedHours().doubleValue()) {
+					if(totalElapsedHours.doubleValue() > htgSohRule.getElapsedHours().doubleValue()) {
+						//Removing meal 
+						BigDecimal totalWorkedHours = totalElapsedHours.subtract(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut())).subtract(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
+						
 						TimecardGrossDto tcg = new TimecardGrossDto();
 						// Formula  : (totalWorkedHours + 1 ) * minimumwage
 						BigDecimal calculatedPay  = (totalWorkedHours.add(BigDecimal.ONE)).multiply(htgSohRule.getMinimumWage());
-						BigDecimal actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
+						// actualPay = total hours * multiplier * hourly pay rate
+						
+						BigDecimal actualPay = BigDecimal.ZERO;
+						if(tcd.getTimecardGrossList() != null) {
+							for(TimecardGrossDto timecardGrossDto : tcd.getTimecardGrossList()) {
+								if(timecardGrossDto.getPayTypeCode() != null 
+										&& timecardGrossDto.getPayTypeCode().equals("REG") ) {
+									actualPay = actualPay.add(timecardGrossDto.getGross());
+								}
+							}
+						}
+						
+						if(actualPay.compareTo(BigDecimal.ZERO) <= 0) {
+							actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
+						}
+						
 						if(actualPay.compareTo(calculatedPay) < 0) {
 							// use actual pay
 							//use calculated Pay
+							htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "SOH Rule Apply");
+							isSOHApplied = true;
 							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
 							tcg.setMp1Units(0);
 							tcg.setMp2Units(0);
 							tcg.setHours(BigDecimal.ONE);
 							tcg.setActualWorkHours(BigDecimal.ONE);
+							if(htgDetails.getIsSickTimeAccrual() == 1 ) {
+								tcg.setSickTimeHours(BigDecimal.ONE);
+							} else {
+								tcg.setSickTimeHours(BigDecimal.ZERO);
+							}
+							if(tcd.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
+								tcg.setPensionHours(BigDecimal.ONE);
+							} else {
+								tcg.setPensionHours(BigDecimal.ZERO);
+							}
 							tcg.setMultiplier(new BigDecimal(100));
 							tcg.setCalcPayRate(htgSohRule.getMinimumWage());
 							tcg.setGross(htgSohRule.getMinimumWage());
+							tcg.setHourlyPayRate(htgSohRule.getMinimumWage());
+							tcg.setHourlyOtRate(htgSohRule.getMinimumWage());
+							tcg.setHourlyScaleRate(htgSohRule.getMinimumWage());
+							tcg.setPayRate(htgSohRule.getMinimumWage());
 							tcg.setDeleted(0);
+							
+							if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setPensionHours(tcg.getHours());
+							} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setHours(tcg.getHours().divide(NUMBER_2, 2, RoundingMode.HALF_UP));
+								tcg.setPensionHours(tcg.getHours());
+							} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setPensionHours(cdRule.getPensionHours());
+							}
 	 						tcd.getTimecardGrossList().add(tcg);
 	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
 	 						tcd.setSohRuleName(htgSohRule.getRuleName());
 	 						tch.getTimecardDayIdsForSohRule().add(tcd.getGridDate());
-						} 
+	 						
+	 						
+	 						if (originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+	 							originalTch.getTimecardDayList().get(i).setSohRuleId(htgSohRule.getSohRuleId());
+	 							originalTch.getTimecardDayList().get(i).setSohRuleName(htgSohRule.getRuleName());
+	 						}
+						}
 					}
-					
+					if (!isSOHApplied && originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+						originalTch.getTimecardDayList().get(i).setSohRuleId(null);
+						originalTch.getTimecardDayList().get(i).setSohRuleName(null);
+					}	
+				} else {
+					if (originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+						originalTch.getTimecardDayList().get(i).setSohRuleId(null);
+						originalTch.getTimecardDayList().get(i).setSohRuleName(null);
+					}
 				}
-				
 				//update tch data
 				
 				
