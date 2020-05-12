@@ -470,6 +470,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnData.getStateW4InfoList().put("00", currentFedW4List);
 			logger.info("loadCurrentFederalW4Info - Completed");
 		}
+		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
 		logger.info("loadEmployeeInfo - Completed");
 		return true;
 	}
