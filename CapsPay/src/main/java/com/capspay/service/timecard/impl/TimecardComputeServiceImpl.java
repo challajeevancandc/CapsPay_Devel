@@ -1033,14 +1033,39 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							tcg.setMp2Units(0);
 							tcg.setHours(BigDecimal.ONE);
 							tcg.setActualWorkHours(BigDecimal.ONE);
+							if(htgDetails.getIsSickTimeAccrual() == 1 ) {
+								tcg.setSickTimeHours(BigDecimal.ONE);
+							} else {
+								tcg.setSickTimeHours(BigDecimal.ZERO);
+							}
+							if(tcd.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
+								tcg.setPensionHours(BigDecimal.ONE);
+							} else {
+								tcg.setPensionHours(BigDecimal.ZERO);
+							}
 							tcg.setMultiplier(new BigDecimal(100));
 							tcg.setCalcPayRate(htgSohRule.getMinimumWage());
 							tcg.setGross(htgSohRule.getMinimumWage());
+							tcg.setHourlyPayRate(htgSohRule.getMinimumWage());
+							tcg.setHourlyOtRate(htgSohRule.getMinimumWage());
+							tcg.setHourlyScaleRate(htgSohRule.getMinimumWage());
+							tcg.setPayRate(htgSohRule.getMinimumWage());
 							tcg.setDeleted(0);
+							
+							if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setPensionHours(tcg.getHours());
+							} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setHours(tcg.getHours().divide(NUMBER_2, 2, RoundingMode.HALF_UP));
+								tcg.setPensionHours(tcg.getHours());
+							} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setPensionHours(cdRule.getPensionHours());
+							}
 	 						tcd.getTimecardGrossList().add(tcg);
 	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
 	 						tcd.setSohRuleName(htgSohRule.getRuleName());
 	 						tch.getTimecardDayIdsForSohRule().add(tcd.getGridDate());
+	 						
+	 						
 	 						if (originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
 	 							originalTch.getTimecardDayList().get(i).setSohRuleId(htgSohRule.getSohRuleId());
 	 							originalTch.getTimecardDayList().get(i).setSohRuleName(htgSohRule.getRuleName());
