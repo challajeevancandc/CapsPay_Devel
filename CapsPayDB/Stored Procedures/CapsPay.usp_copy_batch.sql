@@ -900,7 +900,9 @@ AS
                        hg_rest_violation_rule_id,
                        night_premium_id,
 					   G_Pension_Gross,
-					   G_Pension_Units
+					   G_Pension_Units,
+					   Spread_Of_Hours_Rule_Id,
+					   SOH_Rule_Name
 					   )
           SELECT          Zz.timecard_header_id_new,
                           Tcd.g_grid_index,
@@ -1050,7 +1052,9 @@ AS
                           Tcd.hg_rest_violation_rule_id,
                           Tcd.night_premium_id,
 						  Tcd.G_Pension_Gross,
-						  Tcd.G_Pension_Units
+						  Tcd.G_Pension_Units,
+						  Tcd.Spread_Of_Hours_Rule_Id,
+						  Tcd.SOH_Rule_Name
           FROM            Capspay.Tc_Timecard_Day tcd
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON Tch.timecard_header_id = Tcd.timecard_header_id
                                                             AND Tch.is_deleted = 0
