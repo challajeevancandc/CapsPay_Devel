@@ -672,9 +672,10 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("state", state);
 		if (currentW4) {
-			sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeePreviousStateW4InternalParams", params);
+			params.put("isCurrentStateW4", 0);
 		} else {
-			sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeCurrentStateW4InternalParams", params);
+			params.put("isCurrentStateW4", 1);
 		}
+		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeCurrentStateW4InternalParams", params);
 	}
 }
