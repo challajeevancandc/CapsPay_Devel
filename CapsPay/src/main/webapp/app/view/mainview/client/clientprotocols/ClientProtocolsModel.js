@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsModel', 
 			}, {
 				"checkDelivery" : "PICK UP"
 			}, {
-				"checkDelivery" : "RUNNER",
+				"checkDelivery" : "RUNNER"
 			}, {
 				"checkDelivery" : "OTHER"
 			}]
@@ -40,7 +40,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsModel', 
 			}, {
 				"invoiceDelivery" : "EGNYTE"
 			}, {
-				"invoiceDelivery" : "RUNNER",
+				"invoiceDelivery" : "RUNNER"
 			}, {
 				"invoiceDelivery" : "OTHER"
 			}]
