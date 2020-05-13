@@ -69,5 +69,11 @@
 		WHERE   Project_Id = #{projectId}
 				AND is_deleted = 0;
 	</update>
+	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="java.lang.String">
+    	SELECT  proj_name AS projectName
+		FROM    CapsPay.Cl_Project 
+		WHERE   is_deleted = 0
+		        AND project_id = #{projectId};
+    </select>
 </mapper>
 
