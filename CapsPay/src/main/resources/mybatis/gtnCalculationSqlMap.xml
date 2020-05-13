@@ -793,6 +793,7 @@
 				WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
 				       AND ps.Eor_Employee_Id = #{eorEmployeeId}
 				       AND pay.Is_Deleted = 0 
+				       AND ISNULL(pay.Payment_Status, '') != 'V'
 		        ]]>
 	</select>
 	
@@ -811,6 +812,7 @@
 		                         WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
 		                         		AND ps.Eor_Employee_Id = #{eorEmployeeId}
 		                                AND pay.Is_Deleted = 0
+		                                AND ISNULL(pay.Payment_Status, '') != 'V'
 		                         ORDER  BY pay.Amount DESC,
 		                                   pay.Payment_Number) 
 	</update>
