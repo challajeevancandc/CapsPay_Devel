@@ -258,6 +258,25 @@ AS
                        OR nonZeroGross.Eor_Employee_Id IS NOT NULL)
 
       --	Export table
+
+	  UPDATE #treport 
+	  SET cfname = REPLACE(ISNULL(cfname, ''), '''', ''); -- remove apostrophe from first name
+
+	  UPDATE #treport 
+	  SET clname = REPLACE(ISNULL(clname, ''), '''', ''); -- remove apostrophe from first name
+
+	  UPDATE #treport 
+	  SET corp_name = REPLACE(ISNULL(corp_name, ''), '''', ''); -- remove apostrophe from corp name
+
+	  UPDATE #treport 
+	  SET cfname = REPLACE(ISNULL(cfname, ''), '"', '');  -- remove double quote from first name
+
+	  UPDATE #treport 
+	  SET clname = REPLACE(ISNULL(clname, ''), '"', '');  -- remove double quote from first name
+
+	  UPDATE #treport 
+	  SET corp_name = REPLACE(ISNULL(corp_name, ''), '"', ''); -- remove double quote from corp name
+
       INSERT #tExport
              (record_order,
               data_record)
