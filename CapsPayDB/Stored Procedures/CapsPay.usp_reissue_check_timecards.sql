@@ -437,9 +437,7 @@ AS
                    night_premium_id,
 				   g_pension_gross,
 				   g_pension_units,
-				   is_disallow_inout_times,
-				   Spread_Of_Hours_Rule_Id,
-				   SOH_Rule_Name)
+				   is_disallow_inout_times)
       SELECT     DISTINCT
                  tch_new.timecard_header_id,
                  tcd.g_grid_index,
@@ -576,9 +574,7 @@ AS
                  night_premium_id,
 				 g_pension_gross,
 				 g_pension_units,
-				 is_disallow_inout_times,
-				 tcd.Spread_Of_Hours_Rule_Id,
-				 tcd.SOH_Rule_Name
+				 is_disallow_inout_times
       FROM       Capspay.Tc_Timecard_Day tcd
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
                                                    AND tch.is_deleted = 0
