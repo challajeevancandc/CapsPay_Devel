@@ -792,7 +792,9 @@ AS
                                                     Hg_Consec_Day_Rule_Id ,
                                                     Hg_Change_Of_Day_Rule_Id ,
                                                     Hg_Rest_Violation_Rule_Id ,
-                                                    Night_Premium_Id
+                                                    Night_Premium_Id,
+													Spread_Of_Hours_Rule_Id,
+													SOH_Rule_Name
                                                 )
                         SELECT DISTINCT tch.Timecard_Header_Id ,
                                tcd.G_Grid_Index ,
@@ -926,7 +928,9 @@ AS
                                tcd.Hg_Consec_Day_Rule_Id ,
                                tcd.Hg_Change_Of_Day_Rule_Id ,
                                tcd.Hg_Rest_Violation_Rule_Id ,
-                               tcd.Night_Premium_Id
+                               tcd.Night_Premium_Id,
+							   tcd.Spread_Of_Hours_Rule_Id,
+							   tcd.SOH_Rule_Name
                         FROM   CapsPay.Tc_Timecard_Header tch
                                INNER JOIN CapsPay.Tc_Timecard_Header clone_tch ON tch.Temp_Id = clone_tch.Timecard_Header_Id
                                                                                   AND clone_tch.Is_Deleted = 0
