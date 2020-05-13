@@ -31,4 +31,6 @@ public interface ProjectDao {
 	String getProjectNameById(Integer projectId);
 
 	void updateProjectOrgDetails(Integer projectId, Integer projectOrgId);
+
+	String getProjectNameByIdFromXml(Integer projectId);
 }
