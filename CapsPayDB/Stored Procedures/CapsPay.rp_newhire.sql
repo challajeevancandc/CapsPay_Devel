@@ -256,6 +256,20 @@ AS
       WHERE      (isnull(@Pradiobutton, 'No') = 'No'
                    OR newee.eor_employee_id IS NOT NULL)
 
+
+	  UPDATE #treport 
+	  SET cfname = REPLACE(ISNULL(cfname, ''), '''', ''); -- remove apostrophe from first name
+
+	  UPDATE #treport 
+	  SET clname = REPLACE(ISNULL(clname, ''), '''', ''); -- remove apostrophe from first name
+
+	  UPDATE #treport 
+	  SET cfname = REPLACE(ISNULL(cfname, ''), '"', '');  -- remove double quote from first name
+
+	  UPDATE #treport 
+	  SET clname = REPLACE(ISNULL(clname, ''), '"', '');  -- remove double quote from first name
+
+
       SELECT xsortby,
              cempno,
              UPPER(clname) AS clname,
