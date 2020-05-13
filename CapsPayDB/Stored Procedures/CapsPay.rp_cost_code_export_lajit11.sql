@@ -449,7 +449,7 @@ AS
         DATEPART(Week, check_date);
 
 
-		SELECT @P_Proj_Name = LEFT(MAX(ISNULL(proj.proj_name, '')), 100), 
+		SELECT TOP 1 @P_Proj_Name = LEFT(MAX(ISNULL(proj.proj_name, '')), 100), 
 			@P_Batch_Description = LEFT(MAX(ISNULL(ba.Batch_Description, '')), 255)
 		FROM capspay.pa_batch ba (nolock)
 		JOIN capspay.pr_invoice inv (nolock)
@@ -460,15 +460,6 @@ AS
 		ON ba.project_id = proj.project_id
 		AND proj.is_deleted = 0
 		AND inv.Invoice_Num = @P_Invoice_Number_From;
-
-
-		UPDATE f
-		SET f.employee_name = LEFT(CONCAT(@P_Proj_Name, ', ', @P_Batch_Description, ', ', f.Employee_name), 100)
-		FROM #tresultfinal f;
-		
-		UPDATE f
-		SET f.employee_name = LEFT(CONCAT(@P_Proj_Name, ', ', @P_Batch_Description, ', ', f.Employee_name), 100)
-		FROM #tresult f;
 
 
       INSERT #texport
@@ -521,7 +512,10 @@ AS
              [CapsPay].rpad(isnull((#tresultfinal.tk5_val), ''), 15, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull((#tresultfinal.tk6_val), ''), 6, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(
              isnull((#tresultfinal.tk7_val), ''), 6, ' '), @Swgv_Field_Delimiter,
              [CapsPay].rpad(isnull((#tresultfinal.tk8_val), ''), 6, ' '), @Swgv_Field_Delimiter, [CapsPay].rpad(isnull((#tresultfinal.tk9_val), ''), 6, ' '), @Swgv_Field_Delimiter,
-             [CapsPay].rpad(isnull((#tresultfinal.tk10_val), ''), 10, ' '), @Swgv_Field_Delimiter, '')
+             [CapsPay].rpad(isnull((#tresultfinal.tk10_val), ''), 10, ' '), @Swgv_Field_Delimiter,
+			 [CapsPay].rpad(isnull((@P_Proj_Name), ''), 50, ' '), @Swgv_Field_Delimiter,
+			 [CapsPay].rpad(isnull((@P_Batch_Description), ''), 255, ' '),
+			 '')
       FROM   #tresultfinal
       WHERE  record_type = 'earnings'
       ORDER  BY
@@ -556,7 +550,11 @@ AS
   format(MAX(#tresult.week_ending_date), 'MMddyyyy')
   END), @Swgv_Field_Delimiter,
   [CapsPay].rpad(isnull(
-  (#tresult.tk1_val_fringe), ''), 15, ' '), @Swgv_Field_Delimiter, '')
+  (#tresult.tk1_val_fringe), ''), 15, ' '), @Swgv_Field_Delimiter, '',
+  SPACE(94),
+  [CapsPay].rpad(isnull((@P_Proj_Name), ''), 50, ' '), @Swgv_Field_Delimiter,
+  [CapsPay].rpad(isnull((@P_Batch_Description), ''), 255, ' '),
+  '')
   FROM   #tresult
   WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling') AND handling_fee = 0
   GROUP  BY
@@ -603,7 +601,11 @@ AS
   format(MAX(#tresult.week_ending_date), 'MMddyyyy')
   END), @Swgv_Field_Delimiter,
   [CapsPay].rpad(isnull(
-  (#tresult.tk1_val_fringe), ''), 15, ' '), @Swgv_Field_Delimiter, '')
+  (#tresult.tk1_val_fringe), ''), 15, ' '), @Swgv_Field_Delimiter, '',
+  SPACE(94),
+  [CapsPay].rpad(isnull((@P_Proj_Name), ''), 50, ' '), @Swgv_Field_Delimiter,
+  [CapsPay].rpad(isnull((@P_Batch_Description), ''), 255, ' '),
+  '')
   FROM   #tresult
   WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling') AND handling_fee != 0
   GROUP  BY
@@ -652,5 +654,5 @@ AS
   END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_lajit8] TO [db_executor]
+GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_lajit11] TO [db_executor]
 GO
