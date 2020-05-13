@@ -1819,7 +1819,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			eorEmployeeDao.deleteEorEmployeeCurrentStateW4InternalParams(eorEmployeeId, state, currentW4);
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw e;
 		}
 	}

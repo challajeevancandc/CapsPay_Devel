@@ -969,22 +969,13 @@
 		        AND emp.is_deleted = 0		        
     </update>
     
-    <update id="deleteEorEmployeePreviousStateW4InternalParams" parameterType="java.util.Map">
-    	UPDATE CapsPay.Eo_Eor_Employee_W4_State
-		SET    Is_Deleted = 1
-		WHERE  Internal_Param_Name = 'FILINGSTATUS'
-		       AND Eor_Employee_Id = #{eorEmployeeId}
-		       AND State = #{state}
-		       AND Is_Current_State_W4 = 0;
-    </update>
-    
     <update id="deleteEorEmployeeCurrentStateW4InternalParams" parameterType="java.util.Map">
     	UPDATE CapsPay.Eo_Eor_Employee_W4_State
 		SET    Is_Deleted = 1
 		WHERE  Internal_Param_Name = 'FILINGSTATUS'
 		       AND Eor_Employee_Id = #{eorEmployeeId}
 		       AND State = #{state}
-		       AND Is_Current_State_W4 = 1;
+		       AND Is_Current_State_W4 = #{isCurrentStateW4};
     </update>
 </mapper>
 
