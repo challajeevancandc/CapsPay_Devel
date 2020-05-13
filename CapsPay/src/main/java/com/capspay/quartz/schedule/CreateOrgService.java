@@ -64,6 +64,7 @@ public class CreateOrgService {
 		List<ClientHeaderComboDto> clientDetails = clientDao.getCurrentClientDetailByClientId(fileDataVO.getClientId());
 		if(clientDetails != null && !clientDetails.isEmpty()) {
 			fileDataVO.setClientOrganizationId(clientDetails.get(0).getClientOrgId());
+			fileDataVO.setClientName(clientDetails.get(0).getClientName());
 			if(clientDetails.get(0).getParentClientOrgId() != null && clientDetails.get(0).getParentClientOrgId().intValue() != fileDataVO.getClientId().intValue()) {
 				fileDataVO.setClientParentOrgId(clientDetails.get(0).getParentClientOrgId());
 				fileDataVO.setClientParentId(clientDetails.get(0).getClientParentId());
@@ -184,7 +185,7 @@ public class CreateOrgService {
 		
 		if(httpResponse.getStatusLine().getStatusCode() == 200) {
 			LOGGER.info(organizationUnitId + " user  " +userId +" added Successfully ");
-		}
+		} 
 	}	
 	/**
 	 * 
