@@ -2167,6 +2167,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 						text : 'Allocations Print',
 						reference : 'allocationPrintButton',
 						handler : 'onAllocationPrintBtnClick'
+					}, {
+						xtype : 'button',
+						text : 'Timecard Entry',
+						hidden : true,
+						reference : 'timecardEntryButton',
+						handler : 'onTimecardEntryBtnClick'
 					}]
 				}, {
 					// features button
