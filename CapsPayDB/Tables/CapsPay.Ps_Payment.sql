@@ -26,7 +26,8 @@ CREATE TABLE [CapsPay].[Ps_Payment]
 [Timecard_Header_Void_Id] [bigint] NULL,
 [Is_Sent_To_Bank] [bit] NOT NULL CONSTRAINT [DF__Ps_Paymen__Is_Se__4C701D42] DEFAULT ((0)),
 [Dd_Batch_Num] [int] NULL,
-[Stop_Payment_Status_Id] [int] NULL
+[Stop_Payment_Status_Id] [int] NULL,
+[Payment_Status_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Payment] ADD CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED  ([Ps_Payment_Id]) ON [PRIMARY]
@@ -78,4 +79,6 @@ GO
 ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Timecard_Header_Void_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Void_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
 GO
 ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Stop_Payment_Status_Id_Ps_Stop_Payment_Status] FOREIGN KEY ([Stop_Payment_Status_Id]) REFERENCES [CapsPay].[Ps_Stop_Payment_Status] ([Stop_Payment_Status_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Payment_Status_Id_Ps_Payment_Status] FOREIGN KEY ([Payment_Status_Id]) REFERENCES [CapsPay].[Ps_Payment_Status] ([Payment_Status_Id])
 GO
