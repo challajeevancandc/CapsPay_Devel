@@ -1,5 +1,9 @@
 package com.capspay.quartz.schedule.vo;
 
+import java.io.File;
+
+import org.springframework.web.multipart.MultipartFile;
+
 public class FileDataVO {
 	
 	private String fileName;
@@ -38,6 +42,8 @@ public class FileDataVO {
 	private String clientParentName;
 	private Integer clientParentOrgId;
 	private String token;
+	
+	private MultipartFile file;
 	
 	
 	public String getFileName() {
@@ -243,5 +249,11 @@ public class FileDataVO {
 	}
 	public void setToken(String token) {
 		this.token = token;
+	}
+	public MultipartFile getFile() {
+		return file;
+	}
+	public void setFile(MultipartFile file) {
+		this.file = file;
 	}
 }

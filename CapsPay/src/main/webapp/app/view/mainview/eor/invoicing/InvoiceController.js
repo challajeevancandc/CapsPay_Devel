@@ -27,7 +27,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnAujustTaxes').disable();
 					me.lookupReference('btnAdjustBilling').disable();
 					me.lookupReference('btnNotes').enable();
+					me.lookupReference('uploadFileRef').enable();
 					me.lookupReference('holdFromGLBtn').disable();
+					
 				}
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
 					me.enableDisablebuttons(null);
@@ -132,7 +134,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.enableDisablebuttons(null);
 			} else {
 				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
-
+				me.lookupReference('uploadFileRef').disable();
 				if (invoiceGroupStatus == 'Sent to GL') {
 					me.lookupReference('btnUnFinalize').disable();
 				} else {
@@ -394,6 +396,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			} else {
 				me.lookupReference('achDebitBtnUnclick').disable();
 			}
+			me.lookupReference('uploadFileRef').disable();
 		}
 	},
 	
@@ -1454,5 +1457,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                 }
             }
         });
+    },
+    uploadFile : function(filefield, e) {
+    	var file = filefield.fileInputEl.dom.files[0];
+    	var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+        filefield.up('form').submit({
+          url: 'invoiceController/uploadInvoiceFile',
+   		  params : {'invoiceGroupId' : invoiceGroupId},
+   		  success : function(form, action) {
+   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+   		  },
+   		  failure : function(form, action) {
+   			Ext.Msg.alert('Error', action.response.responseText);
+   		  }	
+        });
     }
+    
 });
