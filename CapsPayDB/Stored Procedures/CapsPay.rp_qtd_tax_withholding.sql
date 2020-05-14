@@ -16,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[rp_qtd_tax_withholding] @P_Corp            TINYINT,
                                                    @P_Eor_Id          TINYINT,
                                                    @P_User_Id         INT
 AS
-  BEGIN
+   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
@@ -226,6 +226,7 @@ AS
            tx_taxable      DECIMAL(20, 2),
            tx_gross        DECIMAL(20, 2),
            tx_amount       DECIMAL(20, 2),
+		   is_tax_relief   BIT NULL,
            rownum          SMALLINT,
            PRIMARY KEY(idtable)
         )
@@ -289,7 +290,8 @@ AS
                           WHERE           tch.is_deleted = 0
                                           AND isnull(tch.timecard_type_id, 0) != 5) pcGross
                   WHERE  pcGross.pay_sheet_id = ps.pay_sheet_id) AS total_gross,
-                 iif(tcha.is_void_check > tcha.is_negative_adjustment, isnull(tcha.is_void_check, 0), isnull(tcha.is_negative_adjustment, 0)) AS is_negative
+                 iif(tcha.is_void_check > tcha.is_negative_adjustment, isnull(tcha.is_void_check, 0), isnull(tcha.is_negative_adjustment, 0)) AS is_negative,
+				 ISNULL(eor_tax.Is_Tax_Relief, 0) AS Is_Tax_Relief
       INTO       #tmpkeys
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Cl_Client cli ON ig.client_id = cli.client_id
@@ -339,7 +341,8 @@ AS
         ps.pay_sheet_id,
         iif(tcha.is_void_check > tcha.is_negative_adjustment, isnull(tcha.is_void_check, 0), isnull(tcha.is_negative_adjustment, 0)),
         inv.invoice_group_id,
-        ps.eor_employee_id
+        ps.eor_employee_id,
+		ISNULL(eor_tax.Is_Tax_Relief, 0)
 
       CREATE INDEX Ix_tmpkeys_idpay_sheet
         ON #tmpkeys(idpay_sheet)
@@ -383,7 +386,8 @@ AS
                    tx_code_sort,
                    tx_taxable,
                    tx_gross,
-                   tx_amount)
+                   tx_amount,
+				   is_tax_relief)
       SELECT     MAX(#tmpkeysps.idinvoice_group) AS idInvoice_group,
                  MAX(#tmpkeysps.ideor_employee) AS ideor_employee,
                  #tmpkeysps.idpay_sheet,
@@ -436,7 +440,8 @@ AS
                       isnull(MAX(#tmpkeysps.total_gross), 0)
                   END) AS tx_gross,
                  --    SUM(IF(IFNULL(taxType.tax_type,'') LIKE '---ER_FUTA-SUP--',0,IFNULL(eor_tax.taxable,0)) AS tx_gross,     
-                 SUM(isnull(eor_tax.amount, 0)) AS tx_amount
+                 SUM(isnull(eor_tax.amount, 0)) AS tx_amount,
+				 ISNULL(eor_tax.Is_Tax_Relief, 0) AS is_tax_relief
       FROM       #tmpkeysps
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmpkeysps.idpay_sheet
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -468,7 +473,8 @@ AS
         END,
         #tmpkeysps.idinvoice_group,
         #tmpkeysps.ideor_employee,
-        eor_tax.is_employee_tax
+        eor_tax.is_employee_tax,
+		ISNULL(eor_tax.Is_Tax_Relief, 0)
 
       -- ORDER BY NULL
       -- SQLWAYS NOTE: YOU MAY NOT USE ORDER BY NULL IN MS SQL SERVER.
@@ -487,7 +493,9 @@ AS
                    tx_code_sort,
                    tx_taxable,
                    tx_gross,
-                   tx_amount)
+                   tx_amount,
+				   is_tax_relief
+				   )
       SELECT     #tmpkeysps.idinvoice_group,
                  #tmpkeysps.ideor_employee,
                  #tmpkeysps.idpay_sheet,
@@ -518,7 +526,8 @@ AS
                  SUM(isnull(eor_tax.amount_calculated_on, 0)) AS tx_taxable,
                  isnull(MAX(#tmpkeysps.total_gross), 0) AS tx_gross,
                  --  SUM(IFNULL(eor_tax.taxable,0)) AS tx_gross,     
-                 SUM(isnull(eor_tax.amount, 0)) AS tx_amount
+                 SUM(isnull(eor_tax.amount, 0)) AS tx_amount,
+				 ISNULL(eor_tax.Is_Tax_Relief, 0) AS is_tax_relief
       FROM       #tmpkeysps
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmpkeysps.idpay_sheet
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -544,7 +553,8 @@ AS
         END,
         #tmpkeysps.idinvoice_group,
         #tmpkeysps.ideor_employee,
-        eor_tax.is_employee_tax
+        eor_tax.is_employee_tax,
+		ISNULL(eor_tax.Is_Tax_Relief, 0)
 
       -- ORDER BY NULL
       -- SQLWAYS NOTE: YOU MAY NOT USE ORDER BY NULL IN MS SQL SERVER.
@@ -563,7 +573,9 @@ AS
                    tx_code_sort,
                    tx_taxable,
                    tx_gross,
-                   tx_amount)
+                   tx_amount,
+				   is_tax_relief
+				   )
       SELECT     MAX(#tmpkeysps.idinvoice_group) AS idInvoice_group,
                  MAX(#tmpkeysps.ideor_employee) AS ideor_employee,
                  #tmpkeysps.idpay_sheet,
@@ -576,7 +588,8 @@ AS
                  SUM(isnull(eor_tax.amount_calculated_on, 0)) AS tx_taxable,
                  isnull(MAX(#tmpkeysps.total_gross), 0) AS tx_gross,
                  --    SUM(IFNULL(eor_tax.taxable,0)) AS tx_gross,     
-                 SUM(isnull(eor_tax.amount, 0)) AS tx_amount
+                 SUM(isnull(eor_tax.amount, 0)) AS tx_amount,
+				 ISNULL(eor_tax.Is_Tax_Relief, 0) AS is_tax_relief
       FROM       #tmpkeysps
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = #tmpkeysps.idpay_sheet
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
@@ -590,7 +603,8 @@ AS
         iif(tcha.is_void_check > tcha.is_negative_adjustment, isnull(tcha.is_void_check, 0), isnull(tcha.is_negative_adjustment, 0)),
         eor_tax.state,
         isnull(taxType.description, ''),
-        is_employee_tax
+        is_employee_tax,
+		ISNULL(eor_tax.Is_Tax_Relief, 0)
 
       --  ------------------------------------
       --  aggregate taxes to pay_sheet
@@ -798,7 +812,8 @@ AS
                          isnull(tx_amount, 0)
                        ELSE
                          0
-                     END) AS other_state_local_ER_amount
+                     END) AS other_state_local_ER_amount,
+					#tmpkeys.Is_Tax_Relief AS is_tax_relief
       INTO       #tmptaxsum
       FROM       #tmpkeys
       INNER JOIN #tmptax ON #tmpkeys.idpay_sheet = #tmptax.idpay_sheet
@@ -814,7 +829,8 @@ AS
             tx_code
           ELSE
             ''
-        END
+        END,
+		#tmpkeys.Is_Tax_Relief
 
       --,tmpKeys.total_gross
       --  -----------------------------------
@@ -931,7 +947,8 @@ AS
                      @V_Param_Str
                    ELSE
                      ''
-                 END AS params
+                 END AS params,
+				 #tmpkeys.Is_Tax_Relief
       INTO       #tmpdetail
       FROM       #tmpkeys
       INNER JOIN Capspay.Ps_Pay_Sheet sheet ON #tmpkeys.idpay_sheet = sheet.pay_sheet_id
@@ -996,7 +1013,8 @@ AS
             0
         END,
         other_state_local_type,
-        other_state_local_tax
+        other_state_local_tax,
+		#tmpkeys.Is_Tax_Relief
 
       --,eor.corp_name,tx_state,@V_User_Name,
       --@V_Report_Title
@@ -1058,7 +1076,8 @@ AS
              MAX(username) AS UserName,
              MAX(reporttitle) AS ReportTitle,
              MAX(logo_path) AS logo_path,
-             MAX(params) AS params
+             MAX(params) AS params,
+			is_tax_relief
       FROM   #tmpdetail
       WHERE  @P_Aggregate_By = 'Check'
               OR @P_Aggregate_By = 'Employee with Check'
@@ -1069,7 +1088,8 @@ AS
         is_void_check,
         is_negative_adjustment,
         other_state_local_type,
-        other_state_local_tax
+        other_state_local_tax,
+		is_tax_relief
 
       --  create 'Totals' for each employee, state and eor (based on aggregation requested)
       SELECT TOP 0 *
@@ -1127,7 +1147,8 @@ AS
              MAX(username) AS UserName,
              MAX(reporttitle) AS ReportTitle,
              LTRIM(RTRIM(MAX(logo_path))) AS logo_path,
-             MAX(params) AS params
+             MAX(params) AS params,
+			 is_tax_relief
       FROM   #tmpdetail
       WHERE  @P_Aggregate_By = 'Employee'
               OR @P_Aggregate_By = 'Employee with Check'
@@ -1136,7 +1157,8 @@ AS
         ideor_employee,
         tax_state,
         other_state_local_type,
-        other_state_local_tax
+        other_state_local_tax,
+		is_tax_relief
 
       --  remove unneccessary subtotals (emp subtotal if there's only 1 check)    
       DELETE FROM #tmptotals
@@ -1196,13 +1218,15 @@ AS
              MAX(username) AS UserName,
              MAX(reporttitle) AS ReportTitle,
              LTRIM(RTRIM(MAX(RTRIM(LTRIM(logo_path))))) AS logo_path,
-             MAX(params) AS params
+             MAX(params) AS params,
+			 is_tax_relief
       FROM   #tmpdetail
       GROUP  BY
         eor_name,
         tax_state,
         other_state_local_type,
-        other_state_local_tax
+        other_state_local_tax,
+		is_tax_relief
 
       --,aggregate_by,
       --UserName,ReportTitle,logo_path,params
@@ -1280,7 +1304,8 @@ AS
              username,
              reporttitle,
              logo_path,
-             params
+             params,
+			 is_tax_relief
       FROM   #tmpfinalresult tt
       ORDER  BY
         tt.eor_name,

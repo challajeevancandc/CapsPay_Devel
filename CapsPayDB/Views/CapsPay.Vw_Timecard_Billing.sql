@@ -134,7 +134,7 @@ AS
          updated_by,
          temp_id,
          'T' AS Line_Type,
-		 Is_Tax_Relief
+		 ISNULL(Is_Tax_Relief, 0) AS Is_Tax_Relief
   FROM   Capspay.Tc_Timecard_Billing_Tax
   UNION ALL
   SELECT timecard_billing_workers_comp_id AS Timecard_Billing_Id,
