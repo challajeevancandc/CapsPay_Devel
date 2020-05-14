@@ -163,4 +163,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		List<String> invoiceGroup = invoiceDao.getInvoiceGroupByInvoiceNumber(invoiceGroups);
 		return invoiceGroup;
 	}
+	
+	@Override
+	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId) throws Exception {
+		String invoiceGroup = invoiceDao.getFileRefIdByInvoiceGroupID(invoiceGroupId);
+		return invoiceGroup;
+	}
 }

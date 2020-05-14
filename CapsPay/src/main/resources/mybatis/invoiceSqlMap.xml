@@ -172,4 +172,9 @@
 		Fms_File_Uploaded_On= GETDATE()
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
+	<select id="getFileRefIdByInvoiceGroupID"  parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT file_reference_id
+		FROM   CapsPay.Pr_Invoice_Group
+		WHERE  invoice_group_id = #{invoiceGroupId}
+	</select>
 </mapper>
