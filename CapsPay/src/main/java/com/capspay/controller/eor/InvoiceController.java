@@ -4,11 +4,17 @@ import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+
+import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,16 +25,18 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.quartz.schedule.UploadAPIService;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoiceBalanceService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.gtn.GtnCalculationService;
-import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -49,6 +57,9 @@ public class InvoiceController extends ErrorHandlingController {
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	UploadAPIService uploadAPIService;
 
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
@@ -154,6 +165,28 @@ public class InvoiceController extends ErrorHandlingController {
 		invoiceService.updateInvoiceGroup(invoiceGroupIds, date, userId);
 		return "Success";
 	}
+	@RequestMapping(value = "/invoiceController/uploadInvoiceFile", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String uploadInvoiceFile(@RequestParam("file") MultipartFile file, HttpServletResponse response, @RequestParam("invoiceGroupId") Integer invoiceGroupId) throws Exception {
+		logger.info("InvoiceController -> uploadInvoiceFile");
+		String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
+		if(fileRefId == null) {
+			throw new Exception("Parent invoice file not available ");
+		}
+		try {
+			FileDataVO fileDataVO = new FileDataVO();
+			fileDataVO.setIsInvoiceReport(true);
+			fileDataVO.setFileName(file.getOriginalFilename());
+			fileDataVO.setFileRefId(fileRefId);
+			fileDataVO.setFile(file);
+			uploadAPIService.uploadCall(fileDataVO, new HashMap<String, Object>());
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+		
+		return "Success";
+	}
+
 	private void validateDate(Date date) throws Exception {
 		Date currentDate = new Date();
 		currentDate = removeTime(currentDate);
