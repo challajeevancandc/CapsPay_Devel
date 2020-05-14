@@ -1528,7 +1528,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    			Ext.Msg.alert('Message', 'File uploaded successfuly');
    		  },
    		  failure : function(form, action) {
-   			Ext.Msg.alert('Error', action.response.responseText);
+   			Ext.Msg.alert('Message', action.response.responseText);
    		  }	
         });
     }
