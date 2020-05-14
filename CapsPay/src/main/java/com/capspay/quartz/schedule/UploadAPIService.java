@@ -1,6 +1,7 @@
 package com.capspay.quartz.schedule;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -22,6 +23,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
@@ -117,9 +119,19 @@ public class UploadAPIService {
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
-		MetadataResponseVO metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("TEMPLATE_ID"));
-		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
-		return this.upload(authResponse.getAccessToken(), fileDetails, metadataStr, map);
+		MetadataResponseVO metadataResponseVO = null;
+		String metadataStr = null;
+		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+			//metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("INVOICE_TAB_TEMPLATE_ID"));
+		} else {
+			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("TEMPLATE_ID"));
+			 metadataStr = this.prepareMetadata(metadataResponseVO, map);
+		}
+		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+			return this.uploadInvoiceTabfile(authResponse.getAccessToken(), fileDetails, metadataStr);
+		} else {
+			return this.upload(authResponse.getAccessToken(), fileDetails, metadataStr, map);
+		}
 	}
 
 
@@ -244,6 +256,8 @@ public class UploadAPIService {
 		File file =  null;
 		if(fileDataVO.getFileName() != null) {
 			file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+			
+			
 			if(fileDataVO.getFileRefId() == null && fileDataVO.getFileName() != null) {
 				HttpResponse httpResponse = null;
 				Map<String, String> headers = new HashMap<String,String>();
@@ -385,6 +399,7 @@ public class UploadAPIService {
 				.setParameter("fileState",environment.getProperty("FILE_STATE") )
 				.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 				.addParameter("isScanFile", "true")
+				//parentBinaryObjectId vvalue null
 				.addParameter("fileMetadata", meta);
 				headers.put("Authorization", "Bearer " + token);
 				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
@@ -407,5 +422,52 @@ public class UploadAPIService {
 		}
 		return null;
 	}
+	public  String uploadInvoiceTabfile(String token, FileDataVO fileDataVO, String meta) throws Exception {
+		LOGGER.info("Inside uplod method ");
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		File file =  null;
+		if(fileDataVO.getFileName() != null) {
+			file = this.convertMultiPartToFile(fileDataVO.getFile());//new File(, fileDataVO.getFileName() + ".pdf");
+				HttpResponse httpResponse = null;
+				Map<String, String> headers = new HashMap<String,String>();
+				LOGGER.info(file.getName());
+				ContentType contentType = ContentType.create("application/pdf");
 
+				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+				builder.setCharset(Consts.UTF_8);
+				builder.addBinaryBody("file", file, contentType, file.getName());
+				HttpEntity multipart = builder.build();
+				//System.out.println("meta : " +  meta);
+				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+				.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId());	
+				
+				
+				headers.put("Authorization", "Bearer " + token);
+				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					LOGGER.info("File Ref Id: " + refId);
+					// Call save file reference id in invoiceGroup table table
+					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+					return refId;
+				}
+			
+		}
+		return null;
+	}
+	private File convertMultiPartToFile(MultipartFile file ) throws IOException
+    {
+        File convFile = new File( environment.getProperty("FILESERVER_OUTPATH") +file.getOriginalFilename() );
+        FileOutputStream fos = new FileOutputStream( convFile );
+        fos.write( file.getBytes() );
+        fos.close();
+        return convFile;
+    }
 }
