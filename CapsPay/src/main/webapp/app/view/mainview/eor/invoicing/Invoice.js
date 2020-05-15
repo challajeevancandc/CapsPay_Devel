@@ -640,24 +640,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
 			},{
-		        xtype: 'form',
-		        padding: '8 0 0',
-		        items: {
-		            xtype: 'filefield',
-		            buttonOnly: true,
-		            width: 50,
-		            disabled: true,
-		            reference : 'uploadFileRef',
-		            name : 'file',
-		            buttonConfig: {
-		                text: 'Upload',
-		                ui: 'default-toolbar'
-		            },
-		            listeners: {
-		                change: 'uploadFile'
-		            }
-		        }
-		    }, {
+				xtype : 'button',
+				text : 'Upload',
+				reference : 'uploadFileRef',
+				handler : 'onUploadBtnClick'
+			}, {
 				xtype : 'button',
 				text : 'COD',
 				reference : 'achDebitBtn',
@@ -677,8 +664,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'ACH Debit Notes',
 				reference : 'achDebitNoteBtn',
 				handler : 'onACHDebitNoteBtnClick'
-			}
-			]
+			}, {
+		        xtype: 'form',
+		        hidden : true,
+		        items: {
+		            xtype: 'filefield',
+		            itemId : 'uploadInvoiceFile',
+		            name : 'file',
+		            listeners: {
+		                change: 'uploadFile'
+		            }
+		        }
+		    }]
 		}],
 		region : 'south',
 		url : '',
