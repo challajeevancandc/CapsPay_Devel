@@ -429,11 +429,12 @@ public class UploadAPIService {
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
 		if(fileDataVO.getFileName() != null) {
+			String contentTypeStr = fileDataVO.getFile().getContentType();
 			file = this.convertMultiPartToFile(fileDataVO.getFile());//new File(, fileDataVO.getFileName() + ".pdf");
 				HttpResponse httpResponse = null;
 				Map<String, String> headers = new HashMap<String,String>();
 				LOGGER.info(file.getName());
-				ContentType contentType = ContentType.create("application/pdf");
+				ContentType contentType = ContentType.create(contentTypeStr);
 
 				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
 				builder.setCharset(Consts.UTF_8);
@@ -457,6 +458,8 @@ public class UploadAPIService {
 					// Call save file reference id in invoiceGroup table table
 					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
 					return refId;
+				} else {
+					throw new Exception("Upload failed from FMS");
 				}
 			
 		}
