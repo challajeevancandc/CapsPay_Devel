@@ -184,7 +184,7 @@ public class InvoiceController extends ErrorHandlingController {
 			throw new Exception("Error while uploading file");
 		}
 		
-		return "Success";
+		return "File uploded successfully";
 	}
 
 	private void validateDate(Date date) throws Exception {
