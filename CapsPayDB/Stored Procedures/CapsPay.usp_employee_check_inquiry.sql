@@ -302,7 +302,8 @@ AS
                           ps.eor_employee_id AS eorEmployeeId,
                           NULL AS offsetRecordsCount,
                           '01-details' AS detail_type,
-						  psps.Short_Description AS stopPaymentStatus
+						  psps.Short_Description AS stopPaymentStatus,
+						  pps.Short_Description AS checkStatus
           INTO            #tmp_pre_result
           FROM            CapsPay.Ps_Pay_Sheet ps
           INNER JOIN      #tmp_pay_sheets2 zz ON ps.pay_sheet_id = zz.pay_sheet_id
@@ -336,6 +337,8 @@ AS
           LEFT OUTER JOIN Stop_Payment sp ON sp.Check_Number = pp.Check_Number 
 											 AND pp.Payment_Type='C'
           LEFT OUTER JOIN CapsPay.Ps_Stop_Payment_Status psps ON psps.Stop_Payment_Status_Id = pp.Stop_Payment_Status_Id
+		  LEFT OUTER JOIN CapsPay.Ps_Payment_Status pps ON pps.Payment_Status_Id = pp.Payment_Status_Id
+														   AND pps.Is_Deleted = 0
 		  WHERE           pp.is_deleted = 0
           ORDER           BY
             pp.check_number,
@@ -391,7 +394,8 @@ AS
           0 AS eorEmployeeId,
           COUNT(*) AS offsetRecordsCount,
           '02-Totals' AS detail_type,
-		  '' AS Stop_Status
+		  '' AS Stop_Status,
+		  '' AS checkStatus
           FROM   #tmp_pre_result;
 
           SELECT *
