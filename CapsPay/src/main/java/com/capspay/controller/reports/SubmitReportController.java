@@ -1081,6 +1081,11 @@ public class SubmitReportController extends ErrorHandlingController {
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Check Status");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
 			List<ExcelRowData> rowList = new ArrayList<ExcelRowData>();
 			// Create respective rows
 			for (EmployeeCheckDto employeeCheckDto : employeeCheckList) {
@@ -1183,6 +1188,13 @@ public class SubmitReportController extends ErrorHandlingController {
 				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
 				columnData.setColumnValue(employeeCheckDto.getInvoiceNumber());
 				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(employeeCheckDto.getCheckStatus());
+				columnDataList.add(columnData);
+				
 				row.setExcelColumnDataList(columnDataList);
 				rowList.add(row);
 			}

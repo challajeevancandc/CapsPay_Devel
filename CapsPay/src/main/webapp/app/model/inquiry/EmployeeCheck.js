@@ -96,6 +96,9 @@ Ext.define('CapsPay.model.inquiry.EmployeeCheck', {
 	}, {
 		name : 'stopPaymentStatus',
 		type : 'string'
+	}, {
+		name : 'checkStatus',
+		type : 'string'
 	}/*
 		 * , { name : 'deleted', type : 'int' }, { name : 'updateCount', type : 'int' }, { name : 'updateUser', type : 'int' }, { name : 'updateDatetime', type : 'date', convert : function(v, record) { return Ext.util.Format.date(new Date(record.data.updateDatetime),
 		 * Helper.getDefaultDateTimeFormat()); } }

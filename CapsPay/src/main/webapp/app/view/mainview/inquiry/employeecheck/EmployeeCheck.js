@@ -471,6 +471,11 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 			flex : 1,
 			minWidth : 100
 		}, {
+			text : 'Check Status',
+			dataIndex : 'checkStatus',
+			flex : 1,
+			minWidth : 120
+		}, {
 			text : 'Stop Date',
 			dataIndex : 'stopDate',
 			flex : 1,
