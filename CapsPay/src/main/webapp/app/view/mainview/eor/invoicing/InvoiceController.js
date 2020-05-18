@@ -1533,13 +1533,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     	filefield.up('form').submit({
           url: 'invoiceController/uploadInvoiceFile',
    		  params : {'invoiceGroupId' : invoiceGroupId},
-   		  success : function(form, action) {
+   		success : function(form, action) {
+   			Ext.MessageBox.hide();
    			Ext.Msg.alert('Message', 'File uploaded successfuly');
    		  },
    		  failure : function(form, action) {
    			Ext.MessageBox.hide();
    			Ext.Msg.alert('', action.response.responseText);
-   		  }	
+   		  }		
         });
     }
 });
