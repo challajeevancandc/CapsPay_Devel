@@ -88,11 +88,21 @@ AS
                 Invoice_group_id BIGINT
             );		  
 
-		 IF (@Is_Fms_Request IS NOT NULL AND @Is_Fms_Request = 1 )
+
+	IF (ISNULL(@Is_Fms_Request, 0) = 1)
         BEGIN
-		INSERT  INTO  #tmp_ig_list_all	
-		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0 
+		 IF (@P_Invoice_Group_Id IS NOT NULL)
+		 BEGIN
+		 INSERT  INTO  #tmp_ig_list_all
+		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0
+		  AND Ig.file_reference_id IS NULL  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id
+		 END;
+		 ELSE
+		 BEGIN
+		INSERT  INTO  #tmp_ig_list_all
+		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0
 		  AND Ig.file_reference_id IS NULL AND Ig.is_ready_to_push_fms=1
+		  END;
 		END;
 	ELSE
 		BEGIN
