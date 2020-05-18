@@ -188,6 +188,8 @@ public class InvoiceController extends ErrorHandlingController {
 					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
 				}
 			}
+			
+			fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
 			FileDataVO fileDataVO = new FileDataVO();
 			fileDataVO.setIsInvoiceReport(true);
 			fileDataVO.setFileName(file.getOriginalFilename());
