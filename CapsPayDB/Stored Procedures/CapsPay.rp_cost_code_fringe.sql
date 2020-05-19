@@ -909,10 +909,11 @@ AS
       INSERT #stt_billings2
       SELECT     DISTINCT
                  b.ideor,
-                 cl.cost_group_id AS idcost_group,
+                 ISNULL(proj.cost_group_id, cl.cost_group_id) AS idcost_group,
                  COALESCE(tk1_val, '') AS tk1_val
       FROM       #stt_billings b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
+	  INNER JOIN Capspay.Cl_Project proj ON proj.client_id = cl.client_id
 
       IF OBJECT_ID('tempdb..#stt_fringes2') IS NOT NULL
         DROP TABLE #stt_fringes2
@@ -927,10 +928,11 @@ AS
       INSERT #stt_fringes2
       SELECT     DISTINCT
                  b.ideor,
-                 cl.cost_group_id AS idcost_group,
+                 ISNULL(proj.cost_group_id, cl.cost_group_id) AS idcost_group,
                  COALESCE(tk1_val, '') AS tk1_val
       FROM       #stt_fringes b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
+	  INNER JOIN Capspay.Cl_Project proj ON proj.client_id = cl.client_id
 
       IF OBJECT_ID('tempdb..#stt_batch_billings2') IS NOT NULL
         DROP TABLE #stt_batch_billings2
@@ -945,11 +947,11 @@ AS
       INSERT #stt_batch_billings2
       SELECT     DISTINCT
                  b.ideor,
-                 cl.cost_group_id AS idcost_group,
+                 ISNULL(proj.cost_group_id, cl.cost_group_id) AS idcost_group,
                  COALESCE(tk1_val, '') AS tk1_val
       FROM       #stt_batch_billings b
       INNER JOIN Capspay.Cl_Client cl ON b.idclient = cl.client_id
-
+	  INNER JOIN Capspay.Cl_Project proj ON proj.client_id = cl.client_id
       -- call rp_stt_cost_codes(peor)
       -- ;
       INSERT INTO #tworking
