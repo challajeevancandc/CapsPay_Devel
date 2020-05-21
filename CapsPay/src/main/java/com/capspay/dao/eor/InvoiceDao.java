@@ -10,7 +10,7 @@ import com.capspay.model.gtn.InvoiceGroup;
 
 public interface InvoiceDao {
 
-	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit);
+	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest);
 
 	public Integer unFinalizeInvoice(String executiveInvoiceGrp, String nonExecutiveInvoiceGrp, Integer userId);
 
@@ -41,4 +41,7 @@ public interface InvoiceDao {
 	public List<String> getInvoiceGroupByInvoiceNumber(String invoiceGroups) throws Exception;
 	
 	public Integer checkInvoiceGroupLocked(String checkInvoiceGrpLocked);
+
+	Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId);
+
 }

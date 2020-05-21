@@ -5,7 +5,7 @@
 <mapper namespace="invoiceSqlMap">
 
 	<select id="getInvoiceList" resultType ="com.capspay.dto.eor.PreInvoiceAuditDto" parameterType = "java.util.Map">
-		EXEC capspay.usp_invoice_list  #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{showActive}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit};
+		EXEC capspay.usp_invoice_list  #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{showActive}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit}, #{isFMSRequest};
 	</select>
 
 	<select id="unfinalizeInvoiceGroup" parameterType = "java.util.Map" statementType="CALLABLE">
@@ -163,5 +163,13 @@
 		       AND is_checks_printed = 1
 		       AND is_deleted = 0 
 	
+	</update>
+	
+	<update id="updateInvoiceGroupForFMS" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET file_reference_id = #{fileRefId} , 
+		is_ready_to_push_fms = #{isReadyToPushFMS},
+		Fms_File_Uploaded_On= GETDATE()
+		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 </mapper>

@@ -37,7 +37,8 @@ AS
         UPDATE  capspay.pr_invoice_group
         SET     is_on_hold = @P_Is_On_Hold,
                 is_sent_to_accounting = 1,
-				hold_release_on = GETDATE()
+				hold_release_on = GETDATE(),
+				is_ready_to_push_fms = 1
         WHERE   invoice_group_id IN ( SELECT * FROM #tmp_invg_id )
                 AND is_checks_printed = 1
                 AND is_finalized = 1
