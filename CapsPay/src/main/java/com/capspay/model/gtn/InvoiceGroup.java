@@ -379,5 +379,5 @@ public class InvoiceGroup implements Serializable {
 	public void setIsAchDebit(Integer isAchDebit) {
 		this.isAchDebit = isAchDebit;
 	}
-
+	
 }
