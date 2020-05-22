@@ -144,10 +144,10 @@ public class CreateOrgService {
 		ResponseVO responseVO = null;
 		if(parentId != null && parentId > 0) {
 			LOGGER.info("creating project org");
-			input = new StringEntity("{\'parentId\':" + parentId + " , \'displayName\' : \'" + displayName + "\', \'externalId\':" + externalId  + "}"); 
+			input = new StringEntity("{\'parentId\':" + parentId + " , \'displayName\' : \'" + displayName + "\', \'externalId\':'" + externalId  + "'}"); 
 		} else {
 			LOGGER.info("creating client org");
-			input = new StringEntity("{\'displayName\' : \'"+displayName+"\', \'externalId\':" + externalId + "}"); 
+			input = new StringEntity("{\'displayName\' : \'"+displayName+"\', \'externalId\':'" + externalId + "'}"); 
 		}
 
 		input.setContentType("application/json");
