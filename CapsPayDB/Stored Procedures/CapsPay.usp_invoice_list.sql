@@ -401,6 +401,7 @@ AS
                     Cl.Has_outstanding_balance AS Hasoutstandingbalance,
                     @V_Total_Ig_Count AS Totalcount,
                     Ig.Is_ach_debit AS Isachdebit,
+					SWITCHOFFSET((Ig.ach_debit_date)  AT TIME ZONE 'Pacific Standard Time', '+00:00') AS achDebitDate,
                     Ig.Is_ach_debit_approved AS Isachdebitapproved,
                     Ig.Ach_debit_approve_date AS Achdebitapproveddate,
                     Ig.Ach_debit_approve_by AS Achdebitapprovedby,

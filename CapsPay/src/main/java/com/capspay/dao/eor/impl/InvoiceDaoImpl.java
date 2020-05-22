@@ -21,6 +21,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 
 @Repository
 public class InvoiceDaoImpl implements InvoiceDao {
@@ -179,10 +180,19 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
-	public Integer updateAchDebit(Long invoiceGroupId) {
+	public Integer updateAchDebit(Long invoiceGroupId, int status) {
 		logger.info("InvoiceDaoImpl -> updateAchDebit");
-		return sessionTemplate.update("invoiceSqlMap.updateAchDebit", invoiceGroupId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("achDebitStatus", status);
+		if(status == 0) {
+			return sessionTemplate.update("invoiceSqlMap.updateAchDebitRevert", params);
+		} else {
+			return sessionTemplate.update("invoiceSqlMap.updateAchDebit", params);
+		}
 	}
+	
+	
 
 	@Override
 	public Integer achDebitApprove(Long invoiceGroupId, Integer updateUser) {

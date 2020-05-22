@@ -465,6 +465,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				handler : 'onACHDebitBtnClick'
 			}, {
 				xtype : 'button',
+				text : 'Unclick COD',
+				reference : 'achDebitBtnUnclick',
+				handler : 'onACHDebitBtnUnClick'
+			}, {
+				xtype : 'button',
 				text : 'Funds Received',//1816
 				reference : 'achDebitApprovedBtn',
 				handler : 'onACHDebitApprovedBtnClick'

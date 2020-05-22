@@ -73,10 +73,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var approvedDate = me.lookupReference('approvedDate');
 				var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit", null);
 				var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval", null);
-				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+				var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
+				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 
+						&& invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' 
+							&& invoiceGroupStatus != 'Sent to GL') {
 					achDebitBtn.enable();
 				} else {
 					achDebitBtn.disable();
+				}
+				//TODO flag check
+				
+				if(Permission.getIsMasterAdmin() 
+						&& invoiceGroupData.isAchDebit == 1 
+						&& invoiceGroupStatus != 'Sent to GL'
+						&& invoiceGroupData.isInvoiceLockedForACHDebit == 0
+						&& Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == true ) {
+					achDebitBtnUnclick.enable();
+				} else {
+					achDebitBtnUnclick.disable();
 				}
 
 				if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupData.isAchDebitApproved != 1) {
@@ -365,6 +379,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
 			me.lookupReference('btnAddDDEffectiveDate').disable();
+			me.lookupReference('achDebitBtnUnclick').disable();
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 		}
 	},
@@ -416,6 +431,42 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.updateACHDebit('invoiceController/updateAchDebit', paramsObject);
 					me.lookupReference('achDebitBtn').disable();
 					me.lookupReference('achDebitNoteBtn').disable();
+				} else {
+					return;
+				}
+			}
+		});
+	},
+	
+	onACHDebitBtnUnClick : function() {
+		var me = this;
+		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+		var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+		
+		if(Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == false 
+				|| invoiceGroupData.invoiceGroupStatus == 'Sent to GL'
+				|| invoiceGroupData.isInvoiceLockedForACHDebit == 1) {
+			Ext.Msg.show({
+				title : 'Error',
+				msg : 'Unclick COD not allowed',
+				icon : Ext.Msg.INFO,
+				buttons : Ext.Msg.OK
+			});
+			return;
+		}
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId
+		};
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : 'Are you sure you want to Unclick ACH Debit?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					me.updateACHDebit('invoiceController/updateAchDebitUnclick', paramsObject);
+					me.lookupReference('achDebitBtn').enable();
+					me.lookupReference('achDebitNoteBtn').enable();
 				} else {
 					return;
 				}

@@ -111,6 +111,12 @@ public class InvoiceGroup implements Serializable {
 	@Column(name="Dd_Effective_Date")
 	private Date ddEffectiveDate;
 	
+	@Column(name="Is_Invoice_Locked_For_ACH_Debit")
+	private Integer isInvoiceLockedForACHDebit;
+	
+	@Column(name="is_ach_debit")
+	private Integer isAchDebit;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -358,5 +364,20 @@ public class InvoiceGroup implements Serializable {
 		this.ddEffectiveDate = ddEffectiveDate;
 	}
 
+	public Integer getIsInvoiceLockedForACHDebit() {
+		return isInvoiceLockedForACHDebit;
+	}
+
+	public void setIsInvoiceLockedForACHDebit(Integer isInvoiceLockedForACHDebit) {
+		this.isInvoiceLockedForACHDebit = isInvoiceLockedForACHDebit;
+	}
+
+	public Integer getIsAchDebit() {
+		return isAchDebit;
+	}
+
+	public void setIsAchDebit(Integer isAchDebit) {
+		this.isAchDebit = isAchDebit;
+	}
 
 }

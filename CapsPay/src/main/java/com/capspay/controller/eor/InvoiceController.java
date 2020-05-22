@@ -21,13 +21,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.service.eor.InvoiceBalanceService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.gtn.GtnCalculationService;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -82,8 +83,22 @@ public class InvoiceController extends ErrorHandlingController {
 	public @ResponseBody
 	void updateAchDebit(@RequestParam Long invoiceGroupId) throws Exception {
 		logger.info("InvoiceController -> updateAchDebit");
-		invoiceService.updateAchDebit(invoiceGroupId);
+		invoiceService.updateAchDebit(invoiceGroupId, 1);
 	}
+	@RequestMapping(value = "/invoiceController/updateAchDebitUnclick", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	void updateAchDebitUnclick(@RequestParam Long invoiceGroupId) throws Exception {
+		logger.info("InvoiceController -> updateAchDebitUnclick");
+		InvoiceGroupDto dto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
+		if(dto.getIsSentToAccounting() == 1 
+				|| (dto.getIsInvoiceLockedForACHDebit() != null
+				&& dto.getIsInvoiceLockedForACHDebit() == 1 )) {
+			throw new Exception("Unclick COD fail");
+		}
+		
+		invoiceService.updateAchDebit(invoiceGroupId, 0);
+	}
+	
 
 	@RequestMapping(value = "/invoiceController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody

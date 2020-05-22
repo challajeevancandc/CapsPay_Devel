@@ -42,6 +42,8 @@ public class InvoiceGroupDto implements Serializable {
 	int isAdjustedPreCloseW2;
 	String ddEffectiveDate;
 	Integer invoiceNumber;
+	Integer isInvoiceLockedForACHDebit;
+	Integer isAchDebit;
 	
 
 	public Long getInvoiceGroupId() {
@@ -292,4 +294,27 @@ public class InvoiceGroupDto implements Serializable {
 		this.ddEffectiveDate = ddEffectiveDate;
 	}
 
+	public Integer getInvoiceNumber() {
+		return invoiceNumber;
+	}
+
+	public void setInvoiceNumber(Integer invoiceNumber) {
+		this.invoiceNumber = invoiceNumber;
+	}
+
+	public Integer getIsInvoiceLockedForACHDebit() {
+		return isInvoiceLockedForACHDebit;
+	}
+
+	public void setIsInvoiceLockedForACHDebit(Integer isInvoiceLockedForACHDebit) {
+		this.isInvoiceLockedForACHDebit = isInvoiceLockedForACHDebit;
+	}
+
+	public Integer getIsAchDebit() {
+		return isAchDebit;
+	}
+
+	public void setIsAchDebit(Integer isAchDebit) {
+		this.isAchDebit = isAchDebit;
+	}
 }
