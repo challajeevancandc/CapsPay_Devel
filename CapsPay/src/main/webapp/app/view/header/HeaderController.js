@@ -439,14 +439,39 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						projectComboStore.load(function(records, operation, success) {
 							if (success) {
 								if (records.length > 0) {
+									var recordIndex = me.getStore('projectComboList').findExact('projectId', projectId, 0, true, false, false);
+									if (recordIndex < 0) {
+										var projectDetailStore = me.getStore('currentProjectDetailList');
+										projectDetailStore.getProxy().setExtraParams({
+											'projectId' : projectId
+										});
+										projectDetailStore.load(function(store, records, success) {
+											if (success) {
+				                                if (store.length > 0) {
+				                                	var headerProjectCombo = me.lookupReference('headerProjectCombo');
+				                					var headerProjectComboStore = headerProjectCombo.getStore();
+				                					headerProjectComboStore.removeAll();
+				                					headerProjectComboStore.add(store[0].data);
+				                					Helper.setCurrentProjectData(store[0].data);
+				                					headerProjectCombo.setValue(projectId);
+				                                	localStorage.setItem('projectId', projectId);
+													Helper.setProjectId(projectId);
+													// load the tracking key detail
+													if (headerProjectCombo.getSelectedRecord()) {
+														me.getTrackingKeyDetail(clientId, projectId, headerProjectCombo.getSelectedRecord().get('trackingKeySetId'));
+													}
+				                                }
+				                            }
+										});
+									} else {
 									// storing the project id
-									localStorage.setItem('projectId', projectId);
-									Helper.setProjectId(projectId);
-									
-									headerProjectCombo.setValue(projectId);
-									// load the tracking key detail
-									if (headerProjectCombo.getSelectedRecord()) {
-										me.getTrackingKeyDetail(clientId, projectId, headerProjectCombo.getSelectedRecord().get('trackingKeySetId'));
+										localStorage.setItem('projectId', projectId);
+										Helper.setProjectId(projectId);
+										headerProjectCombo.setValue(projectId);
+										// load the tracking key detail
+										if (headerProjectCombo.getSelectedRecord()) {
+											me.getTrackingKeyDetail(clientId, projectId, headerProjectCombo.getSelectedRecord().get('trackingKeySetId'));
+										}
 									}
 									// get batch detail
 									var batchComboStore = me.getStore('batchComboList');
@@ -469,10 +494,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 												headerBatchCombo.select(selectedBatch);
 												headerBatchCombo.fireEvent('select', headerBatchCombo, selectedBatch);
 											}
-
 										}
 									});
-
 								}
 							}
 						});
@@ -480,7 +503,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
 				}
 			}
 		});
-
 	},
 
 	getClientList : function(eorId, clientName, clientId) {
@@ -549,9 +571,16 @@ Ext.define('CapsPay.view.header.HeaderController', {
 
 	},
 	onProjectEnter : function(field, e) {
+		var me = this;
 		if (e.getKey() == e.ENTER) {
-			// localStorage.setItem('projectId', '0');
+			localStorage.setItem('projectId', '0');
+			localStorage.setItem('projectName', '');
+			// clear the header store combo
+			me.clearStoreData(false, false, true);
 			// add code here on enter button
+			me.closeProjectTabs();
+			Helper.setProjectId(0);
+			me.refreshProjectList();
 		}
 	},
 
@@ -878,7 +907,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		var eorCombo = me.lookupReference('headerEorCombo');
 		var headerClientCombo = me.lookupReference('headerClientCombo');
 		var headerProjectCombo = me.lookupReference('headerProjectCombo');
-
+		var trackingKeyId = null;
 		clientComboStore.getProxy().setExtraParams({
 			'eorId' : eorCombo.getValue(),
 			'clientId' : (localStorage.getItem('clientId') == null ? 0 : localStorage.getItem('clientId'))
@@ -907,6 +936,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					if (localStorage.getItem('projectId') == '0') {
 						// load current tracking key detail,current client data and current project data
 						me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), clientComboStore.getAt(recordIndex).get('trackingKeySetId'));
+					} else {
+						trackingKeyId = clientComboStore.getAt(recordIndex).get('trackingKeySetId');
 					}
 					// load projects related to clientid
 					var projectComboStore = me.getStore('projectComboList');
@@ -922,29 +953,59 @@ Ext.define('CapsPay.view.header.HeaderController', {
 								if (projectComboStore.getCount() > 0) {
 									var recordIndex = projectComboStore.findExact('projectId', parseInt(localStorage.getItem('projectId')));
 									// load current tracking key detail,current client data and current project data
-									if (projectComboStore.getAt(recordIndex)) {
-										me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));
-									}
-									if (recordIndex >= 0) {
+									if (recordIndex < 0 && localStorage.getItem('projectId') != '0') {
+										var projectDetailStore = me.getStore('currentProjectDetailList');
+										projectDetailStore.getProxy().setExtraParams({
+											'projectId' : parseInt(localStorage.getItem('projectId'))
+										});
+										projectDetailStore.load(function(store, records, success) {
+											if (success) {
+			                					var headerProjectComboStore = headerProjectCombo.getStore();
+			                					headerProjectComboStore.removeAll();
+			                					headerProjectComboStore.add(store[0].data);
+			                					Helper.setCurrentProjectData(store[0].data);
+			                					headerProjectCombo.setValue(localStorage.getItem('projectId'));
+												Helper.setProjectId(localStorage.getItem('projectId'));
+												// load the tracking key detail
+												if (headerProjectCombo.getSelectedRecord()) {
+													me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), headerProjectCombo.getSelectedRecord().get('trackingKeySetId'));
+												}
+												// if external User
+												if (Helper.getLoginData().projectId != 0) {
+													me.lookupReference('headerProjectCombo').hide();
+													me.lookupReference('headerProjectComboDspField').show();
+													me.lookupReference('headerProjectComboDspField').setValue(me.lookupReference('headerProjectCombo').getRawValue());
+												} else if (Helper.isProjectUser()) {
+													me.lookupReference('headerProjectCombo').hide();
+													me.lookupReference('headerProjectComboDspField').show();
+												}
+												if (localStorage.getItem('batchId') != '0') {
+													me.getBatchComboList(headerProjectCombo.getValue(), null, null);
+												} else {
+													me.getBatchComboList(headerProjectCombo.getValue(), null, null);
+												}
+				                            }
+										});
+									} else {
+										if (projectComboStore.getAt(recordIndex)) {
+											me.getTrackingKeyDetail(localStorage.getItem('clientId'), localStorage.getItem('projectId'), projectComboStore.getAt(recordIndex).get('trackingKeySetId'));
+										}
 										headerProjectCombo.setValue(localStorage.getItem('projectId'));
-
 										// if external User
 										if (Helper.getLoginData().projectId != 0) {
 											me.lookupReference('headerProjectCombo').hide();
 											me.lookupReference('headerProjectComboDspField').show();
 											me.lookupReference('headerProjectComboDspField').setValue(me.lookupReference('headerProjectCombo').getRawValue());
+										} else if (Helper.isProjectUser()) {
+											me.lookupReference('headerProjectCombo').hide();
+											me.lookupReference('headerProjectComboDspField').show();
 										}
-									} else if (Helper.isProjectUser()) {
-										me.lookupReference('headerProjectCombo').hide();
-										me.lookupReference('headerProjectComboDspField').show();
+										if (localStorage.getItem('batchId') != '0') {
+											me.getBatchComboList(headerProjectCombo.getValue(), null, null);
+										} else {
+											me.getBatchComboList(headerProjectCombo.getValue(), null, null);
+										}
 									}
-									// load batch list related to project
-									if (localStorage.getItem('batchId') != '0') {
-										me.getBatchComboList(headerProjectCombo.getValue(), null, null);
-									} else {
-										me.getBatchComboList(headerProjectCombo.getValue(), null, null);
-									}
-									// end of loading batch
 								}
 							}
 						});
@@ -989,6 +1050,74 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			localStorage.setItem('batchType', "");
 			Helper.setBatchId(0);
 		}
-	}
+	},
+	
+	refreshProjectList : function() {
+		var me = this;
+		var eorCombo = me.lookupReference('headerEorCombo');
+		var clientCombo = me.lookupReference('headerClientCombo');
+		var projectCombo = me.lookupReference('headerProjectCombo');
+		if (Helper.getProjectId() > 0) {
+			// if user locked to one client, don't fetch data
+			var projectStore = me.getStore('projectComboList');
+			// remove the dependent pages based upon client selection from tabpanel
+			Helper.removeDependentTabItem('isProjectHeaderDependent');
+			Helper.removeDependentTabItem('isBatchHeaderDependent');
 
+			// search for client name in existing store data if not find then make remote method call to fetch client list
+			var recordIndex = projectStore.findExact('projectName', projectCombo.getRawValue(), 0, true, false, false);
+			if (recordIndex >= 0) {
+				projectStore.sort('projectName', 'Asc');
+				var record = projectStore.getAt(recordIndex);
+				projectCombo.setValue(record.get('projectId'));
+				if (Helper.getProjectId() > 0) {
+					// fetches both client and project data
+					me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId(), Helper.getTrackingKeySetId());
+				} else {
+					// fetches just project data
+					me.getCurrentProjectDetail(Helper.getClientId());
+				}
+			} else {
+				me.getProjectList(clientCombo.getValue(), '', 0);
+			}
+		} else {
+			if (clientCombo.getValue() > 0) {
+				Helper.setCurrentTrackingKeyData(null);
+				me.getProjectList(clientCombo.getValue(), projectCombo.getRawValue(), projectCombo.getValue());
+			}
+		}
+	},
+	
+	getProjectList : function(clientId, projectName, projectId) {
+		var me = this;
+		Helper.setClientId(clientId);
+		var projectStore = me.getStore('projectComboList');
+		Helper.removeDependentTabItem('isProjectHeaderDependent');
+		projectStore.getProxy().setExtraParams({
+			'clientId' : clientId,
+			'projectId' : (projectId == null ? 0 : projectId),
+			'isClientUser' : Helper.isClientUser() == true ? 1 : 0,
+			'projectName' : projectName
+		});
+		projectStore.load(function(records, operation, success) {
+			if (success) {
+				if (records.length == 1) {
+					// if only one record is there then select the client automatically
+					var selectedRecord = projectStore.getAt(0);
+					if (selectedRecord == null) {
+						selectedRecord = records[0];
+					}
+					var headerProjectCombo = me.lookupReference('headerProjectCombo');
+					headerProjectCombo.select(selectedRecord);
+					headerProjectCombo.fireEvent('select', headerProjectCombo, selectedRecord);
+				} else if (records.length == 0) {
+					Helper.showMessage('Information', 'The project you entered does not exist.', null, Ext.MessageBox.INFO);
+				} else {
+					var headerProjectCombo = me.lookupReference('headerProjectCombo');
+					headerProjectCombo.getStore().clearFilter();
+					headerProjectCombo.expand();
+				}
+			}
+		});
+	}
 });

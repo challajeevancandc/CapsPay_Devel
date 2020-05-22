@@ -40,14 +40,14 @@ public class ProjectDaoImpl implements ProjectDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser) {
+	public List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName) {
 		logger.info("ProjectDaoImpl -> getProjectHeaderComboList");
 		List<ProjectHeaderComboDto> projectHeaderComboDto = new ArrayList<ProjectHeaderComboDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("isClientUser", isClientUser);
-		
+		params.put("projectName", projectName);
 		try {
 			if (isClientUser == null || isClientUser == 0) {
 				projectHeaderComboDto = sessionTemplate.selectList("projectHeaderComboSqlMap.getProjectHeaderComboList", params);

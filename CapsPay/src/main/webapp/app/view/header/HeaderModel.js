@@ -195,9 +195,7 @@ Ext.define('CapsPay.view.header.HeaderModel', {
 			 * 'tk3Allow'}, {name : 'tk4Name'},{name : 'tk4Allow'}, {name : 'tk5Name'}, {name : 'tk5Allow'},{name : 'projectCategory'}, {name : 'projectSpecialRule'},{name : 'projectUserId'}, {name : 'locationId'},{name : 'useCostcodeMapping'}, {name : 'travelAtOtPremRate'},{name : 'deleted'},{name :
 			 * 'updateCount'}, {name : 'updateDatetime'},{name : 'updateUser'},{name : 'reportGroupId'} ],
 			 */
-			fields : [{
-				name : 'projectId'
-			}],
+			model : 'CapsPay.model.client.ProjectHeader',
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',

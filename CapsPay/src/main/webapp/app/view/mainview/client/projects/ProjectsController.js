@@ -1041,13 +1041,20 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 
 	onProjectGridSelect : function() {
 		var me = this;
-		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var selectedRecord = me.lookupReference('projectsGrid').getSelectionModel().getSelection()[0].data;
+		var projectName = selectedRecord.projectName;
+		var projectId = selectedRecord.projectId;
+		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
-		projectId = selectedRecord.projectId;
-		headerProjectCombo.setValue(projectId);
-		localStorage.setItem('projectId', projectId);
-		headerController.onProjectSelect();
+		headerProjectCombo.setRawValue(projectName);
+		localStorage.setItem('projectId', '0');
+		localStorage.setItem('projectName', '');
+		// clear the header store combo
+		headerController.clearStoreData(false, false, true);
+		// add code here on enter button
+		headerController.closeProjectTabs();
+		Helper.setProjectId(0);
+		headerController.refreshProjectList();
 	},
 
 	onTurnOffPMLogonBtnClick : function() {
