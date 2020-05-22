@@ -143,6 +143,7 @@ Ext.define('CapsPay.view.header.Header', {
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
+			forceSelection : true,
 			labelSeparator : '',
 			fieldLabel : 'Project',
 			margin : '0 0 0 10',
@@ -160,9 +161,8 @@ Ext.define('CapsPay.view.header.Header', {
 				minWidth : 300
 			},
 			listeners : {
-				select : 'onProjectSelect'/*
-											 * , specialkey : 'onProjectEnter'
-											 */
+				select : 'onProjectSelect',
+				specialkey : 'onProjectEnter'
 			}
 		}, {
 			xtype : 'displayfield',

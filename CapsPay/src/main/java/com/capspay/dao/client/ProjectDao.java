@@ -8,7 +8,7 @@ import com.capspay.model.client.Project;
 
 public interface ProjectDao {
  
-	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser);
+	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, final Integer isClientUser, final String projectName);
 	
 	List<ProjectHeaderComboDto> getRecentProjectHeaderComboListByClientId(final Integer clientId);
 	

@@ -25,6 +25,7 @@
 		                            LEFT OUTER JOIN capspay.pa_batch ba  WITH (NOLOCK) ON pr.project_id = ba.project_id
 		                                                           AND ba.is_deleted = 0
 		                     WHERE  pr.client_id = #{clientId}
+		                            AND pr.Proj_Name LIKE #{projectName}
 		                            AND pr.is_deleted = 0
 		                     GROUP BY pr.project_id
 		                     ORDER BY batch_work_date DESC,
@@ -34,6 +35,7 @@
 		WHERE   t1.is_deleted = 0
 		        AND t1.client_id = #{clientId}
 		        AND ( 0 = #{projectId} OR t1.project_id = #{projectId})
+		        AND t1.Proj_Name LIKE #{projectName}
 		        AND (#{isClientUser} = 0 OR (#{isClientUser} = 1 AND t1.Is_Active = 1))
 		ORDER BY t1.proj_name,
 		        t1.project_id;
@@ -60,6 +62,7 @@
 		                 INNER JOIN capspay.pa_batch pb ON proj.project_id = pb.project_id
 		                                                   AND pb.is_deleted = 0
 		                 WHERE      proj.client_id = #{clientId}
+		                            AND proj.Proj_Name LIKE #{projectName}
 		                            AND proj.is_deleted = 0
 		                 GROUP      BY
 		                  proj.project_id) max_batch_work_date ON proj.project_id = max_batch_work_date.project_id
@@ -68,6 +71,7 @@
                                                               proj.Updated_On), proj.Updated_On) >= DATEADD(MONTH, -6, FORMAT(GETDATE(), 'yyyy-MM-dd'))
 		                <!-- AND isnull(max_batch_work_date.batch_work_date, proj.updated_on) >= DATEADD(Month, -6, format(GETDATE(), 'yyyy-MM-dd')) -->
 		                AND proj.client_id = #{clientId}
+		                AND proj.Proj_Name LIKE #{projectName}
 		                AND (#{projectId} = 0 OR proj.project_id = #{projectId})
 		                AND proj.is_active = 1
 		ORDER           BY
