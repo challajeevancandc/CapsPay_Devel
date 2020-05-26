@@ -120,10 +120,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						fieldLabel : 'All Users',
 						width : 120,
 						reference : 'invoiceAllUsers',
-						name : 'isFromAllUsers'/*,
+						name : 'isFromAllUsers',
 						listeners : {
 							change : 'onInvoiceAllUsersSelect'
-						}*/
+						}
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Active',
@@ -131,10 +131,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 						name : 'showActive',
 						checked : true,
 						labelWidth : 50,
-						flex : 1/*,
+						flex : 1,
 						listeners : {
 							change : 'onInvoiceActiveSelect'
-						}*/
+						}
 					}]
 
 				}]
