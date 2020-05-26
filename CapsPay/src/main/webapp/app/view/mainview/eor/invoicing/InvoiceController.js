@@ -384,6 +384,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('clientNameColumn').hide();
 		}
+		me.setDefaultPayDateSearch();
 	},
 	onInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
@@ -393,7 +394,34 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('projectNameColumn').hide();
 		}
+		me.setDefaultPayDateSearch();
 	},
+	
+	onInvoiceAllUsersSelect : function() {
+		var me = this;
+		me.setDefaultPayDateSearch();
+	},
+	
+	onInvoiceActiveSelect : function() {
+		var me = this;
+		me.setDefaultPayDateSearch();
+	},	
+	
+	setDefaultPayDateSearch : function() {
+		var me = this;
+		if (me.lookupReference('cbInvoiceAllClients').getValue() && me.lookupReference('cbInvoiceAllProjects').getValue()
+				&& me.lookupReference('invoiceAllUsers').getValue() && !me.lookupReference('cbActive').getValue()
+				&& me.lookupReference('batch').getValue() == null && me.lookupReference('batchType').getValue() == null
+				&& me.lookupReference('invoiceNumber').getValue() == null && me.lookupReference('statusCombo').getValue() == null
+				&& me.lookupReference('invoiceGroup').getValue() == null && me.lookupReference('fromPayDate').getValue() == null && me.lookupReference('toPayDate').getValue() == null) {
+			me.lookupReference('toPayDate').setValue(new Date());
+			//past 6 months from current date
+			var d = new Date();
+			d.setMonth(d.getMonth() - 6);
+			me.lookupReference('fromPayDate').setValue(d);
+		}
+	},
+	
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.enableDisablebuttons(null);
@@ -1321,6 +1349,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	fetchInvoiceList : function() {
 		var me = this;
 		me.enableDisablebuttons(null);
+		me.setDefaultPayDateSearch();
 		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
