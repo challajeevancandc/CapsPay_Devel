@@ -1,8 +1,6 @@
 package com.capspay.controller.login;
 
 import java.io.Serializable;
-import java.net.URLDecoder;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -21,7 +19,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -38,6 +35,7 @@ import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
+import com.capspay.queue.CommonProducer;
 import com.capspay.service.login.LoginService;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.AES;
@@ -57,6 +55,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@Autowired
 	UserService userService;
 	
+	@Autowired
+	CommonProducer commonProducer;
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -65,11 +65,12 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		UserDto userDto = new UserDto();
 		loginDetails.setPassword(CommonUtil.Decrypt(loginDetails.getPassword()));
 		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
-		
+		commonProducer.sendToQueue("Login success");
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
 		}
+		
 		if(userDto.isLoginSuccess() == true) {
 			session = request.getSession(true);
 			session.setAttribute(ApplicationConstants.SECURED_TOKEN, userDto.getSecuredToken());

@@ -44,7 +44,12 @@
 		<servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
 		<init-param>
 			<param-name>contextConfigLocation</param-name>
-			<param-value>/WEB-INF/spring/springContext.xml, /WEB-INF/spring/quartz-context.xml</param-value>
+			<param-value>/WEB-INF/spring/springContext.xml,
+			/WEB-INF/spring/spring-common.xml
+			 /WEB-INF/spring/spring-consumer-config.xml, 
+			 /WEB-INF/spring/spring-producer-config.xml,
+			/WEB-INF/spring/quartz-context.xml
+			</param-value>
 		</init-param>
 		<load-on-startup>1</load-on-startup>
 	</servlet>
