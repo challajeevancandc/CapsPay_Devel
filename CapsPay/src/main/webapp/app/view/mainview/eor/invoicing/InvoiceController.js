@@ -407,7 +407,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			var d = new Date();
 			d.setMonth(d.getMonth() - 6);
 			me.lookupReference('fromPayDate').setValue(d);
-		} else {
+		} else if ((me.lookupReference('batch').getValue() != null 
+				|| me.lookupReference('batchType').getValue() != null || me.lookupReference('invoiceNumber').getValue() != null
+				|| me.lookupReference('statusCombo').getValue() != null || me.lookupReference('invoiceGroup').getValue() != null)
+				&& (me.lookupReference('fromPayDate').getValue() != null || me.lookupReference('toPayDate').getValue() != null)) {
 			me.lookupReference('toPayDate').setValue('');
 			me.lookupReference('fromPayDate').setValue('');
 		}
@@ -1363,7 +1366,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				'searchStartDate' : currentForm.fromPayDate,
 				'searchEndDate' : currentForm.toPayDate
 			});
-			invoiceListStore.load();
+			invoiceListStore.loadPage(1);
 		} else {
 			invoiceListStore.removeAll();
 		}
