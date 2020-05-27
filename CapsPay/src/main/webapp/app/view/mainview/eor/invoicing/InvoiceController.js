@@ -384,7 +384,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('clientNameColumn').hide();
 		}
-		me.setDefaultPayDateSearch();
 	},
 	onInvoiceAllProjectsSelect : function(field, newValue, oldValue, eOpts) {
 		var me = this;
@@ -394,18 +393,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			me.lookupReference('projectNameColumn').hide();
 		}
-		me.setDefaultPayDateSearch();
 	},
-	
-	onInvoiceAllUsersSelect : function() {
-		var me = this;
-		me.setDefaultPayDateSearch();
-	},
-	
-	onInvoiceActiveSelect : function() {
-		var me = this;
-		me.setDefaultPayDateSearch();
-	},	
 	
 	setDefaultPayDateSearch : function() {
 		var me = this;
@@ -419,6 +407,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			var d = new Date();
 			d.setMonth(d.getMonth() - 6);
 			me.lookupReference('fromPayDate').setValue(d);
+		} else {
+			me.lookupReference('toPayDate').setValue('');
+			me.lookupReference('fromPayDate').setValue('');
 		}
 	},
 	
