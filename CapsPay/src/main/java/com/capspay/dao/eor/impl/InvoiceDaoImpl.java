@@ -255,12 +255,4 @@ public class InvoiceDaoImpl implements InvoiceDao {
 
 	}
 
-	@Override
-	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupID", params);
-		return result;
-	}
-
 }
