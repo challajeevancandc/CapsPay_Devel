@@ -290,21 +290,5 @@
 		  (COUNT(DISTINCT p.project_id) > 1
 		   OR COUNT(DISTINCT cl.client_id) > 1) 
     </select>
-    <insert id="saveScheduleErrorLog" parameterType="java.util.Map">
-	    INSERT INTO CapsPay.Schedule_Error_Log
-	            (category_id,
-	             error_message,
-	             is_deleted,
-	             updated_on,
-	             category_type)
-		VALUES      (#{categoryId},
-	             	 #{errorMessage},
-	             	 0,
-	             	 GETDATE(),
-	             	(SELECT TOP 1 schedule_job_id
-	              FROM   CapsPay.Schedule_Jobs
-	              WHERE  schedule_job = #{categoryType}
-	                     AND is_deleted = 0)); 
-    </insert>
     
 </mapper>

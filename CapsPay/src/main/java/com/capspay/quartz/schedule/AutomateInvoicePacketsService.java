@@ -73,11 +73,10 @@ public class AutomateInvoicePacketsService {
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int isCheckIntervalEnabled = 0;
-			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
-				
+				String scheduleJob = "FMS_Invoice_Upload";
 				isCheckIntervalEnabled = eorDao.fetchCheckstubIntervalDetails(interval,scheduleJob);
 			} 
 			String environmentName = "";
@@ -103,7 +102,8 @@ public class AutomateInvoicePacketsService {
 						fmsErrorLog.setErrorMessage(e.getMessage());
 						fmsErrorLog.setDeleted(0);
 						fmsErrorLog.setUpdateDatetime(new Date());
-						submitReportService.saveFmsData(fmsErrorLog, scheduleJob);
+						fmsErrorLog.setCategoryType(ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE);
+						submitReportService.saveFmsData(fmsErrorLog);
 					}
 				}
 			}

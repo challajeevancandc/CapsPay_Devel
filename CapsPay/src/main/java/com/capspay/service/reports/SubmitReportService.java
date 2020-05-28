@@ -69,5 +69,5 @@ public interface SubmitReportService {
 
 	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
 
-	void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob);
+	void saveFmsData(ScheduleErrorLog fmsErrorLog);
 }

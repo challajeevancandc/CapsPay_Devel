@@ -71,7 +71,7 @@ public class AutomateCheckStubService {
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("CHECKSTUB_SCHEDULE_JOB");
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
-				String scheduleJob = ScheduleErrorLog.CHECKSTUB_REPORTS_CATEGORY_TYPE;
+				String scheduleJob = "FMS_Checkstub_Upload";
 				isCheckIntervalEnabled = eorDao.fetchCheckstubIntervalDetails(interval,scheduleJob);
 			}			
 			String environmentName = "";
@@ -125,7 +125,8 @@ public class AutomateCheckStubService {
 								fmsErrorLog.setErrorMessage(e.getMessage());
 								fmsErrorLog.setDeleted(0);
 								fmsErrorLog.setUpdateDatetime(new Date());
-								submitReportService.saveFmsData(fmsErrorLog, ScheduleErrorLog.CHECKSTUB_REPORTS_CATEGORY_TYPE);
+								fmsErrorLog.setCategoryType(ScheduleErrorLog.CHECKSTUB_REPORTS_CATEGORY_TYPE);
+								submitReportService.saveFmsData(fmsErrorLog);
 							}
 						}
 					}

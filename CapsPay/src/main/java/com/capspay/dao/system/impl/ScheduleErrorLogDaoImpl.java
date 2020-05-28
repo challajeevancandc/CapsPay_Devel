@@ -3,8 +3,6 @@
  */
 package com.capspay.dao.system.impl;
 
-import java.util.Map;
-
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
@@ -35,10 +33,9 @@ public class ScheduleErrorLogDaoImpl implements ScheduleErrorLogDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public void saveFmsData(ScheduleErrorLog fmsErrorLog, Map<String, String> params) {
+	public void saveFmsData(ScheduleErrorLog fmsErrorLog) {
 		System.out.println("Entry into saveFmsData ");
-		Integer inserted = sessionTemplate.insert("reportSqlMap.saveScheduleErrorLog", params);
-		
+		fmsErrorLog = entityManager.merge(fmsErrorLog);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
