@@ -87,8 +87,8 @@ public class ClientProtocols implements Serializable {
 	@Column(name= "Egnyte_Folder_Name")
 	private String egnyteFolderName;
 	
-	@Column(name= "Sftp_Folder_Name")
-	private String sftpFolderName;
+	@Column(name= "Client_Terms")
+	private String clientTerms;
 	
 	@Column(name= "Is_Accepts_Non_Union_Guarantees")
 	private String isAcceptsNonUnionGuarantees;
@@ -96,8 +96,8 @@ public class ClientProtocols implements Serializable {
 	@Column(name= "Is_Round_To_The_Penny")
 	private String isRoundToThePenny;
 	
-	@Column(name= "Is_Set_Work_Week_Processing")
-	private String isSetWorkWeekProcessing;
+	@Column(name= "Regular_Payroll_Release_Date")
+	private String regularPayrollReleaseDate;
 	
 	@Column(name= "Additional_Processing_Protocol")
 	private String additionalProcessingProtocol;
@@ -301,12 +301,12 @@ public class ClientProtocols implements Serializable {
 		this.egnyteFolderName = egnyteFolderName;
 	}
 
-	public String getSftpFolderName() {
-		return sftpFolderName;
+	public String getClientTerms() {
+		return clientTerms;
 	}
 
-	public void setSftpFolderName(String sftpFolderName) {
-		this.sftpFolderName = sftpFolderName;
+	public void setClientTerms(String clientTerms) {
+		this.clientTerms = clientTerms;
 	}
 
 	public String getIsAcceptsNonUnionGuarantees() {
@@ -325,12 +325,12 @@ public class ClientProtocols implements Serializable {
 		this.isRoundToThePenny = isRoundToThePenny;
 	}
 
-	public String getIsSetWorkWeekProcessing() {
-		return isSetWorkWeekProcessing;
+	public String getRegularPayrollReleaseDate() {
+		return regularPayrollReleaseDate;
 	}
 
-	public void setIsSetWorkWeekProcessing(String isSetWorkWeekProcessing) {
-		this.isSetWorkWeekProcessing = isSetWorkWeekProcessing;
+	public void setRegularPayrollReleaseDate(String regularPayrollReleaseDate) {
+		this.regularPayrollReleaseDate = regularPayrollReleaseDate;
 	}
 
 	public String getAdditionalProcessingProtocol() {

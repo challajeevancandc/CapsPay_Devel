@@ -164,7 +164,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				},
 				items : [{
 					xtype : 'radiogroup',
-					fieldLabel: 'Line Numbers?',
+					fieldLabel: 'Line Numbers? (Cost Codes)',
 					columns: 2,
 					vertical: true,
 					items: [{				    	 
@@ -179,7 +179,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				}, {
 					xtype : 'radiogroup',
 					fieldLabel: 'Uses Interface?',
-					margin : '20 0 0 10',
+					margin : '10 0 0 10',
 					columns: 2,
 					vertical: true,
 					items: [{				    	 
@@ -194,9 +194,9 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				}, {
 					xtype : 'textfield',
 					fieldLabel: 'Interface Format',
-					width : 350,
+					width : 360,
 					maxLength : 500,
-					margin : '15 0 0 10',
+					margin : '10 0 0 10',
 					vtype : 'alphaNemericWithSpecialChar',
 					name : 'interfaceFormat',
 					reference : 'interfaceFormat'
@@ -204,8 +204,8 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					xtype : 'radiogroup',
 					fieldLabel: 'Uses Software',
 					margin : '5 0 0 10',
-					width: 300,
-					columns: 2,
+					width: 420,
+					columns: 3,
 					vertical: true,
 					items: [{				    	 
 				    	 boxLabel: 'CAPSPAY',
@@ -215,13 +215,17 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				    	boxLabel: 'ETC',
 				    	name: 'usesSoftware',
 				    	inputValue: '2'
+				    }, {
+				    	boxLabel: 'BOTH',
+				    	name: 'usesSoftware',
+				    	inputValue: '3'
 				    }]
 				}, {
 					xtype : 'radiogroup',
 					fieldLabel: 'ETC Used For',
 					margin : '5 0 0 10',
-					width: 304,
-					columns: 2,
+					width: 420,
+					columns: 3,
 					vertical: true,
 					items: [{				    	 
 				    	 boxLabel: 'TIMECARDS',
@@ -231,6 +235,10 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				    	boxLabel: 'ONBOARDING',
 				    	name: 'etcUsedFor',
 				    	inputValue: '2'
+				    }, {
+				    	boxLabel: 'BOTH',
+				    	name: 'etcUsedFor',
+				    	inputValue: '3'
 				    }]
 				}, {
 					xtype : 'radiogroup',
@@ -250,7 +258,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				}, {
 					xtype : 'textfield',
 					fieldLabel: 'Work Week Is',
-					width : 350,
+					width : 360,
 					maxLength : 500,
 					margin : '5 0 0 10',
 					vtype : 'alphaNemericWithSpecialChar',
@@ -266,12 +274,10 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				},
 				defaults : {
 					labelWidth : 140
-//					width: 300
 				},
 				items : [{
 					xtype : 'textfield',
 					fieldLabel: 'EGNYTE Folder Name',
-					margin : '0 0 0 10',
 					width : 350,
 					maxLength : 500,
 					vtype : 'alphaNemericWithSpecialChar',
@@ -279,13 +285,13 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					reference : 'egnyteFolderName'
 				}, {
 					xtype : 'textfield',
-					fieldLabel: 'SFTP Folder Name',
-					margin : '15 0 0 10',
+					fieldLabel: 'Client Terms',
 					width : 350,
 					maxLength : 500,
+					margin : '15 0 0 0',
 					vtype : 'alphaNemericWithSpecialChar',
-					name : 'sftpFolderName',
-					reference : 'sftpFolderName'
+					name : 'clientTerms',
+					reference : 'clientTerms'
 				}]
 			}]
 		}]
@@ -338,23 +344,18 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 				    	inputValue: '0'
 				    }]
 				}, {
-					fieldLabel: 'Set Work Week?',					
-					columns: 2,
-					vertical: true,
-					items: [{				    	 
-				    	 boxLabel: 'Yes',
-				    	 name: 'isSetWorkWeekProcessing',
-				    	 inputValue: '1'
-				    }, {
-				    	boxLabel: 'No',
-				    	name: 'isSetWorkWeekProcessing',
-				    	inputValue: '0'
-				    }]
+					xtype : 'textfield',
+					fieldLabel: 'Regular Payroll Release Date',
+					width : 350,
+					maxLength : 500,
+					name : 'regularPayrollReleaseDate',
+					reference : 'regularPayrollReleaseDate'						
+//						width : 350,
 				}]
 			}, {
 				xtype : 'textarea',
 				fieldLabel: 'Additional Processing Protocol',
-				margin : '0 0 0 50',
+				margin : '0 0 0 15',
 				labelAlign : 'top',
 				width : 850,
 				maxLength : 2000,
@@ -367,7 +368,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 			fieldLabel: 'Questions are sent to',
 			labelWidth : 120,
 			margin : '10 0 0 0',
-			maxWidth : 350,
+			maxWidth : 700,
 			maxLength : 500,
 			height:30,
 			vtype : 'alphaNemericWithSpecialChar', 
@@ -377,7 +378,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 			fieldLabel: 'Audit is sent to',
 			labelWidth : 120,
 			margin : '10 0 0 0',
-			maxWidth : 350,
+			maxWidth : 700,
 			maxLength : 500,
 			height:30,
 			vtype : 'alphaNemericWithSpecialChar', 
@@ -387,7 +388,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 			fieldLabel: 'Find Approval is from',
 			labelWidth : 120,
 			margin : '10 0 0 0',
-			maxWidth : 350,
+			maxWidth : 700,
 			maxLength : 500,
 			height:30,
 			vtype : 'alphaNemericWithSpecialChar', 
@@ -397,7 +398,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 			fieldLabel: 'Invoice is sent to',
 			labelWidth : 120,
 			margin : '10 0 0 0',
-			maxWidth : 350,
+			maxWidth : 700,
 			maxLength : 500,
 			height:30,
 			vtype : 'alphaNemericWithSpecialChar', 

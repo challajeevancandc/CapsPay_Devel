@@ -66,7 +66,7 @@ Ext.define('CapsPay.model.client.ClientProtocols', {
 		name : 'egnyteFolderName',
 		type : 'string'
 	}, {
-		name : 'sftpFolderName',
+		name : 'clientTerms',
 		type : 'string'
 	}, {
 		name : 'isAcceptsNonUnionGuarantees',
@@ -75,7 +75,7 @@ Ext.define('CapsPay.model.client.ClientProtocols', {
 		name : 'isRoundToThePenny',
 		type : 'string'
 	}, {
-		name : 'isSetWorkWeekProcessing',
+		name : 'regularPayrollReleaseDate',
 		type : 'string'
 	}, {
 		name : 'additionalProcessingProtocol',

@@ -24,15 +24,15 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 [Is_Set_Work_Week] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Set_Work_Week] DEFAULT ((0)),
 [Work_Week] [VARCHAR](500) NULL,
 [Egnyte_Folder_Name] [VARCHAR](500) NULL,
-[Sftp_Folder_Name] [VARCHAR](500) NULL,
 [Is_Accepts_Non_Union_Guarantees] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Accepts_Non_Union_Guarantees] DEFAULT ((0)),
 [Is_Round_To_The_Penny] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Round_To_The_Penny] DEFAULT ((0)),
-[Is_Set_Work_Week_Processing] [BIT] NULL CONSTRAINT [Cl_Client_Protocol_Is_Set_Work_Week_Processing] DEFAULT ((0)),
 [Additional_Processing_Protocol] [VARCHAR](2000) NULL,
 [Questions_Sent_To] [VARCHAR](500) NULL,
 [Audit_Is_Sent_To] [VARCHAR](500) NULL,
 [Find_Approval_Is_From] [VARCHAR](500) NULL,
-[Invoice_Is_Sent_To] [VARCHAR](500) NULL
+[Invoice_Is_Sent_To] [VARCHAR](500) NULL,
+[Client_Terms] [VARCHAR](500) NULL,
+[Regular_Payroll_Release_Date] [VARCHAR](500) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Protocol] ADD CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED  ([Client_Protocol_Id]) ON [PRIMARY]
