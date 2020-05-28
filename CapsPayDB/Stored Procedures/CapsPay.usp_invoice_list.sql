@@ -427,8 +427,7 @@ AS
 					ig.file_reference_id AS fileRefId,
 					proj.project_org_id AS projectOrgId,
 					cl.client_org_id AS clientOrgId,
-					cl.parent_client_org_id AS clientParentOrgId,
-					Usr.Security_User_Id AS updateUser
+					cl.parent_client_org_id AS clientParentOrgId
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
