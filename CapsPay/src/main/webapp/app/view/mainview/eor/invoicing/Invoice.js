@@ -641,7 +641,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				handler : 'onRefreshBtnClick'
 			},{
 		        xtype: 'form',
-		        padding: '8 0 0',
+		        padding: '10 0 0',
 		        items: {
 		            xtype: 'filefield',
 		            buttonOnly: true,

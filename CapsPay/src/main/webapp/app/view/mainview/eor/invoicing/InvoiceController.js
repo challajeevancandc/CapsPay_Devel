@@ -1398,16 +1398,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     uploadFile : function(filefield, e) {
     	var file = filefield.fileInputEl.dom.files[0];
     	var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
-    	Helper.showProgressWin('Uploading...', 'Please wait...');
-    	filefield.up('form').submit({
+        filefield.up('form').submit({
           url: 'invoiceController/uploadInvoiceFile',
    		  params : {'invoiceGroupId' : invoiceGroupId},
    		  success : function(form, action) {
    			Ext.Msg.alert('Message', 'File uploaded successfuly');
    		  },
    		  failure : function(form, action) {
-   			Ext.MessageBox.hide();
-   			Ext.Msg.alert('', action.response.responseText);
+   			Ext.Msg.alert('Message', action.response.responseText);
    		  }	
         });
     }
