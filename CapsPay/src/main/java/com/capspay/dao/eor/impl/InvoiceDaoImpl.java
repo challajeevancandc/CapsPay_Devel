@@ -33,7 +33,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	private static final Logger logger = LoggerFactory.getLogger(InvoiceDaoImpl.class);
 
 	@Override
-	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) {
+	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit) {
 		logger.info("InvoiceDaoImpl -> getInvoiceList");
 
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -70,7 +70,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		}
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);
-		parameters.put("isFMSRequest", isFMSRequest);
 		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoiceList", parameters);
 		return invoiceList;
 	}
@@ -116,18 +115,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		result = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupOnHold", parameters);
 		return result;
 	}
-	
-	@Override
-	public Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId) {
-		Integer result;
-		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("invoiceGroupId", invoiceGroup);
-		parameters.put("fileRefId", fileReferenceId);
-		parameters.put("isReadyToPushFMS", 0);
-		result = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupForFMS", parameters);
-		return result;
-	}
-	
+
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}

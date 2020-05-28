@@ -29,6 +29,4 @@ public interface ProjectDao {
 	Integer turnOffPmLogOn(final Integer projectId);
 
 	String getProjectNameById(Integer projectId);
-
-	void updateProjectOrgDetails(Integer projectId, Integer projectOrgId);
 }

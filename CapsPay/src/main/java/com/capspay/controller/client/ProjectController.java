@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
-import com.capspay.quartz.schedule.CreateOrgService;
-import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ProjectService;
 import com.capspay.utils.ResponseList;
 
@@ -35,9 +33,6 @@ public class ProjectController extends ErrorHandlingController {
 
 	@Autowired
 	private ProjectService projectService;	
-	
-	@Autowired
-	CreateOrgService createOrgService;
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -110,19 +105,6 @@ public class ProjectController extends ErrorHandlingController {
 		try {
 			projectDto = encodeClass(ProjectDto.class, projectDto);
 			projectDto = projectService.saveOrUpdateProject(projectDto);
-			try {
-				if(projectDto.getProjectOrgId() == null || projectDto.getProjectOrgId() == 0) {
-					FileDataVO fileDataVO = new FileDataVO();
-					fileDataVO.setClientId(projectDto.getClientId());
-					fileDataVO.setClientName(projectDto.getClientName());
-					fileDataVO.setProjectId(projectDto.getProjectId());
-					fileDataVO.setProjectName(projectDto.getProjectName());
-					fileDataVO.setProjectOrganizationId(projectDto.getProjectOrgId());
-					createOrgService.createOrg(fileDataVO, null);
-				}
-			} catch (Exception e) {
-				logger.error("Error while creating directory in FMS" + e.getMessage());
-			}
 			return projectDto;
 		} catch (Exception e) {
 			throw e;
