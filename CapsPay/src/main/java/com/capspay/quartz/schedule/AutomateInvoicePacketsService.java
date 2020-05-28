@@ -109,8 +109,6 @@ public class AutomateInvoicePacketsService {
 			}
 			logger.info("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
 			if (errorMessagesList.length() > 0) {
-				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-				environmentName = resource.getString("serverEnvironment");
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 				Date date = new Date();
 				logger.info("environmentName : " + environmentName);

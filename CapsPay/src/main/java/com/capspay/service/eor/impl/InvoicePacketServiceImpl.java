@@ -86,7 +86,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 			
-			String projectName = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
+			String projectName = projectDao.getProjectNameById(preInvoiceAuditDto.getProjectId());
 			fileDetailsVo.setProjectName(projectName);
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());

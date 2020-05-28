@@ -176,15 +176,6 @@ public class ProjectDaoImpl implements ProjectDao {
 		return proj.getProjectName();
 	}
 	
-	@Override
-	public String getProjectNameByIdFromXml(Integer projectId) {
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("projectId", projectId);
-		String projectName = sessionTemplate.selectOne("projectSqlMap.getProjectNameByIdFromXml", param);
-		return projectName;
-	}
-	
-	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
