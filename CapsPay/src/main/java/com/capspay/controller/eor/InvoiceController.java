@@ -36,7 +36,6 @@ import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoiceBalanceService;
-import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.utils.EmailService;
@@ -62,16 +61,12 @@ public class InvoiceController extends ErrorHandlingController {
 	
 	@Autowired
 	UploadAPIService uploadAPIService;
-	
-	@Autowired
-	InvoicePacketService invoicePacketService;
-	
-	
+
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
 	public ResponseList<List<PreInvoiceAuditDto>> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("InvoiceController -> getInvoiceList - START");
-		List<PreInvoiceAuditDto> invoiceList = invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, 0);
+		List<PreInvoiceAuditDto> invoiceList = invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize);
 		int totalRecords = 0;
 		if (invoiceList != null && !invoiceList.isEmpty()) {
 			totalRecords = invoiceList.get(0).getTotalCount();
@@ -159,22 +154,13 @@ public class InvoiceController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/invoiceController/uploadInvoiceFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object uploadInvoiceFile(@RequestParam("file") MultipartFile file, HttpServletResponse response, @RequestParam("invoiceGroupId") Integer invoiceGroupId) throws Exception {
+	String uploadInvoiceFile(@RequestParam("file") MultipartFile file, HttpServletResponse response, @RequestParam("invoiceGroupId") Integer invoiceGroupId) throws Exception {
 		logger.info("InvoiceController -> uploadInvoiceFile");
 		String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
-		if(invoiceGroupId == null) {
-			throw new Exception("Invalid request");
+		if(fileRefId == null) {
+			throw new Exception("Parent invoice file not available ");
 		}
-		
 		try {
-			if(fileRefId == null) {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), 
-						null, null,null, null, null, null,
-						null, null, null, null, null, 0, 400, 1);
-				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
-				}
-			}
 			FileDataVO fileDataVO = new FileDataVO();
 			fileDataVO.setIsInvoiceReport(true);
 			fileDataVO.setFileName(file.getOriginalFilename());
@@ -184,7 +170,8 @@ public class InvoiceController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}
-		return "{'success': true, 'msg': 'File uploded successfully'}";
+		
+		return "File uploded successfully";
 	}
 
 	private void validateDate(Date date) throws Exception {
