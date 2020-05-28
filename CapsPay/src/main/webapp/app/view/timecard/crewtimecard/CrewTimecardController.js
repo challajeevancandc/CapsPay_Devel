@@ -2779,9 +2779,6 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					createdByInfoLbl.setValue("Created By: " + createdId + " On  : " + createdOn);
 					me.lookupReference('createdTabSeperator').show();
 				}
-				if (timecardHeaderRecord.get('timecardHeaderId') > 0) {
-					me.lookupReference('timecardEntryButton').show();
-				}
 			}
 
 			// show/hide holidaycolumns
@@ -7448,31 +7445,5 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				}
 			}
 		}
-	},
-	
-	onTimecardEntryBtnClick : function(btn, event, eOpts) {
-		var me = this;
-		var srcFile = 'resources/CapsPayHelp/CrewTimecard.pdf';
-		me.showTimecardPdfFile(srcFile);
-	},
-	
-	showTimecardPdfFile : function(srcFile) {
-		var me = this;
-		var win = Ext.create('Ext.window.Window', {
-			title : 'Timecard Entry',
-			width: '80%',
-            height: '90%',
-            modal   : true,
-            closable : true,
-			items : [{
-				xtype: 'component',
-	            autoEl: {
-	                tag: 'iframe',
-	                style: 'height: 100%; width: 100%; border: none; frameborder=0',
-	                src: srcFile
-	            }
-			}]
-		});
-		win.show();
 	}
 });	
