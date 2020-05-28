@@ -395,27 +395,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 	},
 	
-	setDefaultPayDateSearch : function() {
-		var me = this;
-		if (me.lookupReference('cbInvoiceAllClients').getValue() && me.lookupReference('cbInvoiceAllProjects').getValue()
-				&& me.lookupReference('invoiceAllUsers').getValue() && !me.lookupReference('cbActive').getValue()
-				&& me.lookupReference('batch').getValue() == null && me.lookupReference('batchType').getValue() == null
-				&& me.lookupReference('invoiceNumber').getValue() == null && me.lookupReference('statusCombo').getValue() == null
-				&& me.lookupReference('invoiceGroup').getValue() == null && me.lookupReference('fromPayDate').getValue() == null && me.lookupReference('toPayDate').getValue() == null) {
-			me.lookupReference('toPayDate').setValue(new Date());
-			//past 6 months from current date
-			var d = new Date();
-			d.setMonth(d.getMonth() - 6);
-			me.lookupReference('fromPayDate').setValue(d);
-		} else if ((me.lookupReference('batch').getValue() != null 
-				|| me.lookupReference('batchType').getValue() != null || me.lookupReference('invoiceNumber').getValue() != null
-				|| me.lookupReference('statusCombo').getValue() != null || me.lookupReference('invoiceGroup').getValue() != null)
-				&& (me.lookupReference('fromPayDate').getValue() != null || me.lookupReference('toPayDate').getValue() != null)) {
-			me.lookupReference('toPayDate').setValue('');
-			me.lookupReference('fromPayDate').setValue('');
-		}
-	},
-	
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.enableDisablebuttons(null);
@@ -1343,12 +1322,23 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	fetchInvoiceList : function() {
 		var me = this;
 		me.enableDisablebuttons(null);
-		me.setDefaultPayDateSearch();
 		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var invoiceListStore = me.getStore('invoiceList');
+		if (me.setDefaultPayDateSearch()) {
+			currentForm.toPayDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
+			//past 6 months from current date
+			var d = new Date();
+			d.setMonth(d.getMonth() - 6);
+			currentForm.fromPayDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
+			var textTitle = me.lookupReference('titleInfo');
+			me.lookupReference('titleInfo').setText(textTitle.text + "<span class='required-cls-invoice'> (Search results data from last 6 months to current date only)</span>");
+		} else {
+			var textTitle = me.lookupReference('titleInfo');
+			me.lookupReference('titleInfo').setText(textTitle.text);
+		}
 		
 		if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
 			invoiceListStore.getProxy().setExtraParams({
@@ -1370,7 +1360,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} else {
 			invoiceListStore.removeAll();
 		}
-	}, 
+	},
+	
+	setDefaultPayDateSearch : function() {
+		var me = this;
+		if (me.lookupReference('cbInvoiceAllClients').getValue() && me.lookupReference('cbInvoiceAllProjects').getValue()
+				&& me.lookupReference('invoiceAllUsers').getValue() && !me.lookupReference('cbActive').getValue()
+				&& me.lookupReference('batch').getValue() == null && me.lookupReference('batchType').getValue() == null
+				&& me.lookupReference('invoiceNumber').getValue() == null && me.lookupReference('statusCombo').getValue() == null
+				&& me.lookupReference('invoiceGroup').getValue() == null && me.lookupReference('fromPayDate').getValue() == null && me.lookupReference('toPayDate').getValue() == null) {
+			return true;
+		}
+		return false;
+	},
+	
 	onAddDDEffectiveDateBtnClick : function() {
         var me = this;
         var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
