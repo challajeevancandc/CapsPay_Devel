@@ -32,11 +32,11 @@ public class ClientProtocolsDto implements Serializable {
 	private String isSetWorkWeek;
 	private String workWeek;
 	private String egnyteFolderName;
-	private String sftpFolderName;
+	private String clientTerms;
 
 	private String isAcceptsNonUnionGuarantees;
 	private String isRoundToThePenny;
-	private String isSetWorkWeekProcessing;
+	private String regularPayrollReleaseDate;
 	private String additionalProcessingProtocol;
 	private String questionsSentTo;
 	private String auditIsSentTo;
@@ -237,12 +237,12 @@ public class ClientProtocolsDto implements Serializable {
 		this.egnyteFolderName = egnyteFolderName;
 	}
 
-	public String getSftpFolderName() {
-		return sftpFolderName;
+	public String getClientTerms() {
+		return clientTerms;
 	}
 
-	public void setSftpFolderName(String sftpFolderName) {
-		this.sftpFolderName = sftpFolderName;
+	public void setClientTerms(String clientTerms) {
+		this.clientTerms = clientTerms;
 	}
 
 	public String getIsAcceptsNonUnionGuarantees() {
@@ -261,12 +261,12 @@ public class ClientProtocolsDto implements Serializable {
 		this.isRoundToThePenny = isRoundToThePenny;
 	}
 
-	public String getIsSetWorkWeekProcessing() {
-		return isSetWorkWeekProcessing;
+	public String getRegularPayrollReleaseDate() {
+		return regularPayrollReleaseDate;
 	}
 
-	public void setIsSetWorkWeekProcessing(String isSetWorkWeekProcessing) {
-		this.isSetWorkWeekProcessing = isSetWorkWeekProcessing;
+	public void setRegularPayrollReleaseDate(String regularPayrollReleaseDate) {
+		this.regularPayrollReleaseDate = regularPayrollReleaseDate;
 	}
 
 	public String getAdditionalProcessingProtocol() {
