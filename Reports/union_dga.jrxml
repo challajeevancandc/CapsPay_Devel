@@ -26,11 +26,6 @@
 	<parameter name="pPrintParams" class="java.lang.String"/>
 	<parameter name="peor" class="java.lang.String"/>
 	<parameter name="pUserId" class="java.lang.String"/>
-	<parameter name="pRptfmt" class="java.lang.String" isForPrompting="false"/>
-	<parameter name="pShowSSN" class="java.lang.Boolean" isForPrompting="false">
-		<parameterDescription><![CDATA[Show full SSN or masked SSN]]></parameterDescription>
-		<defaultValueExpression><![CDATA[new Boolean(false)]]></defaultValueExpression>
-	</parameter>
 	<queryString>
 		<![CDATA[exec capspay.rp_union_report_dga
 $P{pOffice},
@@ -53,11 +48,10 @@ $P{pDepositCheckNumber},
 $P{pPreparedBy},
 $P{pSortBy},
 $P{pAggregateBy},
-$P{pShowSSN},
 $P{pPrintParams},
-$P{pRptfmt},
-$P{pUserId},
-$P{peor}]]>
+$P{peor},
+$P{pUserId}
+]]>
 	</queryString>
 	<field name="nTraining" class="java.math.BigDecimal"/>
 	<field name="nAdmin" class="java.math.BigDecimal"/>
