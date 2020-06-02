@@ -2,7 +2,6 @@
 --Report comparison queries
 IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
 DROP TABLE #tmp;
-
 SELECT ISNULL(empmsp.SSN,empmspd.SSN) AS fullSSN,'xxx-xx-'+RIGHT(ISNULL(empmsp.SSN,empmspd.SSN),4) AS ssn,ISNULL(empmsp.First_Name,empmspd.First_Name) AS First_Name,ISNULL(empmsp.Last_Name,empmspd.Last_Name) AS Last_Name,cl.Client_Id,cl.Am_Customer_Num,cl.Client_Name,ISNULL(empsp.Employee_Type_Id,empspd.Employee_Type_Id) AS Employee_Type_Id,cl.Eor_Id,ISNULL(sp.Eor_Employee_Id,spd.Eor_Employee_Id) AS Eor_Employee_Id,
 sp.Total_Worked_Hours AS Current_Total_Worked_Hours,sp.Total_Sick_Time_Availble AS Current_Total_Sick_Time_Availble,sp.Total_Sick_Time_Taken AS Current_Total_Sick_Time_Taken,sp.prev_year_sick_time_available AS Current_prev_year_sick_time_available,sp.Is_Eligible AS Current_Is_Eligible,
 spd.Total_Worked_Hours,spd.Total_Sick_Time_Availble,spd.Total_Sick_Time_Taken,spd.prev_year_sick_time_available,spd.Is_Eligible
@@ -15,15 +14,16 @@ LEFT JOIN CapsPay.Eo_Eor_Employee empspd ON empspd.Eor_Employee_Id = spd.Eor_Emp
 LEFT JOIN CapsPay.Eo_Eor_Employee_Master empmspd ON empmspd.Eor_Employee_Master_Id = empspd.Eor_Employee_Master_Id
 INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ISNULL(sp.Client_Id,spd.Client_Id)
 AND spd.Client_Id = sp.Client_Id AND spd.Rule_Id = sp.rule_id
-WHERE sp.rule_id=5
+WHERE spd.rule_id=5
 AND (ISNULL(sp.Total_Worked_Hours,0)!=ISNULL(spd.Total_Worked_Hours,0)
 OR ISNULL(sp.Total_Sick_Time_Availble,0)!=ISNULL(spd.Total_Sick_Time_Availble,0)
 OR ISNULL(sp.Total_Sick_Time_Taken,0)!=ISNULL(spd.Total_Sick_Time_Taken,0)
 OR ISNULL(sp.prev_year_sick_time_available,0)!=ISNULL(spd.Prev_Year_Sick_Time_Available,0)
 OR ISNULL(sp.Is_Eligible,0)!=ISNULL(spd.Is_Eligible,0))
 
-
-
+SELECT * FROM CapsPay.Sick_Time_City_Zip_Code_Mapping WHERE '10004' BETWEEN zip_from AND zip_to
+IF OBJECT_ID('tempdb..#tmppaydates') IS NOT NULL
+DROP TABLE #tmppaydates;
 SELECT cl.Client_Id,ps.Eor_Employee_Id,MAX(ps.Pay_Date) AS Pay_Date
 INTO #tmppaydates
 FROM #tmp t
@@ -36,12 +36,14 @@ AND cl.client_id=t.client_id
 WHERE ps.Is_Deleted=0
 GROUP BY cl.Client_Id,ps.Eor_Employee_Id
 
-SELECT t.*,tmpd.Pay_Date
+SELECT t.*,tmpd.Pay_Date,emptype.Employee_Type,eor.Corp_Code
 FROM #tmp t
 JOIN #tmppaydates tmpd ON tmpd.Client_Id = t.Client_Id AND tmpd.Eor_Employee_Id = t.Eor_Employee_Id
+JOIN CapsPay.Aa_Employee_Type emptype ON emptype.Employee_Type_Id = t.Employee_Type_Id
+JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = t.Eor_Id
 
-
-SELECT empm.SSN AS fullSSN,'xxx-xx-'+RIGHT(empm.SSN,4) AS ssn,empm.First_Name,empm.Last_Name,cl.Client_Id,cl.Am_Customer_Num,cl.Client_Name,emptype.Employee_Type,cl.Eor_Id,sp.Eor_Employee_Id,sp.Total_Worked_Hours,
+--Deleted Records Info
+SELECT empm.SSN AS fullSSN,'xxx-xx-'+RIGHT(empm.SSN,4) AS ssn,empm.First_Name,empm.Last_Name,cl.Client_Id,cl.Am_Customer_Num,cl.Client_Name,emptype.Employee_Type,eor.Corp_Code,sp.Eor_Employee_Id,sp.Total_Worked_Hours,
 sp.Total_Sick_Time_Availble,sp.Total_Sick_Time_Taken,sp.prev_year_sick_time_available,sp.Is_Eligible
 FROM #tmp_impcated_gross_ids tp
 LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data_Repair spd ON spd.Eor_Employee_Id = tp.Eor_Employee_Id AND spd.Client_Id = tp.Client_Id
@@ -51,6 +53,7 @@ JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tp.Eor_Employee_Id
 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 JOIN CapsPay.Cl_Client cl ON cl.Client_Id = tp.Client_Id
 JOIN CapsPay.Aa_Employee_Type emptype ON emptype.Employee_Type_Id = emp.Employee_Type_Id
+JOIN CapsPay.Aa_Eor eor ON eor.Eor_Id = emp.Eor_Id
 WHERE tp.rule_id=5 AND spd.Eor_Employee_Id IS NULL
 */
 DELETE FROM CapsPay.Sick_Time_Accrual_Caps_Weekly_Data_Repair;
@@ -180,39 +183,45 @@ EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL ,
 GO
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL , 
                                                @P_Rerun_Start_Date = '01/01/2020' ,  
-                                               @P_Rerun_End_Date = '04/12/2020' ,
+                                               @P_Rerun_End_Date = '05/16/2020' ,
                                                @P_Is_Delete_Data = 0
 GO
 
 DELETE FROM CapsPay.Sick_Time_Accrual_Processed_Data
-WHERE Employee_Accrual_Id IN (
-SELECT DISTINCT sp.Employee_Accrual_Id
-FROM #tmp_impcated_gross_ids tp
-LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data_Repair spd ON spd.Eor_Employee_Id = tp.Eor_Employee_Id AND spd.Client_Id = tp.Client_Id
-AND spd.Rule_Id = tp.rule_id
-JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.Client_Id = tp.Client_Id AND sp.Eor_Employee_Id = tp.Eor_Employee_Id AND sp.rule_id = tp.rule_id
-JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tp.Eor_Employee_Id
-JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
-JOIN CapsPay.Cl_Client cl ON cl.Client_Id = tp.Client_Id
-JOIN CapsPay.Aa_Employee_Type emptype ON emptype.Employee_Type_Id = emp.Employee_Type_Id
-WHERE tp.rule_id=5 AND spd.Eor_Employee_Id IS NULL
-UNION ALL
-SELECT DISTINCT sp.Employee_Accrual_Id
+WHERE Employee_Accrual_Id IN (SELECT DISTINCT sp.Employee_Accrual_Id
+FROM #tmp_impcated_gross_ids t
+LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data_Repair spd ON t.client_id=spd.Client_Id
+AND t.eor_employee_id=spd.Eor_Employee_Id AND t.rule_id=spd.Rule_Id
+JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.client_id=sp.Client_Id AND t.eor_employee_id=sp.Eor_Employee_Id
+AND t.rule_id=sp.rule_id
+WHERE spd.client_id IS NULL)
 
-FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
-FULL OUTER JOIN CapsPay.Sick_Time_Accrual_Processed_Data_Repair spd ON spd.Eor_Employee_Id = sp.Eor_Employee_Id
-LEFT JOIN CapsPay.Eo_Eor_Employee empsp ON empsp.Eor_Employee_Id = sp.Eor_Employee_Id AND empsp.Is_Deleted=0
-LEFT JOIN CapsPay.Eo_Eor_Employee_Master empmsp ON empmsp.Eor_Employee_Master_Id = empsp.Eor_Employee_Master_Id
-LEFT JOIN CapsPay.Eo_Eor_Employee empspd ON empspd.Eor_Employee_Id = spd.Eor_Employee_Id AND empspd.Is_Deleted=0
-LEFT JOIN CapsPay.Eo_Eor_Employee_Master empmspd ON empmspd.Eor_Employee_Master_Id = empspd.Eor_Employee_Master_Id
-INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ISNULL(sp.Client_Id,spd.Client_Id)
-AND spd.Client_Id = sp.Client_Id AND spd.Rule_Id = sp.rule_id
-WHERE sp.rule_id=5
-AND (ISNULL(sp.Total_Worked_Hours,0)!=ISNULL(spd.Total_Worked_Hours,0)
-OR ISNULL(sp.Total_Sick_Time_Availble,0)!=ISNULL(spd.Total_Sick_Time_Availble,0)
-OR ISNULL(sp.Total_Sick_Time_Taken,0)!=ISNULL(spd.Total_Sick_Time_Taken,0)
-OR ISNULL(sp.prev_year_sick_time_available,0)!=ISNULL(spd.Prev_Year_Sick_Time_Available,0)
-OR ISNULL(sp.Is_Eligible,0)!=ISNULL(spd.Is_Eligible,0)))
+DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data
+WHERE Pool_Accrual_Id IN (
+SELECT DISTINCT sp.Pool_Accrual_Id
+FROM #tmp_impcated_gross_ids t
+LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair spd ON t.Client_Sick_Time_Pool_Id=spd.Client_Sick_Time_Pool_Id
+AND t.eor_employee_id=spd.Eor_Employee_Id AND t.rule_id=spd.Rule_Id
+JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp ON t.Client_Sick_Time_Pool_Id=sp.Client_Sick_Time_Pool_Id AND t.eor_employee_id=sp.Eor_Employee_Id
+AND t.rule_id=sp.rule_id
+WHERE spd.Client_Sick_Time_Pool_Id IS NULL)
+
+DELETE FROM CapsPay.Sick_Time_Accrual_Processed_Data
+WHERE Employee_Accrual_Id IN (SELECT DISTINCT sp.Employee_Accrual_Id
+FROM #tmp_impcated_gross_ids t
+JOIN CapsPay.Sick_Time_Accrual_Processed_Data_Repair spd ON t.client_id=spd.Client_Id
+AND t.eor_employee_id=spd.Eor_Employee_Id AND t.rule_id=spd.Rule_Id
+JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON t.client_id=sp.Client_Id AND t.eor_employee_id=sp.Eor_Employee_Id
+AND t.rule_id=sp.rule_id)
+
+DELETE FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data
+WHERE Pool_Accrual_Id IN (
+SELECT DISTINCT sp.Pool_Accrual_Id
+FROM #tmp_impcated_gross_ids t
+JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair spd ON t.Client_Sick_Time_Pool_Id=spd.Client_Sick_Time_Pool_Id
+AND t.eor_employee_id=spd.Eor_Employee_Id AND t.rule_id=spd.Rule_Id
+JOIN CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp ON t.Client_Sick_Time_Pool_Id=sp.Client_Sick_Time_Pool_Id AND t.eor_employee_id=sp.Eor_Employee_Id
+AND t.rule_id=sp.rule_id)
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
 (
@@ -258,8 +267,7 @@ SELECT     spd.Client_Id,
     spd.All_Years_Worked_Hours,
     spd.First_Worked_Date
 FROM CapsPay.Sick_Time_Accrual_Processed_Data_Repair spd
-LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.Client_Id = spd.Client_Id AND sp.Eor_Employee_Id = spd.Eor_Employee_Id AND sp.rule_id = spd.Rule_Id
-WHERE spd.rule_id=5 AND sp.Employee_Accrual_Id IS NOT NULL
+WHERE spd.rule_id=5
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
 (
@@ -307,5 +315,99 @@ SELECT     spd.Client_Id,
     spd.All_Years_Worked_Hours,
     spd.First_Worked_Date
 FROM CapsPay.Sick_Time_Accrual_Processed_Data_Repair spd
-LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON sp.Client_Id = spd.Client_Id AND sp.Eor_Employee_Id = spd.Eor_Employee_Id AND sp.rule_id = spd.Rule_Id
-WHERE spd.rule_id=5 AND sp.Employee_Accrual_Id IS NOT NULL
+WHERE spd.rule_id=5
+
+
+INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
+(
+    Client_Sick_Time_Pool_Id,
+    Eor_Employee_Id,
+    Work_State,
+    City,
+    Total_Worked_Hours,
+    Total_Sick_Time_Availble,
+    Total_Sick_Time_Taken,
+    Last_Worked_Date,
+    Last_Paid_Date,
+    Rehire_Date,
+    Last_Run_Date,
+    Num_Worked_Days,
+    Is_Eligible,
+    prev_year_sick_time_available,
+    partial_hours,
+    rule_id,
+    is_deleted,
+    processed_week_number,
+    All_Years_Worked_Hours,
+    First_Worked_Date
+)
+SELECT Client_Sick_Time_Pool_Id,
+    Eor_Employee_Id,
+    Work_State,
+    City,
+    Total_Worked_Hours,
+    Total_Sick_Time_Availble,
+    Total_Sick_Time_Taken,
+    Last_Worked_Date,
+    Last_Paid_Date,
+    Rehire_Date,
+    Last_Run_Date,
+    Num_Worked_Days,
+    Is_Eligible,
+    prev_year_sick_time_available,
+    partial_hours,
+    rule_id,
+    is_deleted,
+    processed_week_number,
+    All_Years_Worked_Hours,
+    First_Worked_Date
+FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair
+WHERE rule_id=5
+
+INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_Data
+(
+    Client_Sick_Time_Pool_Id,
+    Eor_Employee_Id,
+    Work_State,
+    City,
+    Total_Worked_Hours,
+    Total_Sick_Time_Availble,
+    Total_Sick_Time_Taken,
+    Last_Worked_Date,
+    Last_Paid_Date,
+    Rehire_Date,
+    Last_Run_Date,
+    Num_Worked_Days,
+    Is_Eligible,
+    prev_year_sick_time_available,
+    partial_hours,
+    rule_id,
+    is_deleted,
+    processed_week_number,
+    tmp_id,
+    All_Years_Worked_Hours,
+    First_Worked_Date
+)
+SELECT Client_Sick_Time_Pool_Id,
+    Eor_Employee_Id,
+    Work_State,
+    City,
+    Total_Worked_Hours,
+    Total_Sick_Time_Availble,
+    Total_Sick_Time_Taken,
+    Last_Worked_Date,
+    Last_Paid_Date,
+    Rehire_Date,
+    Last_Run_Date,
+    Num_Worked_Days,
+    Is_Eligible,
+    prev_year_sick_time_available,
+    partial_hours,
+    rule_id,
+    is_deleted,
+    processed_week_number,
+    tmp_id,
+    All_Years_Worked_Hours,
+    First_Worked_Date
+FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data_Repair
+WHERE rule_id=5
