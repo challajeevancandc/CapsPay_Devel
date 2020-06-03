@@ -18,6 +18,7 @@ import javax.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,6 +37,7 @@ import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
 import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
 import com.capspay.service.login.LoginService;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.AES;
@@ -56,7 +58,20 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	UserService userService;
 	
 	@Autowired
-	CommonProducer commonProducer;
+	@Qualifier("invoiceProducer")
+	CommonProducer invoiceProducer;
+	
+	@Autowired
+	@Qualifier("checksPrintProducer")
+	CommonProducer checksPrintProducer;
+	
+	@Autowired
+	@Qualifier("gtnProducer")
+	CommonProducer gtnProducer;
+	
+	@Autowired
+	@Qualifier("reportsProducer")
+	CommonProducer reportsProducer;
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -65,7 +80,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		UserDto userDto = new UserDto();
 		loginDetails.setPassword(CommonUtil.Decrypt(loginDetails.getPassword()));
 		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
-		commonProducer.sendToQueue("Login success");
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -80,6 +94,43 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			logger.error("Login failed");
 		}
 		return userDto;
+	}
+	
+	@RequestMapping(value = "/loginController/test", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String test(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> login");
+		// calling email send service.
+		invoiceProducer.sendToQueue("high priority message", "login", Priority.VERYHIGH);
+		return "Success";
+	}
+	
+	@RequestMapping(value = "/loginController/test1", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String test1(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> login");
+		// calling email send service.
+		checksPrintProducer.sendToQueue("low priority message", "GTN", Priority.LOW);
+			
+		return "Success";
+	}
+	@RequestMapping(value = "/loginController/test2", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String test2(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> login");
+		// calling email send service.
+		reportsProducer.sendToQueue("high priority message", "login", Priority.VERYHIGH);
+		return "Success";
+	}
+	
+	@RequestMapping(value = "/loginController/test3", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public String test3(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> login");
+		// calling email send service.
+		gtnProducer.sendToQueue("low priority message", "GTN", Priority.LOW);
+			
+		return "Success";
 	}
 	
 	@RequestMapping(value = "/loginController/oktaValidate", method = RequestMethod.POST, headers = "Accept=application/json")
