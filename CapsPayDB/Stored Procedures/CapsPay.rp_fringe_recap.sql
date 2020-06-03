@@ -850,7 +850,7 @@ AS
               UNION ALL
               SELECT     #tmpkeys.idinvoice,
                          #tmpkeys.idtimecard_header,
-                         COALESCE(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
+                         ISNULL(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                          #tmpkeys.idunionlocal,
                          --tce.Schedule_Occupation_Id AS idScheduleOccupation,
                          #tmpkeys.min_work_date,
@@ -876,7 +876,7 @@ AS
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
-                COALESCE(#tmpkeys.idclient_prod_job_num, 0),
+                ISNULL(#tmpkeys.idclient_prod_job_num, 0),
                 #tmpkeys.idunionlocal,
                 --tce.Schedule_Occupation_Id,
                 #tmpkeys.min_work_date,
@@ -888,7 +888,7 @@ AS
               UNION ALL
               SELECT     #tmpkeys.idinvoice,
                          #tmpkeys.idtimecard_header,
-                         COALESCE(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
+                         ISNULL(#tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                          #tmpkeys.idunionlocal,
                          --tco.Schedule_Occupation_Id AS idScheduleOccupation,
                          #tmpkeys.min_work_date,
@@ -912,7 +912,7 @@ AS
               GROUP      BY
                 #tmpkeys.idinvoice,
                 #tmpkeys.idtimecard_header,
-                COALESCE(#tmpkeys.idclient_prod_job_num, 0),
+                ISNULL(#tmpkeys.idclient_prod_job_num, 0),
                 #tmpkeys.idunionlocal,
                 --tco.Schedule_Occupation_Id,
                 #tmpkeys.min_work_date,
@@ -1001,7 +1001,7 @@ AS
                  0 AS fee_handling
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Billing_Tax taxes ON #tmpkeys.idtimecard_header = taxes.timecard_header_id
-                                                          AND #tmpkeys.idclient_prod_job_num = COALESCE(taxes.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
+                                                          AND #tmpkeys.idclient_prod_job_num = ISNULL(taxes.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
                                                           AND taxes.is_deleted = 0
       INNER JOIN Capspay.Pr_Tax_Type taxType ON taxes.tax_type_id = taxType.tax_type_id
       WHERE      (@P_Work_State IS NULL
@@ -1058,7 +1058,7 @@ AS
                  SUM(ISNULL(wc.amount, 0)) AS fee_wcomp
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Billing_Workers_Comp wc ON #tmpkeys.idtimecard_header = wc.timecard_header_id
-                                                                AND #tmpkeys.idclient_prod_job_num = COALESCE(wc.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
+                                                                AND #tmpkeys.idclient_prod_job_num = ISNULL(wc.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
                                                                 AND wc.is_deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR CASE
@@ -1114,7 +1114,7 @@ AS
                  SUM(ISNULL(ded.amount, 0)) AS fee_adv
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Billing_Deduction ded ON #tmpkeys.idtimecard_header = ded.timecard_header_id
-                                                              AND #tmpkeys.idclient_prod_job_num = COALESCE(ded.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
+                                                              AND #tmpkeys.idclient_prod_job_num = ISNULL(ded.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
                                                               AND ded.is_deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR CASE
@@ -1508,7 +1508,7 @@ AS
       --  ------------------
       --  output table
       --  ------------------
-      CREATE TABLE #tresult
+           CREATE TABLE #tresult
         (
            aggregate_by        VARCHAR(50),
            aggregate_by_value  VARCHAR(100),
@@ -1564,6 +1564,72 @@ AS
            logo_path           VARCHAR(8000)
         )
 
+		-----------------------------------------------------------
+			  SELECT billing.idtimecard_header,
+                         billing.idclient_prod_job_num,
+                         billing.idunionlocal,
+                         NULL AS billing_states,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fica, 0))) AS tax_FICA,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fui, 0))) AS tax_FUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sui, 0))) AS tax_SUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
+                         + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling,
+						 ISNULL(billing.is_tax_relief,0) AS is_tax_relief
+                 INTO #temp_1  FROM   #tmpbilling billing
+                  GROUP  BY
+                   billing.idtimecard_header,
+                   billing.idclient_prod_job_num,
+                   billing.idunionlocal,
+				   ISNULL(billing.is_tax_relief,0)
+		-----------------------------------------------------------
+		SELECT pcGross.idtimecard_header,
+                         pcGross.idclient_prod_job_num,
+                         pcGross.idunionlocal,
+                         --pcGross.idScheduleOccupation,
+                         MIN(pcGross.min_work_date) AS min_work_date,
+                         MAX(pcGross.max_work_date) AS max_work_date,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.taxable_gross, 0))) AS taxable_gross,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.nontaxable_gross, 0))) AS nontaxable_gross,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.corp_gross, 0))) AS corp_gross,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.vac_gross, 0))) AS vac_gross,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.total_gross, 0))) AS total_gross
+                  INTO #temp_2 FROM   #tmpgross pcGross
+                  GROUP  BY
+                   pcGross.idtimecard_header,
+                   pcGross.idclient_prod_job_num,
+                   pcGross.idunionlocal
+                 --pcGross.idScheduleOccupation
+         ----------------------------------------------------------
+		  SELECT billing.idinvoice,
+                         billing.idclient_prod_job_num,
+                         billing.aggregate_by,
+                         billing.aggregate_by_value,
+                         billing.fee_description,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fica, 0))) AS tax_FICA,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fui, 0))) AS tax_FUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sui, 0))) AS tax_SUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
+                         + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
+                  INTO #temp_3 FROM   #tmpbatchfees billing
+                  GROUP  BY
+                   billing.idinvoice,
+                   billing.idclient_prod_job_num,
+                   billing.fee_description,
+                   billing.aggregate_by,
+                   billing.aggregate_by_value
+	-------------------------------------------------------------------
       INSERT #tresult
       SELECT     @P_Aggregate_By AS aggregate_by,
                  #fragg.aggregate_by_value,
@@ -1715,52 +1781,16 @@ AS
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
       INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
-      INNER JOIN Capspay.Ax_Office office ON COALESCE(inv_grp.invoice_office_id, batch.invoice_office_id) = office.office_id
+      INNER JOIN Capspay.Ax_Office office ON ISNULL(inv_grp.invoice_office_id, batch.invoice_office_id) = office.office_id
       INNER JOIN Capspay.Aa_Eor eor ON inv_grp.eor_id = eor.eor_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON #tmpkeys.idclient_prod_job_num = cliProd.client_prod_job_num_id
                                                            AND cliProd.is_deleted = 0
       LEFT JOIN  Capspay.Ax_Union_Local unionlocal ON #tmpkeys.idunionlocal = unionlocal.union_local_id
                                                       AND unionlocal.is_deleted = 0
-      LEFT JOIN  (SELECT billing.idtimecard_header,
-                         billing.idclient_prod_job_num,
-                         billing.idunionlocal,
-                         NULL AS billing_states,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fica, 0))) AS tax_FICA,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fui, 0))) AS tax_FUI,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sui, 0))) AS tax_SUI,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
-                         + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
-                  FROM   #tmpbilling billing
-                  GROUP  BY
-                   billing.idtimecard_header,
-                   billing.idclient_prod_job_num,
-                   billing.idunionlocal) billing ON #tmpkeys.idtimecard_header = billing.idtimecard_header
+      LEFT JOIN #temp_1 billing ON #tmpkeys.idtimecard_header = billing.idtimecard_header
                                                     AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(billing.idclient_prod_job_num, 0)
                                                     AND ISNULL(#tmpkeys.idunionlocal, 0) = ISNULL(billing.idunionlocal, 0)
-      LEFT JOIN  (SELECT pcGross.idtimecard_header,
-                         pcGross.idclient_prod_job_num,
-                         pcGross.idunionlocal,
-                         --pcGross.idScheduleOccupation,
-                         MIN(pcGross.min_work_date) AS min_work_date,
-                         MAX(pcGross.max_work_date) AS max_work_date,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.taxable_gross, 0))) AS taxable_gross,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.nontaxable_gross, 0))) AS nontaxable_gross,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.corp_gross, 0))) AS corp_gross,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.vac_gross, 0))) AS vac_gross,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(pcGross.total_gross, 0))) AS total_gross
-                  FROM   #tmpgross pcGross
-                  GROUP  BY
-                   pcGross.idtimecard_header,
-                   pcGross.idclient_prod_job_num,
-                   pcGross.idunionlocal
-                 --pcGross.idScheduleOccupation
-                 ) pcGross ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
+      LEFT JOIN #temp_2 pcGross ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
                               AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(pcGross.idclient_prod_job_num, 0)
                               AND ISNULL(#tmpkeys.idunionlocal, 0) = ISNULL(pcGross.idunionlocal, 0)
       --AND ISNULL(#tmpkeys.idScheduleOccupation,0) = ISNULL(pcGross.idScheduleOccupation,0)
@@ -1879,30 +1909,9 @@ AS
                      ''
                    ELSE
                      eor.logo_path
-                 END AS logo_path
-      FROM       (SELECT billing.idinvoice,
-                         billing.idclient_prod_job_num,
-                         billing.aggregate_by,
-                         billing.aggregate_by_value,
-                         billing.fee_description,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fica, 0))) AS tax_FICA,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fui, 0))) AS tax_FUI,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sui, 0))) AS tax_SUI,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
-                         + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
-                  FROM   #tmpbatchfees billing
-                  GROUP  BY
-                   billing.idinvoice,
-                   billing.idclient_prod_job_num,
-                   billing.fee_description,
-                   billing.aggregate_by,
-                   billing.aggregate_by_value) billing
+                 END AS logo_path,
+				 0 AS is_tax_relief
+      FROM #temp_3 billing
       INNER JOIN Capspay.Pr_Invoice inv ON billing.idinvoice = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
