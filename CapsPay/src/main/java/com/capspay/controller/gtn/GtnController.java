@@ -19,6 +19,7 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,11 +31,14 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -56,6 +60,14 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	GtnService gtnService;
 	
+	@Autowired
+	@Qualifier("checksPrintProducer")
+	CommonProducer checksPrintProducer;
+	
+	@Autowired
+	@Qualifier("reportsProducer")
+	CommonProducer reportsProducer;
+	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
@@ -75,9 +87,9 @@ public class GtnController  extends ErrorHandlingController {
 			PreInvoiceAuditDto preInvoice = new PreInvoiceAuditDto();
 			
 			//Create invoice details
-			preInvoice = preInvoiceAuditService.performGtnProcess(batchId, updateUser, isPensionAdjustment);
+			preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
 			
-			preInvoice.setUserId(updateUser.toString());
+			/*preInvoice.setUserId(updateUser.toString());
 			preInvoice.setInvoiceGroupStatus(RUNNING);
 			preInvoice.setStatus(RUNNING);
 			
@@ -93,10 +105,10 @@ public class GtnController  extends ErrorHandlingController {
 			if (preInvoice.getStatus().equals(PROCESSED)) {
 				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
 			}
-			preInvoice.setIsFinalized(1);
+			preInvoice.setIsFinalized(1);*/
 			return preInvoice;
 		} else {
-			return preInvoiceAuditService.performGtnProcess(batchId, updateUser, 0);
+			return preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, 0);
 		}
 	}
 	
@@ -124,8 +136,9 @@ public class GtnController  extends ErrorHandlingController {
 	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		preInvoiceAudit = encodeClass(PreInvoiceAuditDto.class, preInvoiceAudit);
-		submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
-		preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
+		//submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
+		reportsProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAudit), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
+		//preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
 	}
 	
@@ -169,47 +182,7 @@ public class GtnController  extends ErrorHandlingController {
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
-		List<Long> invoiceGroupIds = new ArrayList<Long>();
-		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
-		
-		for (PrintJobDto printJobDto : printJobs) {
-			printJobDto.setPrintType(PrintType.CHECK);
-			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
-		}
-		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
-		printJobs = checkPrintService.printChecks(printJobs);
-		logger.info("Re-generating Reports after checks printed");
-		for (PrintJobDto job : printJobs) {
-			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
-				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
-				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
-				invoiceData.setReportGroupId((int) job.getReportGroupId());
-				invoiceData.setProjectId(job.getProjectId());
-				invoiceData.setIsCheckReissue(job.getCheckReissue());
-				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
-				invoiceData.setEorId((int) job.getEorId());
-				try {
-					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
-					submitReportService.generateReports(invoiceData, true);
-					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-			else {
-				if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
-					if (duplicateCheckNumberErrorMessage.length() > 0) {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
-					} else {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
-					}
-				}
-			}
-		}
-		if(duplicateCheckNumberErrorMessage.length() > 0) {
-			throw new Exception(duplicateCheckNumberErrorMessage.toString());
-		}
+		checksPrintProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH);
 		return printJobs;
 	}
 	

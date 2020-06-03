@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+       xsi:schemaLocation="
+            http://www.springframework.org/schema/beans
+                http://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.springframework.org/schema/context
+                http://www.springframework.org/schema/context/spring-context.xsd
+            http://www.springframework.org/schema/rabbit
+                http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+
+    <import resource="queue-common.xml"/>
+   
+    <rabbit:template exchange="report_exchange" routing-key="reportQueue" id="amqpTemplateRep" connection-factory="connectionFactory"/>
+ 	<rabbit:template exchange="report_exchange" routing-key="gtnQueue" id="amqpTemplate" connection-factory="connectionFactory"/>
+	
+	<rabbit:template exchange="report_exchange" routing-key="invoiceQueue" id="amqpTemplateInvoice" connection-factory="connectionFactory"/>
+	
+	<rabbit:template exchange="report_exchange" routing-key="checksPrintQueue" id="amqpTemplateChecksPrint" connection-factory="connectionFactory"/>
+	
+    <bean id="gtnProducer" class="com.capspay.queue.rabbit.GtnProducer">
+        <property name="amqpTemplate" ref="amqpTemplate"/>
+        <property name="connectionFactory" ref="connectionFactory"/>
+        <property name="admin" ref="admin"/>
+    </bean>
+    <bean id="checksPrintProducer" class="com.capspay.queue.rabbit.ChecksPrintProducer">
+        <property name="amqpTemplateChecksPrint" ref="amqpTemplateChecksPrint"/>
+    </bean>
+    
+    <bean id="invoiceProducer" class="com.capspay.queue.rabbit.InvoiceProducer">
+        <property name="amqpTemplateInvoice" ref="amqpTemplateInvoice"/>
+    </bean>
+  
+    <bean id="reportsProducer" class="com.capspay.queue.rabbit.ReportsProducer">
+        <property name="amqpTemplateRep" ref="amqpTemplateRep"/>
+    </bean>
+    
+  
+
+</beans>

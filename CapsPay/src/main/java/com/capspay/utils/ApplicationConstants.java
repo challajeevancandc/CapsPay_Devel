@@ -97,5 +97,9 @@ public class ApplicationConstants {
 	public static final String  CREDIT_TYPE_ALL="all";
 	public static final String  CREDIT_TYPE_NONE="none";
 	public static final String FORGOT_PWD_MESSAGE="We have sent you an email to your registered email Id";
+	public static final String QUEUE_TYPE_GTN="GTN";
+	public static final String QUEUE_TYPE_CHKPRINT="CHKPRINT";
+	public static final String QUEUE_TYPE_INVOICE="INVOICE";
+	public static final String QUEUE_TYPE_RPT="RPT";
 	
 }

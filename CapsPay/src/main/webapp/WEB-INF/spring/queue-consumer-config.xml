@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:rabbit="http://www.springframework.org/schema/rabbit"
+	xsi:schemaLocation="
+            http://www.springframework.org/schema/beans
+                http://www.springframework.org/schema/beans/spring-beans.xsd
+            http://www.springframework.org/schema/context
+                http://www.springframework.org/schema/context/spring-context.xsd
+            http://www.springframework.org/schema/rabbit
+                http://www.springframework.org/schema/rabbit/spring-rabbit.xsd">
+
+	<import resource="queue-common.xml" />
+
+	
+
+
+	<bean id="gtnMessageListener"
+	class="com.capspay.queue.rabbit.GtnMessageListener" />
+	<bean id="invoiceMessageListener"
+		class="com.capspay.queue.rabbit.InvoiceMessageListener" />
+	<bean id="checksPrintMessageListener"
+		class="com.capspay.queue.rabbit.ChecksPrintMessageListener" />
+	<bean id="reportMessageListener"
+		class="com.capspay.queue.rabbit.ReportMessageListener"  />
+
+	<rabbit:listener-container 
+		connection-factory="connectionFactory" 
+		acknowledge="manual" prefetch="1"  >
+		<rabbit:listener queues="gtnQueue" ref="gtnMessageListener" response-routing-key="gtnQueue" />
+		<rabbit:listener queues="gtnQueue" ref="invoiceMessageListener" response-routing-key="invoiceQueue"/>
+		<rabbit:listener queues="gtnQueue" ref="checksPrintMessageListener" response-routing-key="checksPrintQueue"/>
+		<rabbit:listener queues="gtnQueue"  ref="reportMessageListener" response-routing-key="reportQueue" />
+	</rabbit:listener-container>
+
+
+</beans>
