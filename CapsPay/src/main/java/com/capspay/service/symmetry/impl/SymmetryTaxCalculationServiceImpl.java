@@ -1406,7 +1406,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
-				residentStateTax.setTaxGrossWages(correctTaxable);
+				//residentStateTax.setTaxGrossWages(correctTaxable);
 
 				// As per #7826 changes are adding
 				if (ORstateW4Status) {
