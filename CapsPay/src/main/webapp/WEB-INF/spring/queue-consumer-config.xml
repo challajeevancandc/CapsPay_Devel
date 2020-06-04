@@ -27,11 +27,11 @@
 
 	<rabbit:listener-container 
 		connection-factory="connectionFactory" 
-		acknowledge="manual" prefetch="1"  >
-		<rabbit:listener queues="gtnQueue" ref="gtnMessageListener" response-routing-key="gtnQueue" />
-		<rabbit:listener queues="gtnQueue" ref="invoiceMessageListener" response-routing-key="invoiceQueue"/>
-		<rabbit:listener queues="gtnQueue" ref="checksPrintMessageListener" response-routing-key="checksPrintQueue"/>
-		<rabbit:listener queues="gtnQueue"  ref="reportMessageListener" response-routing-key="reportQueue" />
+		acknowledge="manual" prefetch="2" concurrency="4" >
+		<rabbit:listener queues="gtnQueue" ref="gtnMessageListener"  />
+		<rabbit:listener queues="gtnQueue" ref="invoiceMessageListener" />
+		<rabbit:listener queues="gtnQueue" ref="checksPrintMessageListener" />
+		<rabbit:listener queues="gtnQueue"  ref="reportMessageListener"  />
 	</rabbit:listener-container>
 
 

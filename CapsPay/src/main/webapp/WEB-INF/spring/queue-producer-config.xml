@@ -24,20 +24,8 @@
     <bean id="gtnProducer" class="com.capspay.queue.rabbit.GtnProducer">
         <property name="amqpTemplate" ref="amqpTemplate"/>
         <property name="connectionFactory" ref="connectionFactory"/>
-        <property name="admin" ref="admin"/>
+        <property name="queueLogDao" ref="queueLogDao"></property>
     </bean>
-    <bean id="checksPrintProducer" class="com.capspay.queue.rabbit.ChecksPrintProducer">
-        <property name="amqpTemplateChecksPrint" ref="amqpTemplateChecksPrint"/>
-    </bean>
-    
-    <bean id="invoiceProducer" class="com.capspay.queue.rabbit.InvoiceProducer">
-        <property name="amqpTemplateInvoice" ref="amqpTemplateInvoice"/>
-    </bean>
-  
-    <bean id="reportsProducer" class="com.capspay.queue.rabbit.ReportsProducer">
-        <property name="amqpTemplateRep" ref="amqpTemplateRep"/>
-    </bean>
-    
-  
+    <bean  id="queueLogDao" class="com.capspay.dao.system.impl.QueueLogDaoImpl"/>
 
 </beans>

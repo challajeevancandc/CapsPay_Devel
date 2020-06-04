@@ -57,21 +57,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@Autowired
 	UserService userService;
 	
-	@Autowired
-	@Qualifier("invoiceProducer")
-	CommonProducer invoiceProducer;
-	
-	@Autowired
-	@Qualifier("checksPrintProducer")
-	CommonProducer checksPrintProducer;
 	
 	@Autowired
 	@Qualifier("gtnProducer")
 	CommonProducer gtnProducer;
 	
-	@Autowired
-	@Qualifier("reportsProducer")
-	CommonProducer reportsProducer;
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -96,32 +86,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		return userDto;
 	}
 	
-	@RequestMapping(value = "/loginController/test", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public String test(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		logger.info("LoginController -> login");
-		// calling email send service.
-		invoiceProducer.sendToQueue("high priority message", "login", Priority.VERYHIGH);
-		return "Success";
-	}
-	
-	@RequestMapping(value = "/loginController/test1", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public String test1(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		logger.info("LoginController -> login");
-		// calling email send service.
-		checksPrintProducer.sendToQueue("low priority message", "GTN", Priority.LOW);
-			
-		return "Success";
-	}
-	@RequestMapping(value = "/loginController/test2", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public String test2(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		logger.info("LoginController -> login");
-		// calling email send service.
-		reportsProducer.sendToQueue("high priority message", "login", Priority.VERYHIGH);
-		return "Success";
-	}
 	
 	@RequestMapping(value = "/loginController/test3", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody

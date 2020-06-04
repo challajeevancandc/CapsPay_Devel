@@ -1,10 +1,15 @@
 package com.capspay.queue.rabbit;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -16,11 +21,15 @@ import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.GtnConstants;
+import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
 public class ConsumeTypeService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(ConsumeTypeService.class);
 
 	@Autowired
 	PreInvoiceAuditService preInvoiceAuditService;
@@ -33,6 +42,11 @@ public class ConsumeTypeService {
 
 	@Autowired
 	GtnCheckPrintService gtnCheckPrintService;
+	
+	
+	@Autowired
+	private GtnCheckPrintService checkPrintService;
+	
 
 
 	public void processConsumerByType(String type, String str)throws Exception {
@@ -48,10 +62,11 @@ public class ConsumeTypeService {
 
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
 			PreInvoiceAuditDto preInvoice = mapper.readValue(str, PreInvoiceAuditDto.class) ;
-			preInvoice = submitReportService.generateReports(preInvoice, false);
+			submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
+			preInvoice = submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 			List<PrintJobDto> printJobs = mapper.readValue(str, new TypeReference<List<PrintJobDto>>() {}) ;
-			gtnCheckPrintService.printChecksFromQueue(printJobs);
+			this.printChecks(printJobs);
 		} else {
 
 		}
@@ -78,6 +93,51 @@ public class ConsumeTypeService {
 				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
 			}
 			preInvoice.setIsFinalized(1);
+		}
+	}
+	
+	private void printChecks(List<PrintJobDto> printJobs) throws Exception {
+
+		List<Long> invoiceGroupIds = new ArrayList<Long>();
+		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
+		
+		for (PrintJobDto printJobDto : printJobs) {
+			printJobDto.setPrintType(PrintType.CHECK);
+			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
+		}
+		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
+		printJobs = checkPrintService.printChecks(printJobs);
+		logger.info("Re-generating Reports after checks printed");
+		for (PrintJobDto job : printJobs) {
+			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
+				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
+				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
+				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
+				invoiceData.setReportGroupId((int) job.getReportGroupId());
+				invoiceData.setProjectId(job.getProjectId());
+				invoiceData.setIsCheckReissue(job.getCheckReissue());
+				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
+				invoiceData.setEorId((int) job.getEorId());
+				try {
+					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
+					submitReportService.generateReports(invoiceData, true);
+					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+			else {
+				if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
+					if (duplicateCheckNumberErrorMessage.length() > 0) {
+						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
+					} else {
+						duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
+					}
+				}
+			}
+		}
+		if(duplicateCheckNumberErrorMessage.length() > 0) {
+			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
 	}
 

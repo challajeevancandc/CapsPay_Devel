@@ -60,13 +60,10 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	GtnService gtnService;
 	
-	@Autowired
-	@Qualifier("checksPrintProducer")
-	CommonProducer checksPrintProducer;
 	
 	@Autowired
-	@Qualifier("reportsProducer")
-	CommonProducer reportsProducer;
+	@Qualifier("gtnProducer")
+	CommonProducer gtnProducer;
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -137,7 +134,7 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> generateReports");
 		preInvoiceAudit = encodeClass(PreInvoiceAuditDto.class, preInvoiceAudit);
 		//submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
-		reportsProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAudit), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
+		gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAudit), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
 		//preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
 		return preInvoiceAudit;
 	}
@@ -182,7 +179,7 @@ public class GtnController  extends ErrorHandlingController {
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
-		checksPrintProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH);
+		gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH);
 		return printJobs;
 	}
 	

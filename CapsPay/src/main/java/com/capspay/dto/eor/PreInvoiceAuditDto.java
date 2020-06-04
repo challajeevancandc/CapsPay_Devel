@@ -87,7 +87,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer clientParentOrgId;
 	private Integer clientParentId;
 	private String jobId;
-	
+	private boolean isAutomated;
 	
 	
 	
@@ -635,5 +635,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.jobId = jobId;
 	}
 
-	
+	public boolean isAutomated() {
+		return isAutomated;
+	}
+
+	public void setAutomated(boolean isAutomated) {
+		this.isAutomated = isAutomated;
+	}
 }

@@ -35,17 +35,11 @@
 		</rabbit:queue-arguments>
 	</rabbit:queue>
 	
-
-
 	<rabbit:direct-exchange name="report_exchange"
 		auto-delete="false" durable="true" >
 		<rabbit:bindings>
-			<rabbit:binding queue="gtnQueue" key="reportQueue" />
 			<rabbit:binding queue="gtnQueue" key="gtnQueue" />
-			<rabbit:binding queue="gtnQueue" key="invoiceQueue" />
-			<rabbit:binding queue="gtnQueue" key="checksPrintQueue" />
 		</rabbit:bindings>
 	</rabbit:direct-exchange>
-    
 
 </beans>

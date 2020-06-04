@@ -953,7 +953,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								lastCheck = result[len1].lastCheckNumber;
 							}
 						}
-						msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
+						msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck ;//+ ' for a total value of ' + totalNetAmount
 						if (result.length == 1) {
 							if (result[0].errorMessage != null) {
 								msg = 'Check Print has been submitted for ' + result[0].countOfChecks + ' Check(s). for Invoice Group #' + result[0].invoiceGroupId + '';
