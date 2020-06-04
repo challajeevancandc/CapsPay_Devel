@@ -61,6 +61,7 @@ public class GtnConstants {
 	public static final String PAY_RATE_FLAT = "F";
 	public static final String PAY_TYPE_SUP = "SUPPLEMENTAL";
 	public static final String STATE_PR =  "PR";
+	public static final String PAY_TYPE_REG = "REGULAR";
 	
 	public static final BigDecimal NUMBER_100 = new BigDecimal(100);
 	

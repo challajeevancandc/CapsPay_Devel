@@ -409,25 +409,6 @@ AS
                   GROUP      BY
                     tax_type.[state]
                   UNION ALL
-                  SELECT 'Totals' AS Totals,
-                         0 AS sutaTaxableGross,
-                         0 AS sutaWh,
-                         SUM(sg.taxablewages) AS stateTaxableGross,
-                         0 AS stateWh,
-                         0 AS stateSDIGross,
-                         0 AS stateSDIWh,
-                         0 AS stateOtherTaxableGross,
-                         0 AS stateOtherWh,
-						 0 AS pflWh,
-                         sg.work_state AS [state],
-                         '' AS taxType,
-                         '' AS stateDescription
-                  FROM   #state_gross sg
-                  WHERE  sg.work_state IN ('FL', 'AK', 'NV', 'NH',
-                                           'SD', 'TN', 'TX', 'WA', 'WY')
-                  GROUP  BY
-                    sg.work_state
-                  UNION ALL
                   SELECT     'Totals' AS Totals,
                              SUM(CASE
                                    WHEN tax_type.is_employer = 1
