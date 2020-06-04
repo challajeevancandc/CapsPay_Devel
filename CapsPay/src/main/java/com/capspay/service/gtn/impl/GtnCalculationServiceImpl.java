@@ -9,6 +9,9 @@ import static com.capspay.utils.GtnConstants.TAX_CODE_FIT;
 import static com.capspay.utils.GtnConstants.TAX_CODE_FUTA;
 import static com.capspay.utils.GtnConstants.TAX_CODE_MEDICARE;
 import static com.capspay.utils.GtnConstants.TAX_CODE_SIT;
+import static com.capspay.utils.GtnConstants.PAY_TYPE_REG;
+import static com.capspay.utils.GtnConstants.PAY_TYPE_SUP;
+import static com.capspay.utils.GtnConstants.PERCENTAGE_CALCULATION;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -49,6 +52,7 @@ import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
 import com.capspay.dto.gtn.GtnGrossData;
+import com.capspay.dto.gtn.GtnGrossDataDetail;
 import com.capspay.dto.gtn.GtnGrossYtdData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
@@ -780,6 +784,45 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("saveEorTax - Started");
 		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
 
+		if (eorTaxList != null && !eorTaxList.isEmpty() && gtnData.getNumberOfNonWhStates() > 0) {
+			for (GtnGrossDataDetail	locationGrossDetail : gtnData.getLocationGrossDetails()) {
+				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
+					String locationCode = locationGrossDetail.getLocationCode().substring(0, 2);
+					for (GtnCalculatedTaxData eorTax : eorTaxList) {
+						if (!eorTax.getTaxId().contains("-SIT-")) {
+							continue;
+						} else if (eorTax.getTaxId().contains("-SIT-") && (locationCode.equals(eorTax.getTaxGeoCode().substring(0, 2)))) {
+							continue;
+						}
+						
+						GtnCalculatedTaxData taxData = new GtnCalculatedTaxData();
+						taxData.setTaxId(locationCode + TAX_CODE_SIT);
+						taxData.setTaxGeoCode(locationGrossDetail.getLocationCode());
+						taxData.setTaxGrossWages(locationGrossDetail.getWages());
+						taxData.setTaxGrossSubjectWages(locationGrossDetail.getWages());
+						taxData.setTaxSubjectWages(locationGrossDetail.getWages());
+						taxData.setTaxAmount(BigDecimal.ZERO);
+						taxData.setTaxDescription(gtnData.getApplicableTaxList().get(taxData.getTaxId()));
+						if (locationGrossDetail.getIsSupplementalPay() == 0) {
+							taxData.setTaxPayType(PAY_TYPE_REG);
+						} else {
+							taxData.setTaxPayType(PAY_TYPE_SUP);
+						}
+						taxData.setTaxPercentage(BigDecimal.ZERO);
+						taxData.setCalcBy(PERCENTAGE_CALCULATION);
+						taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
+						if (locationCode.equals(gtnData.getResStateCode())) {
+							taxData.setIsCourtesyTax(1);
+						} else {
+							taxData.setIsCourtesyTax(0);
+						}
+						eorTaxList.add(taxData);
+						break;
+					}
+				}
+			}
+		}
+		
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
@@ -808,7 +851,7 @@ import com.symmetry.ste.FederalFilingStatus;
 								&& !GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2)))) {
 					// Exclude Non-withholding state taxes (SIT)
 					if (!GtnServiceHelper.stateHasSwt(eorTax.getTaxGeoCode().substring(0, 2)) || isOptOut == 1) {
-						continue;
+						//continue;
 					}
 				}
 				
@@ -828,6 +871,10 @@ import com.symmetry.ste.FederalFilingStatus;
 					tax.setAmount(eorTax.getTaxAmount());
 					tax.setTaxableAmount(eorTax.getTaxGrossSubjectWages());
 					tax.setAmountCalculatedOn(eorTax.getTaxSubjectWages());
+					
+					if (eorTax.getTaxId().contains("-SIT-") && (eorTax.getIsCourtesyTax() != null && eorTax.getIsCourtesyTax() == 1)) {
+						tax.setAmountCalculatedOn(eorTax.getTaxGrossWages());
+					}
 
 					if (eorTax.getTaxAmount().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxGrossSubjectWages().compareTo(BigDecimal.ZERO) == 0 && eorTax.getTaxId().contains("-SIT-")) {
 						tax.setTaxableAmount(eorTax.getTaxGrossWages());
