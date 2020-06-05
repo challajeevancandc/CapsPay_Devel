@@ -14,17 +14,17 @@
 
     <import resource="queue-common.xml"/>
    
-    <rabbit:template exchange="report_exchange" routing-key="reportQueue" id="amqpTemplateRep" connection-factory="connectionFactory"/>
  	<rabbit:template exchange="report_exchange" routing-key="gtnQueue" id="amqpTemplate" connection-factory="connectionFactory"/>
+    <!-- <rabbit:template exchange="report_exchange" routing-key="reportQueue" id="amqpTemplateRep" connection-factory="connectionFactory"/>
 	
 	<rabbit:template exchange="report_exchange" routing-key="invoiceQueue" id="amqpTemplateInvoice" connection-factory="connectionFactory"/>
 	
 	<rabbit:template exchange="report_exchange" routing-key="checksPrintQueue" id="amqpTemplateChecksPrint" connection-factory="connectionFactory"/>
-	
+	 -->
     <bean id="gtnProducer" class="com.capspay.queue.rabbit.GtnProducer">
         <property name="amqpTemplate" ref="amqpTemplate"/>
         <property name="connectionFactory" ref="connectionFactory"/>
-        <property name="queueLogDao" ref="queueLogDao"></property>
+        <property name="queueLogDao" ref="queueLogDao"/>
     </bean>
     <bean  id="queueLogDao" class="com.capspay.dao.system.impl.QueueLogDaoImpl"/>
 

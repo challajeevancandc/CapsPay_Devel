@@ -133,9 +133,14 @@ public class GtnController  extends ErrorHandlingController {
 	public PreInvoiceAuditDto generateReports(@RequestBody PreInvoiceAuditDto preInvoiceAudit) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		preInvoiceAudit = encodeClass(PreInvoiceAuditDto.class, preInvoiceAudit);
-		//submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
-		gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAudit), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
-		//preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
+		submitReportService.updateInvoiceStatusAsRunning(preInvoiceAudit.getInvoiceGroupId(), false, preInvoiceAudit.getUpdateUser());
+		try {
+			gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAudit), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
+		} catch (Exception e) {
+			submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
+			preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
+		}
+		
 		return preInvoiceAudit;
 	}
 	
@@ -179,6 +184,9 @@ public class GtnController  extends ErrorHandlingController {
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> printChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
+		for(PrintJobDto PrintJobDto : printJobs) {
+			submitReportService.updateInvoiceStatusAsRunning(PrintJobDto.getInvoiceGroupId(), false, PrintJobDto.getUserId());
+		}
 		gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH);
 		return printJobs;
 	}

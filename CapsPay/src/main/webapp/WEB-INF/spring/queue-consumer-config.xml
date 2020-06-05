@@ -27,7 +27,7 @@
 
 	<rabbit:listener-container 
 		connection-factory="connectionFactory" 
-		acknowledge="manual" prefetch="2" concurrency="4" >
+		acknowledge="none" prefetch="2" concurrency="4" >
 		<rabbit:listener queues="gtnQueue" ref="gtnMessageListener"  />
 		<rabbit:listener queues="gtnQueue" ref="invoiceMessageListener" />
 		<rabbit:listener queues="gtnQueue" ref="checksPrintMessageListener" />

@@ -23,7 +23,7 @@ public class InvoiceMessageListener implements MessageListener  {
 	
 	@Override
 	public void onMessage(Message message) {
-		System.out.println("Start : " + new Date().toLocaleString());
+		System.out.println("Start InvoiceMessageListener : " + new Date().toLocaleString());
 		String type = message.getMessageProperties().getHeaders().get("type")+"" ;
 		String messageId = message.getMessageProperties().getHeaders().get("messageId")+"";
 		String str = new String(message.getBody());

@@ -480,25 +480,38 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				result.setStatus(RUNNING);
 			} else {
 				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 1);
-				
-				if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
-				} else {
-					// undelete recoup Deductions
-					if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-						preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
-					}
-					result.setStatus(PROCESSED);
+				PreInvoiceAuditDto queueDto = new PreInvoiceAuditDto();
+				queueDto.setClientId(clientId);
+				queueDto.setUpdateUser(updateUser);
+				queueDto.setInvoiceGroupId(invoiceGroupId);
+				queueDto.setEorId(eorId);
+				queueDto.setPayDate(payDate);
+				gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL);
 				}
-				
-				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-					runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
-				}
-				
-				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
-			}
 		}
 		return result;
+	}
+	
+	@Override
+	public void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
+		
+		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
+		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
+		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
+		} else {
+			// undelete recoup Deductions
+			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+				preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
+			}
+			result.setStatus(PROCESSED);
+		}
+		
+		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
+			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
+		}
+		
+		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 	}
 	
 	public void runReports(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception {

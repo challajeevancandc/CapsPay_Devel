@@ -87,15 +87,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	}
 	
 	
-	@RequestMapping(value = "/loginController/test3", method = RequestMethod.POST, headers = "Accept=application/json")
-	@ResponseBody
-	public String test3(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		logger.info("LoginController -> login");
-		// calling email send service.
-		gtnProducer.sendToQueue("low priority message", "GTN", Priority.LOW);
-			
-		return "Success";
-	}
 	
 	@RequestMapping(value = "/loginController/oktaValidate", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody

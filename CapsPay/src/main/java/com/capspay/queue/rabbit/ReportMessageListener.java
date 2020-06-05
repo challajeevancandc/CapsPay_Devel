@@ -30,7 +30,7 @@ public class ReportMessageListener implements MessageListener {
 	@Override
 	public void onMessage(Message message) throws NullPointerException{
 		String str = new String(message.getBody());
-		System.out.println(message.getMessageProperties().getHeaders().get("test") + "Got message to RabbitMQMessageListener1 : " + str);
+		System.out.println( "Got message to ReportMessageListener : " + str);
 		String messageId = message.getMessageProperties().getHeaders().get("messageId")+"";
 		String type = message.getMessageProperties().getHeaders().get("type")+"" ;
     	try {

@@ -25,7 +25,7 @@ public class GtnMessageListener implements MessageListener {
 
 	@Override
 	public void onMessage(Message message) {
-		System.out.println("Start : " + new Date().toLocaleString());
+		System.out.println("Start GtnMessageListener : " + new Date().toLocaleString());
 		String str = new String(message.getBody());
 		String messageId = message.getMessageProperties().getHeaders().get("messageId")+"";
 		System.out.println("  Got message: " + str);

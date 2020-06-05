@@ -40,4 +40,7 @@ public interface PreInvoiceAuditService {
 
 	void runAfterGtnProcessFromConsumer(GtnBatchInfoDto batchInfo, PreInvoiceAuditDto result, Integer updateUser)
 			throws Exception;
+
+	void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate)
+			throws Exception;
 }
