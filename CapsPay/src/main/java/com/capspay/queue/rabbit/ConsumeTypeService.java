@@ -78,6 +78,8 @@ public class ConsumeTypeService {
 			PreInvoiceAuditDto preInvoice = mapper.readValue(str, PreInvoiceAuditDto.class) ;
 			submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
 			preInvoice = submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
+			User user = userDao.loadUserById(preInvoice.getUpdateUser());
+			emailService.sendEmail(user.getEmail(), null, "CapsPay Message", " Report generation processed for " + preInvoice.getInvoiceGroupId());
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 			List<PrintJobDto> printJobs = mapper.readValue(str, new TypeReference<List<PrintJobDto>>() {}) ;
 			this.printChecks(printJobs);
