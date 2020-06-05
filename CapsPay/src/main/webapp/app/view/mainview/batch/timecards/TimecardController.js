@@ -716,7 +716,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", btn, Ext.MessageBox.ERROR);
 					return;
 				}
-				Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+				//Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				var textTitle = me.lookupReference('titleInfo').html;
 				me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
@@ -770,8 +770,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} else if (result.status == "Open") {
 						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {
-						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+						//msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+						msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
 					}
+					
 					Ext.Msg.show({
 						title : 'Info',
 						msg : msg,

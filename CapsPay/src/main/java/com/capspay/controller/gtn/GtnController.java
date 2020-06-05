@@ -79,14 +79,25 @@ public class GtnController  extends ErrorHandlingController {
 		// preInvoiceAuditService.updateTimecardGrossDefaults(batchId); 
 		int isPensionAdjustment = 0;
 		isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
-		
+		boolean queueStatus = true;
+		PreInvoiceAuditDto preInvoice = null;
+		if(queueStatus) {
+			 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
+		} else {
+			preInvoice = this.preInvoice(batchId, updateUser, isPensionAdjustment);
+		}
+		return preInvoice;
+			
+	}
+	
+	private PreInvoiceAuditDto preInvoice(Long batchId, Integer updateUser , int isPensionAdjustment)throws Exception {
 		if (isPensionAdjustment == 1) {
 			PreInvoiceAuditDto preInvoice = new PreInvoiceAuditDto();
 			
 			//Create invoice details
-			preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
+			preInvoice = preInvoiceAuditService.performGtnProcess(batchId, updateUser, isPensionAdjustment);
 			
-			/*preInvoice.setUserId(updateUser.toString());
+			preInvoice.setUserId(updateUser.toString());
 			preInvoice.setInvoiceGroupStatus(RUNNING);
 			preInvoice.setStatus(RUNNING);
 			
@@ -102,10 +113,10 @@ public class GtnController  extends ErrorHandlingController {
 			if (preInvoice.getStatus().equals(PROCESSED)) {
 				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
 			}
-			preInvoice.setIsFinalized(1);*/
+			preInvoice.setIsFinalized(1);
 			return preInvoice;
 		} else {
-			return preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, 0);
+			return preInvoiceAuditService.performGtnProcess(batchId, updateUser, 0);
 		}
 	}
 	

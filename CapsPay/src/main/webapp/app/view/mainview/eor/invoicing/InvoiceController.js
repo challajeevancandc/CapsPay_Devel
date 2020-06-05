@@ -923,7 +923,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				invoiceStore.commit();
 			}
 
-			Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
+			//Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
 			me.enableDisablebuttons(null);
 			Ext.Ajax.request({
 				url : 'gtnController/printChecks',
@@ -945,7 +945,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var len1 = result.length - 1;
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
-								msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
+								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " you will recieve email notification once it is Completed";
+								//msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								count += result[i].countOfChecks;
 								copies += result[i].copies;
 								totalNetAmount = result[i].totalNetAmount;
@@ -956,9 +957,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						//msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck ;//+ ' for a total value of ' + totalNetAmount
 						if (result.length == 1) {
 							if (result[0].errorMessage != null) {
-								msg = 'Check Print has been submitted for ' + result[0].countOfChecks + ' Check(s). for Invoice Group #' + result[0].invoiceGroupId + '';
+								msg = 'Check Print will processed for Invoice Group #' + result[0].invoiceGroupId + '';
 							}
 						}
+						
 						Ext.Msg.show({
 							title : 'Printing',
 							msg : msg,

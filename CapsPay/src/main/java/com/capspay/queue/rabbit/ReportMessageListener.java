@@ -7,12 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.capspay.dao.system.QueueLogDao;
-import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.QueueLogVO;
-import com.capspay.service.eor.PreInvoiceAuditService;
-import com.capspay.service.reports.SubmitReportService;
-import com.capspay.utils.ApplicationConstants;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 @Component
@@ -21,8 +16,7 @@ public class ReportMessageListener implements MessageListener {
 	@Autowired
 	ConsumeTypeService consumeTypeService;
 
-	@Autowired
-	PreInvoiceAuditService preInvoiceAuditService;
+	
 
 	@Autowired
 	QueueLogDao queueLogDao;

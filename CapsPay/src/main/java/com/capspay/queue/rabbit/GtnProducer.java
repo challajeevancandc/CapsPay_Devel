@@ -22,15 +22,9 @@ public class GtnProducer extends CommonProducer {
 	
 	CachingConnectionFactory connectionFactory ;
 	
-    //private RabbitAdmin admin;
     
     private QueueLogDao queueLogDao;
 	
-    
-//    @Required
-//	public void setAdmin(RabbitAdmin admin) {
-//		this.admin = admin;
-//	}
     
     @Required
    	public void setQueueLogDao(QueueLogDao queueLogDao) {
@@ -64,18 +58,26 @@ public class GtnProducer extends CommonProducer {
 		System.out.println(messageProperties.getPriority());
 		
 		Message message = new Message(obj.getBytes(), messageProperties);
-//		if(messagesCount != null && messagesCount > 50000) {
-//			throw new Exception("Queue is Full ");
-//		}
+		/*if(messagesCount != null && messagesCount > 50000) {
+			throw new Exception("Queue is Full ");
+		}*/
 		amqpTemplate.send(message);
 		System.out.println("Sent message from GtnProducer.");
 	}
-//	public Integer getCounts(){
-//		Properties props;
-//		Integer messageCount;
-//		props = admin.getQueueProperties("gtnQueue");
-//		messageCount = Integer.parseInt(props.get("QUEUE_MESSAGE_COUNT").toString());
-//		System.out.println("gtnQueue "  + " has " + messageCount + " messages");
-//		return messageCount;
-//	}
+
+	@Override
+	public boolean checkRabbitStatus() throws Exception {
+		int connection = 0;
+		try {
+			//connection = connectionFactory.getConnectionCachesize();
+			
+		} catch (Exception e) {
+			return false;
+		}
+		if(connection == 0) {
+			return false;
+		} else {
+			return true;
+		}
+	}
 }
