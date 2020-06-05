@@ -174,6 +174,9 @@ BEGIN
             IF OBJECT_ID('tempdb..#temp_sq2') IS NOT NULL
     DROP TABLE #temp_sq2;
 
+	            IF OBJECT_ID('tempdb..#temp_sq3') IS NOT NULL
+    DROP TABLE #temp_sq3;
+
              
             IF OBJECT_ID('tempdb..#tmp_fr_quantity_GROSS') IS NOT NULL
     DROP TABLE #tmp_fr_quantity_GROSS;
@@ -531,8 +534,8 @@ BEGIN
         eor_employee_id        INT,
         ssn                    VARCHAR(10),
         employee_name          VARCHAR(120),
-        schedule_occupation_id INT,
-        job_desc               VARCHAR(255),
+		schedule_occupation_id INT,
+		job_desc               VARCHAR(255),
         g_hours                DECIMAL(9, 2),
         g_gross                DECIMAL(20, 6),
         fed_id                 VARCHAR(11),
@@ -549,8 +552,13 @@ BEGIN
         benefit_group          VARCHAR(10),
         is_negative_adjustment BIT,
         fringe_effective_date  DATE,
-            client_id              INT,
-            signatory_number        VARCHAR(10),
+        client_id              INT,
+        signatory_number        VARCHAR(10),
+		employee_last_name     VARCHAR(50),
+		employee_first_name    VARCHAR(50),
+		employee_mid_name      VARCHAR(2),
+		occ_code               VARCHAR(20),
+		dga_agree_code         VARCHAR(20),
         row_num                INT              
     );
 
@@ -603,8 +611,13 @@ BEGIN
                             CONVERT(VARCHAR(100), NULL) AS benefit_group,
                             isnull(tcha.is_negative_adjustment, 0) AS is_negative_adjustment,
                             CONVERT(DATE, NULL) fringe_effective_date,
-                                                cl.Client_Id,
-                                                '' AS signatory_number
+                            cl.Client_Id,
+                            '' AS signatory_number,         
+							emp_m.Last_Name  AS						employee_last_name, 
+							emp_m.First_Name AS   					employee_first_name,
+							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
+							sched_occ.Occ_Code			AS 			occ_code,           
+							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -736,7 +749,12 @@ BEGIN
                             isnull(tcha.is_negative_adjustment, 0),
                             CONVERT(DATE, NULL) fringe_effective_date,
                                                 cl.Client_Id,
-                                                '' AS signatory_number
+                                                '' AS signatory_number,
+                            emp_m.Last_Name  AS						employee_last_name, 
+							emp_m.First_Name AS   					employee_first_name,
+							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
+							sched_occ.Occ_Code			AS 			occ_code,           
+							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -858,7 +876,12 @@ BEGIN
                             isnull(tcha.is_negative_adjustment, 0),
                             CONVERT(DATE, NULL) fringe_effective_date,
                                                 cl.Client_Id,
-                                                '' AS signatory_number
+                                                '' AS signatory_number,
+                            emp_m.Last_Name  AS						employee_last_name, 
+							emp_m.First_Name AS   					employee_first_name,
+							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
+							sched_occ.Occ_Code			AS 			occ_code,           
+							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -980,7 +1003,12 @@ BEGIN
                             isnull(tcha.is_negative_adjustment, 0),
                             CONVERT(DATE, NULL) fringe_effective_date,
                             cl.Client_Id,
-                            '' AS signatory_number
+                            '' AS signatory_number,
+							emp_m.Last_Name  AS						employee_last_name, 
+							emp_m.First_Name AS   					employee_first_name,
+							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
+							sched_occ.Occ_Code			AS 			occ_code,           
+							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
@@ -1775,8 +1803,13 @@ SELECT                              tcf.timecard_header_id,
                         tcg.fringe_effective_date,
                         tcg.contract_id,
                         tcg.union_local_id,
-                                    tcg.client_id,
-                                    tcg.signatory_number
+                        tcg.client_id,
+                        tcg.signatory_number,
+						tcg.employee_last_name,
+						tcg.employee_first_name,
+						tcg.employee_mid_name,
+						tcg.occ_code,
+						tcg.dga_agree_code
                 FROM   #tmp_gross_lines tcg
                 GROUP  BY
                 timecard_header_id,
@@ -1807,8 +1840,13 @@ SELECT                              tcf.timecard_header_id,
                 tcg.fringe_effective_date,
                 tcg.contract_id,
                 tcg.union_local_id,
-                            tcg.client_id,
-                            tcg.signatory_number) gross
+                tcg.client_id,
+                tcg.signatory_number,
+				tcg.employee_last_name,
+				tcg.employee_first_name,
+				tcg.employee_mid_name,
+				tcg.occ_code,
+				tcg.dga_agree_code) gross
     INNER JOIN #tmp_ded d ON d.batch_id = gross.batch_id
                             AND d.timecard_header_id = gross.timecard_header_id
                             AND d.eor_employee_id = gross.eor_employee_id
@@ -1968,7 +2006,7 @@ SELECT                              tcf.timecard_header_id,
                 cont.contract_name,
                 eor.corp_name,
                 cl.client_name,
-                '' AS proj_name,
+                proj.proj_name AS proj_name,
                 CASE
                 WHEN @P_Aggregate_By IN ('Invoice', 'Employee') THEN
                     ig.pay_date
@@ -1978,7 +2016,7 @@ SELECT                              tcf.timecard_header_id,
                 ofc.process_center_name,
                 cl.fein_number,
                 emp.Eor_Employee_Id AS eor_employee_id,
-                CONVERT(VARCHAR(20), NULL) AS ssn,
+                CONVERT(VARCHAR(20), emp_m.ssn) AS ssn,
                 CONVERT(VARCHAR(200), NULL) AS employee_name,
                 tcf.Schedule_Occupation_Id AS Schedule_Occupation_Id,
                 CONVERT(VARCHAR(255), NULL) AS job_desc,
@@ -2010,7 +2048,14 @@ SELECT                              tcf.timecard_header_id,
                 CONVERT(DECIMAL(18, 2), 0) AS IAP,
                 max_fringe_effective_date.fringe_effective_date AS fringe_effective_date,
                 cont.Contract_Id AS contract_id,
-                un_cont.Union_Local_Id AS union_local_id
+                un_cont.Union_Local_Id AS union_local_id,
+				CONVERT(VARCHAR(20), NULL) AS signatory_number,
+				cl.Client_Id AS client_id,
+				emp_m.last_name AS  employee_last_name,
+				emp_m.first_name AS employee_first_name,
+				ISNULL(emp_m.Middle_Initial,'') AS middleName,
+				sched_occ.Occ_Code AS occ_code,
+				ISNULL(cont.DGA_Agreement_Code,'') AS dga_agree_code
     INTO       #tmp_fringe_results 
     FROM       #tmp_tch_keys tchk
     INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tchk.timecard_header_id
@@ -2120,7 +2165,21 @@ SELECT                              tcf.timecard_header_id,
     emp.Eor_Employee_Id,
     tcf.Schedule_Occupation_Id,
     cont.Contract_Id,
-    un_cont.Union_Local_Id;
+    un_cont.Union_Local_Id,
+	proj.proj_name,
+	cl.Client_Id,
+	emp_m.last_name,
+	emp_m.first_name,
+	ISNULL(emp_m.Middle_Initial,''),
+	CONVERT(VARCHAR(20), emp_m.ssn),
+	sched_occ.Occ_Code,
+	ISNULL(cont.DGA_Agreement_Code,'')
+
+    UPDATE frngeresults SET frngeresults.signatory_number = ISNULL(cbgrp.Benefit_Grp_Id,'')
+        FROM #tmp_fringe_results frngeresults
+        INNER JOIN CapsPay.Cl_Client_Benefit_Grp cbgrp ON cbgrp.Client_Id = frngeresults.client_id AND cbgrp.Is_Deleted = 0
+        INNER JOIN CapsPay.Cc_Benefit_Group bg ON bg.Benefit_Group_Id = cbgrp.Benefit_Group_Id
+        WHERE  bg.Benefit_Group='DGA' AND bg.Is_Deleted=0
 
     SELECT *
     INTO   #tmp_results
@@ -2187,8 +2246,13 @@ SELECT                              tcf.timecard_header_id,
                     tcg.fringe_effective_date,
                     tcg.contract_id,
                     tcg.union_local_id,
-                                tcg.client_id,
-                                tcg.signatory_number
+                    tcg.client_id,
+                    tcg.signatory_number,
+					tcg.employee_last_name,
+					tcg.employee_first_name,
+					tcg.employee_mid_name,
+					tcg.occ_code,
+					tcg.dga_agree_code
             FROM      #tmp_gross_results tcg
             LEFT JOIN #tmp_inv_batches invb ON invb.invoice_num = tcg.invoice_num
             GROUP     BY
@@ -2240,8 +2304,13 @@ SELECT                              tcf.timecard_header_id,
             tcg.fringe_effective_date,
             tcg.contract_id,
             tcg.union_local_id,
-                    tcg.client_id,
-                    tcg.signatory_number
+            tcg.client_id,
+            tcg.signatory_number,
+			tcg.employee_last_name,
+			tcg.employee_first_name,
+			tcg.employee_mid_name,
+			tcg.occ_code,
+			tcg.dga_agree_code
             UNION ALL
             --fringes
             SELECT record_type,
@@ -2290,10 +2359,14 @@ SELECT                              tcf.timecard_header_id,
                     fringe_effective_date,
                     contract_id,
                     union_local_id,
-                                NULL AS client_id,
-                                NULL AS signatory_number
+                    client_id,
+                    signatory_number,
+					employee_last_name,
+					employee_first_name,
+					middleName,
+					occ_code,
+					dga_agree_code
             FROM   #tmp_fringe_results) AS a;
-			
                   
     UPDATE #tmp_results
     SET    pay_units = tcfp.pension_hours
@@ -2371,14 +2444,14 @@ SELECT                              tcf.timecard_header_id,
                             "Invoice Date",                
                             Invoice, 
                             Batch)
-                SELECT     DISTINCT
-                            CASE WHEN @P_Eor_Id = 1 THEN 'CAPS PAYROLL LLC' ELSE 'NEW PAYROLL ASSOCIATES LLC ' END AS payrollco,
+                               SELECT     DISTINCT
+                            CASE WHEN 1 = 1 THEN 'CAPS PAYROLL LLC' ELSE 'NEW PAYROLL ASSOCIATES LLC ' END AS payrollco,
                             empdtl.signatory_number,
                             CASE WHEN @P_ShowSSN = 'true' THEN empdtl.ssn ELSE CONCAT('xxxxx', SUBSTRING(empdtl.ssn, 6, 4)) END AS cempno,
-                            em.Last_Name clname,
-                            em.First_Name cfname,
-                            ISNULL(em.Middle_Initial,'') middleName,
-                            occ.Occ_Code,
+                            empdtl.employee_last_name AS  employee_last_name,
+                            empdtl.employee_first_name AS employee_first_name,
+                            ISNULL(empdtl.employee_mid_name,'') AS middleName,
+                            empdtl.occ_code,
                             SUBSTRING(empdtl.proj_name, 0, CHARINDEX('#', empdtl.proj_name)) proj_name,
                             empdtl.job_number cjobno,
                             '',
@@ -2398,9 +2471,9 @@ SELECT                              tcf.timecard_header_id,
                             ISNULL(diversity.fringe_amount,0) AS quallist,
                             'L',
                             ISNULL(IIF(empdtl.is_dga_vacation=0,health.fringe_amount,dgagross.fringe_amount),0) AS health,
-                            ISNULL(cont.DGA_Agreement_Code,'') AS dga_agree_code,
-                            empdtl.loan_out_corp_name,
-                            empdtl.fed_id,
+                            empdtl.dga_agree_code AS dga_agree_code,
+                            ISNULL(empdtl.loan_out_corp_name,'') AS loan_out_corp_name,
+                            ISNULL(empdtl.fed_id,'') AS fed_id,
                             ISNULL(IIF(empdtl.is_dga_vacation=0,health.display_rate,dgagross.display_rate),0) AS healthrate,
                             '',
                             ISNULL(erpension.display_rate,0) AS erpensionrate,
@@ -2478,16 +2551,76 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(Commercial.contract_id,0) = ISNULL(empdtl.contract_id,0)
                     AND ISNULL(Commercial.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND Commercial.record_type = '02-feedtot' AND Commercial.fringe_type_desc LIKE '%Commercial%'
-                    INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.SSN = empdtl.ssn 
-                    INNER JOIN CapsPay.Hg_Schedule_Occupation occ ON occ.Schedule_Occupation_Id = empdtl.schedule_occupation_id
-					LEFT JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = empdtl.contract_id
                     WHERE  
                     empdtl.record_type = '01-empdtl'
                     AND ((@V_Fring_Count = 0
 					AND (empdtl.dues != 0.00
                         OR empdtl.deductions_401k != 0.00
                         OR empdtl.iap != 0.00))
-                OR @V_Fring_Count != 0); 
+                OR @V_Fring_Count != 0)
+
+				UNION ALL
+				 
+				SELECT 	DISTINCT
+                            CASE WHEN 1 = 1 THEN 'CAPS PAYROLL LLC' ELSE 'NEW PAYROLL ASSOCIATES LLC ' END AS payrollco,
+                            results.signatory_number,
+                            CASE WHEN @P_ShowSSN = 'true' THEN results.ssn ELSE CONCAT('xxxxx', SUBSTRING(results.ssn, 6, 4)) END AS cempno,
+                            results.employee_last_name AS  employee_last_name,
+                            results.employee_first_name AS employee_first_name,
+                            ISNULL(results.employee_mid_name,'') AS middleName,
+                            results.occ_code AS occ_code,
+                            SUBSTRING(results.proj_name, 0, CHARINDEX('#', results.proj_name)) proj_name,
+                            results.job_number cjobno,
+                            '',
+                            '',
+                            '',
+                            'V' AS earnigsCode,
+                            '',
+                            '',
+                            FORMAT(CAST(results.work_start_date AS date),'MM/dd/yyyy') AS dworkstart,
+                            FORMAT(CAST(results.work_end_date AS date),'MM/dd/yyyy') AS dworkend,
+                            results.emp_days ndays,
+                            0  salary,
+                            0,
+                            0,
+                            0 AS trainingtrust,
+                            'L',
+                            0 AS quallist,
+                            'L',
+                            results.fringe_amount AS health,
+                            ISNULL(results.dga_agree_code,'') AS dga_agree_code,
+                            ISNULL(results.loan_out_corp_name,'') AS loan_out_corp_name ,
+                            ISNULL(results.fed_id,'') AS fed_id,
+                            results.display_rate AS healthrate,
+                            '',
+                            0 AS erpensionrate,
+                            0 AS ciaf,
+                            CASE 'Invoice'
+                            WHEN 'Invoice' THEN
+                                FORMAT(CAST(results.check_date AS date),'MM/dd/yyyy')
+                            ELSE
+                                NULL
+                            END AS pay_date,
+                            results.invoice_num,
+                            CASE 'Invoice'
+                            WHEN 'Invoice' THEN
+                                results.batch_id
+                            ELSE
+                                NULL
+                            END AS batch
+				FROM #tmp_results results 
+				WHERE is_dga_vacation = 1 AND record_type = '02-feedtot'
+				AND NOT EXISTS (SELECT 1 
+								FROM #tmp_results rslts 
+								WHERE ISNULL(rslts.batch_id,0) = ISNULL(results.batch_id,0)
+                    AND ISNULL(rslts.eor_employee_id,0) = ISNULL(results.eor_employee_id,0)
+                    AND ISNULL(rslts.schedule_occupation_id,0) = ISNULL(results.schedule_occupation_id,0)
+                    AND ISNULL(rslts.is_dga_vacation,0) = ISNULL(results.is_dga_vacation,0)
+                    AND ISNULL(rslts.rate_group,'') = ISNULL(results.rate_group,'')
+                    AND ISNULL(rslts.is_negative_adjustment,0) = ISNULL(results.is_negative_adjustment,0)
+                    AND ISNULL(rslts.contract_id,0) = ISNULL(results.contract_id,0)
+                    AND ISNULL(rslts.union_local_id,0) = ISNULL(results.union_local_id,0)
+					AND results.record_type = '01-empdtl') 
                               
       
 IF ( @P_Rptfmt = 'CSV' )
