@@ -83,6 +83,11 @@ public class ConsumeTypeService {
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 			List<PrintJobDto> printJobs = mapper.readValue(str, new TypeReference<List<PrintJobDto>>() {}) ;
 			this.printChecks(printJobs);
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
+			PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(str, PreInvoiceAuditDto.class);
+			preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
+			User user = userDao.loadUserById(invoiceGroupDto.getUpdateUser());
+			emailService.sendEmail(user.getEmail(), null, "CapsPay Message", " Rerun invoice processed for " + invoiceGroupDto.getInvoiceGroupId());
 		} else {
 
 		}

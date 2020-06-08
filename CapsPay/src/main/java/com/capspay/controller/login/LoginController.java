@@ -58,9 +58,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	UserService userService;
 	
 	
-	@Autowired
-	@Qualifier("gtnProducer")
-	CommonProducer gtnProducer;
 	
 	
 	@RequestMapping(value = "/loginController/login", method = RequestMethod.POST, headers = "Accept=application/json")

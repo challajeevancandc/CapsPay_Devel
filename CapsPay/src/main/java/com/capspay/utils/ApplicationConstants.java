@@ -100,6 +100,7 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_GTN="GTN";
 	public static final String QUEUE_TYPE_CHKPRINT="CHKPRINT";
 	public static final String QUEUE_TYPE_INVOICE="INVOICE";
+	public static final String QUEUE_TYPE_RERUNGTN="RERUNGTN";
 	public static final String QUEUE_TYPE_RPT="RPT";
 	
 }
