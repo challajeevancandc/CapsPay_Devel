@@ -321,7 +321,8 @@ AS
            pc_addr_state             VARCHAR(50),
            pc_addr_zip               VARCHAR(50),
            pc_country                VARCHAR(50),
-           pc_phone                  VARCHAR(50)
+           pc_phone                  VARCHAR(50),
+		   is_tax_relief             BIT NULL
         )
 
       CREATE TABLE #tresult
@@ -416,6 +417,7 @@ AS
            pc_addr_zip           VARCHAR(50),
            pc_country            VARCHAR(50),
            pc_phone              VARCHAR(50),
+		   is_tax_relief         BIT NULL,
            parameters            VARCHAR(500)
         )
 
@@ -1045,7 +1047,8 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone)
+                   pc_phone,
+				   is_tax_relief)
       SELECT    DISTINCT
                 'Earnings' AS record_type,
                 (CASE
@@ -1323,7 +1326,8 @@ AS
                 e.office_addr_state AS pc_addr_state,
                 e.office_addr_zip AS pc_addr_zip,
                 e.office_addr_country AS pc_country,
-                e.office_phone AS pc_phone
+                e.office_phone AS pc_phone,
+				0 AS is_tax_relief
       FROM      #stt_earnings e
       LEFT JOIN Capspay.Eo_Eor_Employee_Address eoa ON e.ideor_employee = eoa.eor_employee_id
                                                        AND eoa.is_latest = 1
@@ -1497,7 +1501,8 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone)
+                   pc_phone,
+				   is_tax_relief)
       SELECT    'Billing' AS record_type,
                 (CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -1724,7 +1729,8 @@ AS
                 b.office_addr_state AS pc_addr_state,
                 b.office_addr_zip AS pc_addr_zip,
                 b.office_addr_country AS pc_country,
-                b.office_phone AS pc_phone
+                b.office_phone AS pc_phone,
+				btax.is_tax_relief AS is_tax_relief
       FROM      #stt_billings b
       LEFT JOIN Capspay.Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = b.idtimecard_header
                                               AND Tc_Timecard_Header.is_deleted = 0
@@ -1792,6 +1798,8 @@ AS
                                                   AND Hg_Schedule_Occupation.is_deleted = 0
       LEFT JOIN Capspay.Cf_Fee_Type ON Cf_Fee_Type.fee_type_id = b.idfee_type
       LEFT JOIN Capspay.Cc_Overhead_Type ON Cc_Overhead_Type.overhead_type_id = Cf_Fee_Type.overhead_type_id
+	  LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax ON b.idtimecard_billing = btax.Timecard_Billing_Tax_Id
+                                                 AND btax.is_deleted = 0
       WHERE     (COALESCE(@P_Eor, '') = ''
                   OR @P_Eor = b.ideor)
                 AND (COALESCE(@P_Invoice_Date_From, '') = ''
@@ -1894,7 +1902,8 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone)
+                   pc_phone,
+				   is_tax_relief)
       SELECT    'Fringe' AS record_type,
                 (CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -2121,7 +2130,8 @@ AS
                 f.office_addr_state AS pc_addr_state,
                 f.office_addr_zip AS pc_addr_zip,
                 f.office_addr_country AS pc_country,
-                f.office_phone AS pc_phone
+                f.office_phone AS pc_phone,
+				0 AS is_tax_relief
       FROM      #stt_fringes f
       LEFT JOIN Capspay.Tc_Timecard_Header ON Tc_Timecard_Header.timecard_header_id = f.idtimecard_header
                                               AND Tc_Timecard_Header.is_deleted = 0
@@ -2295,7 +2305,8 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone)
+                   pc_phone,
+				   is_tax_relief)
       SELECT    'Billing' AS record_type,
                 (CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -2519,7 +2530,8 @@ AS
                 b.office_addr_state AS pc_addr_state,
                 b.office_addr_zip AS pc_addr_zip,
                 b.office_addr_country AS pc_country,
-                b.office_phone AS pc_phone
+                b.office_phone AS pc_phone,
+				0 AS is_tax_relief
       FROM      #stt_batch_billings b
       LEFT JOIN Capspay.Cl_Client clc ON clc.client_id = b.idclient
       LEFT JOIN Capspay.Cl_Project clp ON clp.project_id = b.idproject
@@ -2716,6 +2728,7 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
+					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    '' AS cost_code,
@@ -2797,12 +2810,14 @@ AS
                    @Logopath AS logo_path,
                    @Eor_Name AS eor_name,
                    @Username,
+				   is_tax_relief,
                    @Paramstr AS parameters
             FROM   #tworking
             WHERE  COALESCE(tk1_val, '') <> ''
             GROUP  BY
               aggregateby,
-              tk1_val_fringe
+              tk1_val_fringe,
+			  is_tax_relief
 
             DELETE FROM #tresult
             WHERE  linetotal = 0
@@ -2878,6 +2893,7 @@ AS
                     pc_addr_zip,
                     pc_country,
                     pc_phone,
+					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    CASE
@@ -2994,6 +3010,7 @@ AS
                    pc_addr_zip,
                    pc_country,
                    pc_phone,
+				   is_tax_relief,
                    @Paramstr AS parameters
             FROM   #tworking
             GROUP  BY
@@ -3038,7 +3055,8 @@ AS
               pc_addr_state,
               pc_addr_zip,
               pc_country,
-              pc_phone
+              pc_phone,
+			  is_tax_relief
 
             DELETE FROM #tresult
             WHERE  linetotal = 0
