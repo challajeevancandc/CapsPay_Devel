@@ -945,7 +945,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var len1 = result.length - 1;
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
-								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " you will recieve email notification once it is Completed";
+								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + ", completion status will be notified in an email";
 								//msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								count += result[i].countOfChecks;
 								copies += result[i].copies;

@@ -771,7 +771,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {
 						//msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-						msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+						msg = "Batch(es) " + batchId + " - Preinvoice with the invoice group " + result.invoiceGroupId + " is in progress ";
 					}
 					
 					Ext.Msg.show({
