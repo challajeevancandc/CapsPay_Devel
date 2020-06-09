@@ -4105,6 +4105,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 		if (recordCount > 0) {
+			var splitByValue = directDepositListStore.getAt(0).get('splitBy');
+			for (var i = 0; i < recordCount; i++ ) {
+				var record = directDepositListStore.getAt(i);
+				if (splitByValue != record.get('splitBy')) {
+					Helper.showMessage('Payment Alert', "Only one method can be used to divide payments. Please select all Flat or all Percentage splits.", null, Ext.MessageBox.INFO);
+					return false;
+				}
+			}
+			
 			var totalPercent = 0;
 			var limitBalance = 0;
 			var splitBy = null;
@@ -4288,10 +4297,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Helper.showMessage('Payment Alert', "An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated.<br/>Please use a different Bank Account.", null, Ext.MessageBox.INFO);
 			me.lookupReference('bankNameDD').focus();
 			return false;
-		} else if (me.checkForDifferentSplitByAmount(formFieldValues)) {
-			Ext.MessageBox.hide();
-			Helper.showMessage('Payment Alert', "Only one method can be used to divide payments. Please select all Flat or all Percentage splits.", null, Ext.MessageBox.INFO);
-			return false;
 		}
 		return true;
 	},
@@ -4303,19 +4308,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		for (var i = 0; i < recordCount; i++ ) {
 			var record = gridListStore.getAt(i);
 			if ((formFieldValues.sequence != record.get('sequence')) && (formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount'))) {
-				return true;
-			}
-		}
-		return false;
-	},
-	
-	checkForDifferentSplitByAmount : function(formFieldValues) {
-		var me = this;
-		var gridListStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
-		var recordCount = gridListStore.getCount();
-		for (var i = 0; i < recordCount; i++ ) {
-			var record = gridListStore.getAt(i);
-			if ((formFieldValues.sequence != record.get('sequence')) && (formFieldValues.splitBy != record.get('splitBy'))) {
 				return true;
 			}
 		}
