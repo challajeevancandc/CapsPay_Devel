@@ -2445,7 +2445,7 @@ SELECT                              tcf.timecard_header_id,
                             Invoice, 
                             Batch)
                                SELECT     DISTINCT
-                            CASE WHEN 1 = 1 THEN 'CAPS PAYROLL LLC' ELSE 'NEW PAYROLL ASSOCIATES LLC ' END AS payrollco,
+                            CASE WHEN @P_Eor_Id = 1 THEN 'CAPS PAYROLL LLC' ELSE 'NEW PAYROLL ASSOCIATES LLC ' END AS payrollco,
                             empdtl.signatory_number,
                             CASE WHEN @P_ShowSSN = 'true' THEN empdtl.ssn ELSE CONCAT('xxxxx', SUBSTRING(empdtl.ssn, 6, 4)) END AS cempno,
                             empdtl.employee_last_name AS  employee_last_name,
@@ -2562,7 +2562,7 @@ SELECT                              tcf.timecard_header_id,
 				UNION ALL
 				 
 				SELECT 	DISTINCT
-                            CASE WHEN 1 = 1 THEN 'CAPS PAYROLL LLC' ELSE 'NEW PAYROLL ASSOCIATES LLC ' END AS payrollco,
+                            CASE WHEN @P_Eor_Id = 1 THEN 'CAPS PAYROLL LLC' ELSE 'NEW PAYROLL ASSOCIATES LLC ' END AS payrollco,
                             results.signatory_number,
                             CASE WHEN @P_ShowSSN = 'true' THEN results.ssn ELSE CONCAT('xxxxx', SUBSTRING(results.ssn, 6, 4)) END AS cempno,
                             results.employee_last_name AS  employee_last_name,
@@ -2620,7 +2620,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(rslts.is_negative_adjustment,0) = ISNULL(results.is_negative_adjustment,0)
                     AND ISNULL(rslts.contract_id,0) = ISNULL(results.contract_id,0)
                     AND ISNULL(rslts.union_local_id,0) = ISNULL(results.union_local_id,0)
-					AND results.record_type = '01-empdtl') 
+					AND rslts.record_type = '01-empdtl') 
                               
       
 IF ( @P_Rptfmt = 'CSV' )
