@@ -64,12 +64,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 				itemId : 'isPaperlessCheckStub',
 				reference : 'isPaperlessCheckStubCb',
 				name : 'isPaperlessCheckStub'
-			}, {
-				xtype : 'button',
-				text : 'Save',
-				margin : '0 0 0 80',
-				reference : 'saveEorEmployeeDirectDeposit',
-				handler : 'onSaveEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
 			}]
 		}, {
 			xtype : 'grid',
@@ -154,6 +148,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					text : 'Add / Update',
 					reference : 'addEorEmployeeDirectDeposit',
 					handler : 'onAddUpdateEorEmployeeDirectDepositBtnClick'// onAddUpdateDDBtnClick
+				}, {
+					xtype : 'button',
+					text : 'Save',
+					margin : '0 0 0 10',
+					reference : 'saveEorEmployeeDirectDeposit',
+					handler : 'onSaveEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
 				}, {
 					xtype : 'button',
 					text : 'Clear',
