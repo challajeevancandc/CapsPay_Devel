@@ -308,7 +308,8 @@ exec rp_cost_code_fringe
               pc_addr_state VARCHAR(50),
               pc_addr_zip VARCHAR(50),
               pc_country VARCHAR(50),
-              pc_phone VARCHAR(50)
+              pc_phone VARCHAR(50),
+			  is_tax_relief BIT NULL
             );
 
 
@@ -896,7 +897,8 @@ exec rp_cost_code_fringe
                   pc_addr_state,
                   pc_addr_zip,
                   pc_country,
-                  pc_phone
+                  pc_phone,
+				  is_tax_relief
                 )
                 SELECT  'Earnings' AS record_type,
                         ( CASE WHEN @pAggregateBy = 'Invoice'
@@ -1115,7 +1117,8 @@ exec rp_cost_code_fringe
                         e.office_addr_state AS pc_addr_state,
                         e.office_addr_zip AS pc_addr_zip,
                         e.office_addr_country AS pc_country,
-                        e.office_phone AS pc_phone
+                        e.office_phone AS pc_phone,
+						0 AS is_tax_relief
                 FROM    #stt_earnings e
                         LEFT JOIN [CapsPay].ps_pay_sheet ON ps_pay_sheet.pay_sheet_id = e.idpay_sheet
                                                   AND ps_pay_sheet.is_deleted = 0
@@ -1303,7 +1306,8 @@ exec rp_cost_code_fringe
                   pc_addr_state,
                   pc_addr_zip,
                   pc_country,
-                  pc_phone
+                  pc_phone,
+				  is_tax_relief
                 )
                 SELECT  'Billing' AS record_type,
                         ( CASE WHEN @pAggregateBy = 'Invoice'
@@ -1489,7 +1493,8 @@ exec rp_cost_code_fringe
                         b.office_addr_state AS pc_addr_state,
                         b.office_addr_zip AS pc_addr_zip,
                         b.office_addr_country AS pc_country,
-                        b.office_phone AS pc_phone
+                        b.office_phone AS pc_phone,
+						btax.is_tax_relief AS is_tax_relief
                 FROM    #stt_billings b -- LEFT JOIN tFilter_eo_eor_employee_address
 -- 	ON tFilter_eo_eor_employee_address.ideor_employee = b.ideor_employee
 -- LEFT JOIN
@@ -1595,6 +1600,8 @@ exec rp_cost_code_fringe
                                                  AND cf_fee_type.is_deleted = 0
                         LEFT JOIN cc_overhead_type ON cc_overhead_type.overhead_type_id = cf_fee_type.overhead_type_id
                                                       AND cc_overhead_type.is_deleted = 0
+						LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax ON b.idtimecard_billing = btax.Timecard_Billing_Tax_Id
+                                                 AND btax.is_deleted = 0
                 WHERE   ( COALESCE(@peor, '') = ''
                           OR @peor = b.ideor
                         )
@@ -1702,7 +1709,8 @@ exec rp_cost_code_fringe
                   pc_addr_state,
                   pc_addr_zip,
                   pc_country,
-                  pc_phone
+                  pc_phone,
+				  is_tax_relief
                 )
                 SELECT  'Fringe' AS record_type,
                         ( CASE WHEN @pAggregateBy = 'Invoice'
@@ -1878,7 +1886,8 @@ exec rp_cost_code_fringe
                         f.office_addr_state AS pc_addr_state,
                         f.office_addr_zip AS pc_addr_zip,
                         f.office_addr_country AS pc_country,
-                        f.office_phone AS pc_phone
+                        f.office_phone AS pc_phone,
+						0 AS is_tax_relief
                 FROM    #stt_fringes f
                         LEFT JOIN tc_timecard_header ON tc_timecard_header.Timecard_header_Id = f.idtimecard_header
                                                         AND tc_timecard_header.is_deleted = 0
@@ -2067,7 +2076,8 @@ exec rp_cost_code_fringe
                   pc_addr_state,
                   pc_addr_zip,
                   pc_country,
-                  pc_phone
+                  pc_phone,
+				  is_tax_relief
                 )
                 SELECT  'Billing' AS record_type,
                         ( CASE WHEN @pAggregateBy = 'Invoice'
@@ -2240,7 +2250,8 @@ exec rp_cost_code_fringe
                         b.office_addr_state AS pc_addr_state,
                         b.office_addr_zip AS pc_addr_zip,
                         b.office_addr_country AS pc_country,
-                        b.office_phone AS pc_phone
+                        b.office_phone AS pc_phone,
+						0 AS is_tax_relief
                 FROM    #stt_batch_billings b
                         LEFT JOIN [CapsPay].cl_client ON cl_client.Client_Id = b.idclient
                                                AND cl_client.is_deleted = 0
@@ -2440,6 +2451,7 @@ exec rp_cost_code_fringe
                           eff_rate_denominator,
                           logo_path,
                           eor_name,
+						  is_tax_relief,
                           user_name,
                           parameters
 	                   )
@@ -2527,12 +2539,14 @@ exec rp_cost_code_fringe
                                     + COALESCE(holiday, 0)) AS eff_rate_denominator,
                                 @SWGV_logopath AS logo_path,
                                 @SWGV_eor_name AS eor_name,
+								is_tax_relief,
                                 @SWGV_username,
                                 @SWGV_paramStr AS parameters
                         FROM    #tWorking
                         WHERE   COALESCE(tk1_val, '') <> ''
                         GROUP BY aggregateby,
-                                tk1_val_fringe;
+                                tk1_val_fringe,
+								is_tax_relief;
 	  
                 DELETE  FROM #tResult
                 WHERE   LineTotal = 0;
@@ -2609,6 +2623,7 @@ exec rp_cost_code_fringe
                           pc_addr_zip,
                           pc_country,
                           pc_phone,
+						  is_tax_relief,
                           parameters
                         )
                         SELECT  aggregateby,
@@ -2727,6 +2742,7 @@ exec rp_cost_code_fringe
                                 pc_addr_zip,
                                 pc_country,
                                 pc_phone,
+								is_tax_relief,
                                 @SWGV_paramStr AS parameters
                         FROM    #tWorking
                         GROUP BY aggregateby,
@@ -2766,7 +2782,8 @@ exec rp_cost_code_fringe
                                 pc_addr_state,
                                 pc_addr_zip,
                                 pc_country,
-                                pc_phone;
+                                pc_phone,
+								is_tax_relief;
 	  
                 DELETE  FROM #tResult
                 WHERE   LineTotal = 0;
@@ -2861,6 +2878,7 @@ exec rp_cost_code_fringe
                             pc_addr_zip,
                             pc_country,
                             pc_phone,
+							is_tax_relief,
                             parameters
                     FROM    #tResult
                     ORDER BY caggregate,
