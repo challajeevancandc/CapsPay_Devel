@@ -2452,7 +2452,7 @@ SELECT                              tcf.timecard_header_id,
                             empdtl.employee_first_name AS employee_first_name,
                             ISNULL(empdtl.employee_mid_name,'') AS middleName,
                             empdtl.occ_code,
-							CASE WHEN empdtl.proj_name LIKE ('#')THEN SUBSTRING(empdtl.proj_name, 0, CHARINDEX('#', empdtl.proj_name))ELSE empdtl.proj_name END AS  proj_name,
+							CASE WHEN empdtl.proj_name LIKE ('%#%')THEN SUBSTRING(empdtl.proj_name, 0, CHARINDEX('#', empdtl.proj_name))ELSE empdtl.proj_name END AS  proj_name,
                             empdtl.job_number cjobno,
                             '',
                             '',
@@ -2497,7 +2497,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(dgagross.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
                     AND ISNULL(dgagross.is_dga_vacation,0) = ISNULL(empdtl.is_dga_vacation,0)
                     AND ISNULL(dgagross.rate_group,'') = ISNULL(empdtl.rate_group,'')
-                    AND ISNULL(dgagross.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
+                    --AND ISNULL(dgagross.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
                     AND ISNULL(dgagross.contract_id,0) = ISNULL(empdtl.contract_id,0)
                     AND ISNULL(dgagross.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND dgagross.record_type = '02-feedtot' AND dgagross.is_dga_vacation=1
@@ -2507,7 +2507,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(erpension.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
                     AND ISNULL(erpension.is_dga_vacation,0) = ISNULL(empdtl.is_dga_vacation,0)
                     AND ISNULL(erpension.rate_group,'') = ISNULL(empdtl.rate_group,'')
-                    AND ISNULL(erpension.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
+                    --AND ISNULL(erpension.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
                     AND ISNULL(erpension.contract_id,0) = ISNULL(empdtl.contract_id,0)
                     AND ISNULL(erpension.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND erpension.record_type = '02-feedtot' AND erpension.fringe_type_desc LIKE '%pension%'
@@ -2517,7 +2517,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(training.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
                     AND ISNULL(training.is_dga_vacation,0) = ISNULL(empdtl.is_dga_vacation,0)
                     AND ISNULL(training.rate_group,'') = ISNULL(empdtl.rate_group,'')
-                    AND ISNULL(training.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
+                    --AND ISNULL(training.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
                     AND ISNULL(training.contract_id,0) = ISNULL(empdtl.contract_id,0)
                     AND ISNULL(training.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND training.record_type = '02-feedtot' AND training.fringe_type_desc LIKE '%training%'
@@ -2527,7 +2527,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(diversity.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
                     AND ISNULL(diversity.is_dga_vacation,0) = ISNULL(empdtl.is_dga_vacation,0)
                     AND ISNULL(diversity.rate_group,'') = ISNULL(empdtl.rate_group,'')
-                    AND ISNULL(diversity.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
+                    --AND ISNULL(diversity.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
                     AND ISNULL(diversity.contract_id,0) = ISNULL(empdtl.contract_id,0)
                     AND ISNULL(diversity.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND diversity.record_type = '02-feedtot' AND diversity.fringe_type_desc LIKE '%Diversity%'
@@ -2537,7 +2537,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(Health.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
                     AND ISNULL(Health.is_dga_vacation,0) = ISNULL(empdtl.is_dga_vacation,0)
                     AND ISNULL(Health.rate_group,'') = ISNULL(empdtl.rate_group,'')
-                    AND ISNULL(Health.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
+                    --AND ISNULL(Health.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
                     AND ISNULL(Health.contract_id,0) = ISNULL(empdtl.contract_id,0)
                     AND ISNULL(Health.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND Health.record_type = '02-feedtot' AND Health.fringe_type_desc LIKE '%Health%'
@@ -2547,7 +2547,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(Commercial.schedule_occupation_id,0) = ISNULL(empdtl.schedule_occupation_id,0)
                     AND ISNULL(Commercial.is_dga_vacation,0) = ISNULL(empdtl.is_dga_vacation,0)
                     AND ISNULL(Commercial.rate_group,'') = ISNULL(empdtl.rate_group,'')
-                    AND ISNULL(Commercial.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
+                    --AND ISNULL(Commercial.is_negative_adjustment,0) = ISNULL(empdtl.is_negative_adjustment,0)
                     AND ISNULL(Commercial.contract_id,0) = ISNULL(empdtl.contract_id,0)
                     AND ISNULL(Commercial.union_local_id,0) = ISNULL(empdtl.union_local_id,0)
                     AND Commercial.record_type = '02-feedtot' AND Commercial.fringe_type_desc LIKE '%Commercial%'
@@ -2569,7 +2569,7 @@ SELECT                              tcf.timecard_header_id,
                             results.employee_first_name AS employee_first_name,
                             ISNULL(results.employee_mid_name,'') AS middleName,
                             results.occ_code AS occ_code,
-							CASE WHEN results.proj_name LIKE ('#')THEN SUBSTRING(results.proj_name, 0, CHARINDEX('#', results.proj_name))ELSE results.proj_name END AS  proj_name,
+							CASE WHEN results.proj_name LIKE ('%#%')THEN SUBSTRING(results.proj_name, 0, CHARINDEX('#', results.proj_name))ELSE results.proj_name END AS  proj_name,
                             results.job_number cjobno,
                             '',
                             '',
@@ -2590,7 +2590,7 @@ SELECT                              tcf.timecard_header_id,
                             results.fringe_amount AS health,
                             ISNULL(results.dga_agree_code,'') AS dga_agree_code,
                             ISNULL(results.loan_out_corp_name,'') AS loan_out_corp_name ,
-                            ISNULL(results.fed_id,'') AS fed_id,
+                            ISNULL(results.fed_id,'')  AS fed_id,
                             results.display_rate AS healthrate,
                             '',
                             0 AS erpensionrate,
@@ -2617,7 +2617,7 @@ SELECT                              tcf.timecard_header_id,
                     AND ISNULL(rslts.schedule_occupation_id,0) = ISNULL(results.schedule_occupation_id,0)
                     AND ISNULL(rslts.is_dga_vacation,0) = ISNULL(results.is_dga_vacation,0)
                     AND ISNULL(rslts.rate_group,'') = ISNULL(results.rate_group,'')
-                    AND ISNULL(rslts.is_negative_adjustment,0) = ISNULL(results.is_negative_adjustment,0)
+                    --AND ISNULL(rslts.is_negative_adjustment,0) = ISNULL(results.is_negative_adjustment,0)
                     AND ISNULL(rslts.contract_id,0) = ISNULL(results.contract_id,0)
                     AND ISNULL(rslts.union_local_id,0) = ISNULL(results.union_local_id,0)
 					AND rslts.record_type = '01-empdtl') 
