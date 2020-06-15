@@ -331,7 +331,7 @@ BEGIN
             "Health Rate"                      DECIMAL(16, 2),
             "Original Work Start Date"         VARCHAR(50),
             "ER Pension Rate"                  DECIMAL(16, 2),
-            "CIAF 0.25%"                       DECIMAL(16, 2),
+            "CIAF"                             DECIMAL(16, 2),
             "Invoice Date"                     VARCHAR(50),
              Invoice                            VARCHAR(10),
              Batch                              VARCHAR(10)
@@ -2440,7 +2440,7 @@ SELECT                              tcf.timecard_header_id,
                             "Health Rate",
                             "Original Work Start Date",                 
                             "ER Pension Rate",             
-                            "CIAF 0.25%",                  
+                            "CIAF",                  
                             "Invoice Date",                
                             Invoice, 
                             Batch)
@@ -2676,7 +2676,7 @@ IF ( @P_Rptfmt = 'CSV' )
                                 ( 'Health Rate'),
                                 ( 'Original Work Start Date'),                                           
                                 ( 'ER Pension Rate'),                          
-                                ('CIAF 0.25%'),                        
+                                ('CIAF'),                        
                                 ('Invoice Date'),
                                 ('Invoice'),
                                 ('Batch');                                           
