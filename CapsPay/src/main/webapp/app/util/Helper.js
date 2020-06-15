@@ -887,7 +887,7 @@ Ext.define('CapsPay.util.Helper', {
 	        return '';
 	    }
 },
-	checkTimeBefore430 : function(date) {
+ checkTimeBefore430 : function(date) {
 		var yesterday = new Date();
 		yesterday.setDate(yesterday.getDate()-1);
 		yesterday.setHours(16);
@@ -896,16 +896,16 @@ Ext.define('CapsPay.util.Helper', {
 		var today = new Date();
 		var achDebitDate = new Date(date);
 
-		//Checking achDebit date is after 16:30  or not
+		//Checking achDebit date is before 16:30  or not
 		if(achDebitDate.getDate() == yesterday.getDate() 
 				&& ((today.getHours() == 16  && today.getMinutes() <= 30) || today.getHours() < 16)) {
 			if((achDebitDate.getHours() == 16  && achDebitDate.getMinutes() >= 30) 
-					|| (achDebitDate.getHours() > 16)) {
+					|| (achDebitDate.getHours() > 17)) {
 				return true;
 			}
 		} if(achDebitDate.getDate() == today.getDate()){
-			if((achDebitDate.getHours() == 16  && achDebitDate.getMinutes() >= 30) 
-					|| (achDebitDate.getHours() > 16)) {
+			if((achDebitDate.getHours() == 16  && achDebitDate.getMinutes() <= 30) 
+					|| (achDebitDate.getHours() < 16)) {
 				return true;
 			}
 		} 
