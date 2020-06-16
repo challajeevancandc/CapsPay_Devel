@@ -39,4 +39,6 @@ public interface ClientDao {
 	void deleteClientTrainingTrustLimitMetList(Integer clientId,Integer updateUser);
 
 	void updateClientOrgDetails(Integer clientId, Integer clientOrgId, Integer parentClientOrgId);
+
+	List<ClientHeaderComboDto> getClientDetailByClientId(Integer clientId);
 }

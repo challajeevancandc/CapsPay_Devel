@@ -61,7 +61,7 @@ public class CreateOrgService {
 		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
 		
-		List<ClientHeaderComboDto> clientDetails = clientDao.getCurrentClientDetailByClientId(fileDataVO.getClientId());
+		List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientId());
 		if(clientDetails != null && !clientDetails.isEmpty()) {
 			fileDataVO.setClientOrganizationId(clientDetails.get(0).getClientOrgId());
 			fileDataVO.setClientName(clientDetails.get(0).getClientName());
@@ -80,7 +80,7 @@ public class CreateOrgService {
 			Integer clientOrgId  = null;
 			if(fileDataVO.getClientParentId() != null 
 					&& fileDataVO.getClientParentId() > 0) {
-				List<ClientHeaderComboDto> parentclientDetails = clientDao.getCurrentClientDetailByClientId(fileDataVO.getClientParentId());
+				List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientParentId());
 				fileDataVO.setClientParentName(parentclientDetails.get(0).getClientName());
 				//Create Client Organization
 				 Integer parentClientOrgId = createOrganization(null,  parentclientDetails.get(0).getClientName(), token, fileDataVO.getClientParentId());
