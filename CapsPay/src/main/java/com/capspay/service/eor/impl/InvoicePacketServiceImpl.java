@@ -139,7 +139,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser parser = new JSONParser();
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
-			List<ClientHeaderComboDto> clientDetails = clientDao.getCurrentClientDetailByClientId(preInvoiceAuditDto.getClientParentId());
+			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId());
 			if(clientDetails != null && !clientDetails.isEmpty()) {
 				fileDataVO.setClientParentName(clientDetails.get(0).getClientName());
 			}

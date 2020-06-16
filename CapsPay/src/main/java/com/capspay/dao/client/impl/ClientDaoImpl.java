@@ -166,6 +166,12 @@ public class ClientDaoImpl implements ClientDao {
 		sessionTemplate.update("clientSqlMap.updateClientOrgDetails",param);
 	}
 	
+	@Override
+	public List<ClientHeaderComboDto> getClientDetailByClientId(final Integer clientId) {
+		logger.info("ClientDaoImpl -> getClientDetailByClientId");
+		return sessionTemplate.selectList("clientHeaderComboSqlMap.getClientDetailByClientId", clientId);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
