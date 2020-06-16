@@ -30,4 +30,4 @@ INSERT INTO CapsPay.Rp_Report_Param
 UPDATE CapsPay.Rp_Report_Param SET Display_Order = 19 WHERE Report_Param_Id = 6087;
 
 
-UPDATE CapsPay.Rp_Report SET Sproc = 'rp_union_report_dga' WHERE Report_Id = 700;
+UPDATE CapsPay.Rp_Report SET Sproc = 'rp_union_report_dga_csv' WHERE Report_Id = 700;
