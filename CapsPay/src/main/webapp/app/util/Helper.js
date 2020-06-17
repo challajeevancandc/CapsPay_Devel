@@ -903,7 +903,8 @@ Ext.define('CapsPay.util.Helper', {
 					|| (achDebitDate.getHours() >= 17)) {
 				return true;
 			}
-		} if(achDebitDate.getDate() == today.getDate()){
+		} if((achDebitDate.getDate() == today.getDate()) 
+				&& ((today.getHours() == 16  && today.getMinutes() <= 30) || today.getHours() < 16)){
 			if((achDebitDate.getHours() == 16  && achDebitDate.getMinutes() <= 30) 
 					|| (achDebitDate.getHours() < 16)) {
 				return true;
