@@ -480,10 +480,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('directDepositTab').tab.hide();
 		}
 		var addEorEmployeeDirectDeposit = me.lookupReference('addEorEmployeeDirectDeposit');
-		var saveEorEmployeeDirectDeposit = me.lookupReference('saveEorEmployeeDirectDeposit');
-		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit && saveEorEmployeeDirectDeposit) {
+		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit) {
 			addEorEmployeeDirectDeposit.disable();
-			saveEorEmployeeDirectDeposit.disable();
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
@@ -1965,6 +1963,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!me.isEorEmployeeDirectDepositChecked()) {
 			return false;
 		}else {
+			var tab = me.lookupReference('eorEmployeeTabPanel');
+			if (tab.getActiveTab().getReference() == 'directDepositTab') {
+				if (!me.onSaveEorEmployeeDirectDepositBtnClick()) {
+					return;
+				}
+			}
 			var permanentAddressIsLatest = false;
 			var mailingAddressIsLatest = false;
 			var w4FederalIsLatest = false;
@@ -4163,6 +4167,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		} else {
 			me.saveEorEmployeeDirectDeposit(me.currentGrid, me.currentForm, eorEmployeeDirectDepositDto);
+			return true;
 		}
 	},
 	

@@ -150,12 +150,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					handler : 'onAddUpdateEorEmployeeDirectDepositBtnClick'// onAddUpdateDDBtnClick
 				}, {
 					xtype : 'button',
-					text : 'Save',
-					margin : '0 0 0 10',
-					reference : 'saveEorEmployeeDirectDeposit',
-					handler : 'onSaveEorEmployeeDirectDepositBtnClick'// onSaveBtnClick
-				}, {
-					xtype : 'button',
 					text : 'Clear',
 					margin : '0 0 0 10',
 					handler : 'onClearEorEmployeeDirectDepositBtnClick'
