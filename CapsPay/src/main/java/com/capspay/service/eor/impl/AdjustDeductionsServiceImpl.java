@@ -1,0 +1,158 @@
+package com.capspay.service.eor.impl;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
+import org.springframework.beans.BeansException;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.eor.AdjustDeductionsDao;
+import com.capspay.dao.eor.AdjustTaxesDao;
+import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
+import com.capspay.dto.eor.AdjustDeductionTaxDto;
+import com.capspay.dto.eor.PaySheetDto;
+import com.capspay.model.batch.TimecardDeduction;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.eor.AdjustDeductionsService;
+
+@Service(value = "adjustDeductionsService")
+@Transactional
+public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtility implements AdjustDeductionsService {
+
+    private static final Logger logger = LoggerFactory.getLogger(AdjustBillingServiceImpl.class);
+
+    @Autowired
+    AdjustDeductionsDao adjustDeductionsDao;
+    
+    @Autowired
+    AdjustTaxesDao adjustTaxesDao;
+     
+    @Override
+	public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
+		logger.info("AdjustDeductionsServiceImpl -> getAdjustEorEmployeeList");
+		List<AdjustBillingEmployeeComboDto> eorTaxEmployeeList = new ArrayList<AdjustBillingEmployeeComboDto>();
+		try {
+			eorTaxEmployeeList = this.adjustDeductionsDao.getAdjustEorEmployeeList(invoiceGroupId);
+			return eorTaxEmployeeList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+    
+    @Override
+	public List<AdjustDeductionTaxDto> getAdjustPostTaxDeductionList(Long invoiceGroupId, Long eorEmployeeId) throws Exception {
+		logger.info("AdjustDeductionsServiceImpl -> getAdjustPostTaxDeductionList");
+		List<AdjustDeductionTaxDto> postTaxDeductionResultList = new ArrayList<AdjustDeductionTaxDto>();
+		try {
+			postTaxDeductionResultList = this.adjustDeductionsDao.getAdjustPostTaxDeductionList(invoiceGroupId, eorEmployeeId);
+			return postTaxDeductionResultList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+    
+    @Override
+    @Transactional (propagation = Propagation.REQUIRES_NEW) 
+	public List<AdjustDeductionTaxDto> updatePostTaxDeductions(List<AdjustDeductionTaxDto> deductionTaxList) throws Exception {
+		logger.info("AdjustDeductionsServiceImpl -> updatePostTaxDeductions");
+		Integer updateUser = deductionTaxList.get(0).getUpdateUser();
+		BigDecimal deltaAmount = BigDecimal.ZERO;
+		BigDecimal netAmount = BigDecimal.ZERO;
+		Map<Long, List<AdjustDeductionTaxDto>> paySheetList = new HashMap<Long, List<AdjustDeductionTaxDto>>();
+		TimecardDeduction timecardDeduction = new TimecardDeduction();
+		
+		for (AdjustDeductionTaxDto postTaxDeductionRow : deductionTaxList) {
+			if (paySheetList.containsKey(postTaxDeductionRow.getPaySheetId())) {
+				paySheetList.get(postTaxDeductionRow.getPaySheetId()).add(postTaxDeductionRow);
+			} else {
+				List<AdjustDeductionTaxDto> taxRows = new ArrayList<AdjustDeductionTaxDto>();
+				taxRows.add(postTaxDeductionRow);
+				paySheetList.put(postTaxDeductionRow.getPaySheetId(), taxRows);
+			}
+		}
+		for (Long paySheetId : paySheetList.keySet()) {
+			try {
+				PaySheetDto paySheet = adjustTaxesDao.getPaysheetDetailsById(paySheetId);
+
+				for (AdjustDeductionTaxDto postTaxDeductionRow : paySheetList.get(paySheetId)) {
+					TimecardDeduction tcDed = new TimecardDeduction();
+					tcDed = getEntityById(TimecardDeduction.class, postTaxDeductionRow.getTimecardDeductionId());
+					deltaAmount = deltaAmount.add(postTaxDeductionRow.getAmount().subtract(tcDed.getAmount()));
+					postTaxDeductionRow.setAmount(postTaxDeductionRow.getAmount());
+				    postTaxDeductionRow.setUpdateUser(updateUser);
+					BeanUtils.copyProperties(postTaxDeductionRow, timecardDeduction);
+					
+					if (timecardDeduction.getEorEmployeeMinorTrustFundId() == null || timecardDeduction.getEorEmployeeMinorTrustFundId() == 0) {
+						timecardDeduction.setEorEmployeeMinorTrustFundId(null);
+					}
+					if (timecardDeduction.getClientProductionJobNumberId() == null || timecardDeduction.getClientProductionJobNumberId() == 0) {
+						timecardDeduction.setClientProductionJobNumberId(null);
+					}
+					if (timecardDeduction.getContractUnionDeductionId() == null || timecardDeduction.getContractUnionDeductionId() == 0) {
+						timecardDeduction.setContractUnionDeductionId(null);
+					}
+					if (timecardDeduction.getEorEmployeeDeductionId() == null || timecardDeduction.getEorEmployeeDeductionId() == 0) {
+						timecardDeduction.setEorEmployeeDeductionId(null);
+					}
+					if (timecardDeduction.getEorEmployeeGarnishmentId() == null || timecardDeduction.getEorEmployeeGarnishmentId() == 0) {
+						timecardDeduction.setEorEmployeeGarnishmentId(null);
+					}
+					if (timecardDeduction.getBatchDeductionId() == null || timecardDeduction.getBatchDeductionId() == 0) {
+						timecardDeduction.setBatchDeductionId(null);
+					}
+					if (timecardDeduction.getDeductionTypeId() == null || timecardDeduction.getDeductionTypeId() == 0) {
+						timecardDeduction.setDeductionTypeId(null);
+					}
+					if (timecardDeduction.getDeductionDate().isEmpty()) {
+						timecardDeduction.setDeductionDate(null);
+					}
+					if (timecardDeduction.getVendorId() == null || timecardDeduction.getVendorId() == 0) {
+						timecardDeduction.setVendorId(null);
+					}
+					timecardDeduction.setUpdateDatetime(new Date());
+					adjustDeductionsDao.updatePostTaxDeductions(timecardDeduction);
+				}
+				
+				if (deltaAmount.compareTo(BigDecimal.ZERO) > 0) {
+					if (netAmount.subtract(deltaAmount).compareTo(BigDecimal.ZERO) >= 0) {
+						netAmount = netAmount.subtract(deltaAmount); 
+					} else {			
+						netAmount = BigDecimal.ZERO;
+					}
+				} else {
+					netAmount = netAmount.subtract(deltaAmount);
+				}
+
+				if (deltaAmount.compareTo(BigDecimal.ZERO) != 0) {
+					// Update the paysheet net amount
+					paySheet.setNetAmount(paySheet.getNetAmount().subtract(deltaAmount));
+					// paySheet.setUpdateUser(updateUser);
+					int updated = adjustTaxesDao.updatePaySheetNet(paySheet);
+					if (updated != 1) {
+						throw new Exception("Unable to update PsPaySheet " + paySheetId);
+					}
+				}
+			} catch (BeansException e) {
+				e.printStackTrace();
+				throw e;
+			}
+		}
+		return deductionTaxList;
+	}
+
+	public void setAdjustDeductionsDao(AdjustDeductionsDao adjustDeductionsDao) {
+		this.adjustDeductionsDao = adjustDeductionsDao;
+	}
+}

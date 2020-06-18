@@ -385,7 +385,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (tab == 'directDepositTab') {
 			return true;
 		} else if (me.isDDModified || me.paperlessCheckStubs != isPaperlessCheckStub) {
-			Helper.showMessage('Payment Alert', "Please use the Direct Deposit Save button to save the updated Direct Deposit information.", null, Ext.MessageBox.INFO);
+			Helper.showMessage('Payment Alert', "Please save Direct Deposit information.", null, Ext.MessageBox.INFO);
 			me.lookupReference('eorEmployeeTabPanel').setActiveTab(me.lookupReference('directDepositTab'), true);
 			return false;
 		} else if (me.lookupReference('directDepositTab') != undefined && currentTab.getReference() == 'directDepositTab') {
@@ -480,10 +480,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('directDepositTab').tab.hide();
 		}
 		var addEorEmployeeDirectDeposit = me.lookupReference('addEorEmployeeDirectDeposit');
-		var saveEorEmployeeDirectDeposit = me.lookupReference('saveEorEmployeeDirectDeposit');
-		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit && saveEorEmployeeDirectDeposit) {
+		if (!Permission.isUserAuthorized('EorEmployeePayment_RW', null) && !Permission.isUserAuthorized('EorEmployeePayment_RWOWNER', null) && addEorEmployeeDirectDeposit) {
 			addEorEmployeeDirectDeposit.disable();
-			saveEorEmployeeDirectDeposit.disable();
 			me.lookupReference('deleteEorEmployeeDirectDeposit').disable();
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
@@ -1965,6 +1963,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!me.isEorEmployeeDirectDepositChecked()) {
 			return false;
 		}else {
+			var tab = me.lookupReference('eorEmployeeTabPanel');
+			if (tab.getActiveTab().getReference() == 'directDepositTab') {
+				if (!me.onSaveEorEmployeeDirectDepositBtnClick()) {
+					return;
+				}
+			}
 			var permanentAddressIsLatest = false;
 			var mailingAddressIsLatest = false;
 			var w4FederalIsLatest = false;
@@ -4006,6 +4010,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			formFieldValues.isDirectDeposit = 1;
 			formFieldValues.updateUser = Helper.getLoginUserId();
 			formFieldValues.userId = Helper.getLoginData().userId;
+			formFieldValues.updateDatetime = new Date();
 			formFieldValues.sequence = me.lookupReference('sequence').getValue();
 			
 			var directDepositStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
@@ -4163,13 +4168,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		} else {
 			me.saveEorEmployeeDirectDeposit(me.currentGrid, me.currentForm, eorEmployeeDirectDepositDto);
+			return true;
 		}
 	},
 	
 	saveEorEmployeeDirectDeposit : function(currentGrid, currentForm, eorEmployeeDirectDepositDto) {
 		var me = this;
 		// Showing the progress bar
-		me.showProgressWindow('Saving, please wait...', 'Saving...');
+//		me.showProgressWindow('Saving, please wait...', 'Saving...');
 		
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
@@ -4180,7 +4186,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
-					Ext.MessageBox.hide();
+//					Ext.MessageBox.hide();
 					if (record != undefined) {
 						currentGrid.getStore().load();
 						currentForm.reset();

@@ -25,6 +25,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if (invoiceGroupStatus == 'Sent to GL') {
 					me.lookupReference('btnUnFinalize').disable();
 					me.lookupReference('btnAujustTaxes').disable();
+					me.lookupReference('btnAujustDeductions').disable();
 					me.lookupReference('btnAdjustBilling').disable();
 					me.lookupReference('btnNotes').enable();
 					me.lookupReference('uploadFileRef').enable();
@@ -145,6 +146,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnRemapFringes').enable();
 				}
 				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAujustDeductions').disable();
 				me.lookupReference('btnAdjustBilling').disable();
 				me.lookupReference('btnInvoiceDisplayReports').disable();
 				me.lookupReference('btnPrintChecks').enable();
@@ -234,6 +236,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnRemapFringes').enable();
 				}
 				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAujustDeductions').disable();
 				me.lookupReference('btnAdjustBilling').disable();
 				me.lookupReference('btnInvoiceDisplayReports').disable();
 				me.lookupReference('btnPrintChecks').enable();
@@ -250,6 +253,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnRemapFringes').enable();
 				}
 				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAujustDeductions').disable();
 				me.lookupReference('btnAdjustBilling').disable();
 				me.lookupReference('btnInvoiceDisplayReports').disable();
 				me.lookupReference('btnPrintChecks').enable();
@@ -264,6 +268,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnRemapFringes').enable();
 				}
 				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAujustDeductions').disable();
 				me.lookupReference('btnAdjustBilling').disable();
 				me.lookupReference('btnInvoiceDisplayReports').disable();
 				me.lookupReference('btnPrintChecks').enable();
@@ -287,6 +292,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		if (!Permission.isUserAuthorized("InvoiceAdjustTaxes", null)) {
 			me.lookupReference('btnAujustTaxes').hide();
+		}
+		if (!Permission.isUserAuthorized("InvoiceAdjustDeductions", null)) {
+			me.lookupReference('btnAujustDeductions').hide();
 		}
 		if (!Permission.isUserAuthorized("InvoiceAdjustBilling", null)) {
 			me.lookupReference('btnAdjustBilling').hide();
@@ -362,6 +370,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnRemapFringes').enable();
 			}
 			me.lookupReference('btnAujustTaxes').enable();
+			me.lookupReference('btnAujustDeductions').enable();
 			me.lookupReference('btnAdjustBilling').enable();
 			me.lookupReference('btnInvoiceDisplayReports').enable();
 			me.lookupReference('btnPrintChecks').enable();
@@ -375,6 +384,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnRegenerateReports').disable();
 			me.lookupReference('btnRemapFringes').disable();
 			me.lookupReference('btnAujustTaxes').disable();
+			me.lookupReference('btnAujustDeductions').disable();
 			me.lookupReference('btnAdjustBilling').disable();
 			me.lookupReference('btnInvoiceDisplayReports').disable();
 			me.lookupReference('btnPrintChecks').disable();
@@ -744,6 +754,30 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			'invoiceGroupId' : selectedRecord.invoiceGroupId
 		});
 		eorTaxesStore.load();
+	},
+	
+	onAdjustDeductionsBtnClick : function(btn) {
+		var me = this;
+		// write Adjust Deductions code here
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var eorTaxesTab = Ext.ComponentQuery.query('main-eor-invoice-adjustdeductions', tabPanel)[0];
+		if (eorTaxesTab != undefined) {
+			tabPanel.remove(eorTaxesTab);
+		}
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+
+		Helper.showScreen("Adjust Deductions", "Adjust Deductions", '', 'main-eor-invoice-adjustdeductions', me, false, '');
+		var adjustDeductionsView = Ext.ComponentQuery.query('main-eor-invoice-adjustdeductions')[0];
+		var adjustDeductionsViewController = adjustDeductionsView.getController();
+		adjustDeductionsViewController.lookupReference('postTaxDeductionsInvoiceGroup').setValue(selectedRecord.invoiceGroupId);
+		adjustDeductionsViewController.isAdjustmentBatch = selectedRecord.isAdjustment;
+		adjustDeductionsViewController.resetNetTotal('0.00', '0.00', selectedRecord.isAdjustment);
+
+		var adjustDeductionsStore = adjustDeductionsViewController.getStore('postTaxDeductionEmployeeComboList');
+		adjustDeductionsStore.getProxy().setExtraParams({
+			'invoiceGroupId' : selectedRecord.invoiceGroupId
+		});
+		adjustDeductionsStore.load();
 	},
 
 	onAdjustBillingBtnClick : function(btn) {
@@ -1302,7 +1336,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				try {
 					var json = Ext.util.JSON.decode(response.responseText)
 					var result =json.AUDIT_ID;
+					var result2 = json.url;
 					
+					if(result2){
+						me.sendAjaxRequestforDisplayReportInvoice(result2);
+					}
 					if (result) {
 						if(json.REPORT_LENGTH_EXCEEDED != null && json.REPORT_LENGTH_EXCEEDED == 'TRUE') {
 							Ext.Msg.alert('Status', 'File name has exceeded the maximum character limit');
@@ -1376,6 +1414,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
 		return;
 	},
+	
+	sendAjaxRequestforDisplayReportInvoice : function(serviceUrl) {
+		var me = this;
+		//Ext.MessageBox.hide();
+		window.open(serviceUrl);
+		return;
+		var win = Ext.create('Ext.window.Window', {
+			title : 'Reports',
+			items : [{
+				xtype : 'panel',
+				layout : 'fit',
+				id : 'reportPanel',
+				height : '100%',
+				width : '100%',
+				html : '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'
+			}]
+		});
+		win.show();
+		me.PostToTarget("pdfiframe", serviceUrl);
+		return;
+	},	
 
 	onInvoiceSearchBtnClick : function(btn) {
 		// Add search button click code
