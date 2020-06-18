@@ -190,6 +190,7 @@
 		<mapper resource="mybatis/sickTimeZipCodeSqlMap.xml"/>
 		<mapper resource="mybatis/sohRuleSqlMap.xml"/>
 		<mapper resource="mybatis/sohRuleAssignmentSqlMap.xml"/>
+		<mapper resource="mybatis/adjustDeductionsSqlMap.xml"/>
 	</mappers>
 	
 </configuration>
