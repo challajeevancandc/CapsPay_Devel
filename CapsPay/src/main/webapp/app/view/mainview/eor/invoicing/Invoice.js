@@ -589,6 +589,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				handler : 'onAdjustTaxesBtnClick'
 			}, {
 				xtype : 'button',
+				text : 'Adjust Deductions',
+				reference : 'btnAujustDeductions',
+//				hidden : Permission.isUserAuthorized("InvoiceAdjustDeductions", null),
+				handler : 'onAdjustDeductionsBtnClick'
+			}, {
+				xtype : 'button',
 				text : 'Adjust Billing',
 				reference : 'btnAdjustBilling',
 				// hidden : !Permission.isUserAuthorized("InvoiceAdjustBilling",null),
