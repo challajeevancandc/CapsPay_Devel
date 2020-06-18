@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payroll Check Register" pageWidth="792" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="752" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6a3babec-822f-4f4b-af48-3571fc09dfed">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Payroll Check Register" pageWidth="800" pageHeight="612" orientation="Landscape" whenNoDataType="NoDataSection" columnWidth="760" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6a3babec-822f-4f4b-af48-3571fc09dfed">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.8150000000000004"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="129"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -163,6 +163,7 @@ $P{pUserId}]]>
 	<field name="logo_path" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
 	<field name="invoice_date" class="java.util.Date"/>
+	<field name="Is_Paperless_Check_Stub" class="java.lang.String"/>
 	<variable name="employee_count" class="java.lang.Integer" resetType="Group" resetGroup="project" calculation="DistinctCount">
 		<variableExpression><![CDATA[$F{employee_number}]]></variableExpression>
 	</variable>
@@ -1353,6 +1354,21 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				</textElement>
 				<textFieldExpression><![CDATA[($F{payment_status} != null && !$F{payment_status}.equals("") && $F{payment_status}.equals("V"))? (($F{payment_type} != null && !$F{payment_type}.equals("") && $F{payment_type}.equals("D")) ? $F{check_amount} : $F{deposit_amount}) : ($F{check_amount}.compareTo(BigDecimal.ZERO) != 0 ? $F{check_amount} : $F{deposit_amount})]]></textFieldExpression>
 			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="7ac33636-569c-43b0-848e-d4c24c16e190" key="textField-10" x="752" y="1" width="5" height="12">
+					<printWhenExpression><![CDATA[$F{Is_Paperless_Check_Stub}.equals( "1" )]]></printWhenExpression>
+				</reportElement>
+				<box rightPadding="2">
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Arial" size="5" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA["P"]]></textFieldExpression>
+			</textField>
 		</band>
 		<band height="13">
 			<printWhenExpression><![CDATA[$F{corp_name} != null || ($F{deposit_amount}.compareTo(BigDecimal.ZERO) != 0 && $F{check_amount}.compareTo(BigDecimal.ZERO) != 0)]]></printWhenExpression>
@@ -1435,6 +1451,21 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{deposit_amount}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="cb927bc0-eec1-435b-bb6c-d0de88a8034e" key="textField-10" x="752" y="0" width="5" height="12">
+					<printWhenExpression><![CDATA[$F{Is_Paperless_Check_Stub}.equals( "1" )]]></printWhenExpression>
+				</reportElement>
+				<box rightPadding="2">
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Top">
+					<font fontName="Arial" size="5" isBold="false" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA["P"]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="14">
