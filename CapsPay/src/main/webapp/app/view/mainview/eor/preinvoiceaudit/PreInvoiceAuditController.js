@@ -591,6 +591,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 						}
 					}
+					var msg = "Rerun Invoice processed for Invoice Group ";
+					me.checkInvoiceProcessed(selectedInvoiceGrp.invoiceGroupId, msg, 'PreInvoice');
 				},
 				failure : function(response) {
 					if (response.responseText) {
@@ -726,6 +728,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						preInvoiceStore.set("invoiceGroupStatus", status);
 						preInvoiceStore.commit();
 					}
+					
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -733,6 +736,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
 
+				}
+				if(serviceUrl == 'gtnController/generateReports'){
+					me.checkInvoiceProcessed(result.invoiceGroupId, '', 'PreInvoice');
 				}
 			},
 			failure : function(response) {
@@ -974,6 +980,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
 				}
+				
+				me.checkInvoiceProcessed(result.invoiceGroupId, "Invoice processed for invoice Group ", 'Invoice');
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -1099,6 +1107,43 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			} else {
 				preInvoiceGroupListStore.removeAll();
 			}
+		}
+	},
+	
+	checkInvoiceProcessed : function(invoicGrpId, message, status){
+		var me = this;
+		var status = Helper.getInvoiceStatus(invoicGrpId);
+		if(status.toUpperCase() != 'RUNNING' && status.toUpperCase() != 'QUEUE') {
+			me.onRefreshBtnClick();
+			if(status = 'Invoice'){
+
+				var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+				if (invoiceView != undefined) {
+					var invoiceController = invoiceView.getController();
+					invoiceController.onRefreshBtnClick();
+				}
+
+			}
+			if(message != ''){
+				 message = message+invoicGrpId;
+					Ext.Msg.show({
+						title : 'Status',
+						msg : message,
+						buttons : Ext.Msg.OK,
+						icon : Ext.Msg.INFO,
+						fn : function(btn) {
+							if (btn == 'ok') {
+								console.log("Checks printed");							
+							}
+						}
+					});	
+			}
+			
+			return;
+		} else {
+			setTimeout(function() {
+				me.checkInvoiceProcessed(invoicGrpId, message, status);
+			}, 20000);
 		}
 	}
 });

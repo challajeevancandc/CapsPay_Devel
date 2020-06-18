@@ -17,7 +17,6 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.model.security.User;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
@@ -55,7 +54,7 @@ public class ConsumeTypeService {
 	
 	@Autowired
 	UserDao userDao;
-
+	
 
 
 	public void processConsumerByType(String type, String str)throws Exception {
@@ -67,29 +66,21 @@ public class ConsumeTypeService {
 			int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
 			preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 			this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
-			User user = userDao.loadUserById(preInvoiceBatchDataVO.getUpdatedUser());
-			emailService.sendEmail(user.getEmail(), null, "Pre-invoice for Invoice Group # "+ preInvoiceBatchDataVO.getResult().getInvoiceGroupId(), "Preinvoice completed for invoice group " + preInvoiceBatchDataVO.getResult().getInvoiceGroupId());
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 			PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(str, PreInvoiceAuditDto.class);
 			preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate());
-			User user = userDao.loadUserById(preInvoiceAuditDto.getUpdateUser());
-			emailService.sendEmail(user.getEmail(), null, "Invoice for Invoice Group # "+preInvoiceAuditDto.getInvoiceGroupId(), "Invoice completed for invoice group " + preInvoiceAuditDto.getInvoiceGroupId());
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
 			PreInvoiceAuditDto preInvoice = mapper.readValue(str, PreInvoiceAuditDto.class) ;
 			submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
 			preInvoice = submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
-			//User user = userDao.loadUserById(preInvoice.getUpdateUser());
-			//emailService.sendEmail(user.getEmail(), null, "CapsPay Message", " Report generation processed for " + preInvoice.getInvoiceGroupId());
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 			List<PrintJobDto> printJobs = mapper.readValue(str, new TypeReference<List<PrintJobDto>>() {}) ;
 			this.printChecks(printJobs);
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 			PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(str, PreInvoiceAuditDto.class);
 			preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
-			User user = userDao.loadUserById(invoiceGroupDto.getUpdateUser());
-			emailService.sendEmail(user.getEmail(), null, "Pre-invoice for Invoice Group # "+invoiceGroupDto.getInvoiceGroupId(), " Rerun invoice processed for " + invoiceGroupDto.getInvoiceGroupId());
 		} else {
-
+			
 		}
 
 	}
@@ -172,11 +163,11 @@ public class ConsumeTypeService {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
 
-		if(printJobs != null && printJobs.size() > 0) {
+		/*if(printJobs != null && printJobs.size() > 0) {
 			User user = userDao.loadUserById(printJobs.get(0).getUserId());
 			String message = msg + "A total of " + count + " Checks have been printed for " + copies + " Invoice Groups, check numbers " + printJobs.get(0).getFirstCheckNumber() + " through " + printJobs.get(printJobs.size()-1).getLastCheckNumber() + " for a total value of " + printJobs.get(0).getTotalNetAmount();
 			emailService.sendEmail(user.getEmail(), null, "Checks print for Invoice Group #"+printJobs.get(0).getInvoiceGroupId(), message);
-		}
+		}*/
 	}
 
 }

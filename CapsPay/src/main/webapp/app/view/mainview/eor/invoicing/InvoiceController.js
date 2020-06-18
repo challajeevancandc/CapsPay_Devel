@@ -945,7 +945,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var len1 = result.length - 1;
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
-								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + ", completion status will be notified in an email";
+								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress";
 								//msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								count += result[i].countOfChecks;
 								copies += result[i].copies;
@@ -979,8 +979,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								} else {
 									return;
 								}
-							}
-						});
+							},
+						
+						})
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
@@ -988,6 +989,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 						}
 					}
+					var message = 'Checks print has processed for Invoice #';
+					for(var i=0;i < printJobs.length; i++){
+						me.checkInvoiceProcessed(printJobs[i].invoiceGroupId, message);
+					}
+
 				},
 				failure : function(response) {
 					if (response.responseText) {
@@ -1014,7 +1020,40 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                         });
 					}
 				}
+				
 			});
+		}
+	},
+	
+	checkInvoiceProcessed : function(invoicGrpId, message){
+		var me = this;
+		var status = Helper.getInvoiceStatus(invoicGrpId);
+		if(status.toUpperCase() != 'RUNNING' && status.toUpperCase() != 'QUEUE') {
+			me.onRefreshBtnClick();
+			var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+			if (timecardView != undefined) {
+				var timecardController = timecardView.getController();
+				timecardController.getTimecardList();
+				Ext.MessageBox.hide();
+				timecardController.setButtonsDisabled();
+			}
+			 message = message+invoicGrpId;
+			Ext.Msg.show({
+				title : 'Status',
+				msg : message,
+				buttons : Ext.Msg.OK,
+				icon : Ext.Msg.INFO,
+				fn : function(btn) {
+					if (btn == 'ok') {
+						console.log("Checks printed");							
+					}
+				}
+			});
+			return;
+		} else {
+			setTimeout(function() {
+				me.checkInvoiceProcessed(invoicGrpId, message);
+			}, 20000);
 		}
 	},
 	

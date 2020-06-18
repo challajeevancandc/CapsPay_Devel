@@ -31,13 +31,16 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.security.UserDao;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.model.security.User;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
+import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
@@ -79,12 +82,16 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	Environment environment;
 	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
+	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		if (queueStatus != null && queueStatus.equals("true")) {
+				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser());
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceGroupDto),ApplicationConstants.QUEUE_TYPE_RERUNGTN, Priority.HIGH);
 			if (!status) {
 				invoiceGroupDto = preInvoiceAuditService.performRerunGtnProcess(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
@@ -207,7 +214,7 @@ public class GtnController  extends ErrorHandlingController {
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 			if (queueStatus != null && queueStatus.equals("true")) {
-				
+				submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false, preInvoiceAuditDto.getUpdateUser());
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
 				if (!status) {
 					submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
@@ -410,6 +417,14 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 	}
+	@RequestMapping(value = "/gtnController/getInvoiceDataById", method = RequestMethod.GET, headers = "Accept=application/json")
+	@ResponseBody
+	public InvoiceGroupDto getInvoiceDataById(Long invoiceGroupId, HttpServletResponse response, HttpServletRequest request) throws Exception {
+		logger.info("GtnController -> getInvoiceDataById");
+		InvoiceGroupDto invoiceGroupDto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
+		return invoiceGroupDto;
+	}
+	
 	
 	
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
