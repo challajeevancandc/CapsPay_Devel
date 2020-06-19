@@ -12,5 +12,5 @@ public interface AdjustDeductionsDao {
     
     public List<AdjustDeductionTaxDto> getAdjustPostTaxDeductionList(Long invoiceGroupId, Long eorEmployeeId);
     
-    public Integer updatePostTaxDeductions(TimecardDeduction timecardDeduction);
+    public TimecardDeduction updatePostTaxDeductions(TimecardDeduction timecardDeduction);
 }

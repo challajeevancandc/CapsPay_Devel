@@ -45,7 +45,6 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 			eorTaxEmployeeList = this.adjustDeductionsDao.getAdjustEorEmployeeList(invoiceGroupId);
 			return eorTaxEmployeeList;
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -58,7 +57,6 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 			postTaxDeductionResultList = this.adjustDeductionsDao.getAdjustPostTaxDeductionList(invoiceGroupId, eorEmployeeId);
 			return postTaxDeductionResultList;
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -145,7 +143,6 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 					}
 				}
 			} catch (BeansException e) {
-				e.printStackTrace();
 				throw e;
 			}
 		}

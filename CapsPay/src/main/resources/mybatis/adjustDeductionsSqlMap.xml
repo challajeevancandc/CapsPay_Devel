@@ -17,9 +17,7 @@
 				ps.last_name AS lastName
 		FROM    Capspay.tc_timecard_header tch
 				INNER JOIN Capspay.ps_pay_sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-				                                        AND ps.is_deleted = 0
-				LEFT JOIN Capspay.eo_eor_loan_out_corp eor_loc_corp ON eor_loc_corp.eor_loan_out_corp_id = ps.eor_loan_out_corp_id
-				                                                        AND eor_loc_corp.is_deleted = 0
+				                                      AND ps.is_deleted = 0
 		WHERE   tch.is_deleted = 0
 				AND ps.is_deleted = 0
 				AND ps.invoice_group_id = #{invoiceGroupId}

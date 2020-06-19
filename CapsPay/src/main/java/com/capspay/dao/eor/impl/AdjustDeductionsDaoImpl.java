@@ -45,10 +45,9 @@ public class AdjustDeductionsDaoImpl implements AdjustDeductionsDao {
 	}
     
     @Override
-	public Integer updatePostTaxDeductions(TimecardDeduction timecardDeduction) {
+	public TimecardDeduction updatePostTaxDeductions(TimecardDeduction timecardDeduction) {
 		logger.info("AdjustDeductionsDaoImpl -> updatePostTaxDeductions");
-		Integer updated = 1;
-		entityManager.merge(timecardDeduction);
-		return updated;
+		timecardDeduction = entityManager.merge(timecardDeduction);
+		return timecardDeduction;
 	}
 }
