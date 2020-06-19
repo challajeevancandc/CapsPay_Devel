@@ -689,6 +689,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					}
 
 				}
+				me.checkInvoiceProcessed(paramsObject.invoiceGroupId, "", 'Preinvoice');
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -737,9 +738,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					}
 
 				}
-				if(serviceUrl == 'gtnController/generateReports'){
-					me.checkInvoiceProcessed(result.invoiceGroupId, '', 'PreInvoice');
-				}
+				me.checkInvoiceProcessed(result.invoiceGroupId, '', 'PreInvoice');
 			},
 			failure : function(response) {
 				if (response.responseText) {

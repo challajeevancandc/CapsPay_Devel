@@ -77,6 +77,7 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	UploadAPIService uploadAPIService;
 	
+
 	@Autowired
 	InvoicePacketService invoicePacketService;
 		
@@ -224,7 +225,6 @@ public class GtnController  extends ErrorHandlingController {
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-
 			if(preInvoiceAuditDto.getInvoiceGroupStatus() != null && preInvoiceAuditDto.getInvoiceGroupStatus().equalsIgnoreCase("Sent to GL"))
 			{
 				String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
@@ -233,6 +233,7 @@ public class GtnController  extends ErrorHandlingController {
 				}
 				else {
 					if (queueStatus != null && queueStatus.equals("true")) {
+						submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false, preInvoiceAuditDto.getUpdateUser());
 						boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
 						if (!status) {
 							submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
@@ -246,6 +247,7 @@ public class GtnController  extends ErrorHandlingController {
 			}	
 			else {
 				if (queueStatus != null && queueStatus.equals("true")) {
+					submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false, preInvoiceAuditDto.getUpdateUser());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
 					if (!status) {
 						submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
@@ -328,7 +330,7 @@ public class GtnController  extends ErrorHandlingController {
 				invoiceData.setEorId((int) job.getEorId());
 				try {
 					if (queueStatus != null && queueStatus.equals("true")) {
-						
+						submitReportService.updateInvoiceStatusAsRunning(invoiceData.getInvoiceGroupId(), false, invoiceData.getUpdateUser());
 						boolean status=	gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceData), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
 						if (!status)  {
 							submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
