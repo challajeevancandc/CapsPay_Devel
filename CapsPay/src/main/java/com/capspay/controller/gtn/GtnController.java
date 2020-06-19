@@ -31,7 +31,6 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.model.security.User;
-import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.eor.InvoicePacketService;
@@ -62,15 +61,7 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	GtnService gtnService;
 	
-	@Autowired
-	InvoiceService invoiceService;
 	
-	@Autowired
-	UploadAPIService uploadAPIService;
-	
-	@Autowired
-	InvoicePacketService invoicePacketService;
-		
 	@Autowired
 	@Qualifier("gtnProducer")
 	CommonProducer gtnProducer;
@@ -164,37 +155,16 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> generateInvoiceReports");
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-			if(preInvoiceAuditDto.getInvoiceGroupStatus() != null && preInvoiceAuditDto.getInvoiceGroupStatus().equalsIgnoreCase("Sent to GL"))
-			{
-				String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
-				if(fileRefId != null) {
-					return "success";
-				}
-				else {
-					if (queueStatus != null && queueStatus.equals("true")) {
-						boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
-						if (!status) {
-							submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
-							submitReportService.generateReports(preInvoiceAuditDto, false);
-						}
-					} else {
-						submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
-						submitReportService.generateReports(preInvoiceAuditDto, false);
-					}
-				}
-			}	
-			else {
 				if (queueStatus != null && queueStatus.equals("true")) {
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
 					if (!status) {
 						submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 						submitReportService.generateReports(preInvoiceAuditDto, false);
 					}
-				} else {
+				}else {
 					submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 					submitReportService.generateReports(preInvoiceAuditDto, false);
 				}
-			}
 		}
 		return "success";
 	}
@@ -321,20 +291,6 @@ public class GtnController  extends ErrorHandlingController {
 		if(isFinalized == 0 ) {
 			return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber, invoiceGroupId);
 		} else {
-			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
-			if(fileRefId != null) {
-				String url = uploadAPIService.getPreSignedURLByReferenceID(fileRefId);
-				Map<String, Object> result = new HashMap<String, Object>();
-				result.put("url", url);
-				return result;
-			}	
-			  else { 
-				  List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), null,
-			  null,null, null, null, null, null, null, null, null, null, 0, 400, 1);
-			  if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {  
-			      invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
-			  } 
-		   }		 
 			return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber, invoiceGroupId);
 		}
 	}
