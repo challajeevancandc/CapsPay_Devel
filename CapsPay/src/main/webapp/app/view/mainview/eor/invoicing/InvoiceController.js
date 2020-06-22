@@ -1295,6 +1295,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				try {
 					var json = Ext.util.JSON.decode(response.responseText)
 					var result =json.AUDIT_ID;
+					var result2 = json.url;
+					
+					if(result2){
+						me.sendAjaxRequestforDisplayReportInvoice(result2);
+					}
 					
 					if (result) {
 						if(json.REPORT_LENGTH_EXCEEDED != null && json.REPORT_LENGTH_EXCEEDED == 'TRUE') {
@@ -1369,6 +1374,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
 		return;
 	},
+	
+	sendAjaxRequestforDisplayReportInvoice : function(serviceUrl) {
+		var me = this;
+		window.open(serviceUrl);
+		return;
+		
+	},	
 
 	onInvoiceSearchBtnClick : function(btn) {
 		// Add search button click code
