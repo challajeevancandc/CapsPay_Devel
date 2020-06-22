@@ -1,5 +1,9 @@
 package com.capspay.service.eor.impl;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.GtnConstants.PAYMENT_TYPE_CHECK;
+import static com.capspay.utils.GtnConstants.PAYMENT_TYPE_DD;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,12 +22,17 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.AdjustDeductionsDao;
 import com.capspay.dao.eor.AdjustTaxesDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.AdjustBillingEmployeeComboDto;
 import com.capspay.dto.eor.AdjustDeductionTaxDto;
 import com.capspay.dto.eor.PaySheetDto;
+import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.model.batch.TimecardDeduction;
+import com.capspay.model.gtn.Payment;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.AdjustDeductionsService;
+import com.capspay.service.gtn.impl.GtnServiceHelper;
+import com.capspay.utils.DateUtil;
 
 @Service(value = "adjustDeductionsService")
 @Transactional
@@ -36,6 +45,9 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
     
     @Autowired
     AdjustTaxesDao adjustTaxesDao;
+    
+    @Autowired
+	GtnCalculationDao gtnCalculationDao;
      
     @Override
 	public List<AdjustBillingEmployeeComboDto> getAdjustEorEmployeeList(Long invoiceGroupId) throws Exception {
@@ -83,6 +95,7 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 		for (Long paySheetId : paySheetList.keySet()) {
 			try {
 				PaySheetDto paySheet = adjustTaxesDao.getPaysheetDetailsById(paySheetId);
+				Long invoiceGroupId = paySheet.getInvoiceGroupId();
 
 				for (AdjustDeductionTaxDto postTaxDeductionRow : paySheetList.get(paySheetId)) {
 					TimecardDeduction tcDed = new TimecardDeduction();
@@ -142,11 +155,120 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 						throw new Exception("Unable to update PsPaySheet " + paySheetId);
 					}
 				}
+				
+				// Delete old ps payments
+				gtnCalculationDao.deletePsPaymentsByPaySheetId(paySheetId);
+				checkForPayments(invoiceGroupId, paySheet.getEorEmployeeId().intValue(), paySheetId, paySheet.getCheckNumber(), 0, paySheet.getNetAmount(), updateUser);
 			} catch (BeansException e) {
 				throw e;
 			}
 		}
 		return deductionTaxList;
+	}
+    
+    public void checkForPayments(final Long invoiceGroupId, final Integer eorEmployeeId, final Long paySheetId, Integer checkNumber, int isPayExpenseSepCheck, BigDecimal totalNet, int updateUser) throws Exception {
+		logger.info("checkForPayments - Started");
+		
+		int paymentNumber = 1;
+		List<GtnEmployeePaymentDto> employeeCheckInfo = new ArrayList<GtnEmployeePaymentDto>();
+		
+		if (totalNet.compareTo(BigDecimal.ZERO) == 0) { 
+			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, 1));
+		} else {
+			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationDao.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
+			
+			BigDecimal net = totalNet;
+			
+			if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty()) {
+				// Eor employee has Payment set up 
+				for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeBankAccounts) {
+					
+					if (net.compareTo(BigDecimal.ZERO) > 0) {
+						
+						if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
+							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
+							
+							net = net.subtract(gtnEmployeePaymentDto.getLimitAmount());
+						}else if (gtnEmployeePaymentDto.getPercentAmount().compareTo(0) > 0 && net.compareTo(BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount())) >= 0) {
+							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount()).multiply(totalNet).divide(new BigDecimal(100)), BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount()).multiply(totalNet).divide(new BigDecimal(100)), 
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
+							net = net.subtract(BigDecimal.valueOf(gtnEmployeePaymentDto.getPercentAmount()).multiply(totalNet).divide(new BigDecimal(100)));
+						}else {
+							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, net, gtnEmployeePaymentDto.getLimitAmount(), 
+									isPayExpenseSepCheck, gtnEmployeePaymentDto.getBankName(), gtnEmployeePaymentDto.getBankRoute(), gtnEmployeePaymentDto.getAccountType(), gtnEmployeePaymentDto.getBankAccount(), updateUser, 1));
+							net = BigDecimal.ZERO;
+						}
+						
+					} else {
+						break;
+					}
+				}
+				
+				if (net.compareTo(BigDecimal.ZERO) > 0) {
+				 	// Insert any remaining amount or initial zero amount as a Check @ Work Week level
+					employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, 1));
+				}
+			} else {
+				// No payment set up. Let print live check
+				employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, net, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, 1));
+			}
+		}
+		
+		if (!employeeCheckInfo.isEmpty()) {
+			// Save All check information.
+			for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeCheckInfo) {
+				Payment payment = new Payment();
+				
+				payment.setPaySheetId(gtnEmployeePaymentDto.getPaySheetId());
+				payment.setPaymentType(gtnEmployeePaymentDto.getPaymentType());
+				payment.setPaymentStatus(gtnEmployeePaymentDto.getPaymentStatus());
+				payment.setPaymentNumber(gtnEmployeePaymentDto.getPaymentNumber());
+				payment.setAmount(gtnEmployeePaymentDto.getNetAmount());
+			
+				if (checkNumber != null && checkNumber != 0) {
+					payment.setCheckNumber(EMPTY_STRING + checkNumber);
+				} else {
+					payment.setCheckNumber(EMPTY_STRING);	
+				}
+				
+				payment.setBankName(gtnEmployeePaymentDto.getBankName());
+				payment.setBankAccount(gtnEmployeePaymentDto.getBankAccount());
+				payment.setBankRoute(gtnEmployeePaymentDto.getBankRoute());
+				payment.setAccountType(gtnEmployeePaymentDto.getAccountType());
+				payment.setLimitAmount(gtnEmployeePaymentDto.getLimitAmount());
+				payment.setIsSepExpense(gtnEmployeePaymentDto.getIsSepExpense());
+				payment.setIsDeleted(0);
+				payment.setUpdateCount(0);
+				payment.setCreatedOn(DateUtil.getFullDate());
+				payment.setUpdatedOn(DateUtil.getFullDate());
+				payment.setUpdatedBy(gtnEmployeePaymentDto.getUpdatedBy());
+				
+				if (gtnEmployeePaymentDto.getIsFinalize() == 1 && payment.getAmount() != null && payment.getAmount().compareTo(BigDecimal.ZERO) == 0) {
+					payment.setPaymentStatus("C");
+					payment.setClearedDateTime(new Date());
+				}
+				
+				if (payment.getBankId() == null || payment.getBankId() == 0) {
+					payment.setBankId(null);
+				}
+				if (payment.getPaymentReissueFromId() == null || payment.getPaymentReissueFromId() == 0) {
+					payment.setPaymentReissueFromId(null);
+				}
+				if (payment.getPaymentVoidFromId() == null || payment.getPaymentVoidFromId() == 0) {
+					payment.setPaymentVoidFromId(null);
+				}
+				gtnCalculationDao.savePayment(payment);
+				logger.info("saveEmployeeCheck - Completed");
+			}
+		}
+		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+		if (totalNet.compareTo(checkAmount) != 0) {
+			BigDecimal diffAmount = totalNet.subtract(checkAmount);
+			gtnCalculationDao.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);
+		}
+		
+		logger.info("checkForPayments - Completed");
 	}
 
 	public void setAdjustDeductionsDao(AdjustDeductionsDao adjustDeductionsDao) {
