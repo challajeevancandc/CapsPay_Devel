@@ -183,7 +183,7 @@ EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL ,
 GO
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL , 
                                                @P_Rerun_Start_Date = '01/01/2020' ,  
-                                               @P_Rerun_End_Date = '05/21/2020' ,
+                                               @P_Rerun_End_Date = '06/21/2020' ,
                                                @P_Is_Delete_Data = 0
 GO
 
