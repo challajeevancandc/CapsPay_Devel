@@ -172,15 +172,17 @@ public class GtnController  extends ErrorHandlingController {
 			String result = getFmsFileData(preInvoiceAuditDto.getInvoiceGroupId().intValue());
 			if (isSent != null && isSent == 1 && result != null) {
 				return result;
-			}
-			else {
+			} else {
 				if (queueStatus != null && queueStatus.equals("true")) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
+					submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
+							preInvoiceAuditDto.getUpdateUser());
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto),
+							ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
 					if (!status) {
 						submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 						submitReportService.generateReports(preInvoiceAuditDto, false);
 					}
-				}else {
+				} else {
 					submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 					submitReportService.generateReports(preInvoiceAuditDto, false);
 				}
@@ -192,29 +194,27 @@ public class GtnController  extends ErrorHandlingController {
 	private String getFmsFileData(int invoiceGroupId) {
 		try {
 			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
-			if(fileRefId != null) {
+			if (fileRefId != null) {
 				return "success";
-			}
-			else {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null, Long.valueOf(invoiceGroupId), null,
-					  null,null, null, null, null, null, null, null, null, null, 0, 400, 1);
-			  if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {  
-			      invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
-			      }
-			  String fileReferId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
-			  if(fileReferId != null) {
-					return "success";
+			} else {
+				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
+						Long.valueOf(invoiceGroupId), null, null, null, null, null, null, null, null, null, null, null,
+						0, 400, 1);
+				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
+					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
 				}
-			  else {
-				  return null;
-					}
+				String fileReferId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
+				if (fileReferId != null) {
+					return "success";
+				} else {
+					return null;
+				}
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
 			return null;
-		}	
+		}
 	}
-
 	
 	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
@@ -336,44 +336,45 @@ public class GtnController  extends ErrorHandlingController {
 			return map;
 		}
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
-		Map<String, Object> result =  getFMSUploadtURL(invoiceGroupId);
+		Map<String, Object> result = getFMSUploadURL(invoiceGroupId);
 		if (isSent != null && isSent == 1 && result != null) {
-				 return result;
-			 }
-		else {
-		if(isFinalized == 0 ) {
-			return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber, invoiceGroupId);
+			return result;
 		} else {
-			return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber, invoiceGroupId);
+			if (isFinalized == 0) {
+				return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber,
+						invoiceGroupId);
+			} else {
+				return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber,
+						invoiceGroupId);
+			}
 		}
-	  }
 	}
 	
-	private Map<String, Object> getFMSUploadtURL(Integer invoiceGroupId) {
+	private Map<String, Object> getFMSUploadURL(Integer invoiceGroupId) {
 		try {
-			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId); 
-			if(fileRefId != null) {
+			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
+			if (fileRefId != null) {
 				String url = uploadAPIService.getPreSignedURLByReferenceID(fileRefId);
 				Map<String, Object> result = new HashMap<String, Object>();
 				result.put("url", url);
 				return result;
-			}	
-			  else { 
-				  List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), null,
-			  null,null, null, null, null, null, null, null, null, null, 0, 400, 1);
-			  if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {  
-			      invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
-			      String fileReferId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
-					if(fileReferId != null) {
+			} else {
+				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
+						invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, null, null, null, 0,
+						400, 1);
+				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
+					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
+					String fileReferId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
+					if (fileReferId != null) {
 						String url = uploadAPIService.getPreSignedURLByReferenceID(fileReferId);
 						Map<String, Object> result = new HashMap<String, Object>();
 						result.put("url", url);
 						return result;
-					}else {
+					} else {
 						return null;
 					}
-			  } 
-		}
+				}
+			}
 			return null;
 		} catch (Exception e) {
 			e.printStackTrace();
