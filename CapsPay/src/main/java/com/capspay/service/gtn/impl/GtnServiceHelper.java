@@ -62,6 +62,11 @@ public class GtnServiceHelper {
 						grossDetail.setNonWorkedHours(grossDetail.getNonWorkedHours().add(grossRow.getSumActualWorkHours()));
 						grossDetail.setNonWorkedWages(grossDetail.getNonWorkedWages().add(grossRow.getSumTaxableAmount()));
 					}
+					if(grossRow.getIsSupplementalPay() == 0) {
+						grossDetail.setNonTaxableSDIValue(grossDetail.getNonTaxableSDIValue().add(grossRow.getNonTaxableSDIGrossValue()));
+					} else {
+						grossDetail.setNonTaxableSDISuppValue(grossDetail.getNonTaxableSDISuppValue().add(grossRow.getNonTaxableSDIGrossValue()));
+					}
 					if (grossDetail.getIsSupplementalPay() == grossRow.getIsSupplementalPay()) {
 						
 						grossDetail.setWages(grossDetail.getWages().add(grossRow.getSumTaxableAmount()));
@@ -98,6 +103,12 @@ public class GtnServiceHelper {
 		}
 		
 		grossDetail.setWages(grossRow.getSumTaxableAmount());
+		
+		if(grossRow.getIsSupplementalPay() == 0) {
+			grossDetail.setNonTaxableSDIValue(grossDetail.getNonTaxableSDIValue().add(grossRow.getNonTaxableSDIGrossValue()));
+		} else {
+			grossDetail.setNonTaxableSDISuppValue(grossDetail.getNonTaxableSDISuppValue().add(grossRow.getNonTaxableSDIGrossValue()));
+		}
 		grossDetail.setHours(grossRow.getSumActualWorkHours());
 		grossDetail.setIsSupplementalPay(grossRow.getIsSupplementalPay());
 		grossDetail.setIsWorkedHours(grossRow.getIsWorkedHours());

@@ -43,7 +43,8 @@ AS
                  is_supplemental_pay,
                  is_worked_hours,
 				 isCfwtExempt,
-				 isFicaAndMedExempt
+				 isFicaAndMedExempt,
+				 isSDIExempt
           INTO   #tmp_gross_lines
           FROM   (SELECT     tch.timecard_header_id,
                              tcg.work_start_date,
@@ -60,7 +61,8 @@ AS
                              tcg.is_supplemental_pay,
                              tcg.is_worked_hours,
 							 COALESCE(tcg.is_cfwt_exempt,tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) as isFicaAndMedExempt
+							 COALESCE( pt.Is_Fica_And_Med_Exempt ,0) as isFicaAndMedExempt,
+							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -101,7 +103,8 @@ AS
                              tce.is_supplemental_pay,
                              tce.is_worked_hours,
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE( pt.Is_Fica_And_Med_Exempt, 0) as isFicaAndMedExempt
+							 COALESCE( pt.Is_Fica_And_Med_Exempt, 0) as isFicaAndMedExempt,
+							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
 																		  AND tcha.Is_Deleted = 0
@@ -146,7 +149,8 @@ AS
                              tco.is_supplemental_pay,
                              tco.is_worked_hours,
 							 COALESCE(tch.is_cfwt_exempt,0) AS isCfwtExempt,
-							 COALESCE(pt.Is_Fica_And_Med_Exempt,0) as isFicaAndMedExempt
+							 COALESCE(pt.Is_Fica_And_Med_Exempt,0) as isFicaAndMedExempt,
+							 COALESCE(pt.Is_SDI_Exempt,0) as isSDIExempt
                   FROM       Capspay.Tc_Timecard_Header tch
 				  LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id
 																		  AND tcha.Is_Deleted = 0
@@ -313,6 +317,12 @@ AS
 							    0
 								END) as nonTaxableFicaAndMediGrossValue,
                           @V_num_Of_Inv AS numberOfInvoicesInInvoiceGroup,
+						  SUM(CASE
+						       WHEN tcg.isSDIExempt = 1 THEN
+							    tcg.pay_amount
+							   ELSE 
+							    0
+								END) as nonTaxableSDIGrossValue,
                           tcg.is_worked_hours AS isWorkedHours
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
