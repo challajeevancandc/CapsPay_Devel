@@ -396,6 +396,14 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentTypeForm', {
 			width : '25%',
 			maxWidth : 150,
 			name : 'isUsage'
+		}, {
+			xtype : 'checkbox',
+			fieldLabel : 'SDI Exempt',
+			labelWidth : 120,
+			margin : '0 0 0 10',
+			width : '25%',
+			maxWidth : 150,
+			name : 'isSDIExempt'
 		}]
 	},{
 		xtype : 'container',

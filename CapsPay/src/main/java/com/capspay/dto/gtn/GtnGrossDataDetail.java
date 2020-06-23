@@ -24,6 +24,8 @@ public class GtnGrossDataDetail implements Serializable {
 	private Integer isWorkedHours;
 	private BigDecimal nonWorkedHours = BigDecimal.ZERO;
 	private BigDecimal nonWorkedWages = BigDecimal.ZERO;
+	private BigDecimal nonTaxableSDIValue = BigDecimal.ZERO;
+	private BigDecimal nonTaxableSDISuppValue = BigDecimal.ZERO;
 	
 
 	public String getCountry() {
@@ -160,6 +162,22 @@ public class GtnGrossDataDetail implements Serializable {
 
 	public void setNonWorkedWages(BigDecimal nonWorkedWages) {
 		this.nonWorkedWages = nonWorkedWages;
+	}
+
+	public BigDecimal getNonTaxableSDIValue() {
+		return nonTaxableSDIValue;
+	}
+
+	public void setNonTaxableSDIValue(BigDecimal nonTaxableSDIValue) {
+		this.nonTaxableSDIValue = nonTaxableSDIValue;
+	}
+
+	public BigDecimal getNonTaxableSDISuppValue() {
+		return nonTaxableSDISuppValue;
+	}
+
+	public void setNonTaxableSDISuppValue(BigDecimal nonTaxableSDISuppValue) {
+		this.nonTaxableSDISuppValue = nonTaxableSDISuppValue;
 	}
 
 }

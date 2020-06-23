@@ -138,6 +138,9 @@ public class PaymentType implements Serializable {
 	
 	@Column(name = "Is_Fica_And_Med_Exempt")
 	private Integer isFicaAndMedExempt;
+
+	@Column(name = "Is_SDI_Exempt")
+	private Integer isSDIExempt;
 	
 	
 	public Integer getPaymentTypeId() {
@@ -442,6 +445,14 @@ public class PaymentType implements Serializable {
 
 	public void setIsFicaAndMedExempt(Integer isFicaAndMedExempt) {
 		this.isFicaAndMedExempt = isFicaAndMedExempt;
+	}
+
+	public Integer getIsSDIExempt() {
+		return isSDIExempt;
+	}
+
+	public void setIsSDIExempt(Integer isSDIExempt) {
+		this.isSDIExempt = isSDIExempt;
 	}
 
 }
