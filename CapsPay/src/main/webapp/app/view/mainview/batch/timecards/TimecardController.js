@@ -807,11 +807,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} else if (result.status == "Open") {
 						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {
-						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-						me.checkInvoiceProcessed(result.invoiceGroupId, msg);
+						//msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+						msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+						
 					}
 					
-					/*Ext.Msg.show({
+					Ext.Msg.show({
 						title : 'Info',
 						msg : msg,
 						buttons : Ext.Msg.OK,
@@ -830,8 +831,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								return;
 							}
 						}
-					});*/
-					
+					});
+					msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+					me.checkInvoiceProcessed(result.invoiceGroupId, msg);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -862,7 +864,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				preInvoiceController.onRefreshBtnClick();
 				Ext.MessageBox.hide();
 			}
-			Ext.Msg.show({
+			/*Ext.Msg.show({
 				title : 'Info',
 				msg : msg,
 				buttons : Ext.Msg.OK,
@@ -881,12 +883,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						return;
 					}
 				}
-			});
+			});*/
 			return;
 		} else {
 			setTimeout(function() {
 				me.checkInvoiceProcessed(invoicGrpId, msg);
-			}, 20000);
+			}, 10000);
 		}
 	},
 	updatePreInvoiceBatchDetail : function() {

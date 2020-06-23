@@ -979,7 +979,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var len1 = result.length - 1;
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
-								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress";
+								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
 								//msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								count += result[i].countOfChecks;
 								copies += result[i].copies;
@@ -1071,8 +1071,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Ext.MessageBox.hide();
 				timecardController.setButtonsDisabled();
 			}
-			 message = message+invoicGrpId;
-			Ext.Msg.show({
+			 //message = message+invoicGrpId;
+			/*Ext.Msg.show({
 				title : 'Status',
 				msg : message,
 				buttons : Ext.Msg.OK,
@@ -1082,12 +1082,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						console.log("Checks printed");							
 					}
 				}
-			});
+			});*/
 			return;
 		} else {
 			setTimeout(function() {
 				me.checkInvoiceProcessed(invoicGrpId, message);
-			}, 20000);
+			}, 10000);
 		}
 	},
 	

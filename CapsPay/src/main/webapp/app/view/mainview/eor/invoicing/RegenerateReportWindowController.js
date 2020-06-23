@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		if(status.toUpperCase() != 'RUNNING' && status.toUpperCase() != 'QUEUE') {
 			me.parentViewController.onRefreshBtnClick();
 			message = 'Regenerate report has processed for Invoice #'+invoicGrpId;
-			Ext.Msg.show({
+			/*Ext.Msg.show({
 				title : 'Status',
 				msg : message,
 				buttons : Ext.Msg.OK,
@@ -108,12 +108,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 						console.log("trigger processed");							
 					}
 				}
-			});
+			});*/
 			return;
 		} else {
 			setTimeout(function() {
 				me.checkInvoiceProcessed(invoicGrpId);
-			}, 20000);
+			}, 10000);
 		}
 	}
 

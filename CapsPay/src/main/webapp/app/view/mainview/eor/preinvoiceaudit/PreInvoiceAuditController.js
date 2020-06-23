@@ -1123,7 +1123,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				}
 
 			}
-			if(message != ''){
+			/*if(message != ''){
 				 message = message+invoicGrpId;
 					Ext.Msg.show({
 						title : 'Status',
@@ -1136,13 +1136,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							}
 						}
 					});	
-			}
+			}*/
 			
 			return;
 		} else {
 			setTimeout(function() {
 				me.checkInvoiceProcessed(invoicGrpId, message, status);
-			}, 20000);
+			}, 10000);
 		}
 	}
 });
