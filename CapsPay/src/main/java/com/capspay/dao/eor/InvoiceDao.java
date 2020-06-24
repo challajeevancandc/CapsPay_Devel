@@ -44,6 +44,4 @@ public interface InvoiceDao {
 
 	Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId);
 
-	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
-
 }

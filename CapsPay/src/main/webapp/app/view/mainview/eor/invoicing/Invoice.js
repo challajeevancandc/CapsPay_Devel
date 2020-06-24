@@ -558,14 +558,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 		dockedItems : [{
 			xtype : 'toolbar',
 			dock : 'top',
-			overflowX: 'scroll',
 			// enableOverflow : true,
 			reference : 'invoiceBottomToolbar',
 			items : [{
 				xtype : 'button',
 				text : 'Clear',
 				handler : 'onClearBtnClick'
-			},  {
+			}, {
 				xtype : 'button',
 				text : 'UnFinalize',
 				reference : 'btnUnFinalize',
@@ -633,25 +632,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				text : 'Refresh List',
 				iconCls : 'refresh-icon',
 				handler : 'onRefreshBtnClick'
-			},{
-		        xtype: 'form',
-		        padding: '10 0 0',
-		        items: {
-		            xtype: 'filefield',
-		            buttonOnly: true,
-		            width: 50,
-		            disabled: true,
-		            reference : 'uploadFileRef',
-		            name : 'file',
-		            buttonConfig: {
-		                text: 'Upload',
-		                ui: 'default-toolbar'
-		            },
-		            listeners: {
-		                change: 'uploadFile'
-		            }
-		        }
-		    }, {
+			}, {
 				xtype : 'button',
 				text : 'COD',
 				reference : 'achDebitBtn',

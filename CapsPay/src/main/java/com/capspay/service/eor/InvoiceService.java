@@ -26,6 +26,4 @@ public interface InvoiceService {
 	public void updateInvoiceGroup(String invoiceGroupIds , Date date, Integer userId)throws Exception;
 
 	public List<String> getInvoiceGroupByInvoiceGroupID(String invoiceGroups) throws Exception;
-
-	String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId) throws Exception;
 }
