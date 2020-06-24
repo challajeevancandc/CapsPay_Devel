@@ -156,14 +156,7 @@ public class ProjectDaoImpl implements ProjectDao {
 			inUse = inUse.toString();
 		return inUse;
 	}
-	@Override
-	public void updateProjectOrgDetails(Integer projectId, Integer projectOrgId) {
-		logger.info("ClientDaoImpl -> updateProjectOrgDetails");
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("projectId", projectId);
-		param.put("projectOrgId", projectOrgId);
-		sessionTemplate.update("projectSqlMap.updateProjectOrgDetails",param);
-	}
+	
 	@Override
 	public Integer turnOffPmLogOn(Integer projectId) {
 		logger.info("ProjectDaoIpml -> turnOffPmLogOn");

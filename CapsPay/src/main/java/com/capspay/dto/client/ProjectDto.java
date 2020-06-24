@@ -147,7 +147,6 @@ public class ProjectDto implements Serializable {
 	private Integer offsetRecordCount;
 	private String payFrequency;
 	private Integer extrasProjectTypeId;
-	private Integer projectOrgId;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1155,14 +1154,6 @@ public class ProjectDto implements Serializable {
 
 	public void setPayFrequency(String payFrequency) {
 		this.payFrequency = payFrequency;
-	}
-
-	public Integer getProjectOrgId() {
-		return projectOrgId;
-	}
-
-	public void setProjectOrgId(Integer projectOrgId) {
-		this.projectOrgId = projectOrgId;
 	}
 	
 }

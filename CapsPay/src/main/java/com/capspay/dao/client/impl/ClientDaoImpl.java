@@ -156,16 +156,6 @@ public class ClientDaoImpl implements ClientDao {
 		sessionTemplate.update("clientSqlMap.deleteClientTrainingTrustLimitMetList",param);
 	}
 	
-	@Override
-	public void updateClientOrgDetails(Integer clientId, Integer clientOrgId, Integer parentClientOrgId) {
-		logger.info("ClientDaoImpl -> updateClientOrgDetails");
-		Map<String, Object> param = new HashMap<String, Object>();
-		param.put("clientId", clientId);
-		param.put("clientOrgId", clientOrgId);
-		param.put("parentClientOrgId", parentClientOrgId);
-		sessionTemplate.update("clientSqlMap.updateClientOrgDetails",param);
-	}
-	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

@@ -36,17 +36,6 @@
         </property>
         <property name="durability" value="true" />
     </bean>
-    
-    <!-- Schedule Job For Positive Pay -->
-    <bean name="invoicePacketJobDetails"   class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
-        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleJobForInvoicePacketsAutomation" />
-        <property name="jobDataMap">
-            <map>
-                <entry key="automateInvoicePacketsService" value-ref="automateInvoicePacketsService" />
-            </map>
-        </property>
-        <property name="durability" value="true" />
-    </bean>
  
      <!-- Run the job every day 10AM -->
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
@@ -84,11 +73,6 @@
         <property name="jobDetail" ref="checkStubJobDetails" />
         <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
     </bean>
-    
-    <bean id="cronTriggerEvery1hour"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
-        <property name="jobDetail" ref="invoicePacketJobDetails" />
-        <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
-    </bean>
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
         <property name="jobDetails">
@@ -96,7 +80,6 @@
                 <ref bean="ddJobDetails" />
                  <ref bean="positivePayJobDetails" />
                  <ref bean="checkStubJobDetails" />
-                 <ref bean="invoicePacketJobDetails" />
             </list>
         </property>
  
@@ -109,7 +92,6 @@
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly"/>
                 <ref bean="cronTriggerEvery4hours" />
-                <ref bean="cronTriggerEvery1hour" />
             </list>
         </property>
     </bean>

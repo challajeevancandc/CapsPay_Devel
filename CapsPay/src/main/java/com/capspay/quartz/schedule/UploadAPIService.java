@@ -24,7 +24,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
-import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
@@ -33,10 +32,11 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.FileReferenceVO;
 import com.capspay.quartz.schedule.vo.FmsMetaVo;
 import com.capspay.quartz.schedule.vo.Metadata;
+import com.capspay.quartz.schedule.vo.MetadataItems;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
-import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
+import com.capspay.utils.HttpClientUtil;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -60,9 +60,6 @@ public class UploadAPIService {
 	@Autowired
 	GtnCalculationDao gtnCalculationDao;
 	
-	@Autowired
-	InvoiceDao invoiceDao;
-	
 	/**
 	 * @param fileDetails
 	 * @throws Exception
@@ -80,11 +77,7 @@ public class UploadAPIService {
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
-			String templateId = environment.getProperty("TEMPLATE_ID");
-			if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
-				templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
-			}
-			 metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
+			 metadataResponseVO = getTenantMetadata(authResponse.getAccessToken());
 			fmsDataVo = new FMSDataVO();
 			fmsDataVo.setToken(authResponse.getAccessToken());
 			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
@@ -94,16 +87,11 @@ public class UploadAPIService {
 		}
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
-		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
-			this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
+			this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 		} else {
-			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
-				this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
-			} else {
-				this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
-			}
+			this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 		}
-		
 		return responseMap;
 	}
 	
@@ -118,7 +106,7 @@ public class UploadAPIService {
 		if(authResponse == null || authResponse.getAccessToken() == null) {
 			throw new AuthenticationException();
 		}
-		MetadataResponseVO metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), environment.getProperty("TEMPLATE_ID"));
+		MetadataResponseVO metadataResponseVO = getTenantMetadata(authResponse.getAccessToken());
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		return this.upload(authResponse.getAccessToken(), fileDetails, metadataStr, map);
 	}
@@ -186,14 +174,14 @@ public class UploadAPIService {
 		return responseVO;
 	}
 
-	private  MetadataResponseVO getTenantMetadata(String token, String templateId) throws Exception {
+	private  MetadataResponseVO getTenantMetadata(String token) throws Exception {
 		Map<String, String> headers = new HashMap<String,String>();
 		MetadataResponseVO responseVO = null;
 		try {
 			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID") );
 			headers.put("Authorization", "Bearer " + token);
 			headers.put("Accept", "application/json");
-			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+templateId, headers);
+			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_METADATA_URL + "?TemplateId="+environment.getProperty("TEMPLATE_ID"), headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 
 			ObjectMapper objectMapper = new ObjectMapper(); 
@@ -269,7 +257,6 @@ public class UploadAPIService {
 				.setParameter("organizationId", environment.getProperty("ORGANIZATION_ID")  != null?environment.getProperty("ORGANIZATION_ID").toString():"0")
 				.setParameter("fileState",environment.getProperty("FILE_STATE") )
 				.addParameter("templateId", environment.getProperty("TEMPLATE_ID"))
-				.addParameter("isScanFile", "true")
 				.addParameter("fileMetadata", meta);
 				headers.put("Authorization", "Bearer " + token);
 				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
@@ -361,59 +348,5 @@ public class UploadAPIService {
 	}
 
 
-	/**
-	 * 
-	 * @param token
-	 * @param fileDetails
-	 * @throws Exception
-	 */
-	public  String uploadInvoicePacket(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
-		LOGGER.info("Inside uplod method ");
-		ResponseVO responseVO = null;
-		ObjectMapper objectMapper = new ObjectMapper(); 
-		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-		File file =  null;
-		if(fileDataVO.getFileName() != null) {
-			file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
-			if(fileDataVO.getFileRefId() == null && fileDataVO.getFileName() != null) {
-				HttpResponse httpResponse = null;
-				Map<String, String> headers = new HashMap<String,String>();
-				LOGGER.info(file.getName());
-				ContentType contentType = ContentType.create("application/pdf");
-
-				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
-				builder.setCharset(Consts.UTF_8);
-				builder.addBinaryBody("file", file, contentType, file.getName());
-				HttpEntity multipart = builder.build();
-				//System.out.println("meta : " +  meta);
-				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
-
-				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
-				.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):"0")
-				.setParameter("fileState",environment.getProperty("FILE_STATE") )
-				.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
-				.addParameter("isScanFile", "true")
-				.addParameter("fileMetadata", meta);
-				headers.put("Authorization", "Bearer " + token);
-				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
-
-				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
-				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
-					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
-					String refId = String.valueOf(responseVO.getResult());
-					LOGGER.info("File Ref Id: " + refId);
-					// Call save file reference id in invoiceGroup table table
-					invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), refId);
-					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
-					return refId;
-				}
-			} else {
-				if(fileDataVO.getFileRefId() != null) 
-					LOGGER.info("File saved already");
-				LOGGER.info("File saved already ");
-			}
-		}
-		return null;
-	}
 
 }

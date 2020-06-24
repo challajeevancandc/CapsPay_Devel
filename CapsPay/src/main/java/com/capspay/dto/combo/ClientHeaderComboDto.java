@@ -73,9 +73,6 @@ public class ClientHeaderComboDto implements Serializable {
 	private Integer isACHDebitSpecialRequirements;
 	private String achDebitNotes;
 	private Integer isAllowSpecialCharacterTKValues;
-	private Integer clientOrgId;
-	private Integer parentClientOrgId;
-	
 	
 	public Integer getIsAllowSpecialCharacterTKValues() {
 		return isAllowSpecialCharacterTKValues;
@@ -604,22 +601,5 @@ public class ClientHeaderComboDto implements Serializable {
 	public void setAchDebitNotes(String achDebitNotes) {
 		this.achDebitNotes = achDebitNotes;
 	}
-
-	public Integer getClientOrgId() {
-		return clientOrgId;
-	}
-
-	public void setClientOrgId(Integer clientOrgId) {
-		this.clientOrgId = clientOrgId;
-	}
-
-	public Integer getParentClientOrgId() {
-		return parentClientOrgId;
-	}
-
-	public void setParentClientOrgId(Integer parentClientOrgId) {
-		this.parentClientOrgId = parentClientOrgId;
-	}
-	
 	
 }
