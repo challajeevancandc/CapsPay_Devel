@@ -123,19 +123,5 @@
 	        AND t1.client_id = #{clientId};
 	        
     </select>
-    
-    
-    <select id="getClientDetailByClientId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
-	   
-	    	SELECT  t1.client_id AS clientId,
-	    	CONCAT(COALESCE(t1.client_name, ''), ' - ',
-		               COALESCE(t1.am_customer_num, '')) AS clientName,
-	        COALESCE(t1.client_Parent_id, '') AS clientParentId,
-		    t1.client_org_id AS clientOrgId,
-		    t1.parent_client_org_id AS parentClientOrgId
-	FROM    capspay.cl_client t1 WHERE   t1.is_deleted = 0
-	        AND t1.client_id = #{clientId};
-	        
-    </select>
 </mapper>
 
