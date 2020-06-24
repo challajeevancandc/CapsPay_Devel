@@ -315,7 +315,6 @@ AS
               pc_addr_zip VARCHAR(50),
               pc_country VARCHAR(50),
               pc_phone VARCHAR(50),
-			  is_tax_relief BIT NULL,
               parameters VARCHAR(500)
             );
         EXEC capspay.rp_cost_code_fringe_1 @pOffice, @pClient_from, @pClient_to,
@@ -372,7 +371,6 @@ AS
                           CONVERT(DECIMAL(18, 2), ( eff_rate_numerator
                                                     / eff_rate_denominator ))
                 END AS eff_rate,
-				is_tax_relief,
                 parameters
         INTO    #tOutput
         FROM    #tResult;

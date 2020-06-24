@@ -3,7 +3,7 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_fed_tax_deposit](@pCorp            VARCHAR(50),
+CREATE  PROCEDURE [CapsPay].[rp_fed_tax_deposit](@pCorp            VARCHAR(50),
                                                  @pCountry            VARCHAR(50),
                                                  @pClient_from          VARCHAR(50),
 												 @pClient_to          VARCHAR(50),
@@ -306,8 +306,7 @@ AS
            am_creportuser  VARCHAR(50),
            am_ccompany     VARCHAR(100),
            am_ctitle       VARCHAR(50),
-           paramstr        VARCHAR(255),
-		   is_tax_relief   BIT NULL
+           paramstr        VARCHAR(255)
         );
 
       IF @pEor IS NULL
@@ -578,8 +577,7 @@ AS
            is_void              TINYINT DEFAULT 0,
            is_negative          TINYINT DEFAULT 0,
            is_adjustment        TINYINT DEFAULT 0,
-           pay_date             DATETIME,
-		   is_tax_relief        BIT NULL
+           pay_date             DATETIME
         );
 
       CREATE INDEX Ix_invoice_group_id
@@ -655,8 +653,7 @@ AS
                    employee_type,
                    total_gross,
                    is_negative,
-                   pay_date,
-				   is_tax_relief)
+                   pay_date)
       SELECT     inv_grp.eor_id,
                  inv.invoice_group_id,
                  sheet.pay_sheet_id,
@@ -671,8 +668,7 @@ AS
                  END AS employee_type,
                  0 AS total_gross,
                  CASE WHEN  CONVERT(SMALLINT, isnull(tcha.is_void_check, 0)) + CONVERT(SMALLINT, isnull(tcha.is_negative_adjustment, 0)) >= 1 THEN 1 ELSE 0 END AS is_negative,
-                 MAX(inv_grp.pay_date) AS pay_date,
-				 eor_tax.Is_Tax_Relief AS is_tax_relief
+                 MAX(inv_grp.pay_date) AS pay_date
       FROM       [CapsPay].Pr_Invoice_Group inv_grp
       INNER JOIN [CapsPay].Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                              AND inv.is_deleted = 0
@@ -740,8 +736,7 @@ AS
 		CONVERT(SMALLINT, isnull(tcha.is_void_check, 0)),
 		CONVERT(SMALLINT, isnull(tcha.is_negative_adjustment, 0)),
         sheet.pay_sheet_reprint_id,-- eor_tax.pay_year_month, 
-        emp_type.employee_type,
-		eor_tax.Is_Tax_Relief;
+        emp_type.employee_type;
 
       IF EXISTS(SELECT *
                 FROM   Information_schema.Tables
@@ -913,8 +908,7 @@ AS
                  END AS tax_taxable,
                  -- SUM(IF(ISNULL(taxType.tax_type,'') LIKE '%-ER_FUTA-SUP%',0,ISNULL(eor_tax.calculated_on,0))) AS tax_taxable,
                  0 AS tax_gross,
-                 SUM(isnull(eor_tax.amount, 0)) AS tax_amount,
-				 eor_tax.Is_Tax_Relief AS is_tax_relief
+                 SUM(isnull(eor_tax.amount, 0)) AS tax_amount
       INTO       #tmppstax
       FROM       #tmpkeysps
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmpkeysps.idpay_sheet = tcHeader.pay_sheet_id
@@ -945,8 +939,7 @@ AS
         eor_tax.country,
         eor_tax.pay_year_month,
         eor_tax.tax_type_id,
-        #tmpkeysps.employee_type,
-		eor_tax.is_tax_relief
+        #tmpkeysps.employee_type
       -- ORDER BY NULL
       ;
 
@@ -1372,7 +1365,6 @@ AS
                     am_creportuser,
                     am_ccompany,
                     am_ctitle,
-					is_tax_relief,
                     paramstr)
             SELECT     eor.eor_id,
                        CASE
@@ -1436,7 +1428,6 @@ AS
                        LEFT(@Username, 50) AS AM_cReportUser,
                        LEFT(MAX(eor.corp_name), 100) AS AM_cCompany,
                        LEFT(@Reporttitle, 50) AS AM_cTitle,
-					   is_tax_relief AS is_tax_relief,
                        CASE
                          WHEN @pPrintParams = 1 THEN
                            LEFT(@Paramstr, 255)
@@ -1466,8 +1457,7 @@ AS
               eor.eor_id,
               taxes.country,
               eor.corp_code,
-              #tmpkeys.employee_type,
-			  is_tax_relief;
+              #tmpkeys.employee_type;
         END
       ELSE
         BEGIN
@@ -1668,7 +1658,6 @@ AS
                           am_creportuser,
                           am_ccompany,
                           am_ctitle,
-						  is_tax_relief,
                           paramstr)
                   SELECT     eor.eor_id,
                              CASE
@@ -1732,7 +1721,6 @@ AS
                              LEFT(@Username, 50) AS AM_cReportUser,
                              LEFT(MAX(eor.corp_name), 100) AS AM_cCompany,
                              LEFT(@Reporttitle, 50) AS AM_cTitle,
-							 is_tax_relief AS is_tax_relief,
                              CASE
                                WHEN @pPrintParams = 1 THEN
                                  LEFT(@Paramstr, 255)
@@ -1811,10 +1799,8 @@ AS
                         CONVERT(VARCHAR(20), #tmpkeys.is_negative)
                       ELSE
                         eor.accountmate_db
-                    END,
-					is_tax_relief
+                    END
               END
-			  
             ELSE IF @pAggregateBy = 'Employee Type'
               BEGIN
                   BEGIN
@@ -1864,7 +1850,6 @@ AS
                               am_creportuser,
                               am_ccompany,
                               am_ctitle,
-							  is_tax_relief,
                               paramstr)
                       SELECT     eor.eor_id,
                                  CASE
@@ -1938,7 +1923,6 @@ AS
                                  LEFT(@Username, 50) AS AM_cReportUser,
                                  LEFT(MAX(eor.corp_name), 100) AS AM_cCompany,
                                  LEFT(@Reporttitle, 50) AS AM_cTitle,
-								 is_tax_relief,
                                  CASE
                                    WHEN @pPrintParams = 1 THEN
                                      LEFT(@Paramstr, 255)
@@ -1970,8 +1954,7 @@ AS
                         --					#tmpKeys.idpay_sheet,
                         #tmpkeys.employee_type,
                         eor.dba_name,
-                        eor.accountmate_db,
-						is_tax_relief
+                        eor.accountmate_db
                   END
               END
             ELSE
@@ -2022,7 +2005,6 @@ AS
                           am_creportuser,
                           am_ccompany,
                           am_ctitle,
-						  is_tax_relief,
                           paramstr)
                   SELECT     eor.eor_id,
                              CASE
@@ -2096,7 +2078,6 @@ AS
                              LEFT(@Username, 50) AS AM_cReportUser,
                              LEFT(MAX(eor.corp_name), 100) AS AM_cCompany,
                              LEFT(@Reporttitle, 50) AS AM_cTitle,
-							 is_tax_relief,
                              CASE
                                WHEN @pPrintParams = 1 THEN
                                  LEFT(@Paramstr, 255)
@@ -2176,8 +2157,7 @@ AS
                         CONVERT(VARCHAR(10), #tmpkeys.is_negative)
                       ELSE
                         eor.accountmate_db
-                    END,
-					is_tax_relief
+                    END
               END
         END
 
@@ -2580,7 +2560,6 @@ AS
               am_creportuser,
               am_ccompany,
               am_ctitle,
-			  is_tax_relief,
               paramstr)
       SELECT #tmpdtl.ideor,
              #tmpdtl.country,
@@ -2617,7 +2596,6 @@ AS
              LEFT(MAX(#tmpdtl.am_creportuser), 50) AS AM_cReportUser,
              LEFT(MAX(#tmpdtl.am_ccompany), 100) AS AM_cCompany,
              LEFT(MAX(#tmpdtl.am_ctitle), 50) AS AM_cTitle,
-			 #tmpdtl.is_tax_relief,
              CASE
                WHEN @pPrintParams = 1 THEN
                  LEFT(@Paramstr, 255)
@@ -2637,8 +2615,7 @@ AS
             #tmpdtl.crectype
         END,
         crectype,
-        other_heading,
-		#tmpdtl.is_tax_relief
+        other_heading
       -- ORDER BY NULL
       ;
 
@@ -2664,8 +2641,7 @@ AS
                    state,
                    SUM(calculated_on) calculated_on,
                    SUM(taxable) taxable,
-                   SUM(amount) amount,
-				   is_tax_relief
+                   SUM(amount) amount
             INTO   #tmp_liabilities
             FROM   (SELECT ig.eor_id,
                            ig.pay_date,
@@ -2678,7 +2654,6 @@ AS
                            tax.amount_calculated_on AS calculated_on,
                            tax.taxable_amount AS taxable,
                            tax.amount,
-						   tax.Is_Tax_Relief,
                            eor.corp_name
                     FROM   #tmpkeysps k
                     JOIN   [CapsPay].Ps_Pay_Sheet ps ON k.idpay_sheet = ps.pay_sheet_id
@@ -2703,7 +2678,6 @@ AS
               tax_type,
               is_employee_tax,
               country,
-			  is_tax_relief,
               state;
 
             INSERT INTO #treport
