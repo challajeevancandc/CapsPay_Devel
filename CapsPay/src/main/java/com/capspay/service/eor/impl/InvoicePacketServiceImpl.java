@@ -19,7 +19,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
-import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -71,9 +70,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
-	
-	@Autowired
-	ProjectDao projectDao;
 
 
 	@Override
@@ -85,9 +81,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setFileName(fileName);
 			
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
-			
-			String projectName = projectDao.getProjectNameById(preInvoiceAuditDto.getProjectId());
-			fileDetailsVo.setProjectName(projectName);
+			fileDetailsVo.setProjectName(preInvoiceAuditDto.getProjectName());
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
