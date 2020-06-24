@@ -1579,14 +1579,12 @@ AS
                          SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
                          SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
                          + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
-                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling,
-						 ISNULL(billing.is_tax_relief,0) AS is_tax_relief
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
                  INTO #temp_1  FROM   #tmpbilling billing
                   GROUP  BY
                    billing.idtimecard_header,
                    billing.idclient_prod_job_num,
-                   billing.idunionlocal,
-				   ISNULL(billing.is_tax_relief,0)
+                   billing.idunionlocal
 		-----------------------------------------------------------
 		SELECT pcGross.idtimecard_header,
                          pcGross.idclient_prod_job_num,
