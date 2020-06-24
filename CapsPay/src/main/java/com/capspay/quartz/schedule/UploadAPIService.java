@@ -430,9 +430,6 @@ public class UploadAPIService {
 		File file =  null;
 		if(fileDataVO.getFileName() != null) {
 			String contentTypeStr = fileDataVO.getFile().getContentType();
-			if(contentTypeStr != null && contentTypeStr.contains("x-zip-compressed")) {
-				contentTypeStr = "application/zip";
-			}
 			file = this.convertMultiPartToFile(fileDataVO.getFile());//new File(, fileDataVO.getFileName() + ".pdf");
 				HttpResponse httpResponse = null;
 				Map<String, String> headers = new HashMap<String,String>();
