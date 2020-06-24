@@ -163,7 +163,7 @@ $P{pUserId}]]>
 	<field name="logo_path" class="java.lang.String"/>
 	<field name="Params" class="java.lang.String"/>
 	<field name="invoice_date" class="java.util.Date"/>
-	<field name="Is_Paperless_Check_Stub" class="java.lang.String"/>
+	<field name="Is_Paper_Less" class="java.lang.String"/>
 	<variable name="employee_count" class="java.lang.Integer" resetType="Group" resetGroup="project" calculation="DistinctCount">
 		<variableExpression><![CDATA[$F{employee_number}]]></variableExpression>
 	</variable>
@@ -1356,7 +1356,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="7ac33636-569c-43b0-848e-d4c24c16e190" key="textField-10" x="752" y="1" width="5" height="12">
-					<printWhenExpression><![CDATA[$F{deposit_amount}.compareTo(BigDecimal.ZERO) != 0 && $F{check_amount}.compareTo(BigDecimal.ZERO) == 0 && $F{Is_Paperless_Check_Stub}.equals( "1" )]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{deposit_amount}.compareTo(BigDecimal.ZERO) != 0 && $F{check_amount}.compareTo(BigDecimal.ZERO) == 0 && $F{Is_Paper_Less}.equals( "1" )]]></printWhenExpression>
 				</reportElement>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
@@ -1454,7 +1454,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="cb927bc0-eec1-435b-bb6c-d0de88a8034e" key="textField-10" x="752" y="0" width="5" height="12">
-					<printWhenExpression><![CDATA[$F{deposit_amount}.compareTo(BigDecimal.ZERO) != 0 && $F{check_amount}.compareTo(BigDecimal.ZERO) != 0 && $F{Is_Paperless_Check_Stub}.equals( "1" )]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{deposit_amount}.compareTo(BigDecimal.ZERO) != 0 && $F{check_amount}.compareTo(BigDecimal.ZERO) != 0 && $F{Is_Paper_Less}.equals( "1" )]]></printWhenExpression>
 				</reportElement>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
