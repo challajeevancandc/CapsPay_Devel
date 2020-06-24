@@ -1,8 +1,6 @@
-USE [Caps_Pay_Payroll_Test]
-GO
-/****** Object:  StoredProcedure [CapsPay].[rp_invoice_details]    Script Date: 01-05-2020 17:12:25 ******/
 SET ANSI_NULLS ON
 GO
+
 SET QUOTED_IDENTIFIER ON
 GO
 
@@ -44,8 +42,7 @@ AS
            rate_type          VARCHAR(50),
            is_single_pct_rate SMALLINT,
            amount             DECIMAL(18, 2),
-           effective_rate     DECIMAL(18, 4),
-		   is_tax_relief      BIT NULL
+           effective_rate     DECIMAL(18, 4)
         );
 
       CREATE INDEX Ix_tmptx_idinvoice
@@ -73,8 +70,7 @@ AS
                  NULL AS rate_type,
                  0 AS is_single_pct_rate,
                  SUM(isnull(deduct.amount, 0)) AS amount,
-                 NULL AS effective_rate,
-			     0 AS is_tax_relief
+                 NULL AS effective_rate
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                      AND tcHed.is_deleted = 0
@@ -370,8 +366,7 @@ AS
                    billed_on,
                    actual_rate,
                    rate_type,
-                   amount,
-				   is_tax_relief)
+                   amount)
       SELECT     batch.invoice_id,
                  'Employer Taxes' AS category_name,
                  3 AS category,
@@ -382,8 +377,7 @@ AS
                  SUM(isnull(taxes.amount_billed_on, 0)) AS billed_on,
                  isnull(taxes.tax_rate, 0.0000) AS actual_rate,
                  COALESCE(taxes.calc_by, '%') AS rate_type,
-                 SUM(isnull(taxes.amount, 0)) AS amount,
-				 ISNULL(taxes.Is_Tax_Relief, 0)  AS Is_Tax_Relief
+                 SUM(isnull(taxes.amount, 0)) AS amount
       FROM       Capspay.Pa_Batch batch
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON batch.batch_id = tcHed.batch_id
                                                      AND tcHed.is_deleted = 0
@@ -400,8 +394,7 @@ AS
         isnull(taxes.work_state, ''),
         taxType.sort_order,
         COALESCE(taxes.calc_by, '%'),
-        isnull(taxes.tax_rate, 0.0000),
-		ISNULL(taxes.Is_Tax_Relief, 0)
+        isnull(taxes.tax_rate, 0.0000)
 
       --
       -- FEES
@@ -654,8 +647,7 @@ AS
                                END
                            END AS item_description,
                            MAX(sort_order) AS sort_order,
-                           SUM(amount) AS amount,
-						   ISNULL(#tmptx.is_tax_relief,0) AS is_tax_relief
+                           SUM(amount) AS amount
                     FROM   #tmptx
                     GROUP  BY
                      #tmptx.idinvoice,
@@ -684,8 +676,7 @@ AS
                        ELSE
                          0
                      END,
-                     #tmptx.idinvoice,
-					 ISNULL(#tmptx.is_tax_relief,0)) AS a
+                     #tmptx.idinvoice) AS a
         INNER JOIN(SELECT DISTINCT
                           invoice_id,
                           batch_type
@@ -768,8 +759,7 @@ AS
                                           is_single_pct_rate,
                                           isnull((MAX(lu.description)), '') AS rate_type,
                                           COUNT(DISTINCT(actual_rate)) AS rate_count,
-                                          SUM(isnull(amount, 0)) AS amount,
-										  ISNULL(is_tax_relief, 0) AS is_tax_relief
+                                          SUM(isnull(amount, 0)) AS amount
                                 FROM      #tmptx
                                 LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                                                   AND lu.value = #tmptx.rate_type
@@ -789,8 +779,7 @@ AS
                                  union_id,
                                  contract_type,
                                  contract_name,
-                                 is_single_pct_rate,
-								 ISNULL(is_tax_relief, 0)) AS a
+                                 is_single_pct_rate) AS a
                     INNER JOIN(SELECT DISTINCT
                                       invoice_id,
                                       batch_type
@@ -846,8 +835,7 @@ AS
                               MAX(is_single_pct_rate) AS is_single_pct_rate,
                               isnull((MAX(lu.description)), '') AS rate_type,
                               COUNT(DISTINCT(actual_rate)) AS rate_count,
-                              SUM(isnull(amount, 0)) AS amount,
-							  ISNULL(is_tax_relief, 0) AS is_tax_relief
+                              SUM(isnull(amount, 0)) AS amount
                     FROM      #tmptx
                     LEFT JOIN Capspay.Su_Lookup lu ON lu.lookup_name = 'RATE_TYPE'
                                                       AND lu.value = #tmptx.rate_type
@@ -871,8 +859,7 @@ AS
                         ELSE
                           #tmptx.union_name
                       END,
-                      state,
-					  ISNULL(is_tax_relief, 0)
+                      state
                     HAVING
                       SUM(isnull(amount, 0)) != 0) sub1;
 
@@ -968,8 +955,7 @@ AS
           contract_name,
           sort_order,
           actual_rate,
-          is_single_pct_rate,
-		  ISNULL(is_tax_relief, 0)
+          is_single_pct_rate
         HAVING
           SUM(amount) != 0
         ORDER     BY
@@ -998,3 +984,5 @@ AS
 
 
 GO
+
+
