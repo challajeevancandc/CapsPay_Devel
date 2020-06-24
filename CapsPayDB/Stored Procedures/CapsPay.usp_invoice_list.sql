@@ -425,34 +425,13 @@ AS
 					--DATEPART(, Checks_Printed_On) AS timePrinted
 					FORMAT(ig.Dd_Effective_Date, 'yyyy-MM-dd') AS ddEffectiveDate,
 					ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit,
-						CASE WHEN @Is_Fms_Request IS NOT NULL
-                              AND @Is_Fms_Request = 1 THEN ig.file_reference_id
-                         ELSE null
-                    END AS fileRefId,
-					CASE WHEN @Is_Fms_Request IS NOT NULL
-                              AND @Is_Fms_Request = 1 THEN proj.project_org_id
-                         ELSE NULL
-                     END AS projectOrgId,
-					 CASE WHEN @Is_Fms_Request IS NOT NULL
-                              AND @Is_Fms_Request = 1 THEN cl.client_org_id
-                         ELSE NULL
-                     END AS clientOrgId,
-					 CASE WHEN @Is_Fms_Request IS NOT NULL
-                              AND @Is_Fms_Request = 1 THEN cl.parent_client_org_id 
-                         ELSE NULL
-                     END AS clientParentOrgId,
-					 CASE WHEN @Is_Fms_Request IS NOT NULL
-                              AND @Is_Fms_Request = 1 THEN Usr.Security_User_Id
-                         ELSE NULL
-                     END AS updateUser,
-					 CASE WHEN @Is_Fms_Request IS NOT NULL
-                              AND @Is_Fms_Request = 1 THEN cl.client_parent_id
-                         ELSE NULL
-                     END AS clientParentId,
-					 CASE WHEN @Is_Fms_Request IS NOT NULL
-                              AND @Is_Fms_Request = 1 THEN proj.Job_Number
-                         ELSE NULL
-                     END AS jobId
+					ig.file_reference_id AS fileRefId,
+					proj.project_org_id AS projectOrgId,
+					cl.client_org_id AS clientOrgId,
+					cl.parent_client_org_id AS clientParentOrgId,
+					Usr.Security_User_Id AS updateUser,
+					cl.client_parent_id AS clientParentId,
+					proj.Job_Number AS jobId
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
