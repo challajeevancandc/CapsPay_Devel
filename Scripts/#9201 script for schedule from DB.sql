@@ -1,8 +1,3 @@
-IF NOT EXISTS (SELECT 1
-               FROM   CapsPay.Schedule_Jobs
-               WHERE  Schedule_Job = 'FMS_Invoice_Upload' and is_deleted=0)
-BEGIN
-
 INSERT INTO CapsPay.Schedule_Jobs
         ( Schedule_Job ,
           Created_On ,
@@ -38,4 +33,3 @@ FROM CapsPay.Schedule_Days d
 JOIN CapsPay.Schedule_Jobs j ON 1=1
 JOIN CapsPay.Schedule_Intervals i ON 1=1 WHERE j.Schedule_Job_Id=(SELECT Schedule_Job_Id 
 FROM CapsPay.Schedule_Jobs WHERE Schedule_Job='FMS_Invoice_Upload')
-END;
