@@ -37,8 +37,7 @@ AS
         (
            tax_type   VARCHAR(100),
            tax_amount DECIMAL(18, 2),
-           sort_order SMALLINT,
-		   is_tax_relief        BIT NULL
+           sort_order SMALLINT
         )
 
       CREATE TABLE #ttaxes
@@ -50,8 +49,7 @@ AS
            ideor_employee  BIGINT,
            tax_type        VARCHAR(100),
            tax_amount      DECIMAL(18, 2),
-           sort_order      SMALLINT,
-		   is_tax_relief   BIT NULL
+           sort_order      SMALLINT
         )
 
       INSERT INTO #ttaxes
@@ -62,8 +60,7 @@ AS
                    ideor_employee,
                    tax_type,
                    tax_amount,
-                   sort_order,
-				   is_tax_relief)
+                   sort_order)
       SELECT     tax.ps_eor_tax_id,
                  pay_sheet.pay_sheet_id,
                  payment.ps_payment_id,
@@ -71,8 +68,7 @@ AS
                  pay_sheet.eor_employee_id,
                  tax_type.description AS tax_type,
                  tax.amount AS tax_amount,
-                 tax_type.sort_order,
-				 tax.Is_Tax_Relief
+                 tax_type.sort_order
       FROM       Capspay.Ps_Eor_Tax tax
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -94,22 +90,19 @@ AS
                  AND (@P_Employee = emp.eor_employee_id
                        OR @P_Employee = 0
                        OR @P_Employee IS NULL)
-                 --AND tax.is_employee_tax = 1
+                 AND tax.is_employee_tax = 1
 
       INSERT INTO #tresult
                   (tax_type,
                    tax_amount,
-                   sort_order,
-				   is_tax_relief)
+                   sort_order)
       SELECT tax_type,
              SUM(tax_amount) AS tax_amount,
-             sort_order,
-			 is_tax_relief
+             sort_order
       FROM   #ttaxes
       GROUP  BY
         tax_type,
-        sort_order,
-		is_tax_relief
+        sort_order
       HAVING
         SUM(tax_amount) <> 0
 

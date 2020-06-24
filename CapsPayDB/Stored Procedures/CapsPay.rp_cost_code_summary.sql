@@ -273,7 +273,6 @@ AS
            tx_rate_type          VARCHAR(20),
            tx_scale              DECIMAL(18, 2),
            tx_amount             DECIMAL(20, 2),
-		   Is_Tax_Relief         BIT NULL,
            tx_sort               VARCHAR(50),
            rownum                BIGINT NULL,
            PRIMARY KEY(idtable)
@@ -322,7 +321,6 @@ AS
            tx_rate_type          VARCHAR(20),
            tx_scale              DECIMAL(18, 2),
            tx_amount             DECIMAL(20, 2),
-		   Is_Tax_Relief         BIT NULL,
            tx_sort               VARCHAR(50),
            rownum                BIGINT NULL,
            totalrownum           BIGINT NULL,
@@ -707,7 +705,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  Is_Tax_Relief,
               tx_sort)
       SELECT     #tmp_Cr_Keys.idinvoice AS idInvoice,
                  #tmp_Cr_Keys.idtimecard_header,
@@ -796,7 +793,6 @@ AS
                  COALESCE(feeType.rate_type, billing.calc_by, '') AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(billing.amount) AS tx_amount,
-				 billing.Is_Tax_Relief AS Is_Tax_Relief,
                  'a' AS tx_sort
       FROM       #tmp_cr_keys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmp_Cr_Keys.idtimecard_header = tcHeader.timecard_header_id
@@ -817,10 +813,7 @@ AS
       LEFT JOIN  Capspay.Ax_Union_Local unionlocal ON hgUnionContract.union_local_id = unionlocal.union_local_id
       LEFT JOIN  Capspay.Su_Tracking_Key_Set tks ON #tmp_Cr_Keys.idtracking_key_set = tks.tracking_key_set_id
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON COALESCE(billing.client_prod_job_num_id, #tmp_Cr_Keys.idclient_prod_job_num, 0) = cliProd.client_prod_job_num_id
-      LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax ON billing.Timecard_Billing_Id = btax.Timecard_Billing_Tax_Id
-                                                 AND btax.is_deleted = 0
-      
-	  WHERE      isnull(billing.line_type, '') != 'W'
+      WHERE      isnull(billing.line_type, '') != 'W'
                  AND (@P_Cpjob_Id IS NULL
                        OR (cliProd.prod_job_num IN (SELECT cpjn_id
                                                     FROM   #tmp_cpjn_id)))
@@ -899,8 +892,7 @@ AS
                         ELSE
                           feeType.rate
                       END),
-        COALESCE(feeType.rate_type, billing.calc_by, ''),
-		billing.Is_Tax_Relief
+        COALESCE(feeType.rate_type, billing.calc_by, '')
       ORDER      BY
         #tmp_Cr_Keys.idtimecard_header,
         tx_cost_code,
@@ -964,7 +956,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  Is_Tax_Relief,
               tx_sort)
       SELECT     #tmp_Cr_Keys.idinvoice AS idInvoice,
                  #tmp_Cr_Keys.idtimecard_header,
@@ -1014,7 +1005,6 @@ AS
                  MAX(billing.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(billing.amount) AS tx_amount,
-				 0 AS Is_Tax_Relief,
                  'b' AS tx_sort
       FROM       #tmp_cr_keys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmp_Cr_Keys.idinvoice = inv.invoice_id
@@ -1114,7 +1104,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  Is_Tax_Relief,
               tx_sort)
       SELECT     #tmp_Cr_Keys.idinvoice AS idInvoice,
                  #tmp_Cr_Keys.idtimecard_header,
@@ -1173,7 +1162,6 @@ AS
                  MAX(billing.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(isnull(billing.fringe_amount, 0)) AS tx_amount,
-				 0 AS Is_Tax_Relief,
                  'c' AS tx_sort
       FROM       #tmp_cr_keys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmp_Cr_Keys.idtimecard_header = tcHeader.timecard_header_id
@@ -1278,7 +1266,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  Is_Tax_Relief,
               tx_sort)
       SELECT     #tmp_Cr_Keys.idinvoice,
                  MAX(#tmp_Cr_Keys.idtimecard_header) AS idTimecard_header,
@@ -1330,7 +1317,6 @@ AS
                  COALESCE(feeType.rate_type, billing.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(isnull(billing.amount, 0)) AS tx_amount,
-				 0 AS Is_Tax_Relief,
                  'd' AS tx_sort
       FROM       #tmp_cr_keys
       INNER JOIN Capspay.Pa_Batch batch ON #tmp_Cr_Keys.idinvoice = batch.invoice_id
@@ -1481,7 +1467,6 @@ AS
               tx_rate_type,
               tx_amount,
               tx_scale,
-			  Is_Tax_Relief,
               tx_sort)
       SELECT     #tmp_Cr_Keys.idclient,
                  #tmp_Cr_Keys.idinvoice,
@@ -1516,7 +1501,6 @@ AS
                  #tmp_Cr_Tx.tx_rate_type,
                  #tmp_Cr_Tx.tx_amount,
                  #tmp_Cr_Tx.tx_scale,
-				 #tmp_cr_tx.Is_Tax_Relief,
                  #tmp_Cr_Tx.tx_sort
       FROM       #tmp_cr_tx
       INNER JOIN #tmp_cr_keys ON #tmp_Cr_Tx.idinvoice = #tmp_Cr_Keys.idinvoice
@@ -1711,8 +1695,7 @@ AS
                      isnull(agg.tx_amount, 0)
                    ELSE
                      0
-                 END) AS fee_handling,
-				 agg.Is_Tax_Relief AS Is_Tax_Relief
+                 END) AS fee_handling
       INTO   #tmp_pivot
       FROM   #tmp_cr_agg agg
       GROUP  BY
@@ -1736,8 +1719,7 @@ AS
         agg.cost_code_desc,
         agg.tx_occ_code,
         agg.tx_work_state,
-        agg.tx_union_name,
-		agg.Is_Tax_Relief
+        agg.tx_union_name
 
       --  ---------------------------------
       --  Client/Project/Employee data
@@ -1960,7 +1942,6 @@ AS
            pc_addr_zip           VARCHAR(50),
            pc_country            VARCHAR(50),
            pc_phone              VARCHAR(50),
-		   Is_Tax_Relief         BIT NULL,
            user_name             VARCHAR(50),
            eor_name              VARCHAR(150),
            logo_path             VARCHAR(200),
@@ -2066,7 +2047,6 @@ AS
                  #tmp_Cr_Register.pc_addr_zip,
                  #tmp_Cr_Register.pc_country,
                  #tmp_Cr_Register.pc_phone,
-				 agg.Is_Tax_Relief,
                  @V_User_Name,
                  @V_Eor_Name,
                  @V_Logo_Path,
@@ -2171,7 +2151,6 @@ AS
              MAX(pc_addr_zip) AS pc_addr_zip,
              MAX(pc_country) AS pc_country,
              MAX(pc_phone) AS pc_phone,
-			 is_tax_relief AS is_tax_relief,
              MAX(user_name) AS user_name,
              MAX(eor_name) AS eor_name,
              MAX(logo_path) AS logo_path,
@@ -2185,8 +2164,7 @@ AS
         invoice_number,
         isnull(occ_code, 'N/A'),
         isnull(occupation, 'N/A'),
-        isnull(cc_occupation, 'N/A'),
-		is_tax_relief
+        isnull(cc_occupation, 'N/A')
       ORDER  BY
         client_name,
         prod_job_num,

@@ -202,7 +202,6 @@ exec capspay.rp_invoice_ledger
            item_description VARCHAR(75),
            sort_order       VARCHAR(50),
            amount           DECIMAL(20, 2),
-		   is_tax_relief         BIT NULL,
            PRIMARY KEY(idtable)
         )
 
@@ -379,8 +378,7 @@ exec capspay.rp_invoice_ledger
               category_order,
               item_description,
               sort_order,
-              amount,
-			  is_tax_relief)
+              amount)
       SELECT idInvoice,
 			 CASE
 				WHEN Is_Taxable = 1 THEN
@@ -414,8 +412,7 @@ exec capspay.rp_invoice_ledger
 			   ELSE	
 				 '1a'
              END AS sort_order,
-             SUM(isnull(amount, 0)) AS amount,
-			 is_tax_relief
+             SUM(isnull(amount, 0)) AS amount
       FROM   	  
 	  (
 	  SELECT #tmpKeys.idInvoice,
@@ -523,16 +520,14 @@ exec capspay.rp_invoice_ledger
               category_order,
               item_description,
               sort_order,
-              amount,
-			  is_tax_relief)
+              amount)
       SELECT Batch.Invoice_Id,
              'Miscellaneous & Advances' AS category_name,
              2 AS category,
              1 AS category_order,
              isnull(dedType.description, '') AS item_description,
              '1a' AS sort_order,
-             SUM(isnull(ded.Amount, 0)) AS amount,
-			 0 AS is_tax_relief
+             SUM(isnull(ded.Amount, 0)) AS amount
       FROM   #tmpKeys
              INNER JOIN CapsPay.Pr_Invoice inv ON #tmpKeys.idInvoice = inv.Invoice_Id
                                           AND inv.Is_Deleted = 0
@@ -562,16 +557,14 @@ exec capspay.rp_invoice_ledger
               category_order,
               item_description,
               sort_order,
-              amount,
-			  is_tax_relief)
+              amount)
       SELECT Batch.Invoice_Id,
              'Union Fringes' AS category_name,
              3 AS category,
              1 AS category_order,
              isnull(unLocal.description, '') AS item_description,
              isnull(unLocal.description, '') AS sort_order,
-             SUM(isnull(fringe.fringe_amount, 0)) AS amount,
-			 0 AS is_tax_relief
+             SUM(isnull(fringe.fringe_amount, 0)) AS amount
       FROM   #tmpKeys
              INNER JOIN CapsPay.Pr_Invoice inv ON #tmpKeys.idInvoice = inv.Invoice_Id
                                           AND inv.Is_Deleted = 0
@@ -611,16 +604,14 @@ exec capspay.rp_invoice_ledger
               category_order,
               item_description,
               sort_order,
-              amount,
-			  is_tax_relief)
+              amount)
       SELECT Batch.Invoice_Id,
              'Employer Taxes' AS category_name,
              4 AS category,
              1 AS category_order,
              COALESCE(taxType.description, '') AS item_description,
              isnull(MAX(taxType.sort_order), '1') AS sort_order,
-             SUM(isnull(tax.amount, 0)) AS amount,
-			 tax.Is_Tax_Relief
+             SUM(isnull(tax.amount, 0)) AS amount
       FROM   #tmpKeys
              INNER JOIN CapsPay.Pr_Invoice inv ON #tmpKeys.idInvoice = inv.Invoice_Id
                                           AND inv.Is_Deleted = 0
@@ -637,8 +628,7 @@ exec capspay.rp_invoice_ledger
              INNER JOIN CapsPay.Pr_Tax_Type taxType ON tax.Tax_Type_Id = taxType.Tax_Type_Id
       GROUP  BY
         Batch.Invoice_Id,
-        COALESCE(taxType.description, ''),
-		tax.Is_Tax_Relief
+        COALESCE(taxType.description, '')
 
       -- -------------------------------------
       --  W/C
@@ -650,16 +640,14 @@ exec capspay.rp_invoice_ledger
               category_order,
               item_description,
               sort_order,
-              amount,
-			  is_tax_relief)
+              amount)
       SELECT Batch.Invoice_Id,
              'Workers Compensation' AS category_name,
              5 AS category,
              1 AS category_order,
              concat('Workers Compensation ', isnull(wc.work_state, '')) AS item_description,
              wc.work_state AS sort_order,
-             SUM(isnull(wc.amount, 0)) AS amount,
-			 0 AS is_tax_relief
+             SUM(isnull(wc.amount, 0)) AS amount
       FROM   #tmpKeys
              INNER JOIN CapsPay.Pr_Invoice inv ON #tmpKeys.idInvoice = inv.Invoice_Id
                                           AND inv.Is_Deleted = 0
@@ -689,16 +677,14 @@ exec capspay.rp_invoice_ledger
               category_order,
               item_description,
               sort_order,
-              amount,
-			  is_tax_relief)
+              amount)
       SELECT Batch.Invoice_Id,
              'Handling Fees' AS category_name,
              6 AS category,
              1 AS category_order,
              COALESCE(fee.description, feeType.description) AS item_description,
              feeType.fee_type AS sort_order,
-             SUM(isnull(fee.amount, 0)) AS bill_amount,
-			 0 AS is_tax_relief
+             SUM(isnull(fee.amount, 0)) AS bill_amount
       FROM   #tmpKeys
              INNER JOIN CapsPay.Pr_Invoice inv ON #tmpKeys.idInvoice = inv.Invoice_Id
                                           AND inv.Is_Deleted = 0
@@ -730,16 +716,14 @@ exec capspay.rp_invoice_ledger
               category_order,
               item_description,
               sort_order,
-              amount,
-			  is_tax_relief)
+              amount)
       SELECT Batch.Invoice_Id,
              'Handling Fees' AS category_name,
              6 AS category,
              2 AS category_order,
              COALESCE(billing.description, isnull(feeType.description, '')) AS item_description,
              2 AS sort_order,
-             SUM(isnull(billing.amount, 0)) AS amount,
-			 0 AS is_tax_relief
+             SUM(isnull(billing.amount, 0)) AS amount
       FROM   #tmpKeys
              INNER JOIN CapsPay.Pr_Invoice inv ON #tmpKeys.idInvoice = inv.Invoice_Id
                                           AND inv.Is_Deleted = 0

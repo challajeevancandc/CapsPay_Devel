@@ -366,8 +366,7 @@ AS
            pc_addr_state             VARCHAR(50),
            pc_addr_zip               VARCHAR(50),
            pc_country                VARCHAR(50),
-           pc_phone                  VARCHAR(50),
-		   is_tax_relief             BIT NULL
+           pc_phone                  VARCHAR(50)
         )
 
       CREATE INDEX Tworking_idx1
@@ -1003,8 +1002,7 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone,
-				   is_tax_relief)
+                   pc_phone)
       SELECT    'Earnings' AS record_type,
                 (CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -1287,8 +1285,7 @@ AS
                 e.office_addr_state AS pc_addr_state,
                 e.office_addr_zip AS pc_addr_zip,
                 e.office_addr_country AS pc_country,
-                e.office_phone AS pc_phone,
-				0 AS is_tax_relief
+                e.office_phone AS pc_phone
       FROM      #stt_earnings e
       LEFT JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = e.pay_sheet_id
                                            AND ps.is_deleted = 0
@@ -1454,8 +1451,7 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone,
-				   is_tax_relief)
+                   pc_phone)
       SELECT     'Billing' AS record_type,
                  (CASE
                     WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -1692,8 +1688,7 @@ AS
                  b.office_addr_state AS pc_addr_state,
                  b.office_addr_zip AS pc_addr_zip,
                  b.office_addr_country AS pc_country,
-                 b.office_phone AS pc_phone,
-				 btax.is_tax_relief AS is_tax_relief
+                 b.office_phone AS pc_phone
       FROM       #stt_billings b
       INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = b.idtimecard_header
                                                    AND tch.is_deleted = 0
@@ -1758,9 +1753,7 @@ AS
       LEFT JOIN  Capspay.Cf_Fee_Type fee_type ON fee_type.fee_type_id = b.idfee_type
                                                  AND fee_type.is_deleted = 0
       LEFT JOIN  Capspay.Cc_Overhead_Type oht ON oht.overhead_type_id = fee_type.overhead_type_id
-                                                 AND oht.is_deleted = 0	  
-	  LEFT JOIN CapsPay.Tc_Timecard_Billing_Tax btax ON b.idtimecard_billing = btax.Timecard_Billing_Tax_Id
-                                                 AND btax.is_deleted = 0
+                                                 AND oht.is_deleted = 0
       WHERE      (@P_Work_State IS NULL
                    OR b.work_state IN (SELECT work_state_id FROM #tmp_work_state_id))
                  AND (@P_Res_State IS NULL
@@ -1867,8 +1860,7 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone,
-				   is_tax_relief)
+                   pc_phone)
       SELECT     'Fringe' AS record_type,
                  (CASE
                     WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -2103,8 +2095,7 @@ AS
                  f.office_addr_state AS pc_addr_state,
                  f.office_addr_zip AS pc_addr_zip,
                  f.office_addr_country AS pc_country,
-                 f.office_phone AS pc_phone,
-				 0 AS is_tax_relief
+                 f.office_phone AS pc_phone
       FROM       #stt_fringes f
       LEFT JOIN  Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = f.idtimecard_header
                                                    AND tch.is_deleted = 0
@@ -2268,8 +2259,7 @@ AS
                    pc_addr_state,
                    pc_addr_zip,
                    pc_country,
-                   pc_phone,
-				   is_tax_relief)
+                   pc_phone)
       SELECT    'Billing' AS record_type,
                 (CASE
                    WHEN @P_Aggregate_By = 'Invoice' THEN
@@ -2489,8 +2479,7 @@ AS
                 b.office_addr_state AS pc_addr_state,
                 b.office_addr_zip AS pc_addr_zip,
                 b.office_addr_country AS pc_country,
-                b.office_phone AS pc_phone,
-				0 AS is_tax_relief
+                b.office_phone AS pc_phone
       FROM      #stt_batch_billings b
       LEFT JOIN Capspay.Cl_Client cl ON cl.client_id = b.idclient
                                         AND cl.is_deleted = 0
@@ -3016,7 +3005,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -3114,7 +3102,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -3143,8 +3130,7 @@ AS
                                         ''
                                       ELSE
                                         concat('|', tk3_val)
-                                    END)),
-									is_tax_relief
+                                    END))
 
             INSERT #tresult
                    (caggregate,
@@ -3203,7 +3189,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -3319,7 +3304,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -3356,8 +3340,7 @@ AS
                                                ''
                                              ELSE
                                                concat('|', tk4_val)
-                                           END)),
-										   is_tax_relief
+                                           END))
 
             INSERT #tresult
                    (caggregate,
@@ -3416,7 +3399,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -3537,7 +3519,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -3587,8 +3568,7 @@ AS
                                                               ''
                                                             ELSE
                                                               concat('|', tk5_val)
-                                                          END)),
-														  is_tax_relief
+                                                          END))
 
             INSERT #tresult
                    (caggregate,
@@ -3647,7 +3627,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -3773,7 +3752,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -3831,8 +3809,7 @@ AS
                                                                      ''
                                                                    ELSE
                                                                      concat('|', tk6_val)
-                                                                 END)),
-																 is_tax_relief
+                                                                 END))
 
             INSERT #tresult
                    (caggregate,
@@ -3891,7 +3868,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -4022,7 +3998,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -4088,8 +4063,7 @@ AS
                                                                             ''
                                                                           ELSE
                                                                             concat('|', tk7_val)
-                                                                        END)),
-																		is_tax_relief
+                                                                        END))
 
             INSERT #tresult
                    (caggregate,
@@ -4148,7 +4122,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -4284,7 +4257,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -4353,8 +4325,7 @@ AS
                                                                            ''
                                                                          ELSE
                                                                            concat('|', tk8_val)
-                                                                       END)),
-																	   is_tax_relief
+                                                                       END))
 
             INSERT #tresult
                    (caggregate,
@@ -4413,7 +4384,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -4554,7 +4524,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -4636,8 +4605,7 @@ AS
                                                                                           ''
                                                                                         ELSE
                                                                                           concat('|', tk9_val)
-                                                                                      END)),
-																					  is_tax_relief
+                                                                                      END))
 
             INSERT #tresult
                    (caggregate,
@@ -4696,7 +4664,6 @@ AS
                     logo_path,
                     eor_name,
                     user_name,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    (CASE
@@ -4842,7 +4809,6 @@ AS
                    @V_Logo_Path AS logo_path,
                    @V_Eor_Name AS eor_name,
                    @V_User_Name,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             WHERE  isnull((tk1_val), '') <> ''
@@ -4932,8 +4898,7 @@ AS
                                                                                                  ''
                                                                                                ELSE
                                                                                                  concat('|', tk10_val)
-                                                                                             END)),
-																							 is_tax_relief
+                                                                                             END))
 
             SELECT caggregate,
                    batch_number,
@@ -5127,7 +5092,6 @@ AS
                     pc_addr_zip,
                     pc_country,
                     pc_phone,
-					is_tax_relief,
                     parameters)
             SELECT aggregateby,
                    --	batch_id,
@@ -5258,7 +5222,6 @@ AS
                    pc_addr_zip,
                    pc_country,
                    pc_phone,
-				   is_tax_relief,
                    @V_Param_Str AS parameters
             FROM   #tworking
             GROUP  BY
@@ -5314,8 +5277,7 @@ AS
               pc_addr_state,
               pc_addr_zip,
               pc_country,
-              pc_phone,
-			  is_tax_relief
+              pc_phone
 
             IF @P_Report_Type = 2 -- called from another SP, only want tResult, not the resultset (SELECT)
               RETURN
@@ -5407,7 +5369,6 @@ AS
                        pc_addr_zip,
                        pc_country,
                        pc_phone,
-					   is_tax_relief,
                        parameters
                 FROM   #tresult
                 ORDER  BY

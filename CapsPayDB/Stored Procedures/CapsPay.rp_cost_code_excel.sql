@@ -363,7 +363,6 @@ AS
            pc_addr_zip           VARCHAR(50),
            pc_country            VARCHAR(50),
            pc_phone              VARCHAR(50),
-		   is_tax_relief         BIT NULL,
            parameters            VARCHAR(500)
         )
 
@@ -454,7 +453,6 @@ AS
              linetotal AS LineTotal,
              eff_rate_numerator AS eff_rate_numerator,
              eff_rate_denominator AS eff_rate_denominator,
-			 is_tax_relief AS is_tax_relief,
              parameters AS parameters
       INTO   #toutput
       FROM   #tresult

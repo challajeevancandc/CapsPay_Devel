@@ -252,7 +252,6 @@ AS
            pc_addr_zip           VARCHAR(50),
            pc_country            VARCHAR(50),
            pc_phone              VARCHAR(50),
-		   is_tax_relief         BIT NULL,
            parameters            VARCHAR(500)
         )
 
@@ -409,7 +408,6 @@ AS
              MAX(pc_addr_zip) AS pc_addr_zip,
              MAX(pc_country) AS pc_country,
              MAX(pc_phone) AS pc_phone,
-			 is_tax_relief,
              MAX(parameters) AS parameters
       FROM   #tresult
       GROUP  BY
@@ -476,8 +474,7 @@ AS
         cprddesc,
         ccostdesc,
         cempyco,
-        cfedid,
-		is_tax_relief
+        cfedid
       ORDER  BY
         CASE
           WHEN @P_Aggregate_By = 'Employee' THEN
