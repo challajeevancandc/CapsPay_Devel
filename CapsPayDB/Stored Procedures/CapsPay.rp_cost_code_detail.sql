@@ -149,7 +149,6 @@ AS
            tx_amount      DECIMAL(20, 2),
            tx_sort        VARCHAR(50),
            rownum         BIGINT NULL,
-		   is_tax_relief         BIT NULL
            PRIMARY KEY(table_id)
         )
 
@@ -176,7 +175,6 @@ AS
            tx_rate_type   VARCHAR(20),
            tx_scale       DECIMAL(18, 2),
            tx_amount      DECIMAL(20, 2),
-		   is_tax_relief  BIT NULL,
            tx_sort        VARCHAR(50),
            rownum         BIGINT NULL,
            totalrownum    BIGINT NULL,
@@ -206,7 +204,6 @@ AS
            tx_rate_type   VARCHAR(20),
            tx_scale       DECIMAL(18, 2),
            tx_amount      DECIMAL(20, 2),
-		   is_tax_relief  BIT NULL,
            tx_sort        VARCHAR(50),
            rownum         BIGINT NULL,
            totalrownum    BIGINT NULL,
@@ -236,7 +233,6 @@ AS
            tx_rate_type   VARCHAR(20),
            tx_scale       DECIMAL(18, 2),
            tx_amount      DECIMAL(20, 2),
-		   is_tax_relief  BIT NULL,
            tx_sort        VARCHAR(50),
            rownum         BIGINT NULL,
            totalrownum    BIGINT NULL,
@@ -266,7 +262,6 @@ AS
            tx_rate_type   VARCHAR(20),
            tx_scale       DECIMAL(18, 2),
            tx_amount      DECIMAL(20, 2),
-		   is_tax_relief  BIT NULL,
            tx_sort        VARCHAR(50),
            rownum         BIGINT NULL,
            totalrownum    BIGINT NULL,
@@ -296,7 +291,6 @@ AS
            tx_rate_type   VARCHAR(20),
            tx_scale       DECIMAL(18, 2),
            tx_amount      DECIMAL(20, 2),
-		   is_tax_relief  BIT NULL,
            tx_sort        VARCHAR(50),
            rownum         BIGINT NULL,
            totalrownum    BIGINT NULL,
@@ -614,7 +608,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort)
       SELECT     #tmpcrkeys.invoice_id,
                  #tmpcrkeys.pay_sheet_id,
@@ -641,7 +634,6 @@ AS
                  NULL AS tx_rate_type,
                  (CONVERT(DECIMAL, tcg.multiplier) / 100) AS tx_scale,
                  SUM(tcg.pay_amount) AS tx_amount,
-				 0 AS is_tax_relief,
                  MAX(pt.sort_order) AS tx_sort
       FROM       (SELECT DISTINCT
                          pay_sheet_id,
@@ -696,7 +688,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort)
       SELECT     #tmpcrkeys.invoice_id,
                  #tmpcrkeys.pay_sheet_id,
@@ -746,13 +737,12 @@ AS
                  COALESCE(MAX(feeType.rate_type), MAX(tcb.calc_by), '') AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(tcb.amount) AS tx_amount,
-				 ISNULL(tcb.Is_Tax_Relief, 0)  AS is_tax_relief,
                  'a' AS tx_sort
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
-                                                    --AND tcb.is_deleted = 0
+                                                    AND tcb.is_deleted = 0
       LEFT JOIN  Capspay.Cf_Fee_Type feeType ON tcb.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Fee client_fee ON #tmpcrkeys.client_id = client_fee.client_id
@@ -804,8 +794,7 @@ AS
                           tcb.tax_rate
                         ELSE
                           feeType.rate
-                      END),
-			ISNULL(tcb.Is_Tax_Relief, 0)
+                      END)
       ORDER      BY
         #tmpcrkeys.invoice_id,
         #tmpcrkeys.pay_sheet_id,
@@ -856,7 +845,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort)
       SELECT     #tmpcrkeys.invoice_id,
                  #tmpcrkeys.pay_sheet_id,
@@ -896,7 +884,6 @@ AS
                  MAX(tcb.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(tcb.amount) AS tx_amount,
-				 ISNULL(tcb.Is_Tax_Relief, 0)  AS is_tax_relief,
                  'b' AS tx_sort
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Cl_Client cl ON #tmpcrkeys.client_id = cl.client_id
@@ -904,7 +891,7 @@ AS
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
                                                    AND tch.is_deleted = 0
       INNER JOIN Capspay.Vw_Timecard_Billing tcb ON tch.timecard_header_id = tcb.timecard_header_id
-                                                    --AND tcb.is_deleted = 0
+                                                    AND tcb.is_deleted = 0
       INNER JOIN Capspay.Cf_Wc_Code wcType ON tcb.wc_code_id = wcType.wc_code_id
                                               AND wcType.is_deleted = 0
       LEFT JOIN  #wc_state_effective ON #tmpcrkeys.invoice_id = #wc_State_Effective.invoice_id
@@ -954,8 +941,7 @@ AS
                  END, #tmpcrkeys.work_state),
         COALESCE(un.description, #tmpcrkeys.union_name),
         tcb.description,
-        wcState.rate,
-		ISNULL(tcb.Is_Tax_Relief, 0)
+        wcState.rate
       ORDER      BY
         #tmpcrkeys.invoice_id,
         #tmpcrkeys.pay_sheet_id,
@@ -979,7 +965,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort)
       SELECT     #tmpcrkeys.invoice_id,
                  #tmpcrkeys.pay_sheet_id,
@@ -1019,7 +1004,6 @@ AS
                  MAX(tcb.calc_by) AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(isnull(tcb.fringe_amount, 0)) AS tx_amount,
-				 0  AS is_tax_relief,
                  'c' AS tx_sort
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmpcrkeys.pay_sheet_id = tch.pay_sheet_id
@@ -1090,7 +1074,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort)
       SELECT     #tmpcrkeys.invoice_id,
                  #tmpcrkeys.pay_sheet_id,
@@ -1117,7 +1100,6 @@ AS
                  COALESCE(MAX(feeType.rate_type), MAX(tcb.calc_by)) AS tx_rate_type,
                  NULL AS tx_scale,
                  SUM(isnull(tcb.amount, 0)) AS tx_amount,
-				 0  AS is_tax_relief,
                  'd' AS tx_sort
       FROM       #tmpcrkeys
       INNER JOIN Capspay.Pa_Batch pb ON #tmpcrkeys.invoice_id = pb.invoice_id
@@ -1221,7 +1203,6 @@ AS
               tx_rate,
               tx_rate_type,
               tx_amount,
-			  is_tax_relief,
               tx_scale,
               tx_sort)
       SELECT     #tmpcrkeys.client_id,
@@ -1242,7 +1223,6 @@ AS
                  #tmpcrtx.tx_rate,
                  #tmpcrtx.tx_rate_type,
                  #tmpcrtx.tx_amount,
-				 #tmpcrtx.is_tax_relief,
                  #tmpcrtx.tx_scale,
                  #tmpcrtx.tx_sort
       FROM       #tmpcrtx
@@ -1293,7 +1273,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort,
               rownum,
               totalrownum)
@@ -1318,7 +1297,6 @@ AS
              tx_rate_type,
              tx_scale,
              tx_amount,
-			 is_tax_relief,
              tx_sort,
              rownum,
              totalrownum
@@ -1349,7 +1327,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort,
               rownum,
               totalrownum)
@@ -1374,7 +1351,6 @@ AS
              tx_rate_type,
              tx_scale,
              tx_amount,
-			 is_tax_relief,
              tx_sort,
              rownum,
              totalrownum
@@ -1403,8 +1379,7 @@ AS
               tx_rate,
               tx_rate_type,
               tx_scale,
-              tx_amount,
-			  is_tax_relief)
+              tx_amount)
       SELECT     client_id,
                  #tmpcragg2.invoice_id,
                  category_code,
@@ -1432,8 +1407,7 @@ AS
                  tx_rate,
                  MAX(tx_rate_type),
                  tx_scale,
-                 SUM(tx_amount) AS tx_amount,
-				 is_tax_relief
+                 SUM(tx_amount) AS tx_amount
       FROM       #tmpcragg2
       INNER JOIN(SELECT invoice_id,
                         category_code AS cat,
@@ -1468,8 +1442,7 @@ AS
         tx_sort,
         tx_description,
         tx_rate,
-        tx_scale,
-		is_tax_relief
+        tx_scale
 
       --category_desc,cost_code_desc,tx_rate_type
       --  category aggregate
@@ -1492,8 +1465,7 @@ AS
               tx_rate,
               tx_rate_type,
               tx_scale,
-              tx_amount,
-			  is_tax_relief)
+              tx_amount)
       SELECT     client_id,
                  #tmpcragg2.invoice_id,
                  category_code,
@@ -1521,8 +1493,7 @@ AS
                  tx_rate,
                  tx_rate_type,
                  tx_scale,
-                 SUM(tx_amount) AS tx_amount,
-				 is_tax_relief
+                 SUM(tx_amount) AS tx_amount
       FROM       #tmpcragg2
       INNER JOIN(SELECT invoice_id,
                         category_code AS cat,
@@ -1555,8 +1526,7 @@ AS
         tx_description,
         tx_rate,
         tx_rate_type,
-        tx_scale,
-		is_tax_relief
+        tx_scale
 
       --
       --  work-around for issue with referencing temp table more than once in same query: clone the table
@@ -1586,7 +1556,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort,
               rownum,
               totalrownum)
@@ -1611,7 +1580,6 @@ AS
              tx_rate_type,
              tx_scale,
              tx_amount,
-			 is_tax_relief,
              tx_sort,
              rownum,
              totalrownum
@@ -1658,7 +1626,6 @@ AS
               tx_rate_type,
               tx_scale,
               tx_amount,
-			  is_tax_relief,
               tx_sort,
               rownum,
               totalrownum)
@@ -1683,7 +1650,6 @@ AS
              tx_rate_type,
              tx_scale,
              tx_amount,
-			 is_tax_relief,
              tx_sort,
              rownum,
              totalrownum
@@ -1846,7 +1812,6 @@ AS
                  END AS tx_rate_type,
                  #tmpcragg.tx_scale,
                  #tmpcragg.tx_amount,
-				 #tmpcragg.is_tax_relief,
                  #tmpcragg.rownum,
                  #tmpcragg.totalrownum,
                  #tmpcrregister.invoice_num AS aggregate_by,
