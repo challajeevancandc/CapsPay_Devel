@@ -1484,14 +1484,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             }
         });
     },
-    
-    onUploadBtnClick : function(btn) {
-    	var me = this;
-    	var fileinput = Ext.ComponentQuery.query('#uploadInvoiceFile')[0];
-        // Programmatically click the file input field
-        fileinput.el.query('input[type=file]')[0].click();
-    },
-    
     uploadFile : function(filefield, e) {
     	var file = filefield.fileInputEl.dom.files[0];
     	var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
@@ -1508,4 +1500,5 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    		  }	
         });
     }
+    
 });
