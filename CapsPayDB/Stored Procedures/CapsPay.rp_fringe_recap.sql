@@ -213,8 +213,7 @@ AS
            fee_vac               DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
            fee_adv               DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
            fee_other             DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
-           fee_handling          DECIMAL(18, 2) DEFAULT '0.00' NOT NULL,
-		   is_tax_relief      BIT NULL
+           fee_handling          DECIMAL(18, 2) DEFAULT '0.00' NOT NULL
         )
 
       CREATE TABLE #fragg
@@ -949,8 +948,7 @@ AS
               fee_vac,
               fee_adv,
               fee_other,
-              fee_handling,
-			  is_tax_relief)
+              fee_handling)
       SELECT     #tmpkeys.idtimecard_header,
                  COALESCE(taxes.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num, 0) AS idclient_prod_job_num,
                  #tmpkeys.idunionlocal,
@@ -1000,8 +998,7 @@ AS
                  0 AS fee_vac,
                  0 AS fee_adv,
                  0 AS fee_other,
-                 0 AS fee_handling,
-				 ISNULL(taxes.is_tax_relief, 0)  AS is_tax_relief
+                 0 AS fee_handling
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Billing_Tax taxes ON #tmpkeys.idtimecard_header = taxes.timecard_header_id
                                                           AND #tmpkeys.idclient_prod_job_num = ISNULL(taxes.client_prod_job_num_id, #tmpkeys.idclient_prod_job_num)
@@ -1033,8 +1030,7 @@ AS
                ELSE
                  taxes.state
              END)
-        END,
-		ISNULL(taxes.is_tax_relief, 0)
+        END
 
       --
       -- Workers Comp
@@ -1565,8 +1561,7 @@ AS
            order_by_1          VARCHAR(150),
            order_by_2          VARCHAR(150),
            eor_name            VARCHAR(150),
-           logo_path           VARCHAR(8000),
-		   is_tax_relief      BIT NULL
+           logo_path           VARCHAR(8000)
         )
 
 		-----------------------------------------------------------
@@ -1774,8 +1769,7 @@ AS
                      ''
                    ELSE
                      MAX(eor.logo_path)
-                 END AS logo_path,
-				 ISNULL(billing.is_tax_relief,0) AS is_tax_relief
+                 END AS logo_path
       FROM       #tmpkeys
       INNER JOIN Capspay.Tc_Timecard_Header tcHed ON #tmpkeys.idtimecard_header = tcHed.timecard_header_id
                                                      AND tcHed.is_deleted = 0
@@ -1793,7 +1787,30 @@ AS
                                                            AND cliProd.is_deleted = 0
       LEFT JOIN  Capspay.Ax_Union_Local unionlocal ON #tmpkeys.idunionlocal = unionlocal.union_local_id
                                                       AND unionlocal.is_deleted = 0
+<<<<<<< HEAD
       LEFT JOIN #temp_1 billing ON #tmpkeys.idtimecard_header = billing.idtimecard_header
+=======
+      LEFT JOIN  (SELECT billing.idtimecard_header,
+                         billing.idclient_prod_job_num,
+                         billing.idunionlocal,
+                         NULL AS billing_states,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fica, 0))) AS tax_FICA,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fui, 0))) AS tax_FUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sui, 0))) AS tax_SUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
+                         + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
+                  FROM   #tmpbilling billing
+                  GROUP  BY
+                   billing.idtimecard_header,
+                   billing.idclient_prod_job_num,
+                   billing.idunionlocal) billing ON #tmpkeys.idtimecard_header = billing.idtimecard_header
+>>>>>>> parent of 90be8b9ad... #9180 - CARES Act - Relief Tax Report Changes-Fringe Recap
                                                     AND ISNULL(#tmpkeys.idclient_prod_job_num, 0) = ISNULL(billing.idclient_prod_job_num, 0)
                                                     AND ISNULL(#tmpkeys.idunionlocal, 0) = ISNULL(billing.idunionlocal, 0)
       LEFT JOIN #temp_2 pcGross ON #tmpkeys.idtimecard_header = pcGross.idtimecard_header
@@ -1833,8 +1850,7 @@ AS
         #fragg.batches,
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.prod_job_num, ''), ''),
         IIF(@P_Aggregate_By = 'CPJN', ISNULL(cliProd.description, ''), ''),
-        cli.client_id,
-		ISNULL(billing.is_tax_relief,0)
+        cli.client_id
 
       INSERT #tresult
       SELECT     billing.aggregate_by AS aggregate_by,
@@ -1916,9 +1932,36 @@ AS
                      ''
                    ELSE
                      eor.logo_path
+<<<<<<< HEAD
                  END AS logo_path,
 				 0 AS is_tax_relief
       FROM #temp_3 billing
+=======
+                 END AS logo_path
+      FROM       (SELECT billing.idinvoice,
+                         billing.idclient_prod_job_num,
+                         billing.aggregate_by,
+                         billing.aggregate_by_value,
+                         billing.fee_description,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fica, 0))) AS tax_FICA,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_medi, 0))) AS tax_MEDI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_fui, 0))) AS tax_FUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_sui, 0))) AS tax_SUI,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_wcomp, 0))) AS fee_wcomp,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_phw, 0))) AS fee_phw,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_vac, 0))) AS fee_vac,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_adv, 0))) AS fee_adv,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_other, 0)))
+                         + SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.tax_other, 0))) AS fee_other,
+                         SUM(CONVERT(DECIMAL(18, 2), ISNULL(billing.fee_handling, 0))) AS fee_handling
+                  FROM   #tmpbatchfees billing
+                  GROUP  BY
+                   billing.idinvoice,
+                   billing.idclient_prod_job_num,
+                   billing.fee_description,
+                   billing.aggregate_by,
+                   billing.aggregate_by_value) billing
+>>>>>>> parent of 90be8b9ad... #9180 - CARES Act - Relief Tax Report Changes-Fringe Recap
       INNER JOIN Capspay.Pr_Invoice inv ON billing.idinvoice = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
@@ -2036,8 +2079,7 @@ AS
              order_by_2,
              eor_name,
              logo_path,
-             @V_Param_String AS params,
-			 is_tax_relief
+             @V_Param_String AS params
       FROM   #tresult
       ORDER  BY
         client_name,
