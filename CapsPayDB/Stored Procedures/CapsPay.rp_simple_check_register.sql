@@ -287,7 +287,7 @@ AS
                    ELSE
                      0
                  END AS Is_negative,
-				 ps.Is_Paper_Less
+				 ISNULL(ps.Is_Paper_Less,0) AS Is_Paper_Less
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                            AND Inv.is_deleted = 0
