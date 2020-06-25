@@ -328,6 +328,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			// disable the buttons
 			me.enableDisablebuttons(null);
 		});
+		me.checkInvoicesProcessed();
 	},
 
 	populateCheckPrinter : function() {
@@ -1023,10 +1024,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 						}
 					}
-					var message = 'Checks print has processed for Invoice #';
-					for(var i=0;i < printJobs.length; i++){
-						me.checkInvoiceProcessed(printJobs[i].invoiceGroupId, message);
-					}
 
 				},
 				failure : function(response) {
@@ -1059,37 +1056,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 	},
 	
-	checkInvoiceProcessed : function(invoicGrpId, message){
-		var me = this;
-		var status = Helper.getInvoiceStatus(invoicGrpId);
-		if(status.toUpperCase() != 'RUNNING' && status.toUpperCase() != 'QUEUE') {
-			me.onRefreshBtnClick();
-			var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-			if (timecardView != undefined) {
-				var timecardController = timecardView.getController();
-				timecardController.getTimecardList();
-				Ext.MessageBox.hide();
-				timecardController.setButtonsDisabled();
-			}
-			 //message = message+invoicGrpId;
-			/*Ext.Msg.show({
-				title : 'Status',
-				msg : message,
-				buttons : Ext.Msg.OK,
-				icon : Ext.Msg.INFO,
-				fn : function(btn) {
-					if (btn == 'ok') {
-						console.log("Checks printed");							
-					}
-				}
-			});*/
-			return;
-		} else {
-			setTimeout(function() {
-				me.checkInvoiceProcessed(invoicGrpId, message);
-			}, 10000);
-		}
-	},
 	
 	showCheckNumWin : function(printJobs, selectedRecord, cmbCheckSortOrder) {
 		var me = this;
@@ -1595,5 +1561,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    			Ext.Msg.alert('', action.response.responseText);
    		  }		
         });
-    }
+    },
+    checkInvoicesProcessed : function(){
+		var me = this;
+		var preInvoiceStore = me.getStore('invoiceList');
+		var preInvoiceAuditList ="";
+		for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
+			var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
+			if(invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
+				if(preInvoiceAuditList == ""){
+					preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+				} else {
+					preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+				}
+			}
+		}
+		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
+			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
+			var store = me.getStore('invoiceList');
+			for(var j=0; j < data.length; j++) {
+				var index = store.findExact('invoiceGroupId', data[j].invoiceGroupId);
+				if(index >= 0) {
+					var selectRecord = store.getAt(index);
+					me.getStore('invoiceList').getAt(index).set('invoiceGroupStatus', data[j].status);
+		            me.getStore('invoiceList').getAt(index).commit();
+				}
+			}
+			
+		}
+		setTimeout(function() {
+			me.checkInvoicesProcessed();
+		}, 10000);
+
+	}
 });

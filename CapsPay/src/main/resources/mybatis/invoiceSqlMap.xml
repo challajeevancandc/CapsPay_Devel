@@ -167,6 +167,8 @@
 		       AND is_deleted = 0
 		       AND is_checks_printed = 1 
 	</select>
+	
+	
 	<update id="updateDdEffectiveDate" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
 		SET    dd_effective_date = #{date},
@@ -188,5 +190,13 @@
 		SELECT file_reference_id
 		FROM   CapsPay.Pr_Invoice_Group
 		WHERE  invoice_group_id = #{invoiceGroupId}
+	</select>
+	
+	<select id="getInvoiceDataByInvoiceNumber" parameterType="java.util.Map" resultType="com.capspay.dto.setup.InvoiceDataVO">
+		SELECT Invoice_Group_Id AS invoiceGroupId,
+		status AS status
+		FROM   CapsPay.Pr_Invoice_Group
+		WHERE  invoice_group_id IN (${invoiceGroups})
+		       AND is_deleted = 0
 	</select>
 </mapper>

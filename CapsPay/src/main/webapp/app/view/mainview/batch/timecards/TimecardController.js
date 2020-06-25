@@ -532,8 +532,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 
 				}
-				var message = 'Pre-invoice has processed for Invoice #';
-				me.checkInvoiceProcessed(paramsObject.invoiceGroupId, message);
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -832,8 +830,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						}
 					});
-					msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-					me.checkInvoiceProcessed(result.invoiceGroupId, msg);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -853,44 +849,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		});
 	},
 	
-	checkInvoiceProcessed : function(invoicGrpId, msg){
-		var me = this;
-		var status = Helper.getInvoiceStatus(invoicGrpId);
-		if(status.toUpperCase() != 'RUNNING' && status.toUpperCase() != 'QUEUE') {
-			me.onRefreshBtnClick();
-			var preinvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
-			if (preinvoiceView != undefined) {
-				var preInvoiceController = preinvoiceView.getController();
-				preInvoiceController.onRefreshBtnClick();
-				Ext.MessageBox.hide();
-			}
-			/*Ext.Msg.show({
-				title : 'Info',
-				msg : msg,
-				buttons : Ext.Msg.OK,
-				icon : null,
-				fn : function(btn) {
-					if (btn === 'ok') {
-						me.updatePreInvoiceBatchDetail();
-						me.setButtonsDisabled();
-						var batchesView = Ext.ComponentQuery.query('project-batches')[0];
-						if (batchesView != undefined) {
-							var batchesController = batchesView.getController();
-							Ext.MessageBox.hide();
-							batchesController.refreshGrid();
-						}
-					} else {
-						return;
-					}
-				}
-			});*/
-			return;
-		} else {
-			setTimeout(function() {
-				me.checkInvoiceProcessed(invoicGrpId, msg);
-			}, 10000);
-		}
-	},
 	updatePreInvoiceBatchDetail : function() {
 		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();

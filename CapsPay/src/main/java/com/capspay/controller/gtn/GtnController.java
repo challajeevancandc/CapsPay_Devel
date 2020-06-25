@@ -35,6 +35,7 @@ import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
+import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.queue.CommonProducer;
@@ -510,6 +511,13 @@ public class GtnController  extends ErrorHandlingController {
 		return invoiceGroupDto;
 	}
 	
+	@RequestMapping(value = "/gtnController/getInvoiceDataByIds", method = RequestMethod.GET, headers = "Accept=application/json")
+	@ResponseBody
+	public List<InvoiceDataVO> getInvoiceDataById(String invoiceGroupIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
+		logger.info("GtnController -> getInvoiceDataById");
+		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
+		return invoiceGroupDto;
+	}
 	
 	
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")

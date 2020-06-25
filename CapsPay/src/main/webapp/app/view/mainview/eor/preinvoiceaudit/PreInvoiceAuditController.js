@@ -13,6 +13,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	alias : 'controller.main-eor-preinvoiceaudit-viewctrl',
 	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage'],
 
+	
+	
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
 		// priviledge
@@ -48,6 +50,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		});
 		// disable the buttons
 		me.enableDisablebuttons(null);
+		me.checkInvoicesProcessed();
 	},
 	onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
 		var me = this;
@@ -591,8 +594,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 						}
 					}
-					var msg = "Rerun Invoice processed for Invoice Group ";
-					me.checkInvoiceProcessed(selectedInvoiceGrp.invoiceGroupId, msg, 'PreInvoice');
 				},
 				failure : function(response) {
 					if (response.responseText) {
@@ -689,7 +690,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					}
 
 				}
-				me.checkInvoiceProcessed(paramsObject.invoiceGroupId, "", 'Preinvoice');
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -738,7 +738,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					}
 
 				}
-				me.checkInvoiceProcessed(result.invoiceGroupId, '', 'PreInvoice');
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -980,7 +979,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					}
 				}
 				
-				me.checkInvoiceProcessed(result.invoiceGroupId, "Invoice processed for invoice Group ", 'Invoice');
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -1109,40 +1107,36 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		}
 	},
 	
-	checkInvoiceProcessed : function(invoicGrpId, message, status){
+	checkInvoicesProcessed : function(){
 		var me = this;
-		var status = Helper.getInvoiceStatus(invoicGrpId);
-		if(status.toUpperCase() != 'RUNNING' && status.toUpperCase() != 'QUEUE') {
-			me.onRefreshBtnClick();
-			if(status = 'Invoice'){
-
-				var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
-				if (invoiceView != undefined) {
-					var invoiceController = invoiceView.getController();
-					invoiceController.onRefreshBtnClick();
+		var preInvoiceStore = me.getStore('preInvoiceGroupList');
+		var preInvoiceAuditList ="";
+		for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
+			var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
+			if(invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
+				if(preInvoiceAuditList == ""){
+					preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+				} else {
+					preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
 				}
-
 			}
-			/*if(message != ''){
-				 message = message+invoicGrpId;
-					Ext.Msg.show({
-						title : 'Status',
-						msg : message,
-						buttons : Ext.Msg.OK,
-						icon : Ext.Msg.INFO,
-						fn : function(btn) {
-							if (btn == 'ok') {
-								console.log("Checks printed");							
-							}
-						}
-					});	
-			}*/
-			
-			return;
-		} else {
-			setTimeout(function() {
-				me.checkInvoiceProcessed(invoicGrpId, message, status);
-			}, 10000);
 		}
+		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
+			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
+			var store = me.getStore('preInvoiceGroupList');
+			for(var j=0; j < data.length; j++) {
+				var index = store.findExact('invoiceGroupId', data[j].invoiceGroupId);
+				if(index >= 0) {
+					var selectRecord = store.getAt(index);
+					me.getStore('preInvoiceGroupList').getAt(index).set('invoiceGroupStatus', data[j].status);
+		            me.getStore('preInvoiceGroupList').getAt(index).commit();
+				}
+			}
+			
+		}
+		setTimeout(function() {
+			me.checkInvoicesProcessed();
+		}, 10000);
+
 	}
 });

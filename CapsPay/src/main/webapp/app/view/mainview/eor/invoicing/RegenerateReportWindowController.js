@@ -72,9 +72,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 					if (response.responseText == 'success') {
 						me.parentViewController.fetchInvoiceList();
 					}
-					for(var i=0;i < preInvoiceAuditList.length; i++){
-						me.checkInvoiceProcessed(preInvoiceAuditList[i].invoiceGroupId);
-					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -91,30 +88,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				}
 			}
 		});
-	},
-	checkInvoiceProcessed : function(invoicGrpId){
-		var me = this;
-		var status = Helper.getInvoiceStatus(invoicGrpId);
-		if(status.toUpperCase() != 'RUNNING' && status.toUpperCase() != 'QUEUE') {
-			me.parentViewController.onRefreshBtnClick();
-			message = 'Regenerate report has processed for Invoice #'+invoicGrpId;
-			/*Ext.Msg.show({
-				title : 'Status',
-				msg : message,
-				buttons : Ext.Msg.OK,
-				icon : Ext.Msg.INFO,
-				fn : function(btn) {
-					if (btn == 'ok') {
-						console.log("trigger processed");							
-					}
-				}
-			});*/
-			return;
-		} else {
-			setTimeout(function() {
-				me.checkInvoiceProcessed(invoicGrpId);
-			}, 10000);
-		}
 	}
 
 });
