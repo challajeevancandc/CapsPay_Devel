@@ -1379,7 +1379,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setSsn(crewTimecardDto.getSsn());
 		oneDaySagHeaderDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 		oneDaySagHeaderDto.setGuaranteeHours(crewTimecardDto.getGuaranteeHours());
-		oneDaySagHeaderDto.setIsAuto(crewTimecardDto.getIsAuto());
+		
 		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
