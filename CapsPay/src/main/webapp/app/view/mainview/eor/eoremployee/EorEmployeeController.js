@@ -2782,6 +2782,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 
 	clearFormData : function(me, isClearHeader) {
 		me.lookupReference('eorEmployeeDataForm').reset();
+		me.lookupReference('txtEorEmployeeId').reset();
 		//reset eor employee font color
 		me.lookupReference('eorEmployeeDataForm').getEl().setCls('');
 		me.lookupReference('eorEmployeeDataNoteForm').reset();
