@@ -83,7 +83,6 @@ import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.service.htg.HtgService;
-import com.capspay.utils.DateUtil;
 
 @Transactional (readOnly = true)
 @Service
@@ -1671,7 +1670,7 @@ public class HtgServiceImpl implements HtgService
 		
 		
 		BigDecimal runningTotal = BigDecimal.ZERO;
-		BigDecimal hoursSincePriorMeal = BigDecimal.ZERO, temp = BigDecimal.ZERO, hoursSincePriorNDBMeal = BigDecimal.ZERO;
+		BigDecimal hoursSincePriorMeal = BigDecimal.ZERO, temp = BigDecimal.ZERO;
 		int totalMeals = 0, mealsWithPenalties = 0;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(0);
 		int mealDetailIndex = 0;
@@ -1708,11 +1707,8 @@ public class HtgServiceImpl implements HtgService
 								else {
 									temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 								}
-								if (!tch.getTimecardType().equals("1DSAG")) {
-									hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
-								} else {
-									hoursSincePriorNDBMeal = temp;
-								}
+								
+								hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
 							} else {
 								hoursSincePriorMeal = BigDecimal.ZERO;
 							}
@@ -1732,35 +1728,33 @@ public class HtgServiceImpl implements HtgService
 					
 					boolean isApplyMp = true;
 					
-					if (!tch.getTimecardType().equals("1DSAG")) {
-						if (totalMeals == 1) {
-							if (mpRule.getGracePeriod() > 0
-								&& tcd.getIsApplyGracePeriod1() == 1
+					if (totalMeals == 1) {
+						if (mpRule.getGracePeriod() > 0
+							&& tcd.getIsApplyGracePeriod1() == 1
+							&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+							isApplyMp = false;
+							tch.setIsSucces(1);
+							tch.getMessageList().add(new MessageDto(0, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
+						}
+					} else {
+						if (mpRule.getIsGracePeriod2Diff() == 1) {
+							//Subsequent Meals
+							//Use Second Grace Period 
+							if (mpRule.getGracePeriod2() > 0 
+									&& tcd.getIsApplyGracePeriod2() == 1
+									&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+								isApplyMp = false;
+								tch.setIsSucces(1);
+								tch.getMessageList().add(new MessageDto(0, "Meal " + totalMeals + " - Meal Penalties waived as within Second Grace Period on " + sdfShort.format(gDate)));
+							} 
+						} else {
+							if (mpRule.getGracePeriod() > 0 && tcd.getIsApplyGracePeriod2() == 1
 								&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
+								//Use First Grace Period as a second Grace Period has not been defined 
 								isApplyMp = false;
 								tch.setIsSucces(1);
 								tch.getMessageList().add(new MessageDto(0, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
-							}
-						} else {
-							if (mpRule.getIsGracePeriod2Diff() == 1) {
-								//Subsequent Meals
-								//Use Second Grace Period 
-								if (mpRule.getGracePeriod2() > 0 
-										&& tcd.getIsApplyGracePeriod2() == 1
-										&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-									isApplyMp = false;
-									tch.setIsSucces(1);
-									tch.getMessageList().add(new MessageDto(0, "Meal " + totalMeals + " - Meal Penalties waived as within Second Grace Period on " + sdfShort.format(gDate)));
-								} 
-							} else {
-								if (mpRule.getGracePeriod() > 0 && tcd.getIsApplyGracePeriod2() == 1
-									&& hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours()).compareTo(new BigDecimal(mpRule.getGracePeriod()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP)) <= 0) {
-									//Use First Grace Period as a second Grace Period has not been defined 
-									isApplyMp = false;
-									tch.setIsSucces(1);
-									tch.getMessageList().add(new MessageDto(0, "Meal " + totalMeals + " - Meal Penalties waived as within Grace Period on " + sdfShort.format(gDate)));
-								} 
-							}
+							} 
 						}
 					}
 					
@@ -1783,7 +1777,7 @@ public class HtgServiceImpl implements HtgService
 					
 					if (isApplyMp) {
 						// Calculate meal penalty
-						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), hoursSincePriorNDBMeal);
+						mealsWithPenalties = calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 					}
 				}
 				hoursSincePriorMeal = BigDecimal.ZERO;
@@ -1830,11 +1824,7 @@ public class HtgServiceImpl implements HtgService
 							else {
 								temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 							}
-							if (!tch.getTimecardType().equals("1DSAG")) {
-								hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
-							} else {
-								hoursSincePriorNDBMeal = temp;
-							}
+							hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
 						} else {
 							hoursSincePriorMeal = BigDecimal.ZERO;
 						}
@@ -1880,7 +1870,7 @@ public class HtgServiceImpl implements HtgService
 					tch.setIsSucces(1);
 					tch.getMessageList().add(new MessageDto(0, "Meal Penalty waived as within Wrap Period on " + sdfShort.format(gDate)));
 				} else {
-					calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), hoursSincePriorNDBMeal);
+					calcMealPenalties(tch, mpRule, otRule, 0, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 				}
 			} 
 		} else if (totalMeals > 0
@@ -1939,12 +1929,12 @@ public class HtgServiceImpl implements HtgService
 				mealDetailIndex = 1;
 			}
 			
-			calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt(), hoursSincePriorNDBMeal);
+			calcMealPenalties(tch, mpRule, otRule, mealDetailIndex, tcd, hoursSincePriorMeal, mealsWithPenalties, mealNumber, runningTotal, tch.getIsPayPremiumOt());
 		}
 	}
 	
 	// Calculates Meal penalties based on rule setup 
-	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, int mealNumber, BigDecimal runningTime, int isPayPremiumOt, BigDecimal hoursSincePriorNDBMeal) {
+	public int calcMealPenalties(HtgTimecardHeaderDto tch,  HtgMpRule mpRule, HtgOtRule otRule, int mealDetailIndex, HtgTimecardDayDto tcd, BigDecimal hoursSincePriorMeal, int mealsWithPenalties, int mealNumber, BigDecimal runningTime, int isPayPremiumOt) {
 		BigDecimal temp = BigDecimal.ZERO;
 		HtgMpRuleDetail mealDetail = mpRule.getMealDetailList().get(mealDetailIndex);
 		// Calculate meal penalties based on MP rule.
@@ -1963,10 +1953,8 @@ public class HtgServiceImpl implements HtgService
 		BigDecimal interval2 = new BigDecimal(mpRule.getIntervalMinutes2()).divide(MINUTES_IN_HOUR, 4, RoundingMode.HALF_UP);
 		BigDecimal excess = hoursSincePriorMeal.subtract(mealDetail.getElapsedMaxHours());
 		BigDecimal currentTime = runningTime.subtract(excess);
-		BigDecimal invadedTime = excess;
 		int k = 0;
 		boolean isFirstInterval = true;
-		boolean isApplyMp = true;
 		
 		while (excess.compareTo(BigDecimal.ZERO) > 0) {
 			
@@ -1992,6 +1980,7 @@ public class HtgServiceImpl implements HtgService
 			}
 			
 			excess = excess.subtract(interval);
+			
 			String intervalCode = intervalList.get(k).getIntervalCode();
 			
 			if (isFirstInterval) {
@@ -2002,98 +1991,79 @@ public class HtgServiceImpl implements HtgService
 				}
 			}
 			
-			if (tch.getTimecardType().equals("1DSAG")) {
-				int minutes = 0, graceMinutes = 0, ndbMinutes = 0;
-				int invadedMinutes = DateUtil.convertTenthOfHourToMinutes(invadedTime);
+			// For Flat penalty
+			if ("F".equals(intervalCode)) {
+				mpAmount = mpAmount.add(intervalList.get(k).getIntervalAmount());
+			} else {
+				BigDecimal rate = tcd.getHourlyPayRate();
 				
-				if (tcd.getIsApplyGracePeriod1() == 1) {
-					graceMinutes = mpRule.getGracePeriod();
-				}
-				if (tcd.getIsNdb() == 1) {
-					ndbMinutes = DateUtil.convertTenthOfHourToMinutes(hoursSincePriorNDBMeal);
-				}
-				minutes = graceMinutes + ndbMinutes;
-				if (minutes >= invadedMinutes) {
-					isApplyMp = false;
-				}
-			}
-			
-			if (isApplyMp) {
-				// For Flat penalty
-				if ("F".equals(intervalCode)) {
-					mpAmount = mpAmount.add(intervalList.get(k).getIntervalAmount());
-				} else {
-					BigDecimal rate = tcd.getHourlyPayRate();
-					
-					if (intervalCode.startsWith("PAY")) {
-						// Pay1X, Pay2X, Pay3X, PAY15
-	
-						if (intervalCode.endsWith(STR_X)) {
-							temp = rate.multiply(new BigDecimal(intervalCode.substring(3, intervalCode.indexOf(STR_X))));
-						} else {
-							// PAY 15
-							BigDecimal multiplier = new BigDecimal(intervalCode.substring(3));
-	
-							if (multiplier.compareTo(BigDecimal.ZERO) > 0) {
-								multiplier = multiplier.divide(BigDecimal.TEN, 1, RoundingMode.HALF_UP);
-							}
-							temp = rate.multiply(multiplier);
-	
-						}
+				if (intervalCode.startsWith("PAY")) {
+					// Pay1X, Pay2X, Pay3X, PAY15
+
+					if (intervalCode.endsWith(STR_X)) {
+						temp = rate.multiply(new BigDecimal(intervalCode.substring(3, intervalCode.indexOf(STR_X))));
 					} else {
-						// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
-						// Get multiplier at this time
-						BigDecimal currentMultiplier = getCurrentMultiplier(currentTime, otRule);
-						if (intervalCode.startsWith("PR")) {
-							if (intervalCode.endsWith(STR_X)) {
-								currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
-								temp = rate.multiply(new BigDecimal(intervalCode.substring(2, intervalCode.indexOf(STR_X))));
-								temp = temp.multiply(currentMultiplier);
-							} else if (intervalCode.endsWith("XP")) {
-								if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
-									// Assuming hourly rate
-									temp = tch.getNegotiationRate();
-									
-									// Make it as premium pay if not selected.
-									temp = temp.multiply(new BigDecimal("1.1"));
-								} else {
-									temp = tch.getNegotiationRate().divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
-								}
+						// PAY 15
+						BigDecimal multiplier = new BigDecimal(intervalCode.substring(3));
+
+						if (multiplier.compareTo(BigDecimal.ZERO) > 0) {
+							multiplier = multiplier.divide(BigDecimal.TEN, 1, RoundingMode.HALF_UP);
+						}
+						temp = rate.multiply(multiplier);
+
+					}
+				} else {
+					// PR - Prevailing Rate - Find the OT grid rate for the hour worked.
+					// Get multiplier at this time
+					BigDecimal currentMultiplier = getCurrentMultiplier(currentTime, otRule);
+					if (intervalCode.startsWith("PR")) {
+						if (intervalCode.endsWith(STR_X)) {
+							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
+							temp = rate.multiply(new BigDecimal(intervalCode.substring(2, intervalCode.indexOf(STR_X))));
+							temp = temp.multiply(currentMultiplier);
+						} else if (intervalCode.endsWith("XP")) {
+							if (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) == 0 || tch.getRateUnit().equals(RATE_UNIT_HOUR)) {
+								// Assuming hourly rate
+								temp = tch.getNegotiationRate();
 								
-								temp = temp.multiply(new BigDecimal("3"));
-								
-							} else {							
-								// PR -- >1X
-								currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
-								temp = rate.multiply(currentMultiplier);
+								// Make it as premium pay if not selected.
+								temp = temp.multiply(new BigDecimal("1.1"));
+							} else {
+								temp = tch.getNegotiationRate().divide(tch.getGuaranteeHours(), 6, RoundingMode.HALF_UP);
 							}
 							
-							// Prevailing Rate + Fixed Amount
-							if (intervalCode.endsWith("+F")) {
-								// Flat
-								temp = temp.add(intervalList.get(k).getIntervalAmount());
-							}
+							temp = temp.multiply(new BigDecimal("3"));
+							
+						} else {							
+							// PR -- >1X
+							currentMultiplier  = currentMultiplier.divide(MULTIPLIER_100X, 6, RoundingMode.HALF_UP);
+							temp = rate.multiply(currentMultiplier);
 						}
 						
+						// Prevailing Rate + Fixed Amount
+						if (intervalCode.endsWith("+F")) {
+							// Flat
+							temp = temp.add(intervalList.get(k).getIntervalAmount());
+						}
 					}
 					
-					if (intervalList.get(k).getIsPayHour() == 1) {
-						//Pay is for a "Full" Hour/Amount per Interval
-						mpAmount = mpAmount.add(temp);
-					} else {
-						//Pay is for the Interval Time, e.g. 30 minute interval = 1/2
-						temp = temp.multiply(interval);
-						mpAmount = mpAmount.add(temp);
-					}
 				}
-			
-
-				currentTime = currentTime.add(interval);
 				
-				//Once the Last Interval has been reached, continue to use it
-				if ((k+1) < mealDetail.getNumIntervals()) {
-					 k++;
+				if (intervalList.get(k).getIsPayHour() == 1) {
+					//Pay is for a "Full" Hour/Amount per Interval
+					mpAmount = mpAmount.add(temp);
+				} else {
+					//Pay is for the Interval Time, e.g. 30 minute interval = 1/2
+					temp = temp.multiply(interval);
+					mpAmount = mpAmount.add(temp);
 				}
+			}
+
+			currentTime = currentTime.add(interval);
+			
+			//Once the Last Interval has been reached, continue to use it
+			if ((k+1) < mealDetail.getNumIntervals()) {
+				 k++;
 			}
 		}
 		
