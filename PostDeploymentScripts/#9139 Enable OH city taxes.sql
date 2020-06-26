@@ -1,0 +1,3 @@
+UPDATE CapsPay.Pr_Tax_Type SET Is_Exclude_Billing = 0, Is_Exclude_Eor = 0, Mastertax_Code = 'OHCOSH' WHERE Tax_Type_Id = '5959' AND Description = 'Coshocton City Tax'
+UPDATE CapsPay.Pr_Tax_Type SET Is_Exclude_Billing = 0, Is_Exclude_Eor = 0, Mastertax_Code = 'OHMCCOM' WHERE Tax_Type_Id = '6035' AND Description = 'McComb City Tax'
+UPDATE CapsPay.Pr_Tax_Type SET Is_Exclude_Billing = 0, Is_Exclude_Eor = 0, Mastertax_Code = 'OHSUG' WHERE Tax_Type_Id = '6100' AND Description = 'Sugarcreek City Tax'
