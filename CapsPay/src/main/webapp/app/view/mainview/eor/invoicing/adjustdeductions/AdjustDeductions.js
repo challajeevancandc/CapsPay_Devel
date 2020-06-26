@@ -248,14 +248,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjustdeductions.AdjustDeduction
 				labelWidth : 80,
 				fieldLabel : 'Total Amount',
 				reference : 'totalDeductionsAmount',
-				width : '10%',
+				width : '12%',
 				value : 'US$0.00'
 			}, {
 				xtype : 'displayfield',
-				labelWidth : 80,
+				labelWidth : 60,
 				fieldLabel : 'Net Total',
 				reference : 'postTaxDeductionsNetTotal',
-				width : '10%',
+				width : '12%',
 				value : 'US$0.00'
 			}]
 		}],
