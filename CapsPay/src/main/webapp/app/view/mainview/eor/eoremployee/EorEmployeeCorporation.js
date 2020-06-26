@@ -67,6 +67,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			margin : '5 0 0 5',
 			anchor : '30%',
 			maxWidth : 300,
+			maxLength : 45,
 			allowBlank : false,
 			reference : 'txtEorCorpName',
 			name : 'corpName'
@@ -132,6 +133,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				margin : '0 0 0 5',
 				width : '30%',
 				maxWidth : 300,
+				maxLength : 50,
 				name : 'city'
 			}, {
 				xtype : 'fieldcontainer',
@@ -198,6 +200,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			margin : '0 0 0 5',
 			anchor : '23%',
 			maxWidth : 230,
+			maxLength : 10,
 			reference : 'cmbEorCorpZip',
 			name : 'zip'
 		}, {
