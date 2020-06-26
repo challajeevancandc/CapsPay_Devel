@@ -801,7 +801,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} else if (result.status == "Invoiced") {
 						msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
 					} else if (result.status == "Running") {
-						msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+						//msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+						msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
 					} else if (result.status == "Open") {
 						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {

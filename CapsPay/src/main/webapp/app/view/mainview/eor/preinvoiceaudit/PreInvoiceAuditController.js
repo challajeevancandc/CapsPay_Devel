@@ -498,7 +498,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			if (selectedInvoiceGrp[0].data.invoiceGroupStatus.toUpperCase() == "RUNNING") {
 				Helper.showMessage('ERROR', "Invoice Group status is Running and unable to re-run.", btn, Ext.Msg.ERROR);
 			} else {
-				Helper.showMessage(' ', "Invoice Group " + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
+				//Helper.showMessage(' ', "Invoice Group " + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
 				me.reRunInvoiceGrp(btn);
 				me.enableDisablebuttons(null);
 			}
@@ -1125,14 +1125,38 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
 			var store = me.getStore('preInvoiceGroupList');
 			for(var j=0; j < data.length; j++) {
-				var index = store.findExact('invoiceGroupId', data[j].invoiceGroupId);
+				var invoiceStatus = data[j].status;
+				var invoiceGrpId = data[j].invoiceGroupId;
+				var index = store.findExact('invoiceGroupId', invoiceGrpId);
 				if(index >= 0) {
 					var selectRecord = store.getAt(index);
-					me.getStore('preInvoiceGroupList').getAt(index).set('invoiceGroupStatus', data[j].status);
-		            me.getStore('preInvoiceGroupList').getAt(index).commit();
+					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+					store.getAt(index).commit();
+					
+					
+					if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
+							invoiceStatus.toUpperCase() == 'ERRORED'){
+						//refresh 
+						var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						var batchList =  store.getAt(index).get('batchList');
+						//Check comma there in batch number
+						if(batchList.indexOf(",") == -1) {
+							if(batchCombo &&  store.getAt(index).get('batchList') == batchCombo.getValue()){
+								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+								   
+	                            if (timecardView != undefined) {
+	                                var timecardController = timecardView.getController();
+	                                timecardController.getTimecardList();
+	                               // Ext.MessageBox.hide();
+	                                timecardController.setButtonsDisabled();
+	                            }
+							}
+						}
+						
+					}
+		            
 				}
 			}
-			
 		}
 		setTimeout(function() {
 			me.checkInvoicesProcessed();

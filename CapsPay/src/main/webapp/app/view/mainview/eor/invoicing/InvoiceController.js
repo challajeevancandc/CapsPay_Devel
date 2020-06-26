@@ -1580,11 +1580,32 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
 			var store = me.getStore('invoiceList');
 			for(var j=0; j < data.length; j++) {
-				var index = store.findExact('invoiceGroupId', data[j].invoiceGroupId);
+				var invoiceStatus = data[j].status;
+				var invoiceGrpId = data[j].invoiceGroupId;
+				var index = store.findExact('invoiceGroupId', invoiceGrpId);
 				if(index >= 0) {
 					var selectRecord = store.getAt(index);
-					me.getStore('invoiceList').getAt(index).set('invoiceGroupStatus', data[j].status);
-		            me.getStore('invoiceList').getAt(index).commit();
+					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+					store.getAt(index).commit();
+		            if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
+							invoiceStatus.toUpperCase() == 'ERRORED'){
+						//refresh 
+						var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+						var batchList =  store.getAt(index).get('batchList');
+						//Check comma there in batch number
+						if(batchList.indexOf(",") == -1) {
+							if(batchCombo &&  store.getAt(index).get('batchList') == batchCombo.getValue()){
+								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+	                            if (timecardView != undefined) {
+	                                var timecardController = timecardView.getController();
+	                                timecardController.getTimecardList();
+	                                Ext.MessageBox.hide();
+	                                timecardController.setButtonsDisabled();
+	                            }
+							}
+						}
+						
+					}
 				}
 			}
 			

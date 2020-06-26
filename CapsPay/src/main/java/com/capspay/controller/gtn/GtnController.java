@@ -133,7 +133,7 @@ public class GtnController  extends ErrorHandlingController {
 		} else {
 			preInvoice = this.preInvoice(batchId, updateUser, isPensionAdjustment, queueStatus);
 		}
-		
+		preInvoice.setStatus(RUNNING);
 		return preInvoice;
 			
 	}
