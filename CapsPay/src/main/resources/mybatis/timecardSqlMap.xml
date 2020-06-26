@@ -677,4 +677,24 @@
 	 <select id="cloneTimecards" parameterType="java.util.Map" resultType = "java.lang.String">
 	 	EXEC Capspay.usp_clone_timecards #{timecardHeaderId}, #{eorEmployeeIds}, #{updateUser}, #{errorMsg};
 	 </select>
+	 <select id="getHomePlanContract" parameterType="java.util.Map" resultType="java.lang.Integer">		       
+	   SELECT DISTINCT 1
+			FROM CapsPay.Ps_Pay_Sheet ps
+			JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+			JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+			JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+			JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = tcg.Contract_Id AND cont.Is_Deleted=0
+			WHERE ig.Is_Sent_To_Accounting=1 AND ISNULL(cont.is_home_plan,0)=1
+			AND ps.Is_Deleted=0
+			AND ps.Eor_Employee_Id=#{eorEmployeeId}
+			AND tcg.Union_Local_Id=#{unionlocalId} 
+     </select>
+      <select id="isHomePlanContract" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT DISTINCT ISNULL(cont.is_home_plan,0) AS ishomeplanContract
+		FROM   CapsPay.Hg_Contract cont
+		WHERE  cont.Is_Deleted = 0
+		       AND cont.Contract_Id = #{contractId};
+     </select>
+    
+    
 </mapper>

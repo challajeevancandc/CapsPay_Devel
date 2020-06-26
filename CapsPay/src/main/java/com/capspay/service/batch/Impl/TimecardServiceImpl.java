@@ -816,4 +816,14 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> cloneTimecards");
 		return timecardDao.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
 	}
+
+	@Override
+	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId) throws Exception {
+		return timecardDao.getHomePlanContract(unionlocalId,eorEmployeeId);
+	}
+
+	@Override
+	public int isHomePlanContract(Integer contractId) throws Exception {
+		return timecardDao.isHomePlanContract(contractId);
+	}
 }

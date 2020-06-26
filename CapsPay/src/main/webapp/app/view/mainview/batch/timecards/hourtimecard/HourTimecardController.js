@@ -1406,12 +1406,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 	},
 	onSaveHourCardBtnClick : function() {
 		var me = this;		
-		
 		if (me.modifiedRecords.length == 0) {
 			Helper.showMessage('Warning', "No changes have been made to the HourCard.", null, Ext.MessageBox.WARNING);
 			return;
 		}
-
+		
 		if (me.isOverride) {
 			var hourcardGrossStore = me.lookupReference('hourcardGrid').getStore();
 			me.modifiedRecords = [];
@@ -1526,6 +1525,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					Helper.setComputeFlag(true);
 					// reseting the modified records on save
 					me.modifiedRecords = [];
+					me.isHomePlan = 0;
 					var errorList = [];
 					if (response != undefined) {
 						var hourcardDetail = Ext.decode(response.responseText);
@@ -1538,7 +1538,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 						me.prevTypeCardTypeId = null;
 						me.rateUnits = '';
+						me.isHomePlan = hourcardDetail.isHomePlan;
+						if (me.isHomePlan != null && me.isHomePlan == 1) {
+							Helper.showMessage('Warning', "Employee was paid under home plan contract before for this union, please verify the contract.", null, Ext.MessageBox.WARNING);
+							return;
+						}
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
+						if(hourcardDetail.isHomePlan == 1){
+							errorList.push(hourcardDetail.isHomePlan);
+						}
 						if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
 							errorList.push(hourcardDetail.message);
 							if (me.isForeignLocation != null) {

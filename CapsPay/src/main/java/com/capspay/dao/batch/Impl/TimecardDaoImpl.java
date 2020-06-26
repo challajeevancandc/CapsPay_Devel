@@ -381,5 +381,19 @@ public class TimecardDaoImpl implements TimecardDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId) {
+		logger.info("TimecardDaoImpl -> getHomePlanContract");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("unionlocalId", unionlocalId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectOne("timecardSqlMap.getHomePlanContract", params);
+	}
+
+	public int isHomePlanContract(Integer contractId) {
+		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("contractId", contractId);
+		return sessionTemplate.selectOne("timecardSqlMap.isHomePlanContract", params);
+	}
 	
 }

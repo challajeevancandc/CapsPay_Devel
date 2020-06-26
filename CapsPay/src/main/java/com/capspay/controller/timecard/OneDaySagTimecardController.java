@@ -19,9 +19,11 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.UnionComboDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.system.WorkStatusService;
@@ -29,6 +31,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.DateUtil;
 
 @RestController
 public class OneDaySagTimecardController extends ErrorHandlingController {
@@ -55,6 +58,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	ContractUnionScheduleOccupationService contractUnionScheduleOccupationService;
+	
+	@Autowired
+	TimecardService timecardService;
 
 	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
 	public @ResponseBody
@@ -121,6 +127,27 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					}
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
+
+				int isHomePlanContract = timecardService.isHomePlanContract(oneDaySagHeaderDto.getContractId());
+				if (isHomePlanContract == 0) {
+					Integer isHomePlanPaid = timecardService.getHomePlanContract(oneDaySagHeaderDto.getUnionLocalId(),
+							oneDaySagHeaderDto.getEorEmployeeId());
+					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
+						oneDaySagHeaderDto.setIsHomePlan(isHomePlanPaid);
+						List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+						TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+						timecardMessage.setComputeMessage("Employee was paid under home plan contract before for this union, please verify the contract.");
+						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSeverity("E");
+						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+						timecardMessage.setDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());			
+						timecardMessageList.add(timecardMessage);
+						timecardService.insertHtgMessages(timecardMessageList);
+					}
+				}
+			
 			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {
