@@ -190,6 +190,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'dgaAgreemntCode'
+		},{
+			text : 'Home Plan',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'isHomePlan'
 		}],
 		bind : {
 			store : '{setUpContractsList}'

@@ -126,6 +126,9 @@ public class Contract implements Serializable {
 	
 	@Column(name = "DGA_Agreement_Code")
 	private String dgaAgreemntCode;
+	
+	@Column(name = "Is_Home_Plan")
+	private Integer isHomePlan;
 
 	public Integer getContractId() {
 		return contractId;
@@ -375,5 +378,14 @@ public class Contract implements Serializable {
 	public void setDgaAgreemntCode(String dgaAgreemntCode) {
 		this.dgaAgreemntCode = dgaAgreemntCode;
 	}
+
+	public Integer getIsHomePlan() {
+		return isHomePlan;
+	}
+
+	public void setIsHomePlan(Integer isHomePlan) {
+		this.isHomePlan = isHomePlan;
+	}
+	
 
 }

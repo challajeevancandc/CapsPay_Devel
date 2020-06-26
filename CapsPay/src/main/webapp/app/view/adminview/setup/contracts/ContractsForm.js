@@ -239,6 +239,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				fieldLabel : 'DGA Agreement Code',	
 				forceSelection : true,
 				name : 'dgaAgreemntCode'
+			},{
+				fieldLabel : 'Home Plan',
+				name : 'isHomePlan'
 			}]
 		}]
 	}, {

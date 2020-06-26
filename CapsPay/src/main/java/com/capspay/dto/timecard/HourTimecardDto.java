@@ -164,6 +164,7 @@ public class HourTimecardDto implements Serializable {
 	private Integer homeStateProjectLocationId;
 	private String homeStateWorkLocation;
 	private String locationCode;
+	private int isHomePlan;
 	
 
 	// list of HourTimecard Gross List
@@ -1241,5 +1242,14 @@ public class HourTimecardDto implements Serializable {
 	public void setLocationCode(String locationCode) {
 		this.locationCode = locationCode;
 	}
+
+	public int getIsHomePlan() {
+		return isHomePlan;
+	}
+
+	public void setIsHomePlan(int isHomePlan) {
+		this.isHomePlan = isHomePlan;
+	}
+	
 
 }

@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -33,6 +34,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.DateUtil;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -153,6 +155,29 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
+			
+			if(crewTimecardHeaderDto != null) {
+				int isHomePlanContract = timecardService.isHomePlanContract(crewTimecardHeaderDto.getContractId());
+				if (isHomePlanContract == 0) {
+					Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardHeaderDto.getUnionLocalId(),
+							crewTimecardHeaderDto.getEorEmployeeId());
+					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
+						crewTimecardHeaderDto.setIsHomePlan(isHomePlanPaid);
+						List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+						TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+						timecardMessage.setComputeMessage("Employee was paid under home plan contract before for this union, please verify the contract.");
+						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSeverity("E");
+						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+						timecardMessage.setDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());			
+						timecardMessageList.add(timecardMessage);
+						timecardService.insertHtgMessages(timecardMessageList);
+					}
+				}
+			}
+			
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			e.printStackTrace();

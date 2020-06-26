@@ -143,6 +143,26 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 			
 			if (hourTimecardDto != null) {
+				
+				int isHomePlanContract = timecardService.isHomePlanContract(hourTimecardDto.getContractId());
+				if (isHomePlanContract == 0) {
+					Integer isHomePlanPaid = timecardService.getHomePlanContract(hourTimecardDto.getUnionLocalId(),
+							hourTimecardDto.getEorEmployeeId());
+					if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
+						hourTimecardDto.setIsHomePlan(isHomePlanPaid);
+						List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+						TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
+						timecardMessage.setComputeMessage("Employee was paid under home plan contract before for this union, please verify the contract.");
+						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
+						timecardMessage.setSeverity("E");
+						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
+						timecardMessage.setDeleted(0);
+						timecardMessage.setCreatedOn(DateUtil.getFullDate());			
+						timecardMessageList.add(timecardMessage);
+						timecardService.insertHtgMessages(timecardMessageList);
+					}
+				}
 				 //calculateEmployeeFringes = true;
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
