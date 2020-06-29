@@ -97,6 +97,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 			} else {
 				sohRule.setUpdateCount(sohRulesDto.getUpdateCount() + 1);
 			}
+			
 			sohRule.setUpdateDatetime(new Date());
 			sohRule = sohRulesDao.saveOrUpdateSOHRules(sohRule);
 
@@ -128,6 +129,9 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 				sohRulesHeader = sohRulesDao.saveOrUpdateSOHRulesHeader(sohRulesHeader);
 			}
 			BeanUtils.copyProperties(sohRule, sohRulesDto);
+			if(sohRulesDto.getSohRulesHeaderDto() != null) {
+				sohRulesDto.setWorkState(sohRulesDto.getSohRulesHeaderDto().getWorkState());
+			}
 			return sohRulesDto;
 		} catch (Exception e) {
 			e.printStackTrace();
