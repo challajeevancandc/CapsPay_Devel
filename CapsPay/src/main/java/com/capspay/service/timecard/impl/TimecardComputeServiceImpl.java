@@ -3440,13 +3440,20 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		params.put("effectiveDate", tcd.getGridDate());
 		
 		String workState = null;
+		String locationCode = null;
 		if (StringUtils.isNotBlank(tcd.getWorkState())) {
 			workState = tcd.getWorkState();
+			locationCode = tcd.getLocationCode();
 		} else {
 			workState = tch.getWorkState();
+			locationCode = tch.getLocationCode();
 		}
 
-		params.put("workState", workState);
+		if(locationCode != null && locationCode.contains("NYC")) {
+			params.put("workState", "NYC");
+		} else {
+			params.put("workState", workState);
+		}
 		
 		if(workState != null && workState.equals("NY")) {
 			sohRule = htgCalculationDao.getSohRule(params);

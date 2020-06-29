@@ -59,6 +59,9 @@ public class SOHRuleAssignment implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Work_State")
+	private String workState;
 
 	public Integer getSohRuleAssignmentId() {
 		return sohRuleAssignmentId;
@@ -155,4 +158,13 @@ public class SOHRuleAssignment implements Serializable {
 	public void setCreateUser(Integer createUser) {
 		this.createUser = createUser;
 	}
+
+	public String getWorkState() {
+		return workState;
+	}
+
+	public void setWorkState(String workState) {
+		this.workState = workState;
+	}
+	
 }
