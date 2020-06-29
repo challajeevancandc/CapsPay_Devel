@@ -104,12 +104,6 @@ Ext.define('CapsPay.view.adminview.rules.sohruleassignment.SOHRuleAssignment', {
 			flex : 1,
 			align : 'center',
 			dataIndex : 'ruleName'
-		}, {
-			text : 'Location',
-			width : 100,
-			flex : 1,
-			align : 'center',
-			dataIndex : 'workState'
 		}],
 		bind : {
 			store : '{sohRuleAssignmentList}'

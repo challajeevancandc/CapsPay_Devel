@@ -49,9 +49,6 @@ Ext.define('CapsPay.model.rules.SOHRuleAssignment', {
 		name : 'userId',
 		type : 'string'
 	}, {
-		name : 'workState',
-		type : 'string'
-	}, {
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {

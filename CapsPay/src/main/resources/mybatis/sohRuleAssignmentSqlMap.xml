@@ -20,8 +20,7 @@
 		         soha.Update_Count AS updateCount,
 		         soha.Updated_By AS updateUser,
 		         ssu.User_Id AS userId,
-		         soha.Updated_On AS updateDatetime,
-		         soha.Work_State AS workState
+		         soha.Updated_On AS updateDatetime
 		FROM     CapsPay.Hg_Spread_Of_Hours_Rule_Assignment soha
 		         INNER JOIN CapsPay.Hg_Spread_Of_Hours_Rule soh ON soh.Spread_Of_Hours_Rule_Id = soha.Spread_Of_Hours_Rule_Id
 		         LEFT OUTER JOIN CapsPay.Hg_Union_Contract cont ON cont.Union_Contract_Id = soha.Union_Contract_Id

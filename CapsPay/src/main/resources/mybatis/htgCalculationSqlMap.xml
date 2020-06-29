@@ -1275,7 +1275,7 @@
 		                AND (soha.union_contract_id = #{unionContractId} OR COALESCE(soha.union_contract_id, '') = '')
 		                AND (soha.schedule_id = #{scheduleId} OR COALESCE(soha.schedule_id, '') = '')
 		                AND (soha.schedule_occupation_id = #{scheduleOccupationId} OR COALESCE(soha.schedule_occupation_id, '') = '')
-		                AND soha.Work_State = #{workState}
+		                AND sohh.Work_State = #{workState}
 		                AND soha.is_deleted = 0
 		                <![CDATA[
 		                AND sohh.effective_date = (SELECT MAX(t6.effective_date)
