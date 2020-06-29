@@ -514,7 +514,6 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/getInvoiceDataByIds", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<InvoiceDataVO> getInvoiceDataById(String invoiceGroupIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
-		logger.info("GtnController -> getInvoiceDataById");
 		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
 		return invoiceGroupDto;
 	}

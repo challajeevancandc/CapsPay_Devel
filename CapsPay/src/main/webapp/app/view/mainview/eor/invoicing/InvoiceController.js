@@ -1582,10 +1582,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for(var j=0; j < data.length; j++) {
 				var invoiceStatus = data[j].status;
 				var invoiceGrpId = data[j].invoiceGroupId;
+				var ddEffectiveDate = data[j].ddEffectiveDate;
 				var index = store.findExact('invoiceGroupId', invoiceGrpId);
 				if(index >= 0) {
 					var selectRecord = store.getAt(index);
 					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+					if(ddEffectiveDate){
+						store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
+					}
 					store.getAt(index).commit();
 		            if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
 							invoiceStatus.toUpperCase() == 'ERRORED' ||

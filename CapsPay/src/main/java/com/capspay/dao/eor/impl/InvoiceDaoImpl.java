@@ -276,7 +276,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	
 	@Override
 	public List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception {
-		logger.info("InvoiceDaoImpl -> getInvoiceGroupByInvoiceNumber");
 		List<InvoiceDataVO> result = new ArrayList<InvoiceDataVO>();
 		
 		Map<String, Object> params = new HashMap<String, Object>();

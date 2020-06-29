@@ -12,6 +12,9 @@ public class InvoiceDataVO {
 	private Long invoiceGroupId;
 	
 	private String status;
+	
+	private String ddEffectiveDate;
+	
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -28,4 +31,13 @@ public class InvoiceDataVO {
 	public void setStatus(String status) {
 		this.status = status;
 	}
+
+	public String getDdEffectiveDate() {
+		return ddEffectiveDate;
+	}
+
+	public void setDdEffectiveDate(String ddEffectiveDate) {
+		this.ddEffectiveDate = ddEffectiveDate;
+	}
+	
 }
