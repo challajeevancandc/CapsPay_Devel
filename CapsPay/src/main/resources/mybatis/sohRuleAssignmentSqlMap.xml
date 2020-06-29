@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="sohRuleAssignmentSqlMap">
+
+	<select id="getSOHRuleAssignmentList" parameterType="java.lang.Integer" resultType="com.capspay.dto.rules.SOHRulesAssignmentDto">
+		SELECT   soha.Spread_Of_Hours_Rule_Assignment_Id AS sohRuleAssignmentId,
+		         soha.Spread_Of_Hours_Rule_Id AS sohRuleId,
+		         soh.Soh_Rule_Name AS ruleName,
+		         soha.Contract_Id AS contractId,
+		         COALESCE(soha.Union_Contract_Id, '') AS contractUnionId,
+		         COALESCE(ul.Union_Local_Id, '') AS unionLocalId,
+		         COALESCE(ul.Union_Id, '') AS unionId,
+		         COALESCE(soha.Schedule_Id, '') AS contractUnionScheduleId,
+		         COALESCE(sch.Schedule_Name, '') AS scheduleName,
+		         COALESCE(soha.Schedule_Occupation_Id, '') AS contractUnionScheduleOccupationId,
+		         COALESCE(occ.Occ_Code, '') AS occupationCode,
+		         soha.Is_Deleted AS deleted,
+		         soha.Update_Count AS updateCount,
+		         soha.Updated_By AS updateUser,
+		         ssu.User_Id AS userId,
+		         soha.Updated_On AS updateDatetime,
+		         soha.Work_State AS workState
+		FROM     CapsPay.Hg_Spread_Of_Hours_Rule_Assignment soha
+		         INNER JOIN CapsPay.Hg_Spread_Of_Hours_Rule soh ON soh.Spread_Of_Hours_Rule_Id = soha.Spread_Of_Hours_Rule_Id
+		         LEFT OUTER JOIN CapsPay.Hg_Union_Contract cont ON cont.Union_Contract_Id = soha.Union_Contract_Id
+		         LEFT OUTER JOIN CapsPay.Ax_Union_Local ul ON cont.Union_Local_Id = ul.Union_Local_Id
+		         LEFT OUTER JOIN CapsPay.Hg_Schedule sch ON sch.Schedule_Id = soha.Schedule_Id
+		         LEFT OUTER JOIN CapsPay.Hg_Schedule_Occupation occ ON occ.Schedule_Occupation_Id = soha.Schedule_Occupation_Id
+		         LEFT JOIN CapsPay.Sys_Security_User ssu ON ssu.Security_User_Id = soha.Updated_By
+		                                                    AND ssu.Is_Deleted = 0
+		WHERE    soha.Is_Deleted = 0
+		         AND soha.Contract_Id = #{contractId}
+		         AND soh.Is_Deleted = 0
+		ORDER BY COALESCE(ul.Union_Id, ''),
+		         COALESCE(sch.Schedule_Name, ''),
+		         COALESCE(occ.Occ_Code, ''),
+		         soh.Soh_Rule_Name;
+	</select>
+</mapper>

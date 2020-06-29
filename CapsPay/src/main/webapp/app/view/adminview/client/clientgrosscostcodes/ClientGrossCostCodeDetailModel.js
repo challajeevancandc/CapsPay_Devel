@@ -101,6 +101,9 @@ Ext.define('CapsPay.view.adminview.client.clientgrosscostcodes.ClientGrossCostCo
 			}, {
 				"htgPayCode" : "WMTST",
 				"description" : "WMTST - Ward/Mkup Test"
+			}, {
+				"htgPayCode" : "SOH",
+				"description" : "SOH - Spread of Hours"
 			}]
 		},
 		// for contract name combo list
