@@ -28,5 +28,8 @@ Ext.define('CapsPay.model.rules.SOHRule', {
 	}, {
 		name : 'updateUser',
 		type : 'int'
+	}, {
+		name : 'workState',
+		type : 'string'
 	}]
 });

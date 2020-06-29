@@ -24,7 +24,6 @@ public class SOHRulesAssignmentDto implements Serializable {
 	private String unionId;
 	private String scheduleName;
 	private String occupationCode;
-	private String workState;
 
 	public Integer getSohRuleAssignmentId() {
 		return sohRuleAssignmentId;
@@ -152,14 +151,6 @@ public class SOHRulesAssignmentDto implements Serializable {
 
 	public void setOccupationCode(String occupationCode) {
 		this.occupationCode = occupationCode;
-	}
-
-	public String getWorkState() {
-		return workState;
-	}
-
-	public void setWorkState(String workState) {
-		this.workState = workState;
 	}
 
 }

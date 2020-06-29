@@ -93,23 +93,6 @@ Ext.define('CapsPay.view.adminview.rules.sohruleassignment.SOHRuleAssignmentForm
 		},
 		name : 'sohRuleId'
 	}, {
-		xtype : 'combo',
-		selectOnFocus : true,
-		allowBlank : false,
-		fieldLabel : 'Location',
-		bind : {
-			store : '{location}'
-		},
-		listConfig : {
-			minWidth : 300
-		},
-		maxWidth : 400,
-		value : 'NY',
-		valueField : 'locationCode',
-		displayField : 'locationCode',
-		queryMode : 'local',
-		name : 'workState'
-	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

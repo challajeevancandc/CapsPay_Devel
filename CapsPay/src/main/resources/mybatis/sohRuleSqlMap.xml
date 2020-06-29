@@ -6,18 +6,20 @@
 
 	<select id="getSOHRuleList" resultType="com.capspay.dto.rules.SOHRulesDto">
 		SELECT t1.Spread_Of_Hours_Rule_Id AS sohRuleId,
-		       t1.Soh_Rule_Name AS ruleName,
-		       t1.Description AS description,
-		       t1.Is_Active AS isActive,
-		       t1.Is_Deleted AS deleted,
-		       t1.Update_Count AS updateCount,
-		       t1.Updated_By AS updateUser,
-		       t2.User_Id AS userId,
-		       t1.Updated_On AS updateDatetime
-		FROM CapsPay.Hg_Spread_Of_Hours_Rule t1
-		LEFT OUTER JOIN CapsPay.Sys_Security_User t2 ON t1.Updated_By = t2.Security_User_Id
-		WHERE t1.Is_Deleted = 0
-		ORDER BY t1.Soh_Rule_Name; 
+				       t1.Soh_Rule_Name AS ruleName,
+				       t1.Description AS description,
+				       t1.Is_Active AS isActive,
+				       t1.Is_Deleted AS deleted,
+				       t1.Update_Count AS updateCount,
+				       t1.Updated_By AS updateUser,
+				       t2.User_Id AS userId,
+				       t1.Updated_On AS updateDatetime,
+				       sohHeader.Work_State AS workState
+				FROM CapsPay.Hg_Spread_Of_Hours_Rule t1
+				JOIN CapsPay.Hg_Spread_Of_Hours_Rule_Header sohHeader ON sohHeader.Spread_Of_Hours_Rule_Id=t1.Spread_Of_Hours_Rule_Id
+				LEFT OUTER JOIN CapsPay.Sys_Security_User t2 ON t1.Updated_By = t2.Security_User_Id
+				WHERE t1.Is_Deleted = 0
+				ORDER BY t1.Soh_Rule_Name; 
 	</select>
 	
 	<select id="getSOHRuleEfectiveDateList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.combo.RulesEffectiveDateComboDto">
@@ -36,7 +38,8 @@
 		        t1.effective_date AS effectiveDate,
 		        t1.Elapsed_Hours AS elapsedHours,
 		        t1.Minimum_Rate AS minimumWage,
-		        t1.is_deleted AS deleted
+		        t1.is_deleted AS deleted,
+		        t1.Work_State AS workState
 		FROM    capspay.Hg_Spread_Of_Hours_Rule_Header t1
 		        INNER JOIN ( <![CDATA[ SELECT Spread_Of_Hours_Rule_Id,
 		                            effective_date
