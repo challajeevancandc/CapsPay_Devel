@@ -1568,7 +1568,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var preInvoiceAuditList ="";
 		for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
 			var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-			if(invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
+			if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 || invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
 				if(preInvoiceAuditList == ""){
 					preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
 				} else {
@@ -1588,7 +1588,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
 					store.getAt(index).commit();
 		            if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
-							invoiceStatus.toUpperCase() == 'ERRORED'){
+							invoiceStatus.toUpperCase() == 'ERRORED' ||
+							invoiceStatus.toUpperCase().indexOf("PROCESSED") !== -1){
 						//refresh 
 						var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 						var batchList =  store.getAt(index).get('batchList');
