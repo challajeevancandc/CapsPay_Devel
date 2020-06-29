@@ -193,7 +193,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjustdeductions.AdjustDeduction
 		} else {
 			var netTotal = me.netAmount;
 			var deductionAmount = me.deductionAmount;
-			if (netTotal < 0 && deductionAmount < 0) {
+			if (netTotal <= 0 || deductionAmount < 0) {
 				Ext.MessageBox.show({
 					title : 'Error',
 					msg : 'This change would create a Negative Net Total which is not allowed!',

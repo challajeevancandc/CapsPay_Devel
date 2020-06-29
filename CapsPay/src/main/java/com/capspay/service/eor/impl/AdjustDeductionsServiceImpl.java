@@ -148,7 +148,9 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 
 				if (deltaAmount.compareTo(BigDecimal.ZERO) != 0) {
 					// Update the paysheet net amount
-					paySheet.setNetAmount(paySheet.getNetAmount().subtract(deltaAmount));
+					if (paySheet.getNetAmount().subtract(deltaAmount).compareTo(BigDecimal.ZERO) >= 0) {
+						paySheet.setNetAmount(paySheet.getNetAmount().subtract(deltaAmount));
+					}
 					// paySheet.setUpdateUser(updateUser);
 					int updated = adjustTaxesDao.updatePaySheetNet(paySheet);
 					if (updated != 1) {
