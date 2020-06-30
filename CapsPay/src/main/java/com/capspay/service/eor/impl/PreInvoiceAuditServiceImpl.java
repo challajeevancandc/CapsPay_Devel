@@ -264,6 +264,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setPayDate(payDate);
 			
 			if (isPensionAdjustment != 1) {
+				result.setStatus(RUNNING);
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = new PreInvoiceBatchDataVO();
 				preInvoiceBatchDataVO.setBatchInfo(batchInfo);
 				preInvoiceBatchDataVO.setResult(result);

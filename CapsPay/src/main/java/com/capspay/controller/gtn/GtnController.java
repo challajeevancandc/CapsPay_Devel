@@ -127,19 +127,49 @@ public class GtnController  extends ErrorHandlingController {
 		if (queueStatus != null && queueStatus.equals("true")) {
 			try {
 				 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
+				 if(isPensionAdjustment == 1) {
+					 this.doPreInvoiceForAdjustments(preInvoice, updateUser, queueStatus);
+				 }
 			} catch(Exception e) {
 				preInvoice = this.preInvoice(batchId, updateUser, isPensionAdjustment, queueStatus);
 			}
 		} else {
 			preInvoice = this.preInvoice(batchId, updateUser, isPensionAdjustment, queueStatus);
 		}
-		preInvoice.setStatus(RUNNING);
 		return preInvoice;
 			
 	}
 	
 	
-	
+	private PreInvoiceAuditDto doPreInvoiceForAdjustments(PreInvoiceAuditDto preInvoice, Integer updateUser, String queueStatus)throws Exception {
+
+		preInvoice.setUserId(updateUser.toString());
+		preInvoice.setInvoiceGroupStatus(RUNNING);
+		preInvoice.setStatus(RUNNING);
+		
+		//Process Pension Adjustment Payments and Taxes
+		gtnService.processPensionAdjustments(preInvoice.getInvoiceGroupId(), preInvoice.getPayDate(), updateUser);
+		
+		//update Invoice group Status as finalized
+		gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
+		if (queueStatus != null && queueStatus.equals("true")) {
+			preInvoice.setAutomated(true);
+			boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoice), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
+			if (!status) {
+				// generate reports 
+				preInvoice = submitReportService.generateReports(preInvoice, true);
+			}
+		} else {
+			// generate reports 
+			preInvoice = submitReportService.generateReports(preInvoice, true);
+		}
+		preInvoice.setStatus(PROCESSED);
+		if (preInvoice.getStatus().equals(PROCESSED)) {
+			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
+		}
+		preInvoice.setIsFinalized(1);
+		return preInvoice;
+	}
 	private PreInvoiceAuditDto preInvoice(Long batchId, Integer updateUser , 
 			int isPensionAdjustment, String queueStatus)throws Exception {
 		if (isPensionAdjustment == 1) {
