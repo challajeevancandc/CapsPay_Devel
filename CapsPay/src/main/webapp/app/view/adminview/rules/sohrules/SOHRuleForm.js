@@ -131,6 +131,8 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleForm', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					allowBlank : false,
+					labelWidth : 120,
+					margin : '0 0 0 10',
 					fieldLabel : 'Work Location',
 					bind : {
 						store : '{location}'
