@@ -1544,9 +1544,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							return;
 						}
 						Ext.apply(me.hourcardHeaderDetail.data, me.loadHourcard(hourcardDetail.timecardHeaderId, me.batchStatus, me));
-						if(hourcardDetail.isHomePlan == 1){
-							errorList.push(hourcardDetail.isHomePlan);
-						}
 						if (hourcardDetail.message != undefined && hourcardDetail.message != '') {
 							errorList.push(hourcardDetail.message);
 							if (me.isForeignLocation != null) {

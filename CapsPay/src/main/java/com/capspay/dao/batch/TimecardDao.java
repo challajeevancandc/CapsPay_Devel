@@ -79,5 +79,5 @@ public interface TimecardDao {
 
 	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId);
 
-	public int isHomePlanContract(Integer contractId);
+	public Integer isHomePlanContract(Integer contractId);
 }

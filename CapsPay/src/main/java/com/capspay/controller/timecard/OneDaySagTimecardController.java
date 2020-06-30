@@ -128,23 +128,13 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
 
-				int isHomePlanContract = timecardService.isHomePlanContract(oneDaySagHeaderDto.getContractId());
-				if (isHomePlanContract == 0) {
+				Integer isHomePlanContract = timecardService.isHomePlanContract(oneDaySagHeaderDto.getContractId());
+				if (isHomePlanContract !=null && isHomePlanContract == 0) {
 					Integer isHomePlanPaid = timecardService.getHomePlanContract(oneDaySagHeaderDto.getUnionLocalId(),
 							oneDaySagHeaderDto.getEorEmployeeId());
 					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
 						oneDaySagHeaderDto.setIsHomePlan(isHomePlanPaid);
-						List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
-						TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
-						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
-						timecardMessage.setComputeMessage("Employee was paid under home plan contract before for this union, please verify the contract.");
-						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-						timecardMessage.setSeverity("E");
-						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
-						timecardMessage.setDeleted(0);
-						timecardMessage.setCreatedOn(DateUtil.getFullDate());			
-						timecardMessageList.add(timecardMessage);
-						timecardService.insertHtgMessages(timecardMessageList);
+						timecardIoService.insertTimecardMessage(oneDaySagHeaderDto.getBatchId(),oneDaySagHeaderDto.getTimecardHeaderId(),oneDaySagHeaderDto.getUpdateUser());	
 					}
 				}
 			

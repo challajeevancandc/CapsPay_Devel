@@ -70,6 +70,6 @@ public interface TimecardService {
 
 	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId) throws Exception;
 
-	public int isHomePlanContract(Integer contractId) throws Exception;
+	public Integer isHomePlanContract(Integer contractId) throws Exception;
 	
 }
