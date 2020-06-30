@@ -27,6 +27,7 @@ import com.capspay.dao.timecard.HourTimecardDao;
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ProjectEmployeeExpenseDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
@@ -44,6 +45,7 @@ import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -66,6 +68,9 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	
 	@Autowired
 	HourTimecardService hourTimecardService;
+	
+	@Autowired
+	TimecardService timecardService;
 
 	private static final Logger logger = LoggerFactory.getLogger(TimecardIoServiceImpl.class);
 
@@ -1148,5 +1153,21 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		}
 				
 		return expenseList;
+	}
+
+	@Override
+	public void insertTimecardMessage(Long batchId, Long timecardHeaderId, Integer updateUser) throws Exception {
+		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+		TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+		timecardMessage.setBatchId(batchId);
+		timecardMessage.setComputeMessage("Employee was paid under home plan contract before for this union, please verify the contract.");
+		timecardMessage.setTimecardHeaderId(timecardHeaderId);
+		timecardMessage.setSeverity("E");
+		timecardMessage.setUpdateUser(updateUser);
+		timecardMessage.setDeleted(0);
+		timecardMessage.setCreatedOn(DateUtil.getFullDate());			
+		timecardMessageList.add(timecardMessage);
+		timecardService.insertHtgMessages(timecardMessageList);
+		
 	}
 }

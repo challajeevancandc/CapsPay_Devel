@@ -23,5 +23,7 @@ public interface TimecardIoService {
 	void updateSickTimeHours(Long timecardHeaderId) throws Exception;
 	
 	List<ExpenseDto> checkExistingProjectEmployeeExpenses(CrewTimecardHeaderDto crewTimecardDto)  throws Exception;
+
+	void insertTimecardMessage(Long batchId, Long timecardHeaderId, Integer updateUser) throws Exception;
 	
 }

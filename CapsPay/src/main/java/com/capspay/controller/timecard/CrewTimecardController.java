@@ -157,23 +157,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 			
 			if(crewTimecardHeaderDto != null) {
-				int isHomePlanContract = timecardService.isHomePlanContract(crewTimecardHeaderDto.getContractId());
-				if (isHomePlanContract == 0) {
+				Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardHeaderDto.getContractId());
+				if (isHomePlanContract !=null && isHomePlanContract == 0) {
 					Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardHeaderDto.getUnionLocalId(),
 							crewTimecardHeaderDto.getEorEmployeeId());
 					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
 						crewTimecardHeaderDto.setIsHomePlan(isHomePlanPaid);
-						List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
-						TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
-						timecardMessage.setBatchId(hourTimecardDto.getBatchId());
-						timecardMessage.setComputeMessage("Employee was paid under home plan contract before for this union, please verify the contract.");
-						timecardMessage.setTimecardHeaderId(hourTimecardDto.getTimecardHeaderId());
-						timecardMessage.setSeverity("E");
-						timecardMessage.setUpdateUser(hourTimecardDto.getUpdateUser());
-						timecardMessage.setDeleted(0);
-						timecardMessage.setCreatedOn(DateUtil.getFullDate());			
-						timecardMessageList.add(timecardMessage);
-						timecardService.insertHtgMessages(timecardMessageList);
+						timecardIoService.insertTimecardMessage(crewTimecardHeaderDto.getBatchId(),crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
 					}
 				}
 			}

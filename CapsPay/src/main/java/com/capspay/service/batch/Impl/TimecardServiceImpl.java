@@ -823,7 +823,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public int isHomePlanContract(Integer contractId) throws Exception {
+	public Integer isHomePlanContract(Integer contractId) throws Exception {
 		return timecardDao.isHomePlanContract(contractId);
 	}
+
 }

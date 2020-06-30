@@ -389,7 +389,7 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.getHomePlanContract", params);
 	}
 
-	public int isHomePlanContract(Integer contractId) {
+	public Integer isHomePlanContract(Integer contractId) {
 		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("contractId", contractId);
