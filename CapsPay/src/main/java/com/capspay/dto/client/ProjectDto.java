@@ -148,6 +148,9 @@ public class ProjectDto implements Serializable {
 	private String payFrequency;
 	private Integer extrasProjectTypeId;
 	private Integer projectOrgId;
+	private int isLatestContractType = 0;
+	private String prevContractType;
+	private Integer prevContractTypeId;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1164,5 +1167,28 @@ public class ProjectDto implements Serializable {
 	public void setProjectOrgId(Integer projectOrgId) {
 		this.projectOrgId = projectOrgId;
 	}
-	
+
+	public int getIsLatestContractType() {
+		return isLatestContractType;
+	}
+
+	public void setIsLatestContractType(int isLatestContractType) {
+		this.isLatestContractType = isLatestContractType;
+	}
+
+	public String getPrevContractType() {
+		return prevContractType;
+	}
+
+	public void setPrevContractType(String prevContractType) {
+		this.prevContractType = prevContractType;
+	}
+
+	public Integer getPrevContractTypeId() {
+		return prevContractTypeId;
+	}
+
+	public void setPrevContractTypeId(Integer prevContractTypeId) {
+		this.prevContractTypeId = prevContractTypeId;
+	}	
 }

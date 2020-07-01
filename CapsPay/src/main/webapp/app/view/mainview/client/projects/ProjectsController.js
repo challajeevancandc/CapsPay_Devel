@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 	prevLocation2 : null,
 	prevLocation3 : null,
 	prevLocation4 : null,
+	prevContractType : null,
 
 	onFindSignatoryBtnClick : function(btn) {
 		// To Open the Signatory search window
@@ -242,6 +243,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		me.currentLocation2 = null;
 		me.currentLocation3 = null;
 		me.currentLocation4 = null;
+		me.currentContractType = null;
 		if (!Ext.isEmpty(selectedRecord.locationId1)) {
 			me.currentLocation1 = {
 				locationId1 : selectedRecord.locationId1,
@@ -266,10 +268,17 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				locationZip4 : selectedRecord.locationZip4
 			};
 		}
+		if (!Ext.isEmpty(selectedRecord.contractTypeId)) {
+			me.currentContractType = {
+			contractTypeId : selectedRecord.contractTypeId
+			};
+		}
 		selectedRecord.isLatestProjectLocation1 = Ext.Object.equals(me.prevLocation1, me.currentLocation1) == true ? 0 : 1;
 		selectedRecord.isLatestProjectLocation2 = Ext.Object.equals(me.prevLocation2, me.currentLocation2) == true ? 0 : 1;
 		selectedRecord.isLatestProjectLocation3 = Ext.Object.equals(me.prevLocation3, me.currentLocation3) == true ? 0 : 1;
 		selectedRecord.isLatestProjectLocation4 = Ext.Object.equals(me.prevLocation4, me.currentLocation4) == true ? 0 : 1;
+		selectedRecord.isLatestContractType     = Ext.Object.equals(me.prevContractType, me.currentContractType) == true ? 0 : 1;
+		selectedRecord.prevContractTypeId 	= me.prevContractType.contractTypeId;
 		return selectedRecord;
 	},
 	// common function to save/update the form
@@ -295,7 +304,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
 		Ext.Ajax.request({
-			url : currentForm.url,
+			url : 'projectController/saveOrUpdateProject?isAdmin=' + Permission.getIsMasterAdmin(),	
 			timeout : 360000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
@@ -972,6 +981,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 					locationZip4 : selectedRecord.get('locationZip4')
 				};
 			}
+			if (selectedRecord.get('contractTypeId') != 0) {
+				me.prevContractType = {
+					contractTypeId : selectedRecord.get('contractTypeId')
+				};
+			}			
 			if (selectedRecord.get('isPL1InUse') == 1) {
 				me.lookupReference('cmbLocationId1').setReadOnly(true);
 				me.lookupReference('cmbZip1').setReadOnly(true);
@@ -1054,7 +1068,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		// add code here on enter button
 		headerController.closeProjectTabs();
 		Helper.setProjectId(0);
-		headerController.refreshProjectList();
+		headerController.refreshProjectList();		
 	},
 
 	onTurnOffPMLogonBtnClick : function() {
