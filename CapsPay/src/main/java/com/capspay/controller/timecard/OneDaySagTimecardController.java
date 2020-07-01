@@ -127,17 +127,6 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					}
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
-
-				Integer isHomePlanContract = timecardService.isHomePlanContract(oneDaySagHeaderDto.getContractId());
-				if (isHomePlanContract !=null && isHomePlanContract == 0) {
-					Integer isHomePlanPaid = timecardService.getHomePlanContract(oneDaySagHeaderDto.getUnionLocalId(),
-							oneDaySagHeaderDto.getEorEmployeeId());
-					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
-						oneDaySagHeaderDto.setIsHomePlan(isHomePlanPaid);
-						timecardIoService.insertTimecardMessage(oneDaySagHeaderDto.getBatchId(),oneDaySagHeaderDto.getTimecardHeaderId(),oneDaySagHeaderDto.getUpdateUser());	
-					}
-				}
-			
 			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {

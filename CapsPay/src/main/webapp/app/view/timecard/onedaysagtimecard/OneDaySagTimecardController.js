@@ -296,11 +296,6 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 						me.errorList = errorList;
 						me.showErrors(errorList);
 					}
-					me.isHomePlan = responseObj.isHomePlan;
-					if (me.isHomePlan != null && me.isHomePlan == 1) {
-						Helper.showMessage('Warning', "Employee was paid under home plan contract before for this union, please verify the contract.", null, Ext.MessageBox.WARNING);
-						return;
-					}
 					if (responseObj.fringeStatus != undefined && responseObj.fringeStatus == 'fringeError') {
 						Ext.MessageBox.hide();
 						var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
