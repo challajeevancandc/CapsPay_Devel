@@ -25,6 +25,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjustdeductions.AdjustDeduction
 
 	onEmployeeSelect : function() {
 		var me = this;
+		if (me.netAmount)
+			delete me.netAmount;
+		if (me.deductionAmount)
+			delete me.deductionAmount;
 		me.fetchAdjustTaxesList();
 	},
 
