@@ -18,4 +18,6 @@ public interface ProjectService {
 	ProjectDto saveOrUpdateProject(ProjectDto projectDto) throws Exception;
 	
 	Integer turnOffPmLogOn(final Integer projectId);
+
+	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId) throws Exception;
 }

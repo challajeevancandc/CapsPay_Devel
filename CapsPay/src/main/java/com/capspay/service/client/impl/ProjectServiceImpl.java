@@ -511,4 +511,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		this.projectLocationService = projectLocationService;
 	}
 
+	@Override
+	public Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId) throws Exception {
+		return projectDao.isSentToGLProject(projectId,prevContractTypeId);
+	}
+
 }

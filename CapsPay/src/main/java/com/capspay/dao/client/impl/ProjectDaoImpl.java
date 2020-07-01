@@ -177,4 +177,13 @@ public class ProjectDaoImpl implements ProjectDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
+	@Override
+	public Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId) {
+		logger.info("projectDaoImpl -> isSentToGLProject");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("prevContractTypeId", prevContractTypeId);
+		return sessionTemplate.selectOne("projectSqlMap.isSentToGLProject", params);
+	}
+
 }

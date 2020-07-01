@@ -2,7 +2,6 @@ package com.capspay.controller.client;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
@@ -100,9 +98,17 @@ public class ProjectController extends ErrorHandlingController {
 	 */
 	@RequestMapping(value = "/projectController/saveOrUpdateProject", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
+	ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto,boolean isAdmin) throws Exception {
 		logger.info("projectController -> saveOrUpdateProject");
 		try {
+			if(projectDto.getIsLatestContractType()== 1 && !isAdmin) {
+				Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
+				if(isSentToGL != null && isSentToGL == 1) {
+					projectDto.setMessage("Cannot change project type and save Project - Batches are processed and sent to GL");
+					projectDto.setUpdateCount(-1);
+					return projectDto;
+				}
+			}
 			projectDto = encodeClass(ProjectDto.class, projectDto);
 			projectDto = projectService.saveOrUpdateProject(projectDto);
 			return projectDto;

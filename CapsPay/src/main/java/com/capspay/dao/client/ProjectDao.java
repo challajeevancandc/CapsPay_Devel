@@ -29,4 +29,6 @@ public interface ProjectDao {
 	Integer turnOffPmLogOn(final Integer projectId);
 
 	String getProjectNameById(Integer projectId);
+
+	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId);
 }
