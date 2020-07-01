@@ -385,7 +385,7 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 			name : 'auditIsSentTo'
 		}, {
 			xtype : 'textarea',
-			fieldLabel: 'Find Approval is from',
+			fieldLabel: 'Final Approval is from',
 			labelWidth : 120,
 			margin : '10 0 0 0',
 			maxWidth : 700,
