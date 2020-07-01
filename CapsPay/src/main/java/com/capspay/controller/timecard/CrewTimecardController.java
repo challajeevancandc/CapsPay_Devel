@@ -156,7 +156,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
 			
-			if(crewTimecardHeaderDto != null) {
+			if(crewTimecardHeaderDto != null && crewTimecardHeaderDto.getTimecardTypeId() != 2) {
 				Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardHeaderDto.getContractId());
 				if (isHomePlanContract !=null && isHomePlanContract == 0) {
 					Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardHeaderDto.getUnionLocalId(),
