@@ -1014,7 +1014,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								} else {
 									return;
 								}
-							},
+							}
 						
 						})
 					} catch (ex) {
