@@ -151,6 +151,7 @@ public class ProjectDto implements Serializable {
 	private int isLatestContractType = 0;
 	private String prevContractType;
 	private Integer prevContractTypeId;
+	private Boolean isAdmin;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1190,5 +1191,14 @@ public class ProjectDto implements Serializable {
 
 	public void setPrevContractTypeId(Integer prevContractTypeId) {
 		this.prevContractTypeId = prevContractTypeId;
-	}	
+	}
+
+	public Boolean getIsAdmin() {
+		return isAdmin;
+	}
+
+	public void setIsAdmin(Boolean isAdmin) {
+		this.isAdmin = isAdmin;
+	}
+	
 }

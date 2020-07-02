@@ -200,6 +200,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		formFieldValues.creditTerms = me.lookupReference('txtCreditTerms').getValue();
 		formFieldValues.userIdPrefix = userIdPrefix;
 		formFieldValues.isExternalUser = Helper.isClientUser() ? 1 : 0; // if External user then mail will send
+		formFieldValues.isAdmin = Permission.getIsMasterAdmin();
 		var cmbLocationId1 = me.lookupReference('cmbLocationId1');
 		var cmbLocationId2 = me.lookupReference('cmbLocationId2');
 		var cmbLocationId3 = me.lookupReference('cmbLocationId3');
@@ -304,7 +305,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		formValues.updateUser = Helper.getLoginUserId();
 		var me = this;
 		Ext.Ajax.request({
-			url : 'projectController/saveOrUpdateProject?isAdmin=' + Permission.getIsMasterAdmin(),	
+			url : currentForm.url,	
 			timeout : 360000, // 120 seconds
 			method : 'POST',
 			jsonData : formValues,
