@@ -167,19 +167,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 				if(locationGrossDetail.getNonTaxableSDIValue().compareTo(BigDecimal.ZERO) > 0 ||
 						locationGrossDetail.getNonTaxableSDISuppValue().compareTo(BigDecimal.ZERO) > 0) {
-					
+
 					if (locationGrossDetail.getIsSupplementalPay() == 0) {
-						
-						WageType medi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
-						ste.setWages(locationGrossDetail.getLocationCode(),
-								medi,
-								getHours(gtnData.getHours()),  // hours
-								getMoney(locationGrossDetail.getNonTaxableSDIValue()),  // wages
-								Money.zero(),                       // MTD
-								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
-						
-						
 						ste.setWages(locationGrossDetail.getLocationCode(), 
 								WageType.REGULAR, 
 								getHours(locationGrossDetail.getHours()),  // hours 
@@ -187,19 +176,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(), 					  // MTD
 								Money.zero(), 					  // QTD
 								Money.zero()); // YTD
-						
-						
 					} else {
-						
-						WageType medi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
-						ste.setWages(locationGrossDetail.getLocationCode(),
-								medi,
-								getHours(gtnData.getHours()),  // hours
-								getMoney(locationGrossDetail.getNonTaxableSDISuppValue()),  // wages
-								Money.zero(),                       // MTD
-								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
-						
 						gtnData.setIsSupplementalPay(1);
 						ste.setWages(locationGrossDetail.getLocationCode(), 
 								WageType.SUPPLEMENTAL, 
@@ -208,8 +185,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(), 					  // MTD
 								Money.zero(), 					  // QTD
 								Money.zero()); // YTD
-						
-						
 					}
 				} else {
 					if (locationGrossDetail.getIsSupplementalPay() == 0) {
@@ -231,6 +206,33 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero()); // YTD
 					}
 				}
+
+				if(locationGrossDetail.getNonTaxableSDIValue().compareTo(BigDecimal.ZERO) > 0 ||
+						locationGrossDetail.getNonTaxableSDISuppValue().compareTo(BigDecimal.ZERO) > 0) {
+					if (locationGrossDetail.getIsSupplementalPay() == 0) {
+						WageType sdi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
+						ste.setWages(locationGrossDetail.getLocationCode(),
+								sdi,
+								getHours(gtnData.getHours()),  // hours
+								getMoney(locationGrossDetail.getNonTaxableSDIValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(),                       // QTD
+								getMoney(gtnData.getYtdFitWages())); // YTD
+					} else {
+						WageType sdi = ste.setCustomSupplementalWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
+						ste.setWages(locationGrossDetail.getLocationCode(),
+								sdi,
+								getHours(gtnData.getHours()),  // hours
+								getMoney(locationGrossDetail.getNonTaxableSDISuppValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(), 
+								getMoney(gtnData.getYtdFitWages())); // YTD
+					}
+
+				}
+
+				
+				
 				
 				
 				
