@@ -37,5 +37,8 @@ Ext.define('CapsPay.model.client.ClientCoordinator', {
 	}, {
 		name : 'updateUser',
 		type : 'int'
+	}, {
+		name : 'coordinatorType',
+		type : 'string'
 	}]
 });

@@ -1,0 +1,75 @@
+package com.capspay.service.eor.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import com.capspay.dao.eor.WorkListDao;
+import com.capspay.dto.eor.WorkListDto;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.eor.WorkListService;
+
+@Service(value = "workListService")
+@Transactional
+public class WorkListServiceImpl extends ConcurrencyControllServiceUtility implements WorkListService {
+
+    private static final Logger logger = LoggerFactory.getLogger(WorkListServiceImpl.class);
+
+    @Autowired
+    WorkListDao workListDao;
+    
+    @Override
+	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer projectId, Long batchId, Integer clientTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception {
+		logger.info("WorkListServiceImpl -> getWorkList");
+		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
+		try {
+			if (batchStatus.isEmpty()) {
+				batchStatus = null;
+			}
+			if (fromDueDate.isEmpty()) {
+				fromDueDate = null;
+			}
+			if (toDueDate.isEmpty()) {
+				toDueDate = null;
+			}
+			workListDto = this.workListDao.getWorkListDetails(eorId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+			return workListDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
+    @Override
+	public List<WorkListDto> updateWorkListDetailsInBatch(List<WorkListDto> workListDto) throws Exception {
+		logger.info("WorkListServiceImpl -> updateWorkListDetailsInBatch");
+		try {
+			for(WorkListDto wl : workListDto) {
+				if (wl.getIsMasterfiled() == 0) {
+					wl.setMasterfiledUpdatedBy(null);
+				}
+				if (wl.getIsKeyed() == 0) {
+					wl.setKeyedUpdatedBy(null);
+				}
+				if (wl.getIsAuditSent() == 0) {
+					wl.setAuditSent(null);
+				}
+				if (wl.getIsFollowedUp() == 0) {
+					wl.setFollowedUp(null);
+				}
+				this.workListDao.updateWorkListDetailsInBatch(wl);
+			}
+			return workListDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+
+	public void setWorkListDao(WorkListDao workListDao) {
+		this.workListDao = workListDao;
+	}
+}

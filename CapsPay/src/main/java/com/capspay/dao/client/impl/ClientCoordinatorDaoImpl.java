@@ -91,6 +91,14 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 		return sessionTemplate.selectOne("clientCoordinatorSqlMap.checkDuplicateCoOrdinator", params);
 	}	
 	
+	@Override
+	public List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer clientId) {
+		logger.info("ClientCoordinatorDaoIpml -> getClientCoordinatorComboWorkList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorComboWorkList", params);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

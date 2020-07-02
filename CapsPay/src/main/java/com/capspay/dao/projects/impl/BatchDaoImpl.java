@@ -226,6 +226,19 @@ public class BatchDaoImpl implements BatchDao {
 		params.put("arrivalDate", arrivalDate);
 		sessionTemplate.update("batchSqlMap.updateBatchArrivalDate", params);
 	}
+	
+	@Override
+	public List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId) {
+		logger.info("BatchDaoImpl -> getWorkListBatchComboList");
+		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
+		try {
+			batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getWorkListBatchComboList", projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return batchHeaderComboDtoList;
+	}
 
 	/*@Override
 	public Long getOpenBatchForProjectId(Integer projectId) {

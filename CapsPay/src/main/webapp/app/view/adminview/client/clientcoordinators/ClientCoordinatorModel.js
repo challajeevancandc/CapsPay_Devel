@@ -32,7 +32,16 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorMo
 					rootProperty : ''
 				}
 			}
+		},
+		coordinatorTypeList : {
+			fields : ['coordinatorType', 'coordinatorTypeDescription'],
+			data : [{
+				"coordinatorType" : "A",
+				"coordinatorTypeDescription" : "Additional"
+			}, {
+				"coordinatorType" : "M",
+				"coordinatorTypeDescription" : "Main"
+			}]
 		}
 	}
-
 });

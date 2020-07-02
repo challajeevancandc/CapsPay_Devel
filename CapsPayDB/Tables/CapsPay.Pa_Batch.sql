@@ -56,7 +56,16 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 [First_PreInvoiced_Date_Time] [datetime] NULL,
 [Payroll_Soruce_Id] [tinyint] NULL,
 [Is_Do_Not_Display_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Do_Not_Display_Checks] DEFAULT ((0)),
-ECAD DATE NULL
+ECAD DATE NULL,
+[Is_Master_Filed] [bit] NULL,
+[Master_Filed_Updated_By] [int] NULL,
+[Is_Checked_Keyed] [bit] NULL,
+[Checked_Keyed_Updated_By] [int] NULL,
+[Is_Audit_Sent] [bit] NULL,
+[Audit_Sent] [date] NULL,
+[Is_Followed_Up] [bit] NULL,
+[Followed_Up] [date] NULL,
+[Notes] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]

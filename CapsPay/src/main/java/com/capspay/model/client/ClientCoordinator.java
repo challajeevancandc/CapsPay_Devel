@@ -46,6 +46,9 @@ public class ClientCoordinator implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Coordinator_Type")
+	private String coordinatorType;
 
 	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Coordinator_User_Id", updatable = false, insertable = false)
@@ -101,6 +104,14 @@ public class ClientCoordinator implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getCoordinatorType() {
+		return coordinatorType;
+	}
+
+	public void setCoordinatorType(String coordinatorType) {
+		this.coordinatorType = coordinatorType;
 	}
 
 	public User getUserObj() {
