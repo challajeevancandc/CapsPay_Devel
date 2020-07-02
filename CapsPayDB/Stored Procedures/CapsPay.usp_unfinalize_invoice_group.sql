@@ -35,6 +35,7 @@ AS
       DECLARE @V_Garn_Credit_Rows INT
       DECLARE @V_Mtf_Credit_Rows INT
       DECLARE @V_Tot_Rows INT
+	  DECLARE @V_Paysheet_Rows INT
 
       BEGIN Try
           IF @P_Invoice_Group_Id IS NULL
@@ -90,6 +91,14 @@ AS
           WHERE  pp.is_deleted = 0
 
           SET @V_Payment_Rows = @@ROWCOUNT
+		  
+          UPDATE ps
+          SET    ps.Check_Number=NULL
+          FROM   Capspay.Ps_Pay_Sheet ps
+                 INNER JOIN #tmp_invoice_group_id ig ON ig.invoice_group_id = ps.invoice_group_id
+          WHERE  ps.is_deleted = 0
+
+          SET @V_Paysheet_Rows = @@ROWCOUNT
 
           UPDATE Capspay.Pr_Invoice_Group
           SET    is_finalized = 0,
@@ -141,7 +150,7 @@ AS
             DROP TABLE #tmp_minor_trust_fund_credit
 
           SET @V_Tot_Rows = @V_Payment_Rows + @V_Ig_Rows
-                            + @V_Bank_Check_Rows
+                            + @V_Bank_Check_Rows+@V_Paysheet_Rows
           SET @P_Rows_Updated = @V_Tot_Rows
       END Try
 
