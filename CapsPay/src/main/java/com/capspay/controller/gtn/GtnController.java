@@ -105,6 +105,7 @@ public class GtnController  extends ErrorHandlingController {
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		if (queueStatus != null && queueStatus.equals("true")) {
+				invoiceGroupDto.setStatus(RUNNING);
 				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser());
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceGroupDto),ApplicationConstants.QUEUE_TYPE_RERUNGTN, Priority.HIGH);
 			if (!status) {
@@ -263,6 +264,7 @@ public class GtnController  extends ErrorHandlingController {
 				return result;
 			} else {
 				if (queueStatus != null && queueStatus.equals("true")) {
+					preInvoiceAuditDto.setStatus(RUNNING);
 					submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
 							preInvoiceAuditDto.getUpdateUser());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto),
