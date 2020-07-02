@@ -23,6 +23,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	items : [{
 		region : 'center',
 		xtype : 'grid',
+		cls: 'custom-gridPerformance',
 		reference : 'invoiceGroupListGrid',
 		enableGridFilter : false,
 		dockedItems : [{
@@ -321,28 +322,28 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	        }
 	    }, {
 			text : 'Masterfiled Updated By',
-			width : 100,
+			width : 90,
 			hidden : false,
 			dataIndex : 'masterfiledUpdatedUser'
 		}, {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isKeyed',
 	        text: 'Checked/Keyed',
-	        width : 100,
+	        width : 105,
 			hidden : false,
 	        listeners: {
 	            checkchange: 'onCheckColumnKeyed'
 	        }
 	    }, {
 			text : 'Checked/Keyed Updated By',
-			width : 100,
+			width : 105,
 			hidden : false,
 			dataIndex : 'keyedUpdatedUser'
 		}, {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isAuditSent',
 	        text: 'Audit Sent',
-	        width : 100,
+	        width : 80,
 			hidden : false,
 	        listeners: {
 	            checkchange: 'onCheckColumnAuditSent'
@@ -361,7 +362,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isFollowedUp',
 	        text: 'Followed Up',
-	        width : 100,
+	        width : 90,
 			hidden : false,
 	        listeners: {
 	            checkchange: 'onCheckColumnFollowedUp'
@@ -383,7 +384,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			dataIndex : 'batchStatus'
 		}, {
 			text : 'Notes',
-			width : 80,
+			width : 300,
 			hidden : false,
 			dataIndex : 'notes',
 			editor : {

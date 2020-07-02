@@ -6,7 +6,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Coordinators]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Cl_Client_Coordinators_Is_Deleted] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Coordinator_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Coordinator_Type] [varchar] (1) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coordinators] ADD CONSTRAINT [PK_Cl_Client_Coordinators] PRIMARY KEY CLUSTERED  ([Coordinator_Id]) ON [PRIMARY]
