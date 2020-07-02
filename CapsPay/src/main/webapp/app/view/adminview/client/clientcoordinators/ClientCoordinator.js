@@ -57,6 +57,17 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 			flex : 1,
 			// hidden : true,
 			dataIndex : 'clientName'
+		}, {
+			text : 'Coordinator Type',
+			minWidth : 120,
+			dataIndex : 'coordinatorType',
+			renderer: function(val, rec) {
+				if (val == 'M') {
+					return 'Main';
+				} else if (val == 'A') {
+					return 'Additional';
+				}
+			}
 		}],
 		region : 'center',
 		bind : {

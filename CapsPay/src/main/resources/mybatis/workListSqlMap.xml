@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="workListSqlMap">
+    <select id="getWorkListDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.WorkListDto">
+    	EXEC CapsPay.usp_get_work_list #{eorId}, #{projectId}, #{batchId}, #{clientTypeId}, #{officeId}, #{coordinatorUserId}, #{batchStatus}, #{fromDueDate}, #{toDueDate}
+    </select>
+    
+    <update id="updateWorkListDetailsInBatch" parameterType="com.capspay.dto.eor.WorkListDto">
+    	UPDATE CapsPay.Pa_Batch
+		SET    Is_Master_Filed = #{isMasterfiled},
+		       Master_Filed_Updated_By = #{masterfiledUpdatedBy},
+		       Is_Checked_Keyed = #{isKeyed},
+		       Checked_Keyed_Updated_By = #{keyedUpdatedBy},
+		       Is_Audit_Sent = #{isAuditSent},
+		       Audit_Sent = #{auditSent},
+		       Is_Followed_Up = #{isFollowedUp},
+		       Followed_Up = #{followedUp},
+		       Notes = #{notes}
+		WHERE  Batch_Id = #{batchId}
+		       AND Is_Deleted = 0;
+    </update>
+</mapper>

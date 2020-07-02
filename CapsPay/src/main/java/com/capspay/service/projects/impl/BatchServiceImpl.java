@@ -337,6 +337,18 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		}
 	}
 	
+	@Override
+	public List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId) throws Exception {
+		logger.info("BatchServiceImpl -> getWorkListBatchComboList");
+		try {
+			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getWorkListBatchComboList(projectId);
+			return batchDefaultsComboDtoList;
+		} catch(Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setBatchDao(final BatchDao batchDao) {
 		this.batchDao = batchDao;
 	}

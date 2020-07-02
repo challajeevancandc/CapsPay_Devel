@@ -140,6 +140,20 @@ public class BatchController extends ErrorHandlingController {
 		return payrollSourceDtoList;
 	}
 	
+	@RequestMapping(value = "/batchController/getWorkListBatchComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId) throws Exception {
+		logger.info("BatchController -> getWorkListBatchComboList");
+		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
+		try {
+			batchHeaderComboDtoList = this.batchService.getWorkListBatchComboList(projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return batchHeaderComboDtoList;
+	}
+	
 	public void setBatchService(BatchService batchService) {
 		this.batchService = batchService;
 	}

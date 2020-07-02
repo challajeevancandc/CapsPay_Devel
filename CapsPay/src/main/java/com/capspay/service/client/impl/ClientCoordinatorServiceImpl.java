@@ -55,6 +55,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			if (clientCoordinator.getSecurityUserId() == null || clientCoordinator.getSecurityUserId() == 0) {
 				clientCoordinator.setSecurityUserId(null);
 			}
+			if (clientCoordinator.getCoordinatorType().isEmpty()) {
+				clientCoordinator.setCoordinatorType(null);
+			}
 			clientCoordinator.setUpdateDatetime(new Date());
 			//Checking Duplicates
 			if (clientCoordinatorDto.getDeleted() != 1) {
@@ -93,6 +96,18 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 		}
 	}
 
+	@Override
+	public List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer clientId) throws Exception {
+		logger.info("ClientCoordinatorServiceImpl -> getClientCoordinatorComboWorkList");
+		try {
+			List<ClientCoordinatorDto> clientCoordinatorComboList = this.clientCoordinatorDao.getClientCoordinatorComboWorkList(clientId);
+			return clientCoordinatorComboList;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setClientCoordinatorDao(ClientCoordinatorDao clientCoordinatorDao) {
 		this.clientCoordinatorDao = clientCoordinatorDao;
 	}

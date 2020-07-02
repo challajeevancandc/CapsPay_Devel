@@ -82,6 +82,19 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 		return clientCoordinatorComboDtoList;
 	}
 	
+	@RequestMapping(value = "/clientCoordinatorController/getClientCoordinatorComboWorkList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer clientId) throws Exception {
+		logger.info("ClientCoordinatorController -> getClientCoordinatorComboWorkList");
+		List<ClientCoordinatorDto> clientCoordinatorComboDto = new ArrayList<ClientCoordinatorDto>();
+		try {
+			clientCoordinatorComboDto = clientCoordinatorService.getClientCoordinatorComboWorkList(clientId);
+			return clientCoordinatorComboDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
 	public void setClientCoordinatorService(ClientCoordinatorService clientCoordinatorService) {
 		this.clientCoordinatorService = clientCoordinatorService;
 	}

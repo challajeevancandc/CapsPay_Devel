@@ -25,4 +25,6 @@ public interface BatchService {
 	List<BatchComboDto> getBatchComboList(Long batchId, Boolean isOpenDiffProject) throws Exception;
 	
 	List<PayrollSourceDto> getPayrollSourceComboList() throws Exception;
+	
+	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId) throws Exception;
 }

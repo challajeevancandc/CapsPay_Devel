@@ -57,6 +57,23 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		queryMode : 'local',
 		name : 'securityUserId'
 	}, {
+		xtype : 'combo',
+		selectOnFocus : true,
+		fieldLabel : 'Coordinator Type',
+		hidden : false,
+		bind : {
+			store : '{coordinatorTypeList}'
+		},
+		maxWidth : 400,
+		allowBlank : false,
+		forceSelection : true,
+		valueField : 'coordinatorType',
+		displayField : 'coordinatorTypeDescription',
+		queryMode : 'local',
+		value : 'M',
+		reference : 'coordinatorTypeCmb',
+		name : 'coordinatorType'
+	},{
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',

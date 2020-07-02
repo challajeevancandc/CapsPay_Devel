@@ -14,7 +14,8 @@
 	{'text':"Positive Pay Automation",'leaf':true,'iconCls':"book-icon",'xtype':'eor-positivepayautomation',securableName : "PosAutomation", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Agent Maintenance",'leaf':true,'iconCls':"table-icon",'xtype':'main-eor-agentmaintenance',securableName : "AxAgent", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustment',securableName : "VoidAdjustments", categoryName : 'eor-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
-	{'text':"A/R ACH Debits and Credits",'leaf':true,'iconCls':"book-icon",'xtype':'eor-arachdebit',securableName : "ARACHDebits", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false}
+	{'text':"A/R ACH Debits and Credits",'leaf':true,'iconCls':"book-icon",'xtype':'eor-arachdebit',securableName : "ARACHDebits", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
+	{'text':"Work List",'leaf':true,'iconCls':"book-icon",'xtype':'eor-worklist',securableName : "WorkList", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false}
 	]
 },
 

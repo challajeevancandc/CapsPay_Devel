@@ -1,0 +1,306 @@
+/**
+ * view controller of WorkList view
+ * 
+ * @author svangara
+ */
+
+Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
+	extend : 'Ext.app.ViewController',
+	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
+	mixins : ['CapsPay.util.CommonToolbarFunction'],
+	alias : 'controller.eor-worklist-viewctrl',
+
+	initViewModel : function(viewModel) {
+		var me = this;
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		me.getClientList(eorCmb.getValue(), "", 0);
+		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
+		me.getCoordinatorList(clientCmb.getValue());
+	},
+	
+	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
+		var me = this;
+		me.currentRowIndex = ctx.rowIdx;
+		me.currentColIndex = ctx.colIdx;
+		if (ctx.column.dataIndex == 'isMasterfiled' || ctx.column.dataIndex == 'isKeyed') {
+			return false;
+		} else if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp") {
+			ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
+		}
+	},
+	
+	onGridEditorEdit : function(editor, ctx, eOpts) {
+		var me = this;
+		if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp") {
+			ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
+		}
+	},
+    
+	onCheckColumnMasterfiled : function (checkcolumn, rowIndex, checked, record, eOpts) {
+		var me = this;
+		var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
+        if (checked) {
+        	if (selectedRecord.get('isMasterfiled') && selectedRecord.previousValues.masterfiledUpdatedBy) {
+        		selectedRecord.set('masterfiledUpdatedUser', selectedRecord.previousValues.masterfiledUpdatedUser);
+        		selectedRecord.set('masterfiledUpdatedBy', selectedRecord.previousValues.masterfiledUpdatedBy);
+        	} else {
+        		selectedRecord.set('masterfiledUpdatedUser', Helper.getLoginData().userId);
+        		selectedRecord.set('masterfiledUpdatedBy', Helper.getLoginUserId());
+        	}
+        } else {
+        	selectedRecord.set('masterfiledUpdatedUser', '');
+        	selectedRecord.set('masterfiledUpdatedBy', null);
+        }
+    },
+    
+    onCheckColumnKeyed : function (checkcolumn, rowIndex, checked, record, eOpts) {
+    	var me = this;
+    	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
+        if (checked) {
+        	if (selectedRecord.get('isKeyed') && selectedRecord.previousValues.keyedUpdatedBy) {
+        		selectedRecord.set('keyedUpdatedUser', selectedRecord.previousValues.keyedUpdatedUser);
+        		selectedRecord.set('keyedUpdatedBy', selectedRecord.previousValues.keyedUpdatedBy);
+        	} else {
+        		selectedRecord.set('keyedUpdatedUser', Helper.getLoginData().userId);
+	        	selectedRecord.set('keyedUpdatedBy', Helper.getLoginUserId());
+        	}
+        } else {
+        	selectedRecord.set('keyedUpdatedUser', '');
+        	selectedRecord.set('keyedUpdatedBy', null);
+        }
+    },
+    
+    onCheckColumnAuditSent : function (checkcolumn, rowIndex, checked, record, eOpts) {
+    	var me = this;
+    	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
+        if (checked) {
+        	selectedRecord.set('auditSent', Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat()));
+        } else {
+        	selectedRecord.set('auditSent', '');
+        }
+    },
+    
+    onCheckColumnFollowedUp : function (checkcolumn, rowIndex, checked, record, eOpts) {
+    	var me = this;
+    	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
+        if (checked) {
+        	selectedRecord.set('followedUp', Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat()));
+        } else {
+        	selectedRecord.set('followedUp', '');
+        }
+    },
+
+	getClientList : function(eorId, clientName, clientId) {
+		var me = this;
+		var clientStore = me.getStore('clientComboList');
+		clientStore.getProxy().setExtraParams({
+			'eorId' : eorId,
+			'clientName' : clientName,
+			'clientId' : (clientId == null ? 0 : clientId)
+		});
+		clientStore.load(function(records, operation, success) {
+			if (success) {
+				if (records.length == 1) {
+					var selectedRecord = clientStore.getAt(0);
+					var clientCombo = me.lookupReference('clientCombo');
+					clientCombo.select(selectedRecord);
+					clientCombo.fireEvent('select', clientCombo, selectedRecord);
+				}
+			}
+		});
+	},
+	
+	onClientSelect : function(cmb, record, eOpts) {
+		var me = this;
+		me.lookupReference('projectCombo').clearValue();
+		me.lookupReference('batchCombo').clearValue();
+		me.getStore('batchComboList').removeAll();
+		var projectComboStore = me.getStore('projectComboList');
+		projectComboStore.getProxy().setExtraParams({
+			'clientId' : me.lookupReference('clientCombo').getValue(),
+			'projectId' : 0
+		});
+		projectComboStore.load();
+	},
+	
+	onClientEnter : function(field, e) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			Helper.setClientId(0);
+			me.refreshClientList(true);
+			me.lookupReference('clientCombo').setValue(0);
+		}
+		me.lookupReference('projectCombo').clearValue();
+		me.lookupReference('batchCombo').clearValue();
+		me.getStore('batchComboList').removeAll();
+	},
+	
+	refreshClientList : function(isEnter) {
+		var me = this;
+		var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		var clientCombo = me.lookupReference('clientCombo');
+		if (Helper.getClientId() > 0) {
+			// if user locked to one client, don't fetch data
+			var clientStore = me.getStore('clientComboList');
+
+			// search for client name in existing store data if not find then make remote method call to fetch client list
+			var recordIndex = clientStore.findExact('clientName', clientCombo.getRawValue(), 0, true, false, false);
+			if (recordIndex >= 0) {
+				clientStore.sort('clientName', 'Asc');
+				var record = clientStore.getAt(recordIndex);
+				clientCombo.setValue(record.get('clientId'));
+			} else {
+				me.getClientList(eorCombo.getValue(), '', 0);
+			}
+		} else {
+			if (Helper.getEorId() > 0) {
+				if (isEnter) {
+					me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), 0);
+				} else {
+					me.getClientList(eorCombo.getValue(), clientCombo.getRawValue(), clientCombo.getValue());
+				}
+			}
+		}
+	},
+	
+	onBlur : function(field) {
+		var me = this;
+		var clientCombo = me.lookupReference('clientCombo');
+		if (!clientCombo.getRawValue() || clientCombo.getRawValue() == '') {
+			me.getStore('projectComboList').removeAll();
+			me.getStore('batchComboList').removeAll();
+		}
+	},
+	
+	onProjectSelect : function(combo, record, eOpts) {
+		var me = this;
+		me.lookupReference('batchCombo').clearValue();
+		var batchComboStore = me.getStore('batchComboList');
+		batchComboStore.getProxy().setExtraParams({
+			'projectId' : me.lookupReference('projectCombo').getValue()
+		});
+		batchComboStore.load();
+	},
+	
+	getCoordinatorList : function(clientId) {
+		var me = this;
+		var coordinatorStore = me.getStore('coordinatorComboList');
+		coordinatorStore.getProxy().setExtraParams({
+			'clientId' : clientId
+		});
+		coordinatorStore.load();
+	},
+
+	onSearchBtnClick : function(btn) {
+		var me = this;
+		me.fetchWorkListDetails();
+	},
+
+	fetchWorkListDetails : function() {
+		var me = this;
+		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
+		var workListStore = me.getStore('workListDetails');
+		workListStore.getProxy().setExtraParams({
+			'eorId' : Helper.getEorId(),
+			'projectId' : currentForm.projectId,
+			'batchId' : currentForm.batchId,
+			'clientTypeId' : currentForm.clientTypeId,
+			'officeId' : currentForm.officeId,
+			'coordinatorUserId' : currentForm.securityUserId,
+			'batchStatus' : currentForm.batchStatus,
+			'fromDueDate' : currentForm.fromDueDate,
+			'toDueDate' : currentForm.toDueDate
+		});
+		workListStore.load(function(records, operation, success) {
+			if (success) {
+				if (workListStore.getCount() < 1) {
+					Helper.showMessage("Search completed", "No Work List Data found for these parameters.", null, Ext.MessageBox.ERROR);
+				}
+			}
+		});
+	},
+	
+	onClearBtnClick : function() {
+		var me = this;
+		me.getStore('workListDetails').removeAll();
+		me.lookupReference('panelWorkListSearch').reset();
+	},
+	
+	onRefreshBtnClick : function() {
+		var me = this;
+		me.getStore('workListDetails').load();
+	},
+	
+	onSaveBtnClick : function(btn) {
+		var me = this;
+		var workListStore = me.getStore('workListDetails');
+		if (workListStore.getModifiedRecords().length == 0) {
+			Ext.MessageBox.show({
+				title : 'Error',
+				msg : 'No Work List Data have been changed.',
+				buttons : Ext.MessageBox.OK,
+				animateTarget : btn != null ? btn.el : null,
+				icon : Ext.MessageBox.ERROR
+			});
+			return;
+		}
+		var workListDto = [];
+		var noOfModifiedWorkList = workListStore.getModifiedRecords();
+		for (var i = 0; i < noOfModifiedWorkList.length; i++ ) {
+			var workList = {};
+			workList.batchId = noOfModifiedWorkList[i].get('batchId');
+			workList.isMasterfiled = noOfModifiedWorkList[i].get('isMasterfiled') == true ? 1 : 0;
+			workList.masterfiledUpdatedBy = noOfModifiedWorkList[i].get('masterfiledUpdatedBy');
+			workList.isKeyed = noOfModifiedWorkList[i].get('isKeyed') == true ? 1 : 0;
+			workList.keyedUpdatedBy = noOfModifiedWorkList[i].get('keyedUpdatedBy');
+			workList.isAuditSent = noOfModifiedWorkList[i].get('isAuditSent') == true ? 1 : 0;
+			workList.auditSent = noOfModifiedWorkList[i].get('auditSent');
+			workList.isFollowedUp = noOfModifiedWorkList[i].get('isFollowedUp') == true ? 1 : 0;
+			workList.followedUp = noOfModifiedWorkList[i].get('followedUp');
+			workList.notes = noOfModifiedWorkList[i].get('notes');
+			workListDto.push(workList);
+		}
+		
+		Ext.Ajax.request({
+			url : 'workListController/updateWorkListDetailsInBatch',
+			method : 'POST',
+			jsonData : workListDto,
+			success : function(response) {
+				me.getStore('workListDetails').load();
+			},
+			failure : function(response) {
+				console.log('failure');
+			}
+		});
+	},
+	
+	onExportExcelBtnClick : function() {
+		var me = this;
+		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
+		var workListStore = me.getStore('workListDetails');
+		if (workListStore.getCount() > 0) {
+			var paramsObject = {
+					'eorId' : Helper.getEorId(),
+					'projectId' : currentForm.projectId,
+					'batchId' : currentForm.batchId,
+					'clientTypeId' : currentForm.clientTypeId,
+					'officeId' : currentForm.officeId,
+					'coordinatorUserId' : currentForm.securityUserId,
+					'batchStatus' : currentForm.batchStatus,
+					'fromDueDate' : currentForm.fromDueDate,
+					'toDueDate' : currentForm.toDueDate	
+			};
+			me.sendAjaxRequestforWorkListExport('workListController/getWorkListExportExcel', paramsObject);
+		} else {
+			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+		}
+	},
+	
+	sendAjaxRequestforWorkListExport : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?eorId=" + paramsObject.eorId
+				+ "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&officeId=" + paramsObject.officeId
+				+ "&coordinatorUserId=" + paramsObject.coordinatorUserId + "&batchStatus=" + paramsObject.batchStatus + "&fromDueDate=" + paramsObject.fromDueDate
+				+ "&toDueDate=" + paramsObject.toDueDate, "_blank");
+		return;
+	}
+});

@@ -1,0 +1,253 @@
+package com.capspay.dto.eor;
+
+import java.io.Serializable;
+
+public class WorkListDto implements Serializable {
+
+	private static final long serialVersionUID = 9173204374844338124L;
+
+	Integer workListId;
+	Integer eorId;
+	Integer clientId;
+	String clientName;
+	Integer projectId;
+	String projectName;
+	Integer batchId;
+	Integer officeId;
+	String officeName;
+	Integer coordinatorUserId;
+	String coordinatorName;
+	String dueDate;
+	String batchArrivalDate;
+	String workStartDate;
+	Integer numberOfTimecards;
+	Integer isMasterfiled;
+	Integer masterfiledUpdatedBy;
+	String masterfiledUpdatedUser;
+	Integer isKeyed;
+	Integer keyedUpdatedBy;
+	String keyedUpdatedUser;
+	Integer isAuditSent;
+	String auditSent;
+	Integer isFollowedUp;
+	String followedUp;
+	String batchStatus;
+	String notes;
+
+	public Integer getWorkListId() {
+		return workListId;
+	}
+
+	public void setWorkListId(Integer workListId) {
+		this.workListId = workListId;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+
+	public Integer getClientId() {
+		return clientId;
+	}
+
+	public void setClientId(Integer clientId) {
+		this.clientId = clientId;
+	}
+
+	public String getClientName() {
+		return clientName;
+	}
+
+	public void setClientName(String clientName) {
+		this.clientName = clientName;
+	}
+
+	public Integer getProjectId() {
+		return projectId;
+	}
+
+	public void setProjectId(Integer projectId) {
+		this.projectId = projectId;
+	}
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+
+	public Integer getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Integer batchId) {
+		this.batchId = batchId;
+	}
+
+	public Integer getOfficeId() {
+		return officeId;
+	}
+
+	public void setOfficeId(Integer officeId) {
+		this.officeId = officeId;
+	}
+
+	public String getOfficeName() {
+		return officeName;
+	}
+
+	public void setOfficeName(String officeName) {
+		this.officeName = officeName;
+	}
+
+	public Integer getCoordinatorUserId() {
+		return coordinatorUserId;
+	}
+
+	public void setCoordinatorUserId(Integer coordinatorUserId) {
+		this.coordinatorUserId = coordinatorUserId;
+	}
+
+	public String getCoordinatorName() {
+		return coordinatorName;
+	}
+
+	public void setCoordinatorName(String coordinatorName) {
+		this.coordinatorName = coordinatorName;
+	}
+
+	public String getDueDate() {
+		return dueDate;
+	}
+
+	public void setDueDate(String dueDate) {
+		this.dueDate = dueDate;
+	}
+
+	public String getBatchArrivalDate() {
+		return batchArrivalDate;
+	}
+
+	public void setBatchArrivalDate(String batchArrivalDate) {
+		this.batchArrivalDate = batchArrivalDate;
+	}
+
+	public String getWorkStartDate() {
+		return workStartDate;
+	}
+
+	public void setWorkStartDate(String workStartDate) {
+		this.workStartDate = workStartDate;
+	}
+
+	public Integer getNumberOfTimecards() {
+		return numberOfTimecards;
+	}
+
+	public void setNumberOfTimecards(Integer numberOfTimecards) {
+		this.numberOfTimecards = numberOfTimecards;
+	}
+
+	public Integer getIsMasterfiled() {
+		return isMasterfiled;
+	}
+
+	public void setIsMasterfiled(Integer isMasterfiled) {
+		this.isMasterfiled = isMasterfiled;
+	}
+
+	public Integer getMasterfiledUpdatedBy() {
+		return masterfiledUpdatedBy;
+	}
+
+	public void setMasterfiledUpdatedBy(Integer masterfiledUpdatedBy) {
+		this.masterfiledUpdatedBy = masterfiledUpdatedBy;
+	}
+
+	public String getMasterfiledUpdatedUser() {
+		return masterfiledUpdatedUser;
+	}
+
+	public void setMasterfiledUpdatedUser(String masterfiledUpdatedUser) {
+		this.masterfiledUpdatedUser = masterfiledUpdatedUser;
+	}
+
+	public Integer getIsKeyed() {
+		return isKeyed;
+	}
+
+	public void setIsKeyed(Integer isKeyed) {
+		this.isKeyed = isKeyed;
+	}
+
+	public Integer getKeyedUpdatedBy() {
+		return keyedUpdatedBy;
+	}
+
+	public void setKeyedUpdatedBy(Integer keyedUpdatedBy) {
+		this.keyedUpdatedBy = keyedUpdatedBy;
+	}
+
+	public String getKeyedUpdatedUser() {
+		return keyedUpdatedUser;
+	}
+
+	public void setKeyedUpdatedUser(String keyedUpdatedUser) {
+		this.keyedUpdatedUser = keyedUpdatedUser;
+	}
+
+	public Integer getIsAuditSent() {
+		return isAuditSent;
+	}
+
+	public void setIsAuditSent(Integer isAuditSent) {
+		this.isAuditSent = isAuditSent;
+	}
+
+	public String getAuditSent() {
+		return auditSent;
+	}
+
+	public void setAuditSent(String auditSent) {
+		this.auditSent = auditSent;
+	}
+
+	public Integer getIsFollowedUp() {
+		return isFollowedUp;
+	}
+
+	public void setIsFollowedUp(Integer isFollowedUp) {
+		this.isFollowedUp = isFollowedUp;
+	}
+
+	public String getFollowedUp() {
+		return followedUp;
+	}
+
+	public void setFollowedUp(String followedUp) {
+		this.followedUp = followedUp;
+	}
+
+	public String getBatchStatus() {
+		return batchStatus;
+	}
+
+	public void setBatchStatus(String batchStatus) {
+		this.batchStatus = batchStatus;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
+	}
+
+}

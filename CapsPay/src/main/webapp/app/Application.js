@@ -267,6 +267,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment',
               'CapsPay.view.mainview.eor.agentmaintenance.AgentMaintenance',
               'CapsPay.view.mainview.eor.arachdebit.ARACHDebits',
+              'CapsPay.view.mainview.eor.worklist.WorkList',
 			  /*Reports*/
 			  'CapsPay.view.mainview.reports.reportmanager.ReportManager',
               'CapsPay.view.mainview.reports.submitreports.SubmitReport',

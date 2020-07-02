@@ -141,5 +141,36 @@
 		        FETCH NEXT 1 ROWS ONLY;	
     </select>
     
+    <select id="getWorkListBatchComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.BatchHeaderComboDto">
+    	SELECT t1.project_id AS projectId,
+    		   t1.batch_id AS batchId,
+    		   t1.batch_type AS batchType,
+    		   t1.batch_status AS batchStatus,
+    		   cl.eor_id AS eorId,
+    		   CASE WHEN clt.client_type = 'VENUE'
+    		   		THEN CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d'), ' - ', LEFT(REPLACE(Batch_Description,CHAR(10),' '),10))
+    		   		ELSE CONCAT(t1.batch_id, ' - ',FORMAT(t1.work_start_date, '%M/%d/%y')) 
+    		   END AS batchDescription,
+    		   t1.is_deleted AS deleted,
+    		   t1.update_count as updateCount,
+    		   t1.is_etc_batch AS isEtcBatch,
+    		   t1.Is_Internal_Use AS isInternalUse,
+    		   t1.Is_Ignore_Premium_Ot AS isIgnorePremiumOT,
+    		   t1.updated_by as updateUser,
+    		   t1.location_id AS locationId,
+    		   t1.project_location_id AS projectLocationId
+      	FROM   capspay.pa_batch t1 WITH (NOLOCK) 
+      	INNER JOIN capspay.cl_project pr  WITH (NOLOCK) ON t1.project_id = pr.project_id
+      	INNER JOIN capspay.cl_client cl WITH (NOLOCK)  ON pr.client_id = cl.client_id
+      	LEFT JOIN capspay.cl_client_type clt WITH (NOLOCK)  ON cl.client_type_id = clt.client_type_id AND clt.is_deleted = 0
+      	LEFT OUTER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = t1.Invoice_Id
+												  AND inv.Is_Deleted = 0
+      	LEFT OUTER JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = inv.Invoice_Group_Id
+													   AND ig.Is_Deleted = 0
+      	WHERE t1.is_deleted = 0
+      		  AND t1.project_id = #{projectId}
+      		  AND ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
+      	ORDER BY t1.batch_id DESC;
+    </select>
+    
 </mapper>
-
