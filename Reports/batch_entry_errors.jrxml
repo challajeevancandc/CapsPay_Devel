@@ -69,42 +69,42 @@ $P{pIsGtnProcess}]]>
 		<band height="29" splitType="Stretch">
 			<printWhenExpression><![CDATA[true]]></printWhenExpression>
 			<staticText>
-				<reportElement uuid="f55467d5-62a2-4307-9802-7fb53fb91041" mode="Opaque" x="0" y="1" width="691" height="11" forecolor="#330033" backcolor="#CCFFCC"/>
+				<reportElement uuid="f55467d5-62a2-4307-9802-7fb53fb91041" mode="Opaque" x="0" y="1" width="747" height="11" forecolor="#330033" backcolor="#CCFFCC"/>
 				<textElement>
 					<font size="8" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Timecard and GTN Error Messages]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a04ae4fc-89ff-48cb-93dd-588ddeb85989" x="1" y="13" width="49" height="14"/>
+				<reportElement uuid="a04ae4fc-89ff-48cb-93dd-588ddeb85989" x="1" y="13" width="60" height="14"/>
 				<textElement>
 					<font fontName="Times New Roman" size="10" isBold="true"/>
 				</textElement>
 				<text><![CDATA[First Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="bb2a78f4-9873-489f-9044-e001e3d8c35e" x="54" y="13" width="50" height="14"/>
+				<reportElement uuid="bb2a78f4-9873-489f-9044-e001e3d8c35e" x="61" y="13" width="60" height="14"/>
 				<textElement>
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Last Name]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="e466d3f3-ca96-47a0-a61f-b08181f26c6c" x="107" y="13" width="59" height="14"/>
-				<textElement textAlignment="Center">
+				<reportElement uuid="e466d3f3-ca96-47a0-a61f-b08181f26c6c" x="121" y="13" width="59" height="14"/>
+				<textElement textAlignment="Left">
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="bce2c26b-b7fc-4870-84fc-a21bc6045903" x="240" y="13" width="100" height="14"/>
+				<reportElement uuid="bce2c26b-b7fc-4870-84fc-a21bc6045903" x="254" y="13" width="491" height="14"/>
 				<textElement>
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Message]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="69f21f7d-f5e9-4de1-89fd-f1180a2d4966" x="166" y="13" width="74" height="14" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="69f21f7d-f5e9-4de1-89fd-f1180a2d4966" x="180" y="13" width="74" height="14" isPrintWhenDetailOverflows="true"/>
 				<textElement>
 					<font fontName="Times New Roman" isBold="true"/>
 				</textElement>
@@ -115,39 +115,39 @@ $P{pIsGtnProcess}]]>
 	<detail>
 		<band height="13" splitType="Stretch">
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="871e04a5-0a20-41e6-9c52-35737f4d946b" x="241" y="0" width="480" height="13"/>
+				<reportElement uuid="871e04a5-0a20-41e6-9c52-35737f4d946b" x="254" y="0" width="491" height="13"/>
 				<textElement>
 					<font fontName="Times New Roman" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{Message}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="69f368a4-5e65-4399-9f0e-cde00cf918f5" x="1" y="0" width="46" height="13"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="69f368a4-5e65-4399-9f0e-cde00cf918f5" x="1" y="0" width="60" height="13"/>
 				<textElement>
 					<font fontName="Times New Roman"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{first_name}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="499ecabd-7982-4746-8681-adb0db9750cd" x="55" y="0" width="49" height="13"/>
-				<textElement>
-					<font fontName="Times New Roman"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{last_name}]]></textFieldExpression>
-			</textField>
-			<textField>
-				<reportElement uuid="7d1220cd-0005-4027-9d57-d2eba26859b5" x="107" y="0" width="59" height="13"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="7d1220cd-0005-4027-9d57-d2eba26859b5" x="121" y="0" width="59" height="13"/>
 				<textElement>
 					<font fontName="Times New Roman"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
-			<textField>
-				<reportElement uuid="ba4f7075-9674-47c5-809a-6d654a99b1ef" x="166" y="0" width="74" height="13"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="ba4f7075-9674-47c5-809a-6d654a99b1ef" x="180" y="0" width="74" height="13"/>
 				<textElement>
 					<font fontName="Times New Roman"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{timecard_header_id}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="499ecabd-7982-4746-8681-adb0db9750cd" x="61" y="0" width="60" height="13"/>
+				<textElement>
+					<font fontName="Times New Roman"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{last_name}]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
