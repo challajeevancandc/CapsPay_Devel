@@ -39,11 +39,11 @@ public class WorkListController extends ErrorHandlingController {
     
     @RequestMapping(value = "/workListController/getWorkListDetails", method = RequestMethod.GET)
     @ResponseBody
-	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer projectId, Long batchId, Integer clientTypeId,
+	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
 			Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception {
 		logger.info("WorkListController -> getWorkList");
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
-		workListDto = this.workListService.getWorkListDetails(eorId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
 		return workListDto;
 	}
     
@@ -56,11 +56,11 @@ public class WorkListController extends ErrorHandlingController {
 	}
     
     @RequestMapping(value = "/workListController/getWorkListExportExcel", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
-	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer projectId, Long batchId, Integer clientTypeId,
+	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
 			Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, HttpServletResponse response) throws Exception {
 		logger.info("WorkListController -> getWorkListExportExcel");
 		
-		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
 		
 		if (workListDto != null && !workListDto.isEmpty()) {
 			List<ExcelColumnHeader> columnHeaderList = new ArrayList<ExcelColumnHeader>();

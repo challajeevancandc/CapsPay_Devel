@@ -202,6 +202,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var workListStore = me.getStore('workListDetails');
 		workListStore.getProxy().setExtraParams({
 			'eorId' : Helper.getEorId(),
+			'clientId' : currentForm.clientId,
 			'projectId' : currentForm.projectId,
 			'batchId' : currentForm.batchId,
 			'clientTypeId' : currentForm.clientTypeId,
@@ -281,6 +282,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (workListStore.getCount() > 0) {
 			var paramsObject = {
 					'eorId' : Helper.getEorId(),
+					'clientId' : currentForm.clientId,
 					'projectId' : currentForm.projectId,
 					'batchId' : currentForm.batchId,
 					'clientTypeId' : currentForm.clientTypeId,
@@ -298,7 +300,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	sendAjaxRequestforWorkListExport : function(serviceUrl, paramsObject) {
 		window.open(serviceUrl + "?eorId=" + paramsObject.eorId
-				+ "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&officeId=" + paramsObject.officeId
+				+ "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&officeId=" + paramsObject.officeId
 				+ "&coordinatorUserId=" + paramsObject.coordinatorUserId + "&batchStatus=" + paramsObject.batchStatus + "&fromDueDate=" + paramsObject.fromDueDate
 				+ "&toDueDate=" + paramsObject.toDueDate, "_blank");
 		return;
