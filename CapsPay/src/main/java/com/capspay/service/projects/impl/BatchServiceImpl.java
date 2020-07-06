@@ -344,7 +344,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<BatchHeaderComboDto> batchDefaultsComboDtoList = batchDao.getWorkListBatchComboList(projectId);
 			return batchDefaultsComboDtoList;
 		} catch(Exception e) {
-			e.printStackTrace();
 			throw e;
 		}
 	}

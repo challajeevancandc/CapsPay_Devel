@@ -148,7 +148,6 @@ public class BatchController extends ErrorHandlingController {
 		try {
 			batchHeaderComboDtoList = this.batchService.getWorkListBatchComboList(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw e;
 		}
 		return batchHeaderComboDtoList;
