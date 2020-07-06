@@ -6,7 +6,7 @@ import com.capspay.dto.eor.WorkListDto;
 
 public interface WorkListService {
 
-	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer projectId, Long batchId, Integer clientTypeId,
+	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
 			Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception;
 	
 	public List<WorkListDto> updateWorkListDetailsInBatch(List<WorkListDto> workListDto) throws Exception;

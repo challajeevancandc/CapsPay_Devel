@@ -6,6 +6,7 @@ GO
 CREATE PROCEDURE [CapsPay].[usp_get_work_list]
     (
         @P_Eor_Id INT,
+		@P_Client_Id INT,
         @P_Proj_Id INT,
         @P_Batch_Id INT,
         @P_Client_Type_Id INT,
@@ -67,7 +68,9 @@ AS
             WHERE  pb.Is_Deleted = 0
                    AND cl.Eor_Id = @P_Eor_Id
                    AND ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
-                   AND (@P_Proj_Id IS NULL
+                   AND (@P_Client_Id IS NULL
+                        OR cl.Client_Id = @P_Client_Id )
+				   AND (@P_Proj_Id IS NULL
                         OR proj.Project_Id = @P_Proj_Id )
                    AND (@P_Batch_Id IS NULL
                         OR pb.Batch_Id = @P_Batch_Id )
