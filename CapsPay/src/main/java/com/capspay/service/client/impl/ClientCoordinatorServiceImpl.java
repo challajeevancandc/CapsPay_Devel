@@ -103,7 +103,6 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 			List<ClientCoordinatorDto> clientCoordinatorComboList = this.clientCoordinatorDao.getClientCoordinatorComboWorkList(clientId);
 			return clientCoordinatorComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
 			throw e;
 		}
 	}
