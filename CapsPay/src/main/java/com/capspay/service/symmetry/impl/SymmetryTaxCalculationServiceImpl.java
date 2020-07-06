@@ -176,6 +176,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(), 					  // MTD
 								Money.zero(), 					  // QTD
 								Money.zero()); // YTD
+						
+						WageType sdi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
+						ste.setWages(locationGrossDetail.getLocationCode(),
+								sdi,
+								getHours(locationGrossDetail.getHours()),  // hours
+								getMoney(locationGrossDetail.getNonTaxableSDIValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(),                       // QTD
+								Money.zero()); // YTD
+						
 					} else {
 						gtnData.setIsSupplementalPay(1);
 						ste.setWages(locationGrossDetail.getLocationCode(), 
@@ -184,6 +194,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(locationGrossDetail.getWages().subtract(locationGrossDetail.getNonTaxableSDISuppValue())),  // wages
 								Money.zero(), 					  // MTD
 								Money.zero(), 					  // QTD
+								Money.zero()); // YTD
+						
+						WageType sdi = ste.setCustomSupplementalWageType(new WageType ("ExcludeSDISupp",102), "%-000-0000-SDI-000");
+						ste.setWages(locationGrossDetail.getLocationCode(),
+								sdi,
+								getHours(locationGrossDetail.getHours()),  // hours
+								getMoney(locationGrossDetail.getNonTaxableSDISuppValue()),  // wages
+								Money.zero(),                       // MTD
+								Money.zero(), 
 								Money.zero()); // YTD
 					}
 				} else {
@@ -207,35 +226,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 
-				if(locationGrossDetail.getNonTaxableSDIValue().compareTo(BigDecimal.ZERO) > 0 ||
-						locationGrossDetail.getNonTaxableSDISuppValue().compareTo(BigDecimal.ZERO) > 0) {
-					if (locationGrossDetail.getIsSupplementalPay() == 0) {
-						WageType sdi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
-						ste.setWages(locationGrossDetail.getLocationCode(),
-								sdi,
-								getHours(gtnData.getHours()),  // hours
-								getMoney(locationGrossDetail.getNonTaxableSDIValue()),  // wages
-								Money.zero(),                       // MTD
-								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
-					} else {
-						WageType sdi = ste.setCustomSupplementalWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
-						ste.setWages(locationGrossDetail.getLocationCode(),
-								sdi,
-								getHours(gtnData.getHours()),  // hours
-								getMoney(locationGrossDetail.getNonTaxableSDISuppValue()),  // wages
-								Money.zero(),                       // MTD
-								Money.zero(), 
-								getMoney(gtnData.getYtdFitWages())); // YTD
-					}
-
-				}
-
-				
-				
-				
-				
-				
 				
 				if ((locationStateCode.equals("41") || gtnData.getResStateCode().equals("41")) && !isTransitCalculated) {
 					//Oregon Transit Tax - Ticket# 5285
