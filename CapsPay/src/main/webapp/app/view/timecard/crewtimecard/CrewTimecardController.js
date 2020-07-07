@@ -5521,13 +5521,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						// load crew timecard
 						me.loadTimecard(responseObj, "Read");
 						me.lookupReference('textIdReference').setValue(responseObj.textId);
-						me.loadWorkLocations(); 
-						me.isHomePlan = responseObj.isHomePlan;
-						if (me.isHomePlan != null && me.isHomePlan == 1) {
-							Helper.showMessage('Warning', "Employee was paid under home plan contract before for this union, please verify the contract.", null, Ext.MessageBox.WARNING);
-							return;
-						}
-						 
+						me.loadWorkLocations();  
 						if (me.crewTimecardData.fringeStatus == 'fringeError') {
 							Ext.MessageBox.hide();
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');

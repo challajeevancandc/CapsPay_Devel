@@ -469,8 +469,6 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private int isHomeStateExpense = 0;
 	
 	private int isAuto = 0;
-	
-	private int isHomePlan;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2255,14 +2253,5 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setIsAuto(int isAuto) {
 		this.isAuto = isAuto;
-	}
-
-	public int getIsHomePlan() {
-		return isHomePlan;
-	}
-
-	public void setIsHomePlan(int isHomePlan) {
-		this.isHomePlan = isHomePlan;
-	}
-	
+	}	
 }

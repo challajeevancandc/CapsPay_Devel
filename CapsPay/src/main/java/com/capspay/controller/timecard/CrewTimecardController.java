@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.TimecardDto;
 import com.capspay.dto.common.MessageDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -34,7 +33,6 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.DateUtil;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -110,6 +108,18 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			
+			if(crewTimecardHeaderDto != null && crewTimecardHeaderDto.getTimecardTypeId() != 2) {
+				Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardHeaderDto.getContractId());
+				if (isHomePlanContract !=null && isHomePlanContract == 0) {
+					Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardHeaderDto.getUnionLocalId(),
+							crewTimecardHeaderDto.getEorEmployeeId());
+					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
+						timecardIoService.insertTimecardMessage(crewTimecardHeaderDto.getBatchId(),crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
+						crewTimecardHeaderDto.getMessageList().add(new MessageDto(1, "Employee was paid under home plan contract before for this union, please verify the contract. "));
+					}
+				}
+			}
+			
 			Integer result = -1;
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
@@ -154,19 +164,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				}
 			}
-			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);
-			
-			if(crewTimecardHeaderDto != null && crewTimecardHeaderDto.getTimecardTypeId() != 2) {
-				Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardHeaderDto.getContractId());
-				if (isHomePlanContract !=null && isHomePlanContract == 0) {
-					Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardHeaderDto.getUnionLocalId(),
-							crewTimecardHeaderDto.getEorEmployeeId());
-					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
-						crewTimecardHeaderDto.setIsHomePlan(isHomePlanPaid);
-						timecardIoService.insertTimecardMessage(crewTimecardHeaderDto.getBatchId(),crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
-					}
-				}
-			}
+			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
 			
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
