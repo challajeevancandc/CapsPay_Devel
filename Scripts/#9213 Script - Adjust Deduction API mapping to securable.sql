@@ -47,9 +47,13 @@ VALUES
 SET IDENTITY_INSERT CapsPay.API_URLs OFF
 END;
 
+DECLARE @Sys_Security_Securable_Id INT = (SELECT TOP 1 Security_Securable_Id
+                                          FROM   CapsPay.Sys_Security_Securable
+                                          WHERE  Securable_Name = 'InvoiceAdjustDeductions');
+
 IF NOT EXISTS (SELECT 1
                FROM   CapsPay.Sys_Security_Securable_API_URL
-               WHERE  API_URL_Id IN (630,631,632,123,113,114))
+               WHERE  API_URL_Id IN (630,631,632))
 BEGIN
 INSERT INTO CapsPay.Sys_Security_Securable_API_URL
 (
@@ -63,7 +67,7 @@ INSERT INTO CapsPay.Sys_Security_Securable_API_URL
 )
 VALUES
 (   630,         -- API_URL_Id - int
-    420,         -- Sys_Security_Securable_Id - int
+    @Sys_Security_Securable_Id,         -- Sys_Security_Securable_Id - int
     0,      -- Is_Deleted - bit
     GETDATE(), -- Created_On - datetime
     15201,         -- Created_By - int
@@ -71,7 +75,7 @@ VALUES
     15201          -- Updated_By - int
     ),
 	(   631,         -- API_URL_Id - int
-    420,         -- Sys_Security_Securable_Id - int
+    @Sys_Security_Securable_Id,         -- Sys_Security_Securable_Id - int
     0,      -- Is_Deleted - bit
     GETDATE(), -- Created_On - datetime
     15201,         -- Created_By - int
@@ -79,7 +83,7 @@ VALUES
     15201          -- Updated_By - int
     ),
 	(   632,         -- API_URL_Id - int
-    420,         -- Sys_Security_Securable_Id - int
+    @Sys_Security_Securable_Id,         -- Sys_Security_Securable_Id - int
     0,      -- Is_Deleted - bit
     GETDATE(), -- Created_On - datetime
     15201,         -- Created_By - int
@@ -87,7 +91,7 @@ VALUES
     15201          -- Updated_By - int
     ),
 	(   123,         -- API_URL_Id - int
-    420,         -- Sys_Security_Securable_Id - int
+    @Sys_Security_Securable_Id,         -- Sys_Security_Securable_Id - int
     0,      -- Is_Deleted - bit
     GETDATE(), -- Created_On - datetime
     15201,         -- Created_By - int
@@ -95,7 +99,7 @@ VALUES
     15201          -- Updated_By - int
     ),
 	(   113,         -- API_URL_Id - int
-    420,         -- Sys_Security_Securable_Id - int
+    @Sys_Security_Securable_Id,         -- Sys_Security_Securable_Id - int
     0,      -- Is_Deleted - bit
     GETDATE(), -- Created_On - datetime
     15201,         -- Created_By - int
@@ -103,7 +107,7 @@ VALUES
     15201          -- Updated_By - int
     ),
 	(   114,         -- API_URL_Id - int
-    420,         -- Sys_Security_Securable_Id - int
+    @Sys_Security_Securable_Id,         -- Sys_Security_Securable_Id - int
     0,      -- Is_Deleted - bit
     GETDATE(), -- Created_On - datetime
     15201,         -- Created_By - int
