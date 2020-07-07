@@ -36,7 +36,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	onGridEditorEdit : function(editor, ctx, eOpts) {
 		var me = this;
 		if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp") {
-			ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
+			if (ctx.record.get('isAuditSent') == 0 && ctx.column.dataIndex == "auditSent") {
+				ctx.record.set('auditSent', '');
+			} else if (ctx.record.get('isFollowedUp') == 0 && ctx.column.dataIndex == "followedUp") {
+				ctx.record.set('followedUp', '');
+			} else {
+			    ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
+			}
 		}
 	},
     
