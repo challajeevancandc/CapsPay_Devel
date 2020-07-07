@@ -97,10 +97,10 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	}
 
 	@Override
-	public List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer clientId) throws Exception {
+	public List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer eorId) throws Exception {
 		logger.info("ClientCoordinatorServiceImpl -> getClientCoordinatorComboWorkList");
 		try {
-			List<ClientCoordinatorDto> clientCoordinatorComboList = this.clientCoordinatorDao.getClientCoordinatorComboWorkList(clientId);
+			List<ClientCoordinatorDto> clientCoordinatorComboList = this.clientCoordinatorDao.getClientCoordinatorComboWorkList(eorId);
 			return clientCoordinatorComboList;
 		} catch (Exception e) {
 			throw e;

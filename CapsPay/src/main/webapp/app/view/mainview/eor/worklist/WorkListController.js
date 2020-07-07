@@ -14,8 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		me.getClientList(eorCmb.getValue(), "", 0);
-		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
-		me.getCoordinatorList(clientCmb.getValue());
+		me.getCoordinatorList();
 	},
 	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
@@ -25,6 +24,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (ctx.column.dataIndex == 'isMasterfiled' || ctx.column.dataIndex == 'isKeyed') {
 			return false;
 		} else if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp") {
+			if (ctx.record.get('isAuditSent') == 0 && ctx.column.dataIndex == "auditSent") {
+				return false;
+			} else if (ctx.record.get('isFollowedUp') == 0 && ctx.column.dataIndex == "followedUp") {
+				return false;
+			}
 			ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
 		}
 	},
@@ -182,11 +186,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		batchComboStore.load();
 	},
 	
-	getCoordinatorList : function(clientId) {
+	getCoordinatorList : function() {
 		var me = this;
 		var coordinatorStore = me.getStore('coordinatorComboList');
 		coordinatorStore.getProxy().setExtraParams({
-			'clientId' : clientId
+			'eorId' : Helper.getEorId()
 		});
 		coordinatorStore.load();
 	},
