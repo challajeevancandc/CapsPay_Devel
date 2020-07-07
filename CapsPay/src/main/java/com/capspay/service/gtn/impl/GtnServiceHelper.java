@@ -67,6 +67,12 @@ public class GtnServiceHelper {
 						grossDetail.setWages(grossDetail.getWages().add(grossRow.getSumTaxableAmount()));
 						grossDetail.setHours(grossDetail.getHours().add(grossRow.getSumActualWorkHours()));
 						grossDetail.setIsWorkedHours(grossRow.getIsWorkedHours());
+						
+						if(grossRow.getIsSupplementalPay() == 0) {
+							grossDetail.setNonTaxableSDIValue(grossDetail.getNonTaxableSDIValue().add(grossRow.getNonTaxableSDIGrossValue()));
+						} else {
+							grossDetail.setNonTaxableSDISuppValue(grossDetail.getNonTaxableSDISuppValue().add(grossRow.getNonTaxableSDIGrossValue()));
+						}
 						if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
 							gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
 						}
