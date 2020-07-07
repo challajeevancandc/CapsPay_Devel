@@ -13,5 +13,5 @@ public interface ClientCoordinatorService {
 	
 	List<UserClientCoordinatorComboDto> getClientCoordinatorComboList() throws Exception;
 	
-	List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer clientId) throws Exception;
+	List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer eorId) throws Exception;
 }

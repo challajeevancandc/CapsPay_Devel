@@ -31,7 +31,7 @@
 		        AND cc.is_deleted = 0; 
    </select>
    
-   <select id="getClientCoordinatorComboWorkList" parameterType="java.util.Map" resultType="com.capspay.dto.client.ClientCoordinatorDto">
+   <select id="getClientCoordinatorComboWorkList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientCoordinatorDto">
 		SELECT  t1.coordinator_id AS clientCoordinatorId,
 		        CONCAT(t2.last_name, ' ', t2.first_name) AS clientCoordinatorName,
 		        t2.security_user_id AS securityUserId
@@ -41,9 +41,7 @@
 		        INNER JOIN capspay.cl_client t3 ON t1.client_id = t3.client_id
 		                                           AND t3.is_deleted = 0
 		WHERE   t1.Is_Deleted = 0 
-				<if test="clientId != null">
-				  AND t3.client_id = #{clientId}
-				</if>
+				 AND t3.eor_id = #{eorId}
 				AND t1.coordinator_type = 'M'
    </select>
 </mapper>

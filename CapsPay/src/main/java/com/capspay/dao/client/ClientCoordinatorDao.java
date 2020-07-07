@@ -22,5 +22,5 @@ public interface ClientCoordinatorDao {
 	
 	Integer checkDuplicateCoOrdinator(Integer clientId, Integer securityUserId);
 	
-	List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(Integer clientId);
+	List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(Integer eorId);
 }

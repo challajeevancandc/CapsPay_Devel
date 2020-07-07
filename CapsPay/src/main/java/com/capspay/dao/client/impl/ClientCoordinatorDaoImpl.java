@@ -92,11 +92,9 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	}	
 	
 	@Override
-	public List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer clientId) {
+	public List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(final Integer eorId) {
 		logger.info("ClientCoordinatorDaoIpml -> getClientCoordinatorComboWorkList");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", clientId);
-		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorComboWorkList", params);
+		return sessionTemplate.selectList("clientCoordinatorSqlMap.getClientCoordinatorComboWorkList", eorId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
