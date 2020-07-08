@@ -21,16 +21,9 @@ AS
 
       DECLARE @V_Batch_Type VARCHAR(15);
 
-	  DECLARE @V_Updated_By INT;
-
       SET @V_Batch_Type = (SELECT batch_type
                            FROM   CapsPay.Pa_Batch
                            WHERE  batch_id = @P_Batch_Id)
-
-      SET @V_Updated_By = (SELECT Updated_By
-                           FROM   CapsPay.Tc_Timecard_Header
-                           WHERE  batch_id = @P_Batch_Id
-						   AND Timecard_Header_Id = @P_Timecard_Header_Id)
 
 
       BEGIN TRY
@@ -340,13 +333,6 @@ AS
           WHERE  tcg.timecard_header_id = @P_Timecard_Header_Id
                  AND tcg.is_deleted = 0
                  AND tch.batch_id = @P_Batch_Id;
-
-           -- update timecard header id in tc_hgt_timecard_log table
-				 UPDATE CapsPay.Tc_Htg_Timecard_Log
-				 SET    Timecard_Header_Id = @P_Timecard_Header_Id
-				 WHERE  Timecard_Header_Id IS NULL 
-				 AND    Batch_Id = @P_Batch_Id
-				 AND    Created_By = @V_Updated_By
 
           EXEC Capspay.usp_htg_update_timecard_header_totals
             @P_Timecard_Header_Id;
