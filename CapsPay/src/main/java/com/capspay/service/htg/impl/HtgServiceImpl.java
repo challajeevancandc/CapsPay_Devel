@@ -60,6 +60,8 @@ import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,13 +84,15 @@ import com.capspay.dto.htg.HtgTimecardHeaderDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.TimecardGrossDto;
+import com.capspay.model.timecard.HtgTimecardLog;
 import com.capspay.service.htg.HtgService;
 
-@Transactional (readOnly = true)
+@Transactional
 @Service
 public class HtgServiceImpl implements HtgService 
 {
-
+	private static final Logger logger = LoggerFactory.getLogger(HtgServiceImpl.class);
+	
 	@Autowired
 	private HtgCalculationDao htgCalculationDao;
 	
@@ -3826,5 +3830,18 @@ public class HtgServiceImpl implements HtgService
 		if (hoursPerDay.compareTo(BigDecimal.ZERO) == 0) {
 			hoursPerDay = htgDetails.getDailyMinCall();
 		}
+	}
+
+	@Override
+	public void saveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
+		logger.info("HtgServiceImpl -> saveHtgLog");
+		HtgTimecardLog htgLog = new HtgTimecardLog();
+		htgLog.setBatchId(batchId);
+		htgLog.setTimecardId(timeCardId);
+		htgLog.setHtgTimecardLogId(null);
+		htgLog.setProcessStartTime(DateUtil.getFullDate());
+		htgLog.setProcessType(processType);
+		htgLog.setCreateUser(createUser);
+		htgCalculationDao.saveHtgLog(htgLog);		
 	}
 }

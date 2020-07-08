@@ -936,10 +936,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	approveBatch : function(process) {
 		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var selectedTimecard = me.lookupReference('timecardGrid').getSelection()[0];
+		var timecardHeaderId = null;
+		if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
+			timecardHeaderId = selectedTimecard.get('timecardHeaderId');
+		}else{
+			timecardHeaderId = 0 ;
+		}
 		var paramsObject = {
 			batchId : batchId,
 			action : process,
-			userId : Helper.getLoginUserId()
+			userId : Helper.getLoginUserId(),
+			timecardHeaderId
 		};
 
 		Ext.Ajax.setTimeout(360000);

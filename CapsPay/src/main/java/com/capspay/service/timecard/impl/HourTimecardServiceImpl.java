@@ -37,6 +37,7 @@ import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
 //import com.capspay.utils.DateUtil;
@@ -53,6 +54,9 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	TimecardMessageDao timecardMsgDao;
+	
+	@Autowired
+	HtgService htgService;
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -414,6 +418,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeader.setCalcError(0);
 				}
 				timecardHeader.setCreateDatetime(new Date());
+				htgService.saveHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save Hour Timecard");
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -581,6 +586,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							//timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
 						}
 						// Save/update Time card Gross details
+						htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Save/update Time card Gross details");
 						if (timecardGrossDto != null) {
 							
 							Integer occupationId = null;

@@ -25,6 +25,7 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -51,6 +52,9 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	private TimecardService timecardService;
+	
+	@Autowired
+	private HtgService htgService;
  
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -126,7 +130,9 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
+			htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Update Timecard Day");
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
+			htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Update Timecard Day Occupation");
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
 			
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
@@ -156,6 +162,7 @@ public class HourTimecardController extends ErrorHandlingController {
 					}
 				}
 				 //calculateEmployeeFringes = true;
+				htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Calculate Employee Fringes");
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
@@ -175,11 +182,13 @@ public class HourTimecardController extends ErrorHandlingController {
 				}
 				
 				if (result >= 0) {
+					htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Update PayCodes");
 					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 				}
 				// update sick time hours for previous tc, if 1 pay unit on same date
 				/*timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());*/
 				// Calculating Deductions
+				htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Calculating Htg Deductions");
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				if ((error != null && !error.isEmpty())) {
 					hourTimecardDto.setMessage(error);
