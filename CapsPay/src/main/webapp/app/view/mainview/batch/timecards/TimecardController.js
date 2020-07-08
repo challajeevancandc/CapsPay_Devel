@@ -957,14 +957,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var timecardHeaderId = null;
 		if (selectedTimecard != undefined && selectedTimecard.get('timecardHeaderId') != undefined) {
 			timecardHeaderId = selectedTimecard.get('timecardHeaderId');
-		}else{
-			timecardHeaderId = 0 ;
 		}
 		var paramsObject = {
 			batchId : batchId,
 			action : process,
 			userId : Helper.getLoginUserId(),
-			timecardHeaderId
+			timeCardHeaderId : timecardHeaderId
 		};
 
 		Ext.Ajax.setTimeout(360000);
