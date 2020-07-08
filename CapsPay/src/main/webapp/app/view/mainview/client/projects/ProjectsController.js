@@ -278,7 +278,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		selectedRecord.isLatestProjectLocation2 = Ext.Object.equals(me.prevLocation2, me.currentLocation2) == true ? 0 : 1;
 		selectedRecord.isLatestProjectLocation3 = Ext.Object.equals(me.prevLocation3, me.currentLocation3) == true ? 0 : 1;
 		selectedRecord.isLatestProjectLocation4 = Ext.Object.equals(me.prevLocation4, me.currentLocation4) == true ? 0 : 1;
-		if(me.prevContractType != null){
+		if(me.prevContractType != null && me.currentContractType != null && me.prevContractType.contractTypeId != null ){
 		selectedRecord.isLatestContractType     = Ext.Object.equals(me.prevContractType, me.currentContractType) == true ? 0 : 1;
 		selectedRecord.prevContractTypeId 	= me.prevContractType.contractTypeId;
 		}
