@@ -1,5 +1,6 @@
 package com.capspay.dao.eor.impl;
 
+import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -49,5 +50,16 @@ public class AdjustDeductionsDaoImpl implements AdjustDeductionsDao {
 		logger.info("AdjustDeductionsDaoImpl -> updatePostTaxDeductions");
 		timecardDeduction = entityManager.merge(timecardDeduction);
 		return timecardDeduction;
+	}
+    
+    @Override
+	public void updatePostTaxAdjustBillingDeductions(Integer deductionTypeId, Long timecardHeaderId, BigDecimal amount, Integer updatedUser) {
+		logger.info("AdjustDeductionsDaoImpl -> updatePostTaxAdjustBillingDeductions");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("deductionTypeId", deductionTypeId);
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("amount", amount);
+		params.put("updatedUser", updatedUser);
+		sessionTemplate.update("adjustDeductionsSqlMap.updatePostTaxAdjustBillingDeductions", params);
 	}
 }

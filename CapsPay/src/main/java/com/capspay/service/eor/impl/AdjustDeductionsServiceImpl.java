@@ -134,6 +134,7 @@ public class AdjustDeductionsServiceImpl extends ConcurrencyControllServiceUtili
 					}
 					timecardDeduction.setUpdateDatetime(new Date());
 					adjustDeductionsDao.updatePostTaxDeductions(timecardDeduction);
+					adjustDeductionsDao.updatePostTaxAdjustBillingDeductions(timecardDeduction.getDeductionTypeId(), timecardDeduction.getTimecardHeaderId(), timecardDeduction.getAmount().negate(), updateUser);
 				}
 				
 				if (deltaAmount.compareTo(BigDecimal.ZERO) > 0) {

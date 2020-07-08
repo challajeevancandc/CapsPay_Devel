@@ -23,4 +23,13 @@
 				AND ps.invoice_group_id = #{invoiceGroupId}
 		ORDER BY lastName;    
     </select>
+    
+    <update id="updatePostTaxAdjustBillingDeductions" parameterType="java.util.Map">
+    	UPDATE CapsPay.Tc_Timecard_Billing_Deduction
+		SET    Amount = #{amount},
+		       Updated_By = #{updatedUser}
+		WHERE  Timecard_Header_Id = #{timecardHeaderId}
+		       AND Deduction_Type_Id = #{deductionTypeId}
+		       AND Is_Deleted = 0;
+    </update>
 </mapper>
