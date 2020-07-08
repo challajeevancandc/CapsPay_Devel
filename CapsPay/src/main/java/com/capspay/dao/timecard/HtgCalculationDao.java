@@ -92,4 +92,6 @@ public interface HtgCalculationDao {
 			String startOfWeek);
 	
 	void saveHtgLog(HtgTimecardLog htgLog);
+
+	void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser);
 }

@@ -564,15 +564,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				// Load minimum Call set up
-				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad Minimum Call");
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load Minimum Call");
 				getMinCallHours(tch, htgDetails, tcd);
 
 				// Load MP rule
-				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad MP Rule");
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load MP Rule");
 				htgDetails.getMpRules().put(tcd.getGridDate(), loadMpRuleDetails(tch, htgDetails, tcd));
 
 				// Load NP rule
-				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad MP Rule");
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load MP Rule");
 				if ((TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())
 						|| TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))
 						&& (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0
@@ -654,14 +654,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							|| cdRule.getPayCode().equals(PAY_CODE_FLATG)
 							|| cdRule.getPayCode().equals(PAY_CODE_HALF)
 							|| cdRule.getPayCode().equals(PAY_CODE_WORKG))) {
-					htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad OT Rule");
+					htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load OT Rule");
 					HtgOtRule tempOtRule = htgCalculationDao.getOtRuleByRuleForDay1to5(otRule.getOtRuleHeaderId());
 					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
 				}
-				
-				//Load SOH Rule
-				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad SOH Rule");
 			}
 
 			if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
@@ -687,8 +684,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// Need to Pro-rate Weekly Guarantee and "1.5X After" hours
 		// TODO: 7154
+<<<<<<< HEAD
 		
 		startHtgService(tch, htgDetails);
+=======
+		htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Start HTG Service");
+		HtgTimecardHeaderDto HtgTimecardHeaderDto = startHtgService(tch, htgDetails);
+		
+		
+>>>>>>> ea351abb4... #9329 HTG Logs Implementation changes
 		
 		if (htgDetails.getHasPriorTcHours() == 1) {
 			tch.getMessageList().add(new MessageDto(0, "Counted hours from prior timecard(s)"));
@@ -706,6 +710,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						&& (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())
 								|| TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()))
 						&& tcd.getForceAlreadyProcessed() == 0) {
+					htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Checking Rest Violations");
 					checkForRestViolations(htgDetails, tch, tcd, i);
 				}
 
@@ -942,9 +947,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 							
 							// Set Hourly Pay Rate for Week based on Days 1 - 5 Grid
+							htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Calculate Hourly Payrate");
 							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
 						}
 						//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
+						htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Apply HTG Rules");
 						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
 						
 						if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1)) {
@@ -988,6 +995,95 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 				}
 				
+<<<<<<< HEAD
+=======
+				
+				// SOH rule apply
+				HtgSohRule htgSohRule = htgDetails.getSohRules().get(gridDate);
+				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) 
+						&& htgSohRule != null ) {
+					boolean isSOHApplied = false;
+					BigDecimal totalElapsedHours = tcd.getTimeOut().subtract(tcd.getTimeIn());
+					
+					if(htgSohRule.getElapsedHours() == null){
+						htgSohRule.setElapsedHours(BigDecimal.ZERO);
+					}
+					if(totalElapsedHours.compareTo(BigDecimal.ZERO) == 0) {
+						totalElapsedHours = tcd.getGuaranteeHours();
+					}
+					
+					if(totalElapsedHours.doubleValue() > htgSohRule.getElapsedHours().doubleValue()) {
+						//Removing meal 
+						BigDecimal totalWorkedHours = totalElapsedHours.subtract(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut())).subtract(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
+						
+						TimecardGrossDto tcg = new TimecardGrossDto();
+						// Formula  : (totalWorkedHours + 1 ) * minimumwage
+						BigDecimal calculatedPay  = (totalWorkedHours.add(BigDecimal.ONE)).multiply(htgSohRule.getMinimumWage());
+						BigDecimal actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
+						if(actualPay.compareTo(calculatedPay) < 0) {
+							// use actual pay
+							//use calculated Pay
+							htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "SOH Rule Apply");
+							isSOHApplied = true;
+							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
+							tcg.setMp1Units(0);
+							tcg.setMp2Units(0);
+							tcg.setHours(BigDecimal.ONE);
+							tcg.setActualWorkHours(BigDecimal.ONE);
+							if(htgDetails.getIsSickTimeAccrual() == 1 ) {
+								tcg.setSickTimeHours(BigDecimal.ONE);
+							} else {
+								tcg.setSickTimeHours(BigDecimal.ZERO);
+							}
+							if(tcd.getPensionHours().compareTo(BigDecimal.ZERO) > 0) {
+								tcg.setPensionHours(BigDecimal.ONE);
+							} else {
+								tcg.setPensionHours(BigDecimal.ZERO);
+							}
+							tcg.setMultiplier(new BigDecimal(100));
+							tcg.setCalcPayRate(htgSohRule.getMinimumWage());
+							tcg.setGross(htgSohRule.getMinimumWage());
+							tcg.setHourlyPayRate(htgSohRule.getMinimumWage());
+							tcg.setHourlyOtRate(htgSohRule.getMinimumWage());
+							tcg.setHourlyScaleRate(htgSohRule.getMinimumWage());
+							tcg.setPayRate(htgSohRule.getMinimumWage());
+							tcg.setDeleted(0);
+							
+							if ("PAID".equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setPensionHours(tcg.getHours());
+							} else if (PAY_CODE_HALF.equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setHours(tcg.getHours().divide(NUMBER_2, 2, RoundingMode.HALF_UP));
+								tcg.setPensionHours(tcg.getHours());
+							} else if ("FLAT".equalsIgnoreCase(cdRule.getPensionCode())) {
+								tcg.setPensionHours(cdRule.getPensionHours());
+							}
+	 						tcd.getTimecardGrossList().add(tcg);
+	 						tcd.setSohRuleId(htgSohRule.getSohRuleId());
+	 						tcd.setSohRuleName(htgSohRule.getRuleName());
+	 						tch.getTimecardDayIdsForSohRule().add(tcd.getGridDate());
+	 						
+	 						
+	 						if (originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+	 							originalTch.getTimecardDayList().get(i).setSohRuleId(htgSohRule.getSohRuleId());
+	 							originalTch.getTimecardDayList().get(i).setSohRuleName(htgSohRule.getRuleName());
+	 						}
+						}
+					}
+					if (!isSOHApplied && originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+						originalTch.getTimecardDayList().get(i).setSohRuleId(null);
+						originalTch.getTimecardDayList().get(i).setSohRuleName(null);
+					}	
+				} else {
+					if (originalTch.getTimecardDayList().get(i).getGridDate() == tcd.getGridDate()) {
+						originalTch.getTimecardDayList().get(i).setSohRuleId(null);
+						originalTch.getTimecardDayList().get(i).setSohRuleName(null);
+					}
+				}
+				
+				//update tch data
+				
+				
+>>>>>>> ea351abb4... #9329 HTG Logs Implementation changes
 				// reset weekly hours after 7th day
 				if (tcd.getGridDayNumber() == 7) {
 					htgDetails.setPrevious1xWeekHours(BigDecimal.ZERO);
@@ -1412,7 +1508,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					
 				}
 				// Load Minimum Wages
-				
+				htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Load Minimum Wages");
 				String workState = StringUtils.isBlank(timecardDay.getWorkState()) ? originalTch.getWorkState() : timecardDay.getWorkState();
 				Integer workLocationId = timecardDay.getLocationId() == null || timecardDay.getLocationId() < 1 ? originalTch.getLocationId() : timecardDay.getLocationId();
 				

@@ -81,5 +81,6 @@ public interface HourTimecardDao {
 	public void updateTimecardAdjustment(Long timecardHeaderId, Long timecardHeaderOverridenFromId, Integer updateUser);
 	
 	public void updateTimecardDayOccupation(Long timecardHeaderId);
+
 }
  

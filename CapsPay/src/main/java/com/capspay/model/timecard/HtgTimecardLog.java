@@ -26,7 +26,7 @@ public class HtgTimecardLog implements Serializable {
 
 
 	@Column(name = "Timecard_Header_Id")
-	private Long timecardId;
+	private Long timecardHeaderId;
 
 	@Column(name = "Process_Type")
 	private String processType;
@@ -53,12 +53,12 @@ public class HtgTimecardLog implements Serializable {
 		this.batchId = batchId;
 	}
 
-	public Long getTimecardId() {
-		return timecardId;
+	public Long getTimecardHeaderId() {
+		return timecardHeaderId;
 	}
 
-	public void setTimecardId(Long timecardId) {
-		this.timecardId = timecardId;
+	public void setTimecardHeaderId(Long timecardHeaderId) {
+		this.timecardHeaderId = timecardHeaderId;
 	}
 
 	public String getProcessType() {

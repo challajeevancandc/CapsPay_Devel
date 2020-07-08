@@ -232,7 +232,17 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public void saveHtgLog(HtgTimecardLog htgLog) {
 		logger.info("HtgCalculationDaoImpl -> htgLog");
-		entityManager.persist(htgLog);
-		entityManager.flush();
+		entityManager.merge(htgLog);
+	}
+
+	@Override
+	public void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser) {
+		logger.info("HtgCalculationDaoImpl -> updateHtgLogTimecardHeader");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		params.put("batchId", batchId);
+		params.put("updateUser", updateUser);
+		this.sessionTemplate.update("htgCalculationSqlMap.updateHtgLogTimecardHeader", params);
+		
 	}
 }
