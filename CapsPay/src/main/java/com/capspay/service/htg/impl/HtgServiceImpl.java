@@ -3867,11 +3867,17 @@ public class HtgServiceImpl implements HtgService
 		logger.info("HtgServiceImpl -> saveHtgLog");
 		HtgTimecardLog htgLog = new HtgTimecardLog();
 		htgLog.setBatchId(batchId);
-		htgLog.setTimecardId(timeCardId);
-		htgLog.setHtgTimecardLogId(null);
+		htgLog.setTimecardHeaderId(timeCardId);
 		htgLog.setProcessStartTime(DateUtil.getFullDate());
 		htgLog.setProcessType(processType);
 		htgLog.setCreateUser(createUser);
 		htgCalculationDao.saveHtgLog(htgLog);		
+	}
+
+	@Override
+	public void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser) throws Exception {
+		 logger.info("TimecardioServiceImpl -> updateHtgLogTimecardHeader");
+		 htgCalculationDao.updateHtgLogTimecardHeader(timecardHeaderId,batchId,updateUser);
+		
 	}
 }

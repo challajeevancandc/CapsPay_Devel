@@ -483,11 +483,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// Save time card header, day and gross information
 			boolean isExempt = crewTimeCardHtgDetails.getIsExemptIndicator() == 1;
 			crewTimecardDto.setSumToTotal(crewTimeCardHtgDetails.getSumToTotal());
-			htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Header");
+			htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard");
 			timecardIoService.saveTimecard(crewTimecardDto, isExempt, crewTimeCardHtgDetails.getIsShowDailyRate() == 1, crewTimeCardHtgDetails.getIsPaidFullWeek() == 1);
 			// update pay codes from payment type mapping setup
 			htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Update Paycodes");
 			timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
+			htgService.updateHtgLogTimecardHeader(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId(),Integer.valueOf(crewTimecardDto.getUpdateUser()));
 			// update sick time hours for previous tc, if 1 pay unit on same date
 			/*timecardIoService.updateSickTimeHours(crewTimecardDto.getTimecardHeaderId());*/
 			int dayRange = 6;
@@ -522,6 +523,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		if (homeStateDto != null && homeStateDto.getIsError() == 1 && crewTimecardDto.getIsSucces() == 1) {
+			htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Insert HomeState Messages");
 			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
 			timecardMessage.setBatchId(crewTimecardDto.getBatchId());

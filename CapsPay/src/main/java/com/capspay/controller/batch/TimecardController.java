@@ -529,9 +529,8 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET)
 	@ResponseBody
-	public List<String> approveBatch(Long batchId, String action, Integer userId,Long timeCardHeaderId) throws Exception {
+	public List<String> approveBatch(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveBatch");
-		htgService.saveHtgLog(batchId, timeCardHeaderId, userId, "Approve Batch");
 		return timecardService.approveBatch(batchId, userId);
 	}
 	

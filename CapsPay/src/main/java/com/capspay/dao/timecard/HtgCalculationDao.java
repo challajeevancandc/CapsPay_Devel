@@ -94,4 +94,6 @@ public interface HtgCalculationDao {
 	
 	HtgSohRule getSohRule(Map<String, Object> params);
 	void saveHtgLog(HtgTimecardLog htgLog);
+
+	void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser);
 }
