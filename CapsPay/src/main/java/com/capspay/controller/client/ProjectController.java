@@ -101,7 +101,7 @@ public class ProjectController extends ErrorHandlingController {
 	ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
 		logger.info("projectController -> saveOrUpdateProject");
 		try {
-			if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
+			if(Integer.valueOf(projectDto.getIsLatestContractType()) != null && projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
 				Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 				if(isSentToGL != null && isSentToGL == 1) {
 					projectDto.setMessage("Cannot change project type and save Project - Batches are processed and sent to GL");
