@@ -37,6 +37,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.htg.HtgService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
@@ -79,6 +80,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	OneDaySagTimecardService oneDaySagTimecardService;
+	
+	@Autowired
+	HtgService htgService;
 	
 	@RequestMapping(value = "/timecardController/getTimecardsList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -390,21 +394,27 @@ public class TimecardController extends ErrorHandlingController {
 							resultCrewTimecardDto = new CrewTimecardHeaderDto();
 							if (onlyFlaggedTc) {
 								if (crewTimecardDto.getIsFlagged() == 1) {
+									htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Process CrewTimecard");
 									timecardService.processCrewTimecard(userId, crewTimecardDto);
 									if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+										htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Save/Update OnedaySag");
 										resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
 									} else {
+										htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Save/Update CrewTimecard");
 										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
 									}
 								}
 							} else {
+								htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Process CrewTimecard");
 								timecardService.processCrewTimecard(userId, crewTimecardDto);
 								if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
+									htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Save/Update OnedaySag");
 									resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
 									if (resultCrewTimecardDto.getIsSucces() == 1) {
 										timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 									}
 								} else {
+									htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Save/Update CrewTimecard");
 									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
 								}
 							}
@@ -446,11 +456,13 @@ public class TimecardController extends ErrorHandlingController {
 							// Calculate fringes
 							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+								htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Calculate Timecard Fringes");
 								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
 								if (result < 0) {
 									isErrored = true;
 								}
 							} else {
+								htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Calculate Timecard Fringes");
 								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, true);
 								if (result < 0) {
 									isErrored = true;
@@ -466,6 +478,7 @@ public class TimecardController extends ErrorHandlingController {
 							BeanUtilsBean.getInstance().getConvertUtils().register(false, false, 0);
 							BeanUtils.copyProperties(hourTimecardDto, crewTimecardDto);
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
+							htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Calculate Htg Deductions");
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 						}
 					} 
@@ -516,8 +529,9 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET)
 	@ResponseBody
-	public List<String> approveBatch(Long batchId, String action, Integer userId) throws Exception {
+	public List<String> approveBatch(Long batchId, String action, Integer userId,Long timeCardHeaderId) throws Exception {
 		logger.info("TimecardController -> approveBatch");
+		htgService.saveHtgLog(batchId, timeCardHeaderId, userId, "Approve Batch");
 		return timecardService.approveBatch(batchId, userId);
 	}
 	

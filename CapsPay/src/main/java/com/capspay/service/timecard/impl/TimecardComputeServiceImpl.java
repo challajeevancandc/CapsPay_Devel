@@ -573,12 +573,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				// Load minimum Call set up
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad Minimum Call");
 				getMinCallHours(tch, htgDetails, tcd);
 
 				// Load MP rule
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad MP Rule");
 				htgDetails.getMpRules().put(tcd.getGridDate(), loadMpRuleDetails(tch, htgDetails, tcd));
 
 				// Load NP rule
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad MP Rule");
 				if ((TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())
 						|| TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))
 						&& (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0
@@ -660,7 +663,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							|| cdRule.getPayCode().equals(PAY_CODE_FLATG)
 							|| cdRule.getPayCode().equals(PAY_CODE_HALF)
 							|| cdRule.getPayCode().equals(PAY_CODE_WORKG))) {
-				
+					htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad OT Rule");
 					HtgOtRule tempOtRule = htgCalculationDao.getOtRuleByRuleForDay1to5(otRule.getOtRuleHeaderId());
 					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
@@ -668,6 +671,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				
 				//Load SOH Rule
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Locad SOH Rule");
 				HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
 								
 				if (sohRule != null) {
@@ -1001,7 +1005,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				
-				
+				htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "SOH Rule Apply");
 				// SOH rule apply
 				HtgSohRule htgSohRule = htgDetails.getSohRules().get(gridDate);
 				if ((StringUtils.isNotBlank(tcd.getWorkStatus()) || tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0 || tcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) 

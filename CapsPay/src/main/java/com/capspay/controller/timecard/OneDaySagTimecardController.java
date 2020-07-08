@@ -24,6 +24,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.htg.HtgService;
 import com.capspay.service.setup.ContractUnionScheduleOccupationService;
 import com.capspay.service.setup.UnionService;
 import com.capspay.service.system.WorkStatusService;
@@ -61,6 +62,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	HtgService htgService;
 
 	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
 	public @ResponseBody
@@ -92,6 +96,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		boolean isFringeError = false;
 		try {
 			oneDaySagHeaderDto = this.encodeClass(OneDaySagHeaderDto.class, oneDaySagHeaderDto);
+			htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), Integer.valueOf(oneDaySagHeaderDto.getUserId()), "Save/Update 1DSAG Timecard");
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 			
 			if (oneDaySagHeaderDto != null) {

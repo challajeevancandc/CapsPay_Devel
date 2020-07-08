@@ -5,10 +5,16 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import javax.persistence.EntityManager;
+import javax.persistence.PersistenceContext;
+
 import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
+import com.capspay.dao.gtn.impl.GtnCalculationDaoImpl;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
@@ -28,12 +34,18 @@ import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
+import com.capspay.model.timecard.HtgTimecardLog;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
+	
+	private static final Logger logger = LoggerFactory.getLogger(HtgCalculationDaoImpl.class);
 
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
+	
+	@PersistenceContext
+    private EntityManager entityManager;
 	
 	@Override
 	public HtgCdRule getCdRule(Map<String, Object> params) {
@@ -221,5 +233,12 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public HtgSohRule getSohRule(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRule", params);
+	}
+
+	@Override
+	public void saveHtgLog(HtgTimecardLog htgLog) {
+		logger.info("HtgCalculationDaoImpl -> htgLog");
+		entityManager.persist(htgLog);
+		entityManager.flush();
 	}
 }

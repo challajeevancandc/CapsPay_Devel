@@ -28,6 +28,7 @@ import com.capspay.dto.timecard.RecalcFringeDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -56,6 +57,9 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@Autowired
 	HourTimecardService hourTimecardService;
+	
+	@Autowired
+	HtgService htgService;
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
@@ -122,6 +126,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			
 			Integer result = -1;
 			//Calculating Fringes
+			htgService.saveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Calculating Fringes");
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
