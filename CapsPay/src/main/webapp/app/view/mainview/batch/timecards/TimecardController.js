@@ -2926,7 +2926,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbComputeBatchBtn').show();
 		}
 		
-		if (batchStatus.toUpperCase() == "PREINVOICE" && Permission.isUserAuthorized("PcWorkBatch", null) && Permission.isUserAuthorized("PcWorkBatchPreInv", null) && !Helper.isClientUser()) {
+		if (batchStatus.toUpperCase() == "INVOICED" && Permission.isUserAuthorized("PcWorkBatch", null) && Permission.isUserAuthorized("PcWorkBatchPreInv", null) && !Helper.isClientUser()) {
 			me.lookupReference('btnUnConsolidate').show();
 		} else {
 			me.lookupReference('btnUnConsolidate').hide();
@@ -2936,7 +2936,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
 		} else {
 			me.lookupReference('tbPreInvoiceBtn').hide();
-			if(batchStatus != 'Open') {
+			if(batchStatus == 'Open' || batchStatus == 'InReview') {
+				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
+			} else {
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').hide();
 			}
 		}
@@ -3049,7 +3051,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			action : process,
 			userId : Helper.getLoginUserId()
 		};
-
+		Helper.showProgressWin('Loading...', 'Please wait...');
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'gtnController/approveOrPreinvoice',
@@ -3095,6 +3097,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.showErrors(errorList);
 							me.enableOrDisableAllButtons(false);
 						} else {
+							Ext.MessageBox.hide();
 							me.enableOrDisableAllButtons(false);
 							me.updateBatchHeader();
 							me.setButtonsDisabled();
