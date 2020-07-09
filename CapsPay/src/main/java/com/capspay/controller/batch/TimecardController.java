@@ -374,8 +374,9 @@ public class TimecardController extends ErrorHandlingController {
 		List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
 		boolean isErrored = false;
 		try {
+			htgService.saveHtgLog(batchId, null, userId, "Compute Batch - Get Timecard List Start");
 			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc);
-			
+			htgService.saveHtgLog(batchId, null, userId, "Compute Batch - Get Timecard List End");
 			if (crewTimecardDtoList.size() > 0) {
 				
 				String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
