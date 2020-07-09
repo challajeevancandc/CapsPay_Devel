@@ -92,9 +92,9 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
 [Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF__tc_timecard_gross_Is_Cfwt_Exempt] DEFAULT NULL
-) ON [PRIMARY]
+) ON [PartitionByYearPS] ([Updated_On])
 GO
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY CLUSTERED  ([Timecard_Gross_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY NONCLUSTERED  ([Timecard_Gross_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Is_Compable_Is_Deleted] ON [CapsPay].[Tc_Timecard_Gross] ([Is_Compable], [Is_Deleted]) INCLUDE ([Client_Prod_Job_Num_Id], [G_Mult], [Geocode], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Work_Start_Date], [Work_State], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Pay_Type], [Project_Location_Id], [Schedule_Occupation_Id], [Timecard_Day_Id], [Timecard_Header_Id], [Tk1_Val]) ON [PRIMARY]
 GO
@@ -129,6 +129,10 @@ GO
 CREATE NONCLUSTERED INDEX [Ix_tc_timecard_gross_timecard_header_id_is_deleted] ON [CapsPay].[Tc_Timecard_Gross] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Actual_Work_Hours], [Benefit_Hourly_Scale_Rate], [Client_Prod_Job_Num_Id], [Work_End_Date], [Work_Start_Date], [Work_State], [Work_Status], [Update_Count], [Updated_By], [Updated_On], [Voucher_Number], [Work_Dept], [Work_Div], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Union_Id], [Union_Local_Id], [Tk1_Val], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Schedule_Occupation_Id], [Sick_Time_Hours], [Sort_Order], [Tc_Fringe_Payout_Id], [Timecard_Day_Id], [Timecard_Gross_Id], [Proj_Gl], [Project_Employee_Id], [Project_Location_Id], [Rev_Mask], [Rev_Mask_Corp], [Scale], [Location_Id], [Occupation_Id], [Pay_Rate], [Pay_Type], [Pay_Type_Code], [Pay_Type_Id], [Is_Pensionable], [Is_Supplemental_Pay], [Is_Taxable], [Is_Usage], [Is_Vacationable], [Job_Gl], [Is_Holidayable], [Is_Misc], [Is_Multiple], [Is_Other_Pay], [Is_Override_Pay_Amount], [Is_Override_Sick_Time_Hours], [Hourly_Scale_Rate], [Is_Commissionable], [Is_Compable], [Is_Expense], [Is_Feesable], [Is_Hide_Rate], [G_Hours], [G_Mult], [G_Pension_Hours], [Geocode], [Hourly_Ot_Rate], [Hourly_Pay_Rate], [Contract_Id], [Exp_Mask], [Exp_Mask_Corp], [Expense_Location], [G_Calc_Pay_Rate], [G_Gross]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Timecard_Header_Id_Is_Taxable_Is_Deleted] ON [CapsPay].[Tc_Timecard_Gross] ([Timecard_Header_Id], [Is_Taxable], [Is_Deleted]) INCLUDE ([Location_Id], [Project_Employee_Id], [Project_Location_Id], [Schedule_Occupation_Id], [Work_End_Date], [Work_Start_Date], [Actual_Work_Hours], [G_Gross], [G_Hours], [Geocode], [Is_Supplemental_Pay], [is_worked_hours]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Timecard_Header_Id_Timecard_Day_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Gross] ([Timecard_Header_Id], [Timecard_Day_Id], [Is_Deleted]) ON [Partition_By_Year_PS] ([Updated_On])
+GO
+CREATE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Updated_On] ON [CapsPay].[Tc_Timecard_Gross] ([Updated_On]) ON [PartitionByYearPS] ([Updated_On])
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Tc_Fringe_Payout_Id ON [CapsPay].[Tc_Timecard_Gross] ([Tc_Fringe_Payout_Id]) ON [PRIMARY]
 GO
