@@ -92,7 +92,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [G_Pension_Gross] [decimal] (9, 2) NULL,
 [G_Pension_Units] [decimal] (9, 2) NULL,
 [Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF__tc_timecard_gross_Is_Cfwt_Exempt] DEFAULT NULL
-) ON [PartitionByYearPS] ([Updated_On])
+) ON [Partition_By_Year_PS] ([Updated_On])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY NONCLUSTERED  ([Timecard_Gross_Id]) ON [PRIMARY]
 GO
