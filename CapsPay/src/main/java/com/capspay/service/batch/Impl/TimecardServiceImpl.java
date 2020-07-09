@@ -826,5 +826,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	public Integer isHomePlanContract(Integer contractId) throws Exception {
 		return timecardDao.isHomePlanContract(contractId);
 	}
+	
+	@Override
+	public String getBatchStatus(Long batchId) throws Exception {
+		return this.batchDao.getBatchStatus(batchId);
+	}
 
 }

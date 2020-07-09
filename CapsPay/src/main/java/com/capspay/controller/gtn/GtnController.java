@@ -40,6 +40,7 @@ import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -98,6 +99,9 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	TimecardService timecardService;
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -548,6 +552,43 @@ public class GtnController  extends ErrorHandlingController {
 	public List<InvoiceDataVO> getInvoiceDataById(String invoiceGroupIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
 		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
 		return invoiceGroupDto;
+	}
+	
+	@RequestMapping(value = "/gtnController/approveOrPreinvoice", method = RequestMethod.GET)
+	@ResponseBody
+	public PreInvoiceAuditDto approveOrPreinvoiceBatchTimecards(Long batchId, String action, Integer userId) throws Exception {
+		logger.info("TimecardController -> approveOrPreinvoice");
+		String batchStatus = timecardService.getBatchStatus(batchId);
+		List<String> errors = null;
+		if(batchStatus != null && batchStatus.equals("Approved")) {
+			logger.info("Batch already approved skipping Approve process");
+		} else {
+			errors = timecardService.approveBatch(batchId, userId);
+		}
+		PreInvoiceAuditDto preInvoice = null;
+		if(errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
+			int isPensionAdjustment = 0;
+			isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
+			
+			String queueStatus = environment.getProperty("QUEUE_ENABLED");
+			if (queueStatus != null && queueStatus.equals("true")) {
+				try {
+					 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, userId, isPensionAdjustment);
+					 if(isPensionAdjustment == 1) {
+						 this.doPreInvoiceForAdjustments(preInvoice, userId, queueStatus);
+					 }
+				} catch(Exception e) {
+					preInvoice = this.preInvoice(batchId, userId, isPensionAdjustment, queueStatus);
+				}
+			} else {
+				preInvoice = this.preInvoice(batchId, userId, isPensionAdjustment, queueStatus);
+			}
+		} else {
+			preInvoice = new PreInvoiceAuditDto();
+			preInvoice.setErrorList(errors);
+		}
+		
+		return preInvoice;
 	}
 	
 	

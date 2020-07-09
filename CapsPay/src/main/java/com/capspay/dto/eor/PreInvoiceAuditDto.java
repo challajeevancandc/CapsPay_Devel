@@ -3,6 +3,7 @@ package com.capspay.dto.eor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * @author apuppala
@@ -88,6 +89,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer clientParentId;
 	private String jobId;
 	private boolean isAutomated;
+	private List<String> errorList;
 	
 	
 	
@@ -642,4 +644,13 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setAutomated(boolean isAutomated) {
 		this.isAutomated = isAutomated;
 	}
+
+	public List<String> getErrorList() {
+		return errorList;
+	}
+
+	public void setErrorList(List<String> errorList) {
+		this.errorList = errorList;
+	}
+	
 }

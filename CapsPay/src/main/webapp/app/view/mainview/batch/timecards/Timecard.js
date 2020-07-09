@@ -646,6 +646,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				text : 'Timesheet Report',
 				handler : 'onTimeSheetReportBtnClick',
 				reference : 'onTimeSheetReportBtn'
+			},{
+				text : 'Approve/Pre-Invoice Batch',
+				handler : 'onApproveOrPreInvoiceBatchClick',
+				iconCls : 'x-fa fa-check-circle color-green small-btn-font-size',
+				hidden : true,
+				reference : 'tbApproveOrPreInvoiceBatchBtn'
+			}, {
+				xtype : 'button',
+				text : 'Un-Consolidate',
+				reference : 'btnUnConsolidate',
+				hidden : true,
+				handler : 'onUnConsolidateBtnClick'
 			}]
 		}],
 
