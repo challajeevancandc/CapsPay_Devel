@@ -24,9 +24,9 @@ CREATE TABLE [CapsPay].[Rp_Report_Audit]
 [Project_Id] [int] NULL,
 [Batch_Id] [bigint] NULL,
 [Is_Error] [bit] NULL CONSTRAINT [DF_Rp_Report_Audit_Is_Error] DEFAULT ((0))
-) ON [PRIMARY]
+) ON [Partition_By_Year_PS] ([Created_On])
 GO
-ALTER TABLE [CapsPay].[Rp_Report_Audit] ADD CONSTRAINT [PK_Rp_Report_Audit] PRIMARY KEY CLUSTERED  ([Report_Audit_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Rp_Report_Audit] ADD CONSTRAINT [PK_Rp_Report_Audit] PRIMARY KEY NONCLUSTERED  ([Report_Audit_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Batch_Id_Is_Error] ON [CapsPay].[Rp_Report_Audit] ([Batch_Id], [Is_Error]) INCLUDE ([File_Name], [Report_Audit_Id], [Report_Complete_Datetime], [Report_Name_Id]) ON [PRIMARY]
 GO
@@ -43,4 +43,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Security_User_Id_Is_User_Viewable_Remove_Datetime] ON [CapsPay].[Rp_Report_Audit] ([Security_User_Id], [Is_User_Viewable], [Remove_Datetime]) INCLUDE ([Batch_Id], [Build_Elap_Time], [Created_On], [Eor_Id], [File_Ext], [File_Name], [Invoice_Group_Id], [Is_Crystal], [Is_Error], [Is_Pdf_Only], [Project_Id], [Report_Audit_Id], [Report_Complete_Datetime], [Report_Group_Id], [Report_Id], [Report_Name_Id], [Report_Params], [Report_Submit_Type], [Viewed_Count], [Viewed_Datetime], [Viewer_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Remove_Datetime_Report_Name_Id] ON [CapsPay].[Rp_Report_Audit] ([Remove_Datetime],[Report_Name_Id])
+GO
+CREATE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Created_On] ON [CapsPay].[Rp_Report_Audit] ([Created_On]) ON [Partition_By_Year_PS] ([Created_On])
 GO
