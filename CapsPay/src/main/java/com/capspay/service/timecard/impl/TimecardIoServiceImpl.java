@@ -673,7 +673,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
-				    		htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Gross");
+				    		htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Gross "+tcg.getPayTypeCode()+" Pay Type");
 				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 				    		tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());

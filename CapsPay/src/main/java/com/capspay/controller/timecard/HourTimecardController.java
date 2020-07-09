@@ -162,10 +162,10 @@ public class HourTimecardController extends ErrorHandlingController {
 					}
 				}
 				 //calculateEmployeeFringes = true;
-				htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Calculate Employee Fringes");
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
+					htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Accur Payout Fringes");
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
@@ -173,6 +173,7 @@ public class HourTimecardController extends ErrorHandlingController {
 						hourTimecardDto.setFringeStatus("fringeWarnings");
 					}
 				} else {
+					htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Calculate Timecard Fringes");
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");

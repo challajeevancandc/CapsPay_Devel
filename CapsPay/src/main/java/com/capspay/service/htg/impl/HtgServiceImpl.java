@@ -3840,7 +3840,7 @@ public class HtgServiceImpl implements HtgService
 		htgLog.setTimecardHeaderId(timeCardId);
 		htgLog.setProcessStartTime(DateUtil.getFullDate());
 		htgLog.setProcessType(processType);
-		htgLog.setCreateUser(createUser);
+		htgLog.setCreatedBy(createUser);
 		htgCalculationDao.saveHtgLog(htgLog);		
 	}
 
