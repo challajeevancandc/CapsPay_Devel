@@ -581,7 +581,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				htgDetails.getMpRules().put(tcd.getGridDate(), loadMpRuleDetails(tch, htgDetails, tcd));
 
 				// Load NP rule
-				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load MP Rule");
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load NP Rule");
 				if ((TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())
 						|| TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))
 						&& (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0

@@ -35,7 +35,7 @@ public class HtgTimecardLog implements Serializable {
 	private Date processStartTime;
 
 	@Column(name = "Created_By")
-	private Integer createUser;
+	private Integer createdBy;
 
 	public Integer getHtgTimecardLogId() {
 		return htgTimecardLogId;
@@ -77,12 +77,11 @@ public class HtgTimecardLog implements Serializable {
 		this.processStartTime = processStartTime;
 	}
 
-	public Integer getCreateUser() {
-		return createUser;
+	public Integer getCreatedBy() {
+		return createdBy;
 	}
 
-	public void setCreateUser(Integer createUser) {
-		this.createUser = createUser;
-	}
-    
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}    
 }

@@ -398,10 +398,10 @@ public class TimecardController extends ErrorHandlingController {
 									htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Process CrewTimecard");
 									timecardService.processCrewTimecard(userId, crewTimecardDto);
 									if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
-										htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Save/Update OnedaySag");
+										htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "one day sag compute process starts");
 										resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
 									} else {
-										htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Save/Update CrewTimecard");
+										htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "crew tc compute process starts");
 										resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
 									}
 								}
@@ -457,7 +457,7 @@ public class TimecardController extends ErrorHandlingController {
 							// Calculate fringes
 							Integer result = -1;
 							if (crewTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-								htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Calculate Timecard Fringes");
+								htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Accur payout Fringes");
 								result = fringeService.calculateTimeCardFringes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), true, false);
 								if (result < 0) {
 									isErrored = true;
@@ -481,6 +481,7 @@ public class TimecardController extends ErrorHandlingController {
 							hourTimecardDto.setTotalGross(crewTimecardDto.getTotalEmployeeGross());
 							htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "Calculate Htg Deductions");
 							htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+							htgService.updateHtgLogTimecardHeader(crewTimecardDto.getTimecardHeaderId(), batchId, userId);
 						}
 					} 
 				}

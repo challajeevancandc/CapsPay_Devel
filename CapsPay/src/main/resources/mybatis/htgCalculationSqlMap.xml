@@ -1294,7 +1294,7 @@
 	<update id="updateHtgLogTimecardHeader" parameterType="java.util.Map">		
 		UPDATE CapsPay.Tc_Htg_Timecard_Log
 				 SET    Timecard_Header_Id = #{timecardHeaderId}
-				 WHERE  Timecard_Header_Id IS NULL OR Timecard_Header_Id = 0
+				 WHERE  (Timecard_Header_Id IS NULL OR Timecard_Header_Id = 0)
 				 AND    Batch_Id = #{batchId}
 				 AND    Created_By = #{updateUser};
     </update>
