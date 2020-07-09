@@ -101,7 +101,7 @@ AS
 		 BEGIN
 		INSERT  INTO  #tmp_ig_list_all
 		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0
-		  AND Ig.file_reference_id IS NULL AND Ig.is_ready_to_push_fms=1
+		  AND Ig.file_reference_id IS NULL AND Ig.is_ready_to_push_fms=1 AND Ig.Sent_To_GL < CAST(CAST(GETDATE() AS DATE) AS DATETIME)
 		  END;
 		END;
 	ELSE
