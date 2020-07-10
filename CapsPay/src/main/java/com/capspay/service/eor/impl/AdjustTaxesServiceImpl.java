@@ -32,6 +32,7 @@ import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.model.eor.EorTax;
 import com.capspay.model.gtn.Payment;
+import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.AdjustTaxesService;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.gtn.impl.GtnServiceHelper;
@@ -40,7 +41,7 @@ import com.capspay.utils.DateUtil;
 
 @Service(value = "adjustTaxesService")
 @Transactional
-public class AdjustTaxesServiceImpl implements AdjustTaxesService {
+public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility implements AdjustTaxesService {
 
     private static final Logger logger = LoggerFactory.getLogger(AdjustBillingServiceImpl.class);
 
@@ -123,7 +124,9 @@ public class AdjustTaxesServiceImpl implements AdjustTaxesService {
 
 				// Determine the delta amount and update the ps_eor_tax rows
 				for (EorTaxDto taxRow : paySheetList.get(paySheetId)) {
-					deltaAmount = deltaAmount.add(taxRow.getAmount().subtract(taxRow.getChangedAmount()));
+					EorTax et = new EorTax();
+					et = getEntityById(EorTax.class, taxRow.getEorTaxId());
+					deltaAmount = deltaAmount.add(taxRow.getAmount().subtract(et.getAmount()));
 					taxRow.setAmount(taxRow.getAmount());
 				    taxRow.setUpdateUser(updateUser);
 					BeanUtils.copyProperties(taxRow, eorTax);
