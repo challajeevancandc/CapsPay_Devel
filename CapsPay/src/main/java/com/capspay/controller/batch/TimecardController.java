@@ -383,6 +383,17 @@ public class TimecardController extends ErrorHandlingController {
 						if (crewTimecardDto.getIsHomeState() == 1) {
 							crewTimecardDto.setLocationCode(HOMESTATE);
 						}
+						if (crewTimecardDto.getTimecardType() != null && crewTimecardDto.getTimecardType().equals("HRC")) {
+							Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
+							if (isHomePlanContract !=null && isHomePlanContract == 0) {
+								Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
+										crewTimecardDto.getEorEmployeeId());
+								if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
+									timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+								}
+							}
+							
+						}
 						// should not compute negative timecards
 						// No need to compute hour cards
 						crewTimecardDto.setIsCalcError(0);
