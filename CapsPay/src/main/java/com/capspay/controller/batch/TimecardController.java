@@ -383,7 +383,9 @@ public class TimecardController extends ErrorHandlingController {
 						if (crewTimecardDto.getIsHomeState() == 1) {
 							crewTimecardDto.setLocationCode(HOMESTATE);
 						}
+
 						if (crewTimecardDto.getTimecardType() != null && crewTimecardDto.getTimecardType().equals("HRC")) {
+							resultCrewTimecardDto = new CrewTimecardHeaderDto();
 							Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
 							if (isHomePlanContract !=null && isHomePlanContract == 0) {
 								Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
