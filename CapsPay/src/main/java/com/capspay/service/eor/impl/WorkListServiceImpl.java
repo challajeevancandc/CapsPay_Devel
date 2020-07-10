@@ -28,13 +28,13 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("WorkListServiceImpl -> getWorkList");
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
 		try {
-			if (batchStatus.isEmpty()) {
+			if (batchStatus != null && batchStatus.isEmpty()) {
 				batchStatus = null;
 			}
-			if (fromDueDate.isEmpty()) {
+			if (fromDueDate != null && fromDueDate.isEmpty()) {
 				fromDueDate = null;
 			}
-			if (toDueDate.isEmpty()) {
+			if (toDueDate != null && toDueDate.isEmpty()) {
 				toDueDate = null;
 			}
 			workListDto = this.workListDao.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
