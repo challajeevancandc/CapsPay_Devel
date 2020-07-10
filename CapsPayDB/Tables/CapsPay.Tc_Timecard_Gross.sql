@@ -132,7 +132,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Timecard_Header_Id_Is_Taxable_Is
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Gross_Timecard_Header_Id_Timecard_Day_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Gross] ([Timecard_Header_Id], [Timecard_Day_Id], [Is_Deleted]) ON [Partition_By_Year_PS] ([Updated_On])
 GO
-CREATE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Updated_On] ON [CapsPay].[Tc_Timecard_Gross] ([Updated_On]) ON [Partition_By_Year_PS] ([Updated_On])
+CREATE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Updated_On] ON [CapsPay].[Tc_Timecard_Gross] ([Updated_On]) ON [PartitionByYearPS] ([Updated_On])
 GO
 CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Tc_Fringe_Payout_Id ON [CapsPay].[Tc_Timecard_Gross] ([Tc_Fringe_Payout_Id]) ON [PRIMARY]
 GO
