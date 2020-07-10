@@ -25,9 +25,9 @@ CREATE TABLE [CapsPay].[Ps_Eor_Tax]
 [Timecard_Header_Void_Id] [bigint] NULL,
 [Is_Courtesy_Tax] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Courtesy_Tax] DEFAULT ((0)),
 [Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Tax_Relief] DEFAULT ((0))
-) ON [Partition_By_Year_PS] ([Updated_On])
+) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Ps_Eor_Tax] ADD CONSTRAINT [PK_Ps_Eor_Tax] PRIMARY KEY NONCLUSTERED  ([Ps_Eor_Tax_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Ps_Eor_Tax] ADD CONSTRAINT [PK_Ps_Eor_Tax] PRIMARY KEY CLUSTERED  ([Ps_Eor_Tax_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Is_Deleted] ON [CapsPay].[Ps_Eor_Tax] ([Is_Deleted]) INCLUDE ([Amount], [Amount_Calculated_On], [Orig_Pay_Year_Month], [State], [Tax_Type_Id], [Taxable_Amount]) ON [PRIMARY]
 GO
@@ -54,8 +54,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Eor_Tax_Timecard_Header_Id_Tax_Rate_Is_Deleted_Tax_Type_Id] ON [CapsPay].[Ps_Eor_Tax] ([Timecard_Header_Id], [Tax_Rate], [Is_Deleted], [Tax_Type_Id]) INCLUDE ([Ps_Eor_Tax_Id], [Tax_Type]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX IX_Ps_Eor_Tax_Timecard_Header_Void_Id ON [CapsPay].[Ps_Eor_Tax] ([Timecard_Header_Void_Id]) ON [PRIMARY]
-GO
-CREATE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Updated_On] ON [CapsPay].[Ps_Eor_Tax] ([Updated_On]) ON [Partition_By_Year_PS] ([Updated_On])
 GO
 ALTER TABLE [CapsPay].[Ps_Eor_Tax] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type] FOREIGN KEY ([Tax_Type_Id]) REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
 GO

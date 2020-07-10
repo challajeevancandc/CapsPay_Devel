@@ -122,9 +122,7 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Project_Contract_Type_Id] ON [CapsPay].[Cl_Proj
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Project] ([Is_Active], [Is_Deleted]) INCLUDE ([Proj_Name]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [Ix_Cl_Project_Is_Deleted] ON [CapsPay].[Cl_Project] ([Is_Deleted]) INCLUDE ([Am_Job_Num], [Budget_Type_Id], [Client_Id], [Client_Prod_Job_Num_Id], [Contract_Type_Id], [Cost_Group_Id], [Job_Number], [Pay_Frequency], [Proj_Name], [Project_Category_Id], [Project_Id], [Project_Special_Rule_Id], [Report_Group_Id], [Signatory_Number], [Tracking_Key_Set_Id], [Wc_Group_Id], [Wcomp_Type_Code]) ON [PRIMARY]
-GO
-CREATE NONCLUSTERED INDEX [IX_Cl_Project_Is_Deleted_Client_ID] ON [CapsPay].[Cl_Project] ([Is_Deleted]) INCLUDE ([Client_Id], [Pay_Frequency]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [Ix_Cl_Project_Is_Deleted] ON [CapsPay].[Cl_Project] ([Is_Deleted]) INCLUDE ([Am_Job_Num], [Budget_Type_Id], [Client_Id], [Client_Prod_Job_Num_Id], [Contract_Type_Id], [Cost_Group_Id], [Job_Number], [Proj_Name], [Project_Category_Id], [Project_Id], [Project_Special_Rule_Id], [Report_Group_Id], [Signatory_Number], [Tracking_Key_Set_Id], [Wc_Group_Id], [Wcomp_Type_Code]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Proj_Name] ON [CapsPay].[Cl_Project] ([Proj_Name]) ON [PRIMARY]
 GO

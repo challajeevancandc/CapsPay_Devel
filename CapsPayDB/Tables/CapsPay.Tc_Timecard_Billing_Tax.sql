@@ -36,15 +36,13 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Tax]
 [Updated_By] [int] NULL,
 [Temp_Id] [bigint] NULL,
 [Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Tc_Timecard_Billing_Tax_Is_Tax_Relief] DEFAULT ((0))
-) ON [Partition_By_Year_PS] ([Updated_On])
+) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] ADD CONSTRAINT [PK__Timecard_Billing_Tax_Timecard_Billing_Tax_Id] PRIMARY KEY NONCLUSTERED  ([Timecard_Billing_Tax_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] ADD CONSTRAINT [PK__Tc_Timec__B159845FF8F4453F] PRIMARY KEY CLUSTERED  ([Timecard_Billing_Tax_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Is_Deleted]) INCLUDE ([Amount], [Amount_Billed_On], [Tax_Type_Id], [Taxable_Amount], [Timecard_Header_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Timecard_Header_Id], [Is_Deleted]) INCLUDE ([Amount], [Amount_Billed_On], [Calc_By], [Client_Prod_Job_Num_Id], [Country], [Created_On], [Description], [Is_Flat], [Schedule_Occupation_Id], [State], [Tax_Rate], [Tax_Type_Id], [Taxable_Amount], [Temp_Id], [Timecard_Billing_Tax_Id], [Tk_Work_State], [Tk1_Val], [Tk1_Val_Fringe], [Tk10_Val], [Tk2_Val], [Tk3_Val], [Tk4_Val], [Tk5_Val], [Tk6_Val], [Tk7_Val], [Tk8_Val], [Tk9_Val], [Update_Count], [Updated_By], [Updated_On], [Work_Date], [Work_State]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Tk1_Val_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Timecard_Header_Id], [Tk1_Val], [Is_Deleted]) INCLUDE ([Description], [Schedule_Occupation_Id], [Tax_Type], [Tax_Type_Id], [Timecard_Billing_Tax_Id], [Work_Date], [Work_State]) ON [PRIMARY]
-GO
-CREATE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Updated_On]) ON [Partition_By_Year_PS] ([Updated_On])
 GO

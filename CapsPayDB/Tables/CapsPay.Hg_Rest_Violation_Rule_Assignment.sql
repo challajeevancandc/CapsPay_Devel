@@ -24,8 +24,6 @@ CREATE TABLE [CapsPay].[Hg_Rest_Violation_Rule_Assignment]
 GO
 ALTER TABLE [CapsPay].[Hg_Rest_Violation_Rule_Assignment] ADD CONSTRAINT [PK_Hg_Rest_Violation_Rule_Assignment] PRIMARY KEY CLUSTERED  ([Hg_Rest_Violation_Rule_Assignment_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Rest_Violation_Rule_Assignment_Contract_Id_Is_Deleted_Union_Contract_Id_Schedule_Id_Schedule_Occupation_Id_Budget_Type_Id] ON [CapsPay].[Hg_Rest_Violation_Rule_Assignment] ([Contract_Id], [Is_Deleted], [Union_Contract_Id], [Schedule_Id], [Schedule_Occupation_Id], [Budget_Type_Id]) ON [PRIMARY]
-GO
 ALTER TABLE [CapsPay].[Hg_Rest_Violation_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Rest_Violation_Rule_Assignment_Budget_Type_Id_Cl_Budget_Type] FOREIGN KEY ([Budget_Type_Id]) REFERENCES [CapsPay].[Cl_Budget_Type] ([Budget_Type_Id])
 GO
 ALTER TABLE [CapsPay].[Hg_Rest_Violation_Rule_Assignment] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Rest_Violation_Rule_Assignment_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
