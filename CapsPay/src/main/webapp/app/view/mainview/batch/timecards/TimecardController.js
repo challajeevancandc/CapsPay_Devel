@@ -761,6 +761,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				};
 				me.lookupReference('bottomToolbar').setDisabled(true);
 				me.preInvoiceAjaxRequest(paramsObject, "gtnController/performPreInvoice");
+				
 			}
 		}
 	},
@@ -831,6 +832,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						}
 					});
+					me.checkBatchProcessed(result.invoiceGroupId);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -3161,6 +3163,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									}
 								}
 							});
+							me.checkBatchProcessed(result.invoiceGroupId);
 						} catch (ex) {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
@@ -3336,6 +3339,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 		
 	},
+	
+	checkBatchProcessed : function(invoiceGroupId){
+		var me = this;
+		var data =Helper.getInvoicesStatus(invoiceGroupId);
+		if(invoiceGroupId){
+			for(var j=0; j < data.length; j++) {
+				var invoiceStatus = data[j].status;
+				var invoiceGrpId = data[j].invoiceGroupId;
+				if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
+						invoiceStatus.toUpperCase() == 'ERRORED' ){
+					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+					if (timecardView != undefined) {
+						var timecardController = timecardView.getController();
+						timecardController.getTimecardList();
+						// Ext.MessageBox.hide();
+						timecardController.setButtonsDisabled();
+					}
+					return;
+				}
+			}
+		}
+		setTimeout(function() {
+			me.checkBatchProcessed(invoiceGroupId);
+		}, 20000);
+
+	},
+
+	
 	reloadGrid : function(grid, form) {
 		grid.getStore().load();
 	}
