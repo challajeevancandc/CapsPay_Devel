@@ -11,10 +11,6 @@ CREATE TABLE [CapsPay].[Hg_Union_Contract]
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract] ADD CONSTRAINT [PK_Hg_Union_Contract] PRIMARY KEY CLUSTERED  ([Union_Contract_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Contract_Id_Is_Deleted] ON [CapsPay].[Hg_Union_Contract] ([Contract_Id], [Is_Deleted]) ON [PRIMARY]
-GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Contract_Id_Union_Local_Id_Is_Deleted] ON [CapsPay].[Hg_Union_Contract] ([Contract_Id], [Union_Local_Id], [Is_Deleted]) ON [PRIMARY]
-GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Union_Local_Id_Ax_Union_Local] FOREIGN KEY ([Union_Local_Id]) REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])

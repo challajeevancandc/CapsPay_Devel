@@ -95,10 +95,6 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Deleted] ON [CapsPay]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Pay_Date], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Group_Id], [Eor_Id], [Bank_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Status] ON [CapsPay].[Pr_Invoice_Group] ([Status], [Is_Sent_To_Accounting], [Is_Deleted], [Is_ACH_Debit], [Is_Invoice_Locked_For_ACH_Debit]) ON [PRIMARY]
-GO
-CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Status_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Status], [Is_Sent_To_Accounting], [Is_Deleted], [Is_ACH_Debit], [Is_Invoice_Locked_For_ACH_Debit]) ON [PRIMARY]
-GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Bank_Dd_Id_Aa_Bank] FOREIGN KEY ([Bank_Dd_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Bank_Id_Aa_Bank] FOREIGN KEY ([Bank_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
