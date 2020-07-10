@@ -89,7 +89,7 @@ public class AutomateInvoicePacketsService {
 				throw new AuthenticationException();
 			}
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
-					null, null, null, null, null, null, null, null, null, 0, 1000, 1);
+					null, null, null, null, null, null, null, null, null, 0, 10000, 1);
 			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
 					invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse);
