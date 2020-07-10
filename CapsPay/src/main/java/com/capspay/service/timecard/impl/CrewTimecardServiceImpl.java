@@ -536,7 +536,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardService.insertHtgMessages(timecardMessageList);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, homeStateDto.getErrorMessage()));
 		}
-		if(crewTimecardDto != null && crewTimecardDto.getTimecardTypeId() != 2) {
+		if(crewTimecardDto != null && crewTimecardDto.getTimecardTypeId() != null && crewTimecardDto.getTimecardTypeId() != 2) {
 			Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
 			if (isHomePlanContract !=null && isHomePlanContract == 0) {
 				Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
