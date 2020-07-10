@@ -1176,7 +1176,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardMessage.setBatchId(batchId);
 		timecardMessage.setComputeMessage("Employee was paid under home plan contract before for this union, please verify the contract.");
 		timecardMessage.setTimecardHeaderId(timecardHeaderId);
-		timecardMessage.setSeverity("E");
+		timecardMessage.setSeverity("W");
 		timecardMessage.setUpdateUser(updateUser);
 		timecardMessage.setDeleted(0);
 		timecardMessage.setCreatedOn(DateUtil.getFullDate());			

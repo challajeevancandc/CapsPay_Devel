@@ -112,18 +112,6 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			
-			if(crewTimecardHeaderDto != null && crewTimecardHeaderDto.getTimecardTypeId() != 2) {
-				Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardHeaderDto.getContractId());
-				if (isHomePlanContract !=null && isHomePlanContract == 0) {
-					Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardHeaderDto.getUnionLocalId(),
-							crewTimecardHeaderDto.getEorEmployeeId());
-					if (isHomePlanPaid != null && isHomePlanPaid == 1) {
-						timecardIoService.insertTimecardMessage(crewTimecardHeaderDto.getBatchId(),crewTimecardHeaderDto.getTimecardHeaderId(),crewTimecardHeaderDto.getUpdateUser());
-						crewTimecardHeaderDto.getMessageList().add(new MessageDto(1, "Employee was paid under home plan contract before for this union, please verify the contract. "));
-					}
-				}
-			}
-			
 			Integer result = -1;
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
