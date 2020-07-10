@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -155,8 +156,8 @@ public class HourTimecardController extends ErrorHandlingController {
 					Integer isHomePlanPaid = timecardService.getHomePlanContract(hourTimecardDto.getUnionLocalId(),
 							hourTimecardDto.getEorEmployeeId());
 					if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
-						hourTimecardDto.setIsHomePlan(isHomePlanPaid);
 						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
+						hourTimecardDto.setMessage("Employee was paid under home plan contract before for this union, please verify the contract. ");
 					}
 				}
 				 //calculateEmployeeFringes = true;
