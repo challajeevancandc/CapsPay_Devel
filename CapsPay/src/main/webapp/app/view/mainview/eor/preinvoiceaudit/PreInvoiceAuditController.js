@@ -50,12 +50,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		});
 		// disable the buttons
 		me.enableDisablebuttons(null);
-		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		
-		if (timecardView != undefined) {
-			var timecardController = timecardView.getController();
-			timecardController.getTimecardList();
-		}
 		me.checkInvoicesProcessed();
 	},
 	onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
