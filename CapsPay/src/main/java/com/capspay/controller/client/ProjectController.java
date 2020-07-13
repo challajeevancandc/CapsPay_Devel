@@ -5,6 +5,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -36,6 +37,9 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@Autowired
 	CreateOrgService createOrgService;
+	
+	@Autowired
+	Environment environment;
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -106,6 +110,7 @@ public class ProjectController extends ErrorHandlingController {
 	ProjectDto saveOrUpdateProject(@RequestBody ProjectDto projectDto) throws Exception {
 		logger.info("projectController -> saveOrUpdateProject");
 		try {
+			projectDto = encodeClass(ProjectDto.class, projectDto);
 			if(projectDto.getIsLatestContractType()== 1 && !projectDto.getIsAdmin()) {
 				Integer isSentToGL = projectService.isSentToGLProject(projectDto.getProjectId(),projectDto.getPrevContractTypeId());
 				if(isSentToGL != null && isSentToGL == 1) {
@@ -114,10 +119,10 @@ public class ProjectController extends ErrorHandlingController {
 					return projectDto;
 				}
 			}
-			projectDto = encodeClass(ProjectDto.class, projectDto);
 			projectDto = projectService.saveOrUpdateProject(projectDto);
 			try {
-				if(projectDto.getProjectOrgId() == null || projectDto.getProjectOrgId() == 0) {
+				Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+				if (invoiceStatus && (projectDto.getProjectOrgId() == null || projectDto.getProjectOrgId() == 0)) {
 					FileDataVO fileDataVO = new FileDataVO();
 					fileDataVO.setClientId(projectDto.getClientId());
 					fileDataVO.setClientName(projectDto.getClientName());

@@ -169,8 +169,12 @@ public class GtnController  extends ErrorHandlingController {
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 			Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
-			String result = getFmsFileData(preInvoiceAuditDto.getInvoiceGroupId().intValue());
-			if (isSent != null && isSent == 1 && result != null) {
+			String result = null;
+			Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+			if(invoiceStatus) {
+				result = getFmsFileData(preInvoiceAuditDto.getInvoiceGroupId().intValue());
+			}
+			if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
 				return result;
 			} else {
 				if (queueStatus != null && queueStatus.equals("true")) {
@@ -336,8 +340,12 @@ public class GtnController  extends ErrorHandlingController {
 			return map;
 		}
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
-		Map<String, Object> result = getFMSUploadURL(invoiceGroupId);
-		if (isSent != null && isSent == 1 && result != null) {
+		Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+		Map<String, Object> result = null;
+		if(invoiceStatus) {
+			result = getFMSUploadURL(invoiceGroupId);
+		}
+		if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
 			return result;
 		} else {
 			if (isFinalized == 0) {
