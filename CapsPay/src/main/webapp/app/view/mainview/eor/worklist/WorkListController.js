@@ -233,7 +233,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	onClearBtnClick : function() {
 		var me = this;
-		me.getStore('workListDetails').removeAll();
+		var store = me.getStore('workListDetails'); 
+		store.proxy.extraParams = {};
+		store.removeAll();		
 		me.lookupReference('panelWorkListSearch').reset();
 	},
 	
