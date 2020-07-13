@@ -297,7 +297,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'dueDate'
 		}, {
-			text : 'Batch Arrival Date',
+			text : 'Batch Arrival Time',
 			width : 100,
 			hidden : false,
 			dataIndex : 'batchArrivalDate'
