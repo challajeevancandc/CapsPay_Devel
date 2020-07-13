@@ -235,8 +235,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		var store = me.getStore('workListDetails'); 
 		store.proxy.extraParams = {};
-		store.removeAll();		
+		store.removeAll();
 		me.lookupReference('panelWorkListSearch').reset();
+		me.refreshClientList(true);
 	},
 	
 	onRefreshBtnClick : function() {
