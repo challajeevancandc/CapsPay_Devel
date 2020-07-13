@@ -698,9 +698,9 @@ AS
                  tcha.void_type
       INTO       #tmpscrchk
       FROM       #tmpscrkeysps
-      LEFT JOIN  Capspay.Ps_Pay_Sheet sheetReissue ON Sheetreissue.pay_sheet_reprint_id = #tmpscrkeysps.pay_sheet_id
-                                                      AND Sheetreissue.is_deleted = 0
-      INNER JOIN Capspay.Ps_Payment payment ON COALESCE(Sheetreissue.pay_sheet_id, #tmpscrkeysps.pay_sheet_id) = Payment.pay_sheet_id
+      --LEFT JOIN  Capspay.Ps_Pay_Sheet sheetReissue ON Sheetreissue.pay_sheet_reprint_id = #tmpscrkeysps.pay_sheet_id
+      --                                                AND Sheetreissue.is_deleted = 0
+      INNER JOIN Capspay.Ps_Payment payment ON #tmpscrkeysps.pay_sheet_id = Payment.pay_sheet_id
                                                AND Payment.is_deleted = 0
       LEFT JOIN  Capspay.Tc_Timecard_Header tch ON Payment.timecard_header_void_id = Tch.timecard_header_id
                                                    AND Tch.is_deleted = 0
