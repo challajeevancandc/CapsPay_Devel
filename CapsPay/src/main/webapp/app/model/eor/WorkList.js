@@ -46,12 +46,7 @@ Ext.define('CapsPay.model.eor.WorkList', {
 		}
 	}, {
 		name : 'batchArrivalDate',
-		type : 'date',
-		convert : function(v, record) {
-			if (v != null) {
-				return Ext.util.Format.date(new Date(record.data.batchArrivalDate), Helper.getDefaultDateFormat());
-			}
-		}
+		type : 'string'
 	}, {
 		name : 'workStartDate',
 		type : 'date',
