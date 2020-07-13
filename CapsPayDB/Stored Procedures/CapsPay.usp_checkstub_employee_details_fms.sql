@@ -76,8 +76,10 @@ AS
             LEFT JOIN CapsPay.Aa_Tca_Hierarchy AS tca ON tca.cc_prodco = cl.cc_prodco
 			INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
 			INNER JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+			LEFT JOIN CapsPay.Ps_Pay_Sheet ops ON ops.Pay_Sheet_Reprint_Id = ps.Pay_Sheet_Id AND ops.Is_Deleted=0
             WHERE       ig.Is_Sent_To_Accounting = 1
                        AND ps.is_deleted = 0
+					   AND ops.Pay_Sheet_Id IS NULL
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
 					   AND ps.Check_Number IS NOT NULL
