@@ -28,7 +28,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnAujustDeductions').disable();
 					me.lookupReference('btnAdjustBilling').disable();
 					me.lookupReference('btnNotes').enable();
-					me.lookupReference('uploadFileRef').enable();
+					me.lookupReference('uploadFileRef').disable();
 					me.lookupReference('holdFromGLBtn').disable();
 					
 				}
