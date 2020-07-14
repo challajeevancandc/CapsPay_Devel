@@ -45,6 +45,7 @@ public class GtnConstants {
 	public static final String STR_HOURS = "H";
 	public static final String GEORGIA = "GA";
 	public static final String MASSACHUSETTS = "MA";
+	public static final String MONTANA = "MT";
 	public static final String NON_CITIZEN = "N";
 	public static final String CNTRY_CA = "CA";
 	public static final String CNTRY_CAN = "CAN";
