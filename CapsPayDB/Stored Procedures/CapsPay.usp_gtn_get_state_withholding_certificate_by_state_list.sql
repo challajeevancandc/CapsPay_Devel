@@ -47,10 +47,6 @@ AS
                                                                   AND CAST(W4_state.effective_date AS DATE) <= @P_Effective_Date
                                                                   AND W4_state.is_deleted = 0
           INNER JOIN Capspay.Pr_Tax_States tax_states ON W4_state.[state] = Tax_states.state_code
-		  INNER JOIN SymmetryTaxes..jurisdiction_parms stjp ON stjp.internalParmName = w4_state.Internal_Param_Name
-														AND stjp.stateAbbrev = @P_State
-														AND  stjp.taxEffectiveDate <= @P_Effective_Date
-														AND stjp.taxterminationdate > @P_Effective_Date
           WHERE      Eor_emp.eor_employee_id = @P_Eor_Employee_Id
                      AND (W4_state.eor_employee_w4_state_id IS NULL
                            OR W4_state.eor_employee_w4_state_id = (SELECT W4_state2.eor_employee_w4_state_id
@@ -136,10 +132,6 @@ AS
                                                                       OR Sym.internalparmname = 'DEPENDENTS') -- AL
                                                                 AND Sym.taxactivationdate <= @P_Effective_Date
                                                                 AND Sym.taxterminationdate > @P_Effective_Date
-                INNER JOIN SymmetryTaxes..jurisdiction_parms stjp ON stjp.internalParmName = sym.internalparmname
-																AND stjp.stateAbbrev = @P_State
-																AND stjp.taxEffectiveDate <= @P_Effective_Date
-																AND stjp.taxTerminationDate > @P_Effective_Date
 				WHERE      Eor_emp.eor_employee_id = @P_Eor_Employee_Id
                            AND W4_fed.eor_employee_w4_fed_id = (SELECT Eor_Employee_W4_Fed_Id FROM #emp_fed_id)
 
@@ -168,10 +160,6 @@ AS
                       INNER JOIN CapsPay.Symmetry_Taxes_State_Parms w4_state ON W4_state.stateabbrev = @P_State
                                                                            AND W4_state.taxactivationdate <= @P_Effective_Date
                                                                            AND W4_state.taxterminationdate > @P_Effective_Date
-                      INNER JOIN SymmetryTaxes..jurisdiction_parms stjp ON stjp.internalParmName = w4_state.internalparmname
-																	AND stjp.stateAbbrev = @P_State
-																	AND stjp.taxEffectiveDate <= @P_Effective_Date
-																	AND stjp.taxTerminationDate > @P_Effective_Date
 					  WHERE      Eor_emp.eor_employee_id = @P_Eor_Employee_Id
 
                       --  return rows
