@@ -740,7 +740,8 @@ public class GtnServiceHelper {
 								//This will generate a "zero" row for Registered Corps as well as regular rows for Unregistered Corps
 								if (nonSymmetryTax.getTaxType().endsWith(GtnConstants.TAX_SIT_CORP_END) 
 										&& !state.equals(GtnConstants.GEORGIA) 
-										&& !state.equals(GtnConstants.MASSACHUSETTS) 
+										&& !state.equals(GtnConstants.MASSACHUSETTS)
+										&& !state.equals(GtnConstants.MONTANA)
 										&& !getStateUnregisteredCorp(state, gtnData.getStateUnregisteredCorps())) {
 									//GA & MA Corps always have SWT
 									taxable = BigDecimal.ZERO;
