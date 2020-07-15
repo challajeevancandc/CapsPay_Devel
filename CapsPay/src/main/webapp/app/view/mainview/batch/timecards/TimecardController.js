@@ -2936,7 +2936,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbComputeBatchBtn').show();
 		}
 		
-		if (batchStatus.toUpperCase() == "INVOICED" && Permission.isUserAuthorized("PcWorkBatch", null) && Permission.isUserAuthorized("PcWorkBatchPreInv", null) && !Helper.isClientUser()) {
+		if (batchStatus.toUpperCase() == "INVOICED" && (Permission.isUserAuthorized("PreInvAudit",null) || Permission.getIsMasterAdmin())) {
 			me.lookupReference('btnUnConsolidate').show();
 		} else {
 			me.lookupReference('btnUnConsolidate').hide();
@@ -3294,7 +3294,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 											}
 										});
 									} else {
-										me.batchStatusUpdate("ReOpen", null);
 										var invoiceGroupId =timecardDetail.invoiceGroupId;
 										var msg = "Invoice Group " + invoiceGroupId + " has been unconsolidated";
 										Ext.Msg.show({
