@@ -31,7 +31,12 @@ AS
                    proj.Project_Id AS projectId,
                    proj.Proj_Name AS projectName,
                    pb.Due_Date AS dueDate,
-                   pb.Arrival_Date_Time AS batchArrivalDate,
+				   CASE
+                        WHEN ofc.Office_Abrev = 'NY' THEN
+                          format(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Date_Time)), 'yyyy-MM-dd HH:mm:ss')
+                        ELSE
+                          format(pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss')
+                      END AS batchArrivalDate,
                    pb.Work_Start_Date AS workStartDate,
                    CASE WHEN 0 = 1
                              AND pb.Is_Rxd_From_Client = 1
