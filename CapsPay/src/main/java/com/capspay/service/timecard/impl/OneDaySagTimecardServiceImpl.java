@@ -1332,6 +1332,28 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		BeanUtils.copyProperties(crewTimecardDto.getTimecardDayList().get(0), oneDaySagHeaderDto);
 		
+		SagExpenseDataDto sagExpenseDataDto = new SagExpenseDataDto();
+		// read Expenses
+		sagExpenseDataDto = oneDaySagTimecardDao.getSagExpenseDetails(oneDaySagHeaderDto.getTimecardHeaderId());
+		if (sagExpenseDataDto != null) {
+			oneDaySagHeaderDto.setAuto(sagExpenseDataDto.getAuto());
+			oneDaySagHeaderDto.setMileage(sagExpenseDataDto.getMileage());
+			oneDaySagHeaderDto.setMiles(sagExpenseDataDto.getMiles());
+			oneDaySagHeaderDto.setProps(sagExpenseDataDto.getProps());
+			oneDaySagHeaderDto.setWardrobe(sagExpenseDataDto.getWardrobe());
+		}
+		
+		SagExpenseDataDto otherPayDataDto = new SagExpenseDataDto();
+		// read Other Pay 
+		otherPayDataDto = oneDaySagTimecardDao.getOtherPayDetails(oneDaySagHeaderDto.getTimecardHeaderId());
+		if (otherPayDataDto != null) {
+			oneDaySagHeaderDto.setAdditionalSpot(otherPayDataDto.getAdditionalSpot());
+			oneDaySagHeaderDto.setAdjustment(otherPayDataDto.getAdjustment());
+			oneDaySagHeaderDto.setForeignUse(otherPayDataDto.getForeignUse());
+			oneDaySagHeaderDto.setIntegrationFee(otherPayDataDto.getIntegrationFee());
+			oneDaySagHeaderDto.setAllowance(otherPayDataDto.getAllowance());
+		}
+		
 		CrewTimecardDayDto timecardDay = crewTimecardDto.getTimecardDayList().get(0);
 		oneDaySagHeaderDto.setNegotiationRate(timecardDay.getPayRate());
 		oneDaySagHeaderDto.setStartOfWeek(timecardDay.getGridDate());
@@ -1379,7 +1401,12 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setSsn(crewTimecardDto.getSsn());
 		oneDaySagHeaderDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 		oneDaySagHeaderDto.setGuaranteeHours(crewTimecardDto.getGuaranteeHours());
-		
+		oneDaySagHeaderDto.setIsAuto(crewTimecardDto.getIsAuto());
+		oneDaySagHeaderDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+		oneDaySagHeaderDto.setAdjustment(timecardDay.getOtherAdjustment());
+		oneDaySagHeaderDto.setAllowance(timecardDay.getAllowance());
+		oneDaySagHeaderDto.setIsMakeUp(timecardDay.getIsMakeup());
+		oneDaySagHeaderDto.setIsPhotoDouble(timecardDay.getIsPhotoDouble());
 		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
