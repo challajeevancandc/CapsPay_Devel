@@ -1,0 +1,6 @@
+ -- Partition Function
+ 
+ CREATE PARTITION FUNCTION [Partition_By_Year_PF] ([datetime])
+ AS RANGE LEFT
+ FOR VALUES (N'2011-12-31 00:00:00.000', N'2018-12-31 00:00:00.000')
+ GO
