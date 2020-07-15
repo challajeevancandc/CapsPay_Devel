@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				layout : 'column',
 				items : [{
 					columnWidth : 1.0,
-					maxWidth : 400,
+					maxWidth : 500,
 					xtype : 'fieldcontainer',
 					layout : 'vbox',
 
