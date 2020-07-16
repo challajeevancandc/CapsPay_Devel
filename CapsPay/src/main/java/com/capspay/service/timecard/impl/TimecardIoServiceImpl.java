@@ -1156,7 +1156,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 	}
 
 	@Override
-	public void insertTimecardMessage(Long batchId, Long timecardHeaderId, Integer updateUser) throws Exception {
+	public void insertTimecardMessage(Long batchId, String  ssn,Long timecardHeaderId, Integer updateUser) throws Exception {
 		List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 		TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
 		timecardMessage.setBatchId(batchId);
@@ -1165,6 +1165,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardMessage.setSeverity("W");
 		timecardMessage.setUpdateUser(updateUser);
 		timecardMessage.setDeleted(0);
+		timecardMessage.setProcessType("HTG");	
+		timecardMessage.setSSN(ssn);
 		timecardMessage.setCreatedOn(DateUtil.getFullDate());			
 		timecardMessageList.add(timecardMessage);
 		timecardService.insertHtgMessages(timecardMessageList);

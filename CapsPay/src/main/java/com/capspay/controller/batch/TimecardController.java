@@ -391,7 +391,7 @@ public class TimecardController extends ErrorHandlingController {
 								Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
 										crewTimecardDto.getEorEmployeeId());
 								if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
-									timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+									timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getSsn(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
 								}
 							}
 							
@@ -442,7 +442,9 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
 									htgDto.setDeleted(0);
 									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
+									if(!(htgMessage.getMessage().equalsIgnoreCase("Employee was paid under home plan contract before for this union, please verify the contract. "))) {
 									messageList.add(htgDto);
+									}
 								}
 							}
 						}
