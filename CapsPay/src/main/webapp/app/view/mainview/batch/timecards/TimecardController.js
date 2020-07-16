@@ -14,6 +14,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	tempSSNCloneList : [],
 	cloneSSNTimecardList : [],
 	isPensionAdjustment : 0,
+	timecardData : null,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -2338,6 +2339,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					}
 					me.setButtonsForBatchType();
 					me.lookupReference('cloneTimecardBtn').disable();
+					me.timecardData = timecardDetail;
 				}
 				me.setButtonsDisabled();
 			});
@@ -3242,106 +3244,104 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		// Set header details
 		me.getCurrentBatchDetail(headerBatchId);
-		timecardDetailStore.load(function(records, operation, success) {
-			if (success) {
-				var timecardDetail = Ext.decode(operation._response.responseText);
-				if(timecardDetail.invoiceGroupId != null && !Ext.isEmpty(timecardDetail.invoiceGroupId) && timecardDetail.invoiceGroupId != 0){
-						var paramsObject = {
-							invoiceGroupId : timecardDetail.invoiceGroupId,
-							updateUser : Helper.getLoginUserId(),
-							procedureReturnCode : 0,
-							process : 'unConsolidate',
-							isAdmin : Permission.getIsMasterAdmin()
-						};
 
-						Ext.Ajax.setTimeout(6000000);
-						Ext.Ajax.request({
-							url : 'preInvoiceAuditController/unconsolidateInvoiceGroup',
-							timeout : 6000000,
-							method : 'POST',
-							params : paramsObject,
-							success : function(response) {
-								try {
-									var result = Ext.decode(response.responseText);
-									var batchId = Helper.getBatchId();
-									if (result.isFinalized == -2) {
-										msg = "Batch " + batchId + " is already Finalized, Cannot be Unconsolidate";
-										Ext.Msg.show({
-											title : 'Warning',
-											msg : msg,
-											buttons : Ext.Msg.OK,
-											icon : null,
-											fn : function(btn) {
-												if (btn === 'ok') {
-													me.onRefreshBtnClick();
-												} else {
-													return;
-												}
-											}
-										});
-									} else if (result.errorMessage != null) {
-										Ext.Msg.show({
-											title : 'Error',
-											msg : result.errorMessage,
-											buttons : Ext.Msg.OK,
-											icon : null,
-											fn : function(btn) {
-												if (btn === 'ok') {
-													me.onRefreshBtnClick();
-												} else {
-													return;
-												}
-											}
-										});
-									} else {
-										var invoiceGroupId =timecardDetail.invoiceGroupId;
-										var msg = "Invoice Group " + invoiceGroupId + " has been unconsolidated";
-										Ext.Msg.show({
-											title : 'Info',
-											msg : msg,
-											buttons : Ext.Msg.OK,
-											icon : null,
-											fn : function(btn) {
-												if (btn === 'ok') {
-													me.onRefreshBtnClick();
-													var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
-													if (preInvoiceView != undefined) {
-														var preInvoiceViewController = preInvoiceView.getController();
-														preInvoiceViewController.onRefreshBtnClick();
-													}
-													var batchesView = Ext.ComponentQuery.query('project-batches')[0];
-													if (batchesView != undefined) {
-														var batchesController = batchesView.getController();
-														Ext.MessageBox.hide();
-														batchesController.refreshGrid();
-													}
-												} else {
-													return;
-												}
-											}
-										});
-									}
+		var timecardDetail = me.timecardData;
+		if(timecardDetail && timecardDetail.invoiceGroupId != null && !Ext.isEmpty(timecardDetail.invoiceGroupId) && timecardDetail.invoiceGroupId != 0){
+				var paramsObject = {
+					invoiceGroupId : timecardDetail.invoiceGroupId,
+					updateUser : Helper.getLoginUserId(),
+					procedureReturnCode : 0,
+					process : 'unConsolidate',
+					isAdmin : Permission.getIsMasterAdmin()
+				};
 
-								} catch (ex) {
-									// Hide the progress bar upon success of operation
-									Ext.MessageBox.hide();
-									if (ex.Message) {
-										Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				Ext.Ajax.setTimeout(6000000);
+				Ext.Ajax.request({
+					url : 'preInvoiceAuditController/unconsolidateInvoiceGroup',
+					timeout : 6000000,
+					method : 'POST',
+					params : paramsObject,
+					success : function(response) {
+						try {
+							var result = Ext.decode(response.responseText);
+							var batchId = Helper.getBatchId();
+							if (result.isFinalized == -2) {
+								msg = "Batch " + batchId + " is already Finalized, Cannot be Unconsolidate";
+								Ext.Msg.show({
+									title : 'Warning',
+									msg : msg,
+									buttons : Ext.Msg.OK,
+									icon : null,
+									fn : function(btn) {
+										if (btn === 'ok') {
+											me.onRefreshBtnClick();
+										} else {
+											return;
+										}
 									}
-								}
-							},
-							failure : function(response) {
-								if (response.responseText) {
-									Ext.Msg.alert('Error', response.responseText);
-								} else {
-									//Ext.Msg.alert('Whoops', 'Something wrong happened!');
-								}
+								});
+							} else if (result.errorMessage != null) {
+								Ext.Msg.show({
+									title : 'Error',
+									msg : result.errorMessage,
+									buttons : Ext.Msg.OK,
+									icon : null,
+									fn : function(btn) {
+										if (btn === 'ok') {
+											me.onRefreshBtnClick();
+										} else {
+											return;
+										}
+									}
+								});
+							} else {
+								var invoiceGroupId =timecardDetail.invoiceGroupId;
+								var msg = "Invoice Group " + invoiceGroupId + " has been unconsolidated";
+								Ext.Msg.show({
+									title : 'Info',
+									msg : msg,
+									buttons : Ext.Msg.OK,
+									icon : null,
+									fn : function(btn) {
+										if (btn === 'ok') {
+											me.onRefreshBtnClick();
+											var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
+											if (preInvoiceView != undefined) {
+												var preInvoiceViewController = preInvoiceView.getController();
+												preInvoiceViewController.onRefreshBtnClick();
+											}
+											var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+											if (batchesView != undefined) {
+												var batchesController = batchesView.getController();
+												Ext.MessageBox.hide();
+												batchesController.refreshGrid();
+											}
+										} else {
+											return;
+										}
+									}
+								});
 							}
-						});
-				}
-				
-			}
-		});
+
+						} catch (ex) {
+							// Hide the progress bar upon success of operation
+							Ext.MessageBox.hide();
+							if (ex.Message) {
+								Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+							}
+						}
+					},
+					failure : function(response) {
+						if (response.responseText) {
+							Ext.Msg.alert('Error', response.responseText);
+						} else {
+							//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+						}
+					}
+				});
+		}
+		
+	
 		
 		
 	},
