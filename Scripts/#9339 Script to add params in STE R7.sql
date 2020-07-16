@@ -1,6 +1,6 @@
 UPDATE CapsPay.Symmetry_Taxes_State_Parms
 SET    regexdescription = 'S-single or head of household, M-married, MH-married but w/h at higher single rate, or NRA-nonresident alien',
-       listvalues = 'S=Single or Head of Household, M=Married, MH=Married but use single rate,NRA=Nonresident Alien',
+       listvalues = 'S=Single  or Head of Household, M=Married, MH=Married but use single rate,NRA=Nonresident Alien',
        helptext = 'S-single or head of household, M-married, MH-married but w/h at higher single rate, or NRA-nonresident alien'
 WHERE  stateabbrev = 'ME'
        AND stateno = '23'
