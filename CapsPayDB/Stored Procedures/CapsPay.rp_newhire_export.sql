@@ -19,8 +19,7 @@ AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
-      -- --------------------------------------------------------------------------------
+        -- --------------------------------------------------------------------------------
       DECLARE @Field_Delimiter VARCHAR(8000)
       DECLARE @Rownum BIGINT
 	  DECLARE @Sql NVARCHAR(MAX)
@@ -218,6 +217,10 @@ AS
                   FROM       #nHire
                   INNER JOIN CapsPay.Ps_Pay_Sheet paysht ON #nHire.Eor_Employee_Id = paysht.Eor_Employee_Id
                                              AND paysht.Is_Deleted = 0
+				  INNER JOIN Capspay.pr_invoice_group ig
+				  ON paysht.invoice_group_id = ig.Invoice_Group_Id
+				  AND ig.is_deleted = 0
+				  AND ig.Is_Checks_Printed = 1
 				  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on paysht.Pay_Sheet_Id = tcHed.Pay_Sheet_Id
 																and tcHed.Is_Deleted = 0
                   INNER JOIN CapsPay.Tc_Timecard_Gross tcGross	on tcHed.Timecard_Header_Id = tcGross.Timecard_Header_Id
@@ -227,6 +230,10 @@ AS
                   FROM       #nHire
                   INNER JOIN CapsPay.Ps_Pay_Sheet paysht ON #nHire.Eor_Employee_Id = paysht.Eor_Employee_Id
                                              AND paysht.Is_Deleted = 0
+				  INNER JOIN Capspay.pr_invoice_group ig
+				  ON paysht.invoice_group_id = ig.Invoice_Group_Id
+				  AND ig.is_deleted = 0
+				  AND ig.Is_Checks_Printed = 1
 				  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on paysht.Pay_Sheet_Id = tcHed.Pay_Sheet_Id
 																and tcHed.Is_Deleted = 0
                   INNER JOIN CapsPay.Tc_Expense tce	on tcHed.Timecard_Header_Id = tce.Timecard_Header_Id
@@ -236,6 +243,10 @@ AS
                   FROM       #nHire
                   INNER JOIN CapsPay.Ps_Pay_Sheet paysht ON #nHire.Eor_Employee_Id = paysht.Eor_Employee_Id
                                              AND paysht.Is_Deleted = 0
+				  INNER JOIN Capspay.pr_invoice_group ig
+				  ON paysht.invoice_group_id = ig.Invoice_Group_Id
+				  AND ig.is_deleted = 0
+				  AND ig.Is_Checks_Printed = 1
 				  INNER JOIN CapsPay.Tc_Timecard_Header tcHed	on paysht.Pay_Sheet_Id = tcHed.Pay_Sheet_Id
 																and tcHed.Is_Deleted = 0
                   INNER JOIN CapsPay.Tc_Other_Pay tco	on tcHed.Timecard_Header_Id = tco.Timecard_Header_Id
