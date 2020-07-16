@@ -115,6 +115,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 					var clientCombo = me.lookupReference('clientCombo');
 					clientCombo.select(selectedRecord);
 					clientCombo.fireEvent('select', clientCombo, selectedRecord);
+				} else if (records.length > 1 && me.clientSearch) {
+					var clientCombo = me.lookupReference('clientCombo');
+					clientCombo.getStore().clearFilter();
+					clientCombo.expand();
 				}
 			}
 		});
@@ -140,6 +144,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			me.refreshClientList(true);
 			me.lookupReference('clientCombo').setValue(0);
 		}
+		me.clientSearch = true;
 		me.lookupReference('projectCombo').clearValue();
 		me.lookupReference('batchCombo').clearValue();
 		me.getStore('batchComboList').removeAll();
@@ -236,7 +241,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var store = me.getStore('workListDetails'); 
 		store.proxy.extraParams = {};
 		store.removeAll();
+		me.clientSearch = false;
 		me.lookupReference('panelWorkListSearch').reset();
+		me.getStore('projectComboList').removeAll();
+		me.getStore('batchComboList').removeAll();
 		me.refreshClientList(true);
 	},
 	
