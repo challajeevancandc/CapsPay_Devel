@@ -24,10 +24,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.eor.VoidAdjustmentDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.common.NoteDto;
+import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -77,6 +79,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
 	
+	@Autowired
+	InvoiceDao invoiceDao;
+	
 
 	@Autowired
 	@Qualifier("gtnProducer")
@@ -118,6 +123,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			int isLocked = 0;
 			if (!isAdmin) {
 				isLocked = this.preInvoiceAuditDao.checkInvoiceGroupLocked(invoiceGroupId);
+			}
+			InvoiceGroupDto invoiceGroupDto = invoiceDao.getInvoiceGroupById(invoiceGroupId);
+			
+			if(invoiceGroupDto.getStatus() != null && invoiceGroupDto.getStatus().equals(RUNNING)) {
+				throw new Exception("Invoice " + invoiceGroupId + " status is Running and unable to unconsolidate.");
 			}
 			if (isLocked == 0) {
 				isFinalized = this.preInvoiceAuditDao.unConsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode);
