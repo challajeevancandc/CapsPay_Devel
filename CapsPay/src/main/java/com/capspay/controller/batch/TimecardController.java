@@ -44,6 +44,7 @@ import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -442,7 +443,7 @@ public class TimecardController extends ErrorHandlingController {
 									htgDto.setComputeMessage(crewTimecardDto.getFirstName() + " " + crewTimecardDto.getLastName() + " FOR W/C " + crewTimecardDto.getStartOfWeek() + " - " + htgMessage.getMessage());
 									htgDto.setDeleted(0);
 									htgDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-									if(!(htgMessage.getMessage().equalsIgnoreCase("Employee was paid under home plan contract before for this union, please verify the contract. "))) {
+									if(!(htgMessage.getMessage().equalsIgnoreCase(ApplicationConstants.HOME_PLAN_CONTRACT))) {
 									messageList.add(htgDto);
 									}
 								}

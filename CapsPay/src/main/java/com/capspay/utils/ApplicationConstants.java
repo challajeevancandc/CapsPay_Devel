@@ -97,5 +97,6 @@ public class ApplicationConstants {
 	public static final String  CREDIT_TYPE_ALL="all";
 	public static final String  CREDIT_TYPE_NONE="none";
 	public static final String FORGOT_PWD_MESSAGE="We have sent you an email to your registered email Id";
+	public static final String HOME_PLAN_CONTRACT="Employee was paid under home plan contract before for this union, please verify the contract";
 	
 }

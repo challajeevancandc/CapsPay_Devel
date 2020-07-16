@@ -51,6 +51,7 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
 @Service(value = "crewTimecardService")
@@ -535,7 +536,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						crewTimecardDto.getEorEmployeeId());
 				if (isHomePlanPaid != null && isHomePlanPaid == 1) {
 				    timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getSsn(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
-				    crewTimecardDto.getMessageList().add(new MessageDto(0, "Employee was paid under home plan contract before for this union, please verify the contract. "));
+				    crewTimecardDto.getMessageList().add(new MessageDto(0, ApplicationConstants.HOME_PLAN_CONTRACT));
 				}
 			}
 		}
