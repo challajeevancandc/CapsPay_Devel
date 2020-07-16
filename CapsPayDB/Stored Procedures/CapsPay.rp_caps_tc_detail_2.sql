@@ -275,7 +275,7 @@ AS
                                              'TURN-AROUND'
                                            WHEN pay_type_code IN ('TRVD', 'TRVT') THEN
                                              'TRAVEL'
-                                           WHEN pay_type_code IN ('LD', 'NP') THEN
+                                           WHEN pay_type_code IN ('LD', 'NP','SOH') THEN
                                              'OTHER'
                                            WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG'
@@ -325,7 +325,7 @@ AS
                                              901
                                            WHEN pay_type_code IN ('TRVD', 'TRVT') THEN
                                              902
-                                           WHEN pay_type_code IN ('LD', 'NP') THEN
+                                           WHEN pay_type_code IN ('LD', 'NP','SOH') THEN
                                              903
                                            WHEN (tcg.g_mult = 100
                                                  AND pay_type_code = 'OREG'
@@ -387,7 +387,7 @@ AS
                                          'TURN-AROUND '
                                        WHEN pay_type_code IN ('TRVD', 'TRVT') THEN
                                          'TRAVEL '
-                                       WHEN pay_type_code IN ('LD', 'NP') THEN
+                                       WHEN pay_type_code IN ('LD', 'NP','SOH') THEN
                                          'OTHER '
                                        WHEN (tcg.g_mult = 100
                                              AND pay_type_code IN ('REG', 'REG+', 'HOL')) THEN
