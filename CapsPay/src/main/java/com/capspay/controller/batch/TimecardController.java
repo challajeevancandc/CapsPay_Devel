@@ -422,9 +422,7 @@ public class TimecardController extends ErrorHandlingController {
 								if (crewTimecardDto.getTimecardType().equals("1DSAG") || crewTimecardDto.getTimecardTypeId() == 1) {
 									htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "one day sag compute process starts");
 									resultCrewTimecardDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTc(crewTimecardDto);
-									if (resultCrewTimecardDto.getIsSucces() == 1) {
-										timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
-									}
+									timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 								} else {
 									htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), userId, "crew tc compute process starts");
 									resultCrewTimecardDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardDto);
