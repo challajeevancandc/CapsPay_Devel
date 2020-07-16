@@ -52,6 +52,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
+import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 import com.fasterxml.jackson.core.type.TypeReference;
 
@@ -245,6 +246,9 @@ public class GtnController  extends ErrorHandlingController {
 			if (!status) {
 				submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
 				preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, false);
+			} else {
+				preInvoiceAudit.setStatus(InvoiceGroupStatusEnum.Running.name());
+				preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
 			}
 		} else {
 			submitReportService.updateBatchInvoiceOffice(preInvoiceAudit.getInvoiceGroupId());
@@ -547,13 +551,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 	}
-	@RequestMapping(value = "/gtnController/getInvoiceDataById", method = RequestMethod.GET, headers = "Accept=application/json")
-	@ResponseBody
-	public InvoiceGroupDto getInvoiceDataById(Long invoiceGroupId, HttpServletResponse response, HttpServletRequest request) throws Exception {
-		logger.info("GtnController -> getInvoiceDataById");
-		InvoiceGroupDto invoiceGroupDto = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
-		return invoiceGroupDto;
-	}
+	
 	
 	@RequestMapping(value = "/gtnController/getInvoiceDataByIds", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody

@@ -12,7 +12,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-preinvoiceaudit-viewctrl',
 	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage'],
-
 	
 	
 	checkPreviledgeBeforeViewRender : function() {
@@ -499,7 +498,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			if (selectedInvoiceGrp[0].data.invoiceGroupStatus.toUpperCase() == "RUNNING") {
 				Helper.showMessage('ERROR', "Invoice Group status is Running and unable to re-run.", btn, Ext.Msg.ERROR);
 			} else {
-				//Helper.showMessage(' ', "Invoice Group " + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
+				Helper.showMessage(' ', "Invoice Group " + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
 				me.reRunInvoiceGrp(btn);
 				me.enableDisablebuttons(null);
 			}
@@ -681,7 +680,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				try {
 					var result = Ext.decode(response.responseText);
 					if (result) {
-						me.onRefreshBtnClick();
+						//me.onRefreshBtnClick();
+						preInvoiceStore.set("invoiceGroupStatus", result.invoiceGroupStatus);
+						preInvoiceStore.commit();
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -1133,29 +1134,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					var selectRecord = store.getAt(index);
 					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
 					store.getAt(index).commit();
-					
-					
-					if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
-							invoiceStatus.toUpperCase() == 'ERRORED' ){
-						//refresh 
-						var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-						var batchList =  store.getAt(index).get('batchList');
-						//Check comma there in batch number
-						if(batchList.indexOf(",") == -1) {
-							if(batchCombo &&  store.getAt(index).get('batchList') == batchCombo.getValue()){
-								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-								   
-	                            if (timecardView != undefined) {
-	                                var timecardController = timecardView.getController();
-	                                timecardController.getTimecardList();
-	                               // Ext.MessageBox.hide();
-	                                timecardController.setButtonsDisabled();
-	                            }
-							}
-						}
-						
-					}
-		            
 				}
 			}
 		}
@@ -1164,4 +1142,5 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		}, 10000);
 
 	}
+
 });

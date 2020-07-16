@@ -1004,7 +1004,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							fn : function(btn) {
 								if (btn === 'ok') {
 									// timeCard will Refresh
-									me.onRefreshBtnClick();
+									//me.onRefreshBtnClick();
 									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 									if (timecardView != undefined) {
 										var timecardController = timecardView.getController();
@@ -1592,26 +1592,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 					}
 					store.getAt(index).commit();
-		            if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
-							invoiceStatus.toUpperCase() == 'ERRORED' ||
-							invoiceStatus.toUpperCase().indexOf("PROCESSED") !== -1){
-						//refresh 
-						var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-						var batchList =  store.getAt(index).get('batchList');
-						//Check comma there in batch number
-						if(batchList.indexOf(",") == -1) {
-							if(batchCombo &&  store.getAt(index).get('batchList') == batchCombo.getValue()){
-								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-	                            if (timecardView != undefined) {
-	                                var timecardController = timecardView.getController();
-	                                timecardController.getTimecardList();
-	                                Ext.MessageBox.hide();
-	                                timecardController.setButtonsDisabled();
-	                            }
-							}
-						}
-						
-					}
 				}
 			}
 			

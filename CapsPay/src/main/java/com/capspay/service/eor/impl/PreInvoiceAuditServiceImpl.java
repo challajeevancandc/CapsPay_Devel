@@ -264,7 +264,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setPayDate(payDate);
 			
 			if (isPensionAdjustment != 1) {
-				result.setStatus(RUNNING);
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = new PreInvoiceBatchDataVO();
 				preInvoiceBatchDataVO.setBatchInfo(batchInfo);
 				preInvoiceBatchDataVO.setResult(result);
@@ -275,7 +274,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL);
 					if (!status) {
 						this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
-					}	
+					} else {
+						result.setStatus(RUNNING);
+						result.setInvoiceGroupStatus(RUNNING);
+					}
 				} else {
 					this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
 				}
