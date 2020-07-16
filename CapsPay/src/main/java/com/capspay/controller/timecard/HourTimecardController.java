@@ -30,6 +30,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
 @RestController
@@ -157,7 +158,7 @@ public class HourTimecardController extends ErrorHandlingController {
 							hourTimecardDto.getEorEmployeeId());
 					if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
 						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
-						hourTimecardDto.setMessage("Employee was paid under home plan contract before for this union, please verify the contract. ");
+						hourTimecardDto.setFringeStatus("HomePlan");
 					}
 				}
 				 //calculateEmployeeFringes = true;

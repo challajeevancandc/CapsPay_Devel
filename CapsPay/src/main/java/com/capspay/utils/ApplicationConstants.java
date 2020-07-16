@@ -102,5 +102,6 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_INVOICE="INVOICE";
 	public static final String QUEUE_TYPE_RERUNGTN="RERUNGTN";
 	public static final String QUEUE_TYPE_RPT="RPT";
+	public static final String HOME_PLAN_CONTRACT="Employee was paid under home plan contract before for this union, please verify the contract";
 	
 }
