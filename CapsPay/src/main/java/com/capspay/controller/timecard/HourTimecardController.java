@@ -156,7 +156,7 @@ public class HourTimecardController extends ErrorHandlingController {
 					Integer isHomePlanPaid = timecardService.getHomePlanContract(hourTimecardDto.getUnionLocalId(),
 							hourTimecardDto.getEorEmployeeId());
 					if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
-						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
+						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
 						hourTimecardDto.setMessage("Employee was paid under home plan contract before for this union, please verify the contract. ");
 					}
 				}

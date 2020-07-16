@@ -542,8 +542,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				Integer isHomePlanPaid = timecardService.getHomePlanContract(crewTimecardDto.getUnionLocalId(),
 						crewTimecardDto.getEorEmployeeId());
 				if (isHomePlanPaid != null && isHomePlanPaid == 1) {
-					timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
-					crewTimecardDto.getMessageList().add(new MessageDto(1, "Employee was paid under home plan contract before for this union, please verify the contract. "));
+				    timecardIoService.insertTimecardMessage(crewTimecardDto.getBatchId(),crewTimecardDto.getSsn(),crewTimecardDto.getTimecardHeaderId(),crewTimecardDto.getUpdateUser());
+				    crewTimecardDto.getMessageList().add(new MessageDto(0, "Employee was paid under home plan contract before for this union, please verify the contract. "));
 				}
 			}
 		}
