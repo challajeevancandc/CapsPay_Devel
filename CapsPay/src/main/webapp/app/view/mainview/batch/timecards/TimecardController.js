@@ -3227,11 +3227,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	unConsolidateInvoiceGroup : function(me) {
 		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var isClientUser = Helper.isClientUser() == false ? 0 : 1;
-		var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
-			'batchId' : headerBatchId,
-			'isClientUser' : isClientUser
-		}, false);
-
 		if (!me.lookupReference('dspTotalGross')) {
 			return;
 		}
