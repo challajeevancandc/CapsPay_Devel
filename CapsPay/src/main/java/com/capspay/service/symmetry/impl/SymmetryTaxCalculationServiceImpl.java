@@ -229,7 +229,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				if ((locationStateCode.equals("41") || gtnData.getResStateCode().equals("41")) && !isTransitCalculated) {
 					//Oregon Transit Tax - Ticket# 5285
-					ste.setStateTransitParameters(locationGrossDetail.getLocationCode(), new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
+					ste.setStateTransitParameters(locationGrossDetail.getLocationCode(), new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
 //					ste.getStateTransitSupplementalCalc(TAX_CODE_OR_TRANSIT);
 //					ste.getStateTransitCalc(TAX_CODE_OR_TRANSIT);
 					isTransitCalculated = true;
