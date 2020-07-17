@@ -1563,7 +1563,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 								me.showErrors(errorList, true);
 							}
 						}
-						if (hourcardDetail.fringeStatus == 'fringeError' || hourcardDetail.fringeStatus == 'fringeWarnings' || hourcardDetail.fringeStatus == 'HomePlan') {
+						if (hourcardDetail.fringeStatus == 'fringeError' || hourcardDetail.fringeStatus == 'fringeWarnings') {
 							Ext.MessageBox.hide();
 							var fringeErrorWindow = Ext.create('CapsPay.view.timecard.fringe.FringeErrorWindow');
 							var fringeErrorViewController = fringeErrorWindow.getController();
@@ -1574,7 +1574,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 							fringeErrorStore.getProxy().setExtraParams({
 								'timecardHeaderId' : hourcardDetail.timecardHeaderId
 							});
-							fringeErrorStore.load();
+							fringeErrorStore.load(function(records, operation, success) {
+                                if (success) {
+                                    if (fringeErrorStore.getCount() > 0) {
+                                        for (var i=0; i<fringeErrorStore.getCount(); i++) {
+                                            if (fringeErrorStore.getAt(i).get('computeMessage').indexOf('home plan') > 0) {
+                                                fringeErrorStore.splice(i,1);
+                                            }
+                                        }
+                                    }
+                                }
+                            });
 						} else {
 							me.isOverride = false;
 							me.keepHourcardGrossList = null;

@@ -158,7 +158,7 @@ public class HourTimecardController extends ErrorHandlingController {
 							hourTimecardDto.getEorEmployeeId());
 					if (isHomePlanPaid !=null && isHomePlanPaid == 1) {
 						timecardIoService.insertTimecardMessage(hourTimecardDto.getBatchId(),hourTimecardDto.getSsn(),hourTimecardDto.getTimecardHeaderId(),hourTimecardDto.getUpdateUser());
-						hourTimecardDto.setFringeStatus("HomePlan");
+						hourTimecardDto.setMessage(ApplicationConstants.HOME_PLAN_CONTRACT);
 					}
 				}
 				 //calculateEmployeeFringes = true;
