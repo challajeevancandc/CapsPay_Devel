@@ -5531,7 +5531,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 							fringeErrorStore.getProxy().setExtraParams({
 								'timecardHeaderId' : me.crewTimecardData.timecardHeaderId
 							});
-							fringeErrorStore.load();
+							fringeErrorStore.load(function(records, operation, success) {
+                                if (success) {
+                                    if (fringeErrorStore.getCount() > 0) {
+                                        for (var i=0; i<fringeErrorStore.getCount(); i++) {
+                                            if (fringeErrorStore.getAt(i).get('computeMessage').indexOf('home plan') > 0) {
+                                                fringeErrorStore.splice(i,1);
+                                            }
+                                        }
+                                    }
+                                }
+                            });
 						}
 						
 						//Refreshing worklist data
