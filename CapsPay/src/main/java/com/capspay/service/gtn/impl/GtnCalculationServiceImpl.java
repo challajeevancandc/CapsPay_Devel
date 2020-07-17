@@ -789,9 +789,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
 					String locationCode = locationGrossDetail.getLocationCode().substring(0, 2);
 					for (GtnCalculatedTaxData eorTax : eorTaxList) {
-						if (!eorTax.getTaxId().contains("-SIT-")) {
-							continue;
-						} else if (eorTax.getTaxId().contains("-SIT-") && (locationCode.equals(eorTax.getTaxGeoCode().substring(0, 2)))) {
+						if (eorTax.getTaxId().contains("-SIT-") && (locationCode.equals(eorTax.getTaxGeoCode().substring(0, 2)))) {
 							continue;
 						}
 						
