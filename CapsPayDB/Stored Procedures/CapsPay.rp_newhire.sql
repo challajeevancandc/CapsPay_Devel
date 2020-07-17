@@ -163,7 +163,7 @@ AS
 
       SELECT     
                  psheet.eor_employee_id,
-				 MAX(ISNULL(ig.is_checks_printed, 0)) AS is_checks_printed
+				 ig.is_checks_printed
       INTO       #nhiregrossemployees
       FROM      Capspay.Ps_Pay_Sheet psheet
       INNER JOIN #nhire ON #nhire.eor_employee_id = psheet.eor_employee_id
@@ -171,7 +171,7 @@ AS
 	  INNER JOIN Capspay.pr_invoice_group ig
 	  ON psheet.invoice_group_id = ig.Invoice_Group_Id
 	  AND ig.is_deleted = 0
-	  GROUP BY psheet.Eor_Employee_Id
+	  GROUP BY psheet.Eor_Employee_Id, ig.is_checks_printed
       ORDER      BY
         psheet.eor_employee_id;
 
