@@ -96,6 +96,7 @@ AS
            is_adjustment         SMALLINT DEFAULT 0,
            is_reissued_from      SMALLINT DEFAULT 0,
            is_reissued_to        SMALLINT DEFAULT 0,
+		   Is_Paper_Less         TINYINT,
            PRIMARY KEY(table_id)
         )
 
@@ -277,7 +278,8 @@ AS
               pay_sheet_id,
               ps_payment_id,
               pay_sheet_reprint_id,
-              is_negative)
+              is_negative,
+			  Is_Paper_Less)
       SELECT     DISTINCT Ig.invoice_group_id,
                  Ps.pay_sheet_id,
                  Pp.ps_payment_id,
@@ -293,7 +295,8 @@ AS
                      END))
                    ELSE
                      0
-                 END AS is_negative
+                 END AS is_negative,
+				 ISNULL(ps.Is_Paper_Less,0) AS Is_Paper_Less
       FROM       Capspay.Pr_Invoice_Group ig
       INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                            AND Inv.is_deleted = 0
@@ -920,7 +923,8 @@ AS
                      ''
                    ELSE
                      Eor.logo_path
-                 END AS Logo_path
+                 END AS Logo_path,
+				 #tmpscrkeys.Is_Paper_Less
       INTO       #tmpscr
       FROM       #tmpscrkeys
       LEFT JOIN  (SELECT pay_sheet_id,
@@ -1132,6 +1136,7 @@ AS
              username AS UserName,
              eor_name AS eor_name,
              logo_path AS logo_path,
+			 Is_Paper_Less AS Is_Paper_Less,
 		   @V_Print_Params AS params
       FROM   #tmpscr
       ORDER  BY
