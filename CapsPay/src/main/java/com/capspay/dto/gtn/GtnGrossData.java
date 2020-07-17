@@ -342,6 +342,8 @@ public class GtnGrossData implements Serializable {
 	
 	private BigDecimal nonTaxableFicaAndMediGrossSupplementalValue = BigDecimal.ZERO;
 	
+	private int isPreTaxDeductionApplied = 0;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2206,6 +2208,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setNonTaxableFicaAndMediGrossSupplementalValue(BigDecimal nonTaxableFicaAndMediGrossSupplementalValue) {
 		this.nonTaxableFicaAndMediGrossSupplementalValue = nonTaxableFicaAndMediGrossSupplementalValue;
+	}
+
+	public int getIsPreTaxDeductionApplied() {
+		return isPreTaxDeductionApplied;
+	}
+
+	public void setIsPreTaxDeductionApplied(int isPreTaxDeductionApplied) {
+		this.isPreTaxDeductionApplied = isPreTaxDeductionApplied;
 	}
 	
 }

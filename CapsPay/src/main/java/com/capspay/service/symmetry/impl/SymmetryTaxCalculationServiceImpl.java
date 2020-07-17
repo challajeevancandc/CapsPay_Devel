@@ -899,6 +899,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} 
 				flat = flat.add(deductionDto.getCalculatedDeduction());
 				preTaxDeductions.put(deductionDto.getDeductionType(), flat);
+				gtnData.setIsPreTaxDeductionApplied(1);
 			}
 		}
 		
@@ -1448,7 +1449,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				GtnCalculatedTaxData residentStateTax = calculatedTaxes.get(resStateTaxPos);
 				residentStateTax.setTaxGrossSubjectWages(correctTaxable);
 				residentStateTax.setTaxSubjectWages(correctTaxable);
-				//residentStateTax.setTaxGrossWages(correctTaxable);
+				if (gtnData.getIsPreTaxDeductionApplied() == 1) {
+					residentStateTax.setTaxGrossWages(correctTaxable);
+				}
 
 				// As per #7826 changes are adding
 				if (ORstateW4Status) {
