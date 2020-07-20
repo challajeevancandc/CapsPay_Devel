@@ -40,9 +40,9 @@ public interface SubmitReportService {
 	
 	String getBatchEntryAuditReportName (Integer projectId);
 
-	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception;
+	void exportReportToClientDisk(List<PrintJobDto> printJobs, HttpServletResponse response, Boolean isPreInvoice) throws Exception;
 
-	void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception;
+	void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response, Boolean isPreInvoice) throws Exception;
 	
 	void updateBatchInvoiceOffice(Long invoiceGroupId) throws Exception;
 	

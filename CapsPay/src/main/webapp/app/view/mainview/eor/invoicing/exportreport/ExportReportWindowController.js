@@ -57,7 +57,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			timeout : 6000000,
 			method : 'POST',
 			headers : {
-				"Accept" : "application/json"
+				"Accept" : "application/json",
+				"isPreInvoice" : false
 			},
 			jsonData : printJobs,
 			success : function(response) {
@@ -128,7 +129,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			timeout : 6000000,
 			method : 'POST',
 			headers : {
-				"Accept" : "application/json"
+				"Accept" : "application/json",
+				"isPreInvoice" : false
 			},
 			jsonData : printJobs,
 			success : function(response) {
