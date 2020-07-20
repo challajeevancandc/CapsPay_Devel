@@ -19,6 +19,7 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,11 +30,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.security.UserDao;
-import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
-import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.eor.InvoiceService;
@@ -75,12 +74,7 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	InvoiceDao invoiceDao;
 	
-	@Autowired
-	@Qualifier("gtnProducer")
-	CommonProducer gtnProducer;
 	
-	@Autowired
-	EmailService emailService;
 	
 	@Autowired
 	UserDao userDao;
@@ -88,7 +82,7 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	Environment environment;
 	
->>>>>>> d6ab55746... #9304 - Invoice Packet Reports Upload to FMS
+
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
@@ -177,19 +171,8 @@ public class GtnController  extends ErrorHandlingController {
 			if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
 				return result;
 			} else {
-				if (queueStatus != null && queueStatus.equals("true")) {
-					submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
-							preInvoiceAuditDto.getUpdateUser());
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto),
-							ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
-					if (!status) {
-						submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
-						submitReportService.generateReports(preInvoiceAuditDto, false);
-					}
-				} else {
-					submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
-					submitReportService.generateReports(preInvoiceAuditDto, false);
-				}
+				submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
+				submitReportService.generateReports(preInvoiceAuditDto, false);
 			}
 		}
 		return "success";
