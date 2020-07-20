@@ -1033,6 +1033,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						totalElapsedHours = tcd.getGuaranteeHours();
 					}
 					
+
+					//Removing meal 
+					BigDecimal totalWorkedHours = totalElapsedHours;
 					
 					if(totalElapsedHours.doubleValue() > htgSohRule.getElapsedHours().doubleValue()) {
 						//Removing meal 
@@ -3502,25 +3505,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 	}
 
-<<<<<<< HEAD
-	private PayTypeMappingDto getPayTypeMappingByPaycode(CrewTimecardHeaderDto tch, HtgTimecardDayDto tcd) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("contractId", tch.getContractId());
-		params.put("unionId", tch.getUnionId());
-		params.put("scheduleId", tch.getScheduleId());
-
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
-			params.put("occupationId", tcd.getContractUnionScheduleOccupationId());
-		} else {
-			params.put("occupationId", tch.getContractUnionScheduleOccupationId());
-		}
-		params.put("payCode", HtgConstants.PAY_TYPE_SOH_CODE);
-		PayTypeMappingDto payTypeMapping = payTypeMappingDao.getPayTypeMappingByPaycode(params);
-		return payTypeMapping;
-	}
-	
-=======
->>>>>>> 8bb0a6c1b... #8750 review changes
 	public void setHtgService(HtgService htgService) {
 		this.htgService = htgService;
 	}
