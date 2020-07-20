@@ -1618,7 +1618,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		if (isWarning) {
 			errorWindow.setTitle('Warning');
 		} else {
-			errorWindow.setTitle('Error');
+			errorWindow.setTitle('Error/Warning');
 		}		
 		var errorText = "";
 		for (var i = 0; i < errorList.length; i++ ) {
