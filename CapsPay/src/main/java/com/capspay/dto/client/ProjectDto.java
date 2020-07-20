@@ -1194,7 +1194,7 @@ public class ProjectDto implements Serializable {
 
 	public void setIsAdmin(Boolean isAdmin) {
 		this.isAdmin = isAdmin;
-
+	}
 	public Integer getProjectOrgId() {
 		return projectOrgId;
 	}
