@@ -11,8 +11,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	 */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-preinvoiceaudit-viewctrl',
-	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage'],
-	
+	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage','CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportWindow'],
 	
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
@@ -120,7 +119,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		} else {
 			me.lookupReference('btnUnConsolidate').enable();
 		}
+		var selectedData = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+		if(selectedData && selectedData.length > 1) {
+			me.enableDisablebuttons(null);
+			me.lookupReference('btnExportReports').enable();
+		}
 	},
+	
+	
 	enableDisablebuttons : function(selected) {
 		var me = this;
 		if (selected != null) {
@@ -134,6 +140,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnNotes').enable();
 			me.lookupReference('btnBatchAuditEntryReport').enable();
 			me.lookupReference('btnClientBatchAuditEntryReport').enable();
+			me.lookupReference('btnExportReports').enable();
 		} else {
 			me.lookupReference('btnShowErrorWarnings').disable();
 			me.lookupReference('btnUpdateDueDate').disable();
@@ -150,6 +157,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('achDebitNoteBtn').disable();
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
+			me.lookupReference('btnExportReports').disable();
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
@@ -543,6 +551,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							var status = result.status.toUpperCase();
 							preInvoiceStore.set("invoiceGroupStatus", status);
 							preInvoiceStore.commit();
+							
 							var msg = '';
 							if (result.status == "Errored") {
 								msg = " GTN has failed for Invoice Group " + result.invoiceGroupId + ". Click Show Errors to display failures.";
@@ -1141,6 +1150,26 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.checkInvoicesProcessed();
 		}, 10000);
 
+	},
+	onSelectPreInvoiceGridRow : function(model, record, index, eOpts) {
+		/* Ext.Msg.alert('', "You've clicked " + index.toString()); */
+	},
+	onSelectedCheckBox : function(ct, column, e, t, eOpts) {
+		var me = this;
+	},
+	onExportReportsBtnClick : function(btn) {
+		// write export report code here
+		var me = this;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
+				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Export reports.', null, Ext.MessageBox.ALERT);
+				return;
+			}
+		}
+		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportWindow');
+		var exportReportController = exportReportWindow.getController();
+		exportReportController.parentViewController = me;
 	}
 
 });

@@ -254,6 +254,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 					handler : 'onPreInvoiceSearchBtnClick'
 				}]
 			}]
+			
 		}, {
 			dock : 'bottom',
 			xtype : 'pagingtoolbar',
@@ -263,6 +264,17 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			displayInfo : true
 		}],
 
+		// selType : 'checkboxmodel', // for checkbox selection model
+		selModel : {
+			selType : 'checkboxmodel',
+			listeners: {
+	            select: 'onSelectPreInvoiceGridRow'
+	        }
+		},
+		// for paging
+		enablePaging : {
+			storeName : '{preInvoiceGroupList}'
+		},
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -386,12 +398,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 		},
 		flex : 3,
 		listeners : {
-			itemclick : 'onPreInvoiceGroupSelection'
+			itemclick : 'onPreInvoiceGroupSelection',
+		    headerclick : 'onSelectedCheckBox'
 		}
 	}, {
 		xtype : 'main-eor-preinvoiceauditform',
 		dockedItems : [{
 			xtype : 'toolbar',
+			overflowX: 'scroll',
 			dock : 'top',
 			reference : 'preInvoiceBottomToolbar',
 			items : [{
@@ -478,6 +492,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				text : 'ACH Debit Notes',
 				reference : 'achDebitNoteBtn',
 				handler : 'onACHDebitNoteBtnClick'
+			}, {
+				xtype : 'button',
+				text : 'Export Reports',
+				reference : 'btnExportReports',
+				handler : 'onExportReportsBtnClick'
 			}
 			]
 		}],
