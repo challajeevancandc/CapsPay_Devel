@@ -38,3 +38,12 @@ IF NOT EXISTS ( SELECT  1
                   N'The reduced withholding amount from line 3 of form MO W-4'
                 );
     END; 
+
+
+UPDATE CapsPay.Symmetry_Taxes_State_Parms
+SET    listvalues = 'S=Single  or Married Spouse Works or Married Filing Separate, M=Married, H=Head of Household'
+WHERE  stateabbrev = 'MO'
+       AND stateno = '29'
+	   AND regex = '^(S|M|H)$'
+	   AND listvalues = 'S=Single or Married Spouse Works or Married Filing Separate, M=Married, H=Head of Household'
+       AND internalparmname = 'FILINGSTATUS';
