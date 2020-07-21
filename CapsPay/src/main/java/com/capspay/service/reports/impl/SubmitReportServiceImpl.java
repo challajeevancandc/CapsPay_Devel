@@ -35,7 +35,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import javax.mail.BodyPart;
-import javax.mail.MessagingException;
 import javax.mail.Multipart;
 import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMultipart;
@@ -2890,14 +2889,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				if (reportFile != null && reportFile.canRead()) {
 					
 					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
+					FileAttachmentDto attachementDto = new FileAttachmentDto();
 					if(isPreInvoice != null && isPreInvoice) {
-						FileAttachmentDto attachementDto = new FileAttachmentDto();
 						attachementDto.setFileName(reportFile.getName());
 						attachementDto.setFile(reportFile);
 						fileList.add(attachementDto);
 						message.append("\n\t ").append(attachementDto.getFileName());
 					} else {
-						FileAttachmentDto attachementDto = new FileAttachmentDto();
 						attachementDto.setFileName(invoiceList.get(0) + ".pdf");
 						attachementDto.setFile(reportFile);
 						fileList.add(attachementDto);
