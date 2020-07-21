@@ -19,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.env.Environment;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -57,6 +58,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@Autowired
 	UserService userService;
 	
+	@Autowired
+	Environment environment;
+	
 	
 	
 	
@@ -80,6 +84,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		} else {
 			logger.error("Login failed");
 		}
+		Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+		userDto.setInvPushToFMS(invoiceStatus);
 		return userDto;
 	}
 	
