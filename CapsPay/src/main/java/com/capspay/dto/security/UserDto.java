@@ -69,6 +69,7 @@ public class UserDto implements Serializable {
 	List<UserSecurablesDto> userSecurables;
 	List<Integer> securables;
 	private Integer isForgotPwdLinkExpired;
+	private boolean isInvPushToFMS;
 	
 	
 	
@@ -496,6 +497,14 @@ public class UserDto implements Serializable {
 
 	public void setIsForgotPwdLinkExpired(Integer isForgotPwdLinkExpired) {
 		this.isForgotPwdLinkExpired = isForgotPwdLinkExpired;
+	}
+
+	public boolean isInvPushToFMS() {
+		return isInvPushToFMS;
+	}
+
+	public void setInvPushToFMS(boolean isInvPushToFMS) {
+		this.isInvPushToFMS = isInvPushToFMS;
 	}
 	
 }
