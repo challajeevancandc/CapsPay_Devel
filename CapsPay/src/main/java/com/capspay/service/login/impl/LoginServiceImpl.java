@@ -137,6 +137,8 @@ public class LoginServiceImpl implements LoginService {
 			// Assign roles, securables and create user session
         	oktaAssignRoles(userDto);
         	userDto.setSecuredToken(acessToken);
+        	Boolean isInvoiceDataToFMS = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+        	userDto.setInvPushToFMS(isInvoiceDataToFMS);
         	usersdataList.add(userDto);
         }
         
