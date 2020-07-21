@@ -1,6 +1,7 @@
 package com.capspay.utils;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -78,6 +79,11 @@ public class DateUtil {
 	public static Integer convertTenthOfHourToMinutes(BigDecimal invadedTime) {
 		float tenthHours = invadedTime.floatValue() * 60; 
 		return Math.round(tenthHours);
+	}
+	
+	public static BigDecimal convertTenthOfMinutesToHours(int invadedhours) {
+		BigDecimal hours = new BigDecimal(invadedhours).divide(new BigDecimal(60), 2, RoundingMode.HALF_UP); 
+		return hours;
 	}
 	
 	public static boolean checkTimeBefore430(String date) throws ParseException {
