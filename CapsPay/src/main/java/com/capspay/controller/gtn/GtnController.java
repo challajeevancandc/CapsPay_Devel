@@ -268,19 +268,30 @@ public class GtnController  extends ErrorHandlingController {
 
 	@RequestMapping(value = "/gtnController/exportToDirectory", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String exportToDirectory(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+	public String exportToDirectory(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("gtnController -> exportToDirectory");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
-		submitReportService.exportReportToClientDisk(printJobs, response);
+		String isPreInvoiceStr = request.getHeader("isPreInvoice");
+		Boolean isPreinvoice = false ;
+		if(isPreInvoiceStr != null && !isPreInvoiceStr.isEmpty()) {
+			isPreinvoice = Boolean.parseBoolean(isPreInvoiceStr);
+		}
+		submitReportService.exportReportToClientDisk(printJobs, response, isPreinvoice);
 		return "success";
 	}
 	
 	
 	@RequestMapping(value = "/gtnController/exportToEmail", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String exportToEmail(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+	public String exportToEmail(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response, HttpServletRequest request) throws Exception {
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
-		submitReportService.exportReportToEmail(printJobs, response);
+		
+		String isPreInvoiceStr = request.getHeader("isPreInvoice");
+		Boolean isPreinvoice = false ;
+		if(isPreInvoiceStr != null && !isPreInvoiceStr.isEmpty()) {
+			isPreinvoice = Boolean.parseBoolean(isPreInvoiceStr);
+		}
+		submitReportService.exportReportToEmail(printJobs, response, isPreinvoice);
 		return "success";
 	}
 	
