@@ -893,16 +893,21 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
 						tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 						tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-					}  else {
+					}  
+					//else {
 						BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
 						detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
 						detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-						detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+						if (tcd.getHourlyPayRate() != null && tcd.getHourlyPayRate().intValue() > 0) {
+							detailProjectEmployeeOccupationDto.setPayRate(tcd.getHourlyPayRate());
+						} else {
+							detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+						}
 						detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
 						detailProjectEmployeeOccupationDto = saveOrUpdateProjectemployeeOccupation(detailProjectEmployeeOccupationDto);
 						tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 						tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
-					}
+					//}
 					projectOccupationMap.put(tcd.getContractUnionScheduleOccupationId(), tcd.getOccupationId());
 				}
 			}
@@ -1001,11 +1006,12 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				}  else {
 					ProjectEmployeeOccupationDto projectEmployeeOccupationDto = timecardDao.getOccupationDetail(crewTimecardDto.getProjectEmployeeId(), tcd.getContractUnionScheduleOccupationId());
 					
-					if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0) {
+					if (projectEmployeeOccupationDto != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() != null && projectEmployeeOccupationDto.getContractUnionScheduleOccupationId() > 0 ) {
 						tcd.setContractUnionScheduleOccupationId(projectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 						tcd.setOccupationId(projectEmployeeOccupationDto.getOccupationId());
-					}   else {
-						// Create EmOccupation
+					}   
+					//else {
+						// Create/Update EmOccupation
 						detailProjectEmployeeOccupationDto = new ProjectEmployeeOccupationDto();
 						BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
 						
@@ -1013,7 +1019,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						
 						detailProjectEmployeeOccupationDto.setProjectEmployeeId(crewTimecardDto.getProjectEmployeeId());
 						detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-						detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+						if (tcd.getHourlyPayRate() != null && tcd.getHourlyPayRate().intValue() > 0) {
+							detailProjectEmployeeOccupationDto.setPayRate(tcd.getHourlyPayRate());
+						} else {
+							detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
+						}
 						detailProjectEmployeeOccupationDto.setDistantPayRate(crewTimecardDto.getDistantPayRate());
 						
 						// Update prod fee details
@@ -1027,7 +1037,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						tcd.setOccupationId(detailProjectEmployeeOccupationDto.getOccupationId());
 						tcd.setContractUnionScheduleOccupationId(detailProjectEmployeeOccupationDto.getContractUnionScheduleOccupationId());
 						
-					}
+					//}
 					
 					projectOccupationMap.put(tcd.getContractUnionScheduleOccupationId(), tcd.getOccupationId());
 				}
