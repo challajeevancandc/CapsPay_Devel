@@ -120,20 +120,6 @@ public class ProjectController extends ErrorHandlingController {
 				}
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
-			try {
-				Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
-				if (invoiceStatus && (projectDto.getProjectOrgId() == null || projectDto.getProjectOrgId() == 0)) {
-					FileDataVO fileDataVO = new FileDataVO();
-					fileDataVO.setClientId(projectDto.getClientId());
-					fileDataVO.setClientName(projectDto.getClientName());
-					fileDataVO.setProjectId(projectDto.getProjectId());
-					fileDataVO.setProjectName(projectDto.getProjectName());
-					fileDataVO.setProjectOrganizationId(projectDto.getProjectOrgId());
-					createOrgService.createOrg(fileDataVO, null);
-				}
-			} catch (Exception e) {
-				logger.error("Error while creating directory in FMS" + e.getMessage());
-			}
 			return projectDto;
 		} catch (Exception e) {
 			throw e;
