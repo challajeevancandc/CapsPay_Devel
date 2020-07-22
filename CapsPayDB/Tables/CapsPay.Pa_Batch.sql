@@ -66,6 +66,8 @@ ECAD DATE NULL,
 [Is_Followed_Up] [bit] NULL,
 [Followed_Up] [date] NULL,
 [Notes] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_QC_QA] [bit] NULL,
+[QC_QA_Updated_By] [int] NULL,
 Sys_Start_Time datetime2 GENERATED ALWAYS AS ROW START NOT NULL,
 Sys_End_Time datetime2 GENERATED ALWAYS AS ROW END NOT NULL,
 PERIOD FOR SYSTEM_TIME (Sys_Start_Time,Sys_End_Time)
