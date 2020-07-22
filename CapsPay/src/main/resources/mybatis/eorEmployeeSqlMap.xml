@@ -392,7 +392,7 @@
     </select>
     
     <select id="getEorEmployeeDirectDepositListByEorEmployeeId" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
-		SELECT  ROW_NUMBER() OVER(ORDER BY ePay.eor_employee_payment_id ASC) AS sequence,
+		SELECT  ROW_NUMBER() OVER(ORDER BY ePay.Sequence ASC) AS sequence,
 		        ePay.eor_employee_payment_id AS eorEmployeePaymentId,
 		        ePay.eor_employee_id AS eorEmployeeId,
 		        ePay.bank_name AS bankName,
