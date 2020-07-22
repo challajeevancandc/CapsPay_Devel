@@ -1424,6 +1424,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setAllowance(timecardDay.getAllowance());
 		oneDaySagHeaderDto.setIsMakeUp(timecardDay.getIsMakeup());
 		oneDaySagHeaderDto.setIsPhotoDouble(timecardDay.getIsPhotoDouble());
+		oneDaySagHeaderDto.setEstimatedGross(crewTimecardDto.getEstimatedGross());
+		oneDaySagHeaderDto.setIsFlagged(crewTimecardDto.getIsFlagged());
 		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
