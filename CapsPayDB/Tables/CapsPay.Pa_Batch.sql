@@ -65,8 +65,11 @@ ECAD DATE NULL,
 [Audit_Sent] [date] NULL,
 [Is_Followed_Up] [bit] NULL,
 [Followed_Up] [date] NULL,
-[Notes] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
-) ON [PRIMARY]
+[Notes] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+Sys_Start_Time datetime2 GENERATED ALWAYS AS ROW START NOT NULL,
+Sys_End_Time datetime2 GENERATED ALWAYS AS ROW END NOT NULL,
+PERIOD FOR SYSTEM_TIME (Sys_Start_Time,Sys_End_Time)
+) ON [PRIMARY] WITH (SYSTEM_VERSIONING = ON (HISTORY_TABLE = CapsPay.Pa_Batch_History, DATA_CONSISTENCY_CHECK = ON))
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
 GO
