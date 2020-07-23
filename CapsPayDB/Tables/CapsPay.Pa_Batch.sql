@@ -68,15 +68,16 @@ CREATE TABLE [CapsPay].[Pa_Batch]
     [Notes] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 	[Is_QC_QA] [bit] NULL,
 	[QC_QA_Updated_By] [int] NULL,
-	[Sys_Start_Time] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-	[Sys_End_Time] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
- CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED 
-([Batch_Id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	[Sys_Start_Time] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL CONSTRAINT DF_Pa_Batch_Sys_Start_Time DEFAULT GETDATE(),
+	[Sys_End_Time] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL DF_Pa_Batch_Sys_End_Time DEFAULT CONVERT(DATETIME2, '9999-12-31 23:59:59.9999999'),
 	PERIOD FOR SYSTEM_TIME ([Sys_Start_Time], [Sys_End_Time])
 ) ON [PRIMARY]
 WITH
-( SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [CapsPay].[Pa_Batch_History] ))
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [CapsPay].[Pa_Batch_History] )
+)
+GO
+ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Status_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Batch_Status], [Is_Deleted]) INCLUDE ([Batch_Description], [Batch_Id], [Batch_Type], [Due_Date], [Invoice_Office_Id], [Office_Id], [Project_Id], [Update_Count], [Updated_By], [Work_Start_Date]) ON [PRIMARY]
 GO
@@ -97,10 +98,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Project_Id_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Project_Id], [Is_Deleted]) INCLUDE ([Batch_Description], [Batch_Id], [Batch_Status], [Update_Count], [Updated_By], [Updated_On], [Work_Start_Date], [Office_Id], [Pay_Date], [Project_Location_Id], [Project_Special_Rule_Id], [Signatory_Account], [Signatory_Number], [Is_Reviewed], [Is_Suppress_Reg_Pay], [Is_Travel_At_Ot_Prem_Rate], [Is_Use_French_Hours], [Is_Waive_Mp], [Location_Id], [Is_Cfwt_Exempt], [Is_Default_On_Prod], [Is_Etc_Batch], [Is_Ignore_Premium_Ot], [Is_Ignore_Producers_Week], [Is_Internal_Use], [French_Hours_Day_6], [French_Hours_Day_7], [Invoice_Id], [Invoice_Office_Id], [Is_Allow_Premium_Ot], [Is_Allow_Walking_Meals], [Due_Date], [French_Hours_Day_1], [French_Hours_Day_2], [French_Hours_Day_3], [French_Hours_Day_4], [French_Hours_Day_5], [Batch_Type], [Check_Memo], [Check_Pay_Period_Override], [Client_Prod_Job_Num_Id], [Created_On], [Default_Work_Zone]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Project_Location_Id] ON [CapsPay].[Pa_Batch] ([Project_Location_Id]) INCLUDE ([Batch_Id], [Invoice_Id], [Project_Id], [Work_Start_Date]) ON [PRIMARY]
-GO
-ALTER TABLE [CapsPay].[Pa_Batch] ADD  CONSTRAINT [DF_Pa_Batch_Sys_Start_Time]  DEFAULT (getdate()) FOR [Sys_Start_Time]
-GO
-ALTER TABLE [CapsPay].[Pa_Batch] ADD  CONSTRAINT [DF_Pa_Batch_Sys_End_Time]  DEFAULT ('9999-12-31 23:59:59.9999999') FOR [Sys_End_Time]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num] FOREIGN KEY ([Client_Prod_Job_Num_Id]) REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
 GO
