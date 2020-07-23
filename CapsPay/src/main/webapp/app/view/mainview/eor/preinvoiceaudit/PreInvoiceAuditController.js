@@ -424,7 +424,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 								fn : function(btn) {
 									if (btn === 'ok') {
 										me.onRefreshBtnClick();
-										me.finalizePreInvoiceComplete();
+										me.finalizePreInvoiceComplete(paramsObject.invoiceGroupId, null);
 									} else {
 										return;
 									}
@@ -588,7 +588,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 									fn : function(btn) {
 										if (btn === 'ok') {
 											me.onRefreshBtnClick();
-											me.finalizePreInvoiceComplete();
+											me.finalizePreInvoiceComplete(result.invoiceGroupId, null);
 										} else {
 											return;
 										}
@@ -951,7 +951,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							fn : function(btn) {
 								if (btn === 'ok') {
 									me.onRefreshBtnClick();
-									me.finalizePreInvoiceComplete();
+									me.finalizePreInvoiceComplete(result.invoiceGroupId, selectedInvoiceGrp.batchList);
 								} else {
 									return;
 								}
@@ -973,14 +973,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							fn : function(btn) {
 								if (btn === 'ok') {
 									me.onRefreshBtnClick();
-									me.finalizePreInvoiceComplete();
+									me.finalizePreInvoiceComplete(result.invoiceGroupId, selectedInvoiceGrp.batchList);
 								} else {
 									return;
 								}
 							}
 						});
 					} else {
-						me.finalizePreInvoiceComplete();
+						me.finalizePreInvoiceComplete(result.invoiceGroupId, selectedInvoiceGrp.batchList);
 					}					
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -1001,7 +1001,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		});
 	},
 	
-	finalizePreInvoiceComplete : function() {
+	finalizePreInvoiceComplete : function(invoiceGroupId, batchId) {
 		var me = this;
 		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
 		if (invoiceView != undefined) {
@@ -1014,6 +1014,21 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			timecardController.getTimecardList();
 			Ext.MessageBox.hide();
 			timecardController.setButtonsDisabled();
+			var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+			if(batchId && batchId.includes(",")) {
+				var batchArray = batchId.split(",");
+				for(var i=0; i < batchArray.length;i++ ){
+					batchId = batchArray[i];
+					if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
+						timecardController.checkBatchProcessed(invoiceGroupId);
+					}
+				}
+
+			} else {
+				if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
+					timecardController.checkBatchProcessed(invoiceGroupId);
+				}
+			}
 		}
 		var batchesView = Ext.ComponentQuery.query('project-batches')[0];
 		if (batchesView != undefined) {
@@ -1021,6 +1036,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			Ext.MessageBox.hide();
 			batchesController.refreshGrid();
 		}
+		
 	},
 
 	onPreInvoiceSearchBtnClick : function(btn) {
