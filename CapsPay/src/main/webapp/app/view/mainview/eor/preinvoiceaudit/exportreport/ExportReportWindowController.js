@@ -81,7 +81,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 			jobs.projectId = selectedRecord[i].get('projectId');
 			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 			jobs.batchType = selectedRecord[i].get('batchType');
-			jobs.userName = Helper.getLoginData().email;
+			jobs.userName = Helper.getLoginData().userId;
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
 			printJobs.push(jobs);
