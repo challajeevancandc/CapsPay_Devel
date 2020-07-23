@@ -1033,10 +1033,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						totalElapsedHours = tcd.getGuaranteeHours();
 					}
 					
-
-					//Removing meal 
-					BigDecimal totalWorkedHours = totalElapsedHours;
-					
 					if(totalElapsedHours.doubleValue() > htgSohRule.getElapsedHours().doubleValue()) {
 						//Removing meal 
 						BigDecimal totalWorkedHours = totalElapsedHours.subtract(tcd.getMeal1TimeIn().subtract(tcd.getMeal1TimeOut())).subtract(tcd.getMeal2TimeIn().subtract(tcd.getMeal2TimeOut()));
