@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Pa_Batch]
 (
-[Batch_Id] [bigint] NOT NULL IDENTITY(250990, 1) NOT FOR REPLICATION,
+	[Batch_Id] [bigint] NOT NULL IDENTITY(250990, 1) NOT FOR REPLICATION,
 	[Project_Id] [int] NULL,
 	[Office_Id] [tinyint] NULL,
 	[Invoice_Office_Id] [tinyint] NULL,
