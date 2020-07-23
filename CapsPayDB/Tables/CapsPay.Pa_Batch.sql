@@ -69,7 +69,7 @@ CREATE TABLE [CapsPay].[Pa_Batch]
 	[Is_QC_QA] [bit] NULL,
 	[QC_QA_Updated_By] [int] NULL,
 	[Sys_Start_Time] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL CONSTRAINT DF_Pa_Batch_Sys_Start_Time DEFAULT GETDATE(),
-	[Sys_End_Time] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL DF_Pa_Batch_Sys_End_Time DEFAULT '9999-12-31 23:59:59.9999999',
+	[Sys_End_Time] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL DF_Pa_Batch_Sys_End_Time DEFAULT CONVERT(DATETIME2, '9999-12-31 23:59:59.9999999'),
 	PERIOD FOR SYSTEM_TIME ([Sys_Start_Time], [Sys_End_Time])
 ) ON [PRIMARY]
 WITH
