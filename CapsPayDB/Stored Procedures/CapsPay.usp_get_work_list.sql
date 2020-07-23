@@ -10,6 +10,7 @@ CREATE PROCEDURE [CapsPay].[usp_get_work_list]
         @P_Proj_Id INT,
         @P_Batch_Id INT,
         @P_Client_Type_Id INT,
+		@P_Project_Type_Id INT,
         @P_Office_Id INT,
         @P_Coordinator_User_Id INT,
         @P_Batch_Status VARCHAR(15),
@@ -56,7 +57,9 @@ AS
                    FORMAT(pb.Audit_Sent, 'yyyy-MM-dd') AS auditSent,
                    ISNULL(pb.Is_Followed_Up, 0) AS isFollowedUp,
                    FORMAT(pb.Followed_Up, 'yyyy-MM-dd') AS followedUp,
-                   ISNULL(pb.Notes, '') AS notes
+                   ISNULL(pb.Notes, '') AS notes,
+				   ISNULL(pb.Is_QC_QA, 0) AS isQCQA,
+                   pb.QC_QA_Updated_By AS qcqaUpdatedBy
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -81,7 +84,9 @@ AS
                         OR pb.Batch_Id = @P_Batch_Id )
                    AND (@P_Client_Type_Id IS NULL
                         OR cl.Client_Type_Id = @P_Client_Type_Id )
-                   AND (@P_Office_Id IS NULL
+                   AND (@P_Project_Type_Id IS NULL
+                        OR proj.Contract_Type_Id = @P_Project_Type_Id )
+				   AND (@P_Office_Id IS NULL
                         OR pb.Office_Id = @P_Office_Id )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
@@ -115,12 +120,79 @@ AS
         AS (SELECT wls.*,
                     ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                     ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
-                    CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName
+                    CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName,
+					ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
+					0 AS totalBatches,
+					'01-details' AS detail_type
              FROM   worklisttimecards wls
                     INNER JOIN CapsPay.Sys_Security_User sysusr ON sysusr.Security_User_Id = wls.coordinatorUserId
                     LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wls.masterfiledUpdatedBy
-                    LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wls.keyedUpdatedBy )
-        SELECT   *
-        FROM     worklistresults
-        ORDER BY worklistresults.batchId DESC;
+                    LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wls.keyedUpdatedBy
+					LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wls.qcqaUpdatedBy )
+
+		SELECT batchId,
+			   officeId,
+			   officeName,
+			   coordinatorUserId,
+			   clientId,
+			   clientName,
+			   projectId,
+			   projectName,
+			   dueDate,
+			   batchArrivalDate,
+			   workStartDate,
+			   batchStatus,
+			   isMasterfiled,
+			   masterfiledUpdatedBy,
+			   isKeyed,
+			   keyedUpdatedBy,
+			   isAuditSent,
+			   auditSent,
+			   isFollowedUp,
+			   followedUp,
+			   notes,
+			   isQCQA,
+			   qcqaUpdatedBy,
+			   numberOfTimecards,
+			   masterfiledUpdatedUser,
+			   keyedUpdatedUser,
+			   coordinatorName,
+			   qcqaUpdatedUser,
+			   totalBatches,
+			   detail_type
+		FROM   worklistresults
+		UNION ALL
+		SELECT 0 AS batchId,
+			   0 AS officeId,
+			   '' AS officeName,
+			   0 AS coordinatorUserId,
+			   0 AS clientId,
+			   '' AS clientName,
+			   0 AS projectId,
+			   '' AS projectName,
+			   '' AS dueDate,
+			   '' AS batchArrivalDate,
+			   '' AS workStartDate,
+			   '' AS batchStatus,
+			   0 AS isMasterfiled,
+			   '' AS masterfiledUpdatedBy,
+			   0 AS isKeyed,
+			   '' AS keyedUpdatedBy,
+			   0 AS isAuditSent,
+			   '' AS auditSent,
+			   0 AS isFollowedUp,
+			   '' AS followedUp,
+			   '' AS notes,
+			   0 AS isQCQA,
+			   '' AS qcqaUpdatedBy,
+			   SUM(worklistresults.numberOfTimecards) AS numberOfTimecards,
+			   '' AS masterfiledUpdatedUser,
+			   '' AS keyedUpdatedUser,
+			   '' AS coordinatorName,
+			   '' AS qcqaUpdatedUser,
+			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
+			   '02-Totals' AS detail_type
+		FROM   worklistresults
+		ORDER BY worklistresults.batchId DESC;
+		
     END;

@@ -16,16 +16,21 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'workListController/getWorkListDetails',
+				actionMethods : {
+					read : 'GET'
+				},
+				jsonData : true,
 				reader : {
 					type : 'json',
-					rootProperty : ''
+					rootProperty : 'dataList',
+					totalProperty : 'total'
 				}
 			}
 		},
 		
 		officeComboList : {
 			model : 'CapsPay.model.setup.Office',
-			autoLoad : true,
+			autoLoad : false,
 			proxy : {
 				extraParams : {
 					isVirtualOffice : 1
@@ -100,6 +105,26 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 				extraParams : {
 					lookupName : 'CLIENT-TYPE'
 				},
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		projectTypeList : {
+			fields : [{
+				name : 'contractType',
+				type : 'string'
+			}, {
+				name : 'contractTypeId',
+				type : 'int'
+			}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'contractController/getContractTypeComboList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

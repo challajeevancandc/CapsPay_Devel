@@ -22,6 +22,7 @@ import com.capspay.service.eor.WorkListService;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
 import com.capspay.utils.ExcelStyleTypeEnum;
+import com.capspay.utils.ResponseList;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
@@ -39,12 +40,16 @@ public class WorkListController extends ErrorHandlingController {
     
     @RequestMapping(value = "/workListController/getWorkListDetails", method = RequestMethod.GET)
     @ResponseBody
-	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
-			Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception {
+	public ResponseList<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
+			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception {
 		logger.info("WorkListController -> getWorkList");
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
-		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
-		return workListDto;
+		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+		WorkListDto worklist = new WorkListDto();
+		worklist = workListDto.get(workListDto.size() - 1);
+		workListDto.remove(workListDto.size() - 1);
+		ResponseList<WorkListDto> response = new ResponseList<WorkListDto>(workListDto, worklist.getTotalBatches(), worklist, true);
+		return response;
 	}
     
     @RequestMapping(value = "/workListController/updateWorkListDetailsInBatch", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -57,10 +62,11 @@ public class WorkListController extends ErrorHandlingController {
     
     @RequestMapping(value = "/workListController/getWorkListExportExcel", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
-			Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, HttpServletResponse response) throws Exception {
+			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, HttpServletResponse response) throws Exception {
 		logger.info("WorkListController -> getWorkListExportExcel");
 		
-		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+		workListDto.remove(workListDto.size() - 1);
 		
 		if (workListDto != null && !workListDto.isEmpty()) {
 			List<ExcelColumnHeader> columnHeaderList = new ArrayList<ExcelColumnHeader>();
@@ -127,6 +133,16 @@ public class WorkListController extends ErrorHandlingController {
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Checked/Keyed Updated By");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("QC/QA");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("QC/QA Updated By");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 			
@@ -244,6 +260,18 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getKeyedUpdatedUser());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getIsQCQA() == 1 ? "YES" : "NO");
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getQcqaUpdatedUser());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();

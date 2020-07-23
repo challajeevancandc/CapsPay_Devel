@@ -4,7 +4,7 @@
 
 <mapper namespace="workListSqlMap">
     <select id="getWorkListDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.WorkListDto">
-    	EXEC CapsPay.usp_get_work_list #{eorId}, #{clientId}, #{projectId}, #{batchId}, #{clientTypeId}, #{officeId}, #{coordinatorUserId}, #{batchStatus}, #{fromDueDate}, #{toDueDate}
+    	EXEC CapsPay.usp_get_work_list #{eorId}, #{clientId}, #{projectId}, #{batchId}, #{clientTypeId}, #{projectTypeId}, #{officeId}, #{coordinatorUserId}, #{batchStatus}, #{fromDueDate}, #{toDueDate}
     </select>
     
     <update id="updateWorkListDetailsInBatch" parameterType="com.capspay.dto.eor.WorkListDto">
@@ -17,7 +17,9 @@
 		       Audit_Sent = #{auditSent},
 		       Is_Followed_Up = #{isFollowedUp},
 		       Followed_Up = #{followedUp},
-		       Notes = #{notes}
+		       Notes = #{notes},
+		       Is_QC_QA = #{isQCQA},
+		       QC_QA_Updated_By = #{qcqaUpdatedBy}
 		WHERE  Batch_Id = #{batchId}
 		       AND Is_Deleted = 0;
     </update>

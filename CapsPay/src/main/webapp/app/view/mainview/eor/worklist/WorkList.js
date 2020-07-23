@@ -56,7 +56,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					fieldLabel : 'Office',
 					valueField : 'officeId',
 					displayField : 'processCenterName',
-					forceSelection : true,
 					listConfig : {
 						minWidth : 200
 					},
@@ -128,27 +127,27 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					name : 'projectId'
 				}]
 			}, {
-				columnWidth : .15,
+				columnWidth : .20,
 				maxWidth : 240,
 				defaults : {
-					labelWidth : 60,
+					labelWidth : 70,
 					labelSeparator : ''
 				},
 				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
-					fieldLabel : 'Coordinator',
-					valueField : 'securityUserId',
-					reference : 'coordinator',
-					displayField : 'clientCoordinatorName',
+					fieldLabel : 'Project Type',
+					valueField : 'contractTypeId',
+					reference : 'projectType',
+					displayField : 'contractType',
 					queryMode : 'local',
 					listConfig : {
 						minWidth : 150
 					},
 					bind : {
-						store : '{coordinatorComboList}'
+						store : '{projectTypeList}'
 					},
-					name : 'securityUserId'
+					name : 'contractTypeId'
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
@@ -169,7 +168,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				columnWidth : .15,
 				maxWidth : 240,
 				defaults : {
-					labelWidth : 50,
+					labelWidth : 60,
 					labelSeparator : ''
 				},
 				items : [{
@@ -187,6 +186,21 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 						store : '{batchStatusList}'
 					},
 					name : 'batchStatus'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Coordinator',
+					valueField : 'securityUserId',
+					reference : 'coordinator',
+					displayField : 'clientCoordinatorName',
+					queryMode : 'local',
+					listConfig : {
+						minWidth : 150
+					},
+					bind : {
+						store : '{coordinatorComboList}'
+					},
+					name : 'securityUserId'
 				}]
 			}, {
 				columnWidth : .18,
@@ -250,8 +264,32 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					click : 'onExportExcelBtnClick'
 				}
 			}]
+		}, {
+			xtype : 'toolbar',
+			dock : 'bottom',
+			layout : 'hbox',
+			style : 'background-color:white;',
+			padding : '5 0 0 0',
+			items : ['->', {
+				xtype : 'displayfield',
+				fieldLabel : 'Total Timecards',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 100,
+				value : '0',
+				reference : 'dspTotalTimecards'
+			}, {
+				xtype : 'displayfield',
+				margin : '0 0 0 30',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 80,
+				value : '0',
+				fieldLabel : 'Total Batches',
+				reference : 'dspTotalBatches'
+			}, {
+				xtype : 'displayfield',
+				margin : '0 0 0 20'
+			}]
 		}],
-//		selType : 'cellmodel',
 		plugins : [{
 			ptype : 'cellediting',
 			clicksToEdit : 1,
@@ -261,6 +299,15 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				edit : 'onGridEditorEdit'
 			}
 		}],
+		viewConfig : {
+			// based upon Due date change the row color of grid row
+			getRowClass : function(record, rowIndex, rowParams, store) {
+				if (record.get('dueDate') != null
+						&& Ext.util.Format.date(new Date(record.get('dueDate')), Helper.getDefaultDateFormat()) < Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat())) {
+					return 'bw-grid-adjustment-cp';
+				}
+			}
+		},
 		columns : [{
 			xtype : 'rownumberer',
 			minWidth : 40
@@ -315,6 +362,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isMasterfiled',
 	        text: 'Masterfiled',
+	        reference : 'masterfiledColumn',
 	        width : 90,
 			hidden : false,
 	        listeners: {
@@ -329,6 +377,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isKeyed',
 	        text: 'Checked/Keyed',
+	        reference : 'checkedKeyedColumn',
 	        width : 105,
 			hidden : false,
 	        listeners: {
@@ -341,8 +390,24 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			dataIndex : 'keyedUpdatedUser'
 		}, {
 	        xtype: 'checkcolumn',
+	        dataIndex: 'isQCQA',
+	        text: 'QC/QA',
+	        reference : 'qcqaColumn',
+	        width : 60,
+			hidden : false,
+	        listeners: {
+	            checkchange: 'onCheckColumnQCQA'
+	        }
+	    }, {
+			text : 'QC/QA Updated By',
+			width : 90,
+			hidden : false,
+			dataIndex : 'qcqaUpdatedUser'
+		}, {
+	        xtype: 'checkcolumn',
 	        dataIndex: 'isAuditSent',
 	        text: 'Audit Sent',
+	        reference : 'auditSentColumn',
 	        width : 80,
 			hidden : false,
 	        listeners: {
@@ -353,6 +418,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			width : 100,
 			hidden : false,
 			dataIndex : 'auditSent',
+			reference : 'auditSentOnColumn',
 			editor : {
 				xtype : 'datefield',
 				name : 'auditSent',
@@ -362,6 +428,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isFollowedUp',
 	        text: 'Followed Up',
+	        reference : 'followedUpColumn',
 	        width : 90,
 			hidden : false,
 	        listeners: {
@@ -372,6 +439,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			width : 100,
 			hidden : false,
 			dataIndex : 'followedUp',
+			reference : 'followedUpOnColumn',
 			editor : {
 				xtype : 'datefield',
 				name : 'followedUp',
@@ -384,18 +452,23 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			dataIndex : 'batchStatus'
 		}, {
 			text : 'Notes',
-			width : 300,
+			width : 350,
 			hidden : false,
 			dataIndex : 'notes',
+			reference : 'notesColumn',
 			editor : {
-				xtype : 'textfield',
+				xtype : 'textareafield',
 				name : 'notes',
-				maxLength : 100
+				height : 20,
+				maxLength : 200
 			}
 		}],
 		bind : {
 			store : '{workListDetails}'
 		},
-		flex : 3
+		flex : 3,
+		listeners : {
+			itemdblclick : 'openBatchTimeCardDetail'
+		}
 	}]
 });
