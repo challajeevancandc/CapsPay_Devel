@@ -14,14 +14,24 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		me.getClientList(eorCmb.getValue(), "", 0);
+		var officeStore = me.getStore('officeComboList');
+		officeStore.load(function(records, operation, success) {
+			if (success && records.length > 0) {
+				me.getStore('officeComboList').insert(0, {
+					'officeId' : 0,
+					'processCenterName' : '* - ALL OFFICES'
+				});
+			}
+		});
 		me.getCoordinatorList();
+		me.enableOrDisableGridColumns();
 	},
 	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
 		var me = this;
 		me.currentRowIndex = ctx.rowIdx;
 		me.currentColIndex = ctx.colIdx;
-		if (ctx.column.dataIndex == 'isMasterfiled' || ctx.column.dataIndex == 'isKeyed') {
+		if (ctx.column.dataIndex == 'isMasterfiled' || ctx.column.dataIndex == 'isKeyed' || ctx.column.dataIndex == 'isQCQA') {
 			return false;
 		} else if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp") {
 			if (ctx.record.get('isAuditSent') == 0 && ctx.column.dataIndex == "auditSent") {
@@ -80,6 +90,23 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
         }
     },
     
+    onCheckColumnQCQA : function (checkcolumn, rowIndex, checked, record, eOpts) {
+    	var me = this;
+    	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
+        if (checked) {
+        	if (selectedRecord.get('isQCQA') && selectedRecord.previousValues.qcqaUpdatedBy) {
+        		selectedRecord.set('qcqaUpdatedUser', selectedRecord.previousValues.qcqaUpdatedUser);
+        		selectedRecord.set('qcqaUpdatedBy', selectedRecord.previousValues.qcqaUpdatedBy);
+        	} else {
+        		selectedRecord.set('qcqaUpdatedUser', Helper.getLoginData().userId);
+	        	selectedRecord.set('qcqaUpdatedBy', Helper.getLoginUserId());
+        	}
+        } else {
+        	selectedRecord.set('qcqaUpdatedUser', '');
+        	selectedRecord.set('qcqaUpdatedBy', null);
+        }
+    },
+    
     onCheckColumnAuditSent : function (checkcolumn, rowIndex, checked, record, eOpts) {
     	var me = this;
     	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
@@ -128,6 +155,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		me.lookupReference('projectCombo').clearValue();
 		me.lookupReference('batchCombo').clearValue();
+		me.lookupReference('projectType').clearValue();
 		me.getStore('batchComboList').removeAll();
 		var projectComboStore = me.getStore('projectComboList');
 		projectComboStore.getProxy().setExtraParams({
@@ -135,6 +163,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			'projectId' : 0
 		});
 		projectComboStore.load();
+		me.loadProjectType();
 	},
 	
 	onClientEnter : function(field, e) {
@@ -148,6 +177,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		me.lookupReference('projectCombo').clearValue();
 		me.lookupReference('batchCombo').clearValue();
 		me.getStore('batchComboList').removeAll();
+		me.lookupReference('projectType').clearValue();
 	},
 	
 	refreshClientList : function(isEnter) {
@@ -184,6 +214,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (!clientCombo.getRawValue() || clientCombo.getRawValue() == '') {
 			me.getStore('projectComboList').removeAll();
 			me.getStore('batchComboList').removeAll();
+			me.getStore('projectTypeList').removeAll();
 		}
 	},
 	
@@ -195,6 +226,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			'projectId' : me.lookupReference('projectCombo').getValue()
 		});
 		batchComboStore.load();
+		me.loadProjectType();
 	},
 	
 	getCoordinatorList : function() {
@@ -221,6 +253,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			'projectId' : currentForm.projectId,
 			'batchId' : currentForm.batchId,
 			'clientTypeId' : currentForm.clientTypeId,
+			'projectTypeId' : currentForm.contractTypeId,
 			'officeId' : currentForm.officeId,
 			'coordinatorUserId' : currentForm.securityUserId,
 			'batchStatus' : currentForm.batchStatus,
@@ -230,7 +263,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		workListStore.load(function(records, operation, success) {
 			if (success) {
 				if (workListStore.getCount() < 1) {
+					me.lookupReference('dspTotalTimecards').setValue(0);
+					me.lookupReference('dspTotalBatches').setValue(0);
 					Helper.showMessage("Search completed", "No Work List Data found for these parameters.", null, Ext.MessageBox.ERROR);
+				} else {
+					var result = Ext.decode(operation._response.responseText);
+					me.lookupReference('dspTotalTimecards').setValue(result.totalsData.numberOfTimecards);
+					me.lookupReference('dspTotalBatches').setValue(result.totalsData.totalBatches);
 				}
 			}
 		});
@@ -243,8 +282,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		store.removeAll();
 		me.clientSearch = false;
 		me.lookupReference('panelWorkListSearch').reset();
+		me.lookupReference('dspTotalTimecards').setValue(0);
+		me.lookupReference('dspTotalBatches').setValue(0);
 		me.getStore('projectComboList').removeAll();
 		me.getStore('batchComboList').removeAll();
+		me.getStore('projectTypeList').removeAll();
 		me.refreshClientList(true);
 	},
 	
@@ -280,6 +322,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			workList.isFollowedUp = noOfModifiedWorkList[i].get('isFollowedUp') == true ? 1 : 0;
 			workList.followedUp = noOfModifiedWorkList[i].get('followedUp');
 			workList.notes = noOfModifiedWorkList[i].get('notes');
+			workList.isQCQA = noOfModifiedWorkList[i].get('isQCQA') == true ? 1 : 0;
+			workList.qcqaUpdatedBy = noOfModifiedWorkList[i].get('qcqaUpdatedBy');
 			workListDto.push(workList);
 		}
 		
@@ -307,6 +351,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 					'projectId' : currentForm.projectId,
 					'batchId' : currentForm.batchId,
 					'clientTypeId' : currentForm.clientTypeId,
+					'projectTypeId' : currentForm.contractTypeId,
 					'officeId' : currentForm.officeId,
 					'coordinatorUserId' : currentForm.securityUserId,
 					'batchStatus' : currentForm.batchStatus,
@@ -321,9 +366,64 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	sendAjaxRequestforWorkListExport : function(serviceUrl, paramsObject) {
 		window.open(serviceUrl + "?eorId=" + paramsObject.eorId
-				+ "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&officeId=" + paramsObject.officeId
-				+ "&coordinatorUserId=" + paramsObject.coordinatorUserId + "&batchStatus=" + paramsObject.batchStatus + "&fromDueDate=" + paramsObject.fromDueDate
+				+ "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&projectTypeId=" + paramsObject.projectTypeId
+				+ "&officeId=" + paramsObject.officeId + "&coordinatorUserId=" + paramsObject.coordinatorUserId + "&batchStatus=" + paramsObject.batchStatus + "&fromDueDate=" + paramsObject.fromDueDate
 				+ "&toDueDate=" + paramsObject.toDueDate, "_blank");
 		return;
+	},
+	
+	enableOrDisableGridColumns : function() {
+		var me = this;
+		if (!Permission.isUserAuthorized('WorkList_Masterfiled', null)) {
+			me.lookupReference('masterfiledColumn').disable();
+		}
+		if (!Permission.isUserAuthorized('WorkList_Checked_Keyed', null)) {
+			me.lookupReference('checkedKeyedColumn').disable();
+		}
+		if (!Permission.isUserAuthorized('WorkList_QC_QA', null)) {
+			me.lookupReference('qcqaColumn').disable();
+		}
+		if (!Permission.isUserAuthorized('WorkList_Audit_Sent', null)) {
+			me.lookupReference('auditSentColumn').disable();
+			me.lookupReference('auditSentOnColumn').disable();
+		}
+		if (!Permission.isUserAuthorized('WorkList_Followed_Up', null)) {
+			me.lookupReference('followedUpColumn').disable();
+			me.lookupReference('followedUpOnColumn').disable();
+		}
+		if (!Permission.isUserAuthorized('WorkList_Notes', null)) {
+			me.lookupReference('notesColumn').disable();
+		}
+	},
+	
+	openBatchTimeCardDetail : function(view, record, item, index, e, eOpts) {
+		var me = this;
+		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+		var batchNumber = record.get('batchId');
+		headerBatchCombo.setValue(batchNumber);
+		localStorage.setItem('batchId', batchNumber);
+		Helper.removeDependentTabItem('isBatchHeaderDependent');
+		Helper.setBatchId(batchNumber);
+		var headerController = Ext.ComponentQuery.query('app-header')[0].getController();
+		headerController.getBatchDetailByBatchNumber(batchNumber, Helper.getEorId(), 0);
+	},
+	
+	loadProjectType : function() {
+		var me = this;
+		var clientCmb = me.lookupReference('clientCombo');
+		var projectCmb = me.lookupReference('projectCombo');
+		var projectTypeStore = me.getStore('projectTypeList');
+		if (projectCmb.getValue()) {
+			projectTypeStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue(),
+				'projectId' : projectCmb.getValue()
+			});
+			projectTypeStore.load();
+		} else {
+			projectTypeStore.getProxy().setExtraParams({
+				'clientId' : clientCmb.getValue()
+			});
+			projectTypeStore.load();
+		}
 	}
 });

@@ -84,5 +84,14 @@ Ext.define('CapsPay.model.eor.WorkList', {
 	}, {
 		name : 'notes',
 		type : 'string'
+	}, {
+		name : 'isQCQA',
+		type : 'bool'
+	}, {
+		name : 'qcqaUpdatedBy',
+		type : 'string'
+	}, {
+		name : 'qcqaUpdatedUser',
+		type : 'string'
 	}]
 });

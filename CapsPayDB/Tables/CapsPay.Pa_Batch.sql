@@ -65,7 +65,7 @@ ECAD DATE NULL,
 [Audit_Sent] [date] NULL,
 [Is_Followed_Up] [bit] NULL,
 [Followed_Up] [date] NULL,
-[Notes] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Notes] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_QC_QA] [bit] NULL,
 [QC_QA_Updated_By] [int] NULL
 ) ON [PRIMARY]

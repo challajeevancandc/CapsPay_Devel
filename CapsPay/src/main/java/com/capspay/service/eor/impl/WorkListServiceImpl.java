@@ -24,7 +24,7 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
     WorkListDao workListDao;
     
     @Override
-	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception {
+	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId, Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception {
 		logger.info("WorkListServiceImpl -> getWorkList");
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
 		try {
@@ -37,7 +37,10 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 			if (toDueDate != null && toDueDate.isEmpty()) {
 				toDueDate = null;
 			}
-			workListDto = this.workListDao.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+			if (officeId != null && officeId == 0) {
+				officeId = null;
+			}
+			workListDto = this.workListDao.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
 			return workListDto;
 		} catch (Exception e) {
 			throw e;
@@ -60,6 +63,9 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 				}
 				if (wl.getIsFollowedUp() == 0) {
 					wl.setFollowedUp(null);
+				}
+				if (wl.getIsQCQA() == 0) {
+					wl.setQcqaUpdatedBy(null);
 				}
 				this.workListDao.updateWorkListDetailsInBatch(wl);
 			}

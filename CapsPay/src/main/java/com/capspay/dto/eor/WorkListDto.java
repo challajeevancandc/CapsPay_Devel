@@ -33,6 +33,10 @@ public class WorkListDto implements Serializable {
 	String followedUp;
 	String batchStatus;
 	String notes;
+	Integer isQCQA;
+	Integer qcqaUpdatedBy;
+	String qcqaUpdatedUser;
+	Integer totalBatches;
 
 	public Integer getWorkListId() {
 		return workListId;
@@ -248,6 +252,38 @@ public class WorkListDto implements Serializable {
 
 	public void setNotes(String notes) {
 		this.notes = notes;
+	}
+
+	public Integer getIsQCQA() {
+		return isQCQA;
+	}
+
+	public void setIsQCQA(Integer isQCQA) {
+		this.isQCQA = isQCQA;
+	}
+
+	public Integer getQcqaUpdatedBy() {
+		return qcqaUpdatedBy;
+	}
+
+	public void setQcqaUpdatedBy(Integer qcqaUpdatedBy) {
+		this.qcqaUpdatedBy = qcqaUpdatedBy;
+	}
+
+	public String getQcqaUpdatedUser() {
+		return qcqaUpdatedUser;
+	}
+
+	public void setQcqaUpdatedUser(String qcqaUpdatedUser) {
+		this.qcqaUpdatedUser = qcqaUpdatedUser;
+	}
+
+	public Integer getTotalBatches() {
+		return totalBatches;
+	}
+
+	public void setTotalBatches(Integer totalBatches) {
+		this.totalBatches = totalBatches;
 	}
 
 }
