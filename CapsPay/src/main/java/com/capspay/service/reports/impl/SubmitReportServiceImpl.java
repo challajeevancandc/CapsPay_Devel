@@ -2809,7 +2809,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		String userName = printJobs.get(0).getUserName();
 		for (PrintJobDto job : printJobs) {
-			Map<String, Object> map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			Map<String, Object> map = null;
+			if(isPreInvoice != null && isPreInvoice == true) {
+				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			} else {
+				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			}
 			Integer auditReportId = (Integer) map.get("AUDIT_ID");
 			if (auditReportId != null && auditReportId !=0) {
 				File reportFile = displayReport(null, auditReportId, 4756, response);
@@ -2817,10 +2822,18 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				File clientBatchEntryAuditReportFile = null;
 				
 				if(isPreInvoice != null && isPreInvoice) {
-					String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
-					String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
-					clientAuditReportFile = new File(clientBatchEntry);
-					clientBatchEntryAuditReportFile = new File(batchAudit);
+					if(reportFile.getAbsolutePath().contains("PREINVOICE")) {
+						String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
+						String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
+						clientAuditReportFile = new File(clientBatchEntry);
+						clientBatchEntryAuditReportFile = new File(batchAudit);
+					} else if(reportFile.getAbsolutePath().contains("INVOICE")) {
+						String clientBatchEntry = reportFile.getAbsolutePath().replace("INVOICE", "CLIENTAUDIT");
+						String batchAudit = reportFile.getAbsolutePath().replace("INVOICE", "BATCHAUDIT");
+						clientAuditReportFile = new File(clientBatchEntry);
+						clientBatchEntryAuditReportFile = new File(batchAudit);
+					}
+					
 				}
 				if (reportFile != null && reportFile.canRead()) {
 					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
@@ -2872,17 +2885,31 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		for (PrintJobDto job : printJobs) {
 			//Integer auditReportId = getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
-			Map<String, Object> map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			Map<String, Object> map = null;
+			if(isPreInvoice != null && isPreInvoice == true) {
+				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			} else {
+				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			}
+			
 			Integer auditReportId = (Integer) map.get("AUDIT_ID");
 			if (auditReportId != null && auditReportId !=0) {
 				File reportFile = displayReport(null, auditReportId, 4756, response);
 				File clientBatchEntryAuditReportFile = null;
 				File batchAuditReportFile = null;
 				if(isPreInvoice != null && isPreInvoice) {
-					String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
-					String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
-					clientBatchEntryAuditReportFile = new File(clientBatchEntry);
-					batchAuditReportFile = new File(batchAudit);
+					if(reportFile.getAbsolutePath().contains("PREINVOICE")) {
+						String clientBatchEntry = reportFile.getAbsolutePath().replace("PREINVOICE", "CLIENTAUDIT");
+						String batchAudit = reportFile.getAbsolutePath().replace("PREINVOICE", "BATCHAUDIT");
+						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
+						batchAuditReportFile = new File(batchAudit);
+					} else if(reportFile.getAbsolutePath().contains("INVOICE")) {
+						String clientBatchEntry = reportFile.getAbsolutePath().replace("INVOICE", "CLIENTAUDIT");
+						String batchAudit = reportFile.getAbsolutePath().replace("INVOICE", "BATCHAUDIT");
+						clientBatchEntryAuditReportFile = new File(clientBatchEntry);
+						batchAuditReportFile = new File(batchAudit);
+					}
+					
 				}
 				
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
