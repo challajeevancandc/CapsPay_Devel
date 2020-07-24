@@ -2930,7 +2930,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbComputeBatchBtn').show();
 		}
 		
-		if (batchStatus.toUpperCase() == "INVOICED" && (Permission.isUserAuthorized("PreInvAudit",null) || Permission.getIsMasterAdmin())) {
+		if (batchStatus.toUpperCase() == "INVOICED" 
+			&& (Permission.isUserAuthorized("PreInvAudit",null) || Permission.getIsMasterAdmin())
+				&& !Helper.isClientUser()) {
 			me.lookupReference('btnUnConsolidate').show();
 		} else {
 			me.lookupReference('btnUnConsolidate').hide();
@@ -2940,7 +2942,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
 		} else {
 			me.lookupReference('tbPreInvoiceBtn').hide();
-			if(batchStatus == 'Open' || batchStatus == 'InReview') {
+			if((batchStatus == 'Open' || batchStatus == 'InReview' ||  batchStatus == 'Submitted') 
+					&& !Helper.isClientUser() 
+					&& Permission.isUserAuthorized("PcWorkBatch", null) 
+					&& (Permission.isUserAuthorized("PcWorkBatchPreInv", null) || Permission.getIsMasterAdmin()) ) {
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
 			} else {
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').hide();
@@ -3356,7 +3361,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		setTimeout(function() {
 			me.checkBatchProcessed(invoiceGroupId);
-		}, 14000);
+		}, 12000);
 
 	},
 
