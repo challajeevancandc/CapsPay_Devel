@@ -276,9 +276,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			storeName : '{preInvoiceGroupList}'
 		},
 		columns : [{
-			xtype : 'rownumberer',
-			minWidth : 40
-		}, {
 			text : 'Update Count',
 			minWidth : 100,
 			hidden : true,
