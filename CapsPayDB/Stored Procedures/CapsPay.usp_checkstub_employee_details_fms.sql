@@ -84,6 +84,7 @@ AS
             WHERE       ig.Is_Sent_To_Accounting = 1
                        AND ps.is_deleted = 0
 					   AND ops.Pay_Sheet_Id IS NULL
+					   AND (ps.Pay_Sheet_Reprint_Id IS NULL OR ISNULL(pp.payment_status,'')!='V')
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
 					   AND ps.Check_Number IS NOT NULL
@@ -212,4 +213,3 @@ AS
       IF OBJECT_ID('tempdb..#tmp_gross') IS NOT NULL
         DROP TABLE #tmp_gross;
   END;
-  
