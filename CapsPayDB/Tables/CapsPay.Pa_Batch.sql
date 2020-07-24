@@ -72,6 +72,68 @@ ECAD DATE NULL,
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TRIGGER [CapsPay].[utrig_Work_List_History]
+ON [CapsPay].[Pa_Batch]
+AFTER UPDATE
+AS
+  BEGIN
+      INSERT INTO CapsPay.Work_List_HistoryEm_Employee_History
+                  (batch_Id,
+                   Is_Master_Filed,
+				   Master_Filed_Updated_By,
+				   Is_Checked_Keyed,
+				   Checked_Keyed_Updated_By,
+				   Is_Audit_Sent,
+				   Audit_Sent,
+				   Is_Followed_Up,
+				   Followed_Up,
+				   Notes,
+				   Is_QC_QA,
+				   QC_QA_Updated_By,
+				   Is_Deleted,
+				   Created_On,
+				   Created_By,
+				   Updated_On, 
+				   Updated_By)
+      SELECT     dd.Batch_Id,
+				 dd.Is_Master_Filed,
+				 dd.Master_Filed_Updated_By,
+				 dd.Is_Checked_Keyed,
+				 dd.Checked_Keyed_Updated_By,
+				 dd.Is_Audit_Sent,
+				 dd.Audit_Sent,
+				 dd.Is_Followed_Up,
+				 dd.Followed_Up,
+				 dd.Notes,
+				 dd.Is_QC_QA,
+				 dd.QC_QA_Updated_By,
+				 dd.Is_Deleted,
+				 dd.Created_On,
+				 dd.Created_By,
+				 dd.Updated_On, 
+				 dd.Updated_By
+      FROM       Inserted id
+      INNER JOIN Deleted dd ON id.Batch_Id = dd.Batch_Id
+	  WHERE     (ISNULL(dd.Is_Master_Filed,0)!=ISNULL(id.Is_Master_Filed,0) OR
+				ISNULL(dd.Master_Filed_Updated_By,0)!=ISNULL(id.Master_Filed_Updated_By,0) OR
+				ISNULL(dd.Is_Checked_Keyed,0)!=ISNULL(id.Is_Checked_Keyed,0) OR
+				ISNULL(dd.Checked_Keyed_Updated_By,0)!=ISNULL(id.Checked_Keyed_Updated_By,0) OR
+				ISNULL(dd.Is_Audit_Sent,0)!=ISNULL(id.Is_Audit_Sent,0) OR
+				ISNULL(dd.Audit_Sent,'')!=ISNULL(id.Audit_Sent,'') OR
+				ISNULL(dd.Is_Followed_Up,0)!=ISNULL(id.Is_Followed_Up,0) OR
+				ISNULL(dd.Followed_Up,'')!=ISNULL(id.Followed_Up,'') OR
+				ISNULL(dd.Notes,'')!=ISNULL(id.Notes,'') OR
+				ISNULL(dd.Is_QC_QA,0)!=ISNULL(id.Is_QC_QA,0) OR
+				ISNULL(dd.QC_QA_Updated_By,0)!=ISNULL(id.QC_QA_Updated_By,0))
+  END 
+
+GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Status_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Batch_Status], [Is_Deleted]) INCLUDE ([Batch_Description], [Batch_Id], [Batch_Type], [Due_Date], [Invoice_Office_Id], [Office_Id], [Project_Id], [Update_Count], [Updated_By], [Work_Start_Date]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Batch_Status_Is_Deleted_Is_Etc_Batch] ON [CapsPay].[Pa_Batch] ([Batch_Status], [Is_Deleted], [Is_Etc_Batch]) INCLUDE ([Am_Transaction_Num], [Batch_Description], [Batch_Id], [Updated_On], [Work_Start_Date], [Project_Special_Rule_Id], [Signatory_Account], [Signatory_Number], [Source], [Update_Count], [Updated_By], [Office_Id], [Pay_Date], [Pre_Consol_Status], [Process_Status], [Project_Id], [Project_Location_Id], [Is_Rxd_From_Client], [Is_Suppress_Reg_Pay], [Is_Travel_At_Ot_Prem_Rate], [Is_Use_French_Hours], [Is_Waive_Mp], [Location_Id], [Is_Cfwt_Exempt], [Is_Default_On_Prod], [Is_Ignore_Premium_Ot], [Is_Ignore_Producers_Week], [Is_Internal_Use], [Is_Reviewed], [French_Hours_Day_6], [French_Hours_Day_7], [Invoice_Id], [Invoice_Office_Id], [Is_Allow_Premium_Ot], [Is_Allow_Walking_Meals], [Due_Date], [French_Hours_Day_1], [French_Hours_Day_2], [French_Hours_Day_3], [French_Hours_Day_4], [French_Hours_Day_5], [Batch_Type], [Check_Memo], [Check_Pay_Period_Override], [Client_Prod_Job_Num_Id], [Created_On], [Default_Work_Zone]) ON [PRIMARY]
