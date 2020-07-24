@@ -10,6 +10,7 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.model.timecard.TimecardHeader;
 
@@ -57,7 +58,7 @@ public interface TimecardDao {
 	
 	public Integer rejectBatch(Long batchId, Integer updateUser);
 	
-	public Integer rejectEtcBatch(Long batchId, Integer updateUser);
+	public List<ETCProjectAdminDataDto> rejectEtcBatch(Long batchId, Integer updateUser);
 	
 	Integer getTimecardsWithNullEorEmployee(Long batchId);
 	

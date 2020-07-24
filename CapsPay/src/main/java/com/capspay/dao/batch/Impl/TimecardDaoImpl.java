@@ -23,6 +23,7 @@ import com.capspay.dto.combo.BatchComboDto;
 import com.capspay.dto.combo.SagTypeDto;
 import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
 import com.capspay.model.timecard.TimecardHeader;
 import com.capspay.utils.ApplicationConstants;
@@ -289,12 +290,12 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public Integer rejectEtcBatch(Long batchId, Integer updateUser) {
+	public List<ETCProjectAdminDataDto> rejectEtcBatch(Long batchId, Integer updateUser) {
 		logger.info("TimecardDaoImpl -> reviewBatch");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
-		return sessionTemplate.update("timecardSqlMap.rejectEtcBatch", params);
+		return sessionTemplate.selectList("timecardSqlMap.rejectEtcBatch", params);
 	}
 
 	@Override
