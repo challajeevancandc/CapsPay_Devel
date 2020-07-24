@@ -128,7 +128,43 @@ AS
                     INNER JOIN CapsPay.Sys_Security_User sysusr ON sysusr.Security_User_Id = wls.coordinatorUserId
                     LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wls.masterfiledUpdatedBy
                     LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wls.keyedUpdatedBy
-					LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wls.qcqaUpdatedBy )
+					LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wls.qcqaUpdatedBy ),
+			worklisthistory
+			AS (SELECT wls.batchId,
+			   0 AS officeId,
+			   '' AS officeName,
+			   0 AS coordinatorUserId,
+			   0 AS clientId,
+			   '' AS clientName,
+			   0 AS projectId,
+			   '' AS projectName,
+			   '' AS dueDate,
+			   '' AS batchArrivalDate,
+			   '' AS workStartDate,
+			   '' AS batchStatus,
+			   wlh.Is_Master_Filed AS isMasterfiled,
+			   wlh.Master_Filed_Updated_By AS masterfiledUpdatedBy,
+			   wlh.Is_Checked_Keyed AS isKeyed,
+			   wlh.Checked_Keyed_Updated_By AS keyedUpdatedBy,
+			   wlh.Is_Audit_Sent AS isAuditSent,
+			   wlh.Audit_Sent AS auditSent,
+			   wlh.Is_Followed_Up AS isFollowedUp,
+			   wlh.Followed_Up AS followedUp,
+			   wlh.Notes AS notes,
+			   wlh.Is_QC_QA AS isQCQA,
+			   wlh.QC_QA_Updated_By AS qcqaUpdatedBy,
+			   0 AS numberOfTimecards,
+               ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
+               ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
+               '' AS coordinatorName,
+			   ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
+			   0 AS totalBatches,
+			   '02-History' AS detail_type
+			    FROM CapsPay.Work_List_History wlh
+				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
+				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
+				LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wlh.Checked_Keyed_Updated_By
+				LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wlh.QC_QA_Updated_By)
 
 		SELECT batchId,
 			   officeId,
@@ -162,6 +198,38 @@ AS
 			   detail_type
 		FROM   worklistresults
 		UNION ALL
+		SELECT batchId,
+			   officeId,
+			   officeName,
+			   coordinatorUserId,
+			   clientId,
+			   clientName,
+			   projectId,
+			   projectName,
+			   dueDate,
+			   batchArrivalDate,
+			   workStartDate,
+			   batchStatus,
+			   isMasterfiled,
+			   masterfiledUpdatedBy,
+			   isKeyed,
+			   keyedUpdatedBy,
+			   isAuditSent,
+			   auditSent,
+			   isFollowedUp,
+			   followedUp,
+			   notes,
+			   isQCQA,
+			   qcqaUpdatedBy,
+			   numberOfTimecards,
+			   masterfiledUpdatedUser,
+			   keyedUpdatedUser,
+			   coordinatorName,
+			   qcqaUpdatedUser,
+			   totalBatches,
+			   detail_type
+		FROM   worklisthistory
+		UNION ALL
 		SELECT 0 AS batchId,
 			   0 AS officeId,
 			   '' AS officeName,
@@ -191,7 +259,7 @@ AS
 			   '' AS coordinatorName,
 			   '' AS qcqaUpdatedUser,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
-			   '02-Totals' AS detail_type
+			   '03-Totals' AS detail_type
 		FROM   worklistresults
 		ORDER BY worklistresults.batchId DESC;
 		
