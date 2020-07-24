@@ -45,6 +45,7 @@ import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.CoordinatorDataDto;
+import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.projects.ProjectEmployeeDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.security.ClientUserEmailDto;
@@ -236,7 +237,32 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDao.reOpenBatch(batchId, updateUser);
 			} else if (action.equalsIgnoreCase("reject")) {
 				if (batch.getIsEtcBatch() == 1) {
-					timecardDao.rejectEtcBatch(batchId, updateUser);
+					String subject = EMPTY_STRING;
+					String message = EMPTY_STRING;
+					String toAddresses = EMPTY_STRING;
+					String ccAddresses = EMPTY_STRING;
+					List<ETCProjectAdminDataDto> list = timecardDao.rejectEtcBatch(batchId, updateUser);
+					if (list != null && !list.isEmpty()) {
+						for (ETCProjectAdminDataDto coordinator : list) {
+							if (StringUtils.isNotBlank(toAddresses)) {
+								toAddresses = toAddresses.concat(STR_COMMA);
+							} else {
+								toAddresses = EMPTY_STRING;
+							}
+							if (coordinator.getProjectadminemail() != null
+									&& !(coordinator.getProjectadminemail().isEmpty())) {
+								toAddresses = toAddresses.concat(coordinator.getProjectadminemail());
+							}
+							if (coordinator.getCcaddress() != null && !(coordinator.getCcaddress().isEmpty())) {
+								ccAddresses = ccAddresses.concat(coordinator.getCcaddress());
+							}
+							if (coordinator.getSubject() != null && !(coordinator.getSubject().isEmpty())) {
+							subject = "Batch " + batchId + " is now ReOpen in "+coordinator.getSubject();
+							}
+						}
+					}
+					message = "Batch " + batchId + " is now ReOpen and changes can be made ";
+					emailService.sendEmail(toAddresses, ccAddresses, subject, message);
 					timecardDto.setBatchStatus("Submitted");
 				} else {
 					timecardDao.rejectBatch(batchId, updateUser);
