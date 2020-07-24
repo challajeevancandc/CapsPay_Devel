@@ -68,12 +68,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 		var selectedRecord = me.parentViewController.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		var officeId = me.parentViewController.lookupReference('cmbPreInvoiceOffice').getValue();
 		
-		var currentForm = me.parentViewController.lookupReference('preInvoiceAuditForm').getValues();
-		currentForm.userId = Helper.getLoginUserId();
-		currentForm.officeId = officeId;
-		delete currentForm.invoiceDate;
+		
 		
 		for (var i = 0; i < selectedRecord.length; i++ ) {
+			
+			var currentForm = me.parentViewController.lookupReference('preInvoiceAuditForm').getValues();
+			currentForm.userId = Helper.getLoginUserId();
+			currentForm.officeId = officeId;
+			delete currentForm.invoiceDate;
+			
 			var jobs = {};
 			jobs = currentForm;
 			jobs.eorId = Helper.getEorId();
