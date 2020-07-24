@@ -83,7 +83,7 @@ ON [CapsPay].[Pa_Batch]
 AFTER UPDATE
 AS
   BEGIN
-      INSERT INTO CapsPay.Work_List_HistoryEm_Employee_History
+      INSERT INTO CapsPay.Work_List_History
                   (batch_Id,
                    Is_Master_Filed,
 				   Master_Filed_Updated_By,
