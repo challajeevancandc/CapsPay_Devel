@@ -123,7 +123,7 @@ AS
                     CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName,
 					ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 					0 AS totalBatches,
-					'01-details' AS detail_type
+					'01-details' AS detailType
              FROM   worklisttimecards wls
                     INNER JOIN CapsPay.Sys_Security_User sysusr ON sysusr.Security_User_Id = wls.coordinatorUserId
                     LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wls.masterfiledUpdatedBy
@@ -142,24 +142,24 @@ AS
 			   '' AS batchArrivalDate,
 			   '' AS workStartDate,
 			   '' AS batchStatus,
-			   wlh.Is_Master_Filed AS isMasterfiled,
-			   wlh.Master_Filed_Updated_By AS masterfiledUpdatedBy,
-			   wlh.Is_Checked_Keyed AS isKeyed,
-			   wlh.Checked_Keyed_Updated_By AS keyedUpdatedBy,
-			   wlh.Is_Audit_Sent AS isAuditSent,
-			   wlh.Audit_Sent AS auditSent,
-			   wlh.Is_Followed_Up AS isFollowedUp,
-			   wlh.Followed_Up AS followedUp,
-			   wlh.Notes AS notes,
-			   wlh.Is_QC_QA AS isQCQA,
-			   wlh.QC_QA_Updated_By AS qcqaUpdatedBy,
+			   ISNULL(wlh.Is_Master_Filed,0) AS isMasterfiled,
+			   ISNULL(wlh.Master_Filed_Updated_By,0) AS masterfiledUpdatedBy,
+			   ISNULL(wlh.Is_Checked_Keyed,0) AS isKeyed,
+			   ISNULL(wlh.Checked_Keyed_Updated_By,0) AS keyedUpdatedBy,
+			   ISNULL(wlh.Is_Audit_Sent,0) AS isAuditSent,
+			   ISNULL(wlh.Audit_Sent,'') AS auditSent,
+			   ISNULL(wlh.Is_Followed_Up,0) AS isFollowedUp,
+			   ISNULL(wlh.Followed_Up,'') AS followedUp,
+			   ISNULL(wlh.Notes,'') AS notes,
+			   ISNULL(wlh.Is_QC_QA,0) AS isQCQA,
+			   ISNULL(wlh.QC_QA_Updated_By,0) AS qcqaUpdatedBy,
 			   0 AS numberOfTimecards,
                ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
                '' AS coordinatorName,
 			   ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 			   0 AS totalBatches,
-			   '02-History' AS detail_type
+			   '02-History' AS detailType
 			    FROM CapsPay.Work_List_History wlh
 				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
@@ -195,7 +195,7 @@ AS
 			   coordinatorName,
 			   qcqaUpdatedUser,
 			   totalBatches,
-			   detail_type
+			   detailType
 		FROM   worklistresults
 		UNION ALL
 		SELECT batchId,
@@ -227,7 +227,7 @@ AS
 			   coordinatorName,
 			   qcqaUpdatedUser,
 			   totalBatches,
-			   detail_type
+			   detailType
 		FROM   worklisthistory
 		UNION ALL
 		SELECT 0 AS batchId,
@@ -259,7 +259,7 @@ AS
 			   '' AS coordinatorName,
 			   '' AS qcqaUpdatedUser,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
-			   '03-Totals' AS detail_type
+			   '03-Totals' AS detailType
 		FROM   worklistresults
 		ORDER BY worklistresults.batchId DESC;
 		
