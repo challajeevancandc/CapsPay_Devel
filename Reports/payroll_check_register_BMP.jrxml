@@ -1415,7 +1415,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="2254b597-04f4-40a0-9dda-ad9d28aad3ee" key="textField-10" x="752" y="0" width="5" height="12">
-					<printWhenExpression><![CDATA[$F{deposit_amount}.compareTo(new BigDecimal(0)) != 0 && $F{check_amount}.compareTo(new BigDecimal(0)) == 0 && $F{Is_Paper_Less}.equals( "1" )]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{deposit_amount}.compareTo(new BigDecimal(0)) != 0 && $F{check_amount}.compareTo(new BigDecimal(0)) != 0 && $F{Is_Paper_Less}.equals( "1" )]]></printWhenExpression>
 				</reportElement>
 				<box rightPadding="2">
 					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
