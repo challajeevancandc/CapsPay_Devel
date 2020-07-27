@@ -121,6 +121,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			} else {
 				preInvoiceAuditDto.setErrorMessage("Invoice Group " + invoiceGroupId + " is locked. Cannot be Unconsolidated.");
 			}
+			submitReportService.updateInvoiceReportName(preInvoiceAuditDto);
 			return preInvoiceAuditDto;
 		} catch (Exception e) {
 			e.printStackTrace();

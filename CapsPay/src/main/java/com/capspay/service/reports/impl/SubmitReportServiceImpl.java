@@ -79,6 +79,8 @@ import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.model.gtn.Invoice;
+import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
@@ -1831,6 +1833,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						if(collatedName.length() > 200) {
 							collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
 						}
+						//Updating Invoice report
+						preInvoiceAudit.setInvoiceRpName(collatedName);
 						
 						//System.out.println("collatedName :: " + collatedName);
 						// The unique name for Collated Automatic report type is the collated name
@@ -1928,7 +1932,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							// Then do InvoiceGrp reports, but if group is run-by-cpjn, skip the run-by-cpjn reports
 							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
 								String fileName = "";
-
+								invoiceGroupReport.setInvoiceGroupId(invoiceGroupId);
 								if ((invoiceGroupReport.getIsCheck() == 0) && (!splitReportsByCPJN || (invoiceGroupReport.getIsRunByCPJN() == 0))) {
 
 									// if(report.getIsCrystal()==1){
@@ -1958,7 +1962,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							
 							for (ReportGroupAutomationDetailDto batchEntryAuditReport : batchEntryAuditReports) {
 								try {
-									buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated, isConsolidatedAndAdjustmentInvoice);
+									String rpName = buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated, isConsolidatedAndAdjustmentInvoice);
+									if(batchEntryAuditReport.getFileName() != null && batchEntryAuditReport.getFileName().toLowerCase().contains("client")) {
+										//Updating Invoice report
+										preInvoiceAudit.setClientBatchEntryRpName(rpName);
+									} else {
+										preInvoiceAudit.setBatchEntryRpName(rpName);
+									}
 								} catch (Exception e) {
 									e.printStackTrace();
 									logger.info(e.getLocalizedMessage());
@@ -2127,6 +2137,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "EndInvoiceReports");
+		//update report names 
+		this.updateInvoiceReportName(preInvoiceAudit);
 		return preInvoiceAudit;
 	}
 
@@ -3197,6 +3209,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		params.put("errorMessage", fmsErrorLog.getErrorMessage());
 		params.put("scheduleJobName", scheduleJob);
 		fmsErrorLogDao.saveFmsData(fmsErrorLog, params);
+	}
+	
+	@Override
+	public int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit) {
+		return invoiceDao.updateInvoiceReportName(preInvoiceAudit.getInvoiceGroupId(),
+				preInvoiceAudit.getInvoiceRpName(),
+				ApplicationConstants.ALL,
+				preInvoiceAudit.getBatchEntryRpName(),
+				preInvoiceAudit.getClientBatchEntryRpName());
 	}
 	
 }
