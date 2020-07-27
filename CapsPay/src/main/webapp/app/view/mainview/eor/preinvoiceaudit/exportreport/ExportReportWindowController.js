@@ -14,7 +14,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 	
 	onExportToDirectoryBtnClick : function() {
 		var me = this;
-		var printJobs = me.preparePrintJobs();
+		var printJobs = me.preparePrintJobs(false);
 		me.getView().destroy();
 		me.sendAjaxRequestExportToDirectory('gtnController/exportToDirectory', printJobs);
 	},
@@ -57,12 +57,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 	
 	onExportToEmailBtnClick : function() {
 		var me = this;
-		var printJobs = me.preparePrintJobs();
+		var printJobs = me.preparePrintJobs(true);
 		me.getView().destroy();
 		me.sendAjaxRequestExportToEmail('gtnController/exportToEmail', printJobs);
 	},
 	
-	preparePrintJobs : function(){
+	preparePrintJobs : function(isEmailRequest){
 		var me = this;
 		var printJobs = [];
 		var selectedRecord = me.parentViewController.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
@@ -84,7 +84,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 			jobs.projectId = selectedRecord[i].get('projectId');
 			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 			jobs.batchType = selectedRecord[i].get('batchType');
-			jobs.userName = Helper.getLoginData().userId;
+			if(isEmailRequest && isEmailRequest == true) {
+				jobs.userName = Helper.getLoginData().email;
+			} else {
+				jobs.userName = Helper.getLoginData().userId;
+			}
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
 			printJobs.push(jobs);
