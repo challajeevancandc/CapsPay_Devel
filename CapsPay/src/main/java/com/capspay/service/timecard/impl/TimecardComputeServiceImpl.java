@@ -549,6 +549,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 		
 		int lastWorkingDay = 0;
+		
+		//Check project special rule Batch/Project/Client level
+		Integer projectSpecialRuleId = htgCalculationDao.getProjectSpecialRule(tch.getBatchId());
 		// Iterate each day and get rule associated
 		for (int i = 0; i < timecardDayCount; i++) {
 			tcd = timecardDayList.get(i);
@@ -669,12 +672,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
 				}
 				
-				
-				//Load SOH Rule
-				HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
-								
-				if (sohRule != null) {
-					htgDetails.getSohRules().put(tcd.getGridDate(), sohRule);
+				if (projectSpecialRuleId == null) {
+					// Load SOH Rule
+					HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
+
+					if (sohRule != null) {
+						htgDetails.getSohRules().put(tcd.getGridDate(), sohRule);
+					}
 				}
 			}
 
