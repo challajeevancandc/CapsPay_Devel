@@ -10,6 +10,8 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
+import com.capspay.utils.ApplicationConstants;
+
 @Entity
 @Table(name = "Pr_Invoice_Group")
 public class InvoiceGroup implements Serializable {
@@ -116,6 +118,16 @@ public class InvoiceGroup implements Serializable {
 	
 	@Column(name="is_ach_debit")
 	private Integer isAchDebit = 0;
+	
+	@Column(name = "Invoice_Rpt_Name")
+	private String invoiceRpName = ApplicationConstants.EMPTY_STRING;
+	
+	@Column(name = "Cl_Batch_Entry_Rpt_Name")
+	private String clientBatchEntryRpName = ApplicationConstants.EMPTY_STRING;
+	
+	@Column(name = "Batch_Entry_Rpt_Name")
+	private String batchEntryRpName = ApplicationConstants.EMPTY_STRING;
+	
 	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -380,5 +392,27 @@ public class InvoiceGroup implements Serializable {
 		this.isAchDebit = isAchDebit;
 	}
 
-	
+	public String getInvoiceRpName() {
+		return invoiceRpName;
+	}
+
+	public void setInvoiceRpName(String invoiceRpName) {
+		this.invoiceRpName = invoiceRpName;
+	}
+
+	public String getClientBatchEntryRpName() {
+		return clientBatchEntryRpName;
+	}
+
+	public void setClientBatchEntryRpName(String clientBatchEntryRpName) {
+		this.clientBatchEntryRpName = clientBatchEntryRpName;
+	}
+
+	public String getBatchEntryRpName() {
+		return batchEntryRpName;
+	}
+
+	public void setBatchEntryRpName(String batchEntryRpName) {
+		this.batchEntryRpName = batchEntryRpName;
+	}
 }

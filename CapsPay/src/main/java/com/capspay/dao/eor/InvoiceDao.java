@@ -7,6 +7,7 @@ import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.setup.InvoiceDataVO;
+import com.capspay.model.gtn.Invoice;
 import com.capspay.model.gtn.InvoiceGroup;
 
 public interface InvoiceDao {
@@ -48,5 +49,7 @@ public interface InvoiceDao {
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
 
 	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception;
+
+	int updateInvoiceReportName(Long id, String reportName, String type, String batchEntryRptName, String clientBatchEntryRptName);
 
 }

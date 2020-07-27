@@ -103,5 +103,8 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_RERUNGTN="RERUNGTN";
 	public static final String QUEUE_TYPE_RPT="RPT";
 	public static final String HOME_PLAN_CONTRACT="Employee was paid under home plan contract before for this union, please verify the contract";
-	
+	public static final String BATCH_ENTRY="BATCH_ENTRY";
+	public static final String CLIENT_BATCH_ENTRY="CLIENT_BATCH_ENTRY";
+	public static final String INVOICE="INVOICE";
+	public static final String ALL="ALL";
 }

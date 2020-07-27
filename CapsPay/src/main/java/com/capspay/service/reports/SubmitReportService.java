@@ -72,4 +72,6 @@ public interface SubmitReportService {
 	void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob);
 
 	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser) throws Exception;
+
+	int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit);
 }

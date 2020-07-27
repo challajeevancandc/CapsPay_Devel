@@ -201,4 +201,34 @@
 				WHERE  invoice_group_id IN (${invoiceGroups})
 				       AND is_deleted = 0
 	</select>
+	
+	<update id="updateInvoiceReportName" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Invoice_Rpt_Name = #{reportName} ,
+		Updated_On= GETDATE()
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	<update id="updateClientBatchEntryReportName" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Cl_Batch_Entry_Rpt_Name = #{reportName} ,
+		Updated_On= GETDATE()
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	<update id="updateBatchEntryReportName" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Batch_Entry_Rpt_Name = #{reportName},
+		Updated_On= GETDATE()
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	
+	<update id="updateAllReportNames" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Invoice_Rpt_Name = #{reportName} ,
+		Batch_Entry_Rpt_Name = #{batchEntryRptName},
+		Cl_Batch_Entry_Rpt_Name = #{clientBatchEntryRptName} ,
+		Updated_On= GETDATE()
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	
+	
 </mapper>

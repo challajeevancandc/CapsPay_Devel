@@ -284,6 +284,29 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return result;
 
 	}
+	
+	@Override
+	public int updateInvoiceReportName(Long invoiceGroupId, String reportName,
+			String type, String batchEntryRptName, String clientBatchEntryRptName) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("reportName", reportName);
+		params.put("batchEntryRptName", batchEntryRptName);
+		params.put("clientBatchEntryRptName", clientBatchEntryRptName);
+		if(type == null) {
+			return 0;
+		}
+		if(type.equals(ApplicationConstants.BATCH_ENTRY)) {
+			return sessionTemplate.update("invoiceSqlMap.updateBatchEntryReportName", params);
+		} else if(type.equals(ApplicationConstants.CLIENT_BATCH_ENTRY)) {
+			return sessionTemplate.update("invoiceSqlMap.updateClientBatchEntryReportName", params);
+		} else if(type.equals(ApplicationConstants.INVOICE)) {
+			return sessionTemplate.update("invoiceSqlMap.updateInvoiceReportName", params);
+		} else if(type.equals(ApplicationConstants.ALL)){
+			return sessionTemplate.update("invoiceSqlMap.updateAllReportNames", params);
+		}
+		return 0;
+	}
 
 
 }
