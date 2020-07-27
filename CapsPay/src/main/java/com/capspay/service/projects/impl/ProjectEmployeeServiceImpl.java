@@ -187,7 +187,9 @@ public class ProjectEmployeeServiceImpl extends ConcurrencyControllServiceUtilit
 			// Concurrency Control
 			if (projectEmployeeDto.getProjectEmployeeId() != null && projectEmployeeDto.getProjectEmployeeId() > 0) {
 				projectEmployee = getEntityById(ProjectEmployee.class, projectEmployeeDto.getProjectEmployeeId());
-				checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
+				if(projectEmployee.getUpdateCount() != null) {
+					checkConcurrencyControl(projectEmployee.getUpdateCount(), projectEmployeeDto.getUpdateCount());
+				}
 			}
 			
 			if (projectEmployee != null && projectEmployee.getProjectEmployeeId() != null && projectEmployee.getProjectEmployeeId() > 0 
