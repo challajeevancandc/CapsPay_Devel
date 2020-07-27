@@ -10,7 +10,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 [State] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Zip] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Country] [varchar] (25) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Active] TINYINT NULL,
+[Is_Active] BIT NULL,
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
