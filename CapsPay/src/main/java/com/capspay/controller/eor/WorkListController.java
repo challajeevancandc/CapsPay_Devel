@@ -1,6 +1,7 @@
 package com.capspay.controller.eor;
 
 import java.io.File;
+import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -67,7 +68,8 @@ public class WorkListController extends ErrorHandlingController {
 		
 		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
 		workListDto.remove(workListDto.size() - 1);
-		
+	    DecimalFormat df = new DecimalFormat("#.##");
+	    
 		if (workListDto != null && !workListDto.isEmpty()) {
 			List<ExcelColumnHeader> columnHeaderList = new ArrayList<ExcelColumnHeader>();
 			
@@ -113,6 +115,11 @@ public class WorkListController extends ErrorHandlingController {
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("# of TC");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Total Gross");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 			
@@ -233,9 +240,15 @@ public class WorkListController extends ErrorHandlingController {
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setDataType(ExcelColumnDataTypeEnum.INTEGER);
+				columnData.setStyleType(ExcelStyleTypeEnum.NUMBER);
 				columnData.setColumnValue(workList.getNumberOfTimecards().toString());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
+				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
+				columnData.setColumnValue(df.format(workList.getBatchTotalGross()));
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();

@@ -265,11 +265,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				if (workListStore.getCount() < 1) {
 					me.lookupReference('dspTotalTimecards').setValue(0);
 					me.lookupReference('dspTotalBatches').setValue(0);
+					me.lookupReference('dspTotalGross').setValue(0.00);
 					Helper.showMessage("Search completed", "No Work List Data found for these parameters.", null, Ext.MessageBox.ERROR);
 				} else {
 					var result = Ext.decode(operation._response.responseText);
 					me.lookupReference('dspTotalTimecards').setValue(result.totalsData.numberOfTimecards);
 					me.lookupReference('dspTotalBatches').setValue(result.totalsData.totalBatches);
+					me.lookupReference('dspTotalGross').setValue(result.totalsData.batchTotalGross);
 				}
 			}
 		});
@@ -284,6 +286,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		me.lookupReference('panelWorkListSearch').reset();
 		me.lookupReference('dspTotalTimecards').setValue(0);
 		me.lookupReference('dspTotalBatches').setValue(0);
+		me.lookupReference('dspTotalGross').setValue(0.00);
 		me.getStore('projectComboList').removeAll();
 		me.getStore('batchComboList').removeAll();
 		me.getStore('projectTypeList').removeAll();

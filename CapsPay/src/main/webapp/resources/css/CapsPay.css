@@ -1041,3 +1041,28 @@ input[role=combobox] + div.saki-gms-clear {
 .custom-gridPerformance .x-column-header-inner .x-column-header-text {
     white-space: normal;
 }
+
+.x-grid-row-collapsed .x-grid-row-expander {
+    background-image: url(../../resources/images/group-expand.png);
+}
+
+.x-grid-row-expander {
+    width: 11px;
+    height: 11px;
+    cursor: pointer;
+    background-image: url(../../resources/images/group-collapse.png);
+}
+
+.x-grid-row-expander {
+    font-size: 0;
+    line-height: 0;
+    text-align: center;
+}
+
+.x-grid-row-body-hidden {
+    display: none;
+}
+
+.x-grid-row-body-hidden, .x-grid-group-collapsed {
+    display: none;
+}

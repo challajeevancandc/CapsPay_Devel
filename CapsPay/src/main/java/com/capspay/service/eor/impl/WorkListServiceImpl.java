@@ -5,12 +5,14 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.WorkListDao;
 import com.capspay.dto.eor.WorkListDto;
+import com.capspay.dto.eor.WorkListHistoryDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.WorkListService;
 
@@ -41,7 +43,24 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 				officeId = null;
 			}
 			workListDto = this.workListDao.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
-			return workListDto;
+			List<WorkListDto> sortWorkListDto = new ArrayList<WorkListDto>();
+			for(int i = 0; i < workListDto.size(); i++) {
+				if (workListDto.get(i).getDetailType().equals("01-details") || workListDto.get(i).getDetailType().equals("03-Totals")) {
+					sortWorkListDto.add(workListDto.get(i));
+				}
+			}
+			for(int i = 0; i < sortWorkListDto.size(); i++) {
+				List<WorkListHistoryDto> workListHistoryDto = new ArrayList<WorkListHistoryDto>();
+				for (int j=0; j < workListDto.size(); j++) {
+					if (workListDto.get(j).getDetailType().equals("02-History") && sortWorkListDto.get(i).getBatchId().equals(workListDto.get(j).getBatchId())) {
+						WorkListHistoryDto historyData = new WorkListHistoryDto();
+						BeanUtils.copyProperties(workListDto.get(j), historyData);
+						workListHistoryDto.add(historyData);
+					}
+				}
+				sortWorkListDto.get(i).setWorkListHistoryDto(workListHistoryDto);
+			}
+			return sortWorkListDto;
 		} catch (Exception e) {
 			throw e;
 		}
