@@ -4015,7 +4015,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			formFieldValues.userId = Helper.getLoginData().userId;
 			formFieldValues.updateDatetime = new Date();
 			formFieldValues.sequence = me.lookupReference('sequence').getValue();
-			
+			formFieldValues.ssn = me.lookupReference('txtEmployeeDataSSN').getValue();
 			var directDepositStore = me.lookupReference('eorEmployeeDirectDepositGrid').getStore();
 			var recordCount = directDepositStore.getCount();
 			
@@ -4038,7 +4038,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		var paramsObject = {
 			eorEmployeePaymentId : formFieldValues.eorEmployeePaymentId,
-			bankAccount : formFieldValues.bankAccount
+			bankAccount : formFieldValues.bankAccount,
+			ssnNumber         : formFieldValues.ssn
 		}		
 		Ext.Ajax.request({
 			url : 'eorEmployeeController/checkDirectDepositBankAccountExistOrNot',

@@ -880,6 +880,7 @@
 		WHERE      emp_pay.bank_acct = #{bankAccount}
 		           AND emp_pay.eor_employee_payment_id != #{eorEmployeePaymentId}
 		           AND emp_pay.is_deleted = 0
+		           AND emp_mastr.ssn != #{ssn}
   	</select>
   	
   	<select id="getEorEmployeeHeadTaxOptOutList" parameterType="java.lang.Integer" resultType="com.capspay.dto.eor.EorEmployeeHeadTaxOptOutDto">

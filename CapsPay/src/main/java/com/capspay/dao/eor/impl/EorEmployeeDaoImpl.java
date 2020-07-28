@@ -553,7 +553,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) {
+	public String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount, String ssnNumber) {
 		logger.info("EorEmployeeDaoImpl -> checkBankAccountExistOrNot");
 		if (eorEmployeePaymentId == null ||  eorEmployeePaymentId <= 0) {
 			eorEmployeePaymentId = 0;
@@ -561,6 +561,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorEmployeePaymentId", eorEmployeePaymentId);
 		params.put("bankAccount", bankAccount);
+		params.put("ssn", ssnNumber);
 	    return sessionTemplate.selectOne("eorEmployeeSqlMap.checkBankAccountExistOrNot", params);
 	}
 	
