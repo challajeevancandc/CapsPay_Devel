@@ -3158,9 +3158,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob) {
 		Map<String, String> params = new HashMap<String, String>();
-		params.put("keyValue", fmsErrorLog.getKeyValue());
+		params.put("categoryId", fmsErrorLog.getCategoryId());
 		params.put("errorMessage", fmsErrorLog.getErrorMessage());
-		params.put("scheduleJobName", scheduleJob);
+		params.put("categoryType", scheduleJob);
 		fmsErrorLogDao.saveFmsData(fmsErrorLog, params);
 	}
 	

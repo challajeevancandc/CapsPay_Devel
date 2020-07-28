@@ -120,7 +120,7 @@ public class AutomateCheckStubService {
 								errorMessagesList.append(e.getMessage()).append(" \n");
 								ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
 								if (checkstubFmsDto.getCheckNumber() != null) {
-									fmsErrorLog.setKeyValue(String.valueOf(checkstubFmsDto.getCheckNumber()));
+									fmsErrorLog.setCategoryId(String.valueOf(checkstubFmsDto.getCheckNumber()));
 								}
 								fmsErrorLog.setErrorMessage(e.getMessage());
 								fmsErrorLog.setDeleted(0);

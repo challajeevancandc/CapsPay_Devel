@@ -292,18 +292,18 @@
     </select>
     <insert id="saveScheduleErrorLog" parameterType="java.util.Map">
 	    INSERT INTO CapsPay.Schedule_Error_Log
-	            (Key_Value,
+	            (category_id,
 	             error_message,
 	             is_deleted,
-	             Created_On,
-	             Schedule_Job_Id)
-		VALUES      (#{keyValue},
+	             updated_on,
+	             category_type)
+		VALUES      (#{categoryId},
 	             	 #{errorMessage},
 	             	 0,
 	             	 GETDATE(),
 	             	(SELECT TOP 1 schedule_job_id
 	              FROM   CapsPay.Schedule_Jobs
-	              WHERE  schedule_job = #{scheduleJobName}
+	              WHERE  schedule_job = #{categoryType}
 	                     AND is_deleted = 0)); 
     </insert>
     

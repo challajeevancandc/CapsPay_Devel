@@ -98,7 +98,7 @@ public class AutomateInvoicePacketsService {
 						errorMessagesList.append(e.getMessage()).append(" \n");
 						ScheduleErrorLog fmsErrorLog = new ScheduleErrorLog();
 						if (preInvoiceAuditDto.getInvoiceGroupId() != null) {
-							fmsErrorLog.setKeyValue(String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
+							fmsErrorLog.setCategoryId(String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
 						}
 						fmsErrorLog.setErrorMessage(e.getMessage());
 						fmsErrorLog.setDeleted(0);

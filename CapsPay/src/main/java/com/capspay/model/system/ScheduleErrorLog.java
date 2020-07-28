@@ -27,38 +27,38 @@ public class ScheduleErrorLog implements Serializable {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "Schedule_Error_Log_Id")
-	private Integer scheduleErrorLogId;
+	@Column(name = "Audit_Id")
+	private Integer auditId;
 	
-	@Column(name = "Key_Value")
-	private String keyValue;
+	@Column(name = "Category_Id")
+	private String categoryId;
 
 	@Column(name = "Error_Message")
 	private String errorMessage;
 
-	@Column(name = "Created_On")
+	@Column(name = "Updated_On")
 	private Date updateDatetime;
 	
 	@Column(name = "Is_Deleted")
 	private Integer deleted;
 	
-	@Column(name= "Schedule_Job_Id")
-	private Integer scheduleJobId;
+	@Column(name= "Category_Type")
+	private Integer categoryType;
 
-	public Integer getScheduleErrorLogId() {
-		return scheduleErrorLogId;
+	public Integer getAuditId() {
+		return auditId;
 	}
 
-	public void setScheduleErrorLogId(Integer scheduleErrorLogId) {
-		this.scheduleErrorLogId = scheduleErrorLogId;
+	public void setAuditId(Integer auditId) {
+		this.auditId = auditId;
 	}
 
-	public String getKeyValue() {
-		return keyValue;
+	public String getCategoryId() {
+		return categoryId;
 	}
 
-	public void setKeyValue(String keyValue) {
-		this.keyValue = keyValue;
+	public void setCategoryId(String categoryId) {
+		this.categoryId = categoryId;
 	}
 
 	public String getErrorMessage() {
@@ -85,11 +85,12 @@ public class ScheduleErrorLog implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public Integer getScheduleJobId() {
-		return scheduleJobId;
+	public Integer getCategoryType() {
+		return categoryType;
 	}
 
-	public void setScheduleJobId(Integer scheduleJobId) {
-		this.scheduleJobId = scheduleJobId;
+	public void setCategoryType(Integer categoryType) {
+		this.categoryType = categoryType;
 	}
+
 }
