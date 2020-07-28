@@ -108,10 +108,12 @@ AS
                                              END )),
             worklisttimecards
         AS (SELECT wls.*,
-                   ISNULL(tc.Num_cards, 0) AS numberOfTimecards
+                   ISNULL(tc.Num_cards, 0) AS numberOfTimecards,
+				   ISNULL(tc.totalGross, 0.00) AS batchTotalGross
             FROM   worklist wls
                    LEFT JOIN (SELECT   tch.Batch_Id,
-                                       COUNT(*) AS Num_cards
+                                       COUNT(*) AS Num_cards,
+									   SUM(tch.Total_Gross) AS totalGross
                               FROM     worklist wls
                                        INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = wls.batchId
                               WHERE    tch.Is_Deleted = 0
@@ -123,6 +125,7 @@ AS
                     CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName,
 					ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 					0 AS totalBatches,
+					0 AS workListHistoryId,
 					'01-details' AS detailType
              FROM   worklisttimecards wls
                     INNER JOIN CapsPay.Sys_Security_User sysusr ON sysusr.Security_User_Id = wls.coordinatorUserId
@@ -147,24 +150,26 @@ AS
 			   ISNULL(wlh.Is_Checked_Keyed,0) AS isKeyed,
 			   ISNULL(wlh.Checked_Keyed_Updated_By,0) AS keyedUpdatedBy,
 			   ISNULL(wlh.Is_Audit_Sent,0) AS isAuditSent,
-			   ISNULL(wlh.Audit_Sent,'') AS auditSent,
+			   FORMAT(wlh.Audit_Sent, 'yyyy-MM-dd') AS auditSent,
 			   ISNULL(wlh.Is_Followed_Up,0) AS isFollowedUp,
-			   ISNULL(wlh.Followed_Up,'') AS followedUp,
+			   FORMAT(wlh.Followed_Up, 'yyyy-MM-dd') AS followedUp,
 			   ISNULL(wlh.Notes,'') AS notes,
 			   ISNULL(wlh.Is_QC_QA,0) AS isQCQA,
 			   ISNULL(wlh.QC_QA_Updated_By,0) AS qcqaUpdatedBy,
 			   0 AS numberOfTimecards,
+			   0.00 AS batchTotalGross,
                ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
                '' AS coordinatorName,
 			   ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
 			   0 AS totalBatches,
+			   wlh.Work_List_History_Id AS workListHistoryId,
 			   '02-History' AS detailType
 			    FROM CapsPay.Work_List_History wlh
 				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
 				LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wlh.Checked_Keyed_Updated_By
-				LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wlh.QC_QA_Updated_By)
+				LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wlh.QC_QA_Updated_By) 
 
 		SELECT batchId,
 			   officeId,
@@ -190,11 +195,13 @@ AS
 			   isQCQA,
 			   qcqaUpdatedBy,
 			   numberOfTimecards,
+			   batchTotalGross,
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
 			   qcqaUpdatedUser,
 			   totalBatches,
+			   workListHistoryId,
 			   detailType
 		FROM   worklistresults
 		UNION ALL
@@ -222,11 +229,13 @@ AS
 			   isQCQA,
 			   qcqaUpdatedBy,
 			   numberOfTimecards,
+			   batchTotalGross,
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
 			   qcqaUpdatedUser,
 			   totalBatches,
+			   workListHistoryId,
 			   detailType
 		FROM   worklisthistory
 		UNION ALL
@@ -254,13 +263,15 @@ AS
 			   0 AS isQCQA,
 			   '' AS qcqaUpdatedBy,
 			   SUM(worklistresults.numberOfTimecards) AS numberOfTimecards,
+			   SUM(worklistresults.batchTotalGross) AS batchTotalGross,
 			   '' AS masterfiledUpdatedUser,
 			   '' AS keyedUpdatedUser,
 			   '' AS coordinatorName,
 			   '' AS qcqaUpdatedUser,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
+			   0 AS workListHistoryId,
 			   '03-Totals' AS detailType
 		FROM   worklistresults
-		ORDER BY worklistresults.batchId DESC;
+		ORDER BY worklistresults.detailType ASC, worklistresults.batchId DESC, worklistresults.workListHistoryId DESC;
 		
     END;

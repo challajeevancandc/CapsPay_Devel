@@ -8,7 +8,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	extend : 'Ext.container.Container',
 	xtype : 'eor-worklist',
 	title : 'Work List',
-	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.worklist.WorkListModel', 'CapsPay.view.mainview.eor.worklist.WorkListController', 'CapsPay.view.common.CustomForm'],
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.worklist.WorkListModel', 'CapsPay.view.mainview.eor.worklist.WorkListController', 'CapsPay.view.common.CustomForm', 'Ext.grid.plugin.RowExpander', 'CapsPay.model.eor.WorkListHistory'],
 	controller : 'eor-worklist-viewctrl',
 	viewModel : {
 		type : 'eor-worklist-viewmodel'
@@ -25,7 +25,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 		xtype : 'grid',
 		cls: 'custom-gridPerformance',
 		reference : 'invoiceGroupListGrid',
-		enableGridFilter : false,
 		dockedItems : [{
 			xtype : 'form',
 			border : false,
@@ -272,14 +271,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			padding : '5 0 0 0',
 			items : ['->', {
 				xtype : 'displayfield',
-				fieldLabel : 'Total Timecards',
-				labelStyle : 'font-weight : bold',
-				labelWidth : 100,
-				value : '0',
-				reference : 'dspTotalTimecards'
-			}, {
-				xtype : 'displayfield',
-				margin : '0 0 0 30',
 				labelStyle : 'font-weight : bold',
 				labelWidth : 80,
 				value : '0',
@@ -287,7 +278,23 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				reference : 'dspTotalBatches'
 			}, {
 				xtype : 'displayfield',
-				margin : '0 0 0 20'
+				fieldLabel : 'Total Timecards',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 100,
+				margin : '0 0 0 30',
+				value : '0',
+				reference : 'dspTotalTimecards'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'Total Gross',
+				labelStyle : 'font-weight : bold',
+				labelWidth : 80,
+				margin : '0 0 0 30',
+				value : '0.00',
+				reference : 'dspTotalGross'
+			}, {
+				xtype : 'displayfield',
+				margin : '0 0 0 40'
 			}]
 		}],
 		plugins : [{
@@ -298,7 +305,97 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				beforeedit : 'onGridEditorBeforeEdit',
 				edit : 'onGridEditorEdit'
 			}
-		}],
+		}, {
+            ptype: 'rowexpander',
+            rowBodyTpl: '<div class="worklist-history-rowexpander"></div>',
+            toggleRow: function (rowIdx, record) {
+            	if (record.get('workListHistoryDto').length > 0) {
+	            	var rowNode = this.view.getNode(rowIdx), 
+	            	row = Ext.get(rowNode), 
+	            	nextBd = Ext.get(row).down(this.rowBodyTrSelector), 
+	            	hiddenCls = this.rowBodyHiddenCls, 
+	            	record = this.view.getRecord(rowNode);
+					grid = this.getCmp();
+					var templateBody = Ext.get(row).down('.worklist-history-rowexpander');
+					templateBody.id = 'workList_HistoryGrid_Row-' + record.get('batchId');
+					if (row.hasCls(this.rowCollapsedCls)) {
+						 row.removeCls(this.rowCollapsedCls);
+	                     nextBd.removeCls(hiddenCls);
+	                     if (rowNode.grid == undefined) {
+	                    	 var grid1 = Ext.create('Ext.grid.Panel', {
+	                             renderTo: templateBody,
+	                             requires: ['CapsPay.model.eor.WorkListHistory'],
+	                             columnLines: false,
+	                             border:true,
+	                             width : '50.5%',
+	                             autoHeight: true,
+	                             frame: false,
+	                             columns: [{
+	                            	 dataIndex: 'isMasterfiled',
+	                            	 text: 'Masterfiled',
+	                            	 align:'center',
+	                            	 width : 85
+	                             }, {
+	                            	 text : 'Masterfiled Updated By',
+	                            	 width : 90,
+	                            	 dataIndex : 'masterfiledUpdatedUser'
+	                             }, {
+	                            	 dataIndex: 'isKeyed',
+	                            	 text: 'Checked/Keyed',
+	                            	 align:'center',
+	                            	 width : 90
+	                             }, {
+	                            	 text : 'Checked/Keyed Updated By',
+	                            	 width : 105,
+	                            	 dataIndex : 'keyedUpdatedUser'
+	                             }, {
+	                            	 dataIndex: 'isQCQA',
+	                            	 text: 'QC/QA',
+	                            	 align:'center',
+	                            	 width : 60
+	                             }, {
+	                            	 text : 'QC/QA Updated By',
+	                            	 width : 90,
+	                            	 dataIndex : 'qcqaUpdatedUser'
+	                             }, {
+	                            	 dataIndex: 'isAuditSent',
+	                            	 text: 'Audit Sent',
+	                            	 align:'center',
+	                            	 width : 80
+	                             }, {
+	                            	 text : 'Audit Sent On',
+	                            	 width : 100,
+	                            	 dataIndex : 'auditSent'
+	                             }, {
+	                            	 dataIndex: 'isFollowedUp',
+	                            	 text: 'Followed Up',
+	                            	 align:'center',
+	                            	 width : 80
+	                             }, {
+	                            	 text : 'Followed Up On',
+	                            	 width : 100,
+	                            	 dataIndex : 'followedUp'
+	                             }, {
+	                            	 text : 'Notes',
+	                            	 width : 350,
+	                            	 dataIndex : 'notes'
+	                             }],
+	                             store : {
+	                            	 model : 'CapsPay.model.eor.WorkListHistory'
+	                             }
+	                         });
+	                    	 rowNode.grid = grid1;
+	                    	 grid1.getStore().loadData(record.get('workListHistoryDto'));
+	                    	 grid1.getEl().swallowEvent([ 'mousedown', 'mouseup', 'contextmenu', 'mouseover', 'mouseout', 
+	                    		 'mousemove', 'click', 'dblclick' ,'focus', 'focusenter', 'focuschange']);
+	                     }
+					} else {
+						row.addCls(this.rowCollapsedCls);
+			            nextBd.addCls(this.rowBodyHiddenCls);
+					}
+            	}
+            }
+        }],
 		viewConfig : {
 			// based upon Due date change the row color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
@@ -309,9 +406,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			}
 		},
 		columns : [{
-			xtype : 'rownumberer',
-			minWidth : 40
-		}, {
 			text : 'Office',
 			width : 60,
 			reference : 'officeNameColumn',
@@ -358,6 +452,12 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			width : 70,
 			hidden : false,
 			dataIndex : 'numberOfTimecards'
+		}, {
+			text : 'Total Gross',
+			width : 90,
+			hidden : false,
+			dataIndex : 'batchTotalGross',
+			renderer : Ext.util.Format.numberRenderer('0.00')
 		}, {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isMasterfiled',

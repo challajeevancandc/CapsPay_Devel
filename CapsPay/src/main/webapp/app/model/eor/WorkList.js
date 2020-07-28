@@ -101,5 +101,8 @@ Ext.define('CapsPay.model.eor.WorkList', {
 	}, {
 		name : 'qcqaUpdatedUser',
 		type : 'string'
+	}, {
+		name : 'batchTotalGross',
+		type : 'float'
 	}]
 });

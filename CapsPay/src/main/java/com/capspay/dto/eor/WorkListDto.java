@@ -1,12 +1,13 @@
 package com.capspay.dto.eor;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.List;
 
 public class WorkListDto implements Serializable {
 
 	private static final long serialVersionUID = 9173204374844338124L;
 
-	Integer workListId;
 	Integer eorId;
 	Integer clientId;
 	String clientName;
@@ -37,14 +38,9 @@ public class WorkListDto implements Serializable {
 	Integer qcqaUpdatedBy;
 	String qcqaUpdatedUser;
 	Integer totalBatches;
-
-	public Integer getWorkListId() {
-		return workListId;
-	}
-
-	public void setWorkListId(Integer workListId) {
-		this.workListId = workListId;
-	}
+	BigDecimal batchTotalGross;
+	String detailType;
+	List<WorkListHistoryDto> workListHistoryDto;
 
 	public Integer getEorId() {
 		return eorId;
@@ -284,6 +280,30 @@ public class WorkListDto implements Serializable {
 
 	public void setTotalBatches(Integer totalBatches) {
 		this.totalBatches = totalBatches;
+	}
+
+	public BigDecimal getBatchTotalGross() {
+		return batchTotalGross;
+	}
+
+	public void setBatchTotalGross(BigDecimal batchTotalGross) {
+		this.batchTotalGross = batchTotalGross;
+	}
+
+	public String getDetailType() {
+		return detailType;
+	}
+
+	public void setDetailType(String detailType) {
+		this.detailType = detailType;
+	}
+
+	public List<WorkListHistoryDto> getWorkListHistoryDto() {
+		return workListHistoryDto;
+	}
+
+	public void setWorkListHistoryDto(List<WorkListHistoryDto> workListHistoryDto) {
+		this.workListHistoryDto = workListHistoryDto;
 	}
 
 }
