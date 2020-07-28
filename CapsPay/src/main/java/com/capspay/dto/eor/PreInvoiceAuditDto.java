@@ -7,6 +7,9 @@ import java.util.List;
 
 import com.capspay.utils.ApplicationConstants;
 
+import javax.persistence.Column;
+
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * @author apuppala
@@ -98,6 +101,9 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchEntryRpName;
 	private String checkDate;
 	private Integer isFMSFileRefidExist;
+	private String invoiceRpName;
+	private String clientBatchEntryRpName;
+	private String batchEntryRpName;
 	
 	
 	
@@ -669,6 +675,23 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.invoiceNumber = invoiceNumber;
 	}
 	
+
+	public String getInvoiceRpName() {
+		return invoiceRpName;
+	}
+
+	public void setInvoiceRpName(String invoiceRpName) {
+		this.invoiceRpName = invoiceRpName;
+	}
+
+	public String getClientBatchEntryRpName() {
+		return clientBatchEntryRpName;
+	}
+
+	public void setClientBatchEntryRpName(String clientBatchEntryRpName) {
+		this.clientBatchEntryRpName = clientBatchEntryRpName;
+	}
+
 	public String getBatchEntryRpName() {
 		return batchEntryRpName;
 	}
@@ -676,6 +699,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setBatchEntryRpName(String batchEntryRpName) {
 		this.batchEntryRpName = batchEntryRpName;
 	}
+
 
 	public String getCheckDate() {
 		return checkDate;
@@ -694,3 +718,6 @@ public class PreInvoiceAuditDto implements Serializable {
 	}	
 	
 }
+
+}
+
