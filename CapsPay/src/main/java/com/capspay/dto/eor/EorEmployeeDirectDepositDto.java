@@ -29,6 +29,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String message;
 	private String splitBy;
 	private Integer percentAmount;
+	private String ssn;
     
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -197,4 +198,13 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	public void setPercentAmount(Integer percentAmount) {
 		this.percentAmount = percentAmount;
 	}
+
+	public String getSsn() {
+		return ssn;
+	}
+
+	public void setSsn(String ssn) {
+		this.ssn = ssn;
+	}
+	
 }
