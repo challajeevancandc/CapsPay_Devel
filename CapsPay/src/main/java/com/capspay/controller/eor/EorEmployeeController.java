@@ -223,10 +223,10 @@ public class EorEmployeeController extends ErrorHandlingController {
     
     @RequestMapping(value = "/eorEmployeeController/checkDirectDepositBankAccountExistOrNot", method = RequestMethod.GET)
     @ResponseBody
-	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount) throws Exception {
+	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount,String ssnNumber) throws Exception {
 		logger.info("EorEmployeeController -> checkDirectDepositBankAccountExistOrNot");
 		try {
-			String ssn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(eorEmployeePaymentId, bankAccount);
+			String ssn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, ssnNumber);
 			return ssn;
 		} catch (Exception e) {
 			throw e;
