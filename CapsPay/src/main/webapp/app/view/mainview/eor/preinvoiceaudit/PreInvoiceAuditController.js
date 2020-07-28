@@ -53,7 +53,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var me = this;
 		me.lookupReference('invoiceDate').setValue(new Date());
 		// to enable buttons on record selection
-		me.enableDisablebuttons(selected);
+		var count = me.lookupReference('preInvoiceAuditListGrid').getSelection().length;
+		if(count >= 1) {
+			me.enableDisablebuttons(me.lookupReference('preInvoiceAuditListGrid').getSelection()[0]);
+		} else {
+			me.enableDisablebuttons(null);
+		}
 		
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
 		var achDebitBtn = me.lookupReference('achDebitBtn');
@@ -1150,6 +1155,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	},
 	onSelectedCheckBox : function(ct, column, e, t, eOpts) {
 		var me = this;
+		var count = me.lookupReference('preInvoiceAuditListGrid').getSelection().length;
+		if(count >= 200) {
+			me.lookupReference('btnExportReports').disable();
+		} else {
+			me.lookupReference('btnExportReports').enable();
+		}
+		
 	},
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here
