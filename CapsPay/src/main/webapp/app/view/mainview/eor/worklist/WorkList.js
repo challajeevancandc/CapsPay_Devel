@@ -307,93 +307,118 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			}
 		}, {
             ptype: 'rowexpander',
-            rowBodyTpl: '<div class="worklist-history-rowexpander"></div>',
-            toggleRow: function (rowIdx, record) {
-            	if (record.get('workListHistoryDto').length > 0) {
-	            	var rowNode = this.view.getNode(rowIdx), 
-	            	row = Ext.get(rowNode), 
-	            	nextBd = Ext.get(row).down(this.rowBodyTrSelector), 
-	            	hiddenCls = this.rowBodyHiddenCls, 
-	            	record = this.view.getRecord(rowNode);
-					grid = this.getCmp();
-					var templateBody = Ext.get(row).down('.worklist-history-rowexpander');
-					templateBody.id = 'workList_HistoryGrid_Row-' + record.get('batchId');
-					if (row.hasCls(this.rowCollapsedCls)) {
-						 row.removeCls(this.rowCollapsedCls);
-	                     nextBd.removeCls(hiddenCls);
-	                     if (rowNode.grid == undefined) {
-	                    	 var grid1 = Ext.create('Ext.grid.Panel', {
-	                             renderTo: templateBody,
-	                             requires: ['CapsPay.model.eor.WorkListHistory'],
-	                             columnLines: false,
-	                             border:true,
-	                             width : '50.5%',
-	                             autoHeight: true,
-	                             frame: false,
-	                             columns: [{
-	                            	 dataIndex: 'isMasterfiled',
-	                            	 text: 'Masterfiled',
-	                            	 align:'center',
-	                            	 width : 85
-	                             }, {
-	                            	 text : 'Masterfiled Updated By',
-	                            	 width : 90,
-	                            	 dataIndex : 'masterfiledUpdatedUser'
-	                             }, {
-	                            	 dataIndex: 'isKeyed',
-	                            	 text: 'Checked/Keyed',
-	                            	 align:'center',
-	                            	 width : 90
-	                             }, {
-	                            	 text : 'Checked/Keyed Updated By',
-	                            	 width : 105,
-	                            	 dataIndex : 'keyedUpdatedUser'
-	                             }, {
-	                            	 dataIndex: 'isQCQA',
-	                            	 text: 'QC/QA',
-	                            	 align:'center',
-	                            	 width : 60
-	                             }, {
-	                            	 text : 'QC/QA Updated By',
-	                            	 width : 90,
-	                            	 dataIndex : 'qcqaUpdatedUser'
-	                             }, {
-	                            	 dataIndex: 'isAuditSent',
-	                            	 text: 'Audit Sent',
-	                            	 align:'center',
-	                            	 width : 80
-	                             }, {
-	                            	 text : 'Audit Sent On',
-	                            	 width : 100,
-	                            	 dataIndex : 'auditSent'
-	                             }, {
-	                            	 dataIndex: 'isFollowedUp',
-	                            	 text: 'Followed Up',
-	                            	 align:'center',
-	                            	 width : 80
-	                             }, {
-	                            	 text : 'Followed Up On',
-	                            	 width : 100,
-	                            	 dataIndex : 'followedUp'
-	                             }, {
-	                            	 text : 'Notes',
-	                            	 width : 350,
-	                            	 dataIndex : 'notes'
-	                             }],
-	                             store : {
-	                            	 model : 'CapsPay.model.eor.WorkListHistory'
-	                             }
-	                         });
-	                    	 rowNode.grid = grid1;
-	                    	 grid1.getStore().loadData(record.get('workListHistoryDto'));
-	                    	 grid1.getEl().swallowEvent([ 'mousedown', 'mouseup', 'contextmenu', 'mouseover', 'mouseout', 
-	                    		 'mousemove', 'click', 'dblclick' ,'focus', 'focusenter', 'focuschange']);
-	                     }
-					} else {
-						row.addCls(this.rowCollapsedCls);
-			            nextBd.addCls(this.rowBodyHiddenCls);
-					}
-            	}
+            rowBodyTpl : '<div class="worklist-history-rowexpander"></div>',
+            toggleRow : function (rowIdx, record) {
+            	var rowNode = this.view.getNode(rowIdx), 
+            	row = Ext.get(rowNode), 
+            	nextBd = Ext.get(row).down(this.rowBodyTrSelector), 
+            	hiddenCls = this.rowBodyHiddenCls, 
+            	record = this.view.getRecord(rowNode);
+				grid = this.getCmp();
+				var templateBody = Ext.get(row).down('.worklist-history-rowexpander');
+				templateBody.id = 'workList_HistoryGrid_Row-' + record.get('batchId');
+				if (row.hasCls(this.rowCollapsedCls)) {
+					row.removeCls(this.rowCollapsedCls);
+                    nextBd.removeCls(hiddenCls);
+                    if (record.get('workListHistoryDto').length > 0) {
+	                    if (rowNode.grid == undefined) {
+	                    	var grid1 = Ext.create('Ext.grid.Panel', {
+	                    		renderTo: templateBody,
+	                            requires: ['CapsPay.model.eor.WorkListHistory'],
+	                            columnLines: false,
+	                            border:true,
+	                            width : '72%',
+	                            autoHeight: true,
+	                            frame: false,
+	                            columns: [{
+	                            	dataIndex: 'isMasterfiled',
+	                            	text: 'Masterfiled',
+	                            	align:'center',
+	                            	width : 85
+	                            }, {
+	                            	text : 'Masterfiled Updated By',
+	                            	width : 90,
+	                            	dataIndex : 'masterfiledUpdatedUser'
+	                            }, {
+	                            	text : 'Masterfiled Updated On',
+	                            	width : 100,
+	                            	dataIndex : 'masterfiledUpdatedOn'
+	                            }, {
+	                            	dataIndex: 'isKeyed',
+	                            	text: 'Checked/Keyed',
+	                            	align:'center',
+	                            	width : 90
+	                            }, {
+	                            	text : 'Checked/Keyed Updated By',
+	                            	width : 105,
+	                            	dataIndex : 'keyedUpdatedUser'
+	                            }, {
+	                            	text : 'Checked/Keyed Updated On',
+	                            	width : 100,
+	                            	dataIndex : 'keyedUpdatedOn'
+	                            }, {
+	                            	dataIndex: 'isQCQA',
+	                            	text: 'QC/QA',
+	                            	align:'center',
+	                            	width : 60
+	                            }, {
+	                            	text : 'QC/QA Updated By',
+	                            	width : 90,
+	                            	dataIndex : 'qcqaUpdatedUser'
+	                            }, {
+	                            	text : 'QC/QA Updated On',
+	                            	width : 100,
+	                            	dataIndex : 'qcqaUpdatedOn'
+	                            }, {
+	                            	dataIndex: 'isAuditSent',
+	                            	text: 'Audit Sent',
+	                            	align:'center',
+	                            	width : 80
+	                            }, {
+	                            	text : 'Audit Sent On',
+	                            	width : 100,
+	                            	dataIndex : 'auditSent'
+	                            }, {
+	                            	text : 'Audit Sent Updated On',
+	                            	width : 100,
+	                            	dataIndex : 'auditSentUpdatedOn'
+	                            }, {
+	                            	dataIndex: 'isFollowedUp',
+	                            	text: 'Followed Up',
+	                            	align:'center',
+	                            	width : 80
+	                            }, {
+	                            	text : 'Followed Up On',
+	                            	width : 100,
+	                            	dataIndex : 'followedUp'
+	                            }, {
+	                            	text : 'Followed Up Updated On',
+	                            	width : 100,
+	                            	dataIndex : 'followedUpUpdatedOn'
+	                            }, {
+	                            	text : 'Notes',
+	                            	width : 350,
+	                            	dataIndex : 'notes'
+	                            }],
+	                            store : {
+	                            	model : 'CapsPay.model.eor.WorkListHistory'
+	                            }
+	                        });
+	                    	rowNode.grid = grid1;
+	                    	grid1.getStore().loadData(record.get('workListHistoryDto'));
+	                    	grid1.getEl().swallowEvent([ 'mousedown', 'mouseup', 'contextmenu', 'mouseover', 'mouseout', 
+	                    		'mousemove', 'click', 'dblclick' ,'focus', 'focusenter', 'focuschange']);
+	                    }
+                    } else {
+                    	var grid1 = Ext.create('Ext.Component', {
+                    		renderTo: templateBody,
+                    		html: '<p><h3>&nbsp;&nbsp;&nbsp;No Work List Histroy Data Found.</h3></p>'
+                    	});
+                    }
+				} else {
+					row.addCls(this.rowCollapsedCls);
+		            nextBd.addCls(this.rowBodyHiddenCls);
+				}
             }
         }],
 		viewConfig : {

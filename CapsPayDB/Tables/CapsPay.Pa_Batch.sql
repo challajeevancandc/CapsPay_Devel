@@ -67,7 +67,13 @@ ECAD DATE NULL,
 [Followed_Up] [date] NULL,
 [Notes] [varchar] (200) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_QC_QA] [bit] NULL,
-[QC_QA_Updated_By] [int] NULL
+[QC_QA_Updated_By] [int] NULL,
+[QC_QA_Updated_On] [datetime] NULL,
+[Master_Filed_Updated_On] [datetime] NULL,
+[Checked_Keyed_Updated_On] [datetime] NULL,
+[Audit_Sent_Updated_On] [datetime] NULL,
+[Followed_Up_Updated_On] [datetime] NULL,
+[Notes_Updated_On] [datetime] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -87,15 +93,21 @@ AS
                   (batch_Id,
                    Is_Master_Filed,
 				   Master_Filed_Updated_By,
+				   Master_Filed_Updated_On,
 				   Is_Checked_Keyed,
 				   Checked_Keyed_Updated_By,
+				   Checked_Keyed_Updated_On,
 				   Is_Audit_Sent,
 				   Audit_Sent,
+				   Audit_Sent_Updated_On,
 				   Is_Followed_Up,
 				   Followed_Up,
+				   Followed_Up_Updated_On,
 				   Notes,
+				   Notes_Updated_On,
 				   Is_QC_QA,
 				   QC_QA_Updated_By,
+				   QC_QA_Updated_On,
 				   Is_Deleted,
 				   Created_On,
 				   Created_By,
@@ -104,15 +116,21 @@ AS
       SELECT     dd.Batch_Id,
 				 dd.Is_Master_Filed,
 				 dd.Master_Filed_Updated_By,
+				 dd.Master_Filed_Updated_On,
 				 dd.Is_Checked_Keyed,
 				 dd.Checked_Keyed_Updated_By,
+				 dd.Checked_Keyed_Updated_On,
 				 dd.Is_Audit_Sent,
 				 dd.Audit_Sent,
+				 dd.Audit_Sent_Updated_On,
 				 dd.Is_Followed_Up,
 				 dd.Followed_Up,
+				 dd.Followed_Up_Updated_On,
 				 dd.Notes,
+				 dd.Notes_Updated_On,
 				 dd.Is_QC_QA,
 				 dd.QC_QA_Updated_By,
+				 dd.QC_QA_Updated_On,
 				 dd.Is_Deleted,
 				 dd.Created_On,
 				 dd.Created_By,
@@ -122,15 +140,21 @@ AS
       INNER JOIN Deleted dd ON id.Batch_Id = dd.Batch_Id
 	  WHERE     (ISNULL(dd.Is_Master_Filed,0)!=ISNULL(id.Is_Master_Filed,0) OR
 				ISNULL(dd.Master_Filed_Updated_By,0)!=ISNULL(id.Master_Filed_Updated_By,0) OR
+				ISNULL(dd.Master_Filed_Updated_On,0)!=ISNULL(id.Master_Filed_Updated_On,0) OR
 				ISNULL(dd.Is_Checked_Keyed,0)!=ISNULL(id.Is_Checked_Keyed,0) OR
 				ISNULL(dd.Checked_Keyed_Updated_By,0)!=ISNULL(id.Checked_Keyed_Updated_By,0) OR
+				ISNULL(dd.Checked_Keyed_Updated_On,0)!=ISNULL(id.Checked_Keyed_Updated_On,0) OR
 				ISNULL(dd.Is_Audit_Sent,0)!=ISNULL(id.Is_Audit_Sent,0) OR
 				ISNULL(dd.Audit_Sent,'')!=ISNULL(id.Audit_Sent,'') OR
+				ISNULL(dd.Audit_Sent_Updated_On,'')!=ISNULL(id.Audit_Sent_Updated_On,'') OR
 				ISNULL(dd.Is_Followed_Up,0)!=ISNULL(id.Is_Followed_Up,0) OR
 				ISNULL(dd.Followed_Up,'')!=ISNULL(id.Followed_Up,'') OR
+				ISNULL(dd.Followed_Up_Updated_On,'')!=ISNULL(id.Followed_Up_Updated_On,'') OR
 				ISNULL(dd.Notes,'')!=ISNULL(id.Notes,'') OR
+				ISNULL(dd.Notes_Updated_On,'')!=ISNULL(id.Notes_Updated_On,'') OR
 				ISNULL(dd.Is_QC_QA,0)!=ISNULL(id.Is_QC_QA,0) OR
-				ISNULL(dd.QC_QA_Updated_By,0)!=ISNULL(id.QC_QA_Updated_By,0))
+				ISNULL(dd.QC_QA_Updated_By,0)!=ISNULL(id.QC_QA_Updated_By,0) OR
+				ISNULL(dd.QC_QA_Updated_On,0)!=ISNULL(id.QC_QA_Updated_On,0))
   END 
 
 GO

@@ -1048,6 +1048,7 @@ input[role=combobox] + div.saki-gms-clear {
 
 .x-grid-row-collapsed .x-grid-row-expander {
     background-image: url(../../resources/images/group-expand.png);
+    font: 0px/1 FontAwesome !important;
 }
 
 .x-grid-row-expander {

@@ -20,6 +20,12 @@ public class WorkListHistoryDto implements Serializable {
 	Integer isQCQA;
 	Integer qcqaUpdatedBy;
 	String qcqaUpdatedUser;
+	String masterfiledUpdatedOn;
+	String keyedUpdatedOn;
+	String auditSentUpdatedOn;
+	String followedUpUpdatedOn;
+	String notesUpdatedOn;
+	String qcqaUpdatedOn;
 
 	public Integer getIsMasterfiled() {
 		return isMasterfiled;
@@ -131,6 +137,54 @@ public class WorkListHistoryDto implements Serializable {
 
 	public void setQcqaUpdatedUser(String qcqaUpdatedUser) {
 		this.qcqaUpdatedUser = qcqaUpdatedUser;
+	}
+
+	public String getMasterfiledUpdatedOn() {
+		return masterfiledUpdatedOn;
+	}
+
+	public void setMasterfiledUpdatedOn(String masterfiledUpdatedOn) {
+		this.masterfiledUpdatedOn = masterfiledUpdatedOn;
+	}
+
+	public String getKeyedUpdatedOn() {
+		return keyedUpdatedOn;
+	}
+
+	public void setKeyedUpdatedOn(String keyedUpdatedOn) {
+		this.keyedUpdatedOn = keyedUpdatedOn;
+	}
+
+	public String getAuditSentUpdatedOn() {
+		return auditSentUpdatedOn;
+	}
+
+	public void setAuditSentUpdatedOn(String auditSentUpdatedOn) {
+		this.auditSentUpdatedOn = auditSentUpdatedOn;
+	}
+
+	public String getFollowedUpUpdatedOn() {
+		return followedUpUpdatedOn;
+	}
+
+	public void setFollowedUpUpdatedOn(String followedUpUpdatedOn) {
+		this.followedUpUpdatedOn = followedUpUpdatedOn;
+	}
+
+	public String getNotesUpdatedOn() {
+		return notesUpdatedOn;
+	}
+
+	public void setNotesUpdatedOn(String notesUpdatedOn) {
+		this.notesUpdatedOn = notesUpdatedOn;
+	}
+
+	public String getQcqaUpdatedOn() {
+		return qcqaUpdatedOn;
+	}
+
+	public void setQcqaUpdatedOn(String qcqaUpdatedOn) {
+		this.qcqaUpdatedOn = qcqaUpdatedOn;
 	}
 
 }

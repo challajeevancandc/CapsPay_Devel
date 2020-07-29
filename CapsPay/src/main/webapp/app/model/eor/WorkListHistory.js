@@ -23,6 +23,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'masterfiledUpdatedUser',
 		type : 'string'
 	}, {
+		name : 'masterfiledUpdatedOn',
+		type : 'string'
+	}, {
 		name : 'isKeyed',
 		type : 'bool',
 		convert : function(v, record) {
@@ -39,6 +42,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'keyedUpdatedBy',
 		type : 'string'
 	}, {
+		name : 'keyedUpdatedOn',
+		type : 'string'
+	}, {
 		name : 'isAuditSent',
 		type : 'bool',
 		convert : function(v, record) {
@@ -50,6 +56,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		}
 	}, {
 		name : 'auditSent',
+		type : 'string'
+	}, {
+		name : 'auditSentUpdatedOn',
 		type : 'string'
 	}, {
 		name : 'isFollowedUp',
@@ -65,7 +74,13 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'followedUp',
 		type : 'string'
 	}, {
+		name : 'followedUpUpdatedOn',
+		type : 'string'
+	}, {
 		name : 'notes',
+		type : 'string'
+	}, {
+		name : 'notesUpdatedOn',
 		type : 'string'
 	}, {
 		name : 'isQCQA',
@@ -82,6 +97,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		type : 'string'
 	}, {
 		name : 'qcqaUpdatedUser',
+		type : 'string'
+	}, {
+		name : 'qcqaUpdatedOn',
 		type : 'string'
 	}]
 });
