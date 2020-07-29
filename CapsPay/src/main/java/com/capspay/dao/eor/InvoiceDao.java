@@ -61,6 +61,6 @@ public interface InvoiceDao {
 	
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
 
-	int updateInvoiceReportName(Long id, String reportName, String type, String batchEntryRptName, String clientBatchEntryRptName);
+	int updateInvoiceReportName(Long id, String reportName, String type, String batchEntryRptName, String clientBatchEntryRptName, String updatedBy);
 
 }

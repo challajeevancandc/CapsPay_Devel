@@ -1740,6 +1740,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			return preInvoiceAudit;
 		}
 		Integer eorId = preInvoiceAudit.getEorId();
+		int isFinalize = 0;
 		boolean isEdit = invoiceGroup.getIsFinalized()==1?false:true;
 		// update invoice group status if it is generate report from the application
 		
@@ -1824,6 +1825,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							if(dataFromDbForReport.getIsFinalized() == 0) {
 								collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId);
 							} else {
+								isFinalize = 1;
 								collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
 							}
 						} else {
@@ -2136,7 +2138,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "EndInvoiceReports");
-		//update report names 
+		
+		preInvoiceAudit.setIsFinalized(isFinalize);
 		this.updateInvoiceReportName(preInvoiceAudit);
 		return preInvoiceAudit;
 	}
@@ -3212,11 +3215,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit) {
-		return invoiceDao.updateInvoiceReportName(preInvoiceAudit.getInvoiceGroupId(),
-				preInvoiceAudit.getInvoiceRpName(),
-				ApplicationConstants.ALL,
-				preInvoiceAudit.getBatchEntryRpName(),
-				preInvoiceAudit.getClientBatchEntryRpName());
+		if(preInvoiceAudit.getIsFinalized() == 1) {
+			return invoiceDao.updateInvoiceReportName(preInvoiceAudit.getInvoiceGroupId(),
+					preInvoiceAudit.getInvoiceRpName(),
+					ApplicationConstants.INVOICE,
+					preInvoiceAudit.getBatchEntryRpName(),
+					preInvoiceAudit.getClientBatchEntryRpName(), preInvoiceAudit.getUserId());
+		} else {
+			return invoiceDao.updateInvoiceReportName(preInvoiceAudit.getInvoiceGroupId(),
+					preInvoiceAudit.getInvoiceRpName(),
+					ApplicationConstants.ALL,
+					preInvoiceAudit.getBatchEntryRpName(),
+					preInvoiceAudit.getClientBatchEntryRpName(),preInvoiceAudit.getUserId());
+		}
+		
 	}
 	
 }
