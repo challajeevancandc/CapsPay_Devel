@@ -263,7 +263,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		params.put("invoiceGroups", invoiceGroups);
 		result = sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupData", params);
 		return result;
-
 	}
 
 	@Override
@@ -287,12 +286,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	
 	@Override
 	public int updateInvoiceReportName(Long invoiceGroupId, String reportName,
-			String type, String batchEntryRptName, String clientBatchEntryRptName) {
+			String type, String batchEntryRptName, String clientBatchEntryRptName, String updatedBy) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("reportName", reportName);
 		params.put("batchEntryRptName", batchEntryRptName);
 		params.put("clientBatchEntryRptName", clientBatchEntryRptName);
+		params.put("updatedBy", updatedBy);
 		if(type == null) {
 			return 0;
 		}

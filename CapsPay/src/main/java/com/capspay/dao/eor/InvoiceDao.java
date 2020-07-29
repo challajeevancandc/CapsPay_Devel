@@ -50,6 +50,6 @@ public interface InvoiceDao {
 
 	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception;
 
-	int updateInvoiceReportName(Long id, String reportName, String type, String batchEntryRptName, String clientBatchEntryRptName);
+	int updateInvoiceReportName(Long id, String reportName, String type, String batchEntryRptName, String clientBatchEntryRptName, String updatedBy);
 
 }
