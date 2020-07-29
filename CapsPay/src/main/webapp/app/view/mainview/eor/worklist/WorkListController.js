@@ -60,13 +60,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
         if (checked) {
-        	if (selectedRecord.get('isMasterfiled') && selectedRecord.previousValues.masterfiledUpdatedBy) {
-        		selectedRecord.set('masterfiledUpdatedUser', selectedRecord.previousValues.masterfiledUpdatedUser);
-        		selectedRecord.set('masterfiledUpdatedBy', selectedRecord.previousValues.masterfiledUpdatedBy);
-        	} else {
-        		selectedRecord.set('masterfiledUpdatedUser', Helper.getLoginData().userId);
-        		selectedRecord.set('masterfiledUpdatedBy', Helper.getLoginUserId());
-        	}
+        	selectedRecord.set('masterfiledUpdatedUser', Helper.getLoginData().userId);
+    		selectedRecord.set('masterfiledUpdatedBy', Helper.getLoginUserId());
         } else {
         	selectedRecord.set('masterfiledUpdatedUser', '');
         	selectedRecord.set('masterfiledUpdatedBy', null);
@@ -77,13 +72,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
     	var me = this;
     	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
         if (checked) {
-        	if (selectedRecord.get('isKeyed') && selectedRecord.previousValues.keyedUpdatedBy) {
-        		selectedRecord.set('keyedUpdatedUser', selectedRecord.previousValues.keyedUpdatedUser);
-        		selectedRecord.set('keyedUpdatedBy', selectedRecord.previousValues.keyedUpdatedBy);
-        	} else {
-        		selectedRecord.set('keyedUpdatedUser', Helper.getLoginData().userId);
-	        	selectedRecord.set('keyedUpdatedBy', Helper.getLoginUserId());
-        	}
+        	selectedRecord.set('keyedUpdatedUser', Helper.getLoginData().userId);
+        	selectedRecord.set('keyedUpdatedBy', Helper.getLoginUserId());
         } else {
         	selectedRecord.set('keyedUpdatedUser', '');
         	selectedRecord.set('keyedUpdatedBy', null);
@@ -94,13 +84,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
     	var me = this;
     	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
         if (checked) {
-        	if (selectedRecord.get('isQCQA') && selectedRecord.previousValues.qcqaUpdatedBy) {
-        		selectedRecord.set('qcqaUpdatedUser', selectedRecord.previousValues.qcqaUpdatedUser);
-        		selectedRecord.set('qcqaUpdatedBy', selectedRecord.previousValues.qcqaUpdatedBy);
-        	} else {
-        		selectedRecord.set('qcqaUpdatedUser', Helper.getLoginData().userId);
-	        	selectedRecord.set('qcqaUpdatedBy', Helper.getLoginUserId());
-        	}
+        	selectedRecord.set('qcqaUpdatedUser', Helper.getLoginData().userId);
+        	selectedRecord.set('qcqaUpdatedBy', Helper.getLoginUserId());
         } else {
         	selectedRecord.set('qcqaUpdatedUser', '');
         	selectedRecord.set('qcqaUpdatedBy', null);
@@ -295,7 +280,21 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	onRefreshBtnClick : function() {
 		var me = this;
-		me.getStore('workListDetails').load();
+		me.getStore('workListDetails').load(function(records, operation, success) {
+			if (success) {
+				if (me.getStore('workListDetails').getCount() < 1) {
+					me.lookupReference('dspTotalTimecards').setValue(0);
+					me.lookupReference('dspTotalBatches').setValue(0);
+					me.lookupReference('dspTotalGross').setValue(0.00);
+					Helper.showMessage("Search completed", "No Work List Data found for these parameters.", null, Ext.MessageBox.ERROR);
+				} else {
+					var result = Ext.decode(operation._response.responseText);
+					me.lookupReference('dspTotalTimecards').setValue(result.totalsData.numberOfTimecards);
+					me.lookupReference('dspTotalBatches').setValue(result.totalsData.totalBatches);
+					me.lookupReference('dspTotalGross').setValue(result.totalsData.batchTotalGross);
+				}
+			}
+		});
 	},
 	
 	onSaveBtnClick : function(btn) {
@@ -318,15 +317,57 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			workList.batchId = noOfModifiedWorkList[i].get('batchId');
 			workList.isMasterfiled = noOfModifiedWorkList[i].get('isMasterfiled') == true ? 1 : 0;
 			workList.masterfiledUpdatedBy = noOfModifiedWorkList[i].get('masterfiledUpdatedBy');
+			if (noOfModifiedWorkList[i].modified.isMasterfiled != undefined && noOfModifiedWorkList[i].modified.masterfiledUpdatedBy != undefined) {
+				if (noOfModifiedWorkList[i].modified.masterfiledUpdatedBy != noOfModifiedWorkList[i].get('masterfiledUpdatedBy')) {
+					workList.isMasterfiledModified = 1;
+				}
+			} else {
+				workList.isMasterfiledModified = 0;
+			}
 			workList.isKeyed = noOfModifiedWorkList[i].get('isKeyed') == true ? 1 : 0;
 			workList.keyedUpdatedBy = noOfModifiedWorkList[i].get('keyedUpdatedBy');
+			if (noOfModifiedWorkList[i].modified.isKeyed != undefined && noOfModifiedWorkList[i].modified.keyedUpdatedBy != undefined) {
+				if (noOfModifiedWorkList[i].modified.keyedUpdatedBy != noOfModifiedWorkList[i].get('keyedUpdatedBy')) {
+					workList.isKeyedModified = 1;
+				}
+			} else {
+				workList.isKeyedModified = 0;
+			}
 			workList.isAuditSent = noOfModifiedWorkList[i].get('isAuditSent') == true ? 1 : 0;
 			workList.auditSent = noOfModifiedWorkList[i].get('auditSent');
+			if (noOfModifiedWorkList[i].modified.isAuditSent != undefined && noOfModifiedWorkList[i].modified.auditSent != undefined) {
+				if (noOfModifiedWorkList[i].modified.auditSent != noOfModifiedWorkList[i].get('auditSent')) {
+					workList.isAuditSentModified = 1;
+				}
+			} else {
+				workList.isAuditSentModified = 0;
+			}
 			workList.isFollowedUp = noOfModifiedWorkList[i].get('isFollowedUp') == true ? 1 : 0;
 			workList.followedUp = noOfModifiedWorkList[i].get('followedUp');
+			if (noOfModifiedWorkList[i].modified.isFollowedUp != undefined && noOfModifiedWorkList[i].modified.followedUp != undefined) {
+				if (noOfModifiedWorkList[i].modified.followedUp != noOfModifiedWorkList[i].get('followedUp')) {
+					workList.isFollowedUpModified = 1;
+				}
+			} else {
+				workList.isFollowedUpModified = 0;
+			}
 			workList.notes = noOfModifiedWorkList[i].get('notes');
+			if (noOfModifiedWorkList[i].modified.notes != undefined) {
+				if (noOfModifiedWorkList[i].modified.notes != noOfModifiedWorkList[i].get('notes')) {
+					workList.isNotesModified = 1;
+				}
+			} else {
+				workList.isNotesModified = 0;
+			}
 			workList.isQCQA = noOfModifiedWorkList[i].get('isQCQA') == true ? 1 : 0;
 			workList.qcqaUpdatedBy = noOfModifiedWorkList[i].get('qcqaUpdatedBy');
+			if (noOfModifiedWorkList[i].modified.isQCQA != undefined && noOfModifiedWorkList[i].modified.qcqaUpdatedBy != undefined) {
+				if (noOfModifiedWorkList[i].modified.qcqaUpdatedBy != noOfModifiedWorkList[i].get('qcqaUpdatedBy')) {
+					workList.isQCQAModified = 1;
+				}
+			} else {
+				workList.isQCQAModified = 0;
+			}
 			workListDto.push(workList);
 		}
 		

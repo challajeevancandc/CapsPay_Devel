@@ -11,15 +11,33 @@
     	UPDATE CapsPay.Pa_Batch
 		SET    Is_Master_Filed = #{isMasterfiled},
 		       Master_Filed_Updated_By = #{masterfiledUpdatedBy},
+		       <if test="isMasterfiledModified != 0">
+		       Master_Filed_Updated_On = GETDATE(),
+		       </if>
 		       Is_Checked_Keyed = #{isKeyed},
 		       Checked_Keyed_Updated_By = #{keyedUpdatedBy},
+		       <if test="isKeyedModified != 0">
+		       Checked_Keyed_Updated_On = GETDATE(),
+		       </if>
 		       Is_Audit_Sent = #{isAuditSent},
 		       Audit_Sent = #{auditSent},
+		       <if test="isAuditSentModified != 0">
+		       Audit_Sent_Updated_On = GETDATE(),
+		       </if>
 		       Is_Followed_Up = #{isFollowedUp},
 		       Followed_Up = #{followedUp},
+		       <if test="isFollowedUpModified != 0">
+		       Followed_Up_Updated_On = GETDATE(),
+		       </if>
 		       Notes = #{notes},
+		       <if test="isNotesModified != 0">
+		       Notes_Updated_On = GETDATE(),
+		       </if>
 		       Is_QC_QA = #{isQCQA},
 		       QC_QA_Updated_By = #{qcqaUpdatedBy}
+		       <if test="isQCQAModified != 0">
+		       , QC_QA_Updated_On= GETDATE()
+		       </if>
 		WHERE  Batch_Id = #{batchId}
 		       AND Is_Deleted = 0;
     </update>

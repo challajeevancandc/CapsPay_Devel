@@ -41,6 +41,18 @@ public class WorkListDto implements Serializable {
 	BigDecimal batchTotalGross;
 	String detailType;
 	List<WorkListHistoryDto> workListHistoryDto;
+	String masterfiledUpdatedOn;
+	String keyedUpdatedOn;
+	String auditSentUpdatedOn;
+	String followedUpUpdatedOn;
+	String notesUpdatedOn;
+	String qcqaUpdatedOn;
+	int isMasterfiledModified;
+	int isKeyedModified;
+	int isAuditSentModified;
+	int isFollowedUpModified;
+	int isNotesModified;
+	int isQCQAModified;
 
 	public Integer getEorId() {
 		return eorId;
@@ -304,6 +316,102 @@ public class WorkListDto implements Serializable {
 
 	public void setWorkListHistoryDto(List<WorkListHistoryDto> workListHistoryDto) {
 		this.workListHistoryDto = workListHistoryDto;
+	}
+
+	public String getMasterfiledUpdatedOn() {
+		return masterfiledUpdatedOn;
+	}
+
+	public void setMasterfiledUpdatedOn(String masterfiledUpdatedOn) {
+		this.masterfiledUpdatedOn = masterfiledUpdatedOn;
+	}
+
+	public String getKeyedUpdatedOn() {
+		return keyedUpdatedOn;
+	}
+
+	public void setKeyedUpdatedOn(String keyedUpdatedOn) {
+		this.keyedUpdatedOn = keyedUpdatedOn;
+	}
+
+	public String getAuditSentUpdatedOn() {
+		return auditSentUpdatedOn;
+	}
+
+	public void setAuditSentUpdatedOn(String auditSentUpdatedOn) {
+		this.auditSentUpdatedOn = auditSentUpdatedOn;
+	}
+
+	public String getFollowedUpUpdatedOn() {
+		return followedUpUpdatedOn;
+	}
+
+	public void setFollowedUpUpdatedOn(String followedUpUpdatedOn) {
+		this.followedUpUpdatedOn = followedUpUpdatedOn;
+	}
+
+	public String getNotesUpdatedOn() {
+		return notesUpdatedOn;
+	}
+
+	public void setNotesUpdatedOn(String notesUpdatedOn) {
+		this.notesUpdatedOn = notesUpdatedOn;
+	}
+
+	public String getQcqaUpdatedOn() {
+		return qcqaUpdatedOn;
+	}
+
+	public void setQcqaUpdatedOn(String qcqaUpdatedOn) {
+		this.qcqaUpdatedOn = qcqaUpdatedOn;
+	}
+
+	public int getIsMasterfiledModified() {
+		return isMasterfiledModified;
+	}
+
+	public void setIsMasterfiledModified(int isMasterfiledModified) {
+		this.isMasterfiledModified = isMasterfiledModified;
+	}
+
+	public int getIsKeyedModified() {
+		return isKeyedModified;
+	}
+
+	public void setIsKeyedModified(int isKeyedModified) {
+		this.isKeyedModified = isKeyedModified;
+	}
+
+	public int getIsAuditSentModified() {
+		return isAuditSentModified;
+	}
+
+	public void setIsAuditSentModified(int isAuditSentModified) {
+		this.isAuditSentModified = isAuditSentModified;
+	}
+
+	public int getIsFollowedUpModified() {
+		return isFollowedUpModified;
+	}
+
+	public void setIsFollowedUpModified(int isFollowedUpModified) {
+		this.isFollowedUpModified = isFollowedUpModified;
+	}
+
+	public int getIsNotesModified() {
+		return isNotesModified;
+	}
+
+	public void setIsNotesModified(int isNotesModified) {
+		this.isNotesModified = isNotesModified;
+	}
+
+	public int getIsQCQAModified() {
+		return isQCQAModified;
+	}
+
+	public void setIsQCQAModified(int isQCQAModified) {
+		this.isQCQAModified = isQCQAModified;
 	}
 
 }
