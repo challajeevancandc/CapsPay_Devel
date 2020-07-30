@@ -38,6 +38,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				return false;
 			} else if (ctx.record.get('isFollowedUp') == 0 && ctx.column.dataIndex == "followedUp") {
 				return false;
+			} else if (ctx.column.dataIndex == "auditSent" && !Permission.isUserAuthorized('WorkList_Audit_Sent', null)) {
+				return false;
+			} else if (ctx.column.dataIndex == "followedUp" && !Permission.isUserAuthorized('WorkList_Followed_Up', null)) {
+				return false;
 			}
 			ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
 		}
