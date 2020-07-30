@@ -285,6 +285,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		} else {
 			if (me.previousSelectedRoles.length > 0) {
 				for (var j = 0; j < me.previousSelectedRoles.length; j++ ) {
+					me.previousSelectedRoles[j].deleted=1;   
 					currentSelectedRoles.push(me.previousSelectedRoles[j]);
 				}
 			}
@@ -294,12 +295,18 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		var modifiedRecords = currentSelectedRoles;
 
 		var modifiedRecordObject = {};
+		var deleted = 0;
 		for (var i = 0; i < modifiedRecords.length; i++ ) {
+			if(modifiedRecords[i].deleted){
+				deleted = modifiedRecords[i].deleted;
+			} else {
+				deleted = 0;
+			}
 			modifiedRecordObject = {
 				securityUserRoleId : modifiedRecords[i].get('securityUserRoleId'),
 				securityUserId : modifiedRecords[i].get('securityUserId'),
 				securityRoleId : modifiedRecords[i].get('securityRoleId'),
-				deleted : modifiedRecords[i].get('deleted'),
+				deleted : deleted,
 				updateUser : Helper.getLoginUserId(),
 				updateCount : modifiedRecords[i].get('updateCount')
 			};
