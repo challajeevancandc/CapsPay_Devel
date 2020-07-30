@@ -71,10 +71,10 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 		logger.info("WorkListServiceImpl -> updateWorkListDetailsInBatch");
 		try {
 			for(WorkListDto wl : workListDto) {
-				if (wl.getIsMasterfiled() == 0) {
+				if (wl.getIsMasterfiled() == 0 && wl.getIsMasterfiledModified() == 0) {
 					wl.setMasterfiledUpdatedBy(null);
 				}
-				if (wl.getIsKeyed() == 0) {
+				if (wl.getIsKeyed() == 0 && wl.getIsKeyedModified() == 0) {
 					wl.setKeyedUpdatedBy(null);
 				}
 				if (wl.getIsAuditSent() == 0) {
@@ -83,7 +83,7 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 				if (wl.getIsFollowedUp() == 0) {
 					wl.setFollowedUp(null);
 				}
-				if (wl.getIsQCQA() == 0) {
+				if (wl.getIsQCQA() == 0 && wl.getIsQCQAModified() == 0) {
 					wl.setQcqaUpdatedBy(null);
 				}
 				this.workListDao.updateWorkListDetailsInBatch(wl);

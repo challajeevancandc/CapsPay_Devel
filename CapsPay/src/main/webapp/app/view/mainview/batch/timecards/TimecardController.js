@@ -417,6 +417,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							Ext.MessageBox.hide();
 							batchesController.refreshGrid();
 						}
+						//Refreshing worklist data
+						var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+						if (workListView != undefined) {
+							var workListController = workListView.getController();
+							if (workListController.getStore('workListDetails').getCount() > 0) {
+								var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
+								if (wlIndex >= 0) {
+									workListController.onRefreshBtnClick();
+								}
+							}
+						}
 						// load Error message Window
 						var batchErrorWindow = Ext.create('CapsPay.view.mainview.batch.timecards.batcherror.BatchErrorWindow');
 						var batchErrorViewController = batchErrorWindow.getController();
@@ -450,6 +461,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 										var batchesController = batchesView.getController();
 										Ext.MessageBox.hide();
 										batchesController.refreshGrid();
+									}
+									//Refreshing worklist data
+									var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+									if (workListView != undefined) {
+										var workListController = workListView.getController();
+										if (workListController.getStore('workListDetails').getCount() > 0) {
+											var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
+											if (wlIndex >= 0) {
+												workListController.onRefreshBtnClick();
+											}
+										}
 									}
 								} else {
 									return;
