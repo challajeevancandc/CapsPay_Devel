@@ -209,9 +209,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	
 	enableDisbleAfterTriggerFinish  : function(){
 		var me = this;
-		var selectedRecord =  me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var selectedRecord =  this.lookupReference('invoiceGroupListGrid').getSelection()[0];
 		
-		if (selectedRecord != undefined) {
+		if (selectedRecord != undefined && selectedRecord.getData() != null) {
 			var count = me.lookupReference('invoiceGroupListGrid').getSelection().length;
 			var isRemapFringeAuth = Permission.isUserAuthorized("RemapFringes", null);
 			if (selectedRecord.getData().isOnHold == 1) {
@@ -1237,7 +1237,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 						}
 					}
-
+					
 				},
 				failure : function(response) {
 					if (response.responseText) {
@@ -1270,6 +1270,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                         });
 					}
 				}
+				
 				
 			});
 		}
@@ -1792,7 +1793,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var preInvoiceAuditList ="";
 		for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
 			var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-			if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 || invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
+			if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 
+					|| invoiceStatus.toUpperCase() == 'RUNNING' 
+						|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1){
 				if(preInvoiceAuditList == ""){
 					preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
 				} else {
@@ -1818,6 +1821,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 					   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
 						me.enableDisbleAfterTriggerFinish();
+						me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
 					}
 				}
 			}
@@ -1826,5 +1830,36 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.checkInvoicesProcessed();
 		}, 10000);
 
+	},
+	
+	invokeTimecardTrigger : function(batchId, invoiceGroupId){
+		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+		if (timecardView != undefined) {
+			var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+			if(batchId && batchId.includes(",")) {
+				var batchArray = batchId.split(",");
+				for(var i=0; i < batchArray.length;i++ ){
+					batchId = batchArray[i];
+					if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
+						var timecardController = timecardView.getController();
+						timecardController.getTimecardList();
+						Ext.MessageBox.hide();
+						timecardController.setButtonsDisabled();
+					}
+				}
+
+			} else {
+				if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
+					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+					var timecardController = timecardView.getController();
+					if(timecardController) {
+						timecardController.getTimecardList();
+						Ext.MessageBox.hide();
+						timecardController.setButtonsDisabled();
+					}
+				}
+			}
+		}
 	}
+    
 });

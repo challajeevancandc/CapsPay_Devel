@@ -3375,12 +3375,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	checkBatchProcessed : function(invoiceGroupId){
 		var me = this;
 		var data =Helper.getInvoicesStatus(invoiceGroupId);
+	
 		if(invoiceGroupId){
 			for(var j=0; j < data.length; j++) {
 				var invoiceStatus = data[j].status;
 				var invoiceGrpId = data[j].invoiceGroupId;
-				if(invoiceStatus.toUpperCase() == 'PROCESSED' || 
-						invoiceStatus.toUpperCase() == 'ERRORED' ){
+				if(invoiceStatus.toUpperCase().indexOf('PROCESSED') != -1 || 
+						invoiceStatus.toUpperCase().indexOf('ERRORED') != -1){
 					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 					if (timecardView != undefined) {
 						var timecardController = timecardView.getController();
@@ -3405,7 +3406,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 		setTimeout(function() {
 			me.checkBatchProcessed(invoiceGroupId);
-		}, 12000);
+		}, 10000);
 
 	},
 
