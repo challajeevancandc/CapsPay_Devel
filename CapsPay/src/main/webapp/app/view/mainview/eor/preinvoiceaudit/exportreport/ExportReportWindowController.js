@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 			jsonData : printJobs,
 			success : function(response) {
 				try {
-					Helper.showMessage('INFO', 'The following reports have been emailed to '+ Helper.getLoginData().email +': ', null, Ext.MessageBox.ALERT);
+					Helper.showMessage('INFO', 'The following reports have been emailed to '+ Helper.getLoginData().email , null, Ext.MessageBox.ALERT);
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
