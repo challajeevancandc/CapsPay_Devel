@@ -332,8 +332,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			workList.batchId = noOfModifiedWorkList[i].get('batchId');
 			workList.isMasterfiled = noOfModifiedWorkList[i].get('isMasterfiled') == true ? 1 : 0;
 			workList.masterfiledUpdatedBy = noOfModifiedWorkList[i].get('masterfiledUpdatedBy');
-			if (noOfModifiedWorkList[i].modified.isMasterfiled != undefined && noOfModifiedWorkList[i].modified.masterfiledUpdatedBy != undefined) {
-				if (noOfModifiedWorkList[i].modified.masterfiledUpdatedBy != noOfModifiedWorkList[i].get('masterfiledUpdatedBy')) {
+			if (noOfModifiedWorkList[i].modified.isMasterfiled != undefined || noOfModifiedWorkList[i].modified.masterfiledUpdatedBy != undefined) {
+				if (noOfModifiedWorkList[i].modified.isMasterfiled != noOfModifiedWorkList[i].get('isMasterfiled') 
+						|| noOfModifiedWorkList[i].modified.masterfiledUpdatedBy != noOfModifiedWorkList[i].get('masterfiledUpdatedBy')) {
 					workList.isMasterfiledModified = 1;
 				}
 			} else {
@@ -341,8 +342,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			}
 			workList.isKeyed = noOfModifiedWorkList[i].get('isKeyed') == true ? 1 : 0;
 			workList.keyedUpdatedBy = noOfModifiedWorkList[i].get('keyedUpdatedBy');
-			if (noOfModifiedWorkList[i].modified.isKeyed != undefined && noOfModifiedWorkList[i].modified.keyedUpdatedBy != undefined) {
-				if (noOfModifiedWorkList[i].modified.keyedUpdatedBy != noOfModifiedWorkList[i].get('keyedUpdatedBy')) {
+			if (noOfModifiedWorkList[i].modified.isKeyed != undefined || noOfModifiedWorkList[i].modified.keyedUpdatedBy != undefined) {
+				if (noOfModifiedWorkList[i].modified.isKeyed != noOfModifiedWorkList[i].get('isKeyed') 
+						|| noOfModifiedWorkList[i].modified.keyedUpdatedBy != noOfModifiedWorkList[i].get('keyedUpdatedBy')) {
 					workList.isKeyedModified = 1;
 				}
 			} else {
@@ -376,8 +378,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			}
 			workList.isQCQA = noOfModifiedWorkList[i].get('isQCQA') == true ? 1 : 0;
 			workList.qcqaUpdatedBy = noOfModifiedWorkList[i].get('qcqaUpdatedBy');
-			if (noOfModifiedWorkList[i].modified.isQCQA != undefined && noOfModifiedWorkList[i].modified.qcqaUpdatedBy != undefined) {
-				if (noOfModifiedWorkList[i].modified.qcqaUpdatedBy != noOfModifiedWorkList[i].get('qcqaUpdatedBy')) {
+			if (noOfModifiedWorkList[i].modified.isQCQA != undefined || noOfModifiedWorkList[i].modified.qcqaUpdatedBy != undefined) {
+				if (noOfModifiedWorkList[i].modified.isQCQA != noOfModifiedWorkList[i].get('isQCQA')
+						|| noOfModifiedWorkList[i].modified.qcqaUpdatedBy != noOfModifiedWorkList[i].get('qcqaUpdatedBy')) {
 					workList.isQCQAModified = 1;
 				}
 			} else {
