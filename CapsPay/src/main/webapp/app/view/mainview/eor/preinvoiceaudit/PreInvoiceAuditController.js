@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		}
 	},
 	
-	enableButtonsAfterTriggerFinish(){
+	enableButtonsAfterTriggerFinish : function(){
 		var me = this;
 		me.lookupReference('invoiceDate').setValue(new Date());
 		// to enable buttons on record selection

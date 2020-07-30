@@ -207,7 +207,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 	},
 	
-	enableDisbleAfterTriggerFinish(){
+	enableDisbleAfterTriggerFinish  : function(){
 		var selectedRecord =  me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		
 		if (selectedRecord != undefined) {
