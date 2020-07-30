@@ -5543,7 +5543,18 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
                                 }
                             });
 						}
-
+						
+						//Refreshing worklist data
+						var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+						if (workListView != undefined) {
+							var workListController = workListView.getController();
+							if (workListController.getStore('workListDetails').getCount() > 0) {
+								var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
+								if (wlIndex >= 0) {
+									workListController.onRefreshBtnClick();
+								}
+							}
+						}
 					} else {
 						if (isMsgBoxHidden == false) {
 							Ext.MessageBox.hide();

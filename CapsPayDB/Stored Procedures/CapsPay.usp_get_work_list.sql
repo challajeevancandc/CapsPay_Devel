@@ -65,7 +65,16 @@ AS
 				   FORMAT(pb.Checked_Keyed_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS keyedUpdatedOn,
 				   FORMAT(pb.Audit_Sent_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS auditSentUpdatedOn,
 				   FORMAT(pb.Followed_Up_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS followedUpUpdatedOn,
-				   FORMAT(pb.Notes_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS notesUpdatedOn
+				   FORMAT(pb.Notes_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS notesUpdatedOn,
+				   CASE WHEN pb.Master_Filed_Updated_By IS NULL THEN 0
+                        ELSE 1
+                   END AS isMasterfiledModified,
+				   CASE WHEN pb.Checked_Keyed_Updated_By IS NULL THEN 0
+                        ELSE 1
+                   END AS isKeyedModified,
+				   CASE WHEN pb.QC_QA_Updated_By IS NULL THEN 0
+                        ELSE 1
+                   END AS isQCQAModified
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -168,6 +177,9 @@ AS
 			   FORMAT(wlh.Audit_Sent_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS auditSentUpdatedOn,
 			   FORMAT(wlh.Followed_Up_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS followedUpUpdatedOn,
 			   FORMAT(wlh.Notes_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS notesUpdatedOn,
+			   0 AS isMasterfiledModified,
+			   0 AS isKeyedModified,
+			   0 AS isQCQAModified,
 			   0 AS numberOfTimecards,
 			   0.00 AS batchTotalGross,
                ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
@@ -212,6 +224,9 @@ AS
 			   auditSentUpdatedOn,
 			   followedUpUpdatedOn,
 			   notesUpdatedOn,
+			   isMasterfiledModified,
+			   isKeyedModified,
+			   isQCQAModified,
 			   numberOfTimecards,
 			   batchTotalGross,
 			   masterfiledUpdatedUser,
@@ -252,6 +267,9 @@ AS
 			   auditSentUpdatedOn,
 			   followedUpUpdatedOn,
 			   notesUpdatedOn,
+			   isMasterfiledModified,
+			   isKeyedModified,
+			   isQCQAModified,
 			   numberOfTimecards,
 			   batchTotalGross,
 			   masterfiledUpdatedUser,
@@ -292,6 +310,9 @@ AS
 			   '' AS auditSentUpdatedOn,
 			   '' AS followedUpUpdatedOn,
 			   '' AS notesUpdatedOn,
+			   0 AS isMasterfiledModified,
+			   0 AS isKeyedModified,
+			   0 AS isQCQAModified,
 			   SUM(worklistresults.numberOfTimecards) AS numberOfTimecards,
 			   SUM(worklistresults.batchTotalGross) AS batchTotalGross,
 			   '' AS masterfiledUpdatedUser,

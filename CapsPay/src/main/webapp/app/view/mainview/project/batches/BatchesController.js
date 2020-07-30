@@ -1069,6 +1069,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 										headerController.getUpdatedBatchComboList(headerProjectCombo.getValue(), null, null);
 										Helper.removeDependentTabItem('isBatchHeaderDependent');
 									}
+									//Refreshing worklist data
+									var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+									if (workListView != undefined) {
+										var workListController = workListView.getController();
+										workListController.onRefreshBtnClick();
+									}
 								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid, currentForm);

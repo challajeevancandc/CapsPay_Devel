@@ -63,8 +63,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
         	selectedRecord.set('masterfiledUpdatedUser', Helper.getLoginData().userId);
     		selectedRecord.set('masterfiledUpdatedBy', Helper.getLoginUserId());
         } else {
-        	selectedRecord.set('masterfiledUpdatedUser', '');
-        	selectedRecord.set('masterfiledUpdatedBy', null);
+        	if (selectedRecord.get('isMasterfiledModified') == 0) {
+	        	selectedRecord.set('masterfiledUpdatedUser', '');
+	        	selectedRecord.set('masterfiledUpdatedBy', null);
+        	} else {
+        		selectedRecord.set('masterfiledUpdatedUser', Helper.getLoginData().userId);
+        		selectedRecord.set('masterfiledUpdatedBy', Helper.getLoginUserId());
+        	}
         }
     },
     
@@ -75,8 +80,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
         	selectedRecord.set('keyedUpdatedUser', Helper.getLoginData().userId);
         	selectedRecord.set('keyedUpdatedBy', Helper.getLoginUserId());
         } else {
-        	selectedRecord.set('keyedUpdatedUser', '');
-        	selectedRecord.set('keyedUpdatedBy', null);
+        	if (selectedRecord.get('isKeyedModified') == 0) {
+	        	selectedRecord.set('keyedUpdatedUser', '');
+	        	selectedRecord.set('keyedUpdatedBy', null);
+        	} else {
+        		selectedRecord.set('keyedUpdatedUser', Helper.getLoginData().userId);
+            	selectedRecord.set('keyedUpdatedBy', Helper.getLoginUserId());
+        	}
         }
     },
     
@@ -87,8 +97,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
         	selectedRecord.set('qcqaUpdatedUser', Helper.getLoginData().userId);
         	selectedRecord.set('qcqaUpdatedBy', Helper.getLoginUserId());
         } else {
-        	selectedRecord.set('qcqaUpdatedUser', '');
-        	selectedRecord.set('qcqaUpdatedBy', null);
+        	if (selectedRecord.get('isQCQAModified') == 0) {
+	        	selectedRecord.set('qcqaUpdatedUser', '');
+	        	selectedRecord.set('qcqaUpdatedBy', null);
+        	} else {
+        		selectedRecord.set('qcqaUpdatedUser', Helper.getLoginData().userId);
+            	selectedRecord.set('qcqaUpdatedBy', Helper.getLoginUserId());
+        	}
         }
     },
     
