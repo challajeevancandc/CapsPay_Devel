@@ -35,10 +35,12 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Tax]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Temp_Id] [bigint] NULL,
-[Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Tc_Timecard_Billing_Tax_Is_Tax_Relief] DEFAULT ((0))
-) ON [PRIMARY]
+[Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Tc_Timecard_Billing_Tax_Is_Tax_Relief] DEFAULT ((0)),
+ CONSTRAINT [PK_Tc_Timecard_Billing_Tax_Pt] PRIMARY KEY NONCLUSTERED 
+( [Timecard_Billing_Tax_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [Partition_By_Year_PS]([Updated_On])
 GO
-ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] ADD CONSTRAINT [PK__Tc_Timec__B159845FF8F4453F] PRIMARY KEY CLUSTERED  ([Timecard_Billing_Tax_Id]) ON [PRIMARY]
+CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Tax_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Updated_On] ASC, [Timecard_Billing_Tax_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Updated_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax] ([Is_Deleted]) INCLUDE ([Amount], [Amount_Billed_On], [Tax_Type_Id], [Taxable_Amount], [Timecard_Header_Id]) ON [PRIMARY]
 GO
