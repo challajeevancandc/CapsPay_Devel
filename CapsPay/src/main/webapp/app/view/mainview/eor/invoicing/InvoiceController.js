@@ -208,10 +208,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	},
 	
 	enableDisbleAfterTriggerFinish  : function(){
+		var me = this;
 		var selectedRecord =  me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		
 		if (selectedRecord != undefined) {
-			var me = this;
 			var count = me.lookupReference('invoiceGroupListGrid').getSelection().length;
 			var isRemapFringeAuth = Permission.isUserAuthorized("RemapFringes", null);
 			if (selectedRecord.getData().isOnHold == 1) {
