@@ -131,6 +131,87 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		}
 	},
 	
+	enableButtonsAfterTriggerFinish(){
+		var me = this;
+		me.lookupReference('invoiceDate').setValue(new Date());
+		// to enable buttons on record selection
+		var count = me.lookupReference('preInvoiceAuditListGrid').getSelection().length;
+		if(count >= 1) {
+			me.enableDisablebuttons(me.lookupReference('preInvoiceAuditListGrid').getSelection()[0]);
+		} else {
+			me.enableDisablebuttons(null);
+			return;
+		}
+		
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		var achDebitBtn = me.lookupReference('achDebitBtn');
+		var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
+		var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
+		var achDebitNoteBtn = me.lookupReference('achDebitNoteBtn');
+		var approvedUserId = me.lookupReference('approvedUserId');
+		var approvedDate = me.lookupReference('approvedDate');
+		var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit",null);
+		var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval",null);
+		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit != 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
+			achDebitBtn.enable();
+		} else {
+			achDebitBtn.disable();
+		}
+		
+		if(Permission.getIsMasterAdmin() 
+				&& selectedRecord.isAchDebit == 1 
+				&& selectedRecord.invoiceGroupStatus != 'Sent to GL'
+				&& selectedRecord.isInvoiceLockedForACHDebit == 0
+				&& Helper.checkTimeBefore430(selectedRecord.achDebitDate) == true ) {
+			achDebitBtnUnclick.enable();
+		} else {
+			if(!Permission.getIsMasterAdmin()){
+				achDebitBtnUnclick.hide();
+			} else {
+				achDebitBtnUnclick.disable();
+			}
+		}
+		
+		
+		
+		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 1) {
+			achDebitApprovedBtn.enable();
+		} else {
+			achDebitApprovedBtn.disable();
+		}
+		
+		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
+			achDebitNoteBtn.enable();
+		} else if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED'){
+			achDebitNoteBtn.enable();
+		} else {
+			achDebitNoteBtn.disable();
+		}
+		
+		if (selectedRecord.isAchDebitApproved == 1) {
+			approvedUserId.setValue(selectedRecord.achDebitApprovedByUser);
+			approvedDate.setValue(Ext.util.Format.date(new Date(selectedRecord.achDebitApprovedDate), Helper.getDefaultDateTimeFormat()));
+			approvedUserId.show();
+			approvedDate.show();
+		} else {
+			approvedUserId.setValue('');
+			approvedDate.setValue('');
+			approvedUserId.hide();
+			approvedDate.hide();
+		}
+		
+		if (!Permission.getIsMasterAdmin() && selectedRecord.isInvoiceLockedForACHDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() == 'PROCESSED') {
+			me.lookupReference('btnUnConsolidate').disable();
+		} else {
+			me.lookupReference('btnUnConsolidate').enable();
+		}
+		var selectedData = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+		if(selectedData && selectedData.length > 1) {
+			me.enableDisablebuttons(null);
+			me.lookupReference('btnExportReports').enable();
+		}
+	},
+	
 	
 	enableDisablebuttons : function(selected) {
 		var me = this;
@@ -1164,6 +1245,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					var selectRecord = store.getAt(index);
 					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
 					store.getAt(index).commit();
+					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
+							invoiceStatus.toUpperCase() == 'ERRORED' ) {
+						me.enableButtonsAfterTriggerFinish();
+					}
 				}
 			}
 		}

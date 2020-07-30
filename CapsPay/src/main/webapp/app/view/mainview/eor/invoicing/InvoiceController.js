@@ -207,6 +207,208 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 	},
 	
+	enableDisbleAfterTriggerFinish(){
+		var selectedRecord =  me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		
+		if (selectedRecord != undefined) {
+			var me = this;
+			var count = me.lookupReference('invoiceGroupListGrid').getSelection().length;
+			var isRemapFringeAuth = Permission.isUserAuthorized("RemapFringes", null);
+			if (selectedRecord.getData().isOnHold == 1) {
+				me.lookupReference('holdFromGLBtn').setText('Release Hold');
+			} else {
+				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
+			}
+			if (count == 1) {
+				// to enable buttons on record selection
+				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
+				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+				if (invoiceGroupStatus == 'Sent to GL') {
+					me.lookupReference('btnUnFinalize').disable();
+					me.lookupReference('btnAujustTaxes').disable();
+					me.lookupReference('btnAujustDeductions').disable();
+					me.lookupReference('btnAdjustBilling').disable();
+					me.lookupReference('btnNotes').enable();
+					if(Helper.getLoginData() && Helper.getLoginData().invPushToFMS == true){
+						me.lookupReference('uploadFileRef').enable();
+					} else {
+						me.lookupReference('uploadFileRef').disable();
+					}
+					me.lookupReference('holdFromGLBtn').disable();
+					
+				}
+				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
+					me.enableDisablebuttons(null);
+				}
+				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
+					if(selectedRecord.data.ddEffectiveDate == null || selectedRecord.data.ddEffectiveDate == "") {
+						me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
+					} else  {
+						me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+					}
+					me.lookupReference('btnAddDDEffectiveDate').enable();
+				} else {
+					me.lookupReference('btnAddDDEffectiveDate').disable();
+					if(selectedRecord.data.ddEffectiveDate != null && selectedRecord.data.ddEffectiveDate != "") {
+						me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+					}
+				}
+				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
+					me.lookupReference('holdFromGLBtn').enable();
+				} else {
+					me.lookupReference('holdFromGLBtn').disable();
+				}
+				var officeId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().officeId;
+				var checkPrinterStore = me.getStore('checkPrinterList');
+				checkPrinterStore.getProxy().setExtraParams({
+					'officeId' : officeId,
+					'printerType' : 'checkPrinter'
+				});
+				checkPrinterStore.load();
+
+				var reportPrinterStore = me.getStore('reportPrinterList');
+				reportPrinterStore.getProxy().setExtraParams({
+					'officeId' : officeId,
+					'printerType' : 'reportPrinter'
+				});
+				reportPrinterStore.load();
+
+				var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+				var achDebitBtn = me.lookupReference('achDebitBtn');
+				var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
+				var achDebitNoteBtn = me.lookupReference('achDebitNoteBtn');
+				var approvedUserId = me.lookupReference('approvedUserId');
+				var approvedDate = me.lookupReference('approvedDate');
+				var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit", null);
+				var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval", null);
+				var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
+				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 
+						&& invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' 
+							&& invoiceGroupStatus != 'Sent to GL') {
+					achDebitBtn.enable();
+				} else {
+					achDebitBtn.disable();
+				}
+				
+				if(Permission.getIsMasterAdmin() 
+						&& invoiceGroupData.isAchDebit == 1 
+						&& invoiceGroupStatus != 'Sent to GL'
+						&& invoiceGroupData.isInvoiceLockedForACHDebit == 0
+						&& Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == true ) {
+					achDebitBtnUnclick.enable();
+				} else {
+					if(Permission.getIsMasterAdmin()) {
+						achDebitBtnUnclick.disable();
+					} else {
+						achDebitBtnUnclick.hide();
+					}
+				}
+
+				if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupData.isAchDebitApproved != 1) {
+					achDebitApprovedBtn.enable();
+				} else {
+					achDebitApprovedBtn.disable();
+				}
+
+				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+					achDebitNoteBtn.enable();
+				} else if (isAchDebitApprovedAuth && invoiceGroupData.isCodAchClient == 1 && invoiceGroupData.isAchDebit == 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' && invoiceGroupStatus != 'Sent to GL') {
+					achDebitNoteBtn.enable();
+				} else {
+					achDebitNoteBtn.disable();
+				}
+
+				if (invoiceGroupData.isAchDebitApproved == 1) {
+					approvedUserId.setValue(invoiceGroupData.achDebitApprovedByUser);
+					approvedDate.setValue(Ext.util.Format.date(new Date(invoiceGroupData.achDebitApprovedDate), Helper.getDefaultDateTimeFormat()));
+					approvedUserId.show();
+					approvedDate.show();
+				} else {
+					approvedUserId.setValue('');
+					approvedDate.setValue('');
+					approvedUserId.hide();
+					approvedDate.hide();
+				}
+				
+				if (!Permission.getIsMasterAdmin() && invoiceGroupData.isInvoiceLockedForACHDebit == 1 
+						&& (invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp')) {
+					me.lookupReference('btnUnFinalize').disable();
+				} else {
+					me.lookupReference('btnUnFinalize').enable();
+				}
+			} else if (count == 0) {
+				me.enableDisablebuttons(null);
+			} else {
+				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+				me.lookupReference('uploadFileRef').disable();
+				if (invoiceGroupStatus == 'Sent to GL') {
+					me.lookupReference('btnUnFinalize').disable();
+				} else {
+					me.lookupReference('btnUnFinalize').enable();
+				}
+				me.lookupReference('btnRegenerateReports').enable();
+				if (isRemapFringeAuth) {
+					me.lookupReference('btnRemapFringes').enable();
+				}
+				me.lookupReference('btnAujustTaxes').disable();
+				me.lookupReference('btnAujustDeductions').disable();
+				me.lookupReference('btnAdjustBilling').disable();
+				me.lookupReference('btnInvoiceDisplayReports').disable();
+				me.lookupReference('btnPrintChecks').enable();
+				me.lookupReference('btnPrintReports').enable();
+				me.lookupReference('btnExportReports').enable();
+				me.lookupReference('btnNotes').disable();
+				me.lookupReference('btnShowErrorWarnings').disable();
+				me.lookupReference('achDebitBtn').disable();
+				me.lookupReference('achDebitApprovedBtn').disable();
+				me.lookupReference('achDebitNoteBtn').disable();
+				me.lookupReference('btnRemapFringes').disable();
+				me.lookupReference('btnAddDDEffectiveDate').enable();
+				if(!Permission.getIsMasterAdmin()){
+					me.lookupReference('achDebitBtnUnclick').hide();
+				} else {
+					me.lookupReference('achDebitBtnUnclick').disable();
+				}
+			}
+
+			var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting", null)) {
+				for (var i = 0; i < selectedRecord.length; i++ ) {
+					if (selectedRecord[i].get('hasOutstandingBalance') == 1) {
+						me.lookupReference('btnPrintChecks').disable();
+					}
+				}
+			}
+			
+			if (!Permission.getIsMasterAdmin()) {
+				for (var i = 0; i < selectedRecord.length; i++ ) {
+					if (selectedRecord[i].get('isInvoiceLockedForACHDebit') == 1 
+							&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed' 
+								|| selectedRecord[i].get('invoiceGroupStatus') == 'Processed-cp(H)'
+								|| selectedRecord[i].get('invoiceGroupStatus') == 'Processed-cp')) {
+						me.lookupReference('btnUnFinalize').disable();
+					}
+				}
+			}
+			
+			for (var i = 0; i < selectedRecord.length; i++ ) {
+				if (selectedRecord[i].get('isChecksPrinted') == 0 
+						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed'
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running'
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Errored')) {
+					me.lookupReference('btnAddDDEffectiveDate').disable();
+				}
+				if (selectedRecord[i].get('isChecksPrinted') == 1 
+						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp(H)'
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp'
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL')) {
+					me.lookupReference('btnAddDDEffectiveDate').disable();
+				}
+			}
+		}
+	
+	},
+	
 
 	onSelectInvoiceGridRow : function(model, record, index, eOpts) {
 		/* Ext.Msg.alert('', "You've clicked " + index.toString()); */
@@ -1596,6 +1798,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 					}
 					store.getAt(index).commit();
+					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
+					   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
+						me.enableDisbleAfterTriggerFinish();
+					}
 				}
 			}
 			
