@@ -307,6 +307,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			}
 		}, {
             ptype: 'rowexpander',
+            expandOnDblClick : false,
             rowBodyTpl : '<div class="worklist-history-rowexpander"></div>',
             toggleRow : function (rowIdx, record) {
             	var rowNode = this.view.getNode(rowIdx), 
@@ -580,7 +581,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			dataIndex : 'batchStatus'
 		}, {
 			text : 'Notes',
-			width : 350,
+			width : 730,
 			hidden : false,
 			dataIndex : 'notes',
 			reference : 'notesColumn',
