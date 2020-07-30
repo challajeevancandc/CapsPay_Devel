@@ -1069,12 +1069,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 										headerController.getUpdatedBatchComboList(headerProjectCombo.getValue(), null, null);
 										Helper.removeDependentTabItem('isBatchHeaderDependent');
 									}
-									//Refreshing worklist data
-									var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-									if (workListView != undefined) {
-										var workListController = workListView.getController();
-										workListController.onRefreshBtnClick();
-									}
 								} else {
 									// reload grid data if isGridListRefresh = true
 									me.reloadGrid(currentGrid, currentForm);
@@ -1092,6 +1086,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 								me.setFieldValues();
 								if (Helper.getCurrentClientData().isHasOutstandingBalance == 1 && !Helper.isClientUser()) {
 									Helper.showMessage('', 'Client Has Outstanding Balance, Please Contact Supervisor.', null, Ext.MessageBox.ALTER);
+								}
+								//Refreshing worklist data
+								var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+								if (workListView != undefined) {
+									var workListController = workListView.getController();
+									workListController.onRefreshBtnClick();
 								}
 							} else {
 								// Hide the progress bar upon success of operation
