@@ -2135,6 +2135,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 //					var result = Ext.decode(response.responseText);
 					me.onRefreshBtnClick();
 					Ext.MessageBox.hide();
+					//Refreshing worklist data
+					var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+					if (workListView != undefined) {
+						var workListController = workListView.getController();
+						if (workListController.getStore('workListDetails').getCount() > 0) {
+							workListController.onRefreshBtnClick();
+						}
+					}
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
