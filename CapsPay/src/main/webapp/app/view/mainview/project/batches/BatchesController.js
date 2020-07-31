@@ -1091,7 +1091,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 								var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
 								if (workListView != undefined) {
 									var workListController = workListView.getController();
-									workListController.onRefreshBtnClick();
+									if (workListController.getStore('workListDetails').getCount() > 0) {
+										workListController.onRefreshBtnClick();
+									}
 								}
 							} else {
 								// Hide the progress bar upon success of operation
