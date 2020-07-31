@@ -36,7 +36,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Tax]
 [Updated_By] [int] NULL,
 [Temp_Id] [bigint] NULL,
 [Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Tc_Timecard_Billing_Tax_Is_Tax_Relief] DEFAULT ((0)),
- CONSTRAINT [PK_Tc_Timecard_Billing_Tax_Pt] PRIMARY KEY NONCLUSTERED 
+ CONSTRAINT [PK_Tc_Timecard_Billing_Tax] PRIMARY KEY NONCLUSTERED 
 ( [Timecard_Billing_Tax_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Updated_On])
 GO
