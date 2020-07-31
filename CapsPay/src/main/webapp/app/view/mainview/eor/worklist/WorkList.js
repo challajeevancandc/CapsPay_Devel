@@ -435,7 +435,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
                     	if (rowNode.grid == undefined) {
 	                    	var grid1 = Ext.create('Ext.Component', {
 	                    		renderTo: templateBody,
-	                    		html: '<p><h3>&nbsp;&nbsp;&nbsp;No Work List Histroy Data Found.</h3></p>'
+	                    		html: '<p><h3>&nbsp;&nbsp;&nbsp;No Work List History Data Found.</h3></p>'
 	                    	});
 	                    	rowNode.grid = grid1;
                     	}
