@@ -1043,7 +1043,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			String ssn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, ssnNumber);
 			if (!StringUtils.isEmpty(ssn)) {
-				return "Bank Account is already used with SSN " + ssn + " in different EOR";
+				return "Bank Account is already used with another SSN " + ssn ;
 			}
 			return null;
 		} catch (Exception e) {
