@@ -1155,13 +1155,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	},
 	onSelectedCheckBox : function(ct, column, e, t, eOpts) {
 		var me = this;
-		var count = me.lookupReference('preInvoiceAuditListGrid').getSelection().length;
-		if(count >= 200) {
-			me.lookupReference('btnExportReports').disable();
-		} else {
-			me.lookupReference('btnExportReports').enable();
-		}
-		
+        var isChecked = column.el.hasCls(Ext.baseCSSPrefix + 'grid-hd-checker-on');
+        if (isChecked) {
+            me.lookupReference('btnExportReports').disable();
+        } else {
+            me.lookupReference('btnExportReports').enable();
+        }
 	},
 	onExportReportsBtnClick : function(btn) {
 		// write export report code here
