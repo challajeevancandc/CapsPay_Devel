@@ -32,8 +32,7 @@
    </select>
    
    <select id="getClientCoordinatorComboWorkList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ClientCoordinatorDto">
-		SELECT  t1.coordinator_id AS clientCoordinatorId,
-		        CONCAT(t2.last_name, ' ', t2.first_name) AS clientCoordinatorName,
+		SELECT  DISTINCT CONCAT(t2.last_name, ' ', t2.first_name) AS clientCoordinatorName,
 		        t2.security_user_id AS securityUserId
 		FROM    capspay.cl_client_coordinators t1
 		        INNER JOIN capspay.sys_security_user t2 ON t1.coordinator_user_id = t2.security_user_id
