@@ -616,9 +616,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 		bind : {
 			store : '{workListDetails}'
 		},
-		flex : 3/*,
+		flex : 3,
 		listeners : {
 			itemdblclick : 'openBatchTimeCardDetail'
-		}*/
+		}
 	}]
 });
