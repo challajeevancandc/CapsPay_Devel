@@ -1216,7 +1216,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             		var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
             		if (workListView != undefined) {
             			var workListController = workListView.getController();
-            			workListController.onRefreshBtnClick();
+            			if (workListController.getStore('workListDetails').getCount() > 0) {
+							workListController.onRefreshBtnClick();
+						}
             		}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
