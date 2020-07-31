@@ -1012,12 +1012,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 										Ext.MessageBox.hide();
 										timecardController.setButtonsDisabled();
 									}
-									//Refreshing worklist data
-									var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-									if (workListView != undefined) {
-										var workListController = workListView.getController();
-										workListController.onRefreshBtnClick();
-									}
 								} else {
 									return;
 								}
@@ -1049,12 +1043,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                                         Ext.MessageBox.hide();
                                         timecardController.setButtonsDisabled();
                                     }
-                                  //Refreshing worklist data
-									var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-									if (workListView != undefined) {
-										var workListController = workListView.getController();
-										workListController.onRefreshBtnClick();
-									}
                                 } else {
                                     return;
                                 }

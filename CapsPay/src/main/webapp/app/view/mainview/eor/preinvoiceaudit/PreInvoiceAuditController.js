@@ -1005,12 +1005,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			Ext.MessageBox.hide();
 			batchesController.refreshGrid();
 		}
-		//Refreshing worklist data
-		var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-		if (workListView != undefined) {
-			var workListController = workListView.getController();
-			workListController.onRefreshBtnClick();
-		}
 	},
 
 	onPreInvoiceSearchBtnClick : function(btn) {
