@@ -1,5 +1,10 @@
 package com.capspay.dao.batch.Impl;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -12,6 +17,7 @@ import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
@@ -38,6 +44,9 @@ public class TimecardDaoImpl implements TimecardDao {
 	
 	@Autowired
 	SqlSessionTemplate sessionTemplate;
+	
+	@Autowired
+	Environment environment;
 
 	@Override
 	public List<TimecardDto> getTimecardsList(Long batchId, String lastName, Integer isShowFlagged, Integer isShowErrored, Integer isShowNotes, Integer startIndex, String sortColumn, String sortOrder, Integer isClientUser, Integer pageSize, String filterParams) {
@@ -295,7 +304,77 @@ public class TimecardDaoImpl implements TimecardDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
-		return sessionTemplate.selectList("timecardSqlMap.rejectEtcBatch", params);
+		sessionTemplate.update("timecardSqlMap.rejectEtcBatch", params);
+		List<ETCProjectAdminDataDto> projectdto = new ArrayList<ETCProjectAdminDataDto>();
+		Map<String, String> map = new HashMap<String, String>();
+		map.put("JDBC_DRIVER", environment.getProperty("JDBC_DRIVER"));
+		map.put("DB_URL", environment.getProperty("DB_URL"));
+		map.put("USER", environment.getProperty("USER"));
+		map.put("PASS", environment.getProperty("PASS"));
+		Connection con = getEtcDBConnection(map);
+		String sql1 = null;
+		try {
+			Statement stmt = con.createStatement();
+			String sql = "UPDATE Batch\r\n" + 
+					" SET BatchStatus = 'Open'\r\n" + 
+					" WHERE CapsPayBatchID = "+batchId;
+			stmt.executeUpdate(sql);
+				sql1 = "SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress,"
+						+ "case when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLDEV01.CAPSOP.LOCAL'"+" then 'DEV' "
+						+ "case when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLQA01.CAPSOP.LOCAL'"+" then 'QA' else '' end as subject \r\n" + 
+						" FROM Employee ee \r\n" + 
+						" JOIN EmployeeRole er \r\n" + 
+						" ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 \r\n" + 
+						" JOIN Batch batch \r\n" + 
+						" ON batch.ProjectID = er.ProjectID \r\n" + 
+						" WHERE  batch.CapsPayBatchID =" + batchId +
+						" AND er.Role = 'ProjectAdmin' \r\n" + 
+						" AND ee.IsDeleted = 0 \r\n" + 
+						" UNION ALL \r\n" + 
+						" SELECT DISTINCT ee.Email AS timecardapproveremail, \r\n" + 
+						" '' as ccaddress,'' as subject \r\n" + 
+						" FROM Employee ee \r\n" + 
+						" JOIN TimecardApprover tar \r\n" + 
+						" ON tar.EmployeeId = ee.EmployeeID \r\n" + 
+						" JOIN Batch batch \r\n" + 
+						" ON batch.ProjectID = tar.ProjectID \r\n" + 
+						" WHERE  batch.CapsPayBatchID = " + batchId +
+						" AND ee.IsDeleted = 0 ";
+			Statement stmt1 = con.createStatement();
+			ResultSet rs =stmt1.executeQuery(sql1);
+			while(rs.next()){
+				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
+				etcProjectAdminDataDto.setProjectadminemail(rs.getString("projectadminemail"));
+				etcProjectAdminDataDto.setCcaddress(rs.getString("ccaddress"));
+				etcProjectAdminDataDto.setSubject(rs.getString("subject"));
+				projectdto.add(etcProjectAdminDataDto);
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		try{
+	         if(con!=null)
+	        	 con.close();
+	      }catch(SQLException se){
+	         se.printStackTrace();
+	      }
+		return projectdto;
+	}
+	
+	private static Connection getEtcDBConnection(Map<String, String> map) {
+		Connection conn = null;
+		try {
+			Class.forName(map.get("JDBC_DRIVER"));
+			conn = DriverManager.getConnection(map.get("DB_URL"),map.get("USER"),map.get("PASS"));
+			System.out.println(conn);
+		} catch (SQLException se) {
+			se.printStackTrace();
+			System.out.println(se.getLocalizedMessage());
+		} catch (Exception e) {
+			e.printStackTrace();
+			System.out.println(e.getLocalizedMessage());
+		}
+		return conn;
 	}
 
 	@Override

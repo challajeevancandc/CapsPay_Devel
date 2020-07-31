@@ -257,13 +257,13 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 								ccAddresses = ccAddresses.concat(coordinator.getCcaddress());
 							}
 							if (coordinator.getSubject() != null && !(coordinator.getSubject().isEmpty())) {
-							subject = "Batch " + batchId + " is now ReOpen in "+coordinator.getSubject();
+								subject = "Batch " + batchId + " is now ReOpen in " + coordinator.getSubject();
 							}
 						}
+						message = "Batch " + batchId + " is now ReOpen and changes can be made ";
+						emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+						timecardDto.setBatchStatus("Submitted");
 					}
-					message = "Batch " + batchId + " is now ReOpen and changes can be made ";
-					emailService.sendEmail(toAddresses, ccAddresses, subject, message);
-					timecardDto.setBatchStatus("Submitted");
 				} else {
 					timecardDao.rejectBatch(batchId, updateUser);
 					timecardDto.setBatchStatus("Open");
