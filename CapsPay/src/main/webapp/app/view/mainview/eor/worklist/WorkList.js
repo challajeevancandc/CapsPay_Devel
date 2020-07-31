@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 		region : 'center',
 		xtype : 'grid',
 		cls: 'custom-gridPerformance',
-		reference : 'invoiceGroupListGrid',
+		reference : 'workListGrid',
 		dockedItems : [{
 			xtype : 'form',
 			border : false,
@@ -321,11 +321,16 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				if (row.hasCls(this.rowCollapsedCls)) {
 					row.removeCls(this.rowCollapsedCls);
                     nextBd.removeCls(hiddenCls);
+                    if (grid.getStore().getAt(rowIdx).dirty) {
+                		grid.getStore().getAt(rowIdx).dirty = false;
+                		delete rowNode.grid;
+                	}
                     if (record.get('workListHistoryDto').length > 0) {
 	                    if (rowNode.grid == undefined) {
 	                    	var grid1 = Ext.create('Ext.grid.Panel', {
 	                    		renderTo: templateBody,
 	                            requires: ['CapsPay.model.eor.WorkListHistory'],
+	                            enableColumnHide : false,
 	                            columnLines: false,
 	                            border:true,
 	                            width : '72%',
@@ -335,70 +340,86 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	                            	dataIndex: 'isMasterfiled',
 	                            	text: 'Masterfiled',
 	                            	align:'center',
+	                            	sortable : false,
 	                            	width : 85
 	                            }, {
 	                            	text : 'Masterfiled Updated By',
 	                            	width : 90,
+	                            	sortable : false,
 	                            	dataIndex : 'masterfiledUpdatedUser'
 	                            }, {
 	                            	text : 'Masterfiled Updated On',
 	                            	width : 100,
+	                            	sortable : false,
 	                            	dataIndex : 'masterfiledUpdatedOn'
 	                            }, {
 	                            	dataIndex: 'isKeyed',
 	                            	text: 'Checked/Keyed',
 	                            	align:'center',
+	                            	sortable : false,
 	                            	width : 90
 	                            }, {
 	                            	text : 'Checked/Keyed Updated By',
 	                            	width : 105,
+	                            	sortable : false,
 	                            	dataIndex : 'keyedUpdatedUser'
 	                            }, {
 	                            	text : 'Checked/Keyed Updated On',
 	                            	width : 100,
+	                            	sortable : false,
 	                            	dataIndex : 'keyedUpdatedOn'
 	                            }, {
 	                            	dataIndex: 'isQCQA',
 	                            	text: 'QC/QA',
 	                            	align:'center',
+	                            	sortable : false,
 	                            	width : 60
 	                            }, {
 	                            	text : 'QC/QA Updated By',
 	                            	width : 90,
+	                            	sortable : false,
 	                            	dataIndex : 'qcqaUpdatedUser'
 	                            }, {
 	                            	text : 'QC/QA Updated On',
 	                            	width : 100,
+	                            	sortable : false,
 	                            	dataIndex : 'qcqaUpdatedOn'
 	                            }, {
 	                            	dataIndex: 'isAuditSent',
 	                            	text: 'Audit Sent',
 	                            	align:'center',
+	                            	sortable : false,
 	                            	width : 80
 	                            }, {
 	                            	text : 'Audit Sent On',
 	                            	width : 100,
+	                            	sortable : false,
 	                            	dataIndex : 'auditSent'
 	                            }, {
 	                            	text : 'Audit Sent Updated On',
 	                            	width : 100,
+	                            	sortable : false,
 	                            	dataIndex : 'auditSentUpdatedOn'
 	                            }, {
 	                            	dataIndex: 'isFollowedUp',
 	                            	text: 'Followed Up',
 	                            	align:'center',
+	                            	sortable : false,
 	                            	width : 80
 	                            }, {
 	                            	text : 'Followed Up On',
 	                            	width : 100,
+	                            	sortable : false,
 	                            	dataIndex : 'followedUp'
 	                            }, {
 	                            	text : 'Followed Up Updated On',
 	                            	width : 100,
+	                            	sortable : false,
 	                            	dataIndex : 'followedUpUpdatedOn'
 	                            }, {
 	                            	text : 'Notes',
 	                            	width : 350,
+	                            	sortable : false,
 	                            	dataIndex : 'notes'
 	                            }],
 	                            store : {
@@ -595,9 +616,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 		bind : {
 			store : '{workListDetails}'
 		},
-		flex : 3,
+		flex : 3/*,
 		listeners : {
 			itemdblclick : 'openBatchTimeCardDetail'
-		}
+		}*/
 	}]
 });
