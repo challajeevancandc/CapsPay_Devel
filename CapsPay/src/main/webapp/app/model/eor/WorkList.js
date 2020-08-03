@@ -38,21 +38,13 @@ Ext.define('CapsPay.model.eor.WorkList', {
 		type : 'string'
 	}, {
 		name : 'dueDate',
-		type : 'date',
-		convert : function(v, record) {
-			if (v != null) {
-				return Ext.util.Format.date(new Date(record.data.dueDate), Helper.getDefaultDateFormat());
-			}
-		}
+		type : 'string'
 	}, {
 		name : 'batchArrivalDate',
 		type : 'string'
 	}, {
 		name : 'workStartDate',
-		type : 'date',
-		convert : function(v, record) {
-			return Ext.util.Format.date(new Date(record.data.workStartDate), Helper.getDefaultDateFormat());
-		}
+		type : 'string'
 	}, {
 		name : 'numberOfTimecards',
 		type : 'int'
