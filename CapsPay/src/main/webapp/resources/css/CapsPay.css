@@ -1067,3 +1067,7 @@ input[role=combobox] + div.saki-gms-clear {
 .x-grid-row-body-hidden, .x-grid-group-collapsed {
     display: none;
 }
+
+.bw-grid-worklist-cp .x-grid-cell {
+	color:red;
+}
