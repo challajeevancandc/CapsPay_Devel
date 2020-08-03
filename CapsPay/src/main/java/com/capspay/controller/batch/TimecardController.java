@@ -383,8 +383,9 @@ public class TimecardController extends ErrorHandlingController {
 				String batchStatus = crewTimecardDtoList.get(0).getBatchStatus();
 				// Update batch status to block multiple batch compute.
 				timecardService.updateBatchStatus(batchId, userId, "Running");
-				
+				Long timecardHeaderId = null;
 				for (CrewTimecardHeaderDto crewTimecardDto : crewTimecardDtoList) {
+					timecardHeaderId = crewTimecardDto.getTimecardHeaderId();
 					if (crewTimecardDto.getIsNegativeAdjustment() != 1) {
 						if (crewTimecardDto.getIsHomeState() == 1) {
 							crewTimecardDto.setLocationCode(HOMESTATE);
@@ -437,7 +438,7 @@ public class TimecardController extends ErrorHandlingController {
 								for (MessageDto htgMessage : htgMessageList) {
 									htgDto = new TimeCardMessageDto();
 									htgDto.setBatchId(batchId);
-									htgDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+									htgDto.setTimecardHeaderId(timecardHeaderId);
 									htgDto.setSSN(crewTimecardDto.getSsn());
 									htgDto.setCreatedOn(new Date());
 									htgDto.setProcessType("HTG");
