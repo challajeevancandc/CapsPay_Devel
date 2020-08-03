@@ -79,7 +79,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		List<GtnCalculatedTaxData> calculatedTaxes = new ArrayList<GtnCalculatedTaxData>();
 		BigDecimal totalWages = BigDecimal.ZERO;
-		boolean isTransitCalculated = false; 
 		try {
 			ste.clearPayrollCalculations();							//Clear employee level fields
 			
@@ -185,12 +184,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero()); // YTD
 				}
 				
-				if ((locationStateCode.equals("41") || gtnData.getResStateCode().equals("41")) && !isTransitCalculated) {
+				if (locationStateCode.equals("41") && gtnData.getResStateCode().equals("41")) {
 					//Oregon Transit Tax - Ticket# 5285
 					ste.setStateTransitParameters(locationGrossDetail.getLocationCode(), new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
 //					ste.getStateTransitSupplementalCalc(TAX_CODE_OR_TRANSIT);
 //					ste.getStateTransitCalc(TAX_CODE_OR_TRANSIT);
-					isTransitCalculated = true;
+				} else if (locationStateCode.equals("41")) {
+					ste.setStateTransitParameters(locationGrossDetail.getLocationCode(), new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
 				}
 				if (locationStateCode.equals("26")) {
 					// TODO: add muni code
