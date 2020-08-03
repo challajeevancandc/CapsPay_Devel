@@ -1723,9 +1723,9 @@ public class HtgServiceImpl implements HtgService
 								} else {
 									hoursSincePriorNDBMeal = temp;
 								}
-							} else {
-								hoursSincePriorMeal = BigDecimal.ZERO;
-							}
+							} /*
+								 * else { hoursSincePriorMeal = BigDecimal.ZERO; }
+								 */
 						} else {
 							tch.setIsSucces(1);
 							tch.getMessageList().add(new MessageDto(0, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
