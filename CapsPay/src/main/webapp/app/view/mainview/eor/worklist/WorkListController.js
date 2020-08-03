@@ -42,10 +42,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				return false;
 			} else if (ctx.column.dataIndex == "followedUp" && !Permission.isUserAuthorized('WorkList_Followed_Up', null)) {
 				return false;
-			} else if (ctx.column.dataIndex == "notes" && !Permission.isUserAuthorized('WorkList_Notes', null)) {
-				return false;
 			}
 			ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
+		} else if (ctx.column.dataIndex == "notes" && !Permission.isUserAuthorized('WorkList_Notes', null)) {
+			return false;
 		}
 	},
 	
@@ -301,6 +301,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	onRefreshBtnClick : function() {
 		var me = this;
+		me.getCoordinatorList();
 		me.getStore('workListDetails').load(function(records, operation, success) {
 			if (success) {
 				if (me.getStore('workListDetails').getCount() < 1) {

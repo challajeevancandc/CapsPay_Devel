@@ -321,8 +321,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				if (row.hasCls(this.rowCollapsedCls)) {
 					row.removeCls(this.rowCollapsedCls);
                     nextBd.removeCls(hiddenCls);
-                    if (grid.getStore().getAt(rowIdx).dirty) {
-                		grid.getStore().getAt(rowIdx).dirty = false;
+                    if (grid.getStore().getAt(rowIdx).dirty && rowNode.isDirty != undefined && !rowNode.isDirty) {
+                    	rowNode.isDirty = true;
+                		delete rowNode.grid;
+                	} else if (!grid.getStore().getAt(rowIdx).dirty && rowNode.isDirty != undefined && rowNode.isDirty) {
+                		delete rowNode.isDirty;
                 		delete rowNode.grid;
                 	}
                     if (record.get('workListHistoryDto').length > 0) {
@@ -333,7 +336,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	                            enableColumnHide : false,
 	                            columnLines: false,
 	                            border:true,
-	                            width : '72%',
+	                            width : '62%',
 	                            autoHeight: true,
 	                            frame: false,
 	                            columns: [{
@@ -427,6 +430,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	                            }
 	                        });
 	                    	rowNode.grid = grid1;
+	                    	if (grid.getStore().getAt(rowIdx).dirty) {
+	                    		rowNode.isDirty = true;
+	                    	} else {
+	                    		rowNode.isDirty = false;
+	                    	}
 	                    	grid1.getStore().loadData(record.get('workListHistoryDto'));
 	                    	grid1.getEl().swallowEvent([ 'mousedown', 'mouseup', 'contextmenu', 'mouseover', 'mouseout', 
 	                    		'mousemove', 'click', 'dblclick' ,'focus', 'focusenter', 'focuschange']);
@@ -438,6 +446,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	                    		html: '<p><h3>&nbsp;&nbsp;&nbsp;No Work List History Data Found.</h3></p>'
 	                    	});
 	                    	rowNode.grid = grid1;
+	                    	if (grid.getStore().getAt(rowIdx).dirty) {
+	                    		rowNode.isDirty = true;
+	                    	} else {
+	                    		rowNode.isDirty = false;
+	                    	}
                     	}
                     }
 				} else {
@@ -451,7 +464,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			getRowClass : function(record, rowIndex, rowParams, store) {
 				if (record.get('dueDate') != null
 						&& Ext.util.Format.date(new Date(record.get('dueDate')), Helper.getDefaultDateFormat()) < Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat())) {
-					return 'bw-grid-adjustment-cp';
+					return 'bw-grid-worklist-cp';
 				}
 			}
 		},
