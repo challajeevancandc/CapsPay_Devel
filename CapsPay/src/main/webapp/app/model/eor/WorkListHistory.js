@@ -10,9 +10,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'isMasterfiled',
 		type : 'bool',
 		convert : function(v, record) {
-			if (v != null && v) {
+			if (v != null && v == 1) {
 				return 'YES';
-			} else if (v != null && !v) {
+			} else if (v != null && v == 0) {
 				return 'NO';
 			}
 		}
@@ -29,9 +29,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'isKeyed',
 		type : 'bool',
 		convert : function(v, record) {
-			if (v != null && v) {
+			if (v != null && v == 1) {
 				return 'YES';
-			} else if (v != null && !v) {
+			} else if (v != null && v == 0) {
 				return 'NO';
 			}
 		}
@@ -48,9 +48,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'isAuditSent',
 		type : 'bool',
 		convert : function(v, record) {
-			if (v != null && v) {
+			if (v != null && v == 1) {
 				return 'YES';
-			} else if (v != null && !v) {
+			} else if (v != null && v == 0) {
 				return 'NO';
 			}
 		}
@@ -64,9 +64,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'isFollowedUp',
 		type : 'bool',
 		convert : function(v, record) {
-			if (v != null && v) {
+			if (v != null && v == 1) {
 				return 'YES';
-			} else if (v != null && !v) {
+			} else if (v != null && v == 0) {
 				return 'NO';
 			}
 		}
@@ -86,9 +86,9 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 		name : 'isQCQA',
 		type : 'bool',
 		convert : function(v, record) {
-			if (v != null && v) {
+			if (v != null && v == 1) {
 				return 'YES';
-			} else if (v != null && !v) {
+			} else if (v != null && v == 0) {
 				return 'NO';
 			}
 		}
