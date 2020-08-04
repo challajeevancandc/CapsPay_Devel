@@ -2459,6 +2459,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var computeBatchBtn = Ext.ComponentQuery.query('button[text="Compute Batch"]', me.getView())[0];
 		var moveCardsBtn = Ext.ComponentQuery.query('button[text="Move Cards"]', me.getView())[0];
 		var changeLocationBtn = Ext.ComponentQuery.query('button[text="Change Location"]', me.getView())[0];
+		var approveOrPreInvoiceBtn = Ext.ComponentQuery.query('button[text="Approve/Pre-Invoice Batch"]')[0];
 		approveBatchBtn.hide();
 		batchCompleteBtn.hide();
 		receivedByCapsBtn.hide();
@@ -2646,6 +2647,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					preInvoiceBtn.show();
 					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || me.isPensionAdjustment == 1) {
 						preInvoiceBtn.setText('Invoice');
+						approveOrPreInvoiceBtn.setText('Approve/Invoice Batch');
 					} else {
 						preInvoiceBtn.setText('Pre-Invoice');
 					}
