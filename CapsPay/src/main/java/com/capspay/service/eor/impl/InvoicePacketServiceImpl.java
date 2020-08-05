@@ -110,9 +110,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			fileDetailsVo.setIsInvoiceReport(true);
 			Map<String, Object> map = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
-			if(fileDetailsVo.getProjectOrganizationId()  != null) {
-				responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
-			}
+			//if(fileDetailsVo.getProjectOrganizationId()  != null) {
+			responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
+			//}
 			return responseMap;
 		} catch (Exception e) {
 			// TODO Need to handle failure reports

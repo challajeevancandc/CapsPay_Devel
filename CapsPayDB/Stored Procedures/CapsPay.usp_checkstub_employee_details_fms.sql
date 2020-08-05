@@ -35,7 +35,9 @@ AS
 		   isOverride	BIT	NULL,
 		   Is_Display_Check BIT	NULL,
 		   Check_Effective_Date DATETIME NULL,
-		   isSentToGL BIT	NULL
+		   isSentToGL BIT	NULL,
+		   projectOrgId VARCHAR(50),
+	       clientOrgId VARCHAR(50)
         );
       IF (@P_Check_Number IS NOT NULL OR @P_SSN IS NOT NULL OR @P_Start_Date IS NOT NULL)
         BEGIN
@@ -67,7 +69,9 @@ AS
 					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
 					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
 					   ps.ECAD AS Check_Effective_Date,
-					   ig.Is_Sent_To_Accounting AS isSentToGL
+					   ig.Is_Sent_To_Accounting AS isSentToGL,
+					   proj.project_org_id AS projectOrgId,
+					   cl.client_org_id AS clientOrgId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -118,7 +122,9 @@ AS
 					   CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
 					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END Is_Display_Check,
 					   ps.ECAD AS Check_Effective_Date,
-					   ig.Is_Sent_To_Accounting AS isSentToGL
+					   ig.Is_Sent_To_Accounting AS isSentToGL,
+					   proj.project_org_id AS projectOrgId,
+					   cl.client_org_id AS clientOrgId
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id

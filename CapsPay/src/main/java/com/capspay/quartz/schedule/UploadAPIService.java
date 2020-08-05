@@ -272,10 +272,10 @@ public class UploadAPIService {
 				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 
 				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
-				.setParameter("organizationId", environment.getProperty("ORGANIZATION_ID")  != null?environment.getProperty("ORGANIZATION_ID").toString():"0")
+				.setParameter("organizationId", environment.getProperty("ORGANIZATION_ID") != null ?environment.getProperty("ORGANIZATION_ID"): "0")
 				.setParameter("fileState",environment.getProperty("FILE_STATE") )
 				.addParameter("templateId", environment.getProperty("TEMPLATE_ID"))
-				.addParameter("isScanFile", "true")
+				//.addParameter("isScanFile", "true")
 				.addParameter("fileMetadata", meta);
 				headers.put("Authorization", "Bearer " + token);
 				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
@@ -356,7 +356,6 @@ public class UploadAPIService {
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			ObjectMapper objectMapper = new ObjectMapper(); 
 			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-			//LOGGER.info(httpResponse.getStatusLine().getStatusCode());
 			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
 			LOGGER.info(FileReferenceVO.getSuccess() + "");
 			return FileReferenceVO.getResult();
@@ -395,10 +394,10 @@ public class UploadAPIService {
 				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 
 				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
-				.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):"0")
+				.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 				.setParameter("fileState",environment.getProperty("FILE_STATE") )
 				.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
-				.addParameter("isScanFile", "true")
+				//.addParameter("isScanFile", "true")
 				//parentBinaryObjectId vvalue null
 				.addParameter("fileMetadata", meta);
 				headers.put("Authorization", "Bearer " + token);
