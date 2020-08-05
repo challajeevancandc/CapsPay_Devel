@@ -164,7 +164,7 @@ public class GtnController  extends ErrorHandlingController {
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 			Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
 			String result = null;
-			Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+			Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
 			if(invoiceStatus) {
 				result = getFmsFileData(preInvoiceAuditDto.getInvoiceGroupId().intValue());
 			}
@@ -323,7 +323,7 @@ public class GtnController  extends ErrorHandlingController {
 			return map;
 		}
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
-		Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+		Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
 		Map<String, Object> result = null;
 		if(invoiceStatus) {
 			result = getFMSUploadURL(invoiceGroupId);
