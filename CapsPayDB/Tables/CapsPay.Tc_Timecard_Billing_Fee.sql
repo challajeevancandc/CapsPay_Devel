@@ -35,11 +35,11 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Fee]
 [Is_Deleted] [smallint] NULL CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
-[Updated_On] [datetime] NULL,
+[Updated_On] [datetime] NOT NULL CONSTRAINT [DF_Tc_Timecard_Billing_Fee_Updated_On] DEFAULT (((1990)-(1))-(1)),
 [Updated_By] [int] NULL,
 [Temp_Id] [bigint] NULL,
  CONSTRAINT [PK_Tc_Timecard_Billing_Fee] PRIMARY KEY NONCLUSTERED 
-([Timecard_Billing_Fee_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+([Timecard_Billing_Fee_Id] ASC,[Updated_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Updated_On])
 GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Fee_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Fee] ([Updated_On] ASC, [Timecard_Billing_Fee_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Updated_On])

@@ -20,13 +20,13 @@ CREATE TABLE [CapsPay].[Ps_Eor_Tax]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Ps_Eor_Tax_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
-[Updated_On] [datetime] NULL,
+[Updated_On] [datetime] NOT NULL CONSTRAINT [DF_Ps_Eor_Tax_Update_On] DEFAULT (((1990)-(1))-(1)),
 [Updated_By] [int] NULL,
 [Timecard_Header_Void_Id] [bigint] NULL,
 [Is_Courtesy_Tax] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Courtesy_Tax] DEFAULT ((0)),
 [Is_Tax_Relief] [bit] NULL CONSTRAINT [DF_Ps_Eor_Tax_Is_Tax_Relief] DEFAULT ((0)),
  CONSTRAINT [PK_Ps_Eor_Tax] PRIMARY KEY NONCLUSTERED 
-([Ps_Eor_Tax_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+([Ps_Eor_Tax_Id] ASC ,[Updated_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Updated_On])
 GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Ps_Eor_Tax_Updated_On] ON [CapsPay].[Ps_Eor_Tax] ( [Updated_On] ASC, [Ps_Eor_Tax_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Updated_On])

@@ -36,7 +36,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [Tc_Timecard_Day_Hnw_Payout_Id] [bigint] SPARSE NULL,
 [Is_Deleted] [smallint] NULL,
 [Update_Count] [int] NULL,
-[Updated_On] [datetime] NULL,
+[Updated_On] [datetime] NOT NULL CONSTRAINT [DF__Tc_Timecard_Gross_Updated_On] DEFAULT (((1990)-(1))-(1)),
 [Updated_By] [int] NULL,
 [Temp_Id] [bigint] NULL,
 [Hourly_Scale_Rate] [decimal] (20, 6) NOT NULL CONSTRAINT [DF__Tc_Timeca__Hourl__150A0E68] DEFAULT ((0)),
@@ -93,7 +93,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Gross]
 [G_Pension_Units] [decimal] (9, 2) NULL,
 [Is_Cfwt_Exempt] [bit] NULL CONSTRAINT [DF__tc_timecard_gross_Is_Cfwt_Exempt] DEFAULT NULL,
  CONSTRAINT [PK_Tc_Timecard_Gross] PRIMARY KEY NONCLUSTERED 
-([Timecard_Gross_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+([Timecard_Gross_Id] ASC,[Updated_On] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [Partition_By_Year_PS]([Updated_On])
 GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Gross_Updated_On] ON [CapsPay].[Tc_Timecard_Gross] ([Updated_On] ASC, [Timecard_Gross_Id] ASC )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [Partition_By_Year_PS]([Updated_On])
