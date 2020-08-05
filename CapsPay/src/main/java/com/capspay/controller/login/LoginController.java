@@ -84,7 +84,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		} else {
 			logger.error("Login failed");
 		}
-		Boolean invoiceStatus = environment.getProperty("INVOICE_SCHEDULE_JOB") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SCHEDULE_JOB"));
+		Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
 		userDto.setInvPushToFMS(invoiceStatus);
 		return userDto;
 	}
