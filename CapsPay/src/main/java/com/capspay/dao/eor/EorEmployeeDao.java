@@ -178,4 +178,8 @@ public interface EorEmployeeDao {
 	void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SSN);
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4);
+	
+	List<Long> getEorEmployeeIdBySSN(String ssn);
+
+	public String directDepositValidations(String ssn);
 }

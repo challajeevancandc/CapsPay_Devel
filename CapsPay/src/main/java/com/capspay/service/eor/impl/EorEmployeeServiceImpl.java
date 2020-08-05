@@ -1835,4 +1835,30 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+	
+	@Override
+	public List<Long> getEorEmployeeIdBySSN(String ssn){
+		
+		try {
+			List<Long> eorEmployeeId = eorEmployeeDao.getEorEmployeeIdBySSN(ssn); 
+			
+					return eorEmployeeId;
+			
+		} catch (Exception e) {
+			throw e;
+		}
+		
+	}
+	
+	@Override
+	public String directDepositValidations(String ssn) {
+		try {
+			String msg = eorEmployeeDao.directDepositValidations(ssn);
+				
+				return msg;
+				
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
