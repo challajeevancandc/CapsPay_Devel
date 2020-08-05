@@ -1,7 +1,14 @@
 package com.capspay.controller.fms;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,13 +18,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorEmployeeDataDto;
-import com.capspay.service.eor.EorEmployeeService;
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
-import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
-
-import java.util.ArrayList;
-import java.util.List;
+import com.capspay.service.eor.EorEmployeeService;
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -45,31 +47,47 @@ public class FmsController extends ErrorHandlingController {
 	String saveOrUpdateEorEmployeeDirectDeposit(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
 		try {
 			logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
-			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
 			
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			
 			String ddMsg = eorEmployeeService.directDepositValidations(ssn);
 			
-			if (ddMsg!=null) {
+			if (ddMsg != null) {
 				return ddMsg;
 			}
 			
-			List<Long> eorEmployeeId = eorEmployeeService.getEorEmployeeIdBySSN(ssn);
+			List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(ssn);
+			
+			Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
+			List<Integer> payId = null;
+			for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
+				if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
+					payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
+				} else {
+					payId = new ArrayList<Integer>();
+				}				
+				payId.add(directDepositDto.getEorEmployeePaymentId());
+				eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
+			}
+			
 			List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 			
-			for (Long eoEorEmployeeId : eorEmployeeId) {
-				for (EorEmployeeDirectDepositDto eorEmployeeDirectDeposit : eorEmployeeDirectDepositDto) {
-						eorEmployeeDirectDeposit.setEorEmployeeId(eoEorEmployeeId.intValue());
-						fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);					
+	        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
+			while (itr.hasNext()) {
+	            Map.Entry<Integer, List<Integer>> entry = itr.next();
+				List<Integer> eorEmployeePaymentIds = entry.getValue();
+				for (int i = 0; i < eorEmployeeDirectDepositDto.size(); i++) {
+					EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
+					BeanUtils.copyProperties(eorEmployeeDirectDepositDto.get(i), eorEmployeeDirectDeposit);
+					eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
+					eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+					fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
 				}
-				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
 			}
+			eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
 			return "Success";
 		} catch (Exception e) {
 			throw e;
 		}
 	}
-	
 }
-

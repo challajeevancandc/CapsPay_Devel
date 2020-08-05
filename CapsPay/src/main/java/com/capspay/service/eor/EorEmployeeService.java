@@ -104,7 +104,7 @@ public interface EorEmployeeService {
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4) throws Exception;
 	
-	List<Long> getEorEmployeeIdBySSN(String ssn) throws Exception;
+	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String ssn) throws Exception;
 	
 	String directDepositValidations(String ssn) throws Exception;
 }

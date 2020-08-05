@@ -980,50 +980,56 @@
 		       AND Is_Current_State_W4 = #{isCurrentStateW4};
     </update>
     
-    <select id="getEorEmployeeIdBySSN" parameterType="java.lang.String" resultType="java.lang.Long">
-    SELECT DISTINCT emp.Eor_Employee_Id As eorEmployeeId
-	FROM CapsPay.Eo_Eor_Employee_Master empm
-	JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id AND emp.Is_Deleted=0
-	WHERE empm.Is_Deleted=0 AND emp.Status='A' AND empm.SSN = #{ssn}
-	AND ISNULL(emp.employee_type_id,0)!=2;
+    <select id="getEorEmployeeDDDetailsBySSN" parameterType="java.lang.String" resultType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
+    	SELECT DISTINCT emp.Eor_Employee_Id AS eorEmployeeId,
+		                emp_pay.Eor_Employee_Payment_Id AS eorEmployeePaymentId
+		FROM   CapsPay.Eo_Eor_Employee_Master empm
+		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+		                                           AND emp.Is_Deleted = 0
+		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		                                                            AND emp_pay.Is_Deleted = 0
+		WHERE  empm.Is_Deleted = 0
+		       AND emp.Status = 'A'
+		       AND empm.SSN = #{ssn}
+		       AND ISNULL(emp.Employee_Type_Id, 0) != 2;
     </select>
     
     <select id="directDepositValidations" parameterType="java.lang.String" resultType="java.lang.String">
-	SELECT DISTINCT
-	       msg
-	FROM
-	(
-	    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
-	    FROM CapsPay.Eo_Eor_Employee_Master empm
-	        JOIN CapsPay.Eo_Eor_Employee emp
-	            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
-	               AND emp.Is_Deleted = 0
-	        JOIN CapsPay.Eo_Eor_Employee_Payment pay
-	            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
-	               AND pay.Is_Deleted = 0 AND emp.Status='A'
-	    WHERE empm.Is_Deleted = 0 AND ISNULL(emp.Employee_Type_Id,0)!=2
-	          AND empm.SSN = #{ssn}
-	    GROUP BY empm.SSN,
-	             empm.First_Name,
-	             empm.Last_Name
-	    HAVING <![CDATA[COUNT(DISTINCT pay.Split_By) > 1]]>
-	    UNION ALL
-	    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
-	    FROM CapsPay.Eo_Eor_Employee_Master empm
-	        JOIN CapsPay.Eo_Eor_Employee emp
-	            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
-	               AND emp.Is_Deleted = 0
-	        JOIN CapsPay.Eo_Eor_Employee_Payment pay
-	            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
-	               AND pay.Is_Deleted = 0 AND emp.Status='A'
-	    WHERE empm.Is_Deleted = 0 AND ISNULL(emp.Employee_Type_Id,0)!=2
-	          AND empm.SSN = #{ssn}
-	    GROUP BY empm.SSN,
-	             empm.First_Name,
-	             empm.Last_Name,
-	             emp.Eor_Employee_Id
-	    HAVING <![CDATA[COUNT(pay.Eor_Employee_Payment_Id) > 3]]>
-	) AS a;
+		SELECT DISTINCT
+		       msg
+		FROM
+		(
+		    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
+		    FROM CapsPay.Eo_Eor_Employee_Master empm
+		        JOIN CapsPay.Eo_Eor_Employee emp
+		            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+		               AND emp.Is_Deleted = 0
+		        JOIN CapsPay.Eo_Eor_Employee_Payment pay
+		            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		               AND pay.Is_Deleted = 0 AND emp.Status='A'
+		    WHERE empm.Is_Deleted = 0 AND ISNULL(emp.Employee_Type_Id,0)!=2
+		          AND empm.SSN = #{ssn}
+		    GROUP BY empm.SSN,
+		             empm.First_Name,
+		             empm.Last_Name
+		    HAVING <![CDATA[COUNT(DISTINCT pay.Split_By) > 1]]>
+		    UNION ALL
+		    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
+		    FROM CapsPay.Eo_Eor_Employee_Master empm
+		        JOIN CapsPay.Eo_Eor_Employee emp
+		            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+		               AND emp.Is_Deleted = 0
+		        JOIN CapsPay.Eo_Eor_Employee_Payment pay
+		            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		               AND pay.Is_Deleted = 0 AND emp.Status='A'
+		    WHERE empm.Is_Deleted = 0 AND ISNULL(emp.Employee_Type_Id,0)!=2
+		          AND empm.SSN = #{ssn}
+		    GROUP BY empm.SSN,
+		             empm.First_Name,
+		             empm.Last_Name,
+		             emp.Eor_Employee_Id
+		    HAVING <![CDATA[COUNT(pay.Eor_Employee_Payment_Id) > 3]]>
+		) AS a;
     </select>
 </mapper>
 
