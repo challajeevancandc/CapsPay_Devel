@@ -679,4 +679,15 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		}
 		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeCurrentStateW4InternalParams", params);
 	}
+	
+	@Override
+	public List<Long> getEorEmployeeIdBySSN(String ssn){
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeIdBySSN",ssn);
+	}
+	
+	@Override
+	public String directDepositValidations(String ssn){
+		String msg = sessionTemplate.selectOne("eorEmployeeSqlMap.directDepositValidations",ssn);
+		return msg;
+	}
 }

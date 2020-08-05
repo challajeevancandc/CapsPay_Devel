@@ -103,4 +103,8 @@ public interface EorEmployeeService {
 	EorEmployeeDataDto saveEorEmployeeDraftData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4) throws Exception;
+	
+	List<Long> getEorEmployeeIdBySSN(String ssn) throws Exception;
+	
+	String directDepositValidations(String ssn) throws Exception;
 }
