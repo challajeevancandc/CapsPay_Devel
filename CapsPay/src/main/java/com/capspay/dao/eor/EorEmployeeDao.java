@@ -179,7 +179,7 @@ public interface EorEmployeeDao {
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4);
 	
-	List<Long> getEorEmployeeIdBySSN(String ssn);
+	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String ssn);
 
 	public String directDepositValidations(String ssn);
 }
