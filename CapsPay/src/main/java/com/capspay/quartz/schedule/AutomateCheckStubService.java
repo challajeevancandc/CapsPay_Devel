@@ -60,6 +60,9 @@ public class AutomateCheckStubService {
 	@Autowired
 	EmailService emailService;
 	
+	@Autowired
+	CreateOrgService createOrgService;
+	
 	
 
 	public String processCheckstubGenerateAutomation() {
@@ -73,8 +76,10 @@ public class AutomateCheckStubService {
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				String scheduleJob = ScheduleErrorLog.CHECKSTUB_REPORTS_CATEGORY_TYPE;
 				isCheckIntervalEnabled = eorDao.fetchCheckstubIntervalDetails(interval,scheduleJob);
-			}			
-			String environmentName = "";
+			}		
+			
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String environmentName = resource.getString("serverEnvironment");
 			if (isCheckIntervalEnabled == 1) {
 
 				List<CheckstubFmsDto> checkstubList = null;
@@ -106,7 +111,18 @@ public class AutomateCheckStubService {
 							fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
 							fileDetailsVo.setFileRefId(checkstubFmsDto.getFileRefId());
 							fileDetailsVo.setIsOverride(checkstubFmsDto.getIsOverride());
-							Map<String, Object> map = prepareUploadMetaData1(checkstubFmsDto);
+							this.createCheckStubOrg(checkstubFmsDto, fileDetailsVo);
+							Map<String, Object> map = null;
+							if(environmentName != null &&
+									environmentName.equalsIgnoreCase("TEST")) {
+								map = prepareUploadMetaDataForQA(checkstubFmsDto);
+							} else if(environmentName != null &&
+									environmentName.equalsIgnoreCase("STAGE")) {
+								map = prepareUploadMetaDataStage(checkstubFmsDto);
+							} else {
+								map = prepareUploadMetaDataProd(checkstubFmsDto);
+							}
+							
 							responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
 							if (resultFile.exists()) {
 								resultFile.delete();
@@ -133,7 +149,6 @@ public class AutomateCheckStubService {
 						System.out.println("FMS Checkstub Schedule Ended  at "+new Date()+" interval: "+interval);
 					}
 					if (errorMessagesList.length() > 0) {
-						ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 						environmentName = resource.getString("serverEnvironment");
 						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 						Date date = new Date();
@@ -164,6 +179,21 @@ public class AutomateCheckStubService {
 		return null;
 	}
 
+	
+
+	private void createCheckStubOrg(CheckstubFmsDto checkstubFmsDto, FileDataVO fileDetailsVo) throws Exception {
+		fileDetailsVo.setProjectOrganizationId(checkstubFmsDto.getProjectOrgId());
+		if(fileDetailsVo.getProjectOrganizationId() == null) {
+			fileDetailsVo.setClientId(checkstubFmsDto.getClientId().intValue());
+			fileDetailsVo.setClientName(checkstubFmsDto.getClientName());
+			fileDetailsVo.setClientOrganizationId(checkstubFmsDto.getClientOrgId());
+			fileDetailsVo.setProjectId(checkstubFmsDto.getProjectId().intValue());
+			fileDetailsVo.setProjectName(checkstubFmsDto.getProjectTitle());
+			fileDetailsVo = createOrgService.createOrg(fileDetailsVo,null);
+		}
+		
+	}
+
 	public String processCheckstubGenerateAutomation(String checkNumber, Integer eorEmployeeId)  {
 		logger.info("Entry into processCheckstubGenerateAutomation , Process Started At : " + new Date().toString());
 		try {
@@ -192,7 +222,7 @@ public class AutomateCheckStubService {
 				fileDetailsVo.setFileName(checkstubFmsDto.getCheckNumber().toString());
 				fileDetailsVo.setProjectOrganizationId(Integer.parseInt(environment.getProperty("ORGANIZATION_ID")));
 				fileDetailsVo.setPaySheetId(checkstubFmsDto.getPaySheetId());
-				Map<String, Object> map = prepareUploadMetaData(checkstubFmsDto);
+				Map<String, Object> map = prepareUploadMetaDataProd(checkstubFmsDto);
 				if(checkstubFmsDto.getIsSentToGL() != null && checkstubFmsDto.getIsSentToGL() == true) {
 					String fileId = UploadAPIService.uploadCall(fileDetailsVo, map);
 					if(resultFile.exists()) {
@@ -274,8 +304,79 @@ public class AutomateCheckStubService {
 		return map;
 	}
 	
+	private Map<String, Object> prepareUploadMetaDataStage(CheckstubFmsDto checkstubFmsDto) {
+		Map<String, Object> map = new HashMap<>();
+		map.put("18", checkstubFmsDto.getSsn());
+		map.put("19", checkstubFmsDto.getFirstName() == null ? "" : checkstubFmsDto.getFirstName() );
+		map.put("20", checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
+		map.put("21", checkstubFmsDto.getEmployeeId());
+		map.put("22", checkstubFmsDto.getEorId());
+		map.put("26", checkstubFmsDto.getWorkStartDate());
+		map.put("40", checkstubFmsDto.getWorkEndDate());
+		map.put("23", checkstubFmsDto.getPayDate());
+		map.put("28", checkstubFmsDto.getCheckNumber());
+		map.put("24", checkstubFmsDto.getIsVoided() == null?0: checkstubFmsDto.getIsVoided());
+		map.put("30", "");
+		map.put("25", checkstubFmsDto.getCheckAmount());
+		map.put("31", checkstubFmsDto.getTaxYear()); // Need info
+		map.put("3", checkstubFmsDto.getClientId());
+		map.put("8", checkstubFmsDto.getProjectId());
+		SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
+		String strDate = formatter.format(new Date());  
+		map.put("42", strDate);
+		map.put("29", checkstubFmsDto.getCheckNumber());
+		map.put("32", checkstubFmsDto.getFirstName() + " , " + checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
+		map.put("33", "");
+		map.put("39", checkstubFmsDto.getPayDate());
+		map.put("34", checkstubFmsDto.getCheckStatus());
+		map.put("41", checkstubFmsDto.getClearDate() == null ? "" : checkstubFmsDto.getClearDate());
+		map.put("36", checkstubFmsDto.getCheckGross() == null ? 0 : checkstubFmsDto.getCheckGross());
+		map.put("35", checkstubFmsDto.getCheckAmount());
+		map.put("40", checkstubFmsDto.getWeekEndingDate() == null ? checkstubFmsDto.getWorkEndDate():checkstubFmsDto.getWeekEndingDate());
+		map.put("37", checkstubFmsDto.getProdcoName() == null ? "": checkstubFmsDto.getProdcoName() );
+		map.put("38", checkstubFmsDto.getProjectTitle()  == null ? "": checkstubFmsDto.getProjectTitle() );
+		return map;
+	}
+	
+	
+	
 	//For Prod metadata setup
-	private Map<String, Object> prepareUploadMetaData1(CheckstubFmsDto checkstubFmsDto){
+		private Map<String, Object> prepareUploadMetaDataForQA(CheckstubFmsDto checkstubFmsDto){
+			Map<String, Object> map = new HashMap<>();
+			map.put("78", checkstubFmsDto.getSsn());
+			map.put("181", checkstubFmsDto.getFirstName() == null ? "" : checkstubFmsDto.getFirstName() );
+			map.put("180", checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
+			map.put("179", checkstubFmsDto.getEmployeeId());
+			map.put("178", checkstubFmsDto.getEorId());
+			map.put("171", checkstubFmsDto.getWorkStartDate());
+			map.put("170", checkstubFmsDto.getWorkEndDate());
+			map.put("192", checkstubFmsDto.getPayDate());
+			map.put("176", checkstubFmsDto.getCheckNumber());
+			map.put("172", checkstubFmsDto.getIsVoided() == null?0: checkstubFmsDto.getIsVoided());
+			map.put("223", "");
+			map.put("195", checkstubFmsDto.getCheckAmount());
+			//map.put("175", checkstubFmsDto.getTaxYear());
+			map.put("182", checkstubFmsDto.getClientId());
+			map.put("183", checkstubFmsDto.getProjectId());
+			SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd"); 
+			String strDate = formatter.format(new Date());  
+			map.put("171", strDate);
+			map.put("186", checkstubFmsDto.getCheckNumber());
+			map.put("189", checkstubFmsDto.getFirstName() + " , " + checkstubFmsDto.getLastName() == null ? "" : checkstubFmsDto.getLastName());
+			map.put("230", "");
+			map.put("190", checkstubFmsDto.getPayDate());
+			map.put("191", checkstubFmsDto.getCheckStatus());
+			map.put("192", checkstubFmsDto.getClearDate() == null ? "" : checkstubFmsDto.getClearDate());
+			map.put("195", checkstubFmsDto.getCheckGross() == null ? 0 : checkstubFmsDto.getCheckGross());
+			map.put("174", checkstubFmsDto.getCheckAmount());
+			map.put("196", checkstubFmsDto.getWeekEndingDate() == null ? checkstubFmsDto.getWorkEndDate():checkstubFmsDto.getWeekEndingDate());
+			map.put("197", checkstubFmsDto.getProdcoName() == null ? "": checkstubFmsDto.getProdcoName() );
+			map.put("86", checkstubFmsDto.getProjectTitle()  == null ? "": checkstubFmsDto.getProjectTitle() );
+			return map;
+		}
+
+	//For Prod metadata setup
+	private Map<String, Object> prepareUploadMetaDataProd(CheckstubFmsDto checkstubFmsDto){
 		Map<String, Object> map = new HashMap<>();
 		map.put("152", checkstubFmsDto.getSsn());
 		map.put("51", checkstubFmsDto.getFirstName() == null ? "" : checkstubFmsDto.getFirstName() );
