@@ -589,7 +589,8 @@ AS
                        union_local_id,
                        prev_timecard_type_id,
                        is_calc_error,
-                       eor_employee_id)
+                       eor_employee_id,
+					   Is_Auto)
           SELECT          DISTINCT
                           Tch.location_id,
                           Proj_loc_new.project_location_id,
@@ -692,7 +693,8 @@ AS
                           Tch.union_local_id,
                           Tch.prev_timecard_type_id AS Prev_timecard_type_id,
                           Tch.is_calc_error Is_calc_error,
-                          Cl_emp.eor_employee_id
+                          Cl_emp.eor_employee_id,
+						  tch.Is_Auto
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id
           INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
@@ -1188,7 +1190,7 @@ AS
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
           WHERE      Tce.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
-                     AND @V_Copy_To_Diff_Project = 1;
+                     --AND @V_Copy_To_Diff_Project = 1;
 
           -- pay-card-gross just for hour-cards
           INSERT INTO Capspay.Tc_Timecard_Gross
