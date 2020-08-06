@@ -1375,6 +1375,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setStartOfWeek(timecardDay.getGridDate());
 		oneDaySagHeaderDto.setNdbStart(timecardDay.getNdbTimeOut());
 		oneDaySagHeaderDto.setNdbEnd(timecardDay.getNdbTimeIn());
+		oneDaySagHeaderDto.setIsNdb(timecardDay.getIsNdb());
 		
 		oneDaySagHeaderDto.setWorkStartingTime(timecardDay.getTimeIn());
 		oneDaySagHeaderDto.setWorkEndTime(timecardDay.getTimeOut());
