@@ -944,15 +944,32 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					}
 				}
 				
-				Iterator<String> preTaxIterator = preTaxStates.keySet().iterator();
-				
-				while (preTaxIterator.hasNext()) {
-					String key = preTaxIterator.next();
-					
-					ste.setBenefits(key + DEFAULT_TAX_CODE, deductionType.toString(), // benefitReferenceCode 
+				if (!preTaxStates.isEmpty()) {
+					Iterator<String> preTaxIterator = preTaxStates.keySet().iterator();
+
+					while (preTaxIterator.hasNext()) {
+						String key = preTaxIterator.next();
+						
+						ste.setBenefits(key + DEFAULT_TAX_CODE, deductionType.toString(), // benefitReferenceCode 
+								deductionType, //  benefitType
+								WageType.REGULAR,
+								new Money(preTaxStates.get(key)), // Current amount
+								Money.zero(),  // YTD
+								Money.zero(),  // limit
+								Money.zero(), // percent
+								false,  // catchUp
+								Money.zero(), // employerContribution
+								Money.zero(), // employerContributionYTD
+								Money.zero(), // employerContributionPercent
+								Money.zero()); // catchUpOverride
+						
+					}
+				} else {
+					ste.setV2Benefits(deductionType.toString(), // benefitReferenceCode 
 							deductionType, //  benefitType
-							WageType.REGULAR,
-							new Money(preTaxStates.get(key)), // Current amount
+							true, // allowSupplementalElection 
+							true, // prorateUsingStateWages
+							new Money(preTaxDeductions.get(deductionType)), // Current amount
 							Money.zero(),  // YTD
 							Money.zero(),  // limit
 							Money.zero(), // percent
@@ -961,7 +978,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), // employerContributionYTD
 							Money.zero(), // employerContributionPercent
 							Money.zero()); // catchUpOverride
-					
 				}
 			}
 		}
