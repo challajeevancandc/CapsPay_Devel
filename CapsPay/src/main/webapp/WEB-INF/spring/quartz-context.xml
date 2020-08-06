@@ -85,9 +85,9 @@
         <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
     </bean>
     
-    <bean id="cronTriggerEvery1hour"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+    <bean id="cronTriggerInvoiceUpload"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="invoicePacketJobDetails" />
-        <property name="cronExpression" value="0 0 21 ? * MON-FRI *" />
+        <property name="cronExpression" value="0 0 23 ? * MON-FRI *" />
     </bean>
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
@@ -109,7 +109,7 @@
                 <ref bean="cronTrigger8PM" />
                 <ref bean="cronTriggerHourly"/>
                 <ref bean="cronTriggerEvery4hours" />
-                <ref bean="cronTriggerEvery1hour" />
+                <ref bean="cronTriggerInvoiceUpload" />
             </list>
         </property>
     </bean>
