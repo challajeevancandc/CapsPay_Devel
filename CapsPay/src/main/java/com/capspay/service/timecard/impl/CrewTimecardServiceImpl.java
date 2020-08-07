@@ -1132,6 +1132,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 			Date currentDate = DateUtils.addDays(sdf.parse(crewTimecardHeader.getStartOfWeek()), i);
 			timecardDayDto.setGridDate(sdf.format(currentDate));
+			timecardDayDto.setTimecardHeaderId(crewTimecardHeader.getTimecardHeaderId());
 			timecardDayDto.setGridIndex(i);
 			timecardDayDto.setStartOfWeek(crewTimecardHeader.getStartOfWeek());
 			timecardDayDto.setGridIndex(i);
