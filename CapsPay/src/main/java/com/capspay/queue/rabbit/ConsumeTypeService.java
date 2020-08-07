@@ -18,6 +18,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
@@ -55,6 +56,9 @@ public class ConsumeTypeService {
 	@Autowired
 	UserDao userDao;
 	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
+	
 
 
 	public void processConsumerByType(String type, String str)throws Exception {
@@ -86,25 +90,30 @@ public class ConsumeTypeService {
 	}
 
 	private void runInvoice(Long batchId, PreInvoiceAuditDto preInvoice, int isPensionAdjustment) throws Exception {
-		Integer updateUser = preInvoice.getUpdateUser();
-		if(isPensionAdjustment == 1) {
-			preInvoice.setUserId(updateUser.toString());
-			preInvoice.setInvoiceGroupStatus(RUNNING);
-			preInvoice.setStatus(RUNNING);
-
-			//Process Pension Adjustment Payments and Taxes
-			gtnService.processPensionAdjustments(preInvoice.getInvoiceGroupId(), preInvoice.getPayDate(), updateUser);
-
-			//update Invoice group Status as finalized
-			gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
-
-			// generate reports 
-			preInvoice = submitReportService.generateReports(preInvoice, true);
-			preInvoice.setStatus(PROCESSED);
-			if (preInvoice.getStatus().equals(PROCESSED)) {
-				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
+		try {
+			Integer updateUser = preInvoice.getUpdateUser();
+			if(isPensionAdjustment == 1) {
+				preInvoice.setUserId(updateUser.toString());
+				preInvoice.setInvoiceGroupStatus(RUNNING);
+				preInvoice.setStatus(RUNNING);
+				
+				//Process Pension Adjustment Payments and Taxes
+				gtnService.processPensionAdjustments(preInvoice.getInvoiceGroupId(), preInvoice.getPayDate(), updateUser);
+				
+				//update Invoice group Status as finalized
+				gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
+				
+				// generate reports 
+				preInvoice = submitReportService.generateReports(preInvoice, true);
+				preInvoice.setStatus(PROCESSED);
+				if (preInvoice.getStatus().equals(PROCESSED)) {
+					gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
+				}
+				preInvoice.setIsFinalized(1);
 			}
-			preInvoice.setIsFinalized(1);
+		} catch (Exception e) {
+			gtnCalculationService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), GtnConstants.ERRORED);
+			throw e;
 		}
 	}
 
@@ -124,40 +133,47 @@ public class ConsumeTypeService {
 		int copies = 0;
 		String msg= "";
 		for (PrintJobDto job : printJobs) {
-			if(job.getErrorMessage() == null) {
-				msg += "Check Print has been submitted for " + job.getCountOfChecks() 
-				+ " Check(s): " + job.getFirstCheckNumber() + " through "
-				+ job.getLastCheckNumber() + " for Invoice Group #" 
-				+ job.getInvoiceGroupId() + " \n";
-				count = job.getCountOfChecks();
-				copies = job.getCopies();
-			}
-			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
-				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
-				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
-				invoiceData.setReportGroupId((int) job.getReportGroupId());
-				invoiceData.setProjectId(job.getProjectId());
-				invoiceData.setIsCheckReissue(job.getCheckReissue());
-				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
-				invoiceData.setEorId((int) job.getEorId());
-				try {
-					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
-					submitReportService.generateReports(invoiceData, true);
-					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
-				} catch (Exception e) {
-					e.printStackTrace();
+			try {
+
+				if(job.getErrorMessage() == null) {
+					msg += "Check Print has been submitted for " + job.getCountOfChecks() 
+					+ " Check(s): " + job.getFirstCheckNumber() + " through "
+					+ job.getLastCheckNumber() + " for Invoice Group #" 
+					+ job.getInvoiceGroupId() + " \n";
+					count = job.getCountOfChecks();
+					copies = job.getCopies();
 				}
-			}
-			else {
-				if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
-					if (duplicateCheckNumberErrorMessage.length() > 0) {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
-					} else {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
+				if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
+					PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
+					invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
+					invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
+					invoiceData.setReportGroupId((int) job.getReportGroupId());
+					invoiceData.setProjectId(job.getProjectId());
+					invoiceData.setIsCheckReissue(job.getCheckReissue());
+					invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
+					invoiceData.setEorId((int) job.getEorId());
+					try {
+						submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
+						submitReportService.generateReports(invoiceData, true);
+						submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
+					} catch (Exception e) {
+						e.printStackTrace();
 					}
 				}
+				else {
+					if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
+						if (duplicateCheckNumberErrorMessage.length() > 0) {
+							duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
+						} else {
+							duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
+						}
+					}
+				}
+			
+			} catch (Exception e) {
+				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 			}
+			
 		}
 		if(duplicateCheckNumberErrorMessage.length() > 0) {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
