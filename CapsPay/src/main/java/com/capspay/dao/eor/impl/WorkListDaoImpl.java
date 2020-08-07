@@ -1,5 +1,6 @@
 package com.capspay.dao.eor.impl;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -14,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.WorkListDao;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.eor.WorkListDto;
 
 @Repository
@@ -50,4 +52,17 @@ public class WorkListDaoImpl implements WorkListDao {
     	logger.info("WorkListDaoImpl -> updateWorkListDetailsInBatch");
     	sessionTemplate.update("workListSqlMap.updateWorkListDetailsInBatch", workListDto);
     }
+    
+    @Override
+    public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId) {
+		logger.info("BatchInquiryDaoImpl -> getProjectComboListByClientId");
+		List<ProjectHeaderComboDto> projectHeaderComboDto = new ArrayList<ProjectHeaderComboDto>();
+		try {
+			projectHeaderComboDto = sessionTemplate.selectList("workListSqlMap.getProjectComboByClientId", clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return projectHeaderComboDto;
+	}
 }

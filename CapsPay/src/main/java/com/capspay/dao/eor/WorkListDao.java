@@ -2,6 +2,7 @@ package com.capspay.dao.eor;
 
 import java.util.List;
 
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.eor.WorkListDto;
 
 public interface WorkListDao {
@@ -9,4 +10,6 @@ public interface WorkListDao {
     public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId, Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate);
 
     public void updateWorkListDetailsInBatch(WorkListDto workListDto);
+    
+    public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId);
 }

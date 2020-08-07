@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.eor.WorkListDto;
 import com.capspay.service.eor.WorkListService;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
@@ -331,6 +332,20 @@ public class WorkListController extends ErrorHandlingController {
 			return new FileSystemResource(excelFile);
 		}
 		throw new Exception ("Not able to generate file");
+	}
+    
+    @RequestMapping(value = "/workListController/getProjectComboListByClientId", method = RequestMethod.GET)
+	public @ResponseBody
+	List<ProjectHeaderComboDto> getProjectComboListByClientId(Integer clientId) throws Exception {
+		logger.info("WorkListController -> getProjectComboListByClientId");
+		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
+		try {
+			projectHeaderComboDtoList = this.workListService.getProjectComboListByClientId(clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return projectHeaderComboDtoList;
 	}
 
 	public void setWorkListService(WorkListService workListService) {

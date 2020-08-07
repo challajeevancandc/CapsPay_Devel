@@ -2,6 +2,7 @@ package com.capspay.service.eor;
 
 import java.util.List;
 
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.eor.WorkListDto;
 
 public interface WorkListService {
@@ -10,4 +11,6 @@ public interface WorkListService {
 			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception;
 	
 	public List<WorkListDto> updateWorkListDetailsInBatch(List<WorkListDto> workListDto) throws Exception;
+	
+	public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId) throws Exception;
 }

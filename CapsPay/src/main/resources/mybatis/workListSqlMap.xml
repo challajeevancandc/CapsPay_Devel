@@ -41,4 +41,18 @@
 		WHERE  Batch_Id = #{batchId}
 		       AND Is_Deleted = 0;
     </update>
+    
+    <select id="getProjectComboByClientId" resultType ="com.capspay.dto.combo.ProjectHeaderComboDto" parameterType = "java.lang.Integer">
+    	SELECT   DISTINCT proj.client_id AS clientId,
+		                  proj.proj_name AS projectName,
+		                  proj.project_id AS projectId,
+		                  ct.contract_type AS contractType
+		FROM     Capspay.Cl_Project proj WITH ( NOLOCK )
+		         LEFT JOIN capspay.hg_contract_type ct WITH ( NOLOCK ) ON proj.contract_type_id = ct.contract_type_id
+		                                                                  AND ct.is_deleted = 0
+		WHERE    proj.is_deleted = 0
+		         AND proj.Is_Active = 1
+		         AND proj.client_id = #{clientId}
+		ORDER BY proj.proj_name;
+    </select>
 </mapper>

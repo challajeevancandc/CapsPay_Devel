@@ -62,7 +62,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 			autoLoad : false,
 			proxy : {
 				type : 'ajax',
-				url : 'submitReportController/getProjectComboListByClientId',
+				url : 'workListController/getProjectComboListByClientId',
 				reader : {
 					type : 'json',
 					rootProperty : ''
