@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.WorkListDao;
+import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.eor.WorkListDto;
 import com.capspay.dto.eor.WorkListHistoryDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -90,6 +91,18 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 			}
 			return workListDto;
 		} catch (Exception e) {
+			throw e;
+		}
+	}
+    
+    @Override
+    public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId) throws Exception {
+		logger.info("WorkListServiceImpl -> getProjectComboListByClientId");
+		try {
+			List<ProjectHeaderComboDto> projectHeaderComboDto = workListDao.getProjectComboListByClientId(clientId);
+			return projectHeaderComboDto;
+		} catch (Exception e) {
+			e.printStackTrace();
 			throw e;
 		}
 	}
