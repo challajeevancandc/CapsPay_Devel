@@ -188,7 +188,7 @@ public class GtnController  extends ErrorHandlingController {
 						Long.valueOf(invoiceGroupId), null, null, null, null, null, null, null, null, null, null, null,
 						0, 400, 1);
 				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
+					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
 				}
 				String fileReferId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
 				if (fileReferId != null) {
@@ -354,7 +354,7 @@ public class GtnController  extends ErrorHandlingController {
 						invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, null, null, null, 0,
 						400, 1);
 				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null);
+					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
 					String fileReferId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
 					if (fileReferId != null) {
 						String url = uploadAPIService.getPreSignedURLByReferenceID(fileReferId);

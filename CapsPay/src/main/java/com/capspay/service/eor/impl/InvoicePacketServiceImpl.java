@@ -77,8 +77,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 
 	@Override
-	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse) throws Exception{
-		Map<String, FMSDataVO> responseMap = new HashMap<String, FMSDataVO>();
+	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
+			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
 		try {
 			String fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
 			FileDataVO fileDetailsVo = new FileDataVO();
@@ -110,6 +110,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			fileDetailsVo.setIsInvoiceReport(true);
 			Map<String, Object> map = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+			if(responseMap == null) {
+				responseMap = new HashMap<String, FMSDataVO>();
+			}
 			//if(fileDetailsVo.getProjectOrganizationId()  != null) {
 			responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
 			//}
