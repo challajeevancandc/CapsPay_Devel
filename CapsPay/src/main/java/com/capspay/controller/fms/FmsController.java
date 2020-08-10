@@ -51,6 +51,7 @@ public class FmsController extends ErrorHandlingController {
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			
 			String ddMsg = eorEmployeeService.directDepositValidations(ssn);
+			String errorMessage = null;
 			
 			if (ddMsg != null) {
 				return ddMsg;
@@ -58,34 +59,43 @@ public class FmsController extends ErrorHandlingController {
 			
 			List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(ssn);
 			
-			Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
-			List<Integer> payId = null;
-			for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
-				if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
-					payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
-				} else {
-					payId = new ArrayList<Integer>();
-				}				
-				payId.add(directDepositDto.getEorEmployeePaymentId());
-				eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
-			}
-			
-			List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
-			
-	        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
-			while (itr.hasNext()) {
-	            Map.Entry<Integer, List<Integer>> entry = itr.next();
-				List<Integer> eorEmployeePaymentIds = entry.getValue();
-				for (int i = 0; i < eorEmployeeDirectDepositDto.size(); i++) {
-					EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
-					BeanUtils.copyProperties(eorEmployeeDirectDepositDto.get(i), eorEmployeeDirectDeposit);
-					eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
-					eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
-					fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+			if (!eorEmployeeDDDetails.isEmpty()) {
+				Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
+				List<Integer> payId = null;
+				for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
+					if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
+						payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
+					} else {
+						payId = new ArrayList<Integer>();
+					}				
+					payId.add(directDepositDto.getEorEmployeePaymentId());
+					eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
 				}
+				
+				List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
+				
+		        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
+				while (itr.hasNext()) {
+		            Map.Entry<Integer, List<Integer>> entry = itr.next();
+					List<Integer> eorEmployeePaymentIds = entry.getValue();
+					for (int i = 0; i < eorEmployeeDirectDepositDto.size(); i++) {
+						EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
+						BeanUtils.copyProperties(eorEmployeeDirectDepositDto.get(i), eorEmployeeDirectDeposit);
+						eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
+						if (eorEmployeePaymentIds.size() == 3) {
+							eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+						} else {
+							eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(0));
+						}
+						fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+					}
+				}
+				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
+				errorMessage = "Success";
+			} else {
+				errorMessage = "Fail, Employee with SSN "+ssn+"not found";
 			}
-			eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
-			return "Success";
+			return errorMessage;
 		} catch (Exception e) {
 			throw e;
 		}
