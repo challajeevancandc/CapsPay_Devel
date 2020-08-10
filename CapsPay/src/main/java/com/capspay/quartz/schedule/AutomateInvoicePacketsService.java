@@ -88,11 +88,12 @@ public class AutomateInvoicePacketsService {
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
+			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
 					null, null, null, null, null, null, null, null, null, 0, 10000, 1);
 			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse);
+					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
 				} catch (Exception e) {
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
