@@ -82,14 +82,19 @@ public class CreateOrgService {
 					&& fileDataVO.getClientParentId() > 0) {
 				List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientParentId());
 				fileDataVO.setClientParentName(parentclientDetails.get(0).getClientName());
-				//Create Client Organization
-				 Integer parentClientOrgId = createOrganization(null,  parentclientDetails.get(0).getClientName(), token, fileDataVO.getClientParentId());
-				if(parentClientOrgId != null) {
-					addUserInOrganization(parentClientOrgId, userId, token);
-					LOGGER.info("Client org created successfully : " + clientOrgId);
-					clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), parentClientOrgId, null);
+				fileDataVO.setClientParentOrgId(parentclientDetails.get(0).getClientOrgId());
+				Integer parentClientOrgId  = null;
+				if(fileDataVO.getClientParentOrgId() == null) {
+					//Create Client Organization
+					  parentClientOrgId = createOrganization(null,  parentclientDetails.get(0).getClientName(), token, fileDataVO.getClientParentId());
+					if(parentClientOrgId != null) {
+						addUserInOrganization(parentClientOrgId, userId, token);
+						LOGGER.info("Client org created successfully : " + clientOrgId);
+						clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), parentClientOrgId, null);
+					}
+				} else {
+					parentClientOrgId = fileDataVO.getClientParentOrgId();
 				}
-				
 				clientOrgId = createOrganization(parentClientOrgId,  fileDataVO.getClientName(), token, fileDataVO.getClientId());
 				if(clientOrgId != null) {
 					clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, parentClientOrgId);
