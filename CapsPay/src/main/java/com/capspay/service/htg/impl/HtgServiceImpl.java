@@ -1843,9 +1843,9 @@ public class HtgServiceImpl implements HtgService
 							} else {
 								hoursSincePriorNDBMeal = temp;
 							}
-						} else {
-							hoursSincePriorMeal = BigDecimal.ZERO;
-						}
+						} /*
+							 * else { hoursSincePriorMeal = BigDecimal.ZERO; }
+							 */
 					} 
 				} else  {
 					tch.setIsSucces(1);
