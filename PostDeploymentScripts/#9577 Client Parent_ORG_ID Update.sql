@@ -1,316 +1,315 @@
 SET NOCOUNT ON;
 
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 6778
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9098
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9172
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9182
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9186
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9187
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9193
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9221
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9231
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9255
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9298
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9316
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9374
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9380
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9393
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9399
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9401
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9404
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9409
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9420
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9441
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9483
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9487
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10426
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10490
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10876
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10907
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10951
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11308
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11547
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11806
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11940
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12012
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12084
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12198
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12200
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12201
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12207
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12208
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12225
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12268
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12410
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12546
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12803
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12804
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12805
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12848
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12906
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12909
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12922
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12991
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13002
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13169
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13374
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13486
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13524
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13593
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13632
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9027
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9029
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9140
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9818
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9937
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9970
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10282
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10545
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10854
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10859
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11014
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11101
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11118
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11131
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11200
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11336
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11589
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11973
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12167
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12275
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12431
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12485
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12542
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12580
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12687
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12757
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12838
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13049
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13203
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13217
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13300
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13430
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13437
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13438
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13440
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13441
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13444
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13616
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9192
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9922
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9967
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9999
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11276
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11380
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11758
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11787
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12588
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12768
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12798
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12990
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 13219
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 9293
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 11098
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 11866
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 12038
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 204 WHERE Client_id = 10835
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 204 WHERE Client_id = 11561
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 204 WHERE Client_id = 12323
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 214 WHERE Client_id = 8624
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 214 WHERE Client_id = 11554
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8124
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8731
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8805
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8840
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8842
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 11231
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 11530
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 259 WHERE Client_id = 7748
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 9941
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 10088
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 11360
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 11854
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12465
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12581
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12951
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12968
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 13109
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 268 WHERE Client_id = 10526
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 278 WHERE Client_id = 10997
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 285 WHERE Client_id = 11222
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10571
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10573
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10575
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10576
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10578
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10582
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10769
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10795
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10909
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 11196
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 312 WHERE Client_id = 12626
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 9156
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11591
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11645
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11647
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11769
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11869
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11874
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11946
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12013
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12049
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12222
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12400
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12860
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12957
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 13177
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 13471
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 10453
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13229
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13469
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13513
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13611
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 349 WHERE Client_id = 12135
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9032
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9065
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9081
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9908
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 10718
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 10940
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11624
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11764
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11767
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11950
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11975
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12032
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12303
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12373
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12785
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12958
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12978
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13097
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13148
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13416
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13424
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13533
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13624
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13662
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9022
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9124
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9133
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9216
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9243
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9314
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 10146
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 10166
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 11400
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 11406
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 11863
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 9153
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 9856
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 10818
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 11906
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 11954
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 12779
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 13123
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 10064
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 11115
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 11730
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 13142
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 422 WHERE Client_id = 9337
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 422 WHERE Client_id = 12634
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 422 WHERE Client_id = 13585
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 10594
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 10598
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 11151
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 11652
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 11949
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 12602
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 13542
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 13590
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 13608
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 9235
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 9334
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10075
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10078
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10079
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10087
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 11080
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 11263
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 11952
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 13315
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 472 WHERE Client_id = 7721
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 472 WHERE Client_id = 8023
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 472 WHERE Client_id = 12080
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 483 WHERE Client_id = 12824
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 483 WHERE Client_id = 13236
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 483 WHERE Client_id = 13635
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9095
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9179
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9261
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9392
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9434
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 10013
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 10625
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11412
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11508
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11611
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11661
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11685
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11699
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12739
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12740
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12741
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12822
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 13004
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 13159
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 13598
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 9094
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 9386
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 10085
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 11706
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12095
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12186
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12286
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12825
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 708 WHERE Client_id = 11018
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 721 WHERE Client_id = 9327
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 721 WHERE Client_id = 10022
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 721 WHERE Client_id = 10949
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 726 WHERE Client_id = 9932
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9021
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9077
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9292
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9332
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9345
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 10073
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 12770
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 806 WHERE Client_id = 11414
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 888 WHERE Client_id = 11437
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 888 WHERE Client_id = 11735
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 985 WHERE Client_id = 7741
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 9056
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 9274
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 10969
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 12078
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 12967
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1027 WHERE Client_id = 11472
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1135 WHERE Client_id = 11217
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1151 WHERE Client_id = 6145
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1160 WHERE Client_id = 9321
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12828
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12858
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12913
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12934
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 13532
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 11623
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 11738
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 11927
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 12414
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1337 WHERE Client_id = 12756
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1340 WHERE Client_id = 8944
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1469 WHERE Client_id = 10990
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1641 WHERE Client_id = 13132
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9205
-UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 809 WHERE Client_id = 12823
-
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 6778   AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9098	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9172	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9182	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9186	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9187	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9193	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9221	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9231	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9255	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9298	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9316	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9374	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9380	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9393	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9399	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9401	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9404	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9409	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9420	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9441	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9483	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 9487	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10426	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10490	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10876	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10907	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 10951	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11308	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11547	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11806	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 11940	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12012	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12084	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12198	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12200	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12201	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12207	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12208	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12225	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12268	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12410	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12546	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12803	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12804	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12805	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12848	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12906	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12909	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12922	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 12991	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13002	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13169	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13374	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13486	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13524	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13593	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 123 WHERE Client_id = 13632	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9027	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9029	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9140	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9818	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9937	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 9970	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10282	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10545	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10854	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 10859	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11014	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11101	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11118	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11131	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11200	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11336	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11589	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 11973	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12167	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12275	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12431	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12485	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12542	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12580	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12687	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12757	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 12838	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13049	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13203	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13217	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13300	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13430	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13437	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13438	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13440	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13441	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13444	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 134 WHERE Client_id = 13616	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9192	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9922	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9967	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 9999	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11276	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11380	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11758	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 11787	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12588	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12768	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12798	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 12990	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 160 WHERE Client_id = 13219	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 9293	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 11098	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 11866	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 191 WHERE Client_id = 12038	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 204 WHERE Client_id = 10835	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 204 WHERE Client_id = 11561	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 204 WHERE Client_id = 12323	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 214 WHERE Client_id = 8624	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 214 WHERE Client_id = 11554	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8124	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8731	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8805	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8840	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 8842	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 11231	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 232 WHERE Client_id = 11530	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 259 WHERE Client_id = 7748	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 9941	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 10088	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 11360	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 11854	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12465	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12581	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12951	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 12968	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 262 WHERE Client_id = 13109	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 268 WHERE Client_id = 10526	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 278 WHERE Client_id = 10997	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 285 WHERE Client_id = 11222	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10571	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10573	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10575	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10576	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10578	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10582	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10769	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10795	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 10909	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 307 WHERE Client_id = 11196	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 312 WHERE Client_id = 12626	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 9156	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11591	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11645	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11647	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11769	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11869	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11874	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 11946	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12013	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12049	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12222	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12400	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12860	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 12957	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 13177	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 330 WHERE Client_id = 13471	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 10453	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13229	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13469	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13513	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 340 WHERE Client_id = 13611	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 349 WHERE Client_id = 12135	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9032	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9065	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9081	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 9908	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 10718	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 10940	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11624	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11764	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11767	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11950	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 11975	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12032	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12303	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12373	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12785	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12958	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 12978	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13097	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13148	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13416	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13424	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13533	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13624	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 384 WHERE Client_id = 13662	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9022	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9124	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9133	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9216	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9243	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 9314	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 10146	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 10166	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 11400	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 11406	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 392 WHERE Client_id = 11863	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 9153	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 9856	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 10818	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 11906	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 11954	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 12779	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 406 WHERE Client_id = 13123	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 10064	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 11115	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 11730	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 411 WHERE Client_id = 13142	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 422 WHERE Client_id = 9337	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 422 WHERE Client_id = 12634	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 422 WHERE Client_id = 13585	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 10594	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 10598	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 11151	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 11652	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 11949	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 12602	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 13542	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 13590	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 426 WHERE Client_id = 13608	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 9235	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 9334	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10075	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10078	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10079	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 10087	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 11080	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 11263	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 11952	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 435 WHERE Client_id = 13315	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 472 WHERE Client_id = 7721	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 472 WHERE Client_id = 8023	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 472 WHERE Client_id = 12080	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 483 WHERE Client_id = 12824	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 483 WHERE Client_id = 13236	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 483 WHERE Client_id = 13635	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9095	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9179	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9261	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9392	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 9434	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 10013	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 10625	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11412	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11508	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11611	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11661	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11685	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 11699	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12739	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12740	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12741	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 12822	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 13004	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 13159	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 489 WHERE Client_id = 13598	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 9094	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 9386	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 10085	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 11706	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12095	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12186	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12286	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 641 WHERE Client_id = 12825	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 708 WHERE Client_id = 11018	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 721 WHERE Client_id = 9327	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 721 WHERE Client_id = 10022	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 721 WHERE Client_id = 10949	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 726 WHERE Client_id = 9932	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9021	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9077	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9292	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9332	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9345	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 10073	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 12770	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 806 WHERE Client_id = 11414	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 888 WHERE Client_id = 11437	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 888 WHERE Client_id = 11735	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 985 WHERE Client_id = 7741	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 9056	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 9274	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 10969 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 12078 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1000 WHERE Client_id = 12967 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1027 WHERE Client_id = 11472 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1135 WHERE Client_id = 11217 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1151 WHERE Client_id = 6145	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1160 WHERE Client_id = 9321	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12828 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12858 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12913 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 12934 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1178 WHERE Client_id = 13532 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 11623 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 11738 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 11927 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1317 WHERE Client_id = 12414 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1337 WHERE Client_id = 12756 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1340 WHERE Client_id = 8944	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1469 WHERE Client_id = 10990 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 1641 WHERE Client_id = 13132 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 742 WHERE Client_id = 9205	 AND Parent_Client_Org_Id IS NULL
+UPDATE Capspay.Cl_Client SET Parent_Client_Org_Id = 809 WHERE Client_id = 12823	 AND Parent_Client_Org_Id IS NULL
