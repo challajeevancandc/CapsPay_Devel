@@ -82,18 +82,19 @@ public class FmsController extends ErrorHandlingController {
 						EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
 						BeanUtils.copyProperties(eorEmployeeDirectDepositDto.get(i), eorEmployeeDirectDeposit);
 						eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
-						if (eorEmployeePaymentIds.size() == 3) {
+						if (eorEmployeePaymentIds.size() == i+1) {
 							eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
 						} else {
-							eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(0));
+							eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
 						}
+						eorEmployeeDirectDeposit.setIsFMSRequest(1);
 						fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
 					}
 				}
 				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
 				errorMessage = "Success";
 			} else {
-				errorMessage = "Fail, Employee with SSN "+ssn+"not found";
+				errorMessage = "Fail, Employee with SSN "+ssn+" not found";
 			}
 			return errorMessage;
 		} catch (Exception e) {

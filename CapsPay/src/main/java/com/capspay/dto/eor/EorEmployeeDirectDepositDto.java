@@ -30,6 +30,7 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String splitBy;
 	private Integer percentAmount;
 	private String ssn;
+	private int isFMSRequest = 0;
     
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
@@ -205,6 +206,14 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 
 	public void setSsn(String ssn) {
 		this.ssn = ssn;
+	}
+
+	public int getIsFMSRequest() {
+		return isFMSRequest;
+	}
+
+	public void setIsFMSRequest(int isFMSRequest) {
+		this.isFMSRequest = isFMSRequest;
 	}
 	
 }
