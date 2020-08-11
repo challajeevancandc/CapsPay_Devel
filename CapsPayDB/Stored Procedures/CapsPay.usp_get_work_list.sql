@@ -97,7 +97,13 @@ AS
                         OR proj.Project_Id = @P_Proj_Id )
                    AND (@P_Batch_Id IS NULL
                         OR pb.Batch_Id = @P_Batch_Id )
-                   AND (@P_Client_Type_Id IS NULL
+                   AND pb.Batch_Type NOT IN ( 'Adjustment', 'Reissue-Checks' )
+				   AND ((CASE WHEN (pb.Is_Etc_Batch = 1 OR pb.Is_Internal_Use = 0 )
+									AND ISNULL(pb.Batch_Status, 0) NOT IN ('Open','Completed') THEN 1
+							  ELSE 0
+						 END = 1 )
+						 OR (pb.Is_Etc_Batch = 0 AND pb.Is_Internal_Use = 1 ))
+				   AND (@P_Client_Type_Id IS NULL
                         OR cl.Client_Type_Id = @P_Client_Type_Id )
                    AND (@P_Project_Type_Id IS NULL
                         OR proj.Contract_Type_Id = @P_Project_Type_Id )
@@ -107,8 +113,12 @@ AS
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
                    AND coor.Coordinator_Type = 'M'
                    AND (@P_From_Due_Date IS NULL
+						OR pb.Is_Internal_Use = 0 
+						OR pb.Is_Etc_Batch = 1
                         OR pb.Due_Date >= @P_From_Due_Date )
                    AND (@P_To_Due_Date IS NULL
+						OR pb.Is_Internal_Use = 0 
+						OR pb.Is_Etc_Batch = 1
                         OR pb.Due_Date <= @P_To_Due_Date )
                    AND (@P_Batch_Status IS NULL
                         OR @P_Batch_Status = CASE WHEN ig.Is_Finalized IS NULL THEN

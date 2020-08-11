@@ -1259,10 +1259,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						if (workListView != undefined) {
 							var workListController = workListView.getController();
 							if (workListController.getStore('workListDetails').getCount() > 0) {
-								var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
-								if (wlIndex >= 0) {
-									workListController.onRefreshBtnClick();
-								}
+								workListController.onRefreshBtnClick();
 							}
 						}
 					}

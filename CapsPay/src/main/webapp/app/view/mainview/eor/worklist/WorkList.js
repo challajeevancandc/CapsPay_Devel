@@ -269,7 +269,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			layout : 'hbox',
 			style : 'background-color:white;',
 			padding : '5 0 0 0',
-			items : ['->', {
+			items : [{
+				xtype : 'displayfield',
+				margin : '0 0 0 30',
+				reference : 'dspSearchMessage'
+			}, '->', {
 				xtype : 'displayfield',
 				labelStyle : 'font-weight : bold',
 				labelWidth : 80,
