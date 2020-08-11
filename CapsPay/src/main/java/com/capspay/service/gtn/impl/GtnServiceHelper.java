@@ -155,6 +155,7 @@ public class GtnServiceHelper {
 			if (stateGross.getStateCode().equals(grossDetail.getLocationCode().substring(0, 2))) {
 				stateGross.setStateWages(stateGross.getStateWages().add(grossDetail.getWages()));
 				stateGross.setStateHours(stateGross.getStateHours().add(grossDetail.getHours()));
+				stateGross.setNonTaxableSDIValue(stateGross.getNonTaxableSDIValue().add(grossDetail.getNonTaxableSDIValue()));
 				return;
 			}
 		}
@@ -165,6 +166,7 @@ public class GtnServiceHelper {
 		stateGross.setStateCode(grossDetail.getLocationCode().substring(0, 2));
 		stateGross.setStateWages(grossDetail.getWages());
 		stateGross.setStateHours(grossDetail.getHours());
+		stateGross.setNonTaxableSDIValue(grossDetail.getNonTaxableSDIValue());
 		stateGrossDetails.add(stateGross);
 	}
 	
@@ -177,6 +179,7 @@ public class GtnServiceHelper {
 			if (stateSuppGross.getStateCode().equals(grossDetail.getLocationCode().substring(0, 2))) {
 				stateSuppGross.setStateWages(stateSuppGross.getStateWages().add(grossDetail.getWages()));
 				stateSuppGross.setStateHours(stateSuppGross.getStateHours().add(grossDetail.getHours()));
+				stateSuppGross.setNonTaxableSDIValue(stateSuppGross.getNonTaxableSDIValue().add(grossDetail.getNonTaxableSDISuppValue()));
 				return;
 			}
 		}
@@ -195,6 +198,7 @@ public class GtnServiceHelper {
 		} else {
 			stateSuppGross.setStateCalculationMethod(CalcMethod.CURRENTAGGREGATION);
 		}
+		stateSuppGross.setNonTaxableSDIValue(grossDetail.getNonTaxableSDISuppValue());
 		stateSuppGrossDetails.add(stateSuppGross);
 	}
 	
@@ -1756,6 +1760,8 @@ public class GtnServiceHelper {
 		
 		gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(BigDecimal.ZERO);
 		gtnData.setNonTaxableFicaAndMediGrossValue(BigDecimal.ZERO);
+		gtnData.setNonTaxableSDIGrossSupplementalValue(BigDecimal.ZERO);
+		gtnData.setNonTaxableSDIGrossValue(BigDecimal.ZERO);
 	}
 	
 	public static BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
@@ -2192,6 +2198,20 @@ public class GtnServiceHelper {
 		}
 		
 		return stateWages;
+	}
+	
+	public static BigDecimal getStateSDINontaxableWages(List<GtnStateGrossDataDetails> stateGrossDetails, final String state) {
+		BigDecimal stateSDINontaxableWages = BigDecimal.ZERO;
+		
+		if (stateGrossDetails != null && !stateGrossDetails.isEmpty()) {
+			for (GtnStateGrossDataDetails gtnStateGrossDataDetails : stateGrossDetails) {
+				if (gtnStateGrossDataDetails.getStateCode().equals(state)) {
+						stateSDINontaxableWages = stateSDINontaxableWages.add(gtnStateGrossDataDetails.getNonTaxableSDIValue());
+				}
+			}
+		}
+		
+		return stateSDINontaxableWages;
 	}
 	
 	public static GtnEmployeePaymentDto saveToPaymentDto(int paymentNumber, final Long paySheetId,  final String paymentType, BigDecimal netAmount, BigDecimal limitAmount, int isExpense, 

@@ -171,9 +171,12 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								gtnData.setWcCode(grossRow.getWcCode());
 								if(grossRow.getIsSupplementalPay() == 0) {
 									gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+									gtnData.setNonTaxableSDIGrossValue(gtnData.getNonTaxableSDIGrossValue().add(grossRow.getNonTaxableSDIGrossValue()));
 								} else {
 									gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+									gtnData.setNonTaxableSDIGrossSupplementalValue(gtnData.getNonTaxableSDIGrossSupplementalValue().add(grossRow.getNonTaxableSDIGrossValue()));
 								}
+								
 								if (!grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_USA) && !grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_US)) {
 									//For work outside the US, substitute US Resident address
 									grossRow.setWorkGeoCode(gtnData.getResLocationCode());

@@ -344,6 +344,10 @@ public class GtnGrossData implements Serializable {
 	
 	private int isPreTaxDeductionApplied = 0;
 	
+	private BigDecimal nonTaxableSDIGrossValue = BigDecimal.ZERO;
+	
+	private BigDecimal nonTaxableSDIGrossSupplementalValue = BigDecimal.ZERO;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2217,5 +2221,21 @@ public class GtnGrossData implements Serializable {
 	public void setIsPreTaxDeductionApplied(int isPreTaxDeductionApplied) {
 		this.isPreTaxDeductionApplied = isPreTaxDeductionApplied;
 	}
+	public BigDecimal getNonTaxableSDIGrossValue() {
+		return nonTaxableSDIGrossValue;
+	}
+
+	public void setNonTaxableSDIGrossValue(BigDecimal nonTaxableSDIGrossValue) {
+		this.nonTaxableSDIGrossValue = nonTaxableSDIGrossValue;
+	}
+
+	public BigDecimal getNonTaxableSDIGrossSupplementalValue() {
+		return nonTaxableSDIGrossSupplementalValue;
+	}
+
+	public void setNonTaxableSDIGrossSupplementalValue(BigDecimal nonTaxableSDIGrossSupplementalValue) {
+		this.nonTaxableSDIGrossSupplementalValue = nonTaxableSDIGrossSupplementalValue;
+	}
+	
 	
 }
