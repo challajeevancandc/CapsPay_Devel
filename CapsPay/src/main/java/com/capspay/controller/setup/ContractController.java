@@ -18,6 +18,7 @@ import com.capspay.dto.combo.ContractTypeComboDto;
 import com.capspay.dto.setup.ContractDto;
 import com.capspay.service.setup.ContractService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.StringUtils;
 
 /**
  * 
@@ -49,6 +50,7 @@ public class ContractController extends ErrorHandlingController {
 		logger.info("ContractController -> saveOrUpdateContract");
 		try {
 			contractDto = encodeClass(ContractDto.class, contractDto);
+			contractDto.setDescription(StringUtils.htmlspecialcharsDecode(contractDto.getDescription()));
 			contractDto = this.contractService.saveOrUpdateContract(contractDto);
 			if (contractDto.getUpdateCount() == -1) {
 				contractDto.setMessage("The contract already exists in the contract list - can not add.");
