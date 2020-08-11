@@ -2810,11 +2810,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				me.lookupReference('tbReceivedByCapsBtn').show();
 				me.lookupReference('tbReOpenBatchBtn').show();
 				me.lookupReference('reviewBatchBtn').show();
+				
+				if (batchInformation.batchType 
+						&& (batchInformation.batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+						|| me.isPensionAdjustment == 1)) {
+					me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
+				}
 			}
 			me.lookupReference('refreshBtn').show();
 			if (hasPreInvPriv) {
 				me.lookupReference('tbPreInvoiceBtn').show();
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
+				if (batchInformation.batchType 
+						&& (batchInformation.batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+						|| me.isPensionAdjustment == 1)) {
+					me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
+				}
 			}
 			if (showEmployeeButton) {
 				me.lookupReference('tbEmployeeBtn').show();
@@ -2948,6 +2959,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	checkIsUserAuthorized : function() {
 		var me = this;
 		var batchStatus = Helper.getCurrentBatchData().batchStatus;
+		var batchType = Helper.getCurrentBatchData().batchType;
 		if (!Permission.isUserAuthorized("PcWorkBatch", null)) {
 			me.lookupReference('newTimecardBtn').hide();
 			me.lookupReference('newHourcardBtn').hide();
@@ -2991,6 +3003,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (batchStatus == "Approved" && Permission.isUserAuthorized("PcWorkBatch", null) && Permission.isUserAuthorized("PcWorkBatchPreInv", null) && !Helper.isClientUser()) {
 			me.lookupReference('tbPreInvoiceBtn').show();
 			me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
+			if (batchType
+					&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+					|| me.isPensionAdjustment == 1)) {
+				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
+			} else {
+				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Pre-Invoice Batch');
+			}
 		} else {
 			me.lookupReference('tbPreInvoiceBtn').hide();
 			if((batchStatus == 'Open' || batchStatus == 'InReview' ||  batchStatus == 'Submitted') 
@@ -2998,6 +3017,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					&& Permission.isUserAuthorized("PcWorkBatch", null) 
 					&& (Permission.isUserAuthorized("PcWorkBatchPreInv", null) || Permission.getIsMasterAdmin()) ) {
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').show();
+				if (batchType
+						&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+						|| me.isPensionAdjustment == 1)) {
+					me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Invoice Batch');
+				} else {
+					me.lookupReference('tbApproveOrPreInvoiceBatchBtn').setText('Approve/Pre-Invoice Batch');
+				}
 			} else {
 				me.lookupReference('tbApproveOrPreInvoiceBatchBtn').hide();
 			}
