@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 		fieldLabel : 'Description',
 		allowBlank : false,
 		name : 'description',
-		vtype : 'spaceNotAllowed',
+		vtype : 'alphaNemericWithSpecialChar',
 		reference : 'description'
 	}, {
 		xtype : 'panel',
