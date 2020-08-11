@@ -252,6 +252,16 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	fetchWorkListDetails : function() {
 		var me = this;
 		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
+		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
+			currentForm.toDueDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
+			//past 12 months from current date
+			var d = new Date();
+			d.setMonth(d.getMonth() - 12);
+			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
+			me.lookupReference('dspSearchMessage').setValue("<span><b> (Search results data from last 12 months to current date only)</span>");
+		} else {
+			me.lookupReference('dspSearchMessage').setValue();
+		}
 		var workListStore = me.getStore('workListDetails');
 		workListStore.getProxy().setExtraParams({
 			'eorId' : Helper.getEorId(),
@@ -412,6 +422,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	onExportExcelBtnClick : function() {
 		var me = this;
 		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
+		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
+			currentForm.toDueDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
+			//past 12 months from current date
+			var d = new Date();
+			d.setMonth(d.getMonth() - 12);
+			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
+		}
 		var workListStore = me.getStore('workListDetails');
 		if (workListStore.getCount() > 0) {
 			var paramsObject = {
