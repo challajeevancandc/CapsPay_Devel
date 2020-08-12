@@ -692,4 +692,10 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		String msg = sessionTemplate.selectOne("eorEmployeeSqlMap.directDepositValidations",ssn);
 		return msg;
 	}
+	
+	@Override
+    public void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeDirectDepositData");
+		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeDirectDepositData", eorEmployeeDirectDepositDto);
+	}
 }
