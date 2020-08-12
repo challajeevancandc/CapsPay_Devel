@@ -3209,7 +3209,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				// Helper.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', me.consolidateInvoice);
 				Ext.Msg.show({
 					title : 'Confirm',
-					msg : 'Are you sure you want to unconsolidate this row?',
+					msg : 'Are you sure you want to unconsolidate this batch?',
 					buttons : Ext.Msg.YESNO,
 					icon : Ext.Msg.QUESTION,
 					fn : function(btn) {
@@ -3345,6 +3345,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 		
 	},
+
 	reloadGrid : function(grid, form) {
 		grid.getStore().load();
 	}
