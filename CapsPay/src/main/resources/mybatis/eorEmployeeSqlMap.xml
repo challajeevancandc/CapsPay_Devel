@@ -999,7 +999,7 @@
 		       msg
 		FROM
 		(
-		    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
+		    SELECT 'You have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
 		    FROM CapsPay.Eo_Eor_Employee_Master empm
 		        JOIN CapsPay.Eo_Eor_Employee emp
 		            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
@@ -1014,7 +1014,7 @@
 		             empm.Last_Name
 		    HAVING <![CDATA[COUNT(DISTINCT pay.Split_By) > 1]]>
 		    UNION ALL
-		    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
+		    SELECT 'You have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
 		    FROM CapsPay.Eo_Eor_Employee_Master empm
 		        JOIN CapsPay.Eo_Eor_Employee emp
 		            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
@@ -1031,5 +1031,23 @@
 		    HAVING <![CDATA[COUNT(pay.Eor_Employee_Payment_Id) > 3]]>
 		) AS a;
     </select>
+    
+    <update id="deleteEorEmployeeDirectDepositData" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
+    	UPDATE Capspay.Eo_Eor_Employee_Payment
+		SET    Is_Deleted = 1,
+		       Update_Count = pay.Update_Count + 1,
+		       Updated_On = GETDATE(),
+		       Updated_By = #{updateUser}
+		FROM   Capspay.Eo_Eor_Employee_Master emp_m
+		       JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+		                                           AND emp.Is_Deleted = 0
+		       JOIN CapsPay.Eo_Eor_Employee_Payment pay ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+		WHERE  pay.Is_Deleted = 0
+		       AND emp_m.SSN = #{ssn}
+		       AND pay.Bank_Name = #{bankName}
+		       AND pay.Bank_Route = #{bankRoute}
+		       AND pay.Bank_Acct = #{bankAccount}
+		       AND pay.Acct_Type = #{accountType};
+    </update>
 </mapper>
 

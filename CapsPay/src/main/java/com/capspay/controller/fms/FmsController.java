@@ -50,51 +50,73 @@ public class FmsController extends ErrorHandlingController {
 			
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			
-			String ddMsg = eorEmployeeService.directDepositValidations(ssn);
+			String ddMesssage = eorEmployeeService.directDepositValidations(ssn);
 			String errorMessage = null;
 			
-			if (ddMsg != null) {
-				return ddMsg;
+			if (ddMesssage != null) {
+				throw new Exception(ddMesssage);
 			}
-			
-			List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(ssn);
-			
-			if (!eorEmployeeDDDetails.isEmpty()) {
-				Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
-				List<Integer> payId = null;
-				for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
-					if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
-						payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
-					} else {
-						payId = new ArrayList<Integer>();
-					}				
-					payId.add(directDepositDto.getEorEmployeePaymentId());
-					eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
+			List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
+			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
+				if (ddSortDto.getDeleted() == 0) {
+					sortEorEmployeeDirectDepositList.add(ddSortDto);
+				} else {
+					//deleting DD data
+					eorEmployeeService.deleteEorEmployeeDirectDepositData(ddSortDto);
 				}
+			}
+			if (!sortEorEmployeeDirectDepositList.isEmpty()) {
+				List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(ssn);
 				
-				List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
-				
-		        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
-				while (itr.hasNext()) {
-		            Map.Entry<Integer, List<Integer>> entry = itr.next();
-					List<Integer> eorEmployeePaymentIds = entry.getValue();
-					for (int i = 0; i < eorEmployeeDirectDepositDto.size(); i++) {
-						EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
-						BeanUtils.copyProperties(eorEmployeeDirectDepositDto.get(i), eorEmployeeDirectDeposit);
-						eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
-						if (eorEmployeePaymentIds.size() == i+1) {
-							eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+				if (!eorEmployeeDDDetails.isEmpty()) {
+					Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
+					List<Integer> payId = null;
+					for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
+						if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
+							payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
 						} else {
-							eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
+							payId = new ArrayList<Integer>();
 						}
-						eorEmployeeDirectDeposit.setIsFMSRequest(1);
-						fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+						payId.add(directDepositDto.getEorEmployeePaymentId());
+						eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
 					}
+					
+					List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
+					
+			        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
+					while (itr.hasNext()) {
+			            Map.Entry<Integer, List<Integer>> entry = itr.next();
+						List<Integer> eorEmployeePaymentIds = entry.getValue();
+						for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
+							EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
+							BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
+							eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
+							if (eorEmployeePaymentIds.size() == 3) {
+								eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+							} else if (eorEmployeePaymentIds.size() == 2) {
+								if (i >= 2) {
+									eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
+								} else {
+									eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+								}
+							} else if (eorEmployeePaymentIds.size() == 1) {
+								if (i >= 1) {
+									eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
+								} else {
+									eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
+								}
+							}
+							eorEmployeeDirectDeposit.setIsFMSRequest(1);
+							fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+						}
+					}
+					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
+					errorMessage = "Direct Deposit information updated successfully";
+				} else {
+					throw new Exception("Fail, Employee with SSN "+ssn+" not found");
 				}
-				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
-				errorMessage = "Success";
 			} else {
-				errorMessage = "Fail, Employee with SSN "+ssn+" not found";
+				errorMessage = "Direct Deposit information updated successfully";
 			}
 			return errorMessage;
 		} catch (Exception e) {

@@ -1859,4 +1859,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+	
+	@Override
+	public void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> deleteEorEmployeeDirectDepositData");
+		try {
+			eorEmployeeDao.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
