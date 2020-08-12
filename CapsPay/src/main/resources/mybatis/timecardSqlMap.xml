@@ -182,11 +182,17 @@
 			        
       </update>
       
-      <select id="rejectEtcBatch" parameterType = "java.util.Map" resultType="com.capspay.dto.projects.ETCProjectAdminDataDto">
-      
-      EXEC CAPSPAY.usp_reject_etc_batch #{batchId}, #{updateUser};
-	   	 
-  	</select>
+       <update id="rejectEtcBatch" parameterType = "java.util.Map">
+	   	  
+	   	   UPDATE  CapsPay.pa_batch
+			SET     batch_status = 'Submitted',
+				    is_rxd_from_client = 0,
+			        updated_on = GETDATE(),
+			        updated_by = #{updateUser},
+			        is_reviewed = 0
+			WHERE   batch_id = #{batchId}
+			        AND batch_status NOT IN ( 'Invoiced' ); 
+  	</update>
   	
   	<update id="reviewBatch" parameterType = "java.util.Map">
   	
