@@ -36,6 +36,9 @@ import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.eor.InvoiceService;
+
+import com.capspay.service.batch.TimecardService;
+
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
@@ -81,8 +84,10 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	Environment environment;
-	
 
+	@Autowired
+	TimecardService timecardService;
+	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
@@ -402,6 +407,29 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 	}
+	
+	@RequestMapping(value = "/gtnController/approveOrPreinvoice", method = RequestMethod.GET)
+	@ResponseBody
+	public PreInvoiceAuditDto approveOrPreinvoiceBatchTimecards(Long batchId, String action, Integer userId) throws Exception {
+		logger.info("TimecardController -> approveOrPreinvoice");
+		String batchStatus = timecardService.getBatchStatus(batchId);
+		List<String> errors = null;
+		if(batchStatus != null && batchStatus.equals("Approved")) {
+			logger.info("Batch already approved skipping Approve process");
+		} else {
+			errors = timecardService.approveBatch(batchId, userId);
+		}
+		PreInvoiceAuditDto preInvoice = null;
+		if(errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
+			preInvoice = this.performPreInvoice(batchId, userId);
+		} else {
+			preInvoice = new PreInvoiceAuditDto();
+			preInvoice.setErrorList(errors);
+		}
+		
+		return preInvoice;
+	}
+	
 	
 	
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")

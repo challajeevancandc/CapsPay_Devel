@@ -5,6 +5,9 @@ import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.utils.ApplicationConstants;
+
+
 /**
  * @author apuppala
  *
@@ -88,7 +91,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer clientParentOrgId;
 	private Integer clientParentId;
 	private String jobId;
-	
+
+	private List<String> errorList;
 	private int isSubmitReport = 0;
 	private Long invoiceNumber;
 	
@@ -638,6 +642,13 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.jobId = jobId;
 	}
 
+	public List<String> getErrorList() {
+		return errorList;
+	}
+
+	public void setErrorList(List<String> errorList) {
+		this.errorList = errorList;
+	}
 
 	public int getIsSubmitReport() {
 		return isSubmitReport;
