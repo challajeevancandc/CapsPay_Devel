@@ -5192,6 +5192,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'TWO_JOBS':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
+				case 'YOUTH_EXEMPTION':
+					fields = me.createRadioField(paramsList[i], i);
+					break;
 				//Params for Detroit Income Tax
 				case 'SELFEXEMPTION':
 					fields = me.createNumberFieldForDetriot(paramsList[i], i);
