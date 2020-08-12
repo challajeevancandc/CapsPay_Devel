@@ -92,8 +92,8 @@ VALUES
   1,      -- Is_State - bit
   0,      -- Is_Local - bit
   1,      -- Is_Symmetry - bit
-  1,      -- Is_Rate_Available - bit
-  1,      -- Is_Exclude_Billing - bit
+  0,      -- Is_Rate_Available - bit
+  0,      -- Is_Exclude_Billing - bit
   0,      -- Is_Exclude_Eor - bit
   330,         -- Sort_Order - smallint
   '4270-00-00',        -- Rev_Gl_Acct - varchar(30)
