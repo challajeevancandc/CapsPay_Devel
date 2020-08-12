@@ -2027,8 +2027,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_CAROLINA_SUI_ADMIN_CONTINGENCY_ASSESSMENT_TAX, new Rate(0), false);		
 				break;
 			case "46":
-				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_EMPLOYER_INVESTMENT_FEE_TAX, new Rate(0), false);	//Rate is EOR specific
-				ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_TRUST_FUND_FEE, new Rate(0), false);	//Rate is EOR specific
+				if (localTaxCode.equals("-000-0000-ER_SUTA_SC-033")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_EMPLOYER_INVESTMENT_FEE_TAX, new Rate(0), false);	//Rate is EOR specific
+				} else if (localTaxCode.equals("-000-0000-ER_SUTA_SC-044")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_TRUST_FUND_FEE, new Rate(0), false);	//Rate is EOR specific
+				} else if (localTaxCode.equals("-000-0000-ER_SUTA_SC-058")) {
+					ste.setUnemploymentSurcharge(stateCode + DEFAULT_TAX_CODE, SurchargeTaxType.SOUTH_DAKOTA_ADMINISTRATIVE_FEE, new Rate(0), false);	//Rate is Admin Fee
+				}
 				break;
 			case "53":
 				if (localTaxCode.equals("-000-0000-ER_SUTA_SC-052")) {
