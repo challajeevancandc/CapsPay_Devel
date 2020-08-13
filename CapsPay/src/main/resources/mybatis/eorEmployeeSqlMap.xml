@@ -1052,7 +1052,7 @@
 		       AND emp.Status = 'A';
     </update>
     
-    <update id="updateEorEmployeeDirectDepositFlag" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
+    <update id="updateEorEmployeeDirectDepositFlagForFMS" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
     	UPDATE emp
 		SET    is_direct_deposit = #{isDirectDeposit},
 		       updated_on = GETDATE(),
