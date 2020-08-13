@@ -697,5 +697,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     public void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) {
 		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeDirectDepositData");
 		sessionTemplate.update("eorEmployeeSqlMap.deleteEorEmployeeDirectDepositData", eorEmployeeDirectDepositDto);
+		logger.info("EorEmployeeDaoImpl -> updateEorEmployeeDirectDepositFlag");
+		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlag", eorEmployeeDirectDepositDto);
 	}
 }
