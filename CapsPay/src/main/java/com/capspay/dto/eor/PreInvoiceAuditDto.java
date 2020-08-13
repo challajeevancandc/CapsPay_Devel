@@ -88,6 +88,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer clientParentId;
 	private String jobId;
 	
+	private int isSubmitReport = 0;
 	
 	
 	
@@ -635,5 +636,13 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.jobId = jobId;
 	}
 
+
+	public int getIsSubmitReport() {
+		return isSubmitReport;
+	}
+
+	public void setIsSubmitReport(int isSubmitReport) {
+		this.isSubmitReport = isSubmitReport;
+	}
 	
 }
