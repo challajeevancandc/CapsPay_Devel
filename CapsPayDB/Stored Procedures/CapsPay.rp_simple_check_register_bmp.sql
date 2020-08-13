@@ -83,6 +83,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
         DROP TABLE #tmp_min_max_work_dates
 
+      IF OBJECT_ID('tempdb..#tmp_bank_id') IS NOT NULL
+        DROP TABLE #tmp_bank_id
+
       ----------------------------------------------------------------------------------------------------
       CREATE TABLE #tmpscrkeys
         (
@@ -496,7 +499,7 @@ AS
       --  ---------------------
       --  Gross Pay by pay_sheet
       --  ---------------------
-      SELECT     #tmpscrkeysps.pay_sheet_id,
+      SELECT     tcg.pay_sheet_id,
                  isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0) AS Is_negative,
                  NULL AS union_id,
                  MIN(CASE
@@ -533,8 +536,7 @@ AS
                      END) AS Corp_gross,
                  SUM(isnull(Tcg.pay_amount, 0)) AS Total_gross
       INTO       #tmpscrgross
-      FROM       #tmpscrkeysps
-      INNER JOIN #tmp_gross_lines tcg ON #tmpscrkeysps.pay_sheet_coalesced_id = Tcg.pay_sheet_id
+      FROM       #tmp_gross_lines tcg
       INNER JOIN Capspay.Tc_Timecard_Header tch ON Tcg.Timecard_Header_Id = Tch.Timecard_Header_Id
                                                    AND Tch.is_deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
@@ -544,7 +546,7 @@ AS
       LEFT JOIN  Capspay.Ax_Union_Local un ON Tcg.union_local_id = Un.union_local_id
                                               AND Un.is_deleted = 0
       GROUP      BY
-        #tmpscrkeysps.pay_sheet_id,
+        tcg.pay_sheet_id,
         isnull(iif(Tcg.is_void_check > Tcg.is_negative_adjustment, Tcg.is_void_check, Tcg.is_negative_adjustment), 0)
 
       CREATE INDEX Ix_tmpscrgross_pay_sheet_id_is_negative
@@ -753,7 +755,7 @@ AS
       FROM   #tmpscrchkdep
       WHERE  is_reissue = 0
               OR (is_reissue = 1
-                  AND payment_status != 'V')
+                  AND ISNULL(payment_status,0) != 'V')
       GROUP  BY
         #tmpscrchkdep.pay_sheet_id,
         CASE
@@ -1176,6 +1178,24 @@ AS
 
       IF OBJECT_ID('tempdb..#tmpWD') IS NOT NULL
         DROP TABLE #tmpwd
+
+      IF OBJECT_ID('tempdb..#tmpWD') IS NOT NULL
+        DROP TABLE #tmpwd
+
+      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
+        DROP TABLE #tmp_client_id
+
+      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
+        DROP TABLE #tmp_project_id
+
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#tmp_min_max_work_dates') IS NOT NULL
+        DROP TABLE #tmp_min_max_work_dates
+
+      IF OBJECT_ID('tempdb..#tmp_bank_id') IS NOT NULL
+        DROP TABLE #tmp_bank_id
   ----------------------------------------------------------------------------------------------------
   END
 
