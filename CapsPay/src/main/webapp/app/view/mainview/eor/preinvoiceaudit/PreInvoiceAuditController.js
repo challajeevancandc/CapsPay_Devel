@@ -1224,16 +1224,19 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var me = this;
 		var preInvoiceStore = me.getStore('preInvoiceGroupList');
 		var preInvoiceAuditList ="";
-		for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
-			var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-			if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
-				if(preInvoiceAuditList == ""){
-					preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-				} else {
-					preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+		if(preInvoiceStore) {
+			for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
+				var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
+				if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
+					if(preInvoiceAuditList == ""){
+						preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+					} else {
+						preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+					}
 				}
 			}
 		}
+		
 		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
 			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
 			var store = me.getStore('preInvoiceGroupList');
