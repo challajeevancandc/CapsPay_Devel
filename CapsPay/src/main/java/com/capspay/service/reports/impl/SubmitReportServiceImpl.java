@@ -278,6 +278,26 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (mainReport == null) {
 			results.put("ERROR", "Report not found.");
 			return results;
+		} else if (mainReport.getReportCode().equals("TJ_INVPACKET")) {
+			//#9586 Invoice Packet report generation for submit report
+			PreInvoiceAuditDto auditDto = new PreInvoiceAuditDto();
+			auditDto.setIsSubmitReport(1);
+			if (parameters.get("pInvoice_Group") != null) {
+				auditDto.setInvoiceGroupId(Long.parseLong(parameters.get("pInvoiceGroup_from")));
+			}
+			if (parameters.get("pReport_Group") != null) {
+				auditDto.setReportGroupId(Integer.parseInt(parameters.get("pReport_Group")));
+			}
+			auditDto.setUserId(parameters.get("pUserId"));
+			auditDto = this.generateReports(auditDto, true);
+			if (!auditDto.getErrorMessage().isEmpty()) {
+				results.put("ERROR", auditDto.getErrorMessage());
+				return results;
+			}
+			results.put("reportAuditId", auditDto.getReportAuditId().toString());
+			results.put("userId", auditDto.getUserId());
+			results.put("reportSubmitType", parameters.get("reportSubmitType"));
+			return results;
 		}
 
 		// EorExport directory -
@@ -1688,6 +1708,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "StartInvoiceReports");
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
+		if (invoiceGroup == null) {
+			preInvoiceAudit.setErrorMessage("You must input valid Invoice Group Id");
+			return preInvoiceAudit;
+		}
 		Integer eorId = preInvoiceAudit.getEorId();
 		int isFinalize = 0;
 		boolean isEdit = invoiceGroup.getIsFinalized()==1?false:true;
@@ -2044,12 +2068,22 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
 						
 						logger.info("invoiceGroupId : " + invoiceGroupId);
-						collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
+						if (preInvoiceAudit.getIsSubmitReport() == 0) {
+							collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
+						} else {
+							//#9586 Invoice Packet report - save submit audit report to get audit id
+							SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
+							BeanUtils.copyProperties(reportAudit, collatedAuditRow);
+							reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+							collatedAuditRow.setReportAuditId(reportAudit.getReportAuditId());
+						}
 						
 						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
 						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
 						
-						gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
+						if (preInvoiceAudit.getIsSubmitReport() == 0) {
+							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
+						}
 					
 						try {
 							// Client disk export 

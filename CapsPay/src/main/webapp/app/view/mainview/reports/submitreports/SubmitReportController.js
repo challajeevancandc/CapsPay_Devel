@@ -1842,6 +1842,8 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReportController',
 						};
 						me.sendAjaxRequestforDisplayReport('submitReportController/displaySubmitReport', param);
 						Ext.MessageBox.hide();
+					} else if (result.ERROR != undefined) {
+						Helper.showMessage('Error', result.ERROR, null, Ext.MessageBox.ERROR);
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
