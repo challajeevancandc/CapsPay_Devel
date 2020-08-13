@@ -113,12 +113,12 @@ AS
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
                    AND coor.Coordinator_Type = 'M'
                    AND (@P_From_Due_Date IS NULL
-						OR pb.Is_Internal_Use = 0 
-						OR pb.Is_Etc_Batch = 1
+						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
+						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)
                         OR pb.Due_Date >= @P_From_Due_Date )
                    AND (@P_To_Due_Date IS NULL
-						OR pb.Is_Internal_Use = 0 
-						OR pb.Is_Etc_Batch = 1
+						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
+						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)
                         OR pb.Due_Date <= @P_To_Due_Date )
                    AND (@P_Batch_Status IS NULL
                         OR @P_Batch_Status = CASE WHEN ig.Is_Finalized IS NULL THEN
