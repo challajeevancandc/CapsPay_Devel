@@ -1781,15 +1781,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var preInvoiceStore = me.getStore('invoiceList');
 		var preInvoiceAuditList ="";
-		for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
-			var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-			if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 
-					|| invoiceStatus.toUpperCase() == 'RUNNING' 
-						|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1){
-				if(preInvoiceAuditList == ""){
-					preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-				} else {
-					preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+		if(preInvoiceStore) {
+			for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
+				var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
+				if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 
+						|| invoiceStatus.toUpperCase() == 'RUNNING' 
+							|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1){
+					if(preInvoiceAuditList == ""){
+						preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+					} else {
+						preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+					}
 				}
 			}
 		}
@@ -1806,12 +1808,23 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
 					if(ddEffectiveDate){
 						store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
+						var invoice = Ext.create('CapsPay.model.eor.Invoice');
+						var invStore = me.fetchInvoiceTotalData(invoiceGrpId);
+						if(invStore.data && invStore.data.length > 0) {
+							Ext.apply(invoice.data, invStore.data[0]);
+							store.removeAt(index);
+							store.insert(index, invoice);
+							store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+						}
 					}
 					store.getAt(index).commit();
+					
 					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 					   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
 						me.enableDisbleAfterTriggerFinish();
-						me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
+						if(selectRecord.getData() && selectRecord.getData() != null && selectRecord.getData().batchList){
+							me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
+						}
 					}
 				}
 			}
@@ -1850,6 +1863,61 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		}
+	},
+	
+	fetchInvoiceTotalData : function(invoiceGroupId){
+		var me = this;
+		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var paramsObject = {
+				eorId : eorId,
+				invoiceGroupId : invoiceGroupId,
+				invoiceNumber : currentForm.invoiceNumber,
+				batchId : currentForm.batchId > 0 ? currentForm.batchId : null,
+				officeId : currentForm.officeId == 0 ? null : currentForm.officeId,// need to add static data - all offices
+				clientId : currentForm.isFromAllClients ? null : clienHeaderId,
+				projectId : currentForm.isFromAllProjects ? null : projectHeaderId,
+				batchType : currentForm.batchType ? currentForm.batchType : null,
+				status : currentForm.status ? currentForm.status : null,
+				showActive : currentForm.showActive,
+				loginUserId : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
+				searchStartDate : currentForm.fromPayDate,
+				searchEndDate : currentForm.toPayDate,
+				page: 1,
+				startIndex: 0,
+				pageSize: 200
+		};
+		var statusResponse = null;
+		Ext.Ajax.request({
+			url : 'invoiceController/getInvoiceList',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					statusResponse = Ext.util.JSON.decode(response.responseText)
+					return statusResponse;
+				} catch (ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+		return statusResponse;
+	
 	}
+	
     
 });
