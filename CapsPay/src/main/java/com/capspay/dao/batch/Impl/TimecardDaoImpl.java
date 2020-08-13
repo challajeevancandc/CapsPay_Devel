@@ -303,21 +303,22 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("timecardSqlMap.rejectEtcBatch", params);
+		Connection con = getEtcDBConnection(environment);
+		return getProjectAdminDataDtoList(batchId,con);
+	}
+	
+	private List<ETCProjectAdminDataDto> getProjectAdminDataDtoList(Long batchId, Connection con) {
 		List<ETCProjectAdminDataDto> projectdto = new ArrayList<ETCProjectAdminDataDto>();
-		Map<String, String> map = new HashMap<String, String>();
-		map.put("JDBC_DRIVER", environment.getProperty("JDBC_DRIVER"));
-		map.put("DB_URL", environment.getProperty("DB_URL"));
-		map.put("USER", environment.getProperty("USER"));
-		map.put("PASS", environment.getProperty("PASS"));
-		Connection con = getEtcDBConnection(map);
-		String sql1 = null;
+		StringBuilder sb = new StringBuilder();
 		try {
+			//update ETC Batch Status
 			Statement stmt = con.createStatement();
 			String sql = "UPDATE Batch\r\n" + 
 					" SET BatchStatus = 'Open'\r\n" + 
 					" WHERE CapsPayBatchID = "+batchId;
 			stmt.executeUpdate(sql);
-				sql1 = "SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress,"
+			//get project admin and timecard approver emails 
+				sb.append("SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress,"
 						+ "case when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLDEV01.CAPSOP.LOCAL'"+" then 'in DEV' "
 						+ "when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLQA01.CAPSOP.LOCAL'"+" then 'in QA' "
 						+ "when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLSTG01.CAPSOP.LOCAL'"+" then 'in STAGE' else '' end as subject \r\n" + 
@@ -341,9 +342,9 @@ public class TimecardDaoImpl implements TimecardDao {
 						" JOIN Batch batch \r\n" + 
 						" ON batch.ProjectID = tar.ProjectID \r\n" + 
 						" WHERE  batch.CapsPayBatchID = " + batchId +
-						" AND ee.IsDeleted = 0 ";
+						" AND ee.IsDeleted = 0 ");
 			Statement stmt1 = con.createStatement();
-			ResultSet rs =stmt1.executeQuery(sql1);
+			ResultSet rs =stmt1.executeQuery(sb.toString());
 			while(rs.next()){
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
 				etcProjectAdminDataDto.setProjectadminemail(rs.getString("projectadminemail"));
@@ -353,21 +354,22 @@ public class TimecardDaoImpl implements TimecardDao {
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
+		}finally {
+			try {
+				con.close();
+			} catch (SQLException e) {
+				e.printStackTrace();
+			}
 		}
-		try{
-	         if(con!=null)
-	        	 con.close();
-	      }catch(SQLException se){
-	         se.printStackTrace();
-	      }
 		return projectdto;
 	}
-	
-	private static Connection getEtcDBConnection(Map<String, String> map) {
+
+	private static Connection getEtcDBConnection(Environment environment) {
 		Connection conn = null;
 		try {
-			Class.forName(map.get("JDBC_DRIVER"));
-			conn = DriverManager.getConnection(map.get("DB_URL"),map.get("USER"),map.get("PASS"));
+			Class.forName(environment.getProperty("JDBC_DRIVER"));
+			conn = DriverManager.getConnection(environment.getProperty("DB_URL"), environment.getProperty("USER"),
+					environment.getProperty("PASS"));
 			System.out.println(conn);
 		} catch (SQLException se) {
 			se.printStackTrace();
