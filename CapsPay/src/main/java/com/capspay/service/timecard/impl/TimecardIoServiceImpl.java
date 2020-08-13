@@ -898,8 +898,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						BeanUtils.copyProperties(detailProjectEmployeeOccupationDto, tcd);
 						detailProjectEmployeeOccupationDto.setEffectiveDate(tcd.getStartOfWeek());
 						detailProjectEmployeeOccupationDto.setRateUnits(crewTimecardDto.getRateUnit());
-						if (tcd.getHourlyPayRate() != null && tcd.getHourlyPayRate().intValue() > 0) {
-							detailProjectEmployeeOccupationDto.setPayRate(tcd.getHourlyPayRate());
+						if (tcd.getPayRate() != null && tcd.getPayRate().intValue() > 0) {
+							detailProjectEmployeeOccupationDto.setPayRate(tcd.getPayRate());
 						} else {
 							detailProjectEmployeeOccupationDto.setPayRate(crewTimecardDto.getNegotiationRate());
 						}
