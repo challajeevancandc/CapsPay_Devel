@@ -258,7 +258,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			var d = new Date();
 			d.setMonth(d.getMonth() - 6);
 			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
-			me.lookupReference('dspSearchMessage').setValue("<span><b> (Search results data from last 12 months to current date only)</span>");
+			me.lookupReference('dspSearchMessage').setValue("<span><b> (Search results data from last 6 months to current date only)</span>");
 		} else {
 			me.lookupReference('dspSearchMessage').setValue();
 		}
