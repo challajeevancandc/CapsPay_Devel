@@ -282,7 +282,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			PreInvoiceAuditDto auditDto = new PreInvoiceAuditDto();
 			auditDto.setIsSubmitReport(1);
 			if (parameters.get("pInvoice_Group") != null) {
-				auditDto.setInvoiceGroupId(Long.parseLong(parameters.get("pInvoiceGroup_from")));
+				auditDto.setInvoiceGroupId(Long.parseLong(parameters.get("pInvoice_Group")));
 			}
 			if (parameters.get("pReport_Group") != null) {
 				auditDto.setReportGroupId(Integer.parseInt(parameters.get("pReport_Group")));
