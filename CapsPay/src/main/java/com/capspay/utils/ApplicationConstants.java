@@ -107,4 +107,6 @@ public class ApplicationConstants {
 	public static final String CLIENT_BATCH_ENTRY="CLIENT_BATCH_ENTRY";
 	public static final String INVOICE="INVOICE";
 	public static final String ALL="ALL";
+	public static final String ETC_DB_ERROR="Unable to Connect ETC server";
+	
 }
