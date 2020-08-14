@@ -58,7 +58,7 @@ public interface TimecardDao {
 	
 	public Integer rejectBatch(Long batchId, Integer updateUser);
 	
-	public List<ETCProjectAdminDataDto> rejectEtcBatch(Long batchId, Integer updateUser);
+	public List<ETCProjectAdminDataDto> rejectEtcBatch(Long batchId, Integer updateUser) throws Exception;
 	
 	Integer getTimecardsWithNullEorEmployee(Long batchId);
 	

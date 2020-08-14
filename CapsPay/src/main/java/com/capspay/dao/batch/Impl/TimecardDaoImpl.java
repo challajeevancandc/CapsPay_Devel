@@ -11,11 +11,12 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import org.springframework.core.env.Environment;
+
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
@@ -297,54 +298,54 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<ETCProjectAdminDataDto> rejectEtcBatch(Long batchId, Integer updateUser) {
+	public List<ETCProjectAdminDataDto> rejectEtcBatch(Long batchId, Integer updateUser) throws Exception {
 		logger.info("TimecardDaoImpl -> reviewBatch");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("timecardSqlMap.rejectEtcBatch", params);
-		Connection con = getEtcDBConnection(environment);
-		return getProjectAdminDataDtoList(batchId,con);
+		return getProjectAdminDataDtoList(batchId);
 	}
 	
-	private List<ETCProjectAdminDataDto> getProjectAdminDataDtoList(Long batchId, Connection con) {
+	private List<ETCProjectAdminDataDto> getProjectAdminDataDtoList(Long batchId) throws Exception {
 		List<ETCProjectAdminDataDto> projectdto = new ArrayList<ETCProjectAdminDataDto>();
-		StringBuilder sb = new StringBuilder();
+		Connection con = getEtcDBConnection();
 		try {
 			//update ETC Batch Status
 			Statement stmt = con.createStatement();
-			String sql = "UPDATE Batch\r\n" + 
-					" SET BatchStatus = 'Open'\r\n" + 
-					" WHERE CapsPayBatchID = "+batchId;
-			stmt.executeUpdate(sql);
+			StringBuilder sbldr = new StringBuilder();
+			sbldr.append( " UPDATE Batch " );
+			sbldr.append( " SET BatchStatus = 'Open' " ); 
+			sbldr.append( " WHERE CapsPayBatchID = "+batchId);
+			stmt.executeUpdate(sbldr.toString());
 			//get project admin and timecard approver emails 
-				sb.append("SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress,"
-						+ "case when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLDEV01.CAPSOP.LOCAL'"+" then 'in DEV' "
-						+ "when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLQA01.CAPSOP.LOCAL'"+" then 'in QA' "
-						+ "when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLSTG01.CAPSOP.LOCAL'"+" then 'in STAGE' else '' end as subject \r\n" + 
-						" FROM Employee ee \r\n" + 
-						" JOIN EmployeeRole er \r\n" + 
-						" ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 \r\n" + 
-						" JOIN Batch batch \r\n" + 
-						" ON batch.ProjectID = er.ProjectID \r\n" + 
-						" WHERE  batch.CapsPayBatchID =" + batchId +
-						" AND er.Role = 'ProjectAdmin' \r\n" + 
-						" AND ee.IsDeleted = 0 \r\n" + 
-						" UNION ALL \r\n" + 
-						" SELECT DISTINCT ee.Email AS timecardapproveremail, \r\n" + 
-						" '' as ccaddress,"
-						+ "case when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLDEV01.CAPSOP.LOCAL'"+" then 'in DEV' "
-						+ "when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLQA01.CAPSOP.LOCAL'"+" then 'in QA' "
-						+ "when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLSTG01.CAPSOP.LOCAL'"+" then 'in STAGE' else '' end as subject \r\n" + 
-						" FROM Employee ee \r\n" + 
-						" JOIN TimecardApprover tar \r\n" + 
-						" ON tar.EmployeeId = ee.EmployeeID \r\n" + 
-						" JOIN Batch batch \r\n" + 
-						" ON batch.ProjectID = tar.ProjectID \r\n" + 
-						" WHERE  batch.CapsPayBatchID = " + batchId +
-						" AND ee.IsDeleted = 0 ");
-			Statement stmt1 = con.createStatement();
-			ResultSet rs =stmt1.executeQuery(sb.toString());
+			StringBuilder sb = new StringBuilder();
+				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress, " );
+				sb.append( " case when ").append("'").append(environment.getProperty("DB_SERVER")+"'"+"='BURSQLDEV01.CAPSOP.LOCAL'"+" then 'in DEV' " );
+				sb.append( " when ").append("'").append(environment.getProperty("DB_SERVER")+"'"+"='BURSQLQA01.CAPSOP.LOCAL'"+" then 'in QA' " );
+				sb.append( " when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLSTG01.CAPSOP.LOCAL'"+" then 'in STAGE' else '' end as subject " );
+				sb.append( " FROM Employee ee " );
+				sb.append( " JOIN EmployeeRole er " );
+				sb.append( " ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 " );
+				sb.append( " JOIN Batch batch " );
+				sb.append( " ON batch.ProjectID = er.ProjectID " );
+				sb.append( " WHERE  batch.CapsPayBatchID =" + batchId );
+				sb.append( " AND er.Role = 'ProjectAdmin' " );
+				sb.append( " AND ee.IsDeleted = 0 " );
+				sb.append( " UNION ALL " );
+				sb.append( " SELECT DISTINCT ee.Email AS timecardapproveremail, " );
+				sb.append( " '' as ccaddress," );
+				sb.append( " case when ").append("'").append(environment.getProperty("DB_SERVER")).append("'").append("='BURSQLDEV01.CAPSOP.LOCAL'").append(" then 'in DEV' " );
+				sb.append( " when ").append("'").append(environment.getProperty("DB_SERVER")).append("'").append("='BURSQLQA01.CAPSOP.LOCAL'").append(" then 'in QA' " );
+				sb.append( " when ").append("'").append(environment.getProperty("DB_SERVER")).append("'").append("='BURSQLSTG01.CAPSOP.LOCAL'").append(" then 'in STAGE' else '' end as subject " );
+				sb.append( " FROM Employee ee " );
+				sb.append( " JOIN TimecardApprover tar " );
+				sb.append( " ON tar.EmployeeId = ee.EmployeeID " );
+				sb.append( " JOIN Batch batch " );
+				sb.append( " ON batch.ProjectID = tar.ProjectID " );
+				sb.append( " WHERE  batch.CapsPayBatchID = " + batchId );
+				sb.append( " AND ee.IsDeleted = 0 ");
+			ResultSet rs =stmt.executeQuery(sb.toString());
 			while(rs.next()){
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
 				etcProjectAdminDataDto.setProjectadminemail(rs.getString("projectadminemail"));
@@ -354,9 +355,12 @@ public class TimecardDaoImpl implements TimecardDao {
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
+			throw e;
 		}finally {
 			try {
-				con.close();
+				if(con != null) {
+					con.close();
+				}
 			} catch (SQLException e) {
 				e.printStackTrace();
 			}
@@ -364,19 +368,16 @@ public class TimecardDaoImpl implements TimecardDao {
 		return projectdto;
 	}
 
-	private static Connection getEtcDBConnection(Environment environment) {
+	private  Connection getEtcDBConnection() throws Exception {
 		Connection conn = null;
 		try {
 			Class.forName(environment.getProperty("JDBC_DRIVER"));
 			conn = DriverManager.getConnection(environment.getProperty("DB_URL"), environment.getProperty("USER"),
 					environment.getProperty("PASS"));
 			System.out.println(conn);
-		} catch (SQLException se) {
-			se.printStackTrace();
-			System.out.println(se.getLocalizedMessage());
 		} catch (Exception e) {
 			e.printStackTrace();
-			System.out.println(e.getLocalizedMessage());
+			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
 		}
 		return conn;
 	}
