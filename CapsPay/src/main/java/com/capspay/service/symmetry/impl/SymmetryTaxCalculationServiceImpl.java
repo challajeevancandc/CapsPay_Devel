@@ -184,14 +184,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero()); // YTD
 				}
 				
-				if (locationStateCode.equals("41") && gtnData.getResStateCode().equals("41")) {
-					//Oregon Transit Tax - Ticket# 5285
-					ste.setStateTransitParameters(locationGrossDetail.getLocationCode(), new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
-//					ste.getStateTransitSupplementalCalc(TAX_CODE_OR_TRANSIT);
-//					ste.getStateTransitCalc(TAX_CODE_OR_TRANSIT);
-				} else if (locationStateCode.equals("41")) {
-					ste.setStateTransitParameters(locationGrossDetail.getLocationCode(), new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
-				}
 				if (locationStateCode.equals("26")) {
 					// TODO: add muni code
 					// ste.setStateMiscellaneousParameters(locationGrossDetail.getLocationCode(), "PREDOMINANT_CITY", locationGrossDetail.getLocationCode().substring(locationGrossDetail.getLocationCode().lastIndexOf("-") + 1));
@@ -1915,7 +1907,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		} else {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);	
 		}
-		
+		boolean isResState = stateGrossDto.getStateCode().equals(gtnData.getResStateCode());
 		BigDecimal stateWages = stateGrossDto.getStateWages();
 		
 		if (isSupplementalPay) {
@@ -1937,6 +1929,15 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			sutaState = gtnData.getResStateCode();
 		}
 		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, sutaState)), gtnData.getIsExemptSuta() == 1);
+		
+		/* #9474 Calculate OR Transit Tax */
+		if ((stateGrossDto.getStateCode().equals("41") && gtnData.getResStateCode().equals("41")) || isResState) {
+			ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
+		} else if (stateGrossDto.getStateCode().equals("41")) {
+			ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
+		} else if (gtnData.getResStateCode().equals("41")) {
+			ste.setStateTransitParameters(gtnData.getResStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
+		}
 	}
 	
 	// Load SUTA SurCharge.
