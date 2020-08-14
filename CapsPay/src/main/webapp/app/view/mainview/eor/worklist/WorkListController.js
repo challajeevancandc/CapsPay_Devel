@@ -300,6 +300,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		store.removeAll();
 		me.clientSearch = false;
 		me.lookupReference('panelWorkListSearch').reset();
+		me.lookupReference('dspSearchMessage').setValue();
 		me.lookupReference('dspTotalTimecards').setValue(0);
 		me.lookupReference('dspTotalBatches').setValue(0);
 		me.lookupReference('dspTotalGross').setValue(0.00);
