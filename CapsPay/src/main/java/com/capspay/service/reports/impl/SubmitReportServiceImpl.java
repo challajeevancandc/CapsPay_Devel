@@ -289,7 +289,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			auditDto.setUserId(parameters.get("pUserId"));
 			auditDto = this.generateReports(auditDto, true);
-			if (!auditDto.getErrorMessage().isEmpty()) {
+			if (auditDto.getErrorMessage() != null && !auditDto.getErrorMessage().isEmpty()) {
 				results.put("ERROR", auditDto.getErrorMessage());
 				return results;
 			}
