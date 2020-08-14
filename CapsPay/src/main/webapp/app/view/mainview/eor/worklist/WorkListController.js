@@ -256,7 +256,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			currentForm.toDueDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
 			//past 12 months from current date
 			var d = new Date();
-			d.setMonth(d.getMonth() - 12);
+			d.setMonth(d.getMonth() - 6);
 			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
 			me.lookupReference('dspSearchMessage').setValue("<span><b> (Search results data from last 12 months to current date only)</span>");
 		} else {
@@ -426,7 +426,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			currentForm.toDueDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
 			//past 12 months from current date
 			var d = new Date();
-			d.setMonth(d.getMonth() - 12);
+			d.setMonth(d.getMonth() - 6);
 			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
 		}
 		var workListStore = me.getStore('workListDetails');
