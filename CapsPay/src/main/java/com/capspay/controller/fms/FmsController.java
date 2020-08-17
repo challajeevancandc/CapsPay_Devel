@@ -108,6 +108,10 @@ public class FmsController extends ErrorHandlingController {
 							}
 							eorEmployeeDirectDeposit.setIsFMSRequest(1);
 							fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+							String existingSSN = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeeDirectDeposit.getEorEmployeePaymentId(), eorEmployeeDirectDeposit.getBankAccount(), eorEmployeeDirectDeposit.getSsn());
+							if (!StringUtils.isEmpty(existingSSN)) {
+								throw new Exception("Bank Account is already used with another SSN ");
+							}
 						}
 					}
 					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
