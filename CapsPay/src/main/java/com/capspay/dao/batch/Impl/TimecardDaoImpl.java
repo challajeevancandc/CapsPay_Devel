@@ -371,13 +371,15 @@ public class TimecardDaoImpl implements TimecardDao {
 	private  Connection getEtcDBConnection() throws Exception {
 		Connection conn = null;
 		try {
-			Class.forName(environment.getProperty("JDBC_DRIVER"));
-			conn = DriverManager.getConnection(environment.getProperty("DB_URL"), environment.getProperty("USER"),
-					environment.getProperty("PASS"));
 			System.out.println(environment.getProperty("JDBC_DRIVER"));
 			System.out.println(environment.getProperty("DB_URL"));
 			System.out.println(environment.getProperty("USER"));
 			System.out.println(environment.getProperty("PASS"));
+			String dburl = "jdbc:jtds:sqlserver://"+environment.getProperty("DB_URL");
+			Class.forName(environment.getProperty("JDBC_DRIVER"));
+			conn = DriverManager.getConnection(dburl, environment.getProperty("USER"),
+					environment.getProperty("PASS"));
+			
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
