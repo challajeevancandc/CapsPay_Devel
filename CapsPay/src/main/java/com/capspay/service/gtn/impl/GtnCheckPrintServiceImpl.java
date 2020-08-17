@@ -282,6 +282,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				
 				if (StringUtils.isNotBlank(job.getErrorMessage())) {
 					gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
+				} else {
+					if(job.getIsReprintChecks() != 1) {
+						submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
+					}
 				}
 			} catch (Exception e) {
 				e.printStackTrace();

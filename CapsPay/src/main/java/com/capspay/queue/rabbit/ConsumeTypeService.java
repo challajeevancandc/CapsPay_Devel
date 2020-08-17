@@ -155,7 +155,7 @@ public class ConsumeTypeService {
 					try {
 						submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
 						submitReportService.generateReports(invoiceData, true);
-						submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
+						//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 					} catch (Exception e) {
 						e.printStackTrace();
 					}
