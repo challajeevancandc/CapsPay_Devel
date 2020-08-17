@@ -368,13 +368,26 @@ public class TimecardDaoImpl implements TimecardDao {
 		return projectdto;
 	}
 
-	private  Connection getEtcDBConnection() throws Exception {
+	/*private  Connection getEtcDBConnection() throws Exception {
 		Connection conn = null;
 		try {
 			Class.forName(environment.getProperty("JDBC_DRIVER"));
 			conn = DriverManager.getConnection(environment.getProperty("DB_URL"), environment.getProperty("USER"),
 					environment.getProperty("PASS"));
 			System.out.println(conn);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
+		}
+		return conn;
+	}*/
+	
+	private  Connection getEtcDBConnection() throws Exception {
+		Connection conn = null;
+		try {
+			Class.forName("net.sourceforge.jtds.jdbc.Driver");
+			conn = DriverManager.getConnection("jdbc:jtds:sqlserver://BURSQLQA01.CAPSOP.LOCAL;DatabaseName=ETC", "etcbatch",
+					"3P8FUt5F/mw.#-a5");
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
