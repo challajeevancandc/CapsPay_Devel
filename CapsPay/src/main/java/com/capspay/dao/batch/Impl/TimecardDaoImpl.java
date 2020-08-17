@@ -368,21 +368,24 @@ public class TimecardDaoImpl implements TimecardDao {
 		return projectdto;
 	}
 
-	/*private  Connection getEtcDBConnection() throws Exception {
+	private  Connection getEtcDBConnection() throws Exception {
 		Connection conn = null;
 		try {
 			Class.forName(environment.getProperty("JDBC_DRIVER"));
 			conn = DriverManager.getConnection(environment.getProperty("DB_URL"), environment.getProperty("USER"),
 					environment.getProperty("PASS"));
-			System.out.println(conn);
+			System.out.println(environment.getProperty("JDBC_DRIVER"));
+			System.out.println(environment.getProperty("DB_URL"));
+			System.out.println(environment.getProperty("USER"));
+			System.out.println(environment.getProperty("PASS"));
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
 		}
 		return conn;
-	}*/
+	}
 	
-	private  Connection getEtcDBConnection() throws Exception {
+	/*private  Connection getEtcDBConnection() throws Exception {
 		Connection conn = null;
 		try {
 			Class.forName("net.sourceforge.jtds.jdbc.Driver");
@@ -393,7 +396,7 @@ public class TimecardDaoImpl implements TimecardDao {
 			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
 		}
 		return conn;
-	}
+	}*/
 
 	@Override
 	public Integer getTimecardsWithNullEorEmployee(Long batchId) {
