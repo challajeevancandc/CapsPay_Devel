@@ -3096,7 +3096,15 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			action : process,
 			userId : Helper.getLoginUserId()
 		};
-		Helper.showProgressWin('Loading...', 'Please wait...');
+		//Helper.showProgressWin('Loading...', 'Please wait...');
+		
+		if (me.getStore('timecardList').getCount() <= 0) {
+			Helper.showMessage('Error', "There are no timecards in this batch - cannot process.", null, Ext.MessageBox.ERROR);
+			return;
+		} 
+		var textTitle = me.lookupReference('titleInfo').html;
+		me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
+		
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'gtnController/approveOrPreinvoice',
@@ -3176,13 +3184,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							} else if (result.status == "Invoiced") {
 								msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
 							} else if (result.status == "Running") {
-								//msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
-								msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+								msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+								//msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
 							} else if (result.status == "Open") {
 								msg = "Batch(es) " + batchId + " is not Approved";
 							} else {
-								//msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-								msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+								msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+								//msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
 								
 							}
 							
