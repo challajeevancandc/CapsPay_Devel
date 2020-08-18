@@ -300,7 +300,7 @@ public class TimecardDaoImpl implements TimecardDao {
 
 	@Override
 	public List<ETCProjectAdminDataDto> rejectEtcBatch(Long batchId, Integer updateUser) throws Exception {
-		logger.info("TimecardDaoImpl -> reviewBatch");
+		logger.info("TimecardDaoImpl -> rejectEtcBatch");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
@@ -328,7 +328,7 @@ public class TimecardDaoImpl implements TimecardDao {
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" in ").append(environmentName).append(" as subject ");
+					sb.append(" 'in ").append(environmentName).append(" ' as subject ");
 				}
 				else {
 					sb.append(" '' ").append(" as subject ");
@@ -348,7 +348,7 @@ public class TimecardDaoImpl implements TimecardDao {
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" in ").append(environmentName).append(" as subject ");
+					sb.append(" 'in ").append(environmentName).append(" ' as subject ");
 				}
 				else {
 					sb.append(" '' ").append(" as subject ");
