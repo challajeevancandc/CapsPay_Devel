@@ -3140,7 +3140,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 		
 		if (me.getStore('timecardList').getCount() <= 0) {
-			Helper.showMessage('Error', "There are no timecards in this batch - cannot process.", null, Ext.MessageBox.ERROR);
+			Helper.showMessage('Error', "There are no timecards in this batch and the Batch Type is not Fee Only.", null, Ext.MessageBox.ERROR);
 			return;
 		} 
 		
