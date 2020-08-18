@@ -116,9 +116,11 @@ public class CreateOrgService {
 
 		if(fileDataVO.getProjectOrganizationId() == null || fileDataVO.getProjectOrganizationId() == 0) {
 			LOGGER.info("Creating Org for project");
-			if( fileDataVO.getClientOrganizationId() != null) {
+			Integer projectOrgId = projectDao.getProjectOrgIdById(fileDataVO.getProjectId());
+			fileDataVO.setProjectOrganizationId(projectOrgId);
+			if( fileDataVO.getClientOrganizationId() != null && (projectOrgId == null || projectOrgId == 0)) {
 				//Create Project Organization
-				Integer projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId());
+				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId());
 				if(projectOrgId != null) {
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
 					addUserInOrganization(projectOrgId, userId, token);

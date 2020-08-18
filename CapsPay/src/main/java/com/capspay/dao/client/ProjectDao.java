@@ -35,4 +35,6 @@ public interface ProjectDao {
 	String getProjectNameByIdFromXml(Integer projectId);
 
 	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId);
+
+	Integer getProjectOrgIdById(Integer projectId);
 }
