@@ -95,6 +95,9 @@ public class FmsController extends ErrorHandlingController {
 						for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
 							EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
 							BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
+							if (sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDeposit.getSplitBy().equals("P") && eorEmployeeDirectDeposit.getPercentAmount() == 0) {
+								eorEmployeeDirectDeposit.setPercentAmount(100);
+							}
 							eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
 							if (eorEmployeePaymentIds.size() == 3) {
 								eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
