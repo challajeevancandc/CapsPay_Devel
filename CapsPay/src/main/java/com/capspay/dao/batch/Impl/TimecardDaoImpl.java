@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -310,6 +311,8 @@ public class TimecardDaoImpl implements TimecardDao {
 	private List<ETCProjectAdminDataDto> getProjectAdminDataDtoList(Long batchId) throws Exception {
 		List<ETCProjectAdminDataDto> projectdto = new ArrayList<ETCProjectAdminDataDto>();
 		Connection con = getEtcDBConnection();
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String environmentName = resource.getString("serverEnvironment");
 		try {
 			//update ETC Batch Status
 			Statement stmt = con.createStatement();
@@ -321,9 +324,15 @@ public class TimecardDaoImpl implements TimecardDao {
 			//get project admin and timecard approver emails 
 			StringBuilder sb = new StringBuilder();
 				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress, " );
-				sb.append( " case when ").append("'").append(environment.getProperty("DB_SERVER")+"'"+"='BURSQLDEV01.CAPSOP.LOCAL'"+" then 'in DEV' " );
-				sb.append( " when ").append("'").append(environment.getProperty("DB_SERVER")+"'"+"='BURSQLQA01.CAPSOP.LOCAL'"+" then 'in QA' " );
-				sb.append( " when "+"'"+environment.getProperty("DB_SERVER")+"'"+"='BURSQLSTG01.CAPSOP.LOCAL'"+" then 'in STAGE' else '' end as subject " );
+				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+						environmentName.equalsIgnoreCase("DEV")||
+						environmentName.equalsIgnoreCase("STAGE")||
+						environmentName.equalsIgnoreCase("UAT"))){
+					sb.append(" in ").append(environmentName).append(" as subject ");
+				}
+				else {
+					sb.append(" '' ").append(" as subject ");
+				}
 				sb.append( " FROM Employee ee " );
 				sb.append( " JOIN EmployeeRole er " );
 				sb.append( " ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 " );
@@ -335,9 +344,15 @@ public class TimecardDaoImpl implements TimecardDao {
 				sb.append( " UNION ALL " );
 				sb.append( " SELECT DISTINCT ee.Email AS timecardapproveremail, " );
 				sb.append( " '' as ccaddress," );
-				sb.append( " case when ").append("'").append(environment.getProperty("DB_SERVER")).append("'").append("='BURSQLDEV01.CAPSOP.LOCAL'").append(" then 'in DEV' " );
-				sb.append( " when ").append("'").append(environment.getProperty("DB_SERVER")).append("'").append("='BURSQLQA01.CAPSOP.LOCAL'").append(" then 'in QA' " );
-				sb.append( " when ").append("'").append(environment.getProperty("DB_SERVER")).append("'").append("='BURSQLSTG01.CAPSOP.LOCAL'").append(" then 'in STAGE' else '' end as subject " );
+				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+						environmentName.equalsIgnoreCase("DEV")||
+						environmentName.equalsIgnoreCase("STAGE")||
+						environmentName.equalsIgnoreCase("UAT"))){
+					sb.append(" in ").append(environmentName).append(" as subject ");
+				}
+				else {
+					sb.append(" '' ").append(" as subject ");
+				}
 				sb.append( " FROM Employee ee " );
 				sb.append( " JOIN TimecardApprover tar " );
 				sb.append( " ON tar.EmployeeId = ee.EmployeeID " );
@@ -371,15 +386,10 @@ public class TimecardDaoImpl implements TimecardDao {
 	private  Connection getEtcDBConnection() throws Exception {
 		Connection conn = null;
 		try {
-			System.out.println(environment.getProperty("JDBC_DRIVER"));
-			System.out.println(environment.getProperty("DB_URL"));
-			System.out.println(environment.getProperty("USER"));
-			System.out.println(environment.getProperty("PASS"));
-			String dburl = "jdbc:jtds:sqlserver://"+environment.getProperty("DB_URL");
+			String dburl = "jdbc:jtds:sqlserver://"+environment.getProperty("ETC_DB_URL");
 			Class.forName(environment.getProperty("JDBC_DRIVER"));
-			conn = DriverManager.getConnection(dburl, environment.getProperty("USER"),
-					environment.getProperty("PASS"));
-			
+			conn = DriverManager.getConnection(dburl, environment.getProperty("ETC_USER"),
+					environment.getProperty("ETC_PASS"));
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
@@ -387,19 +397,6 @@ public class TimecardDaoImpl implements TimecardDao {
 		return conn;
 	}
 	
-	/*private  Connection getEtcDBConnection() throws Exception {
-		Connection conn = null;
-		try {
-			Class.forName("net.sourceforge.jtds.jdbc.Driver");
-			conn = DriverManager.getConnection("jdbc:jtds:sqlserver://BURSQLQA01.CAPSOP.LOCAL;DatabaseName=ETC", "etcbatch",
-					"3P8FUt5F/mw.#-a5");
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
-		}
-		return conn;
-	}*/
-
 	@Override
 	public Integer getTimecardsWithNullEorEmployee(Long batchId) {
 		logger.info("TimecardDaoImpl -> getTimecardsWithNullEorEmployee");
