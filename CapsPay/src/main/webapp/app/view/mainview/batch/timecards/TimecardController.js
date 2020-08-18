@@ -3097,10 +3097,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			userId : Helper.getLoginUserId()
 		};
 		
-		if (me.getStore('timecardList').getCount() <= 0) {
+		var batchType = Helper.getCurrentBatchData().batchType;
+		var process = "Approve";
+		var timecardscount = me.lookupReference('timecardGrid').getStore().getCount();
+	
+		if (batchType == 'FeeOnly') {
+			if (timecardscount > 0) {
+				Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", btn, Ext.MessageBox.ERROR);
+			} else {
+				me.enableOrDisableAllButtons(true);
+				me.batchStatusUpdateFeeOnly(process);
+			}
+		} else if (batchType == 'Reissue-Checks' && parseFloat(me.lookupReference('batchTotalEstimatedGross').getValue()) != parseFloat(me.lookupReference('batchTotalGross').getValue())) {
+			// Reissue checks batch cannot have total time card gross greater than 0.
+			Helper.showMessage("Error", "Cannot approve Batch because Total Gross is not equal to 0 (zero).", btn, Ext.MessageBox.ERROR);
+			return;
+		}  else {
+			if (me.getStore('timecardList').getCount() <= 0) {
 			Helper.showMessage('Error', "There are no timecards in this batch and the Batch Type is not Fee Only.", null, Ext.MessageBox.ERROR);
 			return;
-		} 
+			} 	
+		}
 		
 		if (Ext.isEmpty(me.lookupReference('dspDueDate').getValue())) {
 			Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", btn, Ext.MessageBox.ERROR);
