@@ -3411,13 +3411,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('payCycleCmb').setValue('AP');
 			me.lookupReference('deductionDescriptionDsp').setValue(deductionType.get('description'));
 			calculateOnCmb.setValue(deductionType.get('calculateOn'));
-			if (calculateOnCmb.getValue() == 'F') {
-				calculateByCmb.setValue('F');
-				calculateByCmb.setDisabled(true);
-			} else {
-				calculateByCmb.setDisabled(false);
-				calculateByCmb.setValue(deductionType.get('calculateBy'));
-			}
+			calculateByCmb.setValue(deductionType.get('calculateBy'));
+			calculateByCmb.setDisabled(true);
+//			if (calculateOnCmb.getValue() == 'F') {
+//				calculateByCmb.setValue('F');
+//				calculateByCmb.setDisabled(true);
+//			} else {
+//				calculateByCmb.setDisabled(false);
+//				calculateByCmb.setValue(deductionType.get('calculateBy'));
+//			}
 			calculateByCmb.setValue(deductionType.get('calculateBy'));
 			me.lookupReference('nfCalculateRate').setValue(deductionType.get('calculateRate'));
 			me.lookupReference('nfCapLifetimeAmount').setValue(deductionType.get('capLifeTimeAmount'));
