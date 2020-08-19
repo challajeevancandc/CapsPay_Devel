@@ -151,12 +151,11 @@ public class CreateOrgService {
 		ResponseVO responseVO = null;
 		if(parentId != null && parentId > 0) {
 			LOGGER.info("creating project org");
-			input = new StringEntity("{\'parentId\':" + parentId + " , \'displayName\' : \'" + displayName + "\', \'externalId\':'" + externalId  + "'}"); 
+			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}"); 
 		} else {
 			LOGGER.info("creating client org");
-			input = new StringEntity("{\'displayName\' : \'"+displayName+"\', \'externalId\':'" + externalId + "'}"); 
+			input = new StringEntity("{\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
 		}
-
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
 		headers.put("Authorization", "Bearer " + token);
@@ -184,7 +183,7 @@ public class CreateOrgService {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		LOGGER.info("adding user to project org");
-		input = new StringEntity("{\'userIds\':[" + userId + "] , \'organizationUnitId\' : " + organizationUnitId + "}"); 
+		input = new StringEntity("{\"userIds\":[" + userId + "] , \"organizationUnitId\" : " + organizationUnitId + "}"); 
 		
 		input.setContentType("application/json");
 		headers.put("Content-Type", "application/json");
@@ -206,7 +205,7 @@ public class CreateOrgService {
 		ResponseVO responseVO = null;
 		AuthResponse authResponse = null;
 		try {
-			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("FMS_USER_NAME") + "\', \'password\':\'" + environment.getProperty("FMS_USER_PWD") + "\'}"); 
+			StringEntity input = new StringEntity("{\"userNameOrEmailAddress\":\"" + environment.getProperty("FMS_USER_NAME") + "\", \"password\":\"" + environment.getProperty("FMS_USER_PWD") + "\"}"); 
 			input.setContentType("application/json");
 			headers.put("Content-Type", "application/json");
 			headers.put("Abp.TenantId", environment.getProperty("TENANT_ID"));
