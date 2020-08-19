@@ -3412,7 +3412,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('deductionDescriptionDsp').setValue(deductionType.get('description'));
 			calculateOnCmb.setValue(deductionType.get('calculateOn'));
 			calculateByCmb.setValue(deductionType.get('calculateBy'));
-			calculateByCmb.setDisabled(true);
+			if (!Permission.getIsMasterAdmin()) {
+				calculateByCmb.setDisabled(true);
+			}
+			else {
+				calculateByCmb.setDisabled(false);
+			}
+			
 //			if (calculateOnCmb.getValue() == 'F') {
 //				calculateByCmb.setValue('F');
 //				calculateByCmb.setDisabled(true);
