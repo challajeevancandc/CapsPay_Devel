@@ -61,6 +61,15 @@ public class FmsController extends ErrorHandlingController {
 			if (ddMesssage != null) {
 				throw new Exception(ddMesssage);
 			}
+			
+			for (EorEmployeeDirectDepositDto ddCheckDto : eorEmployeeDirectDepositDto) {
+				if (ddCheckDto.getDeleted() == 0) {
+					String existingSSN = eorEmployeeDao.checkBankAccountExistOrNot(ddCheckDto.getEorEmployeePaymentId(), ddCheckDto.getBankAccount(), ddCheckDto.getSsn());
+					if (!StringUtils.isEmpty(existingSSN)) {
+						throw new Exception("Bank Account is already used with another SSN ");
+					}
+				}
+			}
 			List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 				if (ddSortDto.getDeleted() == 0) {
@@ -116,10 +125,6 @@ public class FmsController extends ErrorHandlingController {
 							}
 							eorEmployeeDirectDeposit.setIsFMSRequest(1);
 							fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
-							String existingSSN = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeeDirectDeposit.getEorEmployeePaymentId(), eorEmployeeDirectDeposit.getBankAccount(), eorEmployeeDirectDeposit.getSsn());
-							if (!StringUtils.isEmpty(existingSSN)) {
-								throw new Exception("Bank Account is already used with another SSN ");
-							}
 						}
 					}
 					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
