@@ -2604,6 +2604,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() || me.isPensionAdjustment == 1) {
 						preInvoiceBtn.setText('Invoice');
 						approveOrPreInvoiceBtn.setText('Approve/Invoice Batch');
+						
 					} else {
 						preInvoiceBtn.setText('Pre-Invoice');
 					}
@@ -2955,7 +2956,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if ((batchStatus.toUpperCase() == "INVOICED" || batchStatus.toUpperCase() == "PRE-INVOICED" )
 			&& (Permission.isUserAuthorized("PreInvAudit",null) || Permission.getIsMasterAdmin())
 				&& !Helper.isClientUser()) {
-			me.lookupReference('btnUnConsolidate').show();
+			if (batchType
+					&& (batchType.toUpperCase() == "Reissue-Checks".toUpperCase() 
+					|| me.isPensionAdjustment == 1)) {
+				me.lookupReference('btnUnConsolidate').hide();
+			} else {
+				me.lookupReference('btnUnConsolidate').show();
+			}
+			
 		} else {
 			me.lookupReference('btnUnConsolidate').hide();
 		}
