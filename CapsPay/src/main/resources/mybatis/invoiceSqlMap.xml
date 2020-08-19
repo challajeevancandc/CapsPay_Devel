@@ -215,7 +215,6 @@
 		                              AND pb.is_deleted = 0
 		WHERE  ig.invoice_group_id = #{invoiceGroupId} 
 	</select>
-	
 	<select id="checkBatchesWithLiveChecksEnable" parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT DISTINCT pb.is_live_checks_only
 		FROM   CapsPay.Pa_Batch pb
@@ -228,5 +227,48 @@
 		WHERE  invoice_group_id IN (${invoiceGroupIds}) AND
 		Is_Sent_To_Accounting = 1 AND 
  		File_Reference_Id IS NOT NULL
+	</select>
+	<update id="updateInvoiceReportName" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Invoice_Rpt_Name = #{reportName} ,
+		Updated_On= GETDATE(),
+		Updated_By= #{updatedBy}
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	<update id="updateClientBatchEntryReportName" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Cl_Batch_Entry_Rpt_Name = #{reportName} ,
+		Updated_On= GETDATE(),
+		Updated_By= #{updatedBy}
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	<update id="updateBatchEntryReportName" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Batch_Entry_Rpt_Name = #{reportName},
+		Updated_On= GETDATE(),
+		Updated_By= #{updatedBy}
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	
+	<update id="updateAllReportNames" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Invoice_Rpt_Name = #{reportName} ,
+		Batch_Entry_Rpt_Name = #{batchEntryRptName},
+		Cl_Batch_Entry_Rpt_Name = #{clientBatchEntryRptName} ,
+		Updated_On= GETDATE(),
+		Updated_By= #{updatedBy}
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	
+	<select id="getClientCoOrdinatorEmailsByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ClientCoordinatorEmailDto">
+		SELECT     DISTINCT su.email AS clientCoOrdinaterEmail          
+		FROM       Capspay.Cl_Client cl 
+		INNER JOIN Capspay.Cl_Client_Coordinators co  ON co.client_id = cl.client_id
+		INNER JOIN Capspay.Sys_Security_User su ON su.security_user_id = co.coordinator_user_id
+		WHERE      cl.Client_Id = #{clientId}
+		           AND ISNULL(su.Email,'') != ''
+		           AND cl.is_deleted = 0
+		           AND co.is_deleted = 0
+		           AND su.is_deleted = 0 
 	</select>
 </mapper>

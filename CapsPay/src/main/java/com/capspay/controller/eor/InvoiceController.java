@@ -4,9 +4,6 @@ import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
@@ -118,9 +115,11 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/invoiceController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser) throws Exception {
+	Integer achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser,@RequestParam Long clientId) throws Exception {
 		logger.info("InvoiceController -> achDebitApprove");
-		return invoiceService.achDebitApprove(invoiceGroupId, updateUser);
+		invoiceService.achDebitApprove(invoiceGroupId, updateUser);
+		logger.info("InvoiceController -> sendFundRecEmailtoCoordinator");
+		return invoiceService.sendFundRecMail(clientId);
 	}
 
 	@RequestMapping(value = "/invoiceController/remapFringes", method = RequestMethod.POST, headers = "Accept=application/json")

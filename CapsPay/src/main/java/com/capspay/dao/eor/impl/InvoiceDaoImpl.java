@@ -1,5 +1,6 @@
 package com.capspay.dao.eor.impl;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -19,9 +20,9 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.DateUtil;
 
 @Repository
 public class InvoiceDaoImpl implements InvoiceDao {
@@ -316,5 +317,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupIds", params);
 		return result;
 	}
-	
+
+	@Override
+	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId) {
+		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByClientId", params);
+		return result;
+	}
 }
