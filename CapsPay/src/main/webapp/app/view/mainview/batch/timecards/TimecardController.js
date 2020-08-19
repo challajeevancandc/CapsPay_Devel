@@ -2993,7 +2993,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbComputeBatchBtn').show();
 		}
 		
-		if (batchStatus.toUpperCase() == "INVOICED" 
+		if ((batchStatus.toUpperCase() == "INVOICED" || batchStatus.toUpperCase() == "PRE-INVOICED" )
 			&& (Permission.isUserAuthorized("PreInvAudit",null) || Permission.getIsMasterAdmin())
 				&& !Helper.isClientUser()) {
 			me.lookupReference('btnUnConsolidate').show();
@@ -3137,7 +3137,22 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			action : process,
 			userId : Helper.getLoginUserId()
 		};
-		Helper.showProgressWin('Loading...', 'Please wait...');
+
+		
+		if (me.getStore('timecardList').getCount() <= 0) {
+			Helper.showMessage('Error', "There are no timecards in this batch - cannot process.", null, Ext.MessageBox.ERROR);
+			return;
+		} 
+		
+		if (Ext.isEmpty(me.lookupReference('dspDueDate').getValue())) {
+			Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", btn, Ext.MessageBox.ERROR);
+			return;
+		}
+		
+		var textTitle = me.lookupReference('titleInfo').html;
+		me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
+		me.lookupReference('bottomToolbar').setDisabled(true);
+
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'gtnController/approveOrPreinvoice',
@@ -3150,6 +3165,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.errorList = null;
 					var result = Ext.decode(response.responseText);
 					if(result != null && result.errorList != null && result.errorList.length > 0) {
+						me.lookupReference('titleInfo').setText(textTitle.replace('/ RUNNING', ''));
 						result = result.errorList;
 						if (result != null && result.length == 1 && (result[0].startsWith("isNegativeSickTime") || result[0].startsWith("isApproved"))) {
 							var msg = '';
