@@ -317,4 +317,10 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByClientId", params);
 		return result;
 	}
+	
+	@Override
+	public Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber) {
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum");
+		return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
+	}
 }

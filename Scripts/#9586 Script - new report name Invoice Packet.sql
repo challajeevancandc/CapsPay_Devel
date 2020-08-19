@@ -149,6 +149,11 @@ DECLARE @Inv_Param_Id INT = (SELECT TOP 1 Param_Id
                                           WHERE  Param_Name = 'pInvoice_Group'
 												 AND Param_Prompt = 'Invoice Group'
 												 AND Param_Type = 'GENERICTEXT');
+DECLARE @Inv_Num_Param_Id INT = (SELECT TOP 1 Param_Id
+                                          FROM   CapsPay.Rp_Param
+                                          WHERE  Param_Name = 'pInvoice'
+												 AND Param_Prompt = 'Invoice Number'
+												 AND Param_Type = 'GENERICTEXT');
 IF NOT EXISTS (SELECT 1
                FROM   CapsPay.Rp_Report_Param
                WHERE  Report_Id = @Report_Id)
@@ -182,6 +187,20 @@ VALUES ( @Report_Id,         -- Report_Id - int
     ), 
 	( @Report_Id,         -- Report_Id - int
          @Inv_Param_Id,         -- Param_Id - smallint
+         10,         -- Display_Order - smallint
+         NULL,        -- Param_Code - varchar(255)
+         NULL,        -- Param_Prompt - varchar(255)
+         NULL,        -- Source_Sql - varchar(4000)
+         NULL,        -- Default_Sql - varchar(4000)
+         0,      -- Is_Required - bit
+         NULL,      -- Is_Ignore_If_Empty - bit
+         0,      -- Is_Deleted - bit
+         0,         -- Update_Count - int
+         GETDATE(), -- Updated_On - datetime
+         15201          -- Updated_By - int
+    ), 
+	( @Report_Id,         -- Report_Id - int
+         @Inv_Num_Param_Id,         -- Param_Id - smallint
          10,         -- Display_Order - smallint
          NULL,        -- Param_Code - varchar(255)
          NULL,        -- Param_Prompt - varchar(255)

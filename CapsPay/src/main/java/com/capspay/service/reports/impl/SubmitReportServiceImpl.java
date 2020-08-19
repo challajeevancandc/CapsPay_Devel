@@ -78,8 +78,6 @@ import com.capspay.dto.reports.PointZeroDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
-import com.capspay.model.gtn.Invoice;
-import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.gtn.GtnCalculationService;
@@ -284,6 +282,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			auditDto.setIsSubmitReport(1);
 			if (parameters.get("pInvoice_Group") != null) {
 				auditDto.setInvoiceGroupId(Long.parseLong(parameters.get("pInvoice_Group").trim()));
+			}
+			if (parameters.get("pInvoice_from") != null) {
+				auditDto.setInvoiceNumber(Long.parseLong(parameters.get("pInvoice_from").trim()));
 			}
 			if (parameters.get("pReport_Group") != null) {
 				auditDto.setReportGroupId(Integer.parseInt(parameters.get("pReport_Group")));
@@ -1706,10 +1707,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
 		
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
+		if (invoiceGroupId == null && preInvoiceAudit.getInvoiceNumber() != null) {
+			invoiceGroupId = invoiceDao.getInvoiceGroupIdByInvoiceNum(preInvoiceAudit.getInvoiceNumber());
+		}
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "StartInvoiceReports");
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		if (invoiceGroup == null) {
-			preInvoiceAudit.setErrorMessage("You must input valid Invoice Group Id");
+			preInvoiceAudit.setErrorMessage("You must input valid Invoice Group");
 			return preInvoiceAudit;
 		}
 		Integer eorId = preInvoiceAudit.getEorId();

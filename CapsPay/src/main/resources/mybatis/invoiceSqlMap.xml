@@ -246,4 +246,10 @@
 		           AND su.is_deleted = 0 
 	</select>
 	
+	<select id="getInvoiceGroupIdByInvoiceNum" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT Invoice_Group_Id
+		FROM   CapsPay.Pr_Invoice
+		WHERE  Invoice_Num = #{invoiceNumber}
+		       AND Is_Deleted = 0;
+	</select>
 </mapper>
