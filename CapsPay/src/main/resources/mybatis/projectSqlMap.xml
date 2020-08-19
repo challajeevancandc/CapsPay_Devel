@@ -76,5 +76,13 @@
 				   AND ig.Is_Sent_To_Accounting = 1      
      </select>
     
+     <select id="getProjectOrgIdById" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT  Project_Org_Id AS projectOrgId
+		FROM    CapsPay.Cl_Project 
+		WHERE   is_deleted = 0
+		        AND project_id = #{projectId};
+    </select>
+     
+    
 </mapper>
 
