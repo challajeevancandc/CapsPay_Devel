@@ -188,8 +188,8 @@ public class ProjectDaoImpl implements ProjectDao {
 	public Integer getProjectOrgIdById(Integer projectId) {
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
-		Integer projectName = sessionTemplate.selectOne("projectSqlMap.getProjectOrgIdById", param);
-		return projectName;
+		Integer projectOrgId = sessionTemplate.selectOne("projectSqlMap.getProjectOrgIdById", param);
+		return projectOrgId;
 	}
 	
 	
