@@ -1,6 +1,7 @@
 package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 import java.util.Date;
@@ -18,7 +19,9 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.service.eor.InvoiceService;
+import com.capspay.utils.EmailService;
 
 
 @Transactional
@@ -31,6 +34,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	
 	@Autowired
 	InvoiceBalanceDao invoiceBalanceDao;
+	
+	
+	@Autowired
+	EmailService emailService;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
@@ -168,5 +175,36 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId) throws Exception {
 		String invoiceGroup = invoiceDao.getFileRefIdByInvoiceGroupID(invoiceGroupId);
 		return invoiceGroup;
+	}
+
+	@Override
+	public Integer sendFundRecMail(Long clientId) {
+		try {
+			List<ClientCoordinatorEmailDto> list = invoiceDao.getClientCoOrdinatorEmailsByClientId(clientId);
+			String subject = EMPTY_STRING;
+			String message = EMPTY_STRING;
+			String toAddresses = EMPTY_STRING;
+			String ccAddresses = EMPTY_STRING;
+			if (list != null && !list.isEmpty()) {
+				for (ClientCoordinatorEmailDto coordinator : list) {
+					if (StringUtils.isNotBlank(toAddresses)) {
+						toAddresses = toAddresses.concat(STR_COMMA);
+					} else {
+						toAddresses = EMPTY_STRING;
+					}
+					if (coordinator.getClientCoOrdinaterEmail() != null
+							&& !(coordinator.getClientCoOrdinaterEmail().isEmpty())) {
+						toAddresses = toAddresses.concat(coordinator.getClientCoOrdinaterEmail());
+					}
+				}
+				subject = "Funds Recieved through AR";
+				message = subject;
+				emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+			}
+			return 1;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 }

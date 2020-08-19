@@ -20,6 +20,7 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
@@ -308,5 +309,12 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return 0;
 	}
 
-
+	@Override
+	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId) {
+		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByClientId", params);
+		return result;
+	}
 }
