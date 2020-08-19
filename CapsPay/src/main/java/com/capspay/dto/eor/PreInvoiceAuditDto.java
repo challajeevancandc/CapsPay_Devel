@@ -3,6 +3,7 @@ package com.capspay.dto.eor;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 /**
  * @author apuppala
@@ -89,6 +90,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String jobId;
 	
 	private int isSubmitReport = 0;
+	private Long invoiceNumber;
 	
 	
 	
@@ -643,6 +645,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setIsSubmitReport(int isSubmitReport) {
 		this.isSubmitReport = isSubmitReport;
+	}
+
+	public Long getInvoiceNumber() {
+		return invoiceNumber;
+	}
+
+	public void setInvoiceNumber(Long invoiceNumber) {
+		this.invoiceNumber = invoiceNumber;
 	}
 	
 }

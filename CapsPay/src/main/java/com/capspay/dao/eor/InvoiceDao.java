@@ -46,4 +46,5 @@ public interface InvoiceDao {
 
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
 
+	Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber);
 }

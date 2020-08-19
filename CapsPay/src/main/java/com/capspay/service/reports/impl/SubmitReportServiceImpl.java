@@ -284,6 +284,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if (parameters.get("pInvoice_Group") != null) {
 				auditDto.setInvoiceGroupId(Long.parseLong(parameters.get("pInvoice_Group").trim()));
 			}
+			if (parameters.get("pInvoice_from") != null) {
+				auditDto.setInvoiceNumber(Long.parseLong(parameters.get("pInvoice_from").trim()));
+			}
 			if (parameters.get("pReport_Group") != null) {
 				auditDto.setReportGroupId(Integer.parseInt(parameters.get("pReport_Group")));
 			}
@@ -1705,10 +1708,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public PreInvoiceAuditDto generateReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
 		
 		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
+		if (invoiceGroupId == null && preInvoiceAudit.getInvoiceNumber() != null) {
+			invoiceGroupId = invoiceDao.getInvoiceGroupIdByInvoiceNum(preInvoiceAudit.getInvoiceNumber());
+		}
 		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "StartInvoiceReports");
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		if (invoiceGroup == null) {
-			preInvoiceAudit.setErrorMessage("You must input valid Invoice Group Id");
+			preInvoiceAudit.setErrorMessage("You must input valid Invoice Group");
 			return preInvoiceAudit;
 		}
 		Integer eorId = preInvoiceAudit.getEorId();
