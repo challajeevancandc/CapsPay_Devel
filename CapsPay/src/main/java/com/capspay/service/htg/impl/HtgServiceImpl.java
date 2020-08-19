@@ -1236,7 +1236,7 @@ public class HtgServiceImpl implements HtgService
 			tcg.setGross(timecardDay.getSickOrVacationHours().multiply(timecardDay.getHourlyPayRate()).setScale(2, RoundingMode.HALF_UP));
 			tcg.setSickTimeHours(timecardDay.getSickOrVacationHours());
 			
-			if (timecardDay.getSickOrVacation().equalsIgnoreCase("S")) {
+			if (timecardDay.getSickOrVacation() != null && timecardDay.getSickOrVacation().equalsIgnoreCase("S")) {
 				tcg.setPayTypeCode("SICK");
 				tcg.setPayType("SICK");
 			} else {
