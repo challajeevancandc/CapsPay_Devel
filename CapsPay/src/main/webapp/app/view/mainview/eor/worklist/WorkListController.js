@@ -253,8 +253,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
 		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
-			currentForm.toDueDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
-			//past 12 months from current date
+			//future 2 weeks from current date
+			var date = new Date();
+			date.setDate(date.getDate() + 2 * 7);
+			currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
+			//past 6 months from current date
 			var d = new Date();
 			d.setMonth(d.getMonth() - 6);
 			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
@@ -424,8 +427,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
 		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
-			currentForm.toDueDate = Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat());
-			//past 12 months from current date
+			//future 2 weeks from current date
+			var date = new Date();
+			date.setDate(date.getDate() + 2 * 7);
+			currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
+			//past 6 months from current date
 			var d = new Date();
 			d.setMonth(d.getMonth() - 6);
 			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
