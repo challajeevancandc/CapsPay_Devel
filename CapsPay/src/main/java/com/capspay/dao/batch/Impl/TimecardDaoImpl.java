@@ -323,43 +323,45 @@ public class TimecardDaoImpl implements TimecardDao {
 			stmt.executeUpdate(sbldr.toString());
 			//get project admin and timecard approver emails 
 			StringBuilder sb = new StringBuilder();
-				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress, " );
+				sb.append(" SELECT DISTINCT temp.projectadminemail, temp.ccaddress,temp.subject \n " ); 
+				sb.append(" FROM ( \n ");
+				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress, \n " );
 				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" 'in ").append(environmentName).append(" ' as subject ");
+					sb.append(" 'in ").append(environmentName).append(" ' as subject \n ");
 				}
 				else {
-					sb.append(" '' ").append(" as subject ");
+					sb.append(" '' ").append(" as subject \n ");
 				}
-				sb.append( " FROM Employee ee " );
-				sb.append( " JOIN EmployeeRole er " );
-				sb.append( " ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 " );
-				sb.append( " JOIN Batch batch " );
-				sb.append( " ON batch.ProjectID = er.ProjectID " );
-				sb.append( " WHERE  batch.CapsPayBatchID =" + batchId );
-				sb.append( " AND er.Role = 'ProjectAdmin' " );
-				sb.append( " AND ee.IsDeleted = 0 " );
-				sb.append( " UNION ALL " );
-				sb.append( " SELECT DISTINCT ee.Email AS timecardapproveremail, " );
-				sb.append( " '' as ccaddress," );
+				sb.append( " FROM Employee ee \n " );
+				sb.append( " JOIN EmployeeRole er \n " );
+				sb.append( " ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 \n " );
+				sb.append( " JOIN Batch batch \n " );
+				sb.append( " ON batch.ProjectID = er.ProjectID \n " );
+				sb.append( " WHERE  batch.CapsPayBatchID =" ).append( batchId ).append(" \n ");
+				sb.append( " AND er.Role = 'ProjectAdmin' \n " );
+				sb.append( " AND ee.IsDeleted = 0 \n " );
+				sb.append( " UNION ALL \n " );
+				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail, \n " );
+				sb.append( " '' as ccaddress, \n " );
 				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" 'in ").append(environmentName).append(" ' as subject ");
+					sb.append(" 'in ").append(environmentName).append(" ' as subject \n ");
 				}
 				else {
-					sb.append(" '' ").append(" as subject ");
+					sb.append(" '' ").append(" as subject \n ");
 				}
-				sb.append( " FROM Employee ee " );
-				sb.append( " JOIN TimecardApprover tar " );
-				sb.append( " ON tar.EmployeeId = ee.EmployeeID " );
-				sb.append( " JOIN Batch batch " );
-				sb.append( " ON batch.ProjectID = tar.ProjectID " );
-				sb.append( " WHERE  batch.CapsPayBatchID = " + batchId );
-				sb.append( " AND ee.IsDeleted = 0 ");
+				sb.append( " FROM Employee ee \n " );
+				sb.append( " JOIN TimecardApprover tar \n " );
+				sb.append( " ON tar.EmployeeId = ee.EmployeeID \n " );
+				sb.append( " JOIN Batch batch \n " );
+				sb.append( " ON batch.ProjectID = tar.ProjectID \n " );
+				sb.append( " WHERE  batch.CapsPayBatchID =" ).append( batchId ).append(" \n ");
+				sb.append( " AND ee.IsDeleted = 0 ) temp ");
 			ResultSet rs =stmt.executeQuery(sb.toString());
 			while(rs.next()){
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
