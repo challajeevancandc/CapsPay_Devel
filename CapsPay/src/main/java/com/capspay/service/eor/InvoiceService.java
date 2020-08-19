@@ -32,4 +32,7 @@ public interface InvoiceService {
 	public void updateFileRefIdByInvoiceGroupID(String selectedId);
 
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
+	
+	public Integer sendFundRecMail(Long clientId);
+
 }
