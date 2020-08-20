@@ -263,8 +263,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 							}
 						}
 					message = "Batch " + batchId + " is now ReOpen and changes can be made ";
-					emailService.sendEmail(toAddresses, ccAddresses, subject, message);
-					timecardDto.setBatchStatus("Submitted");
+					//emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+					timecardDto.setBatchStatus("Rejected");
 					}
 				} else {
 					timecardDao.rejectBatch(batchId, updateUser);
