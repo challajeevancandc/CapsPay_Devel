@@ -185,7 +185,7 @@
        <update id="rejectEtcBatch" parameterType = "java.util.Map">
 	   	  
 	   	   UPDATE  CapsPay.pa_batch
-			SET     batch_status = 'Submitted',
+			SET     batch_status = 'Rejected',
 				    is_rxd_from_client = 0,
 			        updated_on = GETDATE(),
 			        updated_by = #{updateUser},
