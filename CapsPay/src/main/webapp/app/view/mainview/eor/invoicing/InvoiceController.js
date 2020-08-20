@@ -1809,15 +1809,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if(index >= 0) {
 					var selectRecord = store.getAt(index);
 					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
-					if(ddEffectiveDate){
+					if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1){
 						store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 						var invoice = Ext.create('CapsPay.model.eor.Invoice');
+						
 						var invStore = me.fetchInvoiceTotalData(invoiceGrpId);
 						if(invStore.data && invStore.data.length > 0) {
 							Ext.apply(invoice.data, invStore.data[0]);
 							store.removeAt(index);
+							var dueDate = Ext.util.Format.date(new Date(invoice.data.dueDate), Helper.getDefaultDateFormat());
+	                        invoice.data.dueDate=dueDate;
 							store.insert(index, invoice);
-							store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
 						}
 					}
 					store.getAt(index).commit();
