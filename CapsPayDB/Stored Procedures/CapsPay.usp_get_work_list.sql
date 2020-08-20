@@ -99,7 +99,7 @@ AS
                         OR pb.Batch_Id = @P_Batch_Id )
                    AND pb.Batch_Type NOT IN ( 'Adjustment', 'Reissue-Checks' )
 				   AND ((CASE WHEN (pb.Is_Etc_Batch = 1 OR pb.Is_Internal_Use = 0 )
-									AND ISNULL(pb.Batch_Status, 0) NOT IN ('Open','Completed') THEN 1
+									AND ISNULL(pb.Batch_Status, 0) NOT IN ('Open','Completed','Input Complete','Submitted') THEN 1
 							  ELSE 0
 						 END = 1 )
 						 OR (pb.Is_Etc_Batch = 0 AND pb.Is_Internal_Use = 1 ))
