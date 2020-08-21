@@ -3112,6 +3112,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		if (batchType == 'FeeOnly') {
 			if (timecardscount > 0) {
 				Helper.showMessage("Error", "Timecards are not allowed in Batch Type - Fee Only.", null, Ext.MessageBox.ERROR);
+				return;
 			} else {
 				me.enableOrDisableAllButtons(true);
 				me.batchStatusUpdateFeeOnly(process);
