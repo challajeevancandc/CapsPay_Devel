@@ -21,6 +21,7 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.service.eor.InvoiceService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 
 
@@ -190,23 +191,21 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			List<ClientCoordinatorEmailDto> list = invoiceDao.getClientCoOrdinatorEmailsByClientId(clientId);
 			String subject = EMPTY_STRING;
 			String message = EMPTY_STRING;
-			String toAddresses = EMPTY_STRING;
+			StringBuilder toAddresses = new StringBuilder() ;
 			String ccAddresses = EMPTY_STRING;
 			if (list != null && !list.isEmpty()) {
 				for (ClientCoordinatorEmailDto coordinator : list) {
-					if (StringUtils.isNotBlank(toAddresses)) {
-						toAddresses = toAddresses.concat(STR_COMMA);
-					} else {
-						toAddresses = EMPTY_STRING;
-					}
+					if (toAddresses != null && StringUtils.isNotBlank(toAddresses.toString())) {
+						toAddresses = toAddresses.append(STR_COMMA);
+					} 
 					if (coordinator.getClientCoOrdinaterEmail() != null
 							&& !(coordinator.getClientCoOrdinaterEmail().isEmpty())) {
-						toAddresses = toAddresses.concat(coordinator.getClientCoOrdinaterEmail());
+						toAddresses = toAddresses.append(coordinator.getClientCoOrdinaterEmail());
 					}
 				}
-				subject = "Funds Recieved through AR";
+				subject = ApplicationConstants.FUNDS_RECIEVED;
 				message = subject;
-				emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+				emailService.sendEmail(toAddresses.toString(), ccAddresses, subject, message);
 			}
 			return 1;
 		} catch (Exception e) {
