@@ -231,7 +231,6 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 
 	@Override
 	public void saveHtgLog(HtgTimecardLog htgLog) {
-		logger.info("HtgCalculationDaoImpl -> htgLog");
 		entityManager.merge(htgLog);
 	}
 

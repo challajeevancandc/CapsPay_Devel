@@ -3834,7 +3834,6 @@ public class HtgServiceImpl implements HtgService
 
 	@Override
 	public void saveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
-		logger.info("HtgServiceImpl -> saveHtgLog");
 		HtgTimecardLog htgLog = new HtgTimecardLog();
 		htgLog.setBatchId(batchId);
 		htgLog.setTimecardHeaderId(timeCardId);
