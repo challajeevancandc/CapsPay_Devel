@@ -1,3 +1,5 @@
+/*test*/
+
 /*
 --Report comparison queries
 IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
