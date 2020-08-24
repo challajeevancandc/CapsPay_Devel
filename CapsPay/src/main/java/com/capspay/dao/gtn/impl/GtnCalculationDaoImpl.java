@@ -796,4 +796,17 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.update("gtnCalculationSqlMap.updateEorEmployeeCheckAmount", params);
 		
 	}
+	
+	@Override
+	public int getDeferredFICA(Integer eorEmployeeId, Integer eorId) {
+		logger.info("GtnCalculationDaoImpl -> getDeferredFICA");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorId", eorId);
+		Integer isDeferredFICA = sessionTemplate.selectOne("gtnCalculationSqlMap.getDeferredFICA", params);
+		if (isDeferredFICA == null) {
+			isDeferredFICA = 0;
+		}
+		return isDeferredFICA;
+	}
 }

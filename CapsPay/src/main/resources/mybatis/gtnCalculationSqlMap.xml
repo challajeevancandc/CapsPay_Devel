@@ -817,4 +817,18 @@
 		                                   pay.Payment_Number) 
 	</update>
 	
+	<select id="getDeferredFICA" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT 1
+		FROM   CapsPay.Eo_Eor_Employee_Head_Tax_Opt_Out def_fica
+		       LEFT JOIN CapsPay.Pr_Tax_Non_Symmetry non_sym ON non_sym.Tax_Non_Symmetry_Id = def_fica.Tax_Non_Symmetry_Id
+		                                                        AND non_sym.Is_Deleted = 0
+		       LEFT JOIN CapsPay.Pr_Tax_Type prtt ON prtt.Tax_Type_Id = non_sym.Tax_Type_Id
+		                                             AND prtt.Is_Deleted = 0
+		WHERE  def_fica.Is_Deleted = 0
+		       AND def_fica.InActive = 0
+		       AND def_fica.Effective_Date >= '2020-09-01'
+		       AND def_fica.Eor_Employee_Id = #{eorEmployeeId}
+			   AND (non_sym.Eor_Id IS NULL OR non_sym.Eor_Id = #{eorId})
+		       AND prtt.Tax_Type = '00-000-0000-FICA_DEF-000';
+	 </select>
 </mapper>

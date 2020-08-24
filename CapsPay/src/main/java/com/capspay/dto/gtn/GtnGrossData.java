@@ -348,6 +348,8 @@ public class GtnGrossData implements Serializable {
 	
 	private BigDecimal nonTaxableSDIGrossSupplementalValue = BigDecimal.ZERO;
 	
+	private int isDeferredFICA = 0;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2235,6 +2237,14 @@ public class GtnGrossData implements Serializable {
 
 	public void setNonTaxableSDIGrossSupplementalValue(BigDecimal nonTaxableSDIGrossSupplementalValue) {
 		this.nonTaxableSDIGrossSupplementalValue = nonTaxableSDIGrossSupplementalValue;
+	}
+
+	public int getIsDeferredFICA() {
+		return isDeferredFICA;
+	}
+
+	public void setIsDeferredFICA(int isDeferredFICA) {
+		this.isDeferredFICA = isDeferredFICA;
 	}
 	
 	
