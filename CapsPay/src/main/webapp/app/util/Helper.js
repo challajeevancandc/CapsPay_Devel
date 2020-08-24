@@ -951,7 +951,7 @@ Ext.define('CapsPay.util.Helper', {
 				invoiceGroupIds : invoiceGroupIds
 		};
 		Ext.Ajax.request({
-			url : 'gtnController/getInvoiceDataByIds',
+			url : 'invoiceController/getInvoiceDataByIds',
 			timeout : 6000000, // 120 seconds
 			method : 'GET',
 			async : false,
