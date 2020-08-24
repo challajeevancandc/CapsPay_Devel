@@ -4,17 +4,66 @@ AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
+
+    DECLARE @msg VARCHAR(100)
+        =
+            (
+                SELECT TOP 1
+                       msg
+                FROM
+                (
+                    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
+                    FROM CapsPay.Eo_Eor_Employee_Master empm
+                        JOIN CapsPay.Eo_Eor_Employee emp
+                            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+                               AND emp.Is_Deleted = 0
+                        JOIN CapsPay.Eo_Eor_Employee_Payment pay
+                            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+                               AND pay.Is_Deleted = 0
+                               AND emp.Status = 'A'
+                    WHERE empm.Is_Deleted = 0
+                          AND ISNULL(emp.Employee_Type_Id, 0) != 2
+                          AND pay.Split_By = 'F'
+                          AND empm.SSN = @P_SSN
+                          AND NOT EXISTS
+                    (
+                        SELECT 1
+                        FROM CapsPay.Eo_Eor_Employee_Payment ipay
+                        WHERE pay.Eor_Employee_Id = ipay.Eor_Employee_Id
+                              AND ISNULL(ipay.Limit_Amount, 0) = 0
+                    )
+                    UNION ALL
+                    SELECT 'Your have a complex direct deposit setup, Please contact help desk for any modifications.' AS msg
+                    FROM CapsPay.Eo_Eor_Employee_Master empm
+                        JOIN CapsPay.Eo_Eor_Employee emp
+                            ON emp.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
+                               AND emp.Is_Deleted = 0
+                        JOIN CapsPay.Eo_Eor_Employee_Payment pay
+                            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+                               AND pay.Is_Deleted = 0
+                               AND emp.Status = 'A'
+                    WHERE empm.Is_Deleted = 0
+                          AND ISNULL(emp.Employee_Type_Id, 0) != 2
+                          AND empm.SSN = @P_SSN
+                    GROUP BY empm.SSN,
+                             empm.First_Name,
+                             empm.Last_Name,
+                             emp.Eor_Employee_Id
+                    HAVING COUNT(pay.Eor_Employee_Payment_Id) > 3
+                ) AS a
+            );
     SELECT DISTINCT
            ROW_NUMBER() OVER (ORDER BY ePay.Sequence ASC) AS sequence,
            ePay.Bank_Name AS bankName,
            ePay.Bank_Route AS bankRoute,
            ePay.Acct_Type AS accountType,
            ePay.Bank_Acct AS bankAccount,
-           ISNULL(ePay.Limit_Amount,0) AS limitAmount,
-           ISNULL(ePay.Percent_Amount,0) AS percentAmount,
-           ISNULL(ePay.Is_Paperless_Check_Stub,0) AS isPaperlessCheckStub,
-           ISNULL(eo.Is_Direct_Deposit,0) AS isDirectDeposit,
-           ePay.Split_By AS splitBy
+           ISNULL(ePay.Limit_Amount, 0) AS limitAmount,
+           ISNULL(ePay.Percent_Amount, 0) AS percentAmount,
+           ISNULL(ePay.Is_Paperless_Check_Stub, 0) AS isPaperlessCheckStub,
+           ISNULL(eo.Is_Direct_Deposit, 0) AS isDirectDeposit,
+           ePay.Split_By AS splitBy,
+           IIF(@msg IS NOT NULL, 1, 0) AS isComplex
     FROM CapsPay.Eo_Eor_Employee_Master empm
         INNER JOIN CapsPay.Eo_Eor_Employee eo
             ON eo.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
