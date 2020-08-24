@@ -3426,7 +3426,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 //				calculateByCmb.setDisabled(false);
 //				calculateByCmb.setValue(deductionType.get('calculateBy'));
 //			}
-			calculateByCmb.setValue(deductionType.get('calculateBy'));
+			// calculateByCmb.setValue(deductionType.get('calculateBy'));
 			me.lookupReference('nfCalculateRate').setValue(deductionType.get('calculateRate'));
 			me.lookupReference('nfCapLifetimeAmount').setValue(deductionType.get('capLifeTimeAmount'));
 			me.lookupReference('nfCapYtdAmount').setValue(deductionType.get('capYtdAmount'));
