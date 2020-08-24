@@ -1280,7 +1280,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
+			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('RUNNING') !== -1)
+					||(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('ERRORED'))) {
 				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Export reports.', null, Ext.MessageBox.ALERT);
 				return;
 			}
