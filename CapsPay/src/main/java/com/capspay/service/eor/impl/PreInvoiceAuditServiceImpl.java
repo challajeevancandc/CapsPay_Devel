@@ -177,10 +177,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		GtnBatchInfoDto batchInfo = gtnService.getBatchInfo(batchId);
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		if (batchInfo.getBatchStatus().equalsIgnoreCase("Approved")) {
-			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
+			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, "2020-09-01");
 			Long invoiceGroupId = batchInfo.getInvoiceGroupId();
 			
-			final String payDate = DateUtil.getCurrentDate();		
+			final String payDate = "2020-09-01";		
 			
 			result.setInvoiceGroupId(invoiceGroupId);
 			result.setClientId(batchInfo.getClientId());
@@ -440,11 +440,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto performRerunGtnProcess(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception {
 		if (StringUtils.isBlank(payDate)) {
-			payDate = DateUtil.getCurrentDate();
+			payDate = "2020-09-01";
 		}
 		
 		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
-			payDate = DateUtil.getCurrentDate();
+			payDate = "2020-09-01";
 		}
 		
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
@@ -543,7 +543,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			adjustmentType = "";
 		}
 		if (StringUtils.isBlank(payDate) || DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
-			payDate = DateUtil.getCurrentDate();
+			payDate = "2020-09-01";
 		}
 
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();				

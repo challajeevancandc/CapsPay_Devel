@@ -95,9 +95,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			int period = 0;
 			try {
 				if (StringUtils.isNotBlank(gtnData.getOrigW4PayDate())) {
-					convertedPayDate = DateUtil.parseDate(gtnData.getOrigW4PayDate());
+					convertedPayDate = DateUtil.parseDate("2020-09-01");
 				} else if (StringUtils.isNotBlank(gtnData.getOrigAddressPayDate())) {
-					convertedPayDate = DateUtil.parseDate(gtnData.getOrigAddressPayDate());
+					convertedPayDate = DateUtil.parseDate("2020-09-01");
 				} else {
 					convertedPayDate = DateUtil.parseDate(gtnData.getPayDate());
 				}
