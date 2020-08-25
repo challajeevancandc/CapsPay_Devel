@@ -826,7 +826,6 @@
 		                                             AND prtt.Is_Deleted = 0
 		WHERE  def_fica.Is_Deleted = 0
 		       AND def_fica.InActive = 0
-		       AND def_fica.Effective_Date >= '2020-09-01'
 		       AND def_fica.Eor_Employee_Id = #{eorEmployeeId}
 			   AND (non_sym.Eor_Id IS NULL OR non_sym.Eor_Id = #{eorId})
 		       AND prtt.Tax_Type = '00-000-0000-FICA_DEF-000';
