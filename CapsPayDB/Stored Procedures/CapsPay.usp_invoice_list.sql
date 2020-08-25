@@ -377,6 +377,14 @@ AS
                                                       AND Pb.Is_deleted = 0
             GROUP BY Tig.Invoice_group_id;
 
+            SELECT   ig.Invoice_group_id ,
+                    MAX(ps.Pay_Date) AS checkDate
+            INTO     #tmp_CheckDate
+            FROM     #tmp_ig_list ig
+                    JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_group_id
+                                                    AND ps.Is_Deleted = 0
+            GROUP BY ig.Invoice_group_id
+
           --Result
             SELECT          DISTINCT
                     Ofc.Office_id AS Officeid,
@@ -462,7 +470,8 @@ AS
 					 CASE WHEN @Is_Fms_Request IS NOT NULL
                               AND @Is_Fms_Request = 1 THEN proj.Job_Number
                          ELSE NULL
-                     END AS jobId
+                     END AS jobId,
+					 ISNULL(checkDate.checkDate,ig.Pay_Date) AS checkDate
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
@@ -505,7 +514,8 @@ AS
                     LEFT OUTER JOIN #tmp_ig_batch_invoice igbi ON Igbi.Invoice_group_id = Tig.Invoice_group_id
                    -- LEFT OUTER JOIN #tmp_ig_fee fee_only_batches ON Fee_only_batches.Invoice_group_id = Tig.Invoice_group_id
                     LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON Batch_type.Invoice_group_id = Tig.Invoice_group_id
-				LEFT OUTER JOIN #tmp_ach_ig_notes igachnotes ON Igachnotes.Invoice_group_id = Ig.Invoice_group_id
+				    LEFT OUTER JOIN #tmp_ach_ig_notes igachnotes ON Igachnotes.Invoice_group_id = Ig.Invoice_group_id
+				    LEFT OUTER JOIN #tmp_CheckDate checkDate ON checkDate.Invoice_group_id = ig.Invoice_group_id
 		  WHERE   Ig.Is_deleted = 0
             ORDER BY FORMAT(Ig.Pay_date, 'yyyy-MM-dd') DESC,
                     Batchlist DESC;

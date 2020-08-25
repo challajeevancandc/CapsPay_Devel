@@ -1,6 +1,7 @@
 package com.capspay.quartz.schedule.vo;
 
 import java.io.File;
+import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
@@ -42,8 +43,13 @@ public class FileDataVO {
 	private String clientParentName;
 	private Integer clientParentOrgId;
 	private String token;
+	private String batchEntryAuditFileName;
 	
 	private MultipartFile file;
+	
+	private Map<String, Object> batchEntryAuditMetadataMap;
+	private Map<String, Object> invoiceAuditMetadataMap;
+	private String batchEntryAuditMetadata;
 	
 	
 	public String getFileName() {
@@ -255,5 +261,29 @@ public class FileDataVO {
 	}
 	public void setFile(MultipartFile file) {
 		this.file = file;
+	}
+	public String getBatchEntryAuditFileName() {
+		return batchEntryAuditFileName;
+	}
+	public void setBatchEntryAuditFileName(String batchEntryAuditFileName) {
+		this.batchEntryAuditFileName = batchEntryAuditFileName;
+	}
+	public Map<String, Object> getBatchEntryAuditMetadataMap() {
+		return batchEntryAuditMetadataMap;
+	}
+	public void setBatchEntryAuditMetadataMap(Map<String, Object> batchEntryAuditMetadataMap) {
+		this.batchEntryAuditMetadataMap = batchEntryAuditMetadataMap;
+	}
+	public Map<String, Object> getInvoiceAuditMetadataMap() {
+		return invoiceAuditMetadataMap;
+	}
+	public void setInvoiceAuditMetadataMap(Map<String, Object> invoiceAuditMetadataMap) {
+		this.invoiceAuditMetadataMap = invoiceAuditMetadataMap;
+	}
+	public String getBatchEntryAuditMetadata() {
+		return batchEntryAuditMetadata;
+	}
+	public void setBatchEntryAuditMetadata(String batchEntryAuditMetadata) {
+		this.batchEntryAuditMetadata = batchEntryAuditMetadata;
 	}
 }

@@ -95,6 +95,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private List<String> errorList;
 	private int isSubmitReport = 0;
 	private Long invoiceNumber;
+	private String checkDate;
 	
 	
 	
@@ -666,4 +667,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.invoiceNumber = invoiceNumber;
 	}
 	
+	public String getCheckDate() {
+		return checkDate;
+	}
+
+	public void setCheckDate(String checkDate) {
+		this.checkDate = checkDate;
+	}
 }

@@ -17,4 +17,6 @@ public interface ReportGroupDetailDao {
 	
 	Report getReportById(final Integer reportId);
 
+	Integer getReportIdByName(String reportName);
+
 }

@@ -48,5 +48,15 @@
 		        AND p.is_deleted = 0
 		ORDER BY t1.report_name; 
 	 </select>
+	 
+	 
+	 
+	 <select id="getReportIdByName" resultType="java.lang.Integer">
+		  SELECT
+ 			Report_Id
+	 		FROM capspay.rp_report WITH (NOLOCK)
+	 		WHERE Report_Name = #{reportName}
+	 		AND is_deleted = 0
+	 </select>
 
  	</mapper>

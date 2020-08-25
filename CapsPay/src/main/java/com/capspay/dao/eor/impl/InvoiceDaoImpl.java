@@ -119,11 +119,12 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
-	public Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId) {
+	public Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId, String batchEntryAuditFileId) {
 		Integer result;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroup);
 		parameters.put("fileRefId", fileReferenceId);
+		parameters.put("batchEntryAuditFileId", batchEntryAuditFileId);
 		parameters.put("isReadyToPushFMS", 0);
 		result = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupForFMS", parameters);
 		return result;

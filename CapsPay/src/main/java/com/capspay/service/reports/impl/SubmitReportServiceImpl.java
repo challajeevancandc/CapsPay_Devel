@@ -584,7 +584,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if(isScheduleFMS) {
 			uniqueFilename = reportName;
 		}
-		
+		if(parameters.containsKey("isInvoicePushToFMS") && parameters.get("isInvoicePushToFMS").equals("true") ) {
+			uniqueFilename = parameters.get("batchEntryFileName");
+		}
 		parameters.put("uniqFilename", uniqueFilename);
 		parameters.put("fileExt", "jprint");
 		parameters.put("pIsGtnProcess", "false");
