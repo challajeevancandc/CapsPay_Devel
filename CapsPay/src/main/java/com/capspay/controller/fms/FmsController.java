@@ -80,6 +80,9 @@ public class FmsController extends ErrorHandlingController {
 				}
 			}
 			if (!sortEorEmployeeDirectDepositList.isEmpty()) {
+				if (sortEorEmployeeDirectDepositList.size() > 3) {
+					throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payrments");
+				}
 				List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getEorEmployeeDDDetailsBySSN(ssn);
 				
 				if (!eorEmployeeDDDetails.isEmpty()) {
@@ -101,6 +104,8 @@ public class FmsController extends ErrorHandlingController {
 					while (itr.hasNext()) {
 			            Map.Entry<Integer, List<Integer>> entry = itr.next();
 						List<Integer> eorEmployeePaymentIds = entry.getValue();
+						Integer totalPercent = 0;
+						String splitBy = null;
 						for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
 							EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
 							BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
@@ -123,8 +128,15 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
 								}
 							}
+							if (eorEmployeeDirectDeposit.getSplitBy().equals("P")) {
+								splitBy = eorEmployeeDirectDeposit.getSplitBy();
+								totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
+							}
 							eorEmployeeDirectDeposit.setIsFMSRequest(1);
 							fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
+						}
+						if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
+							throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
 						}
 					}
 					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
