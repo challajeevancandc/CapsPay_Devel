@@ -265,15 +265,20 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> getFMSFileRefId");
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>() {}, preInvoiceAuditList);
 		String result = null;
-		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-			Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
-			Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
-			result = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
-			if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
-				preInvoiceAuditDto.setIsFMSFileRefidExist(1);
-			} else {
-				preInvoiceAuditDto.setIsFMSFileRefidExist(0);
+		try {
+			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
+				Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
+				Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
+				result = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
+				if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
+					preInvoiceAuditDto.setIsFMSFileRefidExist(1);
+				} else {
+					preInvoiceAuditDto.setIsFMSFileRefidExist(0);
+				}
 			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
 		return preInvoiceAuditList.get(0);
 	}
@@ -284,32 +289,37 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> generateInvoiceReports");
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-				if (queueStatus != null && queueStatus.equals("true")) {
-					preInvoiceAuditDto.setStatus(RUNNING);
-					submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
-							preInvoiceAuditDto.getUpdateUser());
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto),
-							ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
-					if (!status) {
+		try {
+			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
+					if (queueStatus != null && queueStatus.equals("true")) {
+						preInvoiceAuditDto.setStatus(RUNNING);
+						submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
+								preInvoiceAuditDto.getUpdateUser());
+						boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto),
+								ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
+						if (!status) {
+							submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
+							submitReportService.generateReports(preInvoiceAuditDto, false);
+						}
+					} else {
 						submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 						submitReportService.generateReports(preInvoiceAuditDto, false);
 					}
-				} else {
-					submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
-					submitReportService.generateReports(preInvoiceAuditDto, false);
-				}
-				
-				if(preInvoiceAuditDto.getIsFMSFileRefidExist() != null && preInvoiceAuditDto.getIsFMSFileRefidExist() == 1) {
-					invoiceService.updateFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId());
-				}
-				
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
-						preInvoiceAuditDto.getInvoiceGroupId(), null, null, null, null, null, null, null, null, null, null, null,
-						0, 400, 1);
-				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDto, null, null);
-				}
+					
+					if(preInvoiceAuditDto.getIsFMSFileRefidExist() != null && preInvoiceAuditDto.getIsFMSFileRefidExist() == 1) {
+						invoiceService.updateFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId());
+					}
+					
+					List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
+							preInvoiceAuditDto.getInvoiceGroupId(), null, null, null, null, null, null, null, null, null, null, null,
+							0, 400, 1);
+					if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
+						invoicePacketService.processInvoicePacket(preInvoiceAuditDto, null, null);
+					}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
 		}
 		return "success";
 	}
