@@ -302,4 +302,8 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return false;
 	} 
 
+	@Override
+	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
+		 sessionTemplate.update("invoiceSqlMap.updateFileRefIdByInvoiceGroupID", invoiceGroupId);
+	}
 }

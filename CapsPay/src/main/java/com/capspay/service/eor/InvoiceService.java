@@ -28,4 +28,6 @@ public interface InvoiceService {
 	public List<String> getInvoiceGroupByInvoiceGroupID(String invoiceGroups) throws Exception;
 
 	String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId) throws Exception;
+
+	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId);
 }

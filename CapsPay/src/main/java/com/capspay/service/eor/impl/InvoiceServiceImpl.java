@@ -169,4 +169,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		String invoiceGroup = invoiceDao.getFileRefIdByInvoiceGroupID(invoiceGroupId);
 		return invoiceGroup;
 	}
+
+	@Override
+	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
+		invoiceDao.updateFileRefIdByInvoiceGroupID(invoiceGroupId);
+		
+	}
 }

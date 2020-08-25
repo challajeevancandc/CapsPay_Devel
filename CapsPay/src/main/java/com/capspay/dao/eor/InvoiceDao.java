@@ -52,5 +52,5 @@ public interface InvoiceDao {
 
 	boolean checkBatchesWithLiveChecksEnable(String batchIds);
 	
-
+	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId);
 }
