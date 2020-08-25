@@ -21,6 +21,9 @@ import org.springframework.stereotype.Service;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dao.reports.ReportGroupDao;
+import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
@@ -34,6 +37,8 @@ import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.reports.ReportUtil;
+
+import net.sf.jasperreports.engine.JasperExportManager;
 
 /**
  * 
@@ -74,6 +79,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 	@Autowired
 	ProjectDao projectDao;
+	
+	@Autowired
+	GtnCalculationDao gtnCalculationDao;
+	
+	@Autowired
+	ReportGroupDetailDao reportGroupDetailDao;
 
 
 	@Override
@@ -81,13 +92,16 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
 		try {
 			String fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
+			String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
+			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
 			
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 			
 			String projectName = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			fileDetailsVo.setProjectName(projectName);
+			
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
@@ -107,21 +121,85 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 				submitReportService.generateReports(preAuditDtoForReports, false);
 			}
+			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			
+			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
+			
+			//If file not available in Generate reports it will go to submit reports process
+			if(!batchEntryResultFile.exists()) {
+				this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
+			}
 			fileDetailsVo.setIsInvoiceReport(true);
-			Map<String, Object> map = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+			fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 			if(responseMap == null) {
 				responseMap = new HashMap<String, FMSDataVO>();
 			}
-			//if(fileDetailsVo.getProjectOrganizationId()  != null) {
-			responseMap = UploadAPIService.uploadCall(fileDetailsVo, map, responseMap);
-			//}
+			responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 			return responseMap;
 		} catch (Exception e) {
+			e.printStackTrace();
 			// TODO Need to handle failure reports
 			throw new Exception("Error while PROCESS " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}
 
+	}
+
+
+	private void generateBatchEntryAuditReportFromSubmitReport(PreInvoiceAuditDto preInvoiceAuditDto) throws Exception {
+		Map<String, String> parameterMap = this.prepareBatchEntryAuditRequest(preInvoiceAuditDto);
+		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+				preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
+		if(!resultFile.exists()) {
+			submitReportService.buildReport(parameterMap);
+			resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
+			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"),
+					preInvoiceAuditDto.getBatchEntryRpName() + ".jprint");
+			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(),
+					resultFile.getAbsolutePath());
+			try {
+				if(resultFile.exists()) {
+					jprintFile.delete();
+				}
+			} catch (Exception e) {
+				logger.error("File delete failed");
+			}
+		}
+	}
+
+
+	private Map<String, String> prepareBatchEntryAuditRequest(PreInvoiceAuditDto preInvoiceAuditDto) {
+		Integer reportID = reportGroupDetailDao.getReportIdByName("Batch Entry Audit");
+		Map<String, String> parameterMap = new HashMap<String, String>();
+		parameterMap.put("pInvoiceGroup_from", String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
+		parameterMap.put("pInvoiceGroup_to", String.valueOf(preInvoiceAuditDto.getInvoiceGroupId()));
+		parameterMap.put("pAggregateBy", "Timecard");
+		parameterMap.put("pRadioButton", "Contract Type");
+		parameterMap.put("pPrintParams", "false");
+		parameterMap.put("pRptFmt", "PDF");
+		parameterMap.put("reportId", String.valueOf(reportID));
+		parameterMap.put("isCrystal", "0");
+		parameterMap.put("pdfOnly", "0");
+		parameterMap.put("userViewable", "1");
+		parameterMap.put("pUserId", "0");
+		parameterMap.put("userName", "0");
+		parameterMap.put("peor", "1");
+		parameterMap.put("reportSubmitType", "0");
+		parameterMap.put("exportDirectory", "UserSubmitted");
+		parameterMap.put("userName", "/var/export_dir");
+		parameterMap.put("isInvoicePushToFMS", "true");
+		parameterMap.put("batchEntryFileName", preInvoiceAuditDto.getBatchEntryRpName());
+		return parameterMap;
+	}
+
+
+	private String getBatchEntryAuditFileName(String fileName, String batchId) {
+		String batchEntryFileName = "batch_entry_audit_edit_"+batchId;
+		if(fileName != null && fileName.contains("_INVOICE_")) {
+			batchEntryFileName = fileName.replace("_INVOICE_", "_BATCHAUDIT_");
+		}
+		return batchEntryFileName;
 	}
 
 
@@ -138,8 +216,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 
 	//TODO : add metadata 
-	private Map<String, Object> prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
+	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
 		Map<String, Object> map = new HashMap<>();
+		Map<String, Object> batchEntryMap = new HashMap<>();
 		JSONParser parser = new JSONParser();
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId());
@@ -152,6 +231,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			if(obj.get("INV_GRP_ID") != null) {
 				map.put(obj.get("INV_GRP_ID").toString(), preInvoiceAuditDto.getInvoiceGroupId());
+				batchEntryMap.put(obj.get("INV_GRP_ID").toString(), preInvoiceAuditDto.getInvoiceGroupId());
 			}
 			if(obj.get("CL_NAME") != null) {
 				map.put(obj.get("CL_NAME").toString(), preInvoiceAuditDto.getClientName());
@@ -169,13 +249,15 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("JOB_ID").toString(), preInvoiceAuditDto.getJobId()); // job id
 			}
 			if(obj.get("INVOICE_DATE") != null) {
-				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getDate());
+				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
+				batchEntryMap.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
 			}
 			if(obj.get("CHECK_DATE") != null) {
-				map.put(obj.get("CHECK_DATE").toString(), preInvoiceAuditDto.getPayDate());
+				map.put(obj.get("CHECK_DATE").toString(), preInvoiceAuditDto.getCheckDate());
 			}
 			if(obj.get("BATCH_ID") != null) {
 				map.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
+				batchEntryMap.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
 			}
 			
 			if(obj.get("OFC_ID") != null) {
@@ -186,6 +268,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("INV_NUM") != null) {
 				map.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceList());
+				batchEntryMap.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceList());
 			}
 			if(obj.get("CL_ID") != null) {
 				map.put(obj.get("CL_ID").toString(), preInvoiceAuditDto.getClientId());
@@ -197,36 +280,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectId());
 			}
 		}
-		return map;
-	}
-
-	// Backup method
-	private String getCollatedNameNew(String clNmae , String projectName,
-			String invoiceNumber, boolean isConsolidate,
-			String batchNumber, Long invoiceGroupId) throws Exception {
-		StringBuffer colName = new StringBuffer();
-		
-		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
-		String clientName = this.prepareClientName(dataFromDbForReports);
-		projectName = this.prepareProjectName(dataFromDbForReports);
-		projectName = projectName.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
-		String invoiceStatus  = "INVOICE";
-
-		if(invoiceNumber.contains(",")) {
-			invoiceNumber = invoiceNumber.split(",")[0];
-		}
-		if(batchNumber.contains("*")) {
-			batchNumber = batchNumber.replaceAll("*", "");
-		}
-		clNmae = clNmae.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
-		if(batchNumber.contains(",")) {
-			colName.append(clNmae).append("_").append(projectName).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(invoiceGroupId);
-		} else {
-			colName.append(clNmae).append("_").append(projectName).append("_").append(invoiceStatus).append("_").append(invoiceNumber).append("_").append(batchNumber);
-		}
-
-		String finalStr = colName.toString().replaceAll(" +", " ");
-		return finalStr;
+		fileDataVO.setInvoiceAuditMetadataMap(map);
+		fileDataVO.setBatchEntryAuditMetadataMap(batchEntryMap);
+		return fileDataVO;
 	}
 	
 	private String prepareClientName(List<PreInvoiceAuditDto> dataFromDbForReports) {

@@ -96,6 +96,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private int isSubmitReport = 0;
 	private Long invoiceNumber;
 	private Integer isFMSFileRefidExist;
+	private String checkDate;
 	
 	
 	
@@ -707,4 +708,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.isFMSFileRefidExist = isFMSFileRefidExist;
 	}	
 	
+	public String getCheckDate() {
+		return checkDate;
+	}
+
+	public void setCheckDate(String checkDate) {
+		this.checkDate = checkDate;
+	}
 }

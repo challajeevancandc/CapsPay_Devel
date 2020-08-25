@@ -65,7 +65,15 @@ public class ReportGroupDetailDaoImpl implements ReportGroupDetailDao {
 		report = (Report) entityManager.find(Report.class, reportId);
 		return report;
 	}
-
+	
+	@Override
+	public Integer getReportIdByName(final String reportName){
+		logger.info("ReportGroupDetailDaoImpl -> getReportByName");
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("reportName", reportName);
+		return sessionTemplate.selectOne("reportGroupDetailSqlMap.getReportIdByName",parameterMap);
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

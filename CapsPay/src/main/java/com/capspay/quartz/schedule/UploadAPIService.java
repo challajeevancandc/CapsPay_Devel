@@ -96,6 +96,8 @@ public class UploadAPIService {
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+			String batchEntryMetadataStr = this.prepareMetadata(metadataResponseVO, fileDetails.getBatchEntryAuditMetadataMap());
+			fileDetails.setBatchEntryAuditMetadata(batchEntryMetadataStr);
 			this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 		} else {
 			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
@@ -402,14 +404,19 @@ public class UploadAPIService {
 				.addParameter("fileMetadata", meta);
 				headers.put("Authorization", "Bearer " + token);
 				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
-
+				String batchEntryAuditFileId = null;
+				try {
+					batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
+				}catch (Exception e) {
+					LOGGER.error("Error occurred while uploading Batch entry audit report");
+				}
 				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
 					LOGGER.info("File Ref Id: " + refId);
 					// Call save file reference id in invoiceGroup table table
-					invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), refId);
+					invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), refId, batchEntryAuditFileId);
 					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
 					return refId;
 				}
@@ -475,4 +482,52 @@ public class UploadAPIService {
         fos.close();
         return convFile;
     }
+	
+	public  String uploadBatchEntryAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
+		LOGGER.info("Inside uploadBatchEntryAuditFile method ");
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		File file =  null;
+		try {
+			if(fileDataVO.getBatchEntryAuditFileName() != null) {
+				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getBatchEntryAuditFileName() + ".pdf");
+
+				HttpResponse httpResponse = null;
+				Map<String, String> headers = new HashMap<String,String>();
+				LOGGER.info(file.getName());
+				ContentType contentType = ContentType.create("application/pdf");
+
+				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+				builder.setCharset(Consts.UTF_8);
+				builder.addBinaryBody("file", file, contentType, file.getName());
+				HttpEntity multipart = builder.build();
+				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+				uriBuilder.setParameter("displayName", fileDataVO.getBatchEntryAuditFileName())
+				.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+				.setParameter("fileState",environment.getProperty("FILE_STATE") )
+				.addParameter("templateId", environment.getProperty("BATCH_ENTRY_TEMPLATE_ID"))
+				//parentBinaryObjectId value null
+				.addParameter("fileMetadata", fileDataVO.getBatchEntryAuditMetadata());
+				headers.put("Authorization", "Bearer " + token);
+				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					LOGGER.info("File Ref Id of batch entry audit : " + refId);
+					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+					return refId;
+				}
+			
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+		
+		return null;
+	}
 }
