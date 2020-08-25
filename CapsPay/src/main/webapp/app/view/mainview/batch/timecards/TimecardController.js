@@ -2953,7 +2953,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			me.lookupReference('tbComputeBatchBtn').show();
 		}
 		
-		if ((batchStatus.toUpperCase() == "INVOICED" || batchStatus.toUpperCase() == "PRE-INVOICED" )
+		if ((batchStatus.toUpperCase() == "PRE-INVOICED" || me.batchStatus.toUpperCase() == "PRE-INVOICED")
 			&& (Permission.isUserAuthorized("PreInvAudit",null) || Permission.getIsMasterAdmin())
 				&& !Helper.isClientUser()) {
 			if (batchType
