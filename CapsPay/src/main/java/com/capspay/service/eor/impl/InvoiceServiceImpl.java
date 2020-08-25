@@ -206,4 +206,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			throw e;
 		}
 	}
+	@Override
+	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
+		invoiceDao.updateFileRefIdByInvoiceGroupID(invoiceGroupId);
+		
+	}
 }

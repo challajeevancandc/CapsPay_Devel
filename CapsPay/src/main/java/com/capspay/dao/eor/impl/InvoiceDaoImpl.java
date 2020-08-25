@@ -323,4 +323,9 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum");
 		return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
 	}
+
+	@Override
+	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
+		 sessionTemplate.update("invoiceSqlMap.updateFileRefIdByInvoiceGroupID", invoiceGroupId);
+	}
 }

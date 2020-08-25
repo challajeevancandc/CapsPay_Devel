@@ -252,4 +252,9 @@
 		WHERE  Invoice_Num = #{invoiceNumber}
 		       AND Is_Deleted = 0;
 	</select>
+	<update id="updateFileRefIdByInvoiceGroupID" parameterType="java.lang.Long">
+		UPDATE  CapsPay.Pr_Invoice_Group 
+		SET     File_Reference_Id = NULL
+		WHERE   Invoice_Group_Id = #{invoiceGroupId};    
+    </update>
 </mapper>

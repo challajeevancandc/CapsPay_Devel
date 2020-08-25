@@ -55,4 +55,6 @@ public interface InvoiceDao {
 	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId);
 	
 	Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber);
+
+	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId);
 }

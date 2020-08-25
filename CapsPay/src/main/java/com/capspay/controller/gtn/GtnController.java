@@ -259,6 +259,25 @@ public class GtnController  extends ErrorHandlingController {
 		return preInvoiceAudit;
 	}
 	
+	@RequestMapping(value = "/gtnController/getFMSFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public PreInvoiceAuditDto getFMSFileRefId(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
+		logger.info("gtnController -> getFMSFileRefId");
+		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>() {}, preInvoiceAuditList);
+		String result = null;
+		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
+			Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
+			Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
+			result = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
+			if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
+				preInvoiceAuditDto.setIsFMSFileRefidExist(1);
+			} else {
+				preInvoiceAuditDto.setIsFMSFileRefidExist(0);
+			}
+		}
+		return preInvoiceAuditList.get(0);
+	}
+	
 	@RequestMapping(value = "/gtnController/generateInvoiceReports", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
@@ -266,15 +285,6 @@ public class GtnController  extends ErrorHandlingController {
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-			Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
-			String result = null;
-			Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
-			if(invoiceStatus) {
-				result = getFmsFileData(preInvoiceAuditDto.getInvoiceGroupId().intValue());
-			}
-			if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
-				return result;
-			} else {
 				if (queueStatus != null && queueStatus.equals("true")) {
 					preInvoiceAuditDto.setStatus(RUNNING);
 					submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
@@ -289,35 +299,19 @@ public class GtnController  extends ErrorHandlingController {
 					submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 					submitReportService.generateReports(preInvoiceAuditDto, false);
 				}
-			}
-		}
-		return "success";
-	}
-	
-	private String getFmsFileData(int invoiceGroupId) {
-		try {
-			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
-			
-			if (fileRefId != null) {
-				return "success";
-			} else {
+				
+				if(preInvoiceAuditDto.getIsFMSFileRefidExist() != null && preInvoiceAuditDto.getIsFMSFileRefidExist() == 1) {
+					invoiceService.updateFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId());
+				}
+				
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
-						Long.valueOf(invoiceGroupId), null, null, null, null, null, null, null, null, null, null, null,
+						preInvoiceAuditDto.getInvoiceGroupId(), null, null, null, null, null, null, null, null, null, null, null,
 						0, 400, 1);
 				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
+					invoicePacketService.processInvoicePacket(preInvoiceAuditDto, null, null);
 				}
-				String fileReferId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
-				if (fileReferId != null) {
-					return "success";
-				} else {
-					return null;
-				}
-			}
-		} catch (Exception e) {
-			e.printStackTrace();
-			return null;
 		}
+		return "success";
 	}
 	
 	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)

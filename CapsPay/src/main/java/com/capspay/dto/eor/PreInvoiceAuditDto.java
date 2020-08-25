@@ -95,6 +95,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String batchEntryRpName;
 	private int isSubmitReport = 0;
 	private Long invoiceNumber;
+	private Integer isFMSFileRefidExist;
 	
 	
 	
@@ -697,5 +698,13 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setInvoiceNumber(Long invoiceNumber) {
 		this.invoiceNumber = invoiceNumber;
 	}
+
+	public Integer getIsFMSFileRefidExist() {
+		return isFMSFileRefidExist;
+	}
+
+	public void setIsFMSFileRefidExist(Integer isFMSFileRefidExist) {
+		this.isFMSFileRefidExist = isFMSFileRefidExist;
+	}	
 	
 }
