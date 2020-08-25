@@ -849,11 +849,6 @@ import com.symmetry.ste.FederalFilingStatus;
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
 				
-				//#9614 Ignore Deferred FICA Tax
-				if (eorTax.getTaxId().equals("00-000-0000-FICA_DEF-000")) {
-					continue;
-				}
-				
 				if (eorTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId(), GtnConstants.EOR);
 					if (gtnFlatTaxDto != null) {
