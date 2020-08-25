@@ -1038,6 +1038,10 @@ input[role=combobox] + div.saki-gms-clear {
     font-size: 13px;
 }
 
+.updateEOREmployeeFontColor .x-form-label,.updateEOREmployeeFontColor .x-form-field{
+    color: red;
+}
+
 .custom-gridPerformance .x-column-header-inner .x-column-header-text {
     white-space: normal;
 }
