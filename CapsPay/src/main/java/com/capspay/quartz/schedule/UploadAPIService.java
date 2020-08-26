@@ -96,8 +96,6 @@ public class UploadAPIService {
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
-			String batchEntryMetadataStr = this.prepareMetadata(metadataResponseVO, fileDetails.getBatchEntryAuditMetadataMap());
-			fileDetails.setBatchEntryAuditMetadata(batchEntryMetadataStr);
 			this.uploadInvoicePacket(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 		} else {
 			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
@@ -406,6 +404,7 @@ public class UploadAPIService {
 				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 				String batchEntryAuditFileId = null;
 				try {
+					fileDataVO.setBatchEntryAuditMetadata(meta);
 					batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
 				}catch (Exception e) {
 					LOGGER.error("Error occurred while uploading Batch entry audit report");

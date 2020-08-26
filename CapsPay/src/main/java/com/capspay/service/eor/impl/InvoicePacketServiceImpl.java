@@ -218,7 +218,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	//TODO : add metadata 
 	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
 		Map<String, Object> map = new HashMap<>();
-		Map<String, Object> batchEntryMap = new HashMap<>();
 		JSONParser parser = new JSONParser();
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId());
@@ -231,7 +230,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			org.json.simple.JSONObject obj = (org.json.simple.JSONObject) json.get(i);
 			if(obj.get("INV_GRP_ID") != null) {
 				map.put(obj.get("INV_GRP_ID").toString(), preInvoiceAuditDto.getInvoiceGroupId());
-				batchEntryMap.put(obj.get("INV_GRP_ID").toString(), preInvoiceAuditDto.getInvoiceGroupId());
 			}
 			if(obj.get("CL_NAME") != null) {
 				map.put(obj.get("CL_NAME").toString(), preInvoiceAuditDto.getClientName());
@@ -250,14 +248,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("INVOICE_DATE") != null) {
 				map.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
-				batchEntryMap.put(obj.get("INVOICE_DATE").toString(), preInvoiceAuditDto.getPayDate());
 			}
 			if(obj.get("CHECK_DATE") != null) {
 				map.put(obj.get("CHECK_DATE").toString(), preInvoiceAuditDto.getCheckDate());
 			}
 			if(obj.get("BATCH_ID") != null) {
 				map.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
-				batchEntryMap.put(obj.get("BATCH_ID").toString(), preInvoiceAuditDto.getBatchList());
 			}
 			
 			if(obj.get("OFC_ID") != null) {
@@ -268,7 +264,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("INV_NUM") != null) {
 				map.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceList());
-				batchEntryMap.put(obj.get("INV_NUM").toString(), preInvoiceAuditDto.getInvoiceList());
 			}
 			if(obj.get("CL_ID") != null) {
 				map.put(obj.get("CL_ID").toString(), preInvoiceAuditDto.getClientId());
@@ -281,7 +276,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
-		fileDataVO.setBatchEntryAuditMetadataMap(batchEntryMap);
 		return fileDataVO;
 	}
 	

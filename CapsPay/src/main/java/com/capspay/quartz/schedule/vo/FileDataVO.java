@@ -47,7 +47,6 @@ public class FileDataVO {
 	
 	private MultipartFile file;
 	
-	private Map<String, Object> batchEntryAuditMetadataMap;
 	private Map<String, Object> invoiceAuditMetadataMap;
 	private String batchEntryAuditMetadata;
 	
@@ -267,12 +266,6 @@ public class FileDataVO {
 	}
 	public void setBatchEntryAuditFileName(String batchEntryAuditFileName) {
 		this.batchEntryAuditFileName = batchEntryAuditFileName;
-	}
-	public Map<String, Object> getBatchEntryAuditMetadataMap() {
-		return batchEntryAuditMetadataMap;
-	}
-	public void setBatchEntryAuditMetadataMap(Map<String, Object> batchEntryAuditMetadataMap) {
-		this.batchEntryAuditMetadataMap = batchEntryAuditMetadataMap;
 	}
 	public Map<String, Object> getInvoiceAuditMetadataMap() {
 		return invoiceAuditMetadataMap;
