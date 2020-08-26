@@ -73,7 +73,23 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 		value : 'M',
 		reference : 'coordinatorTypeCmb',
 		name : 'coordinatorType'
-	},{
+	}, {
+		xtype : 'radiogroup',
+		fieldLabel: 'Coordinator Office',
+		columns: 2,
+		maxWidth : 250,
+		vertical: true,
+		items: [{
+	    	 boxLabel: 'LA',
+	    	 checked : true,
+	    	 name: 'coordinatorOffice',
+	    	 inputValue: 'LA'
+	    }, {
+	    	boxLabel: 'NY',
+	    	name: 'coordinatorOffice',
+	    	inputValue: 'NY'
+	    }]
+	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
@@ -95,5 +111,4 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorFo
 			name : 'updateDatetime'
 		}]
 	}]
-
 });

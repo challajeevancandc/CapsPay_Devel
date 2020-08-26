@@ -13,7 +13,7 @@ CREATE PROCEDURE [CapsPay].[usp_get_work_list]
 		@P_Project_Type_Id INT,
         @P_Office_Id INT,
         @P_Coordinator_User_Id INT,
-        @P_Batch_Status VARCHAR(15),
+        @P_Batch_Status VARCHAR(100),
         @P_From_Due_Date DATE,
         @P_To_Due_Date DATE
     )
@@ -21,8 +21,41 @@ AS
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+        DECLARE @office VARCHAR(30);
+		
+		;WITH offices
+		AS ( SELECT DISTINCT ofc.Office_Id AS office
+			 FROM   CapsPay.Cl_Client_Coordinators ccl
+					JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ccl.Client_Id
+												 AND cl.Is_Deleted = 0
+					JOIN CapsPay.Ax_Office ofc ON ofc.Office_Abrev = ccl.Coordinator_Office
+												  AND ofc.Is_Deleted = 0
+			 WHERE  ccl.Coordinator_User_Id = @P_Coordinator_User_Id
+					AND ccl.Is_Deleted = 0
+					AND ccl.Coordinator_Office IS NOT NULL
+					AND ccl.Coordinator_Type = 'M'
+					AND cl.Eor_Id = @P_Eor_Id )
+		SELECT @office = STUFF((SELECT   DISTINCT CONCAT(',', a.office)
+								FROM     offices a
+								ORDER BY CONCAT(',', a.office)
+								FOR XML PATH('')), 1, 1, '');
 
-        ;WITH worklist
+		IF @P_Office_Id IS NOT NULL
+		BEGIN
+			SET @office = @office + ',' + CAST(@P_Office_Id AS VARCHAR(1));
+		END
+		IF @office IS NULL
+		BEGIN
+			SET @office = @P_Office_Id;
+		END
+
+		;WITH officeIds
+		AS (SELECT value 
+			FROM STRING_SPLIT(@office,',')),
+		batchStatus
+		AS (SELECT value
+			FROM STRING_SPLIT(@P_Batch_Status,',')),
+		worklist
         AS (SELECT pb.Batch_Id AS batchId,
                    pb.Office_Id AS officeId,
                    ofc.Office_Abrev AS officeName,
@@ -74,7 +107,8 @@ AS
                    END AS isKeyedModified,
 				   CASE WHEN pb.QC_QA_Updated_By IS NULL THEN 0
                         ELSE 1
-                   END AS isQCQAModified
+                   END AS isQCQAModified,
+				   pb.Updated_By AS updateUser
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -107,30 +141,36 @@ AS
                         OR cl.Client_Type_Id = @P_Client_Type_Id )
                    AND (@P_Project_Type_Id IS NULL
                         OR proj.Contract_Type_Id = @P_Project_Type_Id )
-				   AND (@P_Office_Id IS NULL
-                        OR pb.Office_Id = @P_Office_Id )
+				   AND ((@P_Office_Id IS NULL AND coor.Coordinator_User_Id IS NULL)
+                        OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )
                    AND coor.Coordinator_Type = 'M'
                    AND (@P_From_Due_Date IS NULL
-						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL AND pb.created_on >=@P_From_Due_Date AND pb.Created_On<=@P_To_Due_Date)
-						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL AND pb.created_on >=@P_From_Due_Date AND pb.Created_On<=@P_To_Due_Date)
+						OR (pb.Is_Internal_Use = 0 
+							AND pb.Due_Date IS NULL 
+							AND pb.created_on >=@P_From_Due_Date 
+							AND pb.Created_On<=@P_To_Due_Date)
+						OR (pb.Is_Etc_Batch = 1 
+							AND pb.Due_Date IS NULL 
+							AND pb.created_on >=@P_From_Due_Date 
+							AND pb.Created_On<=@P_To_Due_Date)
                         OR pb.Due_Date >= @P_From_Due_Date )
                    AND (@P_To_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
 						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)
                         OR pb.Due_Date <= @P_To_Due_Date )
-                   AND (@P_Batch_Status IS NULL
-                        OR @P_Batch_Status = CASE WHEN ig.Is_Finalized IS NULL THEN
-                                                      pb.Batch_Status
-                                                  WHEN ig.Is_Finalized = 0 THEN
-                                                      'Pre-Invoiced'
-                                                  WHEN ig.Is_Check_Numbers_Assigned = 1 THEN
-                                                      'Invoiced-cp'
-                                                  WHEN ig.Is_Finalized = 1 THEN
-                                                      'Invoiced'
-                                                  ELSE ig.Status
-                                             END )),
+                   AND ((@P_Batch_Status) IS NULL
+                        OR (CASE WHEN ig.Is_Finalized IS NULL THEN
+                                 pb.Batch_Status
+                            WHEN ig.Is_Finalized = 0 THEN
+                                'Pre-Invoiced'
+                            WHEN ig.Is_Check_Numbers_Assigned = 1 THEN
+                                'Invoiced-cp'
+                            WHEN ig.Is_Finalized = 1 THEN
+                                'Invoiced'
+                            ELSE ig.Status
+                            END ) IN (SELECT * FROM batchStatus))),
             worklisttimecards
         AS (SELECT wls.*,
                    ISNULL(tc.Num_cards, 0) AS numberOfTimecards,
@@ -149,6 +189,7 @@ AS
                     ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
                     CONCAT(sysusr.Last_Name, ' ', sysusr.First_Name) AS coordinatorName,
 					ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
+					ISNULL(sys_user.User_Id, '') AS userId,
 					0 AS totalBatches,
 					0 AS workListHistoryId,
 					'01-details' AS detailType
@@ -156,7 +197,8 @@ AS
                     INNER JOIN CapsPay.Sys_Security_User sysusr ON sysusr.Security_User_Id = wls.coordinatorUserId
                     LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wls.masterfiledUpdatedBy
                     LEFT JOIN CapsPay.Sys_Security_User sys_ky ON sys_ky.Security_User_Id = wls.keyedUpdatedBy
-					LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wls.qcqaUpdatedBy ),
+					LEFT JOIN CapsPay.Sys_Security_User sys_qc ON sys_qc.Security_User_Id = wls.qcqaUpdatedBy
+					LEFT JOIN CapsPay.Sys_Security_User sys_user ON sys_user.Security_User_Id = wls.updateUser ),
 			worklisthistory
 			AS (SELECT wls.batchId,
 			   0 AS officeId,
@@ -190,12 +232,14 @@ AS
 			   0 AS isMasterfiledModified,
 			   0 AS isKeyedModified,
 			   0 AS isQCQAModified,
+			   0 AS updateUser,
 			   0 AS numberOfTimecards,
 			   0.00 AS batchTotalGross,
                ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
                ISNULL(sys_ky.User_Id, '') AS keyedUpdatedUser,
                '' AS coordinatorName,
 			   ISNULL(sys_qc.User_Id, '') AS qcqaUpdatedUser,
+			   '' AS userId,
 			   0 AS totalBatches,
 			   wlh.Work_List_History_Id AS workListHistoryId,
 			   '02-History' AS detailType
@@ -237,12 +281,14 @@ AS
 			   isMasterfiledModified,
 			   isKeyedModified,
 			   isQCQAModified,
+			   updateUser,
 			   numberOfTimecards,
 			   batchTotalGross,
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
 			   qcqaUpdatedUser,
+			   userId,
 			   totalBatches,
 			   workListHistoryId,
 			   detailType
@@ -280,12 +326,14 @@ AS
 			   isMasterfiledModified,
 			   isKeyedModified,
 			   isQCQAModified,
+			   updateUser,
 			   numberOfTimecards,
 			   batchTotalGross,
 			   masterfiledUpdatedUser,
 			   keyedUpdatedUser,
 			   coordinatorName,
 			   qcqaUpdatedUser,
+			   userId,
 			   totalBatches,
 			   workListHistoryId,
 			   detailType
@@ -323,12 +371,14 @@ AS
 			   0 AS isMasterfiledModified,
 			   0 AS isKeyedModified,
 			   0 AS isQCQAModified,
+			   0 AS updateUser,
 			   SUM(worklistresults.numberOfTimecards) AS numberOfTimecards,
 			   SUM(worklistresults.batchTotalGross) AS batchTotalGross,
 			   '' AS masterfiledUpdatedUser,
 			   '' AS keyedUpdatedUser,
 			   '' AS coordinatorName,
 			   '' AS qcqaUpdatedUser,
+			   '' AS userId,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
 			   0 AS workListHistoryId,
 			   '03-Totals' AS detailType

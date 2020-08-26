@@ -53,6 +53,8 @@ public class WorkListDto implements Serializable {
 	int isFollowedUpModified;
 	int isNotesModified;
 	int isQCQAModified;
+	Integer updateUser;
+	String userId;
 
 	public Integer getEorId() {
 		return eorId;
@@ -412,6 +414,22 @@ public class WorkListDto implements Serializable {
 
 	public void setIsQCQAModified(int isQCQAModified) {
 		this.isQCQAModified = isQCQAModified;
+	}
+
+	public Integer getUpdateUser() {
+		return updateUser;
+	}
+
+	public void setUpdateUser(Integer updateUser) {
+		this.updateUser = updateUser;
+	}
+
+	public String getUserId() {
+		return userId;
+	}
+
+	public void setUserId(String userId) {
+		this.userId = userId;
 	}
 
 }

@@ -80,16 +80,14 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 		url : 'clientCoordinatorController/saveOrUpdateClientCoordinator',
 		region : 'south',
 		flex : 1,
-		maxHeight : 120,
+		maxHeight : 180,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
 		header : false,
 		permissionType : 'ClClientCoOrdinator',
 		reference : 'clientCoordinatorForm'
-	}
-
-	],
+	}],
 	listeners : {
 		afterrender : 'populateClientCoordinatorListBasedUponClient'
 	}

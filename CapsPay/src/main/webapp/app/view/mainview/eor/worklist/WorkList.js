@@ -174,11 +174,18 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Status',
+					plugins: ['statusComboBoxSelectAll'],
 					valueField : 'statusId',
 					reference : 'status',
 					displayField : 'statusValue',
+					multiSelect: true,
+					displayTpl: '<tpl for=".">' +
+		            '{statusValue}' +
+		            '<tpl if="xindex < xcount">, </tpl>' +
+		            '</tpl>',
 					listConfig : {
-						minWidth : 250
+						minWidth : 300,
+						itemTpl: '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {statusValue} </div>'
 					},
 					queryMode : 'local',
 					bind : {
@@ -478,6 +485,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			reference : 'officeNameColumn',
 			dataIndex : 'officeName'
 		}, {
+			text : 'Batch Status',
+			width : 100,
+			hidden : false,
+			dataIndex : 'batchStatus'
+		}, {
 			text : 'Coordinator',
 			minWidth : 120,
 			reference : 'coordinatorNameColumn',
@@ -525,6 +537,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			hidden : false,
 			dataIndex : 'batchTotalGross',
 			renderer : Ext.util.Format.numberRenderer('0.00')
+		}, {
+			text : 'Last Updated By',
+			width : 90,
+			hidden : false,
+			dataIndex : 'userId'
 		}, {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isMasterfiled',
@@ -612,11 +629,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				name : 'followedUp',
 				format : Helper.getDefaultDateFormat()
 			}
-		}, {
-			text : 'Batch Status',
-			width : 100,
-			hidden : false,
-			dataIndex : 'batchStatus'
 		}, {
 			text : 'Notes',
 			width : 730,

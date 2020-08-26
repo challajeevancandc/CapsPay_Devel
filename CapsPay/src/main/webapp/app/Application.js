@@ -93,6 +93,7 @@ Ext.define('CapsPay.Application', {
 				'Ext.grid.filters.Filters',
 				'CapsPay.util.Permission',
 				'CapsPay.util.grid.MultiSearch',
+				'CapsPay.util.StatusComboBoxSelectAll',
 				//'CapsPay.util.Overrides',
 				/*Common views*/
               'CapsPay.view.common.CustomNumberField',

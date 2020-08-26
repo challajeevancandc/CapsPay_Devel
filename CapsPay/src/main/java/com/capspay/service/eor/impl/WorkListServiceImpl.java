@@ -33,6 +33,8 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			if (batchStatus != null && batchStatus.isEmpty()) {
 				batchStatus = null;
+			} else if (batchStatus != null && !batchStatus.isEmpty() && batchStatus.contains("All")) {
+				batchStatus = null;
 			}
 			if (fromDueDate != null && fromDueDate.isEmpty()) {
 				fromDueDate = null;
