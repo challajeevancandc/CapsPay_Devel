@@ -135,6 +135,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 		batchStatusList : {
 			fields : ['statusId', 'statusValue'],
 			data : [{
+				"statusId" : "All",
+				"statusValue" : "Select All"
+			}, {
 				"statusId" : "Open",
 				"statusValue" : "Open - In process"
 			}, {

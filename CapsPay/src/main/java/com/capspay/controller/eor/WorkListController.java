@@ -78,6 +78,11 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeader.setHeaderName("Office");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Batch Status");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Coordinator");
@@ -121,6 +126,11 @@ public class WorkListController extends ErrorHandlingController {
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Total Gross");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Last Updated By");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
 			
@@ -175,11 +185,6 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
-			columnHeader.setHeaderName("Batch Status");
-			columnHeader.setIsHidden(0);
-			columnHeaderList.add(columnHeader);
-			
-			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Notes");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
@@ -196,6 +201,12 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getOfficeName());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getBatchStatus());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
@@ -250,6 +261,12 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.DECIMAL);
 				columnData.setStyleType(ExcelStyleTypeEnum.DECIMAL);
 				columnData.setColumnValue(df.format(workList.getBatchTotalGross()));
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getUserId());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
@@ -310,12 +327,6 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getFollowedUp());
-				columnDataList.add(columnData);
-				
-				columnData = new ExcelColumnData();
-				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
-				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
-				columnData.setColumnValue(workList.getBatchStatus());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
