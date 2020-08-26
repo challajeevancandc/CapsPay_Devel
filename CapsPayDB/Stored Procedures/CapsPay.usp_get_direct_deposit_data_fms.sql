@@ -30,6 +30,7 @@ BEGIN
                         SELECT 1
                         FROM CapsPay.Eo_Eor_Employee_Payment ipay
                         WHERE pay.Eor_Employee_Id = ipay.Eor_Employee_Id
+						AND ipay.Is_Deleted=0
                               AND ISNULL(ipay.Limit_Amount, 0) = 0
                     )
                     UNION ALL
@@ -53,7 +54,7 @@ BEGIN
                 ) AS a
             );
     SELECT DISTINCT
-           ROW_NUMBER() OVER (ORDER BY ePay.Sequence ASC) AS sequence,
+           RANK() OVER (ORDER BY ePay.Sequence ASC) AS sequence,
            ePay.Bank_Name AS bankName,
            ePay.Bank_Route AS bankRoute,
            ePay.Acct_Type AS accountType,
