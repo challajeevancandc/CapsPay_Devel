@@ -1417,7 +1417,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setGuaranteeHours(crewTimecardDto.getGuaranteeHours());
 		oneDaySagHeaderDto.setIsAuto(crewTimecardDto.getIsAuto());
 		oneDaySagHeaderDto.setUpdateUser(crewTimecardDto.getUpdateUser());
-<<<<<<< HEAD
 		oneDaySagHeaderDto.setAdjustment(timecardDay.getOtherAdjustment());
 		oneDaySagHeaderDto.setAllowance(timecardDay.getAllowance());
 		oneDaySagHeaderDto.setIsMakeUp(timecardDay.getIsMakeup());
@@ -1425,8 +1424,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setEstimatedGross(crewTimecardDto.getEstimatedGross());
 		oneDaySagHeaderDto.setIsFlagged(crewTimecardDto.getIsFlagged());
 		oneDaySagHeaderDto.setVoucherNumber(crewTimecardDto.getVoucherNumber());
-=======
->>>>>>> e3fcf9fb6... #9329 HTG Logs implementation after review
 		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);
