@@ -684,15 +684,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// Need to Pro-rate Weekly Guarantee and "1.5X After" hours
 		// TODO: 7154
-<<<<<<< HEAD
-		
-		startHtgService(tch, htgDetails);
-=======
 		htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Start HTG Service");
 		HtgTimecardHeaderDto HtgTimecardHeaderDto = startHtgService(tch, htgDetails);
-		
-		
->>>>>>> ea351abb4... #9329 HTG Logs Implementation changes
 		
 		if (htgDetails.getHasPriorTcHours() == 1) {
 			tch.getMessageList().add(new MessageDto(0, "Counted hours from prior timecard(s)"));
