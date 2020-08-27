@@ -163,15 +163,14 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/getFMSFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public PreInvoiceAuditDto getFMSFileRefId(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
+	public List<PreInvoiceAuditDto> getFMSFileRefId(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
 		logger.info("gtnController -> getFMSFileRefId");
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>() {}, preInvoiceAuditList);
-		String result = null;
 		try {
 			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 				Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
 				Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
-				result = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
+				String result = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
 				if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
 					preInvoiceAuditDto.setIsFMSFileRefidExist(1);
 				} else {
@@ -182,7 +181,7 @@ public class GtnController  extends ErrorHandlingController {
 			e.printStackTrace();
 			throw e;
 		}
-		return preInvoiceAuditList.get(0);
+		return preInvoiceAuditList;
 	}
 	
 	@RequestMapping(value = "/gtnController/generateInvoiceReports", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -197,13 +196,6 @@ public class GtnController  extends ErrorHandlingController {
 					
 				if(preInvoiceAuditDto.getIsFMSFileRefidExist() != null && preInvoiceAuditDto.getIsFMSFileRefidExist() == 1) {
 					invoiceService.updateFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId());
-				}
-				
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
-						preInvoiceAuditDto.getInvoiceGroupId(), null, null, null, null, null, null, null, null, null, null, null,
-						0, 400, 1);
-				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoicePacket(preInvoiceAuditDto, null, null);
 				}
 			}
 		} catch (Exception e) {
