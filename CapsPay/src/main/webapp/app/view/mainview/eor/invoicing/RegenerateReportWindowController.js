@@ -70,19 +70,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 			try {
 				Ext.MessageBox.hide();
 				var record = Ext.decode(response.responseText);
+				var preInvoiceAuditList1 = [];
+				var isFMSFileRefidExist = 0;
 				if (record != undefined) {
-					if (record.isFMSFileRefidExist == 1 && !Permission.getIsMasterAdmin()) {
-					var msg = "Invoice Reports already uploaded to FMS, Reports can not be regenerated. Please use Invoice Packet Report in Submit Report screen";
-	
-					Ext.Msg.show({
-						title : 'Info',
-						msg : msg,
-						icon : Ext.Msg.INFO,
-						buttons : Ext.Msg.OK
-					});
+					for (var i = 0; i < record.length; i++) {
+						var paramsObject = {
+							reportGroupId : record[i].reportGroupId,
+							invoiceGroupId : record[i].invoiceGroupId,
+							invoiceGroupStatus : record[i].invoiceGroupStatus,
+							projectId : record[i].projectId,
+							isCheckReissue : record[i].isCheckReissue,
+							userId : Helper.getLoginUserId(),
+							isFMSFileRefidExist : record[i].isFMSFileRefidExist
+						};
+						preInvoiceAuditList1.push(paramsObject);
+						if (record[i].isFMSFileRefidExist == 1) {
+							isFMSFileRefidExist = 1;
+						}
+					}
 				}
+
+					if (isFMSFileRefidExist == 1 && !Permission.getIsMasterAdmin()) {
+						var msg = "Invoice Reports already uploaded to FMS, Reports can not be regenerated. Please use Invoice Packet Report in Submit Report screen";
+						Ext.Msg.show({
+							title : 'Info',
+							msg : msg,
+							icon : Ext.Msg.INFO,
+							buttons : Ext.Msg.OK
+						});
+					}
 					
-				if (record.isFMSFileRefidExist == 1 && Permission.getIsMasterAdmin()) {
+				if (isFMSFileRefidExist == 1 && Permission.getIsMasterAdmin()) {
 					Ext.Msg.show({
 						title : 'Confirm',
 						msg : 'Invoice Reports already uploaded to FMS, are you sure you want to regenerate reports? \n Note: Regenerated report will be uploaded to FMS.',
@@ -90,17 +108,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 						icon : Ext.Msg.QUESTION,
 						fn : function(btn) {
 							if (btn === 'yes') {
-								var preInvoiceAuditList1 = [];
-								var paramsObject = {
-									reportGroupId : record.reportGroupId,
-									invoiceGroupId : record.invoiceGroupId,
-									invoiceGroupStatus : record.invoiceGroupStatus,
-									projectId : record.projectId,
-									isCheckReissue : record.isCheckReissue,
-									userId : Helper.getLoginUserId(),
-									isFMSFileRefidExist : record.isFMSFileRefidExist
-								};
-								preInvoiceAuditList1.push(paramsObject);
 								if(preInvoiceAuditList1 && preInvoiceAuditList1.length > 0 ){
 									me.sendAjaxRequest('gtnController/generateInvoiceReports', preInvoiceAuditList1);
 								}
@@ -109,26 +116,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 								return;
 							}
 						}
-
 					});
-					
-					
 				}
-				if(record.isFMSFileRefidExist == 0){
-					var preInvoiceAuditList1 = [];
-					var paramsObject = {
-						reportGroupId : record.reportGroupId,
-						invoiceGroupId : record.invoiceGroupId,
-						invoiceGroupStatus : record.invoiceGroupStatus,
-						projectId : record.projectId,
-						isCheckReissue : record.isCheckReissue,
-						userId : Helper.getLoginUserId(),
-						isFMSFileRefidExist : record.isFMSFileRefidExist
-					};
-					preInvoiceAuditList1.push(paramsObject);
+				if(isFMSFileRefidExist == 0){
 					if(preInvoiceAuditList1 && preInvoiceAuditList1.length > 0 ){
 						me.sendAjaxRequest('gtnController/generateInvoiceReports', preInvoiceAuditList1);
-					}
 					}
 				}
 			} catch (ex) {
