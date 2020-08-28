@@ -94,6 +94,7 @@ public class BatchDto implements Serializable {
 	private Integer isDoNotDisplayChecks;
 	private String eCAD;
 	private Integer isErrored;
+	private Integer liveChecksOnly;
 
 	public Long getBatchId() {
 		return batchId;
@@ -685,6 +686,14 @@ public class BatchDto implements Serializable {
 
 	public void setIsErrored(Integer isErrored) {
 		this.isErrored = isErrored;
+	}
+
+	public Integer getLiveChecksOnly() {
+		return liveChecksOnly;
+	}
+
+	public void setLiveChecksOnly(Integer liveChecksOnly) {
+		this.liveChecksOnly = liveChecksOnly;
 	}	
 	
 }

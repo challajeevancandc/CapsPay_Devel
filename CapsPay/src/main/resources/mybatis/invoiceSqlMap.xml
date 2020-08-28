@@ -258,4 +258,21 @@
 		SET     File_Reference_Id = NULL
 		WHERE   Invoice_Group_Id = #{invoiceGroupId};    
     </update>
+    
+    <select id="getBatchLiveChecksOnlyStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT top 1 pb.live_checks_only
+		FROM   CapsPay.Pr_Invoice_Group ig
+		JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+		                                 AND inv.is_deleted = 0
+		JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+		                              AND pb.is_deleted = 0
+		WHERE  ig.invoice_group_id = #{invoiceGroupId} 
+	</select>
+	
+	<select id="checkBatchesWithLiveChecksEnable" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT DISTINCT pb.live_checks_only
+		FROM   CapsPay.Pa_Batch pb
+		WHERE  pb.is_deleted = 0
+		       AND pb.batch_id IN (${batchIds})
+	</select>
 </mapper>

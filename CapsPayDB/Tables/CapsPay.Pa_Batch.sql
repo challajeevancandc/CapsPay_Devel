@@ -73,7 +73,8 @@ ECAD DATE NULL,
 [Checked_Keyed_Updated_On] [datetime] NULL,
 [Audit_Sent_Updated_On] [datetime] NULL,
 [Followed_Up_Updated_On] [datetime] NULL,
-[Notes_Updated_On] [datetime] NULL
+[Notes_Updated_On] [datetime] NULL,
+[Live_Checks_Only] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Live_Checks_Only] DEFAULT ((0)),
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]

@@ -367,6 +367,11 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			minWidth : 100,
 			hidden : true
 		}, {
+			text : 'liveChecksOnly',
+			dataIndex : 'liveChecksOnly',
+			minWidth : 100,
+			hidden : true
+		}, {
 			text : '',
 			dataIndex : '',
 			minWidth : 70
