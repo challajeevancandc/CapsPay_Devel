@@ -275,6 +275,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Permission.isUserAuthorized('PaBatchCopyToDiffProj', null)) {
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 		}
+		if(window.isExternal == 1) {
+			me.lookupReference('liveChecksOnly').hide();
+		}
 
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var clientType = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientType');

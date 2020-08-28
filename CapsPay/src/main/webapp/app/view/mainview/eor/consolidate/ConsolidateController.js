@@ -221,6 +221,9 @@ Ext.define('CapsPay.view.mainview.eor.consolidate.ConsolidateController', {
 			},
 			failure : function(response) {
 				if (response.responseText) {
+					if (me.lookupReference('consolidateListGrid')) {
+						me.reloadGrid(me.lookupReference('consolidateListGrid'), me.lookupReference('consolidateForm'));
+					}
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
 					Ext.Msg.alert('Whoops', 'Something wrong happened!');
