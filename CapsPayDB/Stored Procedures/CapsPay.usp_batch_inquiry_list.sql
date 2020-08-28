@@ -343,7 +343,7 @@ AS
                                                         AND Tcb.Is_deleted = 0
 		 GROUP      BY
             Ttc.Batch_id
-*/	
+*/	 
        --Bill Amount
           ;WITH billinginfo
 		  AS
