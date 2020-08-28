@@ -43,7 +43,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		me.getView().destroy();
 		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request
-		me.sendAjaxRequestForFMSFileRefId('gtnController/getFMSFileRefId', preInvoiceAuditList);
+		me.sendAjaxRequestForFMSFileRefId('gtnController/getFMSFileRefId', selectedId, preInvoiceAuditList);
 		var msg = "Invoice Groups " + selectedId + " have been submitted for processing.  When the status has updated to 'Processed' the report can be viewed from Display Report.";
 
 		Ext.Msg.show({
@@ -54,9 +54,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		});
 
 	},
-	sendAjaxRequestForFMSFileRefId : function(serviceUrl, preInvoiceAuditList) {
+	sendAjaxRequestForFMSFileRefId : function(serviceUrl, selectedId, preInvoiceAuditList) {
 	var me = this;
-	var preInvoiceAuditList1 = [];
 	Ext.Ajax.setTimeout(6000000);
 	Ext.Ajax.request({
 		url : serviceUrl,
@@ -65,32 +64,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		headers : {
 			"Accept" : "application/json"
 		},
-		jsonData : preInvoiceAuditList,
+		jsonData : selectedId,
 		success : function(response) {
 			try {
 				Ext.MessageBox.hide();
-				var record = Ext.decode(response.responseText);
-				var preInvoiceAuditList1 = [];
-				var isFMSFileRefidExist = 0;
-				if (record != undefined) {
-					for (var i = 0; i < record.length; i++) {
-						var paramsObject = {
-							reportGroupId : record[i].reportGroupId,
-							invoiceGroupId : record[i].invoiceGroupId,
-							invoiceGroupStatus : record[i].invoiceGroupStatus,
-							projectId : record[i].projectId,
-							isCheckReissue : record[i].isCheckReissue,
-							userId : Helper.getLoginUserId(),
-							isFMSFileRefidExist : record[i].isFMSFileRefidExist
-						};
-						preInvoiceAuditList1.push(paramsObject);
-						if (record[i].isFMSFileRefidExist == 1) {
-							isFMSFileRefidExist = 1;
-						}
-					}
-				}
+				var IsFMSFileRefidExist = Ext.decode(response.responseText);
 
-					if (isFMSFileRefidExist == 1 && !Permission.getIsMasterAdmin()) {
+					if (IsFMSFileRefidExist == true && !Permission.getIsMasterAdmin()) {
 						var msg = "Invoice Reports already uploaded to FMS, Reports can not be regenerated. Please use Invoice Packet Report in Submit Report screen";
 						Ext.Msg.show({
 							title : 'Info',
@@ -100,7 +80,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 						});
 					}
 					
-				if (isFMSFileRefidExist == 1 && Permission.getIsMasterAdmin()) {
+				if (IsFMSFileRefidExist == true && Permission.getIsMasterAdmin()) {
 					Ext.Msg.show({
 						title : 'Confirm',
 						msg : 'Invoice Reports already uploaded to FMS, are you sure you want to regenerate reports? \n Note: Regenerated report will be uploaded to FMS.',
@@ -108,8 +88,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 						icon : Ext.Msg.QUESTION,
 						fn : function(btn) {
 							if (btn === 'yes') {
-								if(preInvoiceAuditList1 && preInvoiceAuditList1.length > 0 ){
-									me.sendAjaxRequest('gtnController/generateInvoiceReports', preInvoiceAuditList1);
+								if(preInvoiceAuditList && preInvoiceAuditList.length > 0 ){
+									me.sendAjaxRequest(preInvoiceAuditList, selectedId);
 								}
 							
 							}else {
@@ -118,9 +98,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 						}
 					});
 				}
-				if(isFMSFileRefidExist == 0){
-					if(preInvoiceAuditList1 && preInvoiceAuditList1.length > 0 ){
-						me.sendAjaxRequest('gtnController/generateInvoiceReports', preInvoiceAuditList1);
+				if(IsFMSFileRefidExist == false){
+					if(preInvoiceAuditList && preInvoiceAuditList.length > 0 ){
+						me.sendAjaxRequest(preInvoiceAuditList, selectedId);
 					}
 				}
 			} catch (ex) {
@@ -141,17 +121,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 	});
 },
 
-sendAjaxRequest : function(serviceUrl, preInvoiceAuditList) {
+sendAjaxRequest : function(preInvoiceAuditList,selectedId) {
 	var me = this;
+	var params= {
+		selectedId : selectedId
+    };
 	Ext.Ajax.setTimeout(6000000);
 	Ext.Ajax.request({
-		url : serviceUrl,
+		url : 'gtnController/generateInvoiceReports?selectedId=' + selectedId,
 		timeout : 6000000, // 120 seconds
 		method : 'POST',
 		headers : {
 			"Accept" : "application/json"
 		},
 		jsonData : preInvoiceAuditList,
+		
 		success : function(response) {
 			try {
 //				var result = Ext.decode(response.responseText);

@@ -326,8 +326,10 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
-		 sessionTemplate.update("invoiceSqlMap.updateFileRefIdByInvoiceGroupID", invoiceGroupId);
+	public void updateFileRefIdByInvoiceGroupID(String selectedId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("selectedId", selectedId);
+		 sessionTemplate.update("invoiceSqlMap.updateFileRefIdByInvoiceGroupID", params);
 	}
 	
 	@Override
@@ -355,5 +357,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		
 		return false;
 	} 
+	
+	@Override
+	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupIds", invoiceGroupIds);
+		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupIds", params);
+		return result;
+	}
 	
 }

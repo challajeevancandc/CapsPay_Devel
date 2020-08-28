@@ -31,5 +31,7 @@ public interface InvoiceService {
 
 	public Integer sendFundRecMail(Long clientId);
 
-	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId);
+	public void updateFileRefIdByInvoiceGroupID(String selectedId);
+
+	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
 }

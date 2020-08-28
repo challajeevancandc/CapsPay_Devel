@@ -207,8 +207,12 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		}
 	}
 	@Override
-	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
-		invoiceDao.updateFileRefIdByInvoiceGroupID(invoiceGroupId);
+	public void updateFileRefIdByInvoiceGroupID(String selectedId) {
+		invoiceDao.updateFileRefIdByInvoiceGroupID(selectedId);
 		
+	}
+	@Override
+	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds) {
+		return invoiceDao.getFileRefIdByInvoiceGroupIds(invoiceGroupIds);
 	}
 }

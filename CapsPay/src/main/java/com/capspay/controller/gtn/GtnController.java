@@ -31,11 +31,9 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.security.UserDao;
-import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
-import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.queue.CommonProducer;
@@ -261,30 +259,25 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/getFMSFileRefId", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public List<PreInvoiceAuditDto> getFMSFileRefId(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
+	public Boolean getFMSFileRefId(@RequestBody String invoiceGroupIds) throws Exception {
 		logger.info("gtnController -> getFMSFileRefId");
-		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>() {}, preInvoiceAuditList);
+		Boolean IsFMSFileRefidExist = false;
 		try {
-			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
-				Integer isSent = invoiceDao.checkSentToGLOrNot(preInvoiceAuditDto.getInvoiceGroupId());
 				Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
-				String result = invoiceService.getFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId().intValue());
-				if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
-					preInvoiceAuditDto.setIsFMSFileRefidExist(1);
-				} else {
-					preInvoiceAuditDto.setIsFMSFileRefidExist(0);
-				}
-			}
+				String result = invoiceService.getFileRefIdByInvoiceGroupIds(invoiceGroupIds);
+				if (invoiceStatus && result != null) {
+					IsFMSFileRefidExist = true;
+				} 
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
-		return preInvoiceAuditList;
+		return IsFMSFileRefidExist;
 	}
 	
 	@RequestMapping(value = "/gtnController/generateInvoiceReports", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList) throws Exception {
+	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList,String selectedId) throws Exception {	
 		logger.info("gtnController -> generateInvoiceReports");
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
@@ -304,11 +297,8 @@ public class GtnController  extends ErrorHandlingController {
 						submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 						submitReportService.generateReports(preInvoiceAuditDto, false);
 					}
-					
-					if(preInvoiceAuditDto.getIsFMSFileRefidExist() != null && preInvoiceAuditDto.getIsFMSFileRefidExist() == 1) {
-						invoiceService.updateFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId());
-					}
 			}
+			invoiceService.updateFileRefIdByInvoiceGroupID(selectedId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
