@@ -197,7 +197,14 @@
 		WHERE  Invoice_Num = #{invoiceNumber}
 		       AND Is_Deleted = 0;
 	</select>
-
+	<update id="updateFileRefIdByInvoiceGroupID" parameterType="java.util.Map">
+		UPDATE  CapsPay.Pr_Invoice_Group 
+		SET     File_Reference_Id = NULL,
+				Fms_File_Uploaded_On = NULL,
+				Is_Ready_To_Push_Fms = 1
+		WHERE   Invoice_Group_Id IN (${selectedId});    
+    </update>
+    
     <select id="getBatchLiveChecksOnlyStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT top 1 pb.is_live_checks_only
 
@@ -215,10 +222,11 @@
 		WHERE  pb.is_deleted = 0
 		       AND pb.batch_id IN (${batchIds})
 	</select>
-
-	<update id="updateFileRefIdByInvoiceGroupID" parameterType="java.lang.Long">
-		UPDATE  CapsPay.Pr_Invoice_Group 
-		SET     File_Reference_Id = NULL
-		WHERE   Invoice_Group_Id = #{invoiceGroupId};    
-    </update>
+	<select id="getFileRefIdByInvoiceGroupIds"  parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT TOP 1 file_reference_id
+		FROM   CapsPay.Pr_Invoice_Group
+		WHERE  invoice_group_id IN (${invoiceGroupIds}) AND
+		Is_Sent_To_Accounting = 1 AND 
+ 		File_Reference_Id IS NOT NULL
+	</select>
 </mapper>

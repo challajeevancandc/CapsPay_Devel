@@ -29,5 +29,7 @@ public interface InvoiceService {
 
 	String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId) throws Exception;
 
-	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId);
+	public void updateFileRefIdByInvoiceGroupID(String selectedId);
+
+	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
 }

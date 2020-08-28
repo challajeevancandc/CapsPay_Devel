@@ -279,6 +279,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum");
 		return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
 	}
+
+	@Override
+	public void updateFileRefIdByInvoiceGroupID(String selectedId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("selectedId", selectedId);
+		 sessionTemplate.update("invoiceSqlMap.updateFileRefIdByInvoiceGroupID", params);
+	}
 	
 	@Override
 	public boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId) {
@@ -301,9 +308,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		
 		return false;
 	} 
-
+	
 	@Override
-	public void updateFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
-		 sessionTemplate.update("invoiceSqlMap.updateFileRefIdByInvoiceGroupID", invoiceGroupId);
+	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupIds", invoiceGroupIds);
+		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupIds", params);
+		return result;
 	}
+	
 }
