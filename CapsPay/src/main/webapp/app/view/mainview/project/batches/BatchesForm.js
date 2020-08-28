@@ -261,6 +261,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				format : Helper.getDefaultDateFormat(),
 				reference : 'eCAD',
 				name : 'eCAD'
+			},{
+				xtype : 'checkbox',
+				margin : '0 0 0 15',
+				fieldLabel : 'Live Checks Only',
+				labelWidth : 73,
+				inputValue : 1,
+				uncheckedValue : 0,
+				reference : 'liveChecksOnly',
+				name : 'liveChecksOnly'
 			}]
 		}, {
 			xtype : 'fieldcontainer',

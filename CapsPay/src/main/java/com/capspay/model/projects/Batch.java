@@ -188,6 +188,9 @@ public class Batch implements Serializable {
 	
 	@Column(name = "ECAD")
 	private String eCAD;
+	
+	@Column(name = "Live_Checks_Only")
+	private Integer liveChecksOnly;
 
 	public Long getBatchId() {
 		return batchId;
@@ -636,5 +639,12 @@ public class Batch implements Serializable {
 	public void seteCAD(String eCAD) {
 		this.eCAD = eCAD;
 	}
-	
+
+	public Integer getLiveChecksOnly() {
+		return liveChecksOnly;
+	}
+
+	public void setLiveChecksOnly(Integer liveChecksOnly) {
+		this.liveChecksOnly = liveChecksOnly;
+	}
 }

@@ -390,6 +390,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (DateUtil.parseDate(invoiceDate).before(DateUtil.getFullDate())) {
 			invoiceDate = DateUtil.getCurrentDate();
 		}
+		
+		boolean liveChecksStatus = invoiceDao.checkBatchesWithLiveChecksEnable(batchIds);
+		
+		if(liveChecksStatus) {
+			throw new Exception(ApplicationConstants.CONSOLIDATE_LIVE_CHECKS_VALIDATION);
+		}
+		
 		String[] batchArray = batchIds.split(",");
 		for (String strBatchId : batchArray) {
 			batchIdList.add(Long.parseLong(strBatchId));

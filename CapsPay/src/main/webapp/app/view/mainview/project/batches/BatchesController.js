@@ -1158,6 +1158,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.payrollSourceId = me.lookupReference('payrollSourceCmb').getValue();
 		formValues.isDoNotDisplayChecks = batchesForm1.isDoNotDisplayChecks;
 		formValues.eCAD = batchesForm1.eCAD;
+		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
 		
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {

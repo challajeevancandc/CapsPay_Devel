@@ -623,10 +623,9 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, isFinalized));
 		} else {
 			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
-			
+			boolean liveCheckOnly = gtnCalculationService.getBatchLiveChecksOnlyStatus(invoiceGroupId);
 			BigDecimal net = totalNet;
-			
-			if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty()) {
+			if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty() && !liveCheckOnly) {
 				// Eor employee has Payment set up 
 				for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeBankAccounts) {
 					
