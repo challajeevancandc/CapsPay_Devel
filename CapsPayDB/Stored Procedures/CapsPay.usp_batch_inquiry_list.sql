@@ -123,6 +123,7 @@ AS
           SELECT @Offset_Rec_Count = COUNT(DISTINCT Batch_id)
           FROM   #tmp_tc_list
 
+/* -- Original
           --First and Last Work Date By Batch
           SELECT     Ttc.Batch_id AS Batch_id,
                      MIN(isnull(Tcg.Work_start_date, Tcd.G_date)) AS First_work_date,
@@ -138,6 +139,30 @@ AS
                                                       AND Tcd.Is_deleted = 0
           GROUP      BY
             Ttc.Batch_id
+*/
+		;WITH FirstandLastDay
+			AS
+			(
+					  SELECT     Ttc.Batch_id AS Batch_id,
+								 isnull(Tcg.Work_start_date, Tcd.G_date) AS First_work_date,
+								 isnull(Tcg.Work_end_date, Tcd.G_date) AS Last_work_date
+	
+					  FROM       #tmp_tc_list ttc
+					  INNER JOIN Capspay.Tc_timecard_header tch ON Tch.Timecard_header_id = Ttc.Timecard_header_id
+																   AND Tch.Is_deleted = 0
+					  INNER JOIN Capspay.Tc_timecard_day tcd ON Tcd.Timecard_header_id = tch.Timecard_Header_Id
+																AND Tcd.Is_deleted = 0
+					  INNER JOIN Capspay.Tc_timecard_gross tcg ON Tcg.Timecard_header_id = tch.Timecard_Header_Id
+																  AND tcg.Timecard_Day_Id = tcd.Timecard_Day_Id
+																  AND Tcd.Is_deleted = 0
+			)
+			SELECT Batch_id,
+					MIN(First_work_date) AS First_work_date,
+					MAX(Last_work_date) AS Last_work_date
+					
+			INTO       #tmp_batch_fl_date
+				FROM FirstandLastDay
+				GROUP BY Batch_id
 
 /* -- Original
           --Gross Amount
@@ -322,11 +347,13 @@ AS
        --Bill Amount
           ;WITH billinginfo
 		  AS
-          (		  SELECT     Ttc.Batch_id AS Batch_id,
+          (		  SELECT  TOP 10000 Ttc.Batch_id AS Batch_id,
                      Tcb.Amount AS Bill_amount
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Vw_timecard_billing tcb ON Tcb.Timecard_header_id = Ttc.Timecard_header_id
-                                                        AND Tcb.Is_deleted = 0)
+                                                        AND Tcb.Is_deleted = 0
+			--GROUP      BY Ttc.Batch_id,Tcb.Amount            
+																	)
 		  
 		  SELECT     Batch_id,
                      SUM(Bill_amount) AS Bill_amount
@@ -334,6 +361,7 @@ AS
           FROM       billinginfo ttc
           GROUP      BY
             Batch_id
+
 
           --Fringe Amount
           SELECT     Ttc.Batch_id AS Batch_id,
@@ -518,3 +546,4 @@ AS
       END Catch
   END
 GO
+
