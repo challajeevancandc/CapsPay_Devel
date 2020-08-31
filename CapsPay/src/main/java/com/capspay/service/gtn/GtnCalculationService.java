@@ -139,5 +139,5 @@ public interface GtnCalculationService {
 
 	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceIds) throws Exception;
 
-	boolean getBatchLiveChecksOnlyStatus(Long batchId) throws Exception;
+	boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId) throws Exception;
 }

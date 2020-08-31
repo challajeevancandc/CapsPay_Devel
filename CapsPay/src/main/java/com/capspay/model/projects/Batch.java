@@ -189,7 +189,7 @@ public class Batch implements Serializable {
 	@Column(name = "ECAD")
 	private String eCAD;
 	
-	@Column(name = "Live_Checks_Only")
+	@Column(name = "Is_Live_Checks_Only")
 	private Integer liveChecksOnly;
 
 	public Long getBatchId() {

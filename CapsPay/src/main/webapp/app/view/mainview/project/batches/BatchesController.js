@@ -275,7 +275,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Permission.isUserAuthorized('PaBatchCopyToDiffProj', null)) {
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 		}
-		if(window.isExternal == 1) {
+		if(Helper.isClientUser()) {
 			me.lookupReference('liveChecksOnly').hide();
 		}
 

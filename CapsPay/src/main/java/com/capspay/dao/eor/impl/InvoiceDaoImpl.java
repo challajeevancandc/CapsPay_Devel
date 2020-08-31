@@ -282,9 +282,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	
 	@Override
 	public boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		Integer liveChecksOnlyStatus = sessionTemplate.selectOne("invoiceSqlMap.getBatchLiveChecksOnlyStatus", params);
+		Integer liveChecksOnlyStatus = sessionTemplate.selectOne("invoiceSqlMap.getBatchLiveChecksOnlyStatus", invoiceGroupId);
 		
 		if(liveChecksOnlyStatus != null && liveChecksOnlyStatus == 1) {
 			return true;
@@ -294,11 +292,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	
 	@Override
 	public boolean checkBatchesWithLiveChecksEnable(String batchIds) {
-		List<String> result;
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("batchIds", batchIds);
-		result = sessionTemplate.selectList("invoiceSqlMap.checkBatchesWithLiveChecksEnable", params);
-		
+		List<String> result = sessionTemplate.selectList("invoiceSqlMap.checkBatchesWithLiveChecksEnable", batchIds);
 		if(result != null && result.size() > 1) {
 			return true;
 		}
