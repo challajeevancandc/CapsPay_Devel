@@ -204,6 +204,14 @@ public class CreateOrgService {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
+		if(displayName != null && displayName.contains("\"")){
+			displayName = displayName.replaceAll("\"", " ");
+		}
+		
+		if(displayName != null &&  displayName.contains("\\")) {
+			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
+			displayName = displayName.replaceAll("\\\\\\\\", " ");
+		}
 		if(parentId != null && parentId > 0) {
 			LOGGER.info("creating project org");
 			input = new StringEntity("{\"parentId\":" + parentId + " , \"displayName\" : \"" + displayName + "\", \"externalId\":" + externalId  + "}"); 
