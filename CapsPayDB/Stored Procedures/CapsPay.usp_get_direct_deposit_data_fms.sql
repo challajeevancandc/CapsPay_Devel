@@ -20,7 +20,7 @@ BEGIN
                         JOIN CapsPay.Eo_Eor_Employee_Payment pay
                             ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
                                AND pay.Is_Deleted = 0
-                               AND emp.Status = 'A'
+                               AND emp.Status IN ('A','D')
                     WHERE empm.Is_Deleted = 0
                           AND ISNULL(emp.Employee_Type_Id, 0) != 2
                           AND pay.Split_By = 'F'
@@ -42,7 +42,7 @@ BEGIN
                         JOIN CapsPay.Eo_Eor_Employee_Payment pay
                             ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
                                AND pay.Is_Deleted = 0
-                               AND emp.Status = 'A'
+                               AND emp.Status IN ('A','D')
                     WHERE empm.Is_Deleted = 0
                           AND ISNULL(emp.Employee_Type_Id, 0) != 2
                           AND empm.SSN = @P_SSN
@@ -76,7 +76,7 @@ BEGIN
             ON emptype.Employee_Type_Id = eo.Employee_Type_Id
                AND emptype.Is_Deleted = 0
     WHERE ePay.Is_Deleted = 0
-          AND eo.Status = 'A'
+          AND eo.Status IN ('A','D')
           AND ISNULL(emptype.Employee_Type, '') != 'CORP'
           AND empm.SSN = @P_SSN;
 END;
