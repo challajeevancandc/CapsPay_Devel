@@ -265,7 +265,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				xtype : 'checkbox',
 				margin : '0 0 0 15',
 				fieldLabel : 'Live Checks Only',
-				labelWidth : 73,
+				labelWidth : 95,
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'liveChecksOnly',
