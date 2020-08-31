@@ -2,6 +2,7 @@ package com.capspay.quartz.schedule;
 
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -81,19 +82,27 @@ public class CreateOrgService {
 			if(fileDataVO.getClientParentId() != null 
 					&& fileDataVO.getClientParentId() > 0) {
 				List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientParentId());
-				fileDataVO.setClientParentName(parentclientDetails.get(0).getClientName());
-				fileDataVO.setClientParentOrgId(parentclientDetails.get(0).getClientOrgId());
+				Integer superParent = null;
 				Integer parentClientOrgId  = null;
-				if(fileDataVO.getClientParentOrgId() == null) {
-					//Create Client Organization
-					  parentClientOrgId = createOrganization(null,  parentclientDetails.get(0).getClientName(), token, fileDataVO.getClientParentId());
-					if(parentClientOrgId != null) {
-						addUserInOrganization(parentClientOrgId, userId, token);
-						LOGGER.info("Client org created successfully : " + clientOrgId);
-						clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), parentClientOrgId, null);
-					}
+				if(parentclientDetails.get(0).getClientParentId() != null 
+						&& parentclientDetails.get(0).getClientParentId().intValue() != 0
+						&& parentclientDetails.get(0).getClientParentId().intValue() != parentclientDetails.get(0).getClientId().intValue()) {
+					superParent = this.createSuperParentClients(parentclientDetails.get(0), token, userId);
+					parentClientOrgId = superParent;
 				} else {
-					parentClientOrgId = fileDataVO.getClientParentOrgId();
+					fileDataVO.setClientParentName(parentclientDetails.get(0).getClientName());
+					fileDataVO.setClientParentOrgId(parentclientDetails.get(0).getClientOrgId());
+					if(fileDataVO.getClientParentOrgId() == null) {
+						//Create Client Organization
+						  parentClientOrgId = createOrganization(superParent,  parentclientDetails.get(0).getClientName(), token, fileDataVO.getClientParentId());
+						if(parentClientOrgId != null) {
+							addUserInOrganization(parentClientOrgId, userId, token);
+							LOGGER.info("Client org created successfully : " + clientOrgId);
+							clientDao.updateClientOrgDetails(fileDataVO.getClientParentId(), parentClientOrgId, null);
+						}
+					} else {
+						parentClientOrgId = fileDataVO.getClientParentOrgId();
+					}
 				}
 				clientOrgId = createOrganization(parentClientOrgId,  fileDataVO.getClientName(), token, fileDataVO.getClientId());
 				if(clientOrgId != null) {
@@ -134,6 +143,52 @@ public class CreateOrgService {
 	}
 
 	
+
+	
+	private Integer createSuperParentClients(ClientHeaderComboDto clientHeaderComboDto, String token, Integer userId) throws ClientProtocolException, IOException {
+		List<ClientHeaderComboDto> clientHeaderComboDtos = new ArrayList<ClientHeaderComboDto>();
+		
+		while(clientHeaderComboDto.getClientParentId() != null 
+				&& clientHeaderComboDto.getClientId().intValue() != clientHeaderComboDto.getClientParentId().intValue()) {
+			clientHeaderComboDtos.add(clientHeaderComboDto);
+			List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(clientHeaderComboDto.getClientParentId());
+			if(parentclientDetails != null && parentclientDetails.size() > 0) {
+				clientHeaderComboDto = parentclientDetails.get(0);
+			} else {
+				break;
+			}
+		}
+		
+		
+		Integer previousParentId = null;
+		for (int i = clientHeaderComboDtos.size() -1; i >= 0; i--) {
+			ClientHeaderComboDto clientHeaderComboDtoInternal = clientHeaderComboDtos.get(i);
+			if(clientHeaderComboDtoInternal.getClientOrgId() == null) {
+				if(previousParentId == null) {
+					previousParentId = createOrganization(null,  clientHeaderComboDtoInternal.getClientName(), token, clientHeaderComboDtoInternal.getClientId());
+					if(previousParentId != null) {
+						addUserInOrganization(previousParentId, userId, token);
+						LOGGER.info("Client org created successfully : " + previousParentId);
+						clientDao.updateClientOrgDetails(clientHeaderComboDtoInternal.getClientId(), previousParentId, null);
+					}
+				} else {
+					previousParentId = createOrganization(previousParentId,  clientHeaderComboDtoInternal.getClientName(), token, clientHeaderComboDtoInternal.getClientId());
+					if(previousParentId != null) {
+						addUserInOrganization(previousParentId, userId, token);
+						LOGGER.info("Client org created successfully : " + previousParentId);
+						clientDao.updateClientOrgDetails(clientHeaderComboDtoInternal.getClientId(), previousParentId, null);
+					}
+					
+				}
+			} else {
+				previousParentId = clientHeaderComboDtoInternal.getClientOrgId() ;
+			}
+			
+		}
+		return previousParentId;
+	}
+
+
 
 	/**
 	 * @author vyella
