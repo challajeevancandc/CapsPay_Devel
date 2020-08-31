@@ -7,6 +7,7 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 
@@ -45,6 +46,8 @@ public interface BatchDao {
 	void updateBatchArrivalDate(Long batchId, String arrivalDate);
 	
 	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId);
+	
+	List<UserDto> getBatchesLastUpdatedByComboList(Integer eorId);
 
 	//Long getOpenBatchForProjectId(Integer projectId);
 }

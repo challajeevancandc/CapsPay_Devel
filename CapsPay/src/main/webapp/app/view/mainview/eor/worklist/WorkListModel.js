@@ -165,6 +165,26 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 				"statusId" : "InReview",
 				"statusValue" : "In Review"
 			}]
+		},
+		
+		batchesLastUpdatedByList : {
+			fields : [{
+				name : 'userId',
+				type : 'string'
+			}, {
+				name : 'updateUser',
+				type : 'int'
+			}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'batchController/getBatchesLastUpdatedByComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
 });

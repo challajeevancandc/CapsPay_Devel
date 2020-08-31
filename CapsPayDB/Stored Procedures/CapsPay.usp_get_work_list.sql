@@ -15,7 +15,8 @@ CREATE PROCEDURE [CapsPay].[usp_get_work_list]
         @P_Coordinator_User_Id INT,
         @P_Batch_Status VARCHAR(100),
         @P_From_Due_Date DATE,
-        @P_To_Due_Date DATE
+        @P_To_Due_Date DATE,
+		@P_Updated_By INT
     )
 AS
     BEGIN
@@ -125,6 +126,8 @@ AS
             WHERE  pb.Is_Deleted = 0
                    AND cl.Eor_Id = @P_Eor_Id
                    AND ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
+				   AND (@P_Updated_By IS NULL
+                        OR pb.Updated_By = @P_Updated_By )
                    AND (@P_Client_Id IS NULL
                         OR cl.Client_Id = @P_Client_Id )
 				   AND (@P_Proj_Id IS NULL
@@ -141,7 +144,7 @@ AS
                         OR cl.Client_Type_Id = @P_Client_Type_Id )
                    AND (@P_Project_Type_Id IS NULL
                         OR proj.Contract_Type_Id = @P_Project_Type_Id )
-				   AND ((@P_Office_Id IS NULL AND coor.Coordinator_User_Id IS NULL)
+				   AND ((@P_Office_Id IS NULL AND @P_Coordinator_User_Id IS NULL)
                         OR pb.Office_Id IN (SELECT * FROM officeIds) )
                    AND (@P_Coordinator_User_Id IS NULL
                         OR coor.Coordinator_User_Id = @P_Coordinator_User_Id )

@@ -18,6 +18,7 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.security.UserDto;
 import com.capspay.service.projects.BatchService;
 
 @RestController
@@ -151,6 +152,19 @@ public class BatchController extends ErrorHandlingController {
 			throw e;
 		}
 		return batchHeaderComboDtoList;
+	}
+	
+	@RequestMapping(value = "/batchController/getBatchesLastUpdatedByComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<UserDto> getBatchesLastUpdatedByComboList(Integer eorId) throws Exception {
+		logger.info("BatchController -> getBatchesLastUpdatedByComboList");
+		List<UserDto> userComboDtoList = new ArrayList<UserDto>();
+		try {
+			userComboDtoList = this.batchService.getBatchesLastUpdatedByComboList(eorId);
+		} catch (Exception e) {
+			throw e;
+		}
+		return userComboDtoList;
 	}
 	
 	public void setBatchService(BatchService batchService) {

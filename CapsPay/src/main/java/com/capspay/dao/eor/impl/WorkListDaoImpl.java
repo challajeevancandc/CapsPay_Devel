@@ -30,7 +30,7 @@ public class WorkListDaoImpl implements WorkListDao {
     private SqlSessionTemplate sessionTemplate;
     
     @Override
-	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId, Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) {
+	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId, Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy) {
 		logger.info("WorkListDaoImpl -> getWorkList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
@@ -44,6 +44,7 @@ public class WorkListDaoImpl implements WorkListDao {
 		params.put("batchStatus", batchStatus);
 		params.put("fromDueDate", fromDueDate);
 		params.put("toDueDate", toDueDate);
+		params.put("updatedBy", updatedBy);
 		return sessionTemplate.selectList("workListSqlMap.getWorkListDetails", params);
 	}
     
