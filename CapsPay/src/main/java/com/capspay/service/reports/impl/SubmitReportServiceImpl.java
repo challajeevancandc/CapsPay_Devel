@@ -50,6 +50,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
+import org.exolab.castor.dsml.Exporter;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -133,6 +134,7 @@ import net.sf.jasperreports.engine.export.JRCsvExporter;
 import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
 import net.sf.jasperreports.engine.export.JRXlsExporter;
 import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
+import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
 import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
 import net.sf.jasperreports.engine.util.JRLoader;
 
@@ -763,7 +765,20 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					auditRow.setUserViewable(true);
 					auditRow.setFileExt(parameters.get("fileExt"));
 				}
-			} else {
+			} else if (reportFormatParameter.equalsIgnoreCase("DOCX")) {
+				JasperPrint jPrintFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + printFile);
+				JRDocxExporter exporter = new JRDocxExporter();
+				exporter.setParameter(JRExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRExporterParameter.OUTPUT_FILE_NAME, environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".docx");
+				exporter.setParameter(JRCsvExporterParameter.IGNORE_PAGE_MARGINS, Boolean.TRUE);
+				exporter.exportReport();
+
+				parameters.put("fileExt", "docx");
+				if (auditRow != null) {
+					auditRow.setUserViewable(true);
+					auditRow.setFileExt(parameters.get("fileExt"));
+				}
+			}else {
 				// This is an intermediate file not visible to the user so
 				// override the default setting
 				if (auditRow != null) {
@@ -1665,6 +1680,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					} else if (fileExt.equalsIgnoreCase("TXT")) {
 						contentDisposition = "attachment";
 						response.setContentType("text/plain");
+					}
+					else if (fileExt.equalsIgnoreCase("DOCX")) {
+						contentDisposition = "attachment";
+						response.setContentType("application/docx");
 					}
 					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + auditRow.getFileName() + ApplicationConstants.STR_PERIOD + fileExt + "\"");
 
