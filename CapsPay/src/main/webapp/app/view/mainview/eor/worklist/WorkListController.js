@@ -24,6 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			}
 		});
 		me.getCoordinatorList();
+		me.getBatchesLastUpdatedByList();
 		me.enableOrDisableGridColumns();
 	},
 	
@@ -277,7 +278,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			'coordinatorUserId' : currentForm.securityUserId,
 			'batchStatus' : currentForm.batchStatus,
 			'fromDueDate' : currentForm.fromDueDate,
-			'toDueDate' : currentForm.toDueDate
+			'toDueDate' : currentForm.toDueDate,
+			'updatedBy' : currentForm.updateUser
 		});
 		workListStore.load(function(records, operation, success) {
 			if (success) {
@@ -316,6 +318,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	onRefreshBtnClick : function() {
 		var me = this;
 		me.getCoordinatorList();
+		me.getBatchesLastUpdatedByList();
 		me.getStore('workListDetails').load(function(records, operation, success) {
 			if (success) {
 				if (me.getStore('workListDetails').getCount() < 1) {
@@ -449,7 +452,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 					'coordinatorUserId' : currentForm.securityUserId,
 					'batchStatus' : currentForm.batchStatus,
 					'fromDueDate' : currentForm.fromDueDate,
-					'toDueDate' : currentForm.toDueDate	
+					'toDueDate' : currentForm.toDueDate,
+					'updatedBy' : currentForm.updateUser
 			};
 			me.sendAjaxRequestforWorkListExport('workListController/getWorkListExportExcel', paramsObject);
 		} else {
@@ -461,7 +465,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		window.open(serviceUrl + "?eorId=" + paramsObject.eorId
 				+ "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&projectTypeId=" + paramsObject.projectTypeId
 				+ "&officeId=" + paramsObject.officeId + "&coordinatorUserId=" + paramsObject.coordinatorUserId + "&batchStatus=" + paramsObject.batchStatus + "&fromDueDate=" + paramsObject.fromDueDate
-				+ "&toDueDate=" + paramsObject.toDueDate, "_blank");
+				+ "&toDueDate=" + paramsObject.toDueDate + "&updatedBy=" + paramsObject.updatedBy, "_blank");
 		return;
 	},
 	
@@ -518,5 +522,66 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			});
 			projectTypeStore.load();
 		}
+	},
+	
+	getBatchesLastUpdatedByList : function() {
+		var me = this;
+		var store = me.getStore('batchesLastUpdatedByList');
+		store.getProxy().setExtraParams({
+			'eorId' : Helper.getEorId()
+		});
+		store.load();
+	},
+	
+	onSavePageViewBtnClick : function () {
+		var me = this;
+		var grid = me.lookupReference('workListGrid');
+		var pageViewId = me.lookupReference('userPreferencePageViewId'),
+			updateCount = me.lookupReference('updateCount');
+        var gridId = grid.xtype;
+        var parentColumns = [];
+
+		for (var i = 0; i < grid.columns.length; i++) {
+			var colConfig = {
+				DataIndex : grid.columns[i].dataIndex,
+				DisplayOrder : grid.columns[i].fullColumnIndex + 1,
+				Width : grid.columns[i].width ? grid.columns[i].width : undefined,
+				Name : grid.columns[i].dataIndex,
+				Hidden : grid.columns[i].hidden
+			};
+			parentColumns.push(colConfig);
+		}
+		
+		var recordToInsertOrUpdate = {
+            ColumnOrder : parentColumns  
+        };
+		
+		var params = {};
+		params.userPreferencePageViewId = me.lookupReference('userPreferencePageViewId').getValue();
+		params.eorId = Helper.getEorId();
+		params.updateUser = Helper.getLoginUserId();
+		params.isDefault = 1;
+		params.viewName = 'Work List Column Order';
+		params.pageViewType = grid.getReference();
+		params.pageViewColumns = JSON.stringify(recordToInsertOrUpdate);
+		params.deleted = 0;
+		params.updateCount = me.lookupReference('updateCount').getValue();
+		
+		this.showProgressWindow('Saving User Preference View, please wait...', 'Saving...');
+		UserPreferencePageView.saveUserPreferenceGridColumns(pageViewId, updateCount, params);
+	},
+	
+	afterWorkListRender : function () {
+		var me = this;
+		var pageViewId = me.lookupReference('userPreferencePageViewId'),
+			updateCount = me.lookupReference('updateCount');
+		var paramsObject = {
+			eorId : Helper.getEorId(),
+			updateUser :  Helper.getLoginUserId(),
+			pageViewType : me.lookupReference('workListGrid').getReference(),
+			isDefault : 1
+		};
+		
+		UserPreferencePageView.getUserPreferenceGridColumns(me.lookupReference('workListGrid'), pageViewId, updateCount, paramsObject);
 	}
 });

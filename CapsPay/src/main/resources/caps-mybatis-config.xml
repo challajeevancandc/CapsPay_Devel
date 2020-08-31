@@ -192,6 +192,7 @@
 		<mapper resource="mybatis/sohRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/adjustDeductionsSqlMap.xml"/>
 		<mapper resource="mybatis/workListSqlMap.xml"/>
+		<mapper resource="mybatis/userPreferencePageViewSqlMap.xml"/>
 	</mappers>
 	
 </configuration>

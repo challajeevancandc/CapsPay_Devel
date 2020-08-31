@@ -43,10 +43,10 @@ public class WorkListController extends ErrorHandlingController {
     @RequestMapping(value = "/workListController/getWorkListDetails", method = RequestMethod.GET)
     @ResponseBody
 	public ResponseList<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
-			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate) throws Exception {
+			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy) throws Exception {
 		logger.info("WorkListController -> getWorkList");
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
-		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy);
 		WorkListDto worklist = new WorkListDto();
 		worklist = workListDto.get(workListDto.size() - 1);
 		workListDto.remove(workListDto.size() - 1);
@@ -64,10 +64,10 @@ public class WorkListController extends ErrorHandlingController {
     
     @RequestMapping(value = "/workListController/getWorkListExportExcel", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
-			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, HttpServletResponse response) throws Exception {
+			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, HttpServletResponse response) throws Exception {
 		logger.info("WorkListController -> getWorkListExportExcel");
 		
-		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate);
+		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy);
 		workListDto.remove(workListDto.size() - 1);
 	    DecimalFormat df = new DecimalFormat("#.##");
 	    

@@ -98,5 +98,53 @@
 		       AND ofc.office_abrev = 'NY'
 		       AND pb.is_deleted = 0
     </update>
+    
+    <select id="getBatchesLastUpdatedByComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserDto">
+		SELECT DISTINCT pb.Updated_By AS updateUser,
+		                sys.User_Id AS userId
+		FROM   CapsPay.Pa_Batch pb
+		       INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+		                                             AND proj.Is_Deleted = 0
+		       INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+		                                          AND cl.Is_Deleted = 0
+		       LEFT JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+		                                           AND inv.Is_Deleted = 0
+		       INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = pb.Updated_By
+		WHERE  pb.Is_Deleted = 0
+		       AND cl.Eor_Id = #{eorId}
+		       AND sys.Client_Id IS NULL
+		       AND inv.Invoice_Id IS NULL
+		       AND pb.Batch_Type NOT IN ( 'Adjustment', 'Reissue-Checks' )
+		       AND (   ( CASE WHEN (   pb.Is_Etc_Batch = 1
+		                               OR pb.Is_Internal_Use = 0 )
+		                           AND ISNULL(pb.Batch_Status, 0) NOT IN ( 'Open' ) THEN
+		                          1
+		                      ELSE 0
+		                 END = 1 )
+		               OR (   pb.Is_Etc_Batch = 0
+		                      AND pb.Is_Internal_Use = 1 ))
+		UNION
+		SELECT DISTINCT pb.Updated_By AS updateUser,
+		                sys.User_Id AS userId
+		FROM   CapsPay.Pr_Invoice_Group ig
+		       INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+		                                            AND inv.Is_Deleted = 0
+		       INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+		                                         AND pb.Is_Deleted = 0
+		       INNER JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = pb.Updated_By
+		WHERE  ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
+		       AND ig.Is_Deleted = 0
+		       AND ig.Eor_Id = #{eorId}
+		       AND sys.Client_Id IS NULL
+		       AND pb.Batch_Type NOT IN ( 'Adjustment', 'Reissue-Checks' )
+		       AND (   ( CASE WHEN (   pb.Is_Etc_Batch = 1
+		                               OR pb.Is_Internal_Use = 0 )
+		                           AND ISNULL(pb.Batch_Status, 0) NOT IN ( 'Open' ) THEN
+		                          1
+		                      ELSE 0
+		                 END = 1 )
+		               OR (   pb.Is_Etc_Batch = 0
+		                      AND pb.Is_Internal_Use = 1 ));
+    </select>
 </mapper>
 

@@ -85,6 +85,19 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 						blur : 'onBlur'
 					},
 					name : 'clientId'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Last Updated By',
+					labelWidth : 90,
+					valueField : 'updateUser',
+					reference : 'lastUpdatedBy',
+					displayField : 'userId',
+					queryMode : 'local',
+					bind : {
+						store : '{batchesLastUpdatedByList}'
+					},
+					name : 'updateUser'
 				}]
 			}, {
 				columnWidth : .20,
@@ -241,6 +254,16 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					xtype : 'button',
 					text : 'Search',
 					handler : 'onSearchBtnClick'
+				}, {
+					xtype : 'hiddenfield',
+					fieldLabel : 'userPreferencePageView Id',
+					reference : 'userPreferencePageViewId',
+					name : 'userPreferencePageViewId'
+				}, {
+					xtype : 'hiddenfield',
+					fieldLabel : 'updateCount',
+					reference : 'updateCount',
+					name : 'updateCount'
 				}]
 			}],
 			bbar : [{
@@ -268,6 +291,12 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				text : 'Export to Excel',
 				listeners : {
 					click : 'onExportExcelBtnClick'
+				}
+			}, {
+				xtype : 'button',
+				text : 'Save Page View',
+				listeners : {
+					click : 'onSavePageViewBtnClick'
 				}
 			}]
 		}, {
@@ -491,19 +520,18 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			dataIndex : 'batchStatus'
 		}, {
 			text : 'Coordinator',
-			minWidth : 120,
+			width : 120,
 			reference : 'coordinatorNameColumn',
 			dataIndex : 'coordinatorName'
 		}, {
 			text : 'Client',
-			minWidth : 180,
-			flex : 1,
+			width : 180,
+//			flex : 1,
 			reference : 'clientNameColumn',
 			dataIndex : 'clientName'
 		}, {
 			text : 'Project',
-			minWidth : 180,
-			flex : 1,
+			width : 180,
 			reference : 'projectNameColumn',
 			dataIndex : 'projectName'
 		}, {
@@ -647,7 +675,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 		},
 		flex : 3,
 		listeners : {
-			itemdblclick : 'openBatchTimeCardDetail'
+			itemdblclick : 'openBatchTimeCardDetail',
+			afterrender : 'afterWorkListRender'
 		}
 	}]
 });
