@@ -6,7 +6,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -18,7 +17,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.service.eor.EorEmployeeService;
@@ -30,9 +28,6 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
     private EorEmployeeService eorEmployeeService;
-	
-	@Autowired
-	private EorEmployeeDao eorEmployeeDao;
 	
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -62,14 +57,6 @@ public class FmsController extends ErrorHandlingController {
 				throw new Exception(ddMesssage);
 			}
 			
-			for (EorEmployeeDirectDepositDto ddCheckDto : eorEmployeeDirectDepositDto) {
-				if (ddCheckDto.getDeleted() == 0) {
-					String existingSSN = eorEmployeeDao.checkBankAccountExistOrNot(ddCheckDto.getEorEmployeePaymentId(), ddCheckDto.getBankAccount(), ddCheckDto.getSsn());
-					if (!StringUtils.isEmpty(existingSSN)) {
-						throw new Exception("Bank Account is already used with another SSN ");
-					}
-				}
-			}
 			List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 				if (ddSortDto.getDeleted() == 0) {

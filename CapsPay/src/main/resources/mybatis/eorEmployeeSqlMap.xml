@@ -989,7 +989,7 @@
 		       LEFT JOIN CapsPay.Eo_Eor_Employee_Payment emp_pay ON emp_pay.Eor_Employee_Id = emp.Eor_Employee_Id
 		                                                            AND emp_pay.Is_Deleted = 0
 		WHERE  empm.Is_Deleted = 0
-		       AND emp.Status = 'A'
+		       AND emp.Status IN ('A','D')
 		       AND empm.SSN = #{ssn}
 		       AND ISNULL(emp.Employee_Type_Id, 0) != 2;
     </select>
@@ -1006,7 +1006,7 @@
 		               AND emp.Is_Deleted = 0
 		        JOIN CapsPay.Eo_Eor_Employee_Payment pay
 		            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
-		               AND pay.Is_Deleted = 0 AND emp.Status='A'
+		               AND pay.Is_Deleted = 0 AND emp.Status IN ('A','D')
 		    WHERE empm.Is_Deleted = 0 AND ISNULL(emp.Employee_Type_Id,0)!=2
 		          AND empm.SSN = #{ssn}
 		    GROUP BY empm.SSN,
@@ -1021,7 +1021,7 @@
 		               AND emp.Is_Deleted = 0
 		        JOIN CapsPay.Eo_Eor_Employee_Payment pay
 		            ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
-		               AND pay.Is_Deleted = 0 AND emp.Status='A'
+		               AND pay.Is_Deleted = 0 AND emp.Status IN ('A','D')
 		    WHERE empm.Is_Deleted = 0 AND ISNULL(emp.Employee_Type_Id,0)!=2
 		          AND empm.SSN = #{ssn}
 		    GROUP BY empm.SSN,
@@ -1049,7 +1049,7 @@
 		       AND pay.Bank_Acct = #{bankAccount}
 		       AND pay.Acct_Type = #{accountType}
 		       AND ISNULL(emp.Employee_Type_Id, 0) != 2
-		       AND emp.Status = 'A';
+		       AND emp.Status IN ('A','D');
     </update>
     
     <update id="updateEorEmployeeDirectDepositFlagForFMS" parameterType="com.capspay.dto.eor.EorEmployeeDirectDepositDto">
@@ -1064,7 +1064,7 @@
 		       AND emp_m.SSN = #{ssn}
 		       AND ISNULL(emp.Is_Direct_Deposit, 0) != 0
 		       AND ISNULL(emp.Employee_Type_Id, 0) != 2
-		       AND emp.Status = 'A';
+		       AND emp.Status IN ('A','D');
     </update>
 </mapper>
 
