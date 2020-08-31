@@ -58,7 +58,7 @@ public interface InvoiceDao {
 
 	public void updateFileRefIdByInvoiceGroupID(String selectedId);
 	
-	public boolean getBatchLiveChecksOnlyStatus(Long batchId);
+	public boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId);
 
 	boolean checkBatchesWithLiveChecksEnable(String batchIds);
 	
