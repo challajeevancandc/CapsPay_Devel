@@ -173,6 +173,28 @@ public class SubmitReportController extends ErrorHandlingController {
 		
 		return this.submitReportService.buildReport(parameters);
 	}
+	
+	@RequestMapping(value = "/submitReportController/notesReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> notesReport(String batchId, String updateUser, Integer eorId) throws Exception {
+
+		logger.info("SubmitReportController -> notesReport");
+		Integer reportId = 0;
+		Map<String, String> parameters = new LinkedHashMap<String, String>();
+		reportId = submitReportService.getReportId("TJ_NOTES");
+		parameters.put("Batch_Id_From", batchId);
+		parameters.put("Batch_Id_To", batchId);
+		parameters.put("reportId", reportId.toString());
+		parameters.put("Rpt_Fmt", "DOCX");
+		parameters.put("Eor", eorId.toString());
+		parameters.put("User_Id", updateUser);
+		parameters.put("isCrystal", "0");
+		parameters.put("pdfOnly", "0");
+		parameters.put("userViewable", "1");
+		parameters.put("reportName", "Notes Report");
+		return this.submitReportService.buildReport(parameters);
+	}
+
 	@RequestMapping(produces = "application/pdf", value = "/submitReportController/displaySubmitReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displaySubmitReport(Integer auditReportId, Integer userId, HttpServletResponse response) throws Exception {

@@ -647,6 +647,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				handler : 'onTimeSheetReportBtnClick',
 				reference : 'onTimeSheetReportBtn'
 			},{
+				text : 'Notes Report',
+				handler : 'onNotesReportBtnClick',
+				reference : 'onNotesReportBtn'
+			},{
 				text : 'Approve/Pre-Invoice Batch',
 				handler : 'onApproveOrPreInvoiceBatchClick',
 				iconCls : 'x-fa fa-check-circle color-green small-btn-font-size',
