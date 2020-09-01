@@ -96,6 +96,4 @@ public interface HtgCalculationDao {
 	void saveHtgLog(HtgTimecardLog htgLog);
 
 	void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser);
-
-	Integer getProjectSpecialRule(Long batchId);
 }

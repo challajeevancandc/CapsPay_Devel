@@ -250,9 +250,4 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		this.sessionTemplate.update("htgCalculationSqlMap.updateHtgLogTimecardHeader", params);
 		
 	}
-
-	@Override
-	public Integer getProjectSpecialRule(Long batchId) {
-		return sessionTemplate.selectOne("htgCalculationSqlMap.getProjectSpecialRule", batchId);
-	}
 }
