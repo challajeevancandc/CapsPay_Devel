@@ -344,7 +344,9 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	
 	@Override
 	public boolean checkBatchesWithLiveChecksEnable(String batchIds) {
-		List<String> result = sessionTemplate.selectList("invoiceSqlMap.checkBatchesWithLiveChecksEnable", batchIds);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchIds", batchIds);
+		List<String> result = sessionTemplate.selectList("invoiceSqlMap.checkBatchesWithLiveChecksEnable", params);
 		if(result != null && result.size() > 1) {
 			return true;
 		}
