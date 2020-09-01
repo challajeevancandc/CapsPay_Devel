@@ -209,7 +209,7 @@
 		WHERE  ig.invoice_group_id = #{invoiceGroupId} 
 	</select>
 	
-	<select id="checkBatchesWithLiveChecksEnable" parameterType="java.lang.String" resultType="java.lang.String">
+	<select id="checkBatchesWithLiveChecksEnable" parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT DISTINCT pb.is_live_checks_only
 		FROM   CapsPay.Pa_Batch pb
 		WHERE  pb.is_deleted = 0
