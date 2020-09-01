@@ -1307,14 +1307,15 @@
 	</select> -->
 	<select id="getProjectSpecialRule" parameterType="java.lang.Long" resultType="java.lang.Integer">
 		<![CDATA[
-			SELECT TOP 1 COALESCE(pb.Project_Special_Rule_Id,cp.Project_Special_Rule_Id,cl.Project_Special_Rule_Id) projectSpecialRuleId
-			FROM CapsPay.Pa_Batch pb WITH (NOLOCK) 
-			INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK)  ON cp.Project_Id = pb.Project_Id
-			INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id 
-			WHERE pb.Is_Deleted = 0 
-			AND cp.Is_Deleted = 0
-			AND cl.Is_Deleted = 0
-			AND pb.Batch_Id = #{batchId}
+			SELECT TOP 1 cpsr.Project_Special_Rule_Id AS SpecialRuleId
+		FROM CapsPay.Pa_Batch pb WITH (NOLOCK) 
+		INNER JOIN CapsPay.Cl_Project cp WITH (NOLOCK)  ON cp.Project_Id = pb.Project_Id
+		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = cp.Client_Id 
+		LEFT JOIN CapsPay.Cl_Project_Special_Rule cpsr WITH (NOLOCK) ON cpsr.Project_Special_Rule_Id = COALESCE(pb.Project_Special_Rule_Id,cp.Project_Special_Rule_Id,cl.Project_Special_Rule_Id) AND cpsr.Is_Deleted = 0
+		WHERE pb.Is_Deleted = 0 
+		AND cp.Is_Deleted = 0
+		AND cl.Is_Deleted = 0
+		AND pb.Batch_Id = #{batchId} 
 		]]>         	
 	</select>
 </mapper>
