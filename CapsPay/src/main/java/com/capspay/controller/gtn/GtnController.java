@@ -364,6 +364,9 @@ public class GtnController  extends ErrorHandlingController {
 				String url = uploadAPIService.getPreSignedURLByReferenceID(fileRefId);
 				Map<String, Object> result = new HashMap<String, Object>();
 				result.put("url", url);
+				if(url == null || url.isEmpty()) {
+					return null;
+				}
 				return result;
 			} else {
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
