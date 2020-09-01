@@ -76,7 +76,7 @@
 		        t2.user_id AS updateUserId
 		 FROM   CapsPay.Rp_Report t1 WITH (NOLOCK)
 		        LEFT JOIN CapsPay.Sys_Security_User t2 WITH (NOLOCK) ON t2.security_user_id = t1.updated_by
-		 WHERE  t1.is_deleted = 0
+		 WHERE  t1.is_deleted = 0 AND  t1.Report_Code != 'TJ_NOTES'
 		 ORDER BY t1.report_name;
     </select>
     

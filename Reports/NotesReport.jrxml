@@ -4,31 +4,13 @@
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<subDataset name="dataset1" uuid="32d1ccfb-641e-4367-9cf6-c3e3fe5caa8a"/>
-	<parameter name="Batch_Id_From" class="java.lang.String">
-		<parameterDescription><![CDATA[Batch]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="Batch_Id_To" class="java.lang.String">
-		<parameterDescription><![CDATA[Batch]]></parameterDescription>
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="Eor" class="java.lang.Long">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="User_Id" class="java.lang.Long">
-		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
-	</parameter>
-	<parameter name="Rpt_Fmt" class="java.lang.String">
+	<parameter name="Batch_Id" class="java.lang.String">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_notes
-$P{Batch_Id_From},
-$P{Batch_Id_To},
-$P{Rpt_Fmt},
-$P{Eor},
-$P{User_Id}]]>
+$P{Batch_Id}]]>
 	</queryString>
 	<field name="Name" class="java.lang.String"/>
 	<field name="Start Of Week" class="java.util.Date"/>

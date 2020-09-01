@@ -176,17 +176,15 @@ public class SubmitReportController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/submitReportController/notesReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> notesReport(String batchId, String updateUser, Integer eorId) throws Exception {
+	public Map<String, String> notesReport(String batchId, String updateUser) throws Exception {
 
 		logger.info("SubmitReportController -> notesReport");
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 		reportId = submitReportService.getReportId("TJ_NOTES");
-		parameters.put("Batch_Id_From", batchId);
-		parameters.put("Batch_Id_To", batchId);
+		parameters.put("Batch_Id", batchId);
 		parameters.put("reportId", reportId.toString());
 		parameters.put("Rpt_Fmt", "DOCX");
-		parameters.put("Eor", eorId.toString());
 		parameters.put("User_Id", updateUser);
 		parameters.put("isCrystal", "0");
 		parameters.put("pdfOnly", "0");
