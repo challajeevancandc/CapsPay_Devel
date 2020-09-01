@@ -166,12 +166,6 @@ AS
                             ELSE
                               COALESCE(Tch.location_id, COALESCE(pb_loc.location_id, -1))
                           END AS locationId,
-						  CASE
-                            WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
-                              COALESCE(pb_loc.Loc_Code, '')
-                            ELSE
-                              COALESCE(tch_loc.Loc_Code, pb_loc.Loc_Code, '')
-                          END AS locationCode,
                           --COALESCE(Tch.location_id, COALESCE(pb_loc.location_id, -1)) AS locationId,
                           CASE
                             WHEN COALESCE(sched_tc_type.timecard_type, tch_tc_type.timecard_type, '') = '1DSAG' THEN
