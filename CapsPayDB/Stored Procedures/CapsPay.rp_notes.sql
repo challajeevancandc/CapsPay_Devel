@@ -1,15 +1,9 @@
-CREATE PROCEDURE [CapsPay].[rp_notes]     @P_Batch_Id_From         BIGINT,
-                                          @P_Batch_Id_To           BIGINT,
-                                          @P_Rpt_Fmt               VARCHAR(50),
-                                          @P_Eor                   BIGINT,
-                                          @P_User_Id               BIGINT
+CREATE PROCEDURE [CapsPay].[rp_notes]     @P_Batch_Id        BIGINT       
 AS
   BEGIN
   SET NOCOUNT ON;
   SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
 	 
-      IF @P_Batch_Id_To IS NULL
-        SET @P_Batch_Id_To = @P_Batch_Id_From
 
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
         DROP TABLE #tmp;
@@ -36,14 +30,12 @@ AS
 														   AND tctype.Is_Deleted = 0
               INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
               INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
-              WHERE      (@P_Batch_Id_From IS NULL
-                               OR (bat.batch_id >= @P_Batch_Id_From
-                                   AND bat.batch_id <= @P_Batch_Id_To))
-								   AND tctype.Timecard_Type_Id NOT IN (5,6)
+              WHERE      bat.batch_id = @P_Batch_Id AND 
+						 tctype.Timecard_Type_Id NOT IN (5,6)
 
       DECLARE @sql NVARCHAR(MAX);
      
-      SET @sql = ' SELECT Name,[Start Of Week],Notes FROM #tmp  ';
+      SET @sql = ' SELECT * FROM #tmp  ';
 
       EXEC sp_executesql
         @sql;
