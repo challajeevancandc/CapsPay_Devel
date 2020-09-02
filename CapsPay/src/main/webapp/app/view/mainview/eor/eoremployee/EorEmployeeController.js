@@ -3959,7 +3959,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	loadEorEmployeeDirectDepositTabList : function() {
 		var me = this;
 		me.isDDModified = false;
-		var isPaperlessCheckstub = 0;
+		var isPaperlessCheckstub = 1;
 		var eorEmployeeDirectDepositStore = me.getStore('eorEmployeeDirectDepositListTab');
 		me.deletedDirectDepositRecords = [];
 		if (me.lookupReference('eorEmployeeId').getValue()) {
@@ -3973,7 +3973,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			isPaperlessCheckstub = eorEmployeeDirectDepositStore.getAt(0).get('isPaperlessCheckStub');
 			me.paperlessCheckStubs = isPaperlessCheckstub;
 		} else {
-			me.paperlessCheckStubs = 0;
+			me.paperlessCheckStubs = 1;
 		}
 		me.lookupReference('isPaperlessCheckStubCb').setValue(isPaperlessCheckstub);
 	},
