@@ -95,6 +95,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private List<String> errorList;
 	private int isSubmitReport = 0;
 	private Long invoiceNumber;
+	private String batchEntryRpName;
 	private String checkDate;
 	
 	
@@ -667,6 +668,14 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.invoiceNumber = invoiceNumber;
 	}
 	
+	public String getBatchEntryRpName() {
+		return batchEntryRpName;
+	}
+
+	public void setBatchEntryRpName(String batchEntryRpName) {
+		this.batchEntryRpName = batchEntryRpName;
+	}
+
 	public String getCheckDate() {
 		return checkDate;
 	}
