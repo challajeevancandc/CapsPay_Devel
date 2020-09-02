@@ -1,9 +1,14 @@
-CREATE PROCEDURE [CapsPay].[rp_notes]     @P_Batch_Id        BIGINT       
+CREATE PROCEDURE [CapsPay].[rp_notes]     @P_Batch_Id        BIGINT, 
+										  @P_User_Id         BIGINT      
 AS
   BEGIN
   SET NOCOUNT ON;
   SET TRAN ISOLATION LEVEL READ UNCOMMITTED;
+    DECLARE @V_Username VARCHAR(255);
 	 
+	 SET @V_Username = (SELECT concat(isnull(Usr.first_name, ''), ' ', isnull(Usr.last_name, ''))
+                         FROM   Capspay.Sys_Security_User usr
+                         WHERE  Usr.security_user_id = @P_User_Id);
 
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
         DROP TABLE #tmp;
@@ -33,12 +38,12 @@ AS
               WHERE      bat.batch_id = @P_Batch_Id AND 
 						 tctype.Timecard_Type_Id NOT IN (5,6)
 
-      DECLARE @sql NVARCHAR(MAX);
-     
-      SET @sql = ' SELECT * FROM #tmp  ';
-
-      EXEC sp_executesql
-        @sql;
+	  SELECT @V_Username          AS UserName,
+             temp.NAME            AS NAME,
+             temp.[Start Of Week] AS 'Start Of Week',
+             temp.Notes           AS Notes
+      FROM   #tmp temp 
+      
 
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
         DROP TABLE #tmp;
