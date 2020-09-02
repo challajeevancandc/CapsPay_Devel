@@ -119,9 +119,6 @@ public class FmsController extends ErrorHandlingController {
 								splitBy = eorEmployeeDirectDeposit.getSplitBy();
 								totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
 							}
-							if (eorEmployeeDirectDeposit.getEorEmployeePaymentId() == null) {
-								eorEmployeeDirectDeposit.setIsPaperlessCheckStub(1);
-							}
 							eorEmployeeDirectDeposit.setIsFMSRequest(1);
 							fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
 						}
