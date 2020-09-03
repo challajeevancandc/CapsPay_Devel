@@ -47,6 +47,8 @@ public class HtgDayPunchData implements Serializable {
 	
 	private int isMealCancelled = 0;
 	
+	private int isSecondHalfMP = 0;
+	
 	public BigDecimal getPunchTime() {
 		return punchTime;
 	}
@@ -214,4 +216,13 @@ public class HtgDayPunchData implements Serializable {
 	public void setIsIaTseTravel(int isIaTseTravel) {
 		this.isIaTseTravel = isIaTseTravel;
 	}
+
+	public int getIsSecondHalfMP() {
+		return isSecondHalfMP;
+	}
+
+	public void setIsSecondHalfMP(int isSecondHalfMP) {
+		this.isSecondHalfMP = isSecondHalfMP;
+	}
+	
 }
