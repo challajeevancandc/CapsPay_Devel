@@ -58,5 +58,11 @@ Ext.define('CapsPay.model.eor.EorEmployeeCorporation', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'isSameAsPermanentAddress',
+		type : 'int'
+	}, {
+		name : 'isSameAsMailingAddress',
+		type : 'int'
 	}]
 });

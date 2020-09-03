@@ -603,7 +603,9 @@
 		          eor_ln_corp.update_count AS updateCount,
 		          eor_ln_corp.updated_on AS updateDatetime,
 		          eor_ln_corp.updated_by AS updateUser,
-		          usr.user_id AS userId
+		          usr.user_id AS userId,
+		          ISNULL(eor_ln_corp.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
+		          ISNULL(eor_ln_corp.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
 		FROM      capspay.eo_eor_loan_out_corp eor_ln_corp
 		LEFT JOIN capspay.sys_security_user usr ON usr.security_user_id = eor_ln_corp.updated_by
 		WHERE     eor_ln_corp.is_deleted = 0
@@ -656,7 +658,9 @@
 		          t1.update_count AS updateCount,
 		          t1.updated_on AS updateDatetime,
 		          t1.updated_by AS updateUser,
-		          t3.user_id AS userId
+		          t3.user_id AS userId,
+		          ISNULL(t1.Is_Same_As_Permanent_Address, 0) AS isSameAsPermanentAddress,
+		          ISNULL(t1.Is_Same_As_Mailing_Address, 0) AS isSameAsMailingAddress
 		FROM      capspay.eo_eor_loan_out_corp t1
 		LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
