@@ -13,18 +13,17 @@ AS
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
         DROP TABLE #tmp;
 
-
       CREATE TABLE #tmp
         (
-           NAME        VARCHAR(1000),
-		   [Start Of Week] VARCHAR(1000),
+           Name    VARCHAR(1000),
+		   SOW	   VARCHAR(1000),
            Notes   VARCHAR(1000)
         )
 
       INSERT INTO #tmp
-			  SELECT DISTINCT    concat(emas.last_name, ', ', emas.first_name) AS 'Name',
-			             hed.Start_Of_Week AS 'Start Of Week',
-                         txt.Comment  AS 'Notes'
+			  SELECT DISTINCT    CONCAT(emas.first_name, ', ', emas.last_name) AS 'Name',
+			             FORMAT(hed.Start_Of_Week,'MM/dd/yyyy') AS 'SOW',
+						 txt.Comment AS 'Notes'
               FROM       capspay.Pa_Batch bat
               INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
                                                            AND bat.is_deleted = 0
@@ -36,15 +35,11 @@ AS
               INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
               INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
               WHERE      bat.batch_id = @P_Batch_Id AND 
-						 tctype.Timecard_Type_Id NOT IN (5,6)
+						 NULLIF(txt.Comment, '') IS NOT NULL AND 
+						 tctype.Timecard_Type_Id NOT IN (5,6) 
 
-	  SELECT @V_Username          AS UserName,
-             temp.NAME            AS NAME,
-             temp.[Start Of Week] AS 'Start Of Week',
-             temp.Notes           AS Notes
-      FROM   #tmp temp 
+	  SELECT A.Name,A.SOW,A.Notes,@V_Username AS UserName FROM #tmp A
       
-
       IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
         DROP TABLE #tmp;
 
