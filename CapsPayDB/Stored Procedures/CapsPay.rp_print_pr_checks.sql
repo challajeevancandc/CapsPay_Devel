@@ -5038,6 +5038,7 @@ INSERT INTO #tworking_pp
 			 non_worked_hours
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
+	  AND CASE WHEN ISNULL(@P_Print_Check,0)=1 AND ISNULL(is_paperless, 0)=1 THEN 0 ELSE 1 END=1
       ORDER  BY
         CASE
           WHEN @P_Order_By = 'Check' THEN
@@ -5210,6 +5211,7 @@ Begin
 			 non_worked_hours
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
+	  AND CASE WHEN ISNULL(@P_Print_Check,0)=1 AND ISNULL(is_paperless, 0)=1 THEN 0 ELSE 1 END=1
       ORDER  BY
         CASE
           WHEN @P_Order_By = 'Check' THEN
