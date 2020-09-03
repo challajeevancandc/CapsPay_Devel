@@ -1819,6 +1819,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else {
 					loadSutaTaxesWages(ste, gtnData, stateGrossDto, false);
 				}
+				
+				/* #9474 Calculate OR Transit Tax */
+				boolean isResState = stateGrossDto.getStateCode().equals(gtnData.getResStateCode());
+				if ((stateGrossDto.getStateCode().equals("41") && gtnData.getResStateCode().equals("41")) || isResState) {
+					ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
+				} else if (stateGrossDto.getStateCode().equals("41")) {
+					ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
+				} else if (gtnData.getResStateCode().equals("41")) {
+					ste.setStateTransitParameters(gtnData.getResStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
+				}
 			}
 			
 			if (gtnData.getIsNoWorkInResidentState() == 1) {
@@ -1888,6 +1898,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				} else {
 					loadSutaTaxesWages(ste, gtnData, stateGrossDto, true);
 				}
+				
+				/* #9474 Calculate OR Transit Tax */
+				boolean isResState = stateGrossDto.getStateCode().equals(gtnData.getResStateCode());
+				if ((stateGrossDto.getStateCode().equals("41") && gtnData.getResStateCode().equals("41")) || isResState) {
+					ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
+				} else if (stateGrossDto.getStateCode().equals("41")) {
+					ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
+				} else if (gtnData.getResStateCode().equals("41")) {
+					ste.setStateTransitParameters(gtnData.getResStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
+				}
 			}
 			
 			if (gtnData.getIsNoWorkInResidentState() == 1) {
@@ -1952,7 +1972,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		} else {
 			ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);	
 		}
-		boolean isResState = stateGrossDto.getStateCode().equals(gtnData.getResStateCode());
+		
 		BigDecimal stateWages = stateGrossDto.getStateWages();
 		BigDecimal totalStateSDIExcemptWages = stateGrossDto.getNonTaxableSDIValue();
 		if (isSupplementalPay) {
@@ -1976,15 +1996,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			sutaState = gtnData.getResStateCode();
 		}
 		ste.setUnemployment(sutaState  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, sutaState)), gtnData.getIsExemptSuta() == 1);
-		
-		/* #9474 Calculate OR Transit Tax */
-		if ((stateGrossDto.getStateCode().equals("41") && gtnData.getResStateCode().equals("41")) || isResState) {
-			ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
-		} else if (stateGrossDto.getStateCode().equals("41")) {
-			ste.setStateTransitParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), isResState, true, gtnData.getIsExemptLocal() == 1);
-		} else if (gtnData.getResStateCode().equals("41")) {
-			ste.setStateTransitParameters(gtnData.getResStateCode() + DEFAULT_TAX_CODE, new Rate(0.00), true, true, gtnData.getIsExemptLocal() == 1);
-		}
 	}
 	
 	// Load SUTA SurCharge.
