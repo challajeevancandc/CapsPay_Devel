@@ -14,7 +14,9 @@ CREATE TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Same_As_Permanent_Address] [bit] NULL CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Is_Same_As_Permanent_Address] DEFAULT ((0)),
+[Is_Same_As_Mailing_Address] [bit] NULL CONSTRAINT [DF_Eo_Eor_Loan_Out_Corp_Is_Same_As_Mailing_Address] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Loan_Out_Corp] ADD CONSTRAINT [PK_Eo_Eor_Loan_Out_Corp] PRIMARY KEY CLUSTERED  ([Eor_Loan_Out_Corp_Id]) ON [PRIMARY]

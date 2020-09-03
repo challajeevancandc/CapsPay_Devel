@@ -63,6 +63,12 @@ public class EorEmployeeCorporation implements Serializable {
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Is_Same_As_Permanent_Address")
+	private Integer isSameAsPermanentAddress;
+	
+	@Column(name = "Is_Same_As_Mailing_Address")
+	private Integer isSameAsMailingAddress;
 
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
@@ -182,6 +188,22 @@ public class EorEmployeeCorporation implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public Integer getIsSameAsPermanentAddress() {
+		return isSameAsPermanentAddress;
+	}
+
+	public void setIsSameAsPermanentAddress(Integer isSameAsPermanentAddress) {
+		this.isSameAsPermanentAddress = isSameAsPermanentAddress;
+	}
+
+	public Integer getIsSameAsMailingAddress() {
+		return isSameAsMailingAddress;
+	}
+
+	public void setIsSameAsMailingAddress(Integer isSameAsMailingAddress) {
+		this.isSameAsMailingAddress = isSameAsMailingAddress;
 	}
 
 }

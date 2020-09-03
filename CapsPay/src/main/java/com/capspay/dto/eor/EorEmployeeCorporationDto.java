@@ -27,6 +27,8 @@ public class EorEmployeeCorporationDto implements Serializable {
 	private String message;
 	
 	private List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList;
+	private Integer isSameAsPermanentAddress;
+	private Integer isSameAsMailingAddress;
 
 	public Integer getEorEmployeeCorporationId() {
 		return eorEmployeeCorporationId;
@@ -170,6 +172,22 @@ public class EorEmployeeCorporationDto implements Serializable {
 
 	public void setEorEmployeeCorporationStateDtoList(List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList) {
 		this.eorEmployeeCorporationStateDtoList = eorEmployeeCorporationStateDtoList;
+	}
+
+	public Integer getIsSameAsPermanentAddress() {
+		return isSameAsPermanentAddress;
+	}
+
+	public void setIsSameAsPermanentAddress(Integer isSameAsPermanentAddress) {
+		this.isSameAsPermanentAddress = isSameAsPermanentAddress;
+	}
+
+	public Integer getIsSameAsMailingAddress() {
+		return isSameAsMailingAddress;
+	}
+
+	public void setIsSameAsMailingAddress(Integer isSameAsMailingAddress) {
+		this.isSameAsMailingAddress = isSameAsMailingAddress;
 	}
 
 }

@@ -86,9 +86,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			bind : {
 				store : '{employeeCorpStatusList}'
 			},
-			// listConfig : {
-			// minWidth : 200
-			// },
 			name : 'isActive'
 		}, {
 			xtype : 'fieldcontainer',
@@ -107,6 +104,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				width : '30%',
 				maxWidth : 300,
 				name : 'address1',
+				reference : 'corpAddress1',
 				maxLength : 50
 			}, {
 				xtype : 'customtextfield',
@@ -115,6 +113,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				width : '30%',
 				maxWidth : 300,
 				name : 'address2',
+				reference : 'corpAddress2',
 				maxLength : 50
 			}]
 		}, {
@@ -134,6 +133,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				width : '30%',
 				maxWidth : 300,
 				maxLength : 50,
+				reference : 'corpCity',
 				name : 'city'
 			}, {
 				xtype : 'fieldcontainer',
@@ -203,6 +203,38 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 			maxLength : 10,
 			reference : 'cmbEorCorpZip',
 			name : 'zip'
+		}, {
+			xtype : 'fieldcontainer',
+			layout : {
+				type : 'hbox',
+				pack : 'start'
+			},
+			defaults : {
+				xtype : 'checkbox',
+				labelWidth : 160,
+				labelSeparator : '',
+				width : '30%',
+				maxWidth : 300,
+				inputValue : 1,
+				uncheckedValue : 0
+			},
+			items : [{
+				fieldLabel : 'Same as Permanent Address',
+				margin : '5 0 0 5',
+				reference : 'sameAsPermanentAddress',
+				name : 'isSameAsPermanentAddress',
+				listeners : {
+					change : 'onSameAsPermanentAddressChange'
+				}
+			}, {
+				fieldLabel : 'Same as Mailing Address',
+				margin : '5 0 0 10',
+				reference : 'sameAsMailingAddress',
+				name : 'isSameAsMailingAddress',
+				listeners : {
+					change : 'onSameAsMailingAddressChange'
+				}
+			}]
 		}, {
 			xtype : 'fieldcontainer',
 			layout : {

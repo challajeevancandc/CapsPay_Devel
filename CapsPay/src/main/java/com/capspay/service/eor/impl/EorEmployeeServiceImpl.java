@@ -763,6 +763,22 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					BeanUtils.copyProperties(eorEmployeeDataDto.getEorEmployeeCorporationDto(), eorEmployeeCorporation);
 					eorEmployeeCorporation.setAddress1(getFormattedAddress(eorEmployeeCorporation.getAddress1()));
 					eorEmployeeCorporation.setAddress2(getFormattedAddress(eorEmployeeCorporation.getAddress2()));
+					
+					if (eorEmployeeCorporation.getIsSameAsPermanentAddress() == 1) {
+						eorEmployeeCorporation.setAddress1(eorEmployeeDataDto.getpAddressLine1());
+						eorEmployeeCorporation.setAddress2(eorEmployeeDataDto.getpAddressLine2());
+						eorEmployeeCorporation.setCity(eorEmployeeDataDto.getpCity());
+						eorEmployeeCorporation.setState(eorEmployeeDataDto.getpState());
+						eorEmployeeCorporation.setCountry(eorEmployeeDataDto.getpCountry());
+						eorEmployeeCorporation.setZip(eorEmployeeDataDto.getpZip());
+					} else if (eorEmployeeCorporation.getIsSameAsMailingAddress() == 1) {
+						eorEmployeeCorporation.setAddress1(eorEmployeeDataDto.getMailingAddressLine1());
+						eorEmployeeCorporation.setAddress2(eorEmployeeDataDto.getMailingAddressLine2());
+						eorEmployeeCorporation.setCity(eorEmployeeDataDto.getMailingCity());
+						eorEmployeeCorporation.setState(eorEmployeeDataDto.getMailingState());
+						eorEmployeeCorporation.setCountry(eorEmployeeDataDto.getMailingCountry());
+						eorEmployeeCorporation.setZip(eorEmployeeDataDto.getMailingZip());
+					}
 
 					if (eorEmployeeCorporation.getEorEmployeeCorporationId() == null || eorEmployeeCorporation.getEorEmployeeCorporationId() <= 0) {
 						Integer id;
