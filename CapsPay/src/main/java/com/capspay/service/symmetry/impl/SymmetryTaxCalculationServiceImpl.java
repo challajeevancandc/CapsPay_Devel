@@ -310,7 +310,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 								Money.zero(),                       // MTD
 								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
+								getMoney(gtnData.getYtdMediWages())); // YTD
 						//ER Fica
 						WageType medi_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
 						ste.setWages(TAX_CODE_FEDERAL,
@@ -319,7 +319,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 								Money.zero(),                       // MTD
 								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
+								getMoney(gtnData.getYtdMediWages())); // YTD
 
 					} 
 					if(gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0){
@@ -331,7 +331,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 									getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 									Money.zero(),                       // MTD
 									Money.zero(),                       // QTD
-									getMoney(gtnData.getYtdFitWages())); // YTD
+									getMoney(gtnData.getYtdMediWages())); // YTD
 							//ER Fica
 							WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
 							ste.setWages(TAX_CODE_FEDERAL,
@@ -340,28 +340,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 									getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 									Money.zero(),                       // MTD
 									Money.zero(),                       // QTD
-									getMoney(gtnData.getYtdFitWages())); // YTD
-						
-					}
-				} else {
-					if (gtnData.getIsSupplementalPay() == 0) {
-						ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
-								new Hours(gtnData.getFedHours()),			                                    //Hours
-								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-								Money.zero(), 																		//MTD
-								Money.zero(), 																		//QTD
-								getMoney(gtnData.getYtdMediWages()));											//YTD
-					} else {
-						ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
-								new Hours(gtnData.getFedHours()),			                                    //Hours
-								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-								Money.zero(), 																		//MTD
-								Money.zero(), 																		//QTD
-								getMoney(gtnData.getYtdMediWages()));											//YTD
+									getMoney(gtnData.getYtdMediWages())); // YTD						
 					}
 				} 
 				
-				
+				loadLocalFicaAndMediWages(ste, gtnData, gtnData.getYtdMediWages());
 				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediTaxes()));
 				
 				ste.calculateTaxes();
@@ -543,7 +526,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 								Money.zero(),                       // MTD
 								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
+								getMoney(gtnData.getYtdMediWages())); // YTD
 						//ER Fica
 						WageType medi_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
 						ste.setWages(TAX_CODE_FEDERAL,
@@ -552,7 +535,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 								Money.zero(),                       // MTD
 								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
+								getMoney(gtnData.getYtdMediWages())); // YTD
 
 					} 
 
@@ -565,7 +548,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 								Money.zero(),                       // MTD
 								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
+								getMoney(gtnData.getYtdMediWages())); // YTD
 						//ER Fica
 						WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
 						ste.setWages(TAX_CODE_FEDERAL,
@@ -574,29 +557,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 								Money.zero(),                       // MTD
 								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
-
-					}
-				} else {
-					if (gtnData.getIsSupplementalPay() == 0) {
-						ste.setWages(TAX_CODE_FEDERAL, WageType.REGULAR, 
-								new Hours(gtnData.getFedHours()),			                                    //Hours
-								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-								Money.zero(), 																		//MTD
-								Money.zero(), 																		//QTD
-								getMoney(gtnData.getYtdMediWages()));											//YTD
-					} else {
-						ste.setWages(TAX_CODE_FEDERAL, WageType.SUPPLEMENTAL, 
-								new Hours(gtnData.getFedHours()),			                                    //Hours
-								getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), 												//Wages
-								Money.zero(), 																		//MTD
-								Money.zero(), 																		//QTD
-								getMoney(gtnData.getYtdMediWages()));											//YTD
+								getMoney(gtnData.getYtdMediWages())); // YTD
 					}
 				}
-
-
-
+				
+				loadLocalFicaAndMediWages(ste, gtnData, gtnData.getYtdMediWages());
+				
 				ste.setMedicareParameters(false, getMoney(gtnData.getYtdMediTaxes()));
 
 				ste.calculateTaxes();
@@ -1575,7 +1541,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getYtdFitWages())); // YTD
 			}
 
-
 			ste.setCalculationMethod(TAX_CODE_FEDERAL, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 		}
 
@@ -1619,7 +1584,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdFicaWages())); // YTD
 				//ER Fica
 				WageType fica_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_FICA-000");
 				ste.setWages(TAX_CODE_FEDERAL,
@@ -1628,7 +1593,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdErFicaWages())); // YTD
 				//MEDI
 				WageType medi = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
 				ste.setWages(TAX_CODE_FEDERAL,
@@ -1637,7 +1602,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdMediWages())); // YTD
 				//ER Fica
 				WageType medi_ER = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
 				ste.setWages(TAX_CODE_FEDERAL,
@@ -1646,7 +1611,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdErMediWages())); // YTD
 			}
 		} 
 
@@ -1661,7 +1626,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdFicaWages())); // YTD
 				//ER Fica
 				WageType fica_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_FICA-000");
 				ste.setWages(TAX_CODE_FEDERAL,
@@ -1670,7 +1635,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdErFicaWages())); // YTD
 
 				//MEDI
 				WageType medi = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
@@ -1680,7 +1645,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdMediWages())); // YTD
 				//ER Fica
 				WageType medi_ER = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-ER_MEDI-000");
 				ste.setWages(TAX_CODE_FEDERAL,
@@ -1689,13 +1654,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
-						getMoney(gtnData.getYtdFitWages())); // YTD
+						getMoney(gtnData.getYtdErMediWages())); // YTD
 			}	
 			
 		}
 
+		//set FICA YTD wage
+		loadLocalFicaAndMediWages(ste, gtnData, gtnData.getYtdFicaWages());
 		ste.setFICAParameters(gtnData.getIsExemptFica() == 1, gtnData.getIsExemptFicaEmployer() == 1, getMoney(gtnData.getYtdFicaTaxes()), getMoney(gtnData.getYtdErFicaTaxes()), false);
 
+		//set Medicare YTD wage
+		loadLocalFicaAndMediWages(ste, gtnData, gtnData.getYtdMediWages());
 		ste.setMedicareParameters(gtnData.getIsExemptMedi() == 1, getMoney(gtnData.getYtdMediTaxes()));
 
 		if (gtnData.getIsExemptFuta() == 0) {
@@ -1917,6 +1886,47 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 			}
 		}		
+	}
+	
+	//Load Fica and Medicare YTD, wages
+	private void loadLocalFicaAndMediWages(STEPayrollCalculator ste, GtnGrossData gtnData, BigDecimal ytdWages) throws STEException {
+		if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
+			if(gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0) {
+				ste.setWages(TAX_CODE_FEDERAL,
+						WageType.REGULAR,
+						getHours(gtnData.getFedHours()),
+						getMoney(gtnData.getFedWages().subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),
+						Money.zero(),
+						Money.zero(),
+						getMoney(ytdWages));
+			} else {
+				ste.setWages(TAX_CODE_FEDERAL,
+						WageType.REGULAR,
+						getHours(gtnData.getFedHours()),
+						getMoney(gtnData.getFedWages()),
+						Money.zero(),
+						Money.zero(),
+						getMoney(ytdWages));
+			}
+		} else if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) > 0) {
+			if(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue() != null && gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().intValue() > 0) {
+				ste.setWages(TAX_CODE_FEDERAL,
+						WageType.SUPPLEMENTAL,
+						new Hours(0.00),
+						getMoney(gtnData.getFedSupplementalWages().subtract(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue())),
+						Money.zero(),
+						Money.zero(),
+						getMoney(ytdWages));
+			} else {
+				ste.setWages(TAX_CODE_FEDERAL,
+						WageType.SUPPLEMENTAL,
+						new Hours(0.00),
+						getMoney(gtnData.getFedSupplementalWages()),
+						Money.zero(),
+						Money.zero(),
+						getMoney(ytdWages));
+			}
+		}
 	}
 	
 	// Load SUTA Taxes
