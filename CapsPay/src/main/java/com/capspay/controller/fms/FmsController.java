@@ -129,7 +129,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
 					errorMessage = "Direct Deposit information updated successfully";
 				} else {
-					throw new Exception("Fail, Employee with SSN "+ssn+" not found");
+					throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
 				}
 			} else {
 				errorMessage = "Direct Deposit information updated successfully";
