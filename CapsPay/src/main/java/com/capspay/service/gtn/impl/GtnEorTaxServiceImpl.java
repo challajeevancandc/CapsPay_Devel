@@ -157,10 +157,6 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
 					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
 					
-					//#9614 Get Deferred FICA flag
-					int isDeferredFICA = gtnCalculationDao.getDeferredFICA(gtnData.getEorEmployeeId(), gtnData.getEorId());
-					gtnData.setIsDeferredFICA(isDeferredFICA);
-					
 					int incrementPeriod = 0;
 			    	boolean usePayPeriod = false;
 			    	firstWorkPeriod = grossRow.getWorkPeriod();

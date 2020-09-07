@@ -49,7 +49,6 @@ import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.JurisdictionCalculation;
 import com.symmetry.ste.Money;
-import com.symmetry.ste.OptionType;
 import com.symmetry.ste.PercentOfPayrollTax;
 import com.symmetry.ste.Rate;
 import com.symmetry.ste.SDITaxType;
@@ -1704,8 +1703,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 		//set FICA YTD wage
 		loadLocalFicaAndMediWages(ste, gtnData, gtnData.getYtdFicaWages());
-		//##9614 set option to get Deferred FICA Tax 
-		ste.setOption(OptionType.DEFERRED_FICA_2020, gtnData.getIsDeferredFICA() == 1 ? true : false);
 		ste.setFICAParameters(gtnData.getIsExemptFica() == 1, gtnData.getIsExemptFicaEmployer() == 1, getMoney(gtnData.getYtdFicaTaxes()), getMoney(gtnData.getYtdErFicaTaxes()), false);
 
 		//set Medicare YTD wage

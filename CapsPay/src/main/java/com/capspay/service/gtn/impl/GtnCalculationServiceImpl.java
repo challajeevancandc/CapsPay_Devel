@@ -785,29 +785,6 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("saveEorTax - Started");
 		List<GtnCalculatedTaxData> eorTaxList = gtnData.getCalculatedTaxList();
 
-		//#9614 Employee FICA WH minus Deferred FICA
-		if (gtnData.getIsDeferredFICA() == 1 && eorTaxList != null && !eorTaxList.isEmpty()) {
-			BigDecimal defFICATaxAmount = BigDecimal.ZERO;
-			for (GtnCalculatedTaxData defFICATax : eorTaxList) {
-				if (defFICATax.getTaxId().equals("00-000-0000-FICA_DEF-000")) {
-					defFICATaxAmount = defFICATax.getTaxAmount();
-					break;
-				}
-			}
-			
-			for (int i = 0; i < eorTaxList.size(); i++) {
-				if (eorTaxList.get(i).getTaxId().equals("00-000-0000-FICA-000")) {
-					BigDecimal ficaTaxAmount = eorTaxList.get(i).getTaxAmount().subtract(defFICATaxAmount);
-					if (ficaTaxAmount.compareTo(BigDecimal.ZERO) >= 0) {
-						eorTaxList.get(i).setTaxAmount(ficaTaxAmount);
-					} else {
-						eorTaxList.get(i).setTaxAmount(BigDecimal.ZERO);
-					}
-					break;
-				}
-			}
-		}
-				
 		if (eorTaxList != null && !eorTaxList.isEmpty() && gtnData.getNumberOfNonWhStates() > 0) {
 			for (GtnGrossDataDetail	locationGrossDetail : gtnData.getLocationGrossDetails()) {
 				if (!GtnServiceHelper.stateHasSwt(locationGrossDetail.getLocationCode().substring(0, 2))) {
@@ -848,11 +825,6 @@ import com.symmetry.ste.FederalFilingStatus;
 		if (eorTaxList != null && !eorTaxList.isEmpty()) {
 			for (GtnCalculatedTaxData eorTax : eorTaxList) {
 				int isOptOut = 0;
-				
-				//#9614 Ignore Deferred FICA Tax
-				if (eorTax.getTaxId().equals("00-000-0000-FICA_DEF-000")) {
-					continue;
-				}
 				
 				if (eorTax.getCalcBy().equals(GtnConstants.PAY_RATE_FLAT)) {
 					GtnFlatTaxDto gtnFlatTaxDto = gtnCalculationDao.getFlatTaxLimit(eorTax.getTimecardHeaderId(), gtnData.getEorEmployeeId(), eorTax.getTaxTypeId(), GtnConstants.EOR);
