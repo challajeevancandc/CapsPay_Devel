@@ -21,6 +21,7 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.service.eor.InvoiceService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 
 
@@ -186,9 +187,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		return invoiceDao.getFileRefIdByInvoiceGroupIds(invoiceGroupIds);
 	}
 
-	public Integer sendFundRecMail(Long invoiceGroupId) {
+	public Integer sendFundRecMail(Long clientId) {
 		try {
-			List<ClientCoordinatorEmailDto> list = invoiceDao.getClientCoOrdinatorEmailsByInvoiceGroupId(invoiceGroupId);
+			List<ClientCoordinatorEmailDto> list = invoiceDao.getClientCoOrdinatorEmailsByClientId(clientId);
 			String subject = EMPTY_STRING;
 			String message = EMPTY_STRING;
 			StringBuilder toAddresses = new StringBuilder() ;
@@ -203,10 +204,8 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						toAddresses = toAddresses.append(coordinator.getClientCoOrdinaterEmail());
 					}
 				}
-				subject = "Funds Received for invoice group "+ invoiceGroupId + " through AR";
-				message = "Funds Received for invoice group " + invoiceGroupId
-						+ " through AR which was processed in Project " + list.get(0).getProjName() + " under Client "
-						+ list.get(0).getClientName();
+				subject = ApplicationConstants.FUNDS_RECIEVED;
+				message = subject;
 				emailService.sendEmail(toAddresses.toString(), ccAddresses, subject, message);
 			}
 			return 1;

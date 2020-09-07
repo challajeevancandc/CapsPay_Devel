@@ -47,7 +47,7 @@ public interface InvoiceDao {
 
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
 
-	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByInvoiceGroupId(Long invoiceGroupId);
+	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId);
 	
 	Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber);
 
