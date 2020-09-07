@@ -52,7 +52,7 @@ public interface InvoiceDao {
 
 	int updateInvoiceReportName(Long id, String reportName, String type, String batchEntryRptName, String clientBatchEntryRptName, String updatedBy);
 
-	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByInvoiceGroupId(Long invoiceGroupId);
+	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId);
 	
 	Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber);
 

@@ -108,6 +108,7 @@ public class ApplicationConstants {
 	public static final String INVOICE="INVOICE";
 	public static final String ALL="ALL";
 	public static final String ETC_DB_ERROR="Unable to Connect ETC server";
+	public static final String FUNDS_RECIEVED="Funds Recieved through AR";
 	public static String CONSOLIDATE_LIVE_CHECKS_VALIDATION="Both batches should have same check option when consolidating";
 
 	
