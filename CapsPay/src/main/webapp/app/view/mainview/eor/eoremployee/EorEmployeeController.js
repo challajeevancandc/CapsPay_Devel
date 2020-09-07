@@ -3361,6 +3361,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	},
 	onEorEmployeeDeductionGridSelection : function(view, selectedRecord, item, index, event) {
 		var me = this;
+		var calculateByCmb = me.lookupReference('calculateByCmb');
 		if (selectedRecord != undefined) {
 			// Getting the current form object
 			me.lookupReference('eorEmployeeDeductionForm').reset();
@@ -3388,6 +3389,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (Permission.isUserAuthorized('EorEmployeeDeduction_RW', null)) {
 				me.lookupReference('deleteEorEmployeeDeduction').enable();
+			}
+			if (!Permission.getIsMasterAdmin()) {
+				calculateByCmb.setDisabled(true);
+			}
+			else {
+				calculateByCmb.setDisabled(false);
 			}
 		}
 	},
