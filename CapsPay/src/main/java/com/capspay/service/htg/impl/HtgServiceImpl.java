@@ -1716,9 +1716,11 @@ public class HtgServiceImpl implements HtgService
 								//When NDB "In Time" specified, then reduce time
 								if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) != 0) {
 									temp = tcd.getNdbTimeIn().subtract(tcd.getSagMakeUpWardToIn());
+								}else if(tch.getTimecardType().equals("1DSAG")){
+									temp = tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut());
 								}
 								else {
-									temp = tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut());
+									temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 								}
 								if (!tch.getTimecardType().equals("1DSAG")) {
 									hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
@@ -1838,9 +1840,11 @@ public class HtgServiceImpl implements HtgService
 						if (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO)  > 0) {
 							if (tcd.getSagMakeUpWardToIn().compareTo(BigDecimal.ZERO) != 0) {
 								temp = tcd.getNdbTimeIn().subtract(tcd.getSagMakeUpWardToIn());
+							}else if(tch.getTimecardType().equals("1DSAG")){
+								temp = tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut());
 							}
 							else {
-								temp = tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut());
+								temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 							}
 							if (!tch.getTimecardType().equals("1DSAG")) {
 								hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
