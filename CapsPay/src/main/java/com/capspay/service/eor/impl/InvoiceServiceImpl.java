@@ -179,9 +179,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	}
 
 	@Override
-	public Integer sendFundRecMail(Long clientId) {
+	public Integer sendFundRecMail(Long invoiceGroupId) {
 		try {
-			List<ClientCoordinatorEmailDto> list = invoiceDao.getClientCoOrdinatorEmailsByClientId(clientId);
+			List<ClientCoordinatorEmailDto> list = invoiceDao.getClientCoOrdinatorEmailsByInvoiceGroupId(invoiceGroupId);
 			String subject = EMPTY_STRING;
 			String message = EMPTY_STRING;
 			StringBuilder toAddresses = new StringBuilder() ;
@@ -196,8 +196,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						toAddresses = toAddresses.append(coordinator.getClientCoOrdinaterEmail());
 					}
 				}
-				subject = ApplicationConstants.FUNDS_RECIEVED;
-				message = subject;
+				subject = "Funds Received for invoice group "+ invoiceGroupId + " through AR";
+				message = "Funds Received for invoice group " + invoiceGroupId
+						+ " through AR which was processed in Project " + list.get(0).getProjName() + " under Client "
+						+ list.get(0).getClientName();
 				emailService.sendEmail(toAddresses.toString(), ccAddresses, subject, message);
 			}
 			return 1;
