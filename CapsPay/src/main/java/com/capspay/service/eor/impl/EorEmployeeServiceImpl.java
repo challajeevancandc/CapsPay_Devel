@@ -1664,6 +1664,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.getFirstName(), eorEmployeeDataDto.getEorId(),
 							eorEmployeeDataDto.getEorEmployeeId());
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
+						otherSsn = otherSsn.replace(otherSsn.substring(0, 6), "XXX-XX");
 						String corpMessage = eorEmployeeDataDto.getMessage();
 						if (corpMessage == null || corpMessage == ApplicationConstants.EMPTY_STRING) {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
