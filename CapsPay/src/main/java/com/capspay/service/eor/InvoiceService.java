@@ -29,9 +29,9 @@ public interface InvoiceService {
 
 	String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId) throws Exception;
 
+	public Integer sendFundRecMail(Long invoiceGroupId);
+
 	public void updateFileRefIdByInvoiceGroupID(String selectedId);
 
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
-
-	public Integer sendFundRecMail(Long clientId);
 }

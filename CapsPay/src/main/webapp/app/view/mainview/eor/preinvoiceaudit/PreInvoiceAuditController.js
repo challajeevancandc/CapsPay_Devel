@@ -228,11 +228,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	onACHDebitApprovedBtnClick : function() {
 		var me = this;
 		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;
-		var clientId       = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().clientId;
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId,
-			updateUser : Helper.getLoginUserId(),
-			clientId   : clientId
+			updateUser : Helper.getLoginUserId()
 		};
 		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
 		me.lookupReference('achDebitApprovedBtn').disable();

@@ -47,6 +47,8 @@ public interface InvoiceDao {
 
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
 
+	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByInvoiceGroupId(Long invoiceGroupId);
+	
 	Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber);
 
 	public void updateFileRefIdByInvoiceGroupID(String selectedId);
@@ -56,7 +58,5 @@ public interface InvoiceDao {
 	boolean checkBatchesWithLiveChecksEnable(String batchIds);
 	
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
-	
-	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId);
 
 }

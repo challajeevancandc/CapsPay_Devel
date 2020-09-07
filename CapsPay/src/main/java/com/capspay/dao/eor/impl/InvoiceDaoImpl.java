@@ -274,7 +274,16 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupID", params);
 		return result;
 	}
-
+	
+	@Override
+	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByInvoiceGroupId(Long invoiceGroupId) {
+		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByInvoiceGroupId", params);
+		return result;
+	}
+	
 	@Override
 	public Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber) {
 		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum");
@@ -315,15 +324,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupIds", invoiceGroupIds);
 		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupIds", params);
-		return result;
-	}
-
-	@Override
-	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId) {
-		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", clientId);
-		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByClientId", params);
 		return result;
 	}
 }

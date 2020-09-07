@@ -260,15 +260,66 @@
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 	
-	<select id="getClientCoOrdinatorEmailsByClientId" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ClientCoordinatorEmailDto">
-		SELECT     DISTINCT su.email AS clientCoOrdinaterEmail          
-		FROM       Capspay.Cl_Client cl 
-		INNER JOIN Capspay.Cl_Client_Coordinators co  ON co.client_id = cl.client_id
-		INNER JOIN Capspay.Sys_Security_User su ON su.security_user_id = co.coordinator_user_id
-		WHERE      cl.Client_Id = #{clientId}
-		           AND ISNULL(su.Email,'') != ''
-		           AND cl.is_deleted = 0
-		           AND co.is_deleted = 0
-		           AND su.is_deleted = 0 
+	<select id="getClientCoOrdinatorEmailsByInvoiceGroupId" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ClientCoordinatorEmailDto">
+	    
+	    SELECT  DISTINCT su.Email AS clientCoOrdinaterEmail ,
+						 cl.Client_Name AS clientName,
+						 proj.Proj_Name AS projName
+		FROM        
+		 Capspay.Pr_invoice_group ig 
+                    INNER JOIN Capspay.Pr_invoice inv ON Inv.Invoice_group_id = Ig.Invoice_group_id
+                                                         AND Inv.Is_deleted = 0
+                    INNER JOIN Capspay.Pa_batch pb ON Pb.Invoice_id = Inv.Invoice_id
+                                                      AND Pb.Is_deleted = 0
+                    INNER JOIN Capspay.Cl_project proj ON Proj.Project_id = Pb.Project_id
+                                                          AND Proj.Is_deleted = 0
+                    INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
+                                                       AND Cl.Is_deleted = 0
+					INNER JOIN Capspay.Cl_Client_Coordinators co  ON co.client_id = cl.client_id
+					                                   AND co.is_deleted = 0
+					INNER JOIN Capspay.Sys_Security_User su ON su.security_user_id = co.coordinator_user_id
+														AND su.is_deleted = 0 
+					WHERE     ig.Invoice_Group_Id = #{invoiceGroupId}
+							   AND ISNULL(su.Email,'') != ''							   
+							   AND ig.Is_Deleted = 0	    	           
+</select>
+	
+	<select id="getInvoiceGroupIdByInvoiceNum" parameterType="java.lang.Long" resultType="java.lang.Long">
+		SELECT Invoice_Group_Id
+		FROM   CapsPay.Pr_Invoice
+		WHERE  Invoice_Num = #{invoiceNumber}
+		       AND Is_Deleted = 0;
+	</select>
+	<update id="updateFileRefIdByInvoiceGroupID" parameterType="java.util.Map">
+		UPDATE  CapsPay.Pr_Invoice_Group 
+		SET     File_Reference_Id = NULL,
+				Fms_File_Uploaded_On = NULL,
+				Is_Ready_To_Push_Fms = 1
+		WHERE   Invoice_Group_Id IN (${selectedId});    
+    </update>
+    
+    <select id="getBatchLiveChecksOnlyStatus" parameterType="java.lang.Long" resultType="java.lang.Integer">
+		SELECT top 1 pb.is_live_checks_only
+		FROM   CapsPay.Pr_Invoice_Group ig
+		JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+		                                 AND inv.is_deleted = 0
+		JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+		                              AND pb.is_deleted = 0
+		WHERE  ig.invoice_group_id = #{invoiceGroupId} 
+	</select>
+	
+	<select id="checkBatchesWithLiveChecksEnable" parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT DISTINCT pb.is_live_checks_only
+		FROM   CapsPay.Pa_Batch pb
+		WHERE  pb.is_deleted = 0
+		       AND pb.batch_id IN (${batchIds})
+	</select>
+	<select id="getFileRefIdByInvoiceGroupIds"  parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT TOP 1 file_reference_id
+		FROM   CapsPay.Pr_Invoice_Group
+		WHERE  invoice_group_id IN (${invoiceGroupIds}) AND
+		Is_Sent_To_Accounting = 1 AND 
+ 		File_Reference_Id IS NOT NULL
+>>>>>>> cdf33f3b6... #9445 email subject and message changes fix
 	</select>
 </mapper>
