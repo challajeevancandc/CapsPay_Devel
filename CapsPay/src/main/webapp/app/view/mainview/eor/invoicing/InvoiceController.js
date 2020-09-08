@@ -711,11 +711,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onACHDebitApprovedBtnClick : function() {
 		var me = this;
 		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
-		var clientId       = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().clientId;
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId,
-			updateUser : Helper.getLoginUserId(),
-			clientId   : clientId
+			updateUser : Helper.getLoginUserId()
 		};
 		
 		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
@@ -1851,7 +1849,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
 						var timecardController = timecardView.getController();
 						timecardController.getTimecardList();
-						Ext.MessageBox.hide();
+						if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
+							Ext.MessageBox.hide();
+						}
 						timecardController.setButtonsDisabled();
 					}
 				}
@@ -1862,7 +1862,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var timecardController = timecardView.getController();
 					if(timecardController) {
 						timecardController.getTimecardList();
-						Ext.MessageBox.hide();
+						if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
+							Ext.MessageBox.hide();
+						}
 						timecardController.setButtonsDisabled();
 					}
 				}

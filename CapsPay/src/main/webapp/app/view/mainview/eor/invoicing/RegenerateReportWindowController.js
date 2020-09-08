@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var preInvoiceAuditList = [];
 		var selectedId = "";
+		var invoiceGroupStatus = "";
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			var paramsObject = {
 				reportGroupId : currentForm.reportGroupId,
@@ -27,11 +28,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				userId : Helper.getLoginUserId()
 			};
 			preInvoiceAuditList.push(paramsObject);
-			
+			invoiceGroupStatus=paramsObject.invoiceGroupStatus;
 			var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
 			var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
 			invoiceStore.set('invoiceGroupStatus', 'RUNNING');
 			invoiceStore.commit();
+			
 			
 			if (selectedRecord[i].get('invoiceGroupId')) {
 				if (selectedId.length > 0)
@@ -43,7 +45,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		me.getView().destroy();
 		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request
+		if(invoiceGroupStatus = 'Sent to GL'){
 		me.sendAjaxRequestForFMSFileRefId('gtnController/getFMSFileRefId', selectedId, preInvoiceAuditList);
+		}else{
+		me.sendAjaxRequest(preInvoiceAuditList, selectedId);
 		var msg = "Invoice Groups " + selectedId + " have been submitted for processing.  When the status has updated to 'Processed' the report can be viewed from Display Report.";
 
 		Ext.Msg.show({
@@ -52,7 +57,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 			icon : Ext.Msg.INFO,
 			buttons : Ext.Msg.OK
 		});
-
+		}
 	},
 	sendAjaxRequestForFMSFileRefId : function(serviceUrl, selectedId, preInvoiceAuditList) {
 	var me = this;
@@ -83,7 +88,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				if (IsFMSFileRefidExist == true && Permission.getIsMasterAdmin()) {
 					Ext.Msg.show({
 						title : 'Confirm',
-						msg : 'Invoice Reports already uploaded to FMS, are you sure you want to regenerate reports? \n Note: Regenerated report will be uploaded to FMS.',
+						msg : 'Invoice Reports already uploaded to FMS, are you sure you want to regenerate reports? <br><br> Note: Regenerated report will be uploaded to FMS.',
 						buttons : Ext.Msg.YESNO,
 						icon : Ext.Msg.QUESTION,
 						fn : function(btn) {

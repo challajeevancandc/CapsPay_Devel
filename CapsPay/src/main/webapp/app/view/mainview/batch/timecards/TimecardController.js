@@ -2317,7 +2317,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	},
 	getTimecardList : function() {
-		Helper.showProgressWin('Loading, please wait...', 'Loading..');
+		if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
+			Helper.showProgressWin('Loading, please wait...', 'Loading..');
+		} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
+			Helper.showProgressWin('Loading, please wait...', 'Loading..');
+		}
 		var me = this;
 		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var isShowFlagged = me.lookupReference('cbFlagged').getValue();
@@ -2564,7 +2568,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('lookupEmployeeBtn').disable();
 				}
 				// hide the progress window
-				Ext.MessageBox.hide();
+				if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
+					Ext.MessageBox.hide();
+				} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
+					Ext.MessageBox.hide();
+				}
 				return;
 			}
 
@@ -2705,7 +2713,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		}
 
 		// hide the progress window
-		Ext.MessageBox.hide();
+		if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
+			Ext.MessageBox.hide();
+		} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
+			Ext.MessageBox.hide();
+		}
 	},
 
 	isHasPermissionForBatchApproval : function() {

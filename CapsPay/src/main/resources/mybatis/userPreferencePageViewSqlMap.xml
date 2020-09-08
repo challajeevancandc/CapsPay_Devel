@@ -16,6 +16,17 @@
 		WHERE  pv.Eor_Id = #{eorId}
 		       AND pv.Is_Default = #{isDefault}
 		       AND pv.Updated_By = #{updateUser}
-		       AND pv.Page_View_Type = #{pageViewType};
+		       AND pv.Page_View_Type = #{pageViewType}
+		       AND pv.Is_Deleted = 0;
     </select>
+    
+    <update id="deleteUserPreferenceGridColumnsView" parameterType="java.util.Map">
+    	UPDATE CapsPay.User_Preference_Page_View
+		SET    Is_Deleted = 1,
+		       Is_Default = 0
+		WHERE  Eor_Id = #{eorId}
+		       AND Updated_By = #{updateUser}
+		       AND Is_Default = #{isDefault}
+		       AND Page_View_Type = #{pageViewType};
+    </update>
 </mapper>

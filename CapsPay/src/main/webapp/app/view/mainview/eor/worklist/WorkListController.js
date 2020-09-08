@@ -9,6 +9,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.eor-worklist-viewctrl',
+	defaultGridColumnView : null,
 
 	initViewModel : function(viewModel) {
 		var me = this;
@@ -537,8 +538,45 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var me = this;
 		var grid = me.lookupReference('workListGrid');
 		var pageViewId = me.lookupReference('userPreferencePageViewId'),
+			updateCount = me.lookupReference('updateCount'),
+			defaultViewBtn = me.lookupReference('defaultPageViewRef');
+		var params = {};
+		params.userPreferencePageViewId = me.lookupReference('userPreferencePageViewId').getValue();
+		params.eorId = Helper.getEorId();
+		params.updateUser = Helper.getLoginUserId();
+		params.isDefault = 1;
+		params.viewName = 'Work List Column Order';
+		params.pageViewType = grid.getReference();
+		params.pageViewColumns = me.getColumnsViewOrder();
+		params.deleted = 0;
+		params.updateCount = me.lookupReference('updateCount').getValue();
+		
+		this.showProgressWindow('Saving User Preference View, please wait...', 'Saving...');
+		UserPreferencePageView.saveUserPreferenceGridColumns(pageViewId, updateCount, params, defaultViewBtn);
+	},
+	
+	afterWorkListRender : function () {
+		var me = this;
+		var defaultViewBtn = me.lookupReference('defaultPageViewRef'),
+			saveViewBtn = me.lookupReference('savePageViewRef');
+		defaultViewBtn.disable();
+		saveViewBtn.disable();
+		me.defaultGridColumnView = me.getColumnsViewOrder();
+		var pageViewId = me.lookupReference('userPreferencePageViewId'),
 			updateCount = me.lookupReference('updateCount');
-        var gridId = grid.xtype;
+		var paramsObject = {
+			eorId : Helper.getEorId(),
+			updateUser :  Helper.getLoginUserId(),
+			pageViewType : me.lookupReference('workListGrid').getReference(),
+			isDefault : 1
+		};
+		
+		UserPreferencePageView.getUserPreferenceGridColumns(me.lookupReference('workListGrid'), pageViewId, updateCount, paramsObject, saveViewBtn, defaultViewBtn);
+	},
+	
+	getColumnsViewOrder : function() {
+		var me = this;
+		var grid = me.lookupReference('workListGrid');
         var parentColumns = [];
 
 		for (var i = 0; i < grid.columns.length; i++) {
@@ -555,33 +593,21 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var recordToInsertOrUpdate = {
             ColumnOrder : parentColumns  
         };
-		
-		var params = {};
-		params.userPreferencePageViewId = me.lookupReference('userPreferencePageViewId').getValue();
-		params.eorId = Helper.getEorId();
-		params.updateUser = Helper.getLoginUserId();
-		params.isDefault = 1;
-		params.viewName = 'Work List Column Order';
-		params.pageViewType = grid.getReference();
-		params.pageViewColumns = JSON.stringify(recordToInsertOrUpdate);
-		params.deleted = 0;
-		params.updateCount = me.lookupReference('updateCount').getValue();
-		
-		this.showProgressWindow('Saving User Preference View, please wait...', 'Saving...');
-		UserPreferencePageView.saveUserPreferenceGridColumns(pageViewId, updateCount, params);
+		return JSON.stringify(recordToInsertOrUpdate);
 	},
 	
-	afterWorkListRender : function () {
+	onDefaultPageViewBtnClick : function() {
 		var me = this;
-		var pageViewId = me.lookupReference('userPreferencePageViewId'),
-			updateCount = me.lookupReference('updateCount');
-		var paramsObject = {
-			eorId : Helper.getEorId(),
-			updateUser :  Helper.getLoginUserId(),
-			pageViewType : me.lookupReference('workListGrid').getReference(),
-			isDefault : 1
+		var defaultViewBtn = me.lookupReference('defaultPageViewRef');
+		var params = {
+			'eorId' : Helper.getEorId(),
+			'updateUser' : Helper.getLoginUserId(),
+			'pageViewType' : me.lookupReference('workListGrid').getReference(),
+			'isDefault' : 1
 		};
-		
-		UserPreferencePageView.getUserPreferenceGridColumns(me.lookupReference('workListGrid'), pageViewId, updateCount, paramsObject);
+		UserPreferencePageView.deleteUserPreferenceGridColumns(params, defaultViewBtn);
+		if (me.defaultGridColumnView != null) {
+			UserPreferencePageView.loadDefaultGridView(me.lookupReference('workListGrid'), me.defaultGridColumnView);
+		}
 	}
 });
