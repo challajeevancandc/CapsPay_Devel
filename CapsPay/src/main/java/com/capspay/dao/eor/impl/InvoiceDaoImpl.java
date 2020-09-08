@@ -275,12 +275,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return result;
 	}
 	
+	
 	@Override
-	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId) {
+	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByInvoiceGroupId(Long invoiceGroupId) {
 		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", clientId);
-		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByClientId", params);
+		params.put("invoiceGroupId", invoiceGroupId);
+		result = sessionTemplate.selectList("invoiceSqlMap.getClientCoOrdinatorEmailsByInvoiceGroupId", params);
 		return result;
 	}
 	
