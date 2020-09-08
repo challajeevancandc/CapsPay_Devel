@@ -117,11 +117,11 @@ public class InvoiceController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/invoiceController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Integer achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser,@RequestParam Long clientId) throws Exception {
+	Integer achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser) throws Exception {
 		logger.info("InvoiceController -> achDebitApprove");
 		invoiceService.achDebitApprove(invoiceGroupId, updateUser);
 		logger.info("InvoiceController -> sendFundRecEmailtoCoordinator");
-		return invoiceService.sendFundRecMail(clientId);
+		return invoiceService.sendFundRecMail(invoiceGroupId);
 	}
 
 	@RequestMapping(value = "/invoiceController/remapFringes", method = RequestMethod.POST, headers = "Accept=application/json")
