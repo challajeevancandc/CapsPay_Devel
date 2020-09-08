@@ -707,13 +707,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		loadStateMiscellaneousParams(ste, gtnData, stateCode);
 		
 		BigDecimal sdiNonTaxWages= gtnData.getNonTaxableSDIGrossSupplementalValue().add(gtnData.getNonTaxableSDIGrossValue());
+		
 		// SET regular wages for SDI
 		if (gtnData.getIsSupplementalPay() == 0) {
 			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.REGULAR, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(sdiNonTaxWages)), Money.zero(), Money.zero(), Money.zero());
+			if(sdiNonTaxWages.compareTo(BigDecimal.ZERO) > 0) {
+				WageType sdi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
+				ste.setWages(stateCode + DEFAULT_TAX_CODE, sdi, getHours(gtnData.getFedHours()),
+						getMoney(sdiNonTaxWages), Money.zero(), Money.zero(), Money.zero()); // YTD
+			}
 		} else {
 			ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUPPLEMENTAL, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(sdiNonTaxWages)), Money.zero(), Money.zero(), Money.zero());
+
+			if(sdiNonTaxWages.compareTo(BigDecimal.ZERO) > 0) {
+				WageType sdi = ste.setCustomSupplementalWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
+				ste.setWages(stateCode + DEFAULT_TAX_CODE, sdi, getHours(gtnData.getFedHours()),
+						getMoney(sdiNonTaxWages), Money.zero(), Money.zero(), Money.zero()); // YTD
+			}
 		}
-		
 		GtnGrossYtdData ytdSutaGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + "-000-0000-ER_SUTA-000");
 		
 		BigDecimal ytdSutaGross = BigDecimal.ZERO;
@@ -722,7 +733,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		}
 		
 		// Load SUTA wages for regular pay
-		ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
+		ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(sdiNonTaxWages)), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
 		ste.setUnemployment(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), gtnData.getIsExemptSuta() == 1);
 		
 		// FLI
