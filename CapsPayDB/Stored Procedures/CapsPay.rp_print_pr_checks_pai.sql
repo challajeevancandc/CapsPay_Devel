@@ -2201,13 +2201,25 @@ AS
 
       EXECUTE Capspay.rp_get_allowances_for_states_records;
 
-      UPDATE #tworking
-      SET    #tworking.state_allowance = #zz_Ig_Employee_State_W4.w4_value
+      UPDATE t1
+      SET    t1.state_allowance = #zz_Ig_Employee_State_W4.w4_value
       FROM   #tworking t1
              INNER JOIN #zz_ig_employee_state_w4 ON #zz_Ig_Employee_State_W4.eor_employee_id = t1.eor_employee_id
                                                     AND #zz_Ig_Employee_State_W4.state = t1.residence_state
                                                     AND #zz_Ig_Employee_State_W4.info_date = COALESCE(t1.finalized_date, t1.check_date)
-                                                    AND #zz_Ig_Employee_State_W4.w4_key IN ('Regular Allowances', 'Total Allowances');
+                                                    Where #zz_Ig_Employee_State_W4.w4_key ='Total Allowances';
+	  -------------------============#9700 - below update statement is to cover the employees who has regular allowances in CA State w4 form====-----
+      UPDATE t1
+      SET    t1.state_allowance = #zz_Ig_Employee_State_W4.w4_value
+      FROM   #tworking t1
+             INNER JOIN #zz_ig_employee_state_w4 ON #zz_Ig_Employee_State_W4.eor_employee_id = t1.eor_employee_id
+                                                    AND #zz_Ig_Employee_State_W4.state = t1.residence_state
+                                                    AND #zz_Ig_Employee_State_W4.info_date = COALESCE(t1.finalized_date, t1.check_date)
+                                                    Where #zz_Ig_Employee_State_W4.w4_key ='Regular Allowances'
+													AND #zz_ig_employee_state_w4.state='CA' AND (ISNULL(t1.state_allowance,'0')='' OR ISNULL(t1.state_allowance,'0')='0')
+													AND ISNULL(#zz_ig_employee_state_w4.w4_value,'0')!='';
+	  -------------------============#9700 - changes ==========================================================================================-----
+
 		UPDATE #tworking
 		SET    #tworking.state_allowance = 'Exempt'
 		FROM   #tworking t1
