@@ -63,6 +63,16 @@ public class UserPreferencePageViewServiceImpl extends ConcurrencyControllServic
 			throw e;
 		}
 	}
+    
+    @Override
+    public void deleteUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault) throws Exception {
+		logger.info("UserPreferencePageViewImpl -> deleteUserPreferenceGridColumnsView");
+		try {
+			this.userPreferencePageViewDao.deleteUserPreferenceGridColumnsView(eorId, updateUser, pageViewType, isDefault);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
 	public void setUserPreferencePageViewDao(UserPreferencePageViewDao userPreferencePageViewDao) {
 		this.userPreferencePageViewDao = userPreferencePageViewDao;
