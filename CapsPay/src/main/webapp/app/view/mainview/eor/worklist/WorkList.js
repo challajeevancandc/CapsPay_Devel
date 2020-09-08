@@ -295,8 +295,16 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			}, {
 				xtype : 'button',
 				text : 'Save Page View',
+				reference : 'savePageViewRef',
 				listeners : {
 					click : 'onSavePageViewBtnClick'
+				}
+			}, {
+				xtype : 'button',
+				text : 'Default Page View',
+				reference : 'defaultPageViewRef',
+				listeners : {
+					click : 'onDefaultPageViewBtnClick'
 				}
 			}]
 		}, {

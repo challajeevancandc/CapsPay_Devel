@@ -45,6 +45,17 @@ public class UserPreferencePageViewController extends ErrorHandlingController {
 		}
 		return pageViewDto;
 	}
+    
+    @RequestMapping(value = "/userPreferencePageViewController/deleteUserPreferenceGridColumnsView", method = RequestMethod.POST)
+	@ResponseBody
+	public void deleteUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault) throws Exception {
+		logger.info("UserPreferencePageViewController -> deleteUserPreferenceGridColumnsView");
+		try {
+			this.userPreferencePageViewService.deleteUserPreferenceGridColumnsView(eorId, updateUser, pageViewType, isDefault);
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
 	public void setUserPreferencePageViewService(UserPreferencePageViewService userPreferencePageViewService) {
 		this.userPreferencePageViewService = userPreferencePageViewService;

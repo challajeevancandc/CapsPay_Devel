@@ -8,4 +8,6 @@ public interface UserPreferencePageViewDao {
     public UserPreferencePageView saveUserPreferenceGridColumnsView(UserPreferencePageView pageView);
     
     public UserPreferencePageViewDto getUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault);
+    
+    public void deleteUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault);
 }

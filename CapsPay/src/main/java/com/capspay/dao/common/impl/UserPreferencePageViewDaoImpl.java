@@ -45,4 +45,15 @@ public class UserPreferencePageViewDaoImpl implements UserPreferencePageViewDao 
 		UserPreferencePageViewDto pageViewDto = sessionTemplate.selectOne("userPreferencePageViewSqlMap.getUserPreferenceGridColumnsView", params);
 		return pageViewDto;
 	}
+    
+    @Override
+    public void deleteUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault) {
+		logger.info("UserPreferencePageViewDaoImpl -> deleteUserPreferenceGridColumnsView");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("updateUser", updateUser);
+		params.put("isDefault", isDefault);
+		params.put("pageViewType", pageViewType);
+		sessionTemplate.update("userPreferencePageViewSqlMap.deleteUserPreferenceGridColumnsView", params);
+	}
 }
