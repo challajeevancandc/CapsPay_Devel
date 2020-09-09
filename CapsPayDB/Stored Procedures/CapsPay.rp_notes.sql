@@ -10,20 +10,12 @@ AS
                          FROM   Capspay.Sys_Security_User usr
                          WHERE  Usr.security_user_id = @P_User_Id);
 
-      IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
-        DROP TABLE #tmp;
 
-      CREATE TABLE #tmp
-        (
-           Name    VARCHAR(1000),
-		   SOW	   VARCHAR(1000),
-           Notes   VARCHAR(1000)
-        )
-
-      INSERT INTO #tmp
-			  SELECT DISTINCT    CONCAT(emas.first_name, ', ', emas.last_name) AS 'Name',
+			  SELECT  DISTINCT txt.text_id,  CONCAT(clemp.First_Name, ', ', clemp.last_name) AS 'Name',
 			             FORMAT(hed.Start_Of_Week,'MM/dd/yyyy') AS 'SOW',
-						 txt.Comment AS 'Notes'
+						 txt.Comment AS 'Notes',
+						 hed.Timecard_Header_Id AS Timecard_Id,
+						 @V_Username AS UserName
               FROM       capspay.Pa_Batch bat
               INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
                                                            AND bat.is_deleted = 0
@@ -32,16 +24,14 @@ AS
 															AND txt.Is_Deleted = 0
               INNER JOIN CapsPay.Tc_Timecard_Type tctype ON tctype.Timecard_Type_Id = hed.Timecard_Type_Id
 														   AND tctype.Is_Deleted = 0
-              INNER JOIN capspay.Eo_Eor_Employee emp ON hed.eor_employee_id = emp.eor_employee_id
-              INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
+
+              INNER JOIN CapsPay.Em_Project_Employee projemp ON hed.Project_Employee_Id = projemp.Project_Employee_Id AND projemp.Is_Deleted = 0
+              INNER JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted = 0
               WHERE      bat.batch_id = @P_Batch_Id AND 
 						 NULLIF(txt.Comment, '') IS NOT NULL AND 
+						 txt.Parent_Table = 'TCH' AND 
 						 tctype.Timecard_Type_Id NOT IN (5,6) 
-
-	  SELECT A.Name,A.SOW,A.Notes,@V_Username AS UserName FROM #tmp A
-      
-      IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
-        DROP TABLE #tmp;
+			  ORDER BY hed.Timecard_Header_Id DESC,txt.Text_Id DESC
 
   END; 
 
