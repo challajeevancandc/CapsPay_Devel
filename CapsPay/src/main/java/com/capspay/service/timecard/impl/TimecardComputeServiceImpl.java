@@ -1031,21 +1031,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						BigDecimal calculatedPay  = (totalWorkedHours.add(BigDecimal.ONE)).multiply(htgSohRule.getMinimumWage());
 						// actualPay = total hours * multiplier * hourly pay rate
 						
-						BigDecimal multiplier = BigDecimal.ONE;
+						BigDecimal actualPay = BigDecimal.ZERO;
 						if(tcd.getTimecardGrossList() != null) {
 							for(TimecardGrossDto timecardGrossDto : tcd.getTimecardGrossList()) {
 								if(timecardGrossDto.getPayTypeCode() != null 
 										&& timecardGrossDto.getPayTypeCode().equals("REG") ) {
-									multiplier = timecardGrossDto.getMultiplier().divide(BigDecimal.valueOf(100));
+									actualPay = actualPay.add(timecardGrossDto.getGross());
 								}
 							}
 						}
 						
-						if(multiplier.compareTo(BigDecimal.ZERO) == 0) {
-							multiplier = BigDecimal.ONE;
+						if(actualPay.compareTo(BigDecimal.ZERO) <= 0) {
+							actualPay = totalWorkedHours.multiply(tcd.getHourlyPayRate());
 						}
-						
-						BigDecimal actualPay = totalWorkedHours.multiply(multiplier.multiply(tcd.getHourlyPayRate()));
 						
 						if(actualPay.compareTo(calculatedPay) < 0) {
 							// use actual pay
