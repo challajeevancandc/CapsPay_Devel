@@ -1,18 +1,89 @@
-SET ANSI_NULLS ON
-GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE [CapsPay].[rp_equifax_weekly] (@P_Invoice_Group_From BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_equifax_weekly] (
+										   @P_Invoice_Group_From BIGINT,
                                            @P_Invoice_Group_To   BIGINT,
                                            @P_Invoice_Date_From  DATE,
                                            @P_Invoice_Date_To    DATE,
                                            @P_Rpt_Fmt            VARCHAR(50),
                                            @P_User_Id            BIGINT,
-                                           @P_Eor_Id             BIGINT)
+                                           @P_Eor_Id             BIGINT
+)
 AS
-  BEGIN
+   BEGIN
+
+
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
+    DROP TABLE #pe_pay_rate;
+
+
+	IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
+    DROP TABLE #backup_hiredate;
+
+	IF OBJECT_ID('tempdb..#final') IS NOT NULL
+    DROP TABLE #final;
+
+	IF OBJECT_ID('tempdb..#emppayinfo') IS NOT NULL
+    DROP TABLE #emppayinfo
+
+	IF OBJECT_ID('tempdb..#empgross') IS NOT NULL
+    DROP TABLE #empgross
+
+	IF OBJECT_ID('tempdb..#partsinfo') IS NOT NULL
+    DROP TABLE #partsinfo
+
+	IF OBJECT_ID('tempdb..#rate1') IS NOT NULL
+    DROP TABLE #rate1
+
+	IF OBJECT_ID('tempdb..#rate2') IS NOT NULL
+    DROP TABLE #rate2
+
+	IF OBJECT_ID('tempdb..#rate3') IS NOT NULL
+    DROP TABLE #rate3
+
+	IF OBJECT_ID('tempdb..#calcrate') IS NOT NULL
+    DROP TABLE #calcrate
+
+	IF OBJECT_ID('tempdb..#final210') IS NOT NULL
+    DROP TABLE #final210
+
+	IF OBJECT_ID('tempdb..#dwe') IS NOT NULL
+    DROP TABLE #dwe;
+
+	IF OBJECT_ID('tempdb..#gross') IS NOT NULL
+    DROP TABLE #gross;
+
+	IF OBJECT_ID('tempdb..#net') IS NOT NULL
+    DROP TABLE #net;
+
+	IF OBJECT_ID('tempdb..#breakout') IS NOT NULL
+    DROP TABLE #breakout;
+
+	IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
+    DROP TABLE #deductions;
+
+	IF OBJECT_ID('tempdb..#tmpmonth') IS NOT NULL
+    DROP TABLE #tmpmonth
+
+	IF OBJECT_ID('tempdb..#hours') IS NOT NULL
+    DROP TABLE #hours;
+
+	IF OBJECT_ID('tempdb..#final220') IS NOT NULL
+    DROP TABLE #final220;
+
+	IF OBJECT_ID('tempdb..#t_out') IS NOT NULL
+    DROP TABLE #t_out
+
+	IF OBJECT_ID('tempdb..#tmp_sui_acct') IS NOT NULL
+    DROP TABLE #tmp_sui_acct
+
+	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
+	DROP TABLE #ps_proj_payfreq
+
+
 
       DECLARE @start_date DATE
       DECLARE @end_date DATE
@@ -30,33 +101,10 @@ AS
         END
 
       SET @start_date_ytd = DATEADD(yy, DATEDIFF(yy, 0, @P_Invoice_Date_From), 0) -- do not change
+	  -- SET @start_date_ytd = @P_Invoice_Date_From;
       SET @start_date = @P_Invoice_Date_From;
       SET @end_date = @P_Invoice_Date_To;
 
-  /*
-DECLARE @RC int
-DECLARE @P_Invoice_Group_From bigint
-DECLARE @P_Invoice_Group_To bigint
-DECLARE @P_Invoice_Date_From date='2019-09-15'
-DECLARE @P_Invoice_Date_To date='2019-09-21'
-DECLARE @P_Rpt_Fmt varchar(50)
-DECLARE @P_User_Id bigint=707
-DECLARE @P_Eor_Id bigint=1
-
-
-EXECUTE @RC = [CapsPay].[rp_equifax_weekly] 
-   @P_Invoice_Group_From
-  ,@P_Invoice_Group_To
-  ,@P_Invoice_Date_From
-  ,@P_Invoice_Date_To
-  ,@P_Rpt_Fmt
-  ,@P_User_Id
-  ,@P_Eor_Id
-GO
-
-
-  
-  */
       -- FILE: caps202_emp_info.sql
       -- SET @start_date = cast(DATEADD(wk, -1, DATEADD(DAY, 1-DATEPART(WEEKDAY, GETDATE()), DATEDIFF(dd, 0, GETDATE()))) as date) -- Sunday of previous week
       -- SET @end_date = cast(DATEADD(wk, 0, DATEADD(DAY, 0-DATEPART(WEEKDAY, GETDATE()), DATEDIFF(dd, 0, GETDATE()))) as date) -- Saturday of previous week
@@ -81,6 +129,14 @@ GO
          [account_number] [VARCHAR](20) NULL
       );
 
+
+    INSERT #tmp_sui_acct
+           ([eor_id],
+            [state],
+            [account_number])
+	SELECT eor_id, state,  [State_Unemployment_Number]
+	FROM [CapsPay].[Aa_Eor_State];
+	/*
     INSERT #tmp_sui_acct
            ([eor_id],
             [state],
@@ -928,6 +984,10 @@ GO
     VALUES (3,
             N'WY',
             N'115954002');
+*/
+
+
+	CREATE INDEX idx_tmp_sui_acct ON #tmp_sui_acct (eor_id, state);
 
     CREATE TABLE #t_out
       (
@@ -960,7 +1020,9 @@ GO
 			   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
     GROUP      BY
       paysht.eor_employee_id;
--- SELECT DISTINCT adjustment_type from capspay.tc_timecard_header_adjustment where is_deleted = 0;
+
+
+   CREATE INDEX idx_backup_hiredate ON #backup_hiredate (eor_employee_id);
     -- core query
     SELECT     zz.eor_employee_id,
                emas.last_name,
@@ -985,7 +1047,7 @@ GO
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'M' THEN
                    '04'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'Q' THEN
-                   '02'
+                   '09'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'SA' THEN
                    '02'
                  WHEN isnull(proj.pay_frequency, emp.pay_frequency) = 'SM' THEN
@@ -1057,6 +1119,10 @@ GO
                                                             AND tcg.is_deleted = 0
                 INNER JOIN capspay.Su_Location loc ON tcg.location_id = loc.location_id
                 INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+				join capspay.aa_employee_type et
+				on emp.employee_type_id = et.employee_type_id
+				and et.is_deleted = 0
+				and et.employee_type != 'CORP'
                 INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
 				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
@@ -1068,7 +1134,6 @@ GO
                            AND emas.ssn NOT LIKE '9%'
                            AND loc.country = 'US'
 						   AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
-                --and paysht.eor_employee_id = 1617623
                 GROUP      BY
                  paysht.eor_employee_id) zz
     INNER JOIN capspay.Tc_Timecard_Gross tcg ON zz.tcgid = tcg.timecard_gross_id
@@ -1080,6 +1145,10 @@ GO
     INNER JOIN capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
     INNER JOIN capspay.Su_Location loc ON tcg.location_id = loc.location_id
     INNER JOIN capspay.Eo_Eor_Employee emp ON zz.eor_employee_id = emp.eor_employee_id
+	join capspay.aa_employee_type et
+	on emp.employee_type_id = et.employee_type_id
+	and et.is_deleted = 0
+	and et.employee_type != 'CORP'
     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON zz.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
@@ -1092,6 +1161,7 @@ GO
 												AND tcha.is_deleted = 0
     WHERE      eadd.country = 'US' AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'));
 
+	CREATE INDEX idx_final ON #final (eor_employee_id);
     -- final query
     INSERT INTO #t_out
                 (record_type,
@@ -1105,37 +1175,47 @@ GO
               CONVERT(CHAR(12), ' '),
               CONVERT(CHAR(5), ' '), CONVERT(CHAR(8), CONVERT(VARCHAR, birth_date, 112)), CONVERT(CHAR(1), 'Y'), CONVERT(CHAR(12), verdiv), CONVERT(CHAR(64), occ_description),
               CONVERT(CHAR(1), empstatus),
-              CASE
-              WHEN hire_date IS NOT NULL THEN
+			  /* most recent hire date */
+              CASE WHEN hire_date IS NOT NULL THEN
                 CONVERT(CHAR(8), CONVERT(VARCHAR, hire_date, 112))
               ELSE
                 CONVERT(CHAR(8), CONVERT(VARCHAR, #backup_Hiredate.althiredate, 112))
-              END, CONVERT(CHAR(1), ' '), CASE
-                                            WHEN hire_date IS NOT NULL THEN
-                                              CONVERT(CHAR(8), CONVERT(VARCHAR, hire_date, 112))
-                                            ELSE
-                                              CONVERT(CHAR(8), CONVERT(VARCHAR, #backup_Hiredate.althiredate, 112))
-                                          END, CASE
-                                                 WHEN empstatus <> 'A' THEN
-                                                   CONVERT(CHAR(8), CONVERT(VARCHAR, workenddate, 112))
-                                                 ELSE
-                                                   CONVERT(CHAR(8), '')
-                                               END, CASE
-                                                      WHEN empstatus <> 'A' THEN
-                                                        CONVERT(CHAR(2), '03')
-                                                      ELSE
-                                                        CONVERT(CHAR(2), ' ')
-                                                    END, CASE
-                                                           WHEN empstatus <> 'A' THEN
-                                                             CONVERT(CHAR(10), '7680')
-                                                           ELSE
-                                                             CONVERT(CHAR(10), ' ')
-                                                         END, CASE
-                                                                WHEN empstatus <> 'A' THEN
-                                                                  CONVERT(CHAR(8), CONVERT(VARCHAR, workenddate, 112))
-                                                                ELSE
-                                                                  CONVERT(CHAR(8), '')
-                                                              END, CONVERT(CHAR(2), work_state), CONVERT(CHAR(20), loc_name), RIGHT('     ' + eor.fed_id, 15), CONVERT(CHAR(15),
+              END,
+			  /* employee status type */
+			  CONVERT(CHAR(1), ' '), 
+			  /* original hire date */
+              CASE WHEN hire_date IS NOT NULL THEN
+                    CONVERT(CHAR(8), CONVERT(VARCHAR, hire_date, 112))
+                ELSE
+                    CONVERT(CHAR(8), CONVERT(VARCHAR, #backup_Hiredate.althiredate, 112))
+                END, 
+				/* term date */
+				CASE WHEN empstatus <> 'A' THEN
+                        CONVERT(CHAR(8), CONVERT(VARCHAR, workenddate, 112))
+                        ELSE
+                        CONVERT(CHAR(8), '')
+                    END, 
+				/* term reason */
+			 CASE WHEN empstatus <> 'A' THEN
+                CONVERT(CHAR(2), '03')
+                ELSE
+                CONVERT(CHAR(2), ' ')
+            END, 
+			/* uctermreason */
+            CASE    WHEN empstatus <> 'A' THEN
+                    CONVERT(CHAR(10), '7680')
+                ELSE
+                    CONVERT(CHAR(10), ' ')
+                END, 
+			CASE
+            WHEN empstatus <> 'A' THEN
+                CONVERT(CHAR(8), CONVERT(VARCHAR, workenddate, 112))
+            WHEN workenddate is not null THEN
+				CONVERT(CHAR(8), CONVERT(VARCHAR, workenddate, 112))
+			ELSE
+                CONVERT(CHAR(8), '')
+            END, 
+			CONVERT(CHAR(2), work_state), CONVERT(CHAR(20), loc_name), RIGHT('     ' + eor.fed_id, 15), CONVERT(CHAR(15),
                                                                                                                                                                isnull(zzsui.account_number, '')),
               CONVERT(CHAR(8), ' '), CONVERT(CHAR(3), ' '), CONVERT(CHAR(2), ' '), CONVERT(CHAR(2), payfreq), CONVERT(CHAR(1), ' '), CONVERT(CHAR(1), ' '), CONVERT(CHAR(1), ' '),
               CONVERT(CHAR(20), 'HOME')
@@ -1154,10 +1234,6 @@ GO
     ORDER     BY
       ssn,
       workenddate;
-
-    DROP TABLE #backup_hiredate;
-
-    DROP TABLE #final;
 
     -- FILE: caps210_work_period_info.sql
     ---------------------------------------
@@ -1179,6 +1255,10 @@ GO
                                               AND igrp.is_sent_to_accounting = 1
                                               AND paysht.is_deleted = 0
     INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+	join capspay.aa_employee_type et
+	on emp.employee_type_id = et.employee_type_id
+	and et.is_deleted = 0
+	and et.employee_type != 'CORP'
     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
@@ -1189,8 +1269,9 @@ GO
                      OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
                AND igrp.eor_id = @P_Eor_Id
                AND eadd.country = 'us'
-               AND emas.ssn NOT LIKE '9%';
+               AND emas.ssn NOT LIKE '9%'
 
+	CREATE INDEX idx_emp_pay_info ON #emppayinfo (eor_employee_id);
     -- gross
     SELECT eor_employee_id,
            SUM(grs) ytdgross
@@ -1207,7 +1288,12 @@ GO
                                                          AND hed.is_deleted = 0
             INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
+														AND tcg.Is_Taxable = 1
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1217,7 +1303,7 @@ GO
             WHERE      (@P_Invoice_Group_From IS NULL
                          OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                        AND (@P_Invoice_Date_From IS NULL
-                             OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+                             OR igrp.pay_date BETWEEN @start_date_ytd AND @end_date)
                        AND igrp.eor_id = @P_Eor_Id
                        AND eadd.country = 'us'
                        AND emas.ssn NOT LIKE '9%'
@@ -1237,7 +1323,12 @@ GO
                                                          AND hed.is_deleted = 0
             INNER JOIN capspay.Tc_Expense tce ON hed.timecard_header_id = tce.timecard_header_id
                                                  AND tce.is_deleted = 0
+												 AND tce.Is_Taxable = 1
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1264,7 +1355,12 @@ GO
                                                          AND hed.is_deleted = 0
             INNER JOIN capspay.Tc_Other_Pay tco ON hed.timecard_header_id = tco.timecard_header_id
                                                    AND tco.is_deleted = 0
+												   AND tco.Is_Taxable = 1
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1280,6 +1376,7 @@ GO
               paysht.eor_employee_id) zz
     GROUP  BY
       eor_employee_id;
+	CREATE INDEX idx_empgross ON #empgross (eor_employee_id);
 
     -- gross by payment type
     SELECT eor_employee_id,
@@ -1293,6 +1390,9 @@ GO
                        SUM(CASE
                              WHEN payty.is_regular_pay = 1
                                   AND payty.is_overtime_pay = 0
+								  AND payty.Is_Misc = 0
+								  AND payty.Is_Other_Pay = 0
+								  AND payty.Is_Expense = 0
                                   AND payty.description NOT LIKE '%bonus%'
                                   AND payty.description NOT LIKE '%commission%' THEN
                                tcg.g_gross
@@ -1318,7 +1418,8 @@ GO
                                0
                            END) commpay,
                        SUM(CASE
-                             WHEN payty.is_regular_pay = 0
+                             WHEN -- payty.is_regular_pay = 0
+							      (payty.Is_Misc = 1 OR payty.Is_Other_Pay = 1 or payty.Is_Expense = 1)
                                   AND payty.is_overtime_pay = 0
                                   AND payty.description NOT LIKE '%bonus%'
                                   AND payty.description NOT LIKE '%commission%' THEN
@@ -1336,8 +1437,13 @@ GO
                                                          AND hed.is_deleted = 0
             INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
+														AND tcg.Is_Taxable = 1
             INNER JOIN capspay.Pr_Pay_Type payty ON tcg.pay_type_id = payty.pay_type_id
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1356,6 +1462,9 @@ GO
                        SUM(CASE
                              WHEN payty.is_regular_pay = 1
                                   AND payty.is_overtime_pay = 0
+								  AND payty.Is_Misc = 0
+								  AND payty.Is_Expense = 0
+								  AND payty.Is_Other_Pay = 0
                                   AND payty.description NOT LIKE '%bonus%'
                                   AND payty.description NOT LIKE '%commission%' THEN
                                tce.expense_amount
@@ -1381,8 +1490,7 @@ GO
                                0
                            END) commpay,
                        SUM(CASE
-                             WHEN payty.is_regular_pay = 0
-                                  AND payty.is_overtime_pay = 0
+                             WHEN (payty.Is_Misc = 1 OR payty.Is_Other_Pay = 1 or payty.Is_Expense = 1)
                                   AND payty.description NOT LIKE '%bonus%'
                                   AND payty.description NOT LIKE '%commission%' THEN
                                tce.expense_amount
@@ -1399,8 +1507,13 @@ GO
                                                          AND hed.is_deleted = 0
             INNER JOIN capspay.Tc_Expense tce ON hed.timecard_header_id = tce.timecard_header_id
                                                  AND tce.is_deleted = 0
+												 AND tce.Is_Taxable = 1
             INNER JOIN capspay.Pr_Pay_Type payty ON tce.pay_type_id = payty.pay_type_id
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1419,6 +1532,9 @@ GO
                        SUM(CASE
                              WHEN payty.is_regular_pay = 1
                                   AND payty.is_overtime_pay = 0
+								  AND payty.Is_Misc = 0
+								  AND payty.Is_Expense = 0
+								  AND payty.Is_Other_Pay = 0
                                   AND payty.description NOT LIKE '%bonus%'
                                   AND payty.description NOT LIKE '%commission%' THEN
                                tco.other_pay_total_gross
@@ -1444,7 +1560,7 @@ GO
                                0
                            END) commpay,
                        SUM(CASE
-                             WHEN payty.is_regular_pay = 0
+                             WHEN (payty.Is_Misc = 1 OR payty.Is_Other_Pay = 1 or payty.Is_Expense = 1)
                                   AND payty.is_overtime_pay = 0
                                   AND payty.description NOT LIKE '%bonus%'
                                   AND payty.description NOT LIKE '%commission%' THEN
@@ -1462,8 +1578,13 @@ GO
                                                          AND hed.is_deleted = 0
             INNER JOIN capspay.Tc_Other_Pay tco ON hed.timecard_header_id = tco.timecard_header_id
                                                    AND tco.is_deleted = 0
+												   AND tco.Is_Taxable = 1
             INNER JOIN capspay.Pr_Pay_Type payty ON tco.pay_type_id = payty.pay_type_id
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1479,12 +1600,44 @@ GO
               paysht.eor_employee_id) zz
     GROUP  BY
       eor_employee_id;
+	  CREATE INDEX idx_partsinfo ON #partsinfo (eor_employee_id);
+
+
+    SELECT     hed.Eor_Employee_Id, MAX(occ.Pay_Rate) as rate, MAX(occ.Rate_Units) AS rate_units,                
+				MAX(paysht.pay_sheet_id) AS pay_sheet_id,
+               CONVERT(VARCHAR, MAX(igrp.pay_date), 112) AS pasofdate
+	INTO #pe_pay_rate
+                FROM       capspay.Pr_Invoice_Group igrp
+                INNER JOIN capspay.Ps_Pay_Sheet paysht ON igrp.invoice_group_id = paysht.invoice_group_id
+                                                          AND igrp.is_deleted = 0
+                                                          AND igrp.is_error = 0
+                                                          AND igrp.is_sent_to_accounting = 1
+                                                          AND paysht.is_deleted = 0
+                INNER JOIN capspay.Tc_Timecard_Header hed ON paysht.pay_sheet_id = hed.pay_sheet_id
+                                                             AND hed.is_deleted = 0
+                INNER JOIN capspay.Em_Occupation occ ON hed.Occupation_Id = occ.Occupation_Id
+                                                             AND occ.is_deleted = 0
+				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
+												AND tcha.is_deleted = 0
+                WHERE
+                 (@P_Invoice_Group_From IS NULL
+                   OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
+                 AND (@P_Invoice_Date_From IS NULL
+                       OR igrp.pay_date BETWEEN @P_Invoice_Date_From AND @P_Invoice_Date_To)
+                 AND igrp.eor_id = @P_Eor_Id
+				 AND (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+				 GROUP BY hed.Eor_Employee_Id;
+                
+                 
+
+
 
     -- RATE : TC_TIMECARD_GROSS
     SELECT     zz.eor_employee_id,
                tcg.g_calc_pay_rate AS rate,
+			   SPACE(5) AS rate_units,
                paysht.pay_sheet_id,
-               CONVERT(VARCHAR, MAX(paysht.pay_date), 112) AS pasofdate
+               CONVERT(VARCHAR, MAX(ig.pay_date), 112) AS pasofdate
     INTO       #rate1
     FROM       (SELECT     paysht.eor_employee_id,
                            MAX(tcg.timecard_gross_id) AS tcgid
@@ -1501,6 +1654,10 @@ GO
                 INNER JOIN capspay.Pr_Pay_Type payty ON tcg.pay_type_id = payty.pay_type_id
                 INNER JOIN capspay.Su_Location loc ON tcg.location_id = loc.location_id
                 INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+				join capspay.aa_employee_type et
+				on emp.employee_type_id = et.employee_type_id
+				and et.is_deleted = 0
+				and et.employee_type != 'CORP'
                 INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON paysht.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
@@ -1508,7 +1665,6 @@ GO
 				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                 WHERE
-                 -- 	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
                    OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                  AND (@P_Invoice_Date_From IS NULL
@@ -1526,6 +1682,8 @@ GO
                                                  AND hed.is_deleted = 0
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON hed.pay_sheet_id = paysht.pay_sheet_id
                                               AND paysht.is_deleted = 0
+    INNER JOIN capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = paysht.invoice_group_id
+                                              AND ig.is_deleted = 0
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
@@ -1533,12 +1691,13 @@ GO
       zz.eor_employee_id,
       tcg.g_calc_pay_rate,
       paysht.pay_sheet_id;
-
+	  CREATE INDEX idx_rate1 ON #rate1 (eor_employee_id, pay_sheet_id);
     -- RATE : TC_EXPENSE
     SELECT     zz.eor_employee_id,
                tce.expense_rate AS rate,
+			   SPACE(5) AS rate_units,
                paysht.pay_sheet_id,
-               CONVERT(VARCHAR, MAX(paysht.pay_date), 112) AS pasofdate
+               CONVERT(VARCHAR, MAX(ig.pay_date), 112) AS pasofdate
     INTO       #rate2
     FROM       (SELECT     paysht.eor_employee_id,
                            MAX(tce.timecard_expense_id) AS tceid
@@ -1555,6 +1714,10 @@ GO
                 INNER JOIN capspay.Pr_Pay_Type payty ON tce.pay_type_id = payty.pay_type_id
                 INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id
                 INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+				join capspay.aa_employee_type et
+				on emp.employee_type_id = et.employee_type_id
+				and et.is_deleted = 0
+				and et.employee_type != 'CORP'
                 INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON paysht.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
@@ -1562,7 +1725,6 @@ GO
 				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                 WHERE
-                 -- 	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
                    OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                  AND (@P_Invoice_Date_From IS NULL
@@ -1582,6 +1744,8 @@ GO
                                                  AND hed.is_deleted = 0
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON hed.pay_sheet_id = paysht.pay_sheet_id
                                               AND paysht.is_deleted = 0
+    INNER JOIN capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = paysht.invoice_group_id
+                                              AND ig.is_deleted = 0
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
 	WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
@@ -1589,10 +1753,11 @@ GO
       zz.eor_employee_id,
       tce.expense_rate,
       paysht.pay_sheet_id;
-
+	CREATE INDEX idx_rate2 ON #rate2 (eor_employee_id, pay_sheet_id);
     -- RATE : TC_OTHER_PAY
     SELECT     zz.eor_employee_id,
                tco.other_pay_rate AS rate,
+			   SPACE(5) AS rate_units,
                paysht.pay_sheet_id,
                CONVERT(VARCHAR, MAX(paysht.pay_date), 112) AS pasofdate
     INTO       #rate3
@@ -1611,6 +1776,10 @@ GO
                 INNER JOIN capspay.Pr_Pay_Type payty ON tco.pay_type_id = payty.pay_type_id
                 INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id
                 INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+				join capspay.aa_employee_type et
+				on emp.employee_type_id = et.employee_type_id
+				and et.is_deleted = 0
+				and et.employee_type != 'CORP'
                 INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON paysht.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
@@ -1618,7 +1787,6 @@ GO
 				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                 WHERE
-                 -- 	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
                    OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                  AND (@P_Invoice_Date_From IS NULL
@@ -1648,20 +1816,42 @@ GO
       zz.eor_employee_id,
       tco.other_pay_rate,
       paysht.pay_sheet_id;
-
+	CREATE INDEX idx_rate3 ON #rate3 (eor_employee_id, pay_sheet_id);
     -- CALC RATE
     SELECT xx.eor_employee_id,
            xx.pasofdate pasofdate,
-           CAST(ROUND(xx.rate, 2) AS DECIMAL(22, 2)) payrate
+           CAST(ROUND(xx.rate, 2) AS DECIMAL(22, 2)) payrate,
+		   Rate_Units,
+				CASE 
+                 WHEN isnull(Rate_Units, '') = 'A' THEN
+                   '01'
+                 WHEN isnull(Rate_Units, '') = 'BW' THEN
+                   '06'
+                 WHEN isnull(Rate_Units, '') = 'D' THEN
+                   '08'
+                 WHEN isnull(Rate_Units, '') = 'M' THEN
+                   '04'
+                 WHEN isnull(Rate_Units, '') = 'Q' THEN
+                   '09'
+                 WHEN isnull(Rate_Units, '') = 'SA' THEN
+                   '02'
+                 WHEN isnull(Rate_Units, '') = 'SM' THEN
+                   '05'
+                 WHEN isnull(Rate_Units, '') = 'W' THEN
+                   '07'
+                 ELSE
+                   '02'
+               END AS payfreq
     INTO   #calcrate
-    FROM   (SELECT *
-            FROM   #rate1
-            UNION ALL
-            SELECT *
-            FROM   #rate2
-            UNION ALL
-            SELECT *
-            FROM   #rate3) xx
+    FROM   (SELECT distinct *
+            FROM #pe_pay_rate --   #rate1
+            -- UNION ALL
+            -- SELECT *
+            -- FROM   #rate2
+            -- UNION ALL
+            -- SELECT *
+            --FROM   #rate3
+			) xx
 
     -- FINAL QUERY	
     SELECT     #emppayinfo.eor_employee_id,
@@ -1680,6 +1870,8 @@ GO
     INNER JOIN #empgross ON #emppayinfo.eor_employee_id = #empgross.eor_employee_id
     INNER JOIN #partsinfo ON #emppayinfo.eor_employee_id = #partsinfo.eor_employee_id
     INNER JOIN #calcrate ON #emppayinfo.eor_employee_id = #calcrate.eor_employee_id;
+	CREATE INDEX idx_calcrate ON #calcrate (eor_employee_id);
+
 
     INSERT INTO #t_out
                 (record_type,
@@ -1707,22 +1899,6 @@ GO
       ssn,
       pasofdate;
 
-    DROP TABLE #emppayinfo
-
-    DROP TABLE #empgross
-
-    DROP TABLE #partsinfo
-
-    DROP TABLE #rate1
-
-    DROP TABLE #rate2
-
-    DROP TABLE #rate3
-
-    DROP TABLE #calcrate
-
-    DROP TABLE #final210
-
     -- FILE: capsytd_220_info.sql
     -- weekending date
     SELECT     paysht.eor_employee_id,
@@ -1740,6 +1916,10 @@ GO
     INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                 AND tcg.is_deleted = 0
     INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+	join capspay.aa_employee_type et
+	on emp.employee_type_id = et.employee_type_id
+	and et.is_deleted = 0
+	and et.employee_type != 'CORP'
     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
@@ -1747,7 +1927,6 @@ GO
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE
-      --	igrp.pay_date BETWEEN @start_date AND @end_date
       (@P_Invoice_Group_From IS NULL
         OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
       AND (@P_Invoice_Date_From IS NULL
@@ -1778,6 +1957,10 @@ GO
                 INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                             AND tcg.is_deleted = 0
                 INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+				join capspay.aa_employee_type et
+				on emp.employee_type_id = et.employee_type_id
+				and et.is_deleted = 0
+				and et.employee_type != 'CORP'
                 INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
                 INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                    AND eadd.is_latest = 1
@@ -1785,7 +1968,6 @@ GO
 				LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                 WHERE
-                 --	igrp.pay_date BETWEEN @start_date AND @end_date
                  (@P_Invoice_Group_From IS NULL
                    OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                  AND (@P_Invoice_Date_From IS NULL
@@ -1803,6 +1985,9 @@ GO
     GROUP      BY
       zz.eor_employee_id,
       zz.pay_sheet_id;
+
+
+	CREATE INDEX idx_dwe ON #dwe (eor_employee_id, pay_sheet_id);
 
     -- gross
     SELECT eor_employee_id,
@@ -1832,6 +2017,10 @@ GO
             INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                         AND tcg.is_deleted = 0
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1839,7 +2028,6 @@ GO
 			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              --	igrp.pay_date BETWEEN @start_date AND @end_date
               (@P_Invoice_Group_From IS NULL
                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
               AND (@P_Invoice_Date_From IS NULL
@@ -1880,6 +2068,10 @@ GO
             INNER JOIN capspay.Tc_Expense tce ON hed.timecard_header_id = tce.timecard_header_id
                                                  AND tce.is_deleted = 0
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1887,7 +2079,6 @@ GO
 			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              --	igrp.pay_date BETWEEN @start_date AND @end_date
               (@P_Invoice_Group_From IS NULL
                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
               AND (@P_Invoice_Date_From IS NULL
@@ -1928,6 +2119,10 @@ GO
             INNER JOIN capspay.Tc_Other_Pay tco ON hed.timecard_header_id = tco.timecard_header_id
                                                    AND tco.is_deleted = 0
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -1935,7 +2130,6 @@ GO
 			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              --	igrp.pay_date BETWEEN @start_date AND @end_date
               (@P_Invoice_Group_From IS NULL
                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
               AND (@P_Invoice_Date_From IS NULL
@@ -1964,7 +2158,7 @@ GO
       pay_sheet_id,
       verdiv,
       pay_date;
-
+	CREATE INDEX idx_gross ON #gross (eor_employee_id, pay_sheet_id);
     -- NET 
     SELECT     paysht.eor_employee_id,
                paysht.pay_sheet_id,
@@ -1978,12 +2172,15 @@ GO
                                               AND igrp.is_sent_to_accounting = 1
                                               AND paysht.is_deleted = 0
     INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+	join capspay.aa_employee_type et
+	on emp.employee_type_id = et.employee_type_id
+	and et.is_deleted = 0
+	and et.employee_type != 'CORP'
     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
                                                        AND eadd.addr_type = 'P'
     WHERE
-      --	igrp.pay_date between @start_date and @end_date
       (@P_Invoice_Group_From IS NULL
         OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
       AND (@P_Invoice_Date_From IS NULL
@@ -2002,7 +2199,7 @@ GO
       paysht.pay_sheet_id,
       igrp.pay_date,
       paysht.net_amount;
-
+	CREATE INDEX idx_net ON #net (eor_employee_id, pay_sheet_id);
     -- Pension Deductions
     SELECT     paysht.eor_employee_id,
                paysht.pay_sheet_id,
@@ -2026,6 +2223,10 @@ GO
                                                     AND tcd.is_deleted = 0
     INNER JOIN capspay.Pr_Deduction_Type dedty ON tcd.deduction_type_id = dedty.deduction_type_id
     INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+	join capspay.aa_employee_type et
+	on emp.employee_type_id = et.employee_type_id
+	and et.is_deleted = 0
+	and et.employee_type != 'CORP'
     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
@@ -2033,7 +2234,6 @@ GO
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
     WHERE
-      --	igrp.pay_date between @start_date and @end_date
       (@P_Invoice_Group_From IS NULL
         OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
       AND (@P_Invoice_Date_From IS NULL
@@ -2051,7 +2251,7 @@ GO
       paysht.eor_employee_id,
       paysht.pay_sheet_id,
       igrp.pay_date;
-
+	  CREATE INDEX idx_deductions ON #deductions (eor_employee_id, pay_sheet_id);
     -- Paytype amount breakouts
     SELECT eor_employee_id,
            pay_sheet_id,
@@ -2182,6 +2382,10 @@ GO
             INNER JOIN capspay.Pr_Pay_Type payty ON tcg.pay_type_id = payty.pay_type_id
             INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -2189,7 +2393,6 @@ GO
 			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              --	igrp.pay_date between @start_date and @end_date
               (@P_Invoice_Group_From IS NULL
                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
               AND (@P_Invoice_Date_From IS NULL
@@ -2251,6 +2454,7 @@ GO
                        loc.loc_name AS workloc,
                        SUM(CASE
                              WHEN payty.is_regular_pay = 1
+								  and payty.Is_Other_Pay = 0
                                   AND payty.is_overtime_pay = 0
                                   AND payty.description NOT LIKE '%vacation%'
                                   AND payty.description NOT LIKE '%sick%'
@@ -2312,8 +2516,7 @@ GO
                                0
                            END) AS tippay,
                        SUM(CASE
-                             WHEN payty.is_regular_pay = 0
-                                  AND payty.is_overtime_pay = 0
+                             WHEN payty.Is_Other_Pay = 1
                                   AND payty.description NOT LIKE '%vacation%'
                                   AND payty.description NOT LIKE '%sick%'
                                   AND payty.description NOT LIKE '%holiday%'
@@ -2338,6 +2541,10 @@ GO
             INNER JOIN capspay.Pr_Pay_Type payty ON tce.pay_type_id = payty.pay_type_id
             INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -2345,7 +2552,6 @@ GO
 			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              --	igrp.pay_date between @start_date and @end_date
               (@P_Invoice_Group_From IS NULL
                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
               AND (@P_Invoice_Date_From IS NULL
@@ -2494,6 +2700,10 @@ GO
             INNER JOIN capspay.Pr_Pay_Type payty ON tco.pay_type_id = payty.pay_type_id
             INNER JOIN capspay.Su_Location loc ON hed.location_id = loc.location_id
             INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+			join capspay.aa_employee_type et
+			on emp.employee_type_id = et.employee_type_id
+			and et.is_deleted = 0
+			and et.employee_type != 'CORP'
             INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
             INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                AND eadd.is_latest = 1
@@ -2501,7 +2711,6 @@ GO
 			LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
             WHERE
-              --	igrp.pay_date between @start_date and @end_date
               (@P_Invoice_Group_From IS NULL
                 OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
               AND (@P_Invoice_Date_From IS NULL
@@ -2548,7 +2757,7 @@ GO
       pay_date,
       work_state,
       workloc;
-
+	  CREATE INDEX idx_breakout ON #breakout (eor_employee_id, pay_sheet_id);
     -- HOURS
     ---- standard hours 
     SELECT eor_employee_id,
@@ -2558,7 +2767,7 @@ GO
            SUM(CASE
                  WHEN description LIKE '%EXEMPT%' THEN
                    days * 8
-                 WHEN range_dates = 1 THEN
+                 WHEN range_dates = 1 AND days < 32 THEN
                    days * 8
                  ELSE
                    days
@@ -2597,9 +2806,61 @@ GO
                                END AS description,
                                CASE
                                  WHEN tcg.work_start_date != work_end_date
-                                      AND tcg.g_hours = 1 THEN
-                                   (DATEDIFF(d, work_start_date, work_end_date)
-                                    + 1) * 1
+                                      AND tcg.g_hours = 1 
+									  AND pt.Is_Regular_Pay = 1
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN
+                                   (DATEDIFF(d, work_start_date, work_end_date) + 1) * 8
+                                 WHEN tcg.work_start_date = work_end_date
+                                      AND tcg.g_hours = 1 
+									  AND pt.Is_Regular_Pay = 1
+									  AND emp.Pay_Frequency IN ('W', 'D', 'W', 'BW', 'M', 'Q', 'SA', 'A')
+									  AND hed.rate_units = 'H'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 8
+/*                                  WHEN tcg.work_start_date = work_end_date
+                                      AND tcg.g_hours = 1 
+									  AND pt.Is_Regular_Pay = 1
+									  AND emp.Pay_Frequency = 'M'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 173.33
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND emp.Pay_Frequency = 'SM'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 86.67
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND emp.Pay_Frequency = 'Q'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 520
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND emp.Pay_Frequency = 'SA'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 1040
+                                 WHEN tcg.work_start_date = work_end_date
+									  AND pt.Is_Regular_Pay = 1
+                                      AND tcg.g_hours = 1 
+									  AND emp.Pay_Frequency = 'A'
+									  AND hed.rate_units = 'D'
+									  AND pt.Description not like '%meal%'
+									  AND pt.Description not like '%travel%'
+									  THEN 2080
+*/
                                  WHEN tcg.work_start_date != work_end_date
                                       AND tcg.g_hours < 0 THEN
                                    (DATEDIFF(d, work_start_date, work_end_date)
@@ -2637,7 +2898,13 @@ GO
                                                                  AND hed.is_deleted = 0
                     INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_deleted = 0
+					INNER JOIN Capspay.pr_pay_type pt on tcg.Pay_Type_Id = pt.pay_type_id
+																AND pt.is_deleted = 0
                     INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+					join capspay.aa_employee_type et
+					on emp.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
                     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
                     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                        AND eadd.is_latest = 1
@@ -2648,7 +2915,6 @@ GO
 					LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON hed.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
                     WHERE
-                     --	igrp.pay_date between @start_date and @end_date
                      (@P_Invoice_Group_From IS NULL
                        OR igrp.invoice_group_id BETWEEN @P_Invoice_Group_From AND @P_Invoice_Group_To)
                      AND (@P_Invoice_Date_From IS NULL
@@ -2665,6 +2931,8 @@ GO
       pay_sheet_id,
       check_number,
       description;
+
+	CREATE INDEX idx_tmpmonth ON #tmpmonth (eor_employee_id, pay_sheet_id);
 
     --STANDARD HOURS2
     INSERT INTO #tmpmonth
@@ -2737,6 +3005,10 @@ GO
                     INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+					join capspay.aa_employee_type et
+					on emp.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
                     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
                     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                        AND eadd.is_latest = 1
@@ -2804,6 +3076,10 @@ GO
                     INNER JOIN capspay.Tc_Timecard_Gross tcg ON hed.timecard_header_id = tcg.timecard_header_id
                                                                 AND tcg.is_deleted = 0
                     INNER JOIN capspay.Eo_Eor_Employee emp ON paysht.eor_employee_id = emp.eor_employee_id
+					join capspay.aa_employee_type et
+					on emp.employee_type_id = et.employee_type_id
+					and et.is_deleted = 0
+					and et.employee_type != 'CORP'
                     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
                     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                                        AND eadd.is_latest = 1
@@ -2844,7 +3120,7 @@ GO
       pay_sheet_id,
       check_number;
 
-
+	CREATE INDEX idx_hours ON #hours (eor_employee_id, pay_sheet_id);
 	
     SELECT     DISTINCT
                tcg.pay_sheet_id,
@@ -2860,6 +3136,8 @@ GO
 	LEFT JOIN CapsPay.Tc_timecard_Header_adjustment tcha ON tch.Timecard_Header_Id = tcha.Timecard_Header_Id
 												AND tcha.is_deleted = 0
 	WHERE (tcha.adjustment_type is null or tcha.adjustment_type  NOT IN ('REISSUE_CHECK', 'REISSUE_CHECK_PRIOR'))
+
+	CREATE INDEX idx_ps_proj_payfreq ON #ps_proj_payfreq (pay_sheet_id);
 
     -- Final query
     SELECT     DISTINCT
@@ -3063,6 +3341,10 @@ GO
     INNER JOIN capspay.Ps_Pay_Sheet paysht ON #gross.eor_employee_id = paysht.eor_employee_id
                                               AND #gross.pay_sheet_id = paysht.pay_sheet_id
     INNER JOIN capspay.Eo_Eor_Employee emp ON #gross.eor_employee_id = emp.eor_employee_id
+	join capspay.aa_employee_type et
+	on emp.employee_type_id = et.employee_type_id
+	and et.is_deleted = 0
+	and et.employee_type != 'CORP'
     INNER JOIN capspay.Eo_Eor_Employee_Master emas ON emp.eor_employee_master_id = emas.eor_employee_master_id
     INNER JOIN capspay.Eo_Eor_Employee_Address eadd ON emp.eor_employee_id = eadd.eor_employee_id
                                                        AND eadd.is_latest = 1
@@ -3169,6 +3451,8 @@ GO
       #gross.eor_employee_id,
       paydate,
       enddate;
+	CREATE INDEX idx_final220 ON #final220 (eor_employee_id);
+
 	update #final220 set hours_a = -5999 where Eor_Employee_Id = 1788130 and hours_A = -47944.00;
     -----TEXT OUTPUT--------
     INSERT INTO #t_out
@@ -3178,6 +3462,8 @@ GO
     SELECT '000header',
            '00000000000',
            @header_out;
+
+
 
     INSERT INTO #t_out
                 (record_type,
@@ -3194,22 +3480,32 @@ GO
            CONVERT(CHAR(11), ''),
            CONVERT(CHAR(11), ''), CONVERT(CHAR(8), enddate), CONVERT(CHAR(8), ''), CONVERT(CHAR(8), paydate), CONVERT(CHAR(11), ''), CONVERT(CHAR(1), 'A'), CONVERT(CHAR(11), gross_a),
            CONVERT(CHAR(11), netpay_a)
-           , CONVERT(CHAR(8), hours_a), CONVERT(CHAR(4), 'C948'), CONVERT(CHAR(1), paytype_r), CASE
+           , CONVERT(CHAR(8), hours_a), 
+		   CONVERT(CHAR(4), 'C948'), 
+		   CONVERT(CHAR(1), paytype_r), CASE
            WHEN gross_r = 0 THEN
              CONVERT(CHAR(11), '')
            ELSE
              CONVERT(CHAR(11), gross_r)
-           END, CONVERT(CHAR(11), ''), CONVERT(CHAR(8), ''), CONVERT(CHAR(1), paytype_o), CASE
+           END, 
+		   CONVERT(CHAR(11), ''), 
+		   CONVERT(CHAR(8), ''), 
+		   CONVERT(CHAR(1), paytype_o), 
+		   CASE
                                                                                             WHEN gross_o = 0 THEN
                                                                                               CONVERT(CHAR(11), '')
                                                                                             ELSE
                                                                                               CONVERT(CHAR(11), gross_o)
-                                                                                          END, CONVERT(CHAR(11), ''), CONVERT(CHAR(8), ''), CONVERT(CHAR(1), paytype_v), CASE
-                                                                                                                                                                           WHEN gross_v = 0 THEN
-                                                                                                                                                                             CONVERT(CHAR(11), '')
-                                                                                                                                                                           ELSE
-                                                                                                                                                                             CONVERT(CHAR(11), gross_v)
-                                                                                                                                                                         END, CONVERT(CHAR(11), ''),
+                                                                                          END, 
+																						  CONVERT(CHAR(11), ''), 
+																						  CONVERT(CHAR(8), ''), 
+																						  CONVERT(CHAR(1), paytype_v), 
+																						  CASE                                                                                                                                                                         WHEN gross_v = 0 THEN
+                                                                                                CONVERT(CHAR(11), '')
+                                                                                            ELSE
+                                                                                                CONVERT(CHAR(11), gross_v)
+                                                                                            END, 
+																							CONVERT(CHAR(11), ''),
            CONVERT(CHAR(8), ''), CONVERT(CHAR(1), paytype_s), CASE
            WHEN gross_s = 0 THEN
              CONVERT(CHAR(11), '')
@@ -3262,7 +3558,6 @@ GO
       paydate,
       enddate,
       work_state;
-
     INSERT INTO #t_out
                 (record_type,
                  sort_order,
@@ -3277,21 +3572,71 @@ GO
       record_type,
       sort_order;
 
+	IF OBJECT_ID('tempdb..#pe_pay_rate') IS NOT NULL
+    DROP TABLE #pe_pay_rate;
+
+	IF OBJECT_ID('tempdb..#backup_hiredate') IS NOT NULL
+    DROP TABLE #backup_hiredate;
+
+	IF OBJECT_ID('tempdb..#final') IS NOT NULL
+    DROP TABLE #final;
+
+	IF OBJECT_ID('tempdb..#emppayinfo') IS NOT NULL
+    DROP TABLE #emppayinfo
+
+	IF OBJECT_ID('tempdb..#empgross') IS NOT NULL
+    DROP TABLE #empgross
+
+	IF OBJECT_ID('tempdb..#partsinfo') IS NOT NULL
+    DROP TABLE #partsinfo
+
+	IF OBJECT_ID('tempdb..#rate1') IS NOT NULL
+    DROP TABLE #rate1
+
+	IF OBJECT_ID('tempdb..#rate2') IS NOT NULL
+    DROP TABLE #rate2
+
+	IF OBJECT_ID('tempdb..#rate3') IS NOT NULL
+    DROP TABLE #rate3
+
+	IF OBJECT_ID('tempdb..#calcrate') IS NOT NULL
+    DROP TABLE #calcrate
+
+	IF OBJECT_ID('tempdb..#final210') IS NOT NULL
+    DROP TABLE #final210
+
+	IF OBJECT_ID('tempdb..#dwe') IS NOT NULL
     DROP TABLE #dwe;
 
+	IF OBJECT_ID('tempdb..#gross') IS NOT NULL
     DROP TABLE #gross;
 
+	IF OBJECT_ID('tempdb..#net') IS NOT NULL
     DROP TABLE #net;
 
+	IF OBJECT_ID('tempdb..#breakout') IS NOT NULL
     DROP TABLE #breakout;
 
+	IF OBJECT_ID('tempdb..#deductions') IS NOT NULL
     DROP TABLE #deductions;
 
+	IF OBJECT_ID('tempdb..#tmpmonth') IS NOT NULL
     DROP TABLE #tmpmonth
 
+	IF OBJECT_ID('tempdb..#hours') IS NOT NULL
     DROP TABLE #hours;
 
+	IF OBJECT_ID('tempdb..#final220') IS NOT NULL
     DROP TABLE #final220;
 
+	IF OBJECT_ID('tempdb..#t_out') IS NOT NULL
     DROP TABLE #t_out
+
+	IF OBJECT_ID('tempdb..#tmp_sui_acct') IS NOT NULL
+    DROP TABLE #tmp_sui_acct
+
+	IF OBJECT_ID('tempdb..#ps_proj_payfreq') IS NOT NULL
+	DROP TABLE #ps_proj_payfreq
+
 END 
+
