@@ -29,8 +29,7 @@ AS
               INNER JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted = 0
               WHERE      bat.batch_id = @P_Batch_Id AND 
 						 NULLIF(txt.Comment, '') IS NOT NULL AND 
-						 txt.Parent_Table = 'TCH' AND 
-						 tctype.Timecard_Type_Id NOT IN (5,6) 
+						 txt.Parent_Table = 'TCH'
 			  ORDER BY hed.Timecard_Header_Id DESC,txt.Text_Id DESC
 
   END; 
