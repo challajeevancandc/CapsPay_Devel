@@ -2195,7 +2195,7 @@ AS
                                                     AND #zz_Ig_Employee_State_W4.state = t1.residence_state
                                                     AND #zz_Ig_Employee_State_W4.info_date = COALESCE(t1.finalized_date, t1.check_date)
                                                     Where #zz_Ig_Employee_State_W4.w4_key ='Total Allowances';
-	  -------------------============#9700 - below update statement is to cover the employees who has regular allowances in CA State w4 form====-----
+	  -------------------============#9688 - below update statement is to cover the employees who has regular allowances in CA State w4 form====-----
       UPDATE t1
       SET    t1.state_allowance = #zz_Ig_Employee_State_W4.w4_value
       FROM   #tworking t1
@@ -2205,7 +2205,7 @@ AS
                                                     Where #zz_Ig_Employee_State_W4.w4_key ='Regular Allowances'
 													AND #zz_ig_employee_state_w4.state='CA' AND (ISNULL(t1.state_allowance,'0')='' OR ISNULL(t1.state_allowance,'0')='0')
 													AND ISNULL(#zz_ig_employee_state_w4.w4_value,'0')!='';
-	  -------------------============#9700 - changes ==========================================================================================-----
+	  -------------------============#9688 - changes ==========================================================================================-----
 
       UPDATE #tworking
       SET    #tworking.state_allowance = 'Exempt'
