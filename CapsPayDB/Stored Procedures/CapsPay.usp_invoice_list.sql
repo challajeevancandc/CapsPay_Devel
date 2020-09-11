@@ -95,13 +95,13 @@ AS
 		 BEGIN
 		 INSERT  INTO  #tmp_ig_list_all
 		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0
-		  AND Ig.file_reference_id IS NULL  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id
+		  AND Ig.file_reference_id IS NULL  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND ISNULL(ig.status,'')!='Running'
 		 END;
 		 ELSE
 		 BEGIN
 		INSERT  INTO  #tmp_ig_list_all
 		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0
-		  AND Ig.file_reference_id IS NULL AND Ig.is_ready_to_push_fms=1 AND ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) < CAST(CAST(GETDATE() AS DATE) AS DATETIME)
+		  AND Ig.file_reference_id IS NULL AND Ig.is_ready_to_push_fms=1 AND ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) < CAST(CAST(GETDATE() AS DATE) AS DATETIME) AND ISNULL(ig.status,'')!='Running'
 		  END;
 		END;
 	ELSE
