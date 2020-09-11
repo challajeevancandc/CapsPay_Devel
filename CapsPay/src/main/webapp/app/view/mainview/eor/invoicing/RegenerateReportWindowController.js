@@ -18,7 +18,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 	
 		var preInvoiceAuditList = [];
 		var selectedId = "";
-		var invoiceGroupStatus = "";
+		var invoiceGroupStatus = selectedRecord[0].get('invoiceGroupStatus');
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			var paramsObject = {
 				reportGroupId : currentForm.reportGroupId,
@@ -29,7 +29,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 				userId : Helper.getLoginUserId()
 			};
 			preInvoiceAuditList.push(paramsObject);
-			invoiceGroupStatus=paramsObject.invoiceGroupStatus;
 			
 			if(invoiceGroupStatus != 'Sent to GL'){
 			var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
@@ -49,28 +48,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request
 		if(invoiceGroupStatus = 'Sent to GL'){
-		me.sendAjaxRequestForFMSFileRefId('gtnController/getFMSFileRefId', selectedId, preInvoiceAuditList,selectedRecord);
-		}else{
-		me.sendAjaxRequest(preInvoiceAuditList, selectedId);
-		var msg = "Invoice Groups " + selectedId + " have been submitted for processing.  When the status has updated to 'Processed' the report can be viewed from Display Report.";
-
-		Ext.Msg.show({
-			title : 'Info',
-			msg : msg,
-			icon : Ext.Msg.INFO,
-			buttons : Ext.Msg.OK
-		});
-		}
+			me.sendAjaxRequestForFMSFileRefId('gtnController/getFMSFileRefId', selectedId, preInvoiceAuditList,selectedRecord);
+		} else {
+			me.sendAjaxRequest(preInvoiceAuditList, selectedId);
+			var msg = "Invoice Groups " + selectedId + " have been submitted for processing.  When the status has updated to 'Processed' the report can be viewed from Display Report.";
+			Ext.Msg.show({
+				title : 'Info',
+				msg : msg,
+				icon : Ext.Msg.INFO,
+				buttons : Ext.Msg.OK
+			});
+	    }
 	},
-	getInvoiceStore : function(selectedRecord){
-		var me = this;
-		for (var i = 0; i < selectedRecord.length; i++ ) {
-			var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
-				var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
-				invoiceStore.set('invoiceGroupStatus', 'RUNNING');
-				invoiceStore.commit();
-		}
-	},
+	
 	sendAjaxRequestForFMSFileRefId : function(serviceUrl, selectedId, preInvoiceAuditList,selectedRecord) {
 	var me = this;
 	Ext.Ajax.setTimeout(6000000);
@@ -138,6 +128,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 			}
 		}
 	});
+},
+getInvoiceStore : function(selectedRecord){
+	var me = this;
+	for (var i = 0; i < selectedRecord.length; i++ ) {
+		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
+		var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
+		invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+		invoiceStore.commit();
+	}
 },
 
 sendAjaxRequest : function(preInvoiceAuditList,selectedId) {
