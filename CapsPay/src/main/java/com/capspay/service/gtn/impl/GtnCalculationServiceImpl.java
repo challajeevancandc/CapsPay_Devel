@@ -1264,11 +1264,6 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 
 	@Override
-	public List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceIds) throws Exception {
-		return invoiceDao.getInvoiceDataByInvoiceNumber(invoiceIds);
-	}
-	
-	@Override
 	public boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId)throws Exception {
 		return invoiceDao.getBatchLiveChecksOnlyStatus(invoiceGroupId);
 	}
