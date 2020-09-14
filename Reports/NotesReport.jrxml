@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="NotesReport" pageWidth="1500" pageHeight="842" columnWidth="1460" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d34957bc-7129-4705-850b-7b78f0b5a700">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="NotesReport" pageWidth="1200" pageHeight="842" columnWidth="1160" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="d34957bc-7129-4705-850b-7b78f0b5a700">
 	<property name="ireport.zoom" value="1.0"/>
 	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
@@ -36,7 +36,7 @@ $P{User_Id}]]>
 		<groupHeader>
 			<band height="38">
 				<textField isBlankWhenNull="true">
-					<reportElement uuid="e9971861-6c0c-4018-b406-be0582070350" x="28" y="1" width="100" height="20" isRemoveLineWhenBlank="true"/>
+					<reportElement uuid="e9971861-6c0c-4018-b406-be0582070350" x="28" y="1" width="550" height="20" isRemoveLineWhenBlank="true"/>
 					<textElement>
 						<font isBold="true" isItalic="false"/>
 					</textElement>
