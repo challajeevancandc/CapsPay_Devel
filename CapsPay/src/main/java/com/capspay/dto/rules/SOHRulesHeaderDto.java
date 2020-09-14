@@ -13,7 +13,6 @@ public class SOHRulesHeaderDto implements Serializable {
 	private BigDecimal elapsedHours;
 	private BigDecimal minimumWage;
 	private Integer deleted = 0;
-	private String workState;
 
 	public Integer getSohRuleHeaderId() {
 		return sohRuleHeaderId;
@@ -63,11 +62,4 @@ public class SOHRulesHeaderDto implements Serializable {
 		this.deleted = deleted;
 	}
 
-	public String getWorkState() {
-		return workState;
-	}
-
-	public void setWorkState(String workState) {
-		this.workState = workState;
-	}
 }

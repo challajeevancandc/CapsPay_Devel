@@ -72,25 +72,8 @@ public class SOHRulesController extends ErrorHandlingController {
 	public @ResponseBody
 	SOHRulesDto saveOrUpdateSOHRule(@RequestBody SOHRulesDto sohRulesDto) throws Exception {
 		logger.info("SOHRulesController -> saveOrUpdateSOHRule");
-		try {
-			sohRulesDto = encodeClass(SOHRulesDto.class, sohRulesDto);
-			if (sohRulesDto.getDeleted() == 1) {
-				String sohInUse = sohRulesService.checkSOHInUse(sohRulesDto.getSohRuleId());
-				if (sohInUse.length() > 0) {
-					throw new Exception("Cannot delete SOH Rule - it is used in timecards");
-				} else {
-					String sohAssigned = sohRulesService.checkSOHUseInAssignment(sohRulesDto.getSohRuleId());
-					if (sohAssigned.length() > 0) {
-						throw new Exception("Cannot delete SOH Rule - it is already assigned for some contracts");
-					}
-				}
-			}
-			sohRulesDto = sohRulesService.saveOrUpdateSOHRules(sohRulesDto);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-		return sohRulesDto;
+		sohRulesDto = encodeClass(SOHRulesDto.class, sohRulesDto);
+		return this.sohRulesService.saveOrUpdateSOHRules(sohRulesDto);
 	}
 
 	public void setSohRulesService(SOHRulesService sohRulesService) {

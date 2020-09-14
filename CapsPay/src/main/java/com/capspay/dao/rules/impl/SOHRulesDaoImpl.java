@@ -20,7 +20,6 @@ import com.capspay.dto.rules.SOHRulesHeaderDto;
 import com.capspay.dto.rules.SOHRulesDto;
 import com.capspay.model.rules.SOHRule;
 import com.capspay.model.rules.SOHRulesHeader;
-import com.capspay.utils.ApplicationConstants;
 
 /**
  * DB layer for Hg_Spread_Of_Hours_Rule(SOHRule) table
@@ -97,31 +96,6 @@ public class SOHRulesDaoImpl implements SOHRulesDao {
 		param.put("sohRuleId", sohRuleId);
 		param.put("updateUser", updateUser);
 		sessionTemplate.update("sohRuleSqlMap.deleteSOHRulesHeader", sohRuleId);
-	}
-	
-	@Override
-	public List<SOHRulesDto> getSOHRulesComboList() {
-		return sessionTemplate.selectList("sohRuleSqlMap.getSOHRulesComboList");
-	}
-	
-	@Override
-	public String checkSOHInUse(Integer sohRuleId) {
-		logger.info("SOHRulesDaoImpl -> checkSOHInUse");
-		String sohUsed = sessionTemplate.selectOne("sohRuleSqlMap.checkSOHInUse", sohRuleId);
-		if (sohUsed == null) {
-			sohUsed = ApplicationConstants.EMPTY_STRING;
-		}
-		return sohUsed;
-	}
-	
-	@Override
-	public String checkSOHUseInAssignment(Integer sohRuleId) {
-		logger.info("SOHRulesDaoImpl -> checkSOHUseInAssignment");
-		String sohUsed = sessionTemplate.selectOne("sohRuleSqlMap.checkSOHUseInAssignment", sohRuleId);
-		if (sohUsed == null) {
-			sohUsed = ApplicationConstants.EMPTY_STRING;
-		}
-		return sohUsed;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

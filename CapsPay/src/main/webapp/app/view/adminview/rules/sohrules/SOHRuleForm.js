@@ -127,25 +127,6 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleForm', {
 					listeners : {
 						select : 'onEffectiveDateSelect'
 					}
-				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					allowBlank : false,
-					labelWidth : 120,
-					margin : '0 0 0 10',
-					fieldLabel : 'Work Location',
-					bind : {
-						store : '{location}'
-					},
-					listConfig : {
-						minWidth : 300
-					},
-					maxWidth : 400,
-					value : 'NY',
-					valueField : 'locationCode',
-					displayField : 'locationCode',
-					queryMode : 'local',
-					name : 'workState'
 				}]
 			}, {
 				xtype : 'fieldcontainer',

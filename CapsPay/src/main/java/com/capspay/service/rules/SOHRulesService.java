@@ -16,9 +16,4 @@ public interface SOHRulesService {
 	
 	List<SOHRulesHeaderDto> getSOHRuleHeaderList(Integer sohRuleId, String effectiveDate) throws Exception;
 
-	List<SOHRulesDto> getSOHRulesComboList() throws Exception;
-	
-	String checkSOHInUse(Integer sohRuleId) throws Exception;
-	
-	String checkSOHUseInAssignment(Integer sohRuleId) throws Exception;
 }

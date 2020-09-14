@@ -92,12 +92,9 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 			if (sohRule.getSohRuleId() == null || sohRule.getSohRuleId() <= 0) {
 				sohRule.setSohRuleId(null);
 				sohRule.setUpdateCount(0);
-				sohRule.setCreateDatetime(new Date());
-				sohRule.setCreateUser(sohRulesDto.getUpdateUser());
 			} else {
 				sohRule.setUpdateCount(sohRulesDto.getUpdateCount() + 1);
 			}
-			
 			sohRule.setUpdateDatetime(new Date());
 			sohRule = sohRulesDao.saveOrUpdateSOHRules(sohRule);
 
@@ -110,8 +107,6 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 				if (sohRulesHeader.getSohRuleHeaderId() == null || sohRulesHeader.getSohRuleHeaderId() <= 0) {
 					sohRulesHeader.setSohRuleHeaderId(null);
 					sohRulesHeader.setUpdateCount(1);
-					sohRulesHeader.setCreateDatetime(new Date());
-					sohRulesHeader.setCreateUser(sohRulesDto.getUpdateUser());
 				} else {
 					sohRulesHeader.setUpdateCount(sohRule.getUpdateCount());
 				}
@@ -126,12 +121,10 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 				sohRulesHeader.setDeleted(sohRule.getDeleted());
 				sohRulesHeader.setUpdateDatetime(new Date());
 				sohRulesHeader.setUpdateUser(sohRule.getUpdateUser());
+				
 				sohRulesHeader = sohRulesDao.saveOrUpdateSOHRulesHeader(sohRulesHeader);
 			}
 			BeanUtils.copyProperties(sohRule, sohRulesDto);
-			if(sohRulesDto.getSohRulesHeaderDto() != null) {
-				sohRulesDto.setWorkState(sohRulesDto.getSohRulesHeaderDto().getWorkState());
-			}
 			return sohRulesDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -139,36 +132,6 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 
-	@Override
-	public List<SOHRulesDto> getSOHRulesComboList() throws Exception {
-		try {
-			return sohRulesDao.getSOHRulesComboList();
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@Override
-	public String checkSOHInUse(Integer sohRuleId) throws Exception {
-		try {
-			return sohRulesDao.checkSOHInUse(sohRuleId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
-	@Override
-	public String checkSOHUseInAssignment(Integer sohRuleId) throws Exception {
-		try {
-			return sohRulesDao.checkSOHUseInAssignment(sohRuleId);
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-	}
-	
 	public void setSohRulesDao(SOHRulesDao sohRulesDao) {
 		this.sohRulesDao = sohRulesDao;
 	}

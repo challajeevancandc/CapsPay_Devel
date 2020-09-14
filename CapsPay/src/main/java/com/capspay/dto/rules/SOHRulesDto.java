@@ -18,7 +18,7 @@ public class SOHRulesDto implements Serializable {
 	private String userId;
 	
 	private SOHRulesHeaderDto sohRulesHeaderDto;
-	private String workState;
+
 	public Integer getSohRuleId() {
 		return sohRuleId;
 	}
@@ -97,14 +97,6 @@ public class SOHRulesDto implements Serializable {
 
 	public void setSohRulesHeaderDto(SOHRulesHeaderDto sohRulesHeaderDto) {
 		this.sohRulesHeaderDto = sohRulesHeaderDto;
-	}
-
-	public String getWorkState() {
-		return workState;
-	}
-
-	public void setWorkState(String workState) {
-		this.workState = workState;
 	}
 
 }

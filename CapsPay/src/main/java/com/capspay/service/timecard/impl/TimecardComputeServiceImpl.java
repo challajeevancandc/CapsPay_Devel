@@ -3497,8 +3497,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			return null;
 		}
 		
-		
-		
 	}
 
 	public void setHtgService(HtgService htgService) {
