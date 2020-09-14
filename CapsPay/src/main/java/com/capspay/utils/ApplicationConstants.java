@@ -99,5 +99,6 @@ public class ApplicationConstants {
 	public static final String FORGOT_PWD_MESSAGE="We have sent you an email to your registered email Id";
 	public static final String HOME_PLAN_CONTRACT="Employee was paid under home plan contract before for this union, please verify the contract";
 	public static final String ETC_DB_ERROR="Unable to Connect ETC server";
+	public static String CONSOLIDATE_LIVE_CHECKS_VALIDATION="Both batches should have same check option when consolidating";
 	
 }

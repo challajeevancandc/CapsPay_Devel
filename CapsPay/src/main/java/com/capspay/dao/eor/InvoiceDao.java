@@ -47,4 +47,10 @@ public interface InvoiceDao {
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
 
 	Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber);
+
+	public boolean getBatchLiveChecksOnlyStatus(Long batchId);
+
+	boolean checkBatchesWithLiveChecksEnable(String batchIds);
+	
+
 }

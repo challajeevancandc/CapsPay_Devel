@@ -226,5 +226,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'eCAD',
 		type : 'string'
+	}, {
+		name : 'liveChecksOnly',
+		type : 'int'
 	}]
 });
