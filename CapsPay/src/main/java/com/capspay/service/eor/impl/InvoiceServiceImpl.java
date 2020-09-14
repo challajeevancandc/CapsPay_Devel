@@ -191,23 +191,20 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			List<ClientCoordinatorEmailDto> list = invoiceDao.getClientCoOrdinatorEmailsByInvoiceGroupId(invoiceGroupId);
 			String subject = EMPTY_STRING;
 			String message = EMPTY_STRING;
-			StringBuilder toAddresses = new StringBuilder() ;
+			String toAddresses = EMPTY_STRING;
 			String ccAddresses = EMPTY_STRING;
 			if (list != null && !list.isEmpty()) {
 				for (ClientCoordinatorEmailDto coordinator : list) {
-					if (toAddresses != null && StringUtils.isNotBlank(toAddresses.toString())) {
-						toAddresses = toAddresses.append(STR_COMMA);
-					} 
 					if (coordinator.getClientCoOrdinaterEmail() != null
 							&& !(coordinator.getClientCoOrdinaterEmail().isEmpty())) {
-						toAddresses = toAddresses.append(coordinator.getClientCoOrdinaterEmail());
+						toAddresses = coordinator.getClientCoOrdinaterEmail();
 					}
+					subject = "Funds Received for invoice group " + invoiceGroupId + " through AR";
+					message = "Funds Received for invoice group " + invoiceGroupId
+							+ " through AR which was processed in Project " + coordinator.getProjName()
+							+ " under Client " + coordinator.getClientName();
+					emailService.sendEmail(toAddresses, ccAddresses, subject, message);
 				}
-				subject = "Funds Received for invoice group "+ invoiceGroupId + " through AR";
-				message = "Funds Received for invoice group " + invoiceGroupId
-						+ " through AR which was processed in Project " + list.get(0).getProjName() + " under Client "
-						+ list.get(0).getClientName();
-				emailService.sendEmail(toAddresses.toString(), ccAddresses, subject, message);
 			}
 			return 1;
 		} catch (Exception e) {
