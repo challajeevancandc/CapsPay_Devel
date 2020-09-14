@@ -237,62 +237,64 @@
 	
 	<select id="getClientCoOrdinatorEmailsByInvoiceGroupId" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ClientCoordinatorEmailDto">
 	    
-				    SELECT DISTINCT A.clientName,
-			                A.projName,
-			                Stuff((SELECT DISTINCT ',' + B.clientCoOrdinaterEmail
-			                       FROM   (SELECT su.Email       AS clientCoOrdinaterEmail,
-			                                      cl.Client_Name AS clientName,
-			                                      proj.Proj_Name AS projName
-			                               FROM   Capspay.Pr_invoice_group ig
-			                                      INNER JOIN Capspay.Pr_invoice inv
-			                                              ON Inv.Invoice_group_id = Ig.Invoice_group_id
-			                                                 AND Inv.Is_deleted = 0
-			                                      INNER JOIN Capspay.Pa_batch pb
-			                                              ON Pb.Invoice_id = Inv.Invoice_id
-			                                                 AND Pb.Is_deleted = 0
-			                                      INNER JOIN Capspay.Cl_project proj
-			                                              ON Proj.Project_id = Pb.Project_id
-			                                                 AND Proj.Is_deleted = 0
-			                                      INNER JOIN Capspay.Cl_client cl
-			                                              ON Cl.Client_id = Proj.Client_id
-			                                                 AND Cl.Is_deleted = 0
-			                                      INNER JOIN Capspay.Cl_Client_Coordinators co
-			                                              ON co.client_id = cl.client_id
-			                                                 AND co.is_deleted = 0
-			                                      INNER JOIN Capspay.Sys_Security_User su
-			                                              ON su.security_user_id = co.coordinator_user_id
-			                                                 AND su.is_deleted = 0
-			                               WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
-			                                      AND Isnull(su.Email, '') != ''
-			                                      AND ig.Is_Deleted = 0)B
-			                       WHERE  A.clientName = B.clientName
-			                              AND A.projName = B.projName
-			                       FOR XML PATH('')), 1, 1, '') clientCoOrdinaterEmail
-			FROM   (SELECT su.Email       AS clientCoOrdinaterEmail,
-			               cl.Client_Name AS clientName,
-			               proj.Proj_Name AS projName
-			        FROM   Capspay.Pr_invoice_group ig
-			               INNER JOIN Capspay.Pr_invoice inv
-			                       ON Inv.Invoice_group_id = Ig.Invoice_group_id
-			                          AND Inv.Is_deleted = 0
-			               INNER JOIN Capspay.Pa_batch pb
-			                       ON Pb.Invoice_id = Inv.Invoice_id
-			                          AND Pb.Is_deleted = 0
-			               INNER JOIN Capspay.Cl_project proj
-			                       ON Proj.Project_id = Pb.Project_id
-			                          AND Proj.Is_deleted = 0
-			               INNER JOIN Capspay.Cl_client cl
-			                       ON Cl.Client_id = Proj.Client_id
-			                          AND Cl.Is_deleted = 0
-			               INNER JOIN Capspay.Cl_Client_Coordinators co
-			                       ON co.client_id = cl.client_id
-			                          AND co.is_deleted = 0
-			               INNER JOIN Capspay.Sys_Security_User su
-			                       ON su.security_user_id = co.coordinator_user_id
-			                          AND su.is_deleted = 0
-			        WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
-			               AND Isnull(su.Email, '') != ''
-			               AND ig.Is_Deleted = 0) A 
+			SELECT Stuff((SELECT DISTINCT Concat(',', su.Email)
+			              FROM   CapsPay.Pr_Invoice_Group ig
+			                     INNER JOIN CapsPay.Pr_Invoice inv
+			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			                                AND inv.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Pa_Batch pb
+			                             ON pb.Invoice_Id = inv.Invoice_Id
+			                                AND pb.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Project proj
+			                             ON proj.Project_Id = pb.Project_Id
+			                                AND proj.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Client cl
+			                             ON cl.Client_Id = proj.Client_Id
+			                                AND cl.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Client_Coordinators co
+			                             ON co.Client_Id = cl.Client_Id
+			                                AND co.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Sys_Security_User su
+			                             ON su.Security_User_Id = co.Coordinator_User_Id
+			                                AND su.Is_Deleted = 0
+			              WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
+			                     AND Isnull(su.Email, '') != ''
+			                     AND ig.Is_Deleted = 0
+			              ORDER  BY Concat(',', su.Email)
+			              FOR XML PATH('')), 1, 1, '') AS clientCoOrdinaterEmail,
+			       Stuff((SELECT DISTINCT Concat(', ', proj.Proj_Name)
+			              FROM   CapsPay.Pr_Invoice_Group ig
+			                     INNER JOIN CapsPay.Pr_Invoice inv
+			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			                                AND inv.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Pa_Batch pb
+			                             ON pb.Invoice_Id = inv.Invoice_Id
+			                                AND pb.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Project proj
+			                             ON proj.Project_Id = pb.Project_Id
+			                                AND proj.Is_Deleted = 0
+			              WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
+			                     AND ig.Is_Deleted = 0
+			              ORDER  BY Concat(', ', proj.Proj_Name)
+			              FOR XML PATH('')), 1, 1, '') AS projName,
+			       Stuff((SELECT DISTINCT Concat(', ', cl.Client_Name)
+			              FROM   CapsPay.Pr_Invoice_Group ig
+			                     INNER JOIN CapsPay.Pr_Invoice inv
+			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			                                AND inv.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Pa_Batch pb
+			                             ON pb.Invoice_Id = inv.Invoice_Id
+			                                AND pb.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Project proj
+			                             ON proj.Project_Id = pb.Project_Id
+			                                AND proj.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Client cl
+			                             ON cl.Client_Id = proj.Client_Id
+			                                AND cl.Is_Deleted = 0
+			              WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
+			                     AND ig.Is_Deleted = 0
+			              ORDER  BY Concat(', ', cl.Client_Name)
+			              FOR XML PATH('')), 1, 1, '') AS clientName 
 </select>
 	
 	<select id="getInvoiceGroupIdByInvoiceNum" parameterType="java.lang.Long" resultType="java.lang.Long">
