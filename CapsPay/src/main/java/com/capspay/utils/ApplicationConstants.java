@@ -98,10 +98,6 @@ public class ApplicationConstants {
 	public static final String  CREDIT_TYPE_NONE="none";
 	public static final String FORGOT_PWD_MESSAGE="We have sent you an email to your registered email Id";
 	public static final String HOME_PLAN_CONTRACT="Employee was paid under home plan contract before for this union, please verify the contract";
-	public static final String BATCH_ENTRY="BATCH_ENTRY";
-	public static final String CLIENT_BATCH_ENTRY="CLIENT_BATCH_ENTRY";
-	public static final String INVOICE="INVOICE";
-	public static final String ALL="ALL";
 	public static final String ETC_DB_ERROR="Unable to Connect ETC server";
 	
 }
