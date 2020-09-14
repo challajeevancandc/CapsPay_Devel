@@ -98,6 +98,32 @@ public class SOHRulesDaoImpl implements SOHRulesDao {
 		sessionTemplate.update("sohRuleSqlMap.deleteSOHRulesHeader", sohRuleId);
 	}
 	
+	@Override
+	public List<SOHRulesDto> getSOHRulesComboList() {
+		return sessionTemplate.selectList("sohRuleSqlMap.getSOHRulesComboList");
+	}
+	
+
+	@Override
+	public String checkSOHInUse(Integer sohRuleId) {
+		logger.info("SOHRulesDaoImpl -> checkSOHInUse");
+		String sohUsed = sessionTemplate.selectOne("sohRuleSqlMap.checkSOHInUse", sohRuleId);
+		if (sohUsed == null) {
+			sohUsed = ApplicationConstants.EMPTY_STRING;
+		}
+		return sohUsed;
+	}
+	
+	@Override
+	public String checkSOHUseInAssignment(Integer sohRuleId) {
+		logger.info("SOHRulesDaoImpl -> checkSOHUseInAssignment");
+		String sohUsed = sessionTemplate.selectOne("sohRuleSqlMap.checkSOHUseInAssignment", sohRuleId);
+		if (sohUsed == null) {
+			sohUsed = ApplicationConstants.EMPTY_STRING;
+		}
+		return sohUsed;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

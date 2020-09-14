@@ -76,6 +76,13 @@ public class SOHRulesController extends ErrorHandlingController {
 		return this.sohRulesService.saveOrUpdateSOHRules(sohRulesDto);
 	}
 
+	@RequestMapping(value = "/sohRulesController/getSOHRulesComboList", method = RequestMethod.GET)
+	public @ResponseBody
+	List<SOHRulesDto> getSOHRulesComboList() throws Exception {
+		logger.info("SOHRulesController -> getSOHRulesComboList");
+		return this.sohRulesService.getSOHRulesComboList();
+	}
+	
 	public void setSohRulesService(SOHRulesService sohRulesService) {
 		this.sohRulesService = sohRulesService;
 	}
