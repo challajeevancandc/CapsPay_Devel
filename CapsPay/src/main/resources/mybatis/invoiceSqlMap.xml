@@ -199,7 +199,7 @@
 	</select>
 
     <select id="getBatchLiveChecksOnlyStatus" parameterType="java.util.Map" resultType="java.lang.Integer">
-		SELECT top 1 pb.live_checks_only
+		SELECT top 1 pb.is_live_checks_only
 
 		FROM   CapsPay.Pr_Invoice_Group ig
 		JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
