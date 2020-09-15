@@ -359,3 +359,106 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] ADD  CONSTRAINT [DF__tc_timecard_gr
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_Updated_On_Pt] DEFAULT ((1990-01-01)) FOR Updated_On;
 GO
+
+--- FK Creation--
+
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type_Pt] FOREIGN KEY([Tax_Type_Id])
+REFERENCES [CapsPay].[Pr_Tax_Type] ([Tax_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Pt] CHECK CONSTRAINT [FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type_Pt]
+GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header_Pt] FOREIGN KEY([Timecard_Header_Id])
+REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Pt] CHECK CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header_Pt]
+GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Void_Id_Tc_Timecard_Header_Pt] FOREIGN KEY([Timecard_Header_Void_Id])
+REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Pt] CHECK CONSTRAINT [FK_Ps_Eor_Tax_Timecard_Header_Void_Id_Tc_Timecard_Header_Pt]
+GO
+
+
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num_Pt] FOREIGN KEY([Client_Prod_Job_Num_Id])
+REFERENCES [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Prod_Job_Num_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt] CHECK CONSTRAINT [FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line_Pt] FOREIGN KEY([Fr_Fringe_Line_Id])
+REFERENCES [CapsPay].[Fr_Fringe_Line] ([Fr_Fringe_Line_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt] CHECK CONSTRAINT [FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation_Pt] FOREIGN KEY([Schedule_Occupation_Id])
+REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt] CHECK CONSTRAINT [FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day_Pt] FOREIGN KEY([Timecard_Day_Id])
+REFERENCES [CapsPay].[Tc_Timecard_Day] ([Timecard_Day_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt] CHECK CONSTRAINT [FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header_Pt] FOREIGN KEY([Timecard_Header_Id])
+REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Pt] CHECK CONSTRAINT [FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header_Pt]
+GO
+
+
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract_Pt] FOREIGN KEY([Contract_Id])
+REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Location_Id_Su_Location_Pt] FOREIGN KEY([Location_Id])
+REFERENCES [CapsPay].[Su_Location] ([Location_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Location_Id_Su_Location_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation_Pt] FOREIGN KEY([Occupation_Id])
+REFERENCES [CapsPay].[Em_Occupation] ([Occupation_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type_Pt] FOREIGN KEY([Pay_Type_Id])
+REFERENCES [CapsPay].[Pr_Pay_Type] ([Pay_Type_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee_Pt] FOREIGN KEY([Project_Employee_Id])
+REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location_Pt] FOREIGN KEY([Project_Location_Id])
+REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation_Pt] FOREIGN KEY([Schedule_Occupation_Id])
+REFERENCES [CapsPay].[Hg_Schedule_Occupation] ([Schedule_Occupation_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Pt] FOREIGN KEY([Tc_Timecard_Day_Hnw_Payout_Id])
+REFERENCES [CapsPay].[Tc_Timecard_Day] ([Timecard_Day_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day_Pt] FOREIGN KEY([Timecard_Day_Id])
+REFERENCES [CapsPay].[Tc_Timecard_Day] ([Timecard_Day_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header_Pt] FOREIGN KEY([Timecard_Header_Id])
+REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header_Pt]
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt]  WITH NOCHECK ADD  CONSTRAINT [FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local_Pt] FOREIGN KEY([Union_Local_Id])
+REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
+GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Pt] CHECK CONSTRAINT [FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local_Pt]
+GO
+----

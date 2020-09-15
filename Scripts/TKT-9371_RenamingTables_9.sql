@@ -133,3 +133,54 @@ EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Billing_Tax].[DF_Tc_Timecard_Billing_Tax_
 
 EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[DF_Tc_Timecard_Gross_Updated_On_Pt]','[DF_Tc_Timecard_Gross_Updated_On]'
 EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[DF__tc_timecard_gross_Is_Cfwt_Exempt_Pt]','[DF__tc_timecard_gross_Is_Cfwt_Exempt]'
+
+/* 7. DROP FK's from the _Orig tables */
+
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Orig]  DROP CONSTRAINT FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type     GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Orig]  DROP CONSTRAINT FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header     GO
+ALTER TABLE [CapsPay].[Ps_Eor_Tax_Orig]  DROP CONSTRAINT FK_Ps_Eor_Tax_Timecard_Header_Void_Id_Tc_Timecard_Header     GO
+
+ALTER TABLE [CapsPay].[Tc_Fringe_Orig]  DROP CONSTRAINT FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num     GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Orig]  DROP CONSTRAINT FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line     GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Orig]  DROP CONSTRAINT FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation     GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Orig]  DROP CONSTRAINT FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day     GO
+ALTER TABLE [CapsPay].[Tc_Fringe_Orig]  DROP CONSTRAINT FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header     GO
+
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Location_Id_Su_Location     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header     GO
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Orig]  DROP CONSTRAINT FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local     GO
+
+
+/* 6. Rename _Pt FK's to Original in the Newly created tables */
+
+EXEC SP_RENAME '[CapsPay].[Ps_Eor_Tax].[FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type_Pt]','[FK_Ps_Eor_Tax_Tax_Type_Id_Pr_Tax_Type]'     GO
+EXEC SP_RENAME '[CapsPay].[Ps_Eor_Tax].[FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header_Pt]','[FK_Ps_Eor_Tax_Timecard_Header_Id_Tc_Timecard_Header]'     GO
+EXEC SP_RENAME '[CapsPay].[Ps_Eor_Tax].[FK_Ps_Eor_Tax_Timecard_Header_Void_Id_Tc_Timecard_Header_Pt]','[FK_Ps_Eor_Tax_Timecard_Header_Void_Id_Tc_Timecard_Header]'     GO
+
+EXEC SP_RENAME '[CapsPay].[Tc_Fringe].[FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num_Pt]','[FK_Tc_Fringe_Client_Prod_Job_Num_Id_Cl_Client_Prod_Job_Num]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Fringe].[FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line_Pt]','[FK_Tc_Fringe_Fr_Fringe_Line_Id_Fr_Fringe_Line]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Fringe].[FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation_Pt]','[FK_Tc_Fringe_Schedule_Occupation_Id_Hg_Schedule_Occupation]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Fringe].[FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day_Pt]','[FK_Tc_Fringe_Timecard_Day_Id_Tc_Timecard_Day]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Fringe].[FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header_Pt]','[FK_Tc_Fringe_Timecard_Header_Id_Tc_Timecard_Header]'     GO
+
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract_Pt]','[FK_Tc_Timecard_Gross_Contract_Id_Hg_Contract]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Location_Id_Su_Location_Pt]','[FK_Tc_Timecard_Gross_Location_Id_Su_Location]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation_Pt]','[FK_Tc_Timecard_Gross_Occupation_Id_Em_Occupation]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type_Pt]','[FK_Tc_Timecard_Gross_Pay_Type_Id_Pr_Pay_Type]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee_Pt]','[FK_Tc_Timecard_Gross_Project_Employee_Id_Em_Project_Employee]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location_Pt]','[FK_Tc_Timecard_Gross_Project_Location_Id_Cl_Project_Location]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation_Pt]','[FK_Tc_Timecard_Gross_Schedule_Occupation_Id_Hg_Schedule_Occupation]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day_Pt]','[FK_Tc_Timecard_Gross_Tc_Timecard_Day_Hnw_Payout_Id_Tc_Timecard_Day]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day_Pt]','[FK_Tc_Timecard_Gross_Timecard_Day_Id_Tc_Timecard_Day]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header_Pt]','[FK_Tc_Timecard_Gross_Timecard_Header_Id_Tc_Timecard_Header]'     GO
+EXEC SP_RENAME '[CapsPay].[Tc_Timecard_Gross].[FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local_Pt]','[FK_Tc_Timecard_Gross_Union_Local_Id_Ax_Union_Local]'     GO
+
+---
