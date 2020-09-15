@@ -1,8 +1,7 @@
 
 /* Create Uniqe Clustured Index on the Parttion Column*/
 
-DROP INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Fringe_Updated_On] ON [CapsPay].[Tc_Fringe_Pt] WITH ( ONLINE = OFF )
-GO
+
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Fringe_Updated_On] ON [CapsPay].[Tc_Fringe_Pt]
 (
 	[Updated_On] ASC,
@@ -11,9 +10,6 @@ CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Fringe_
 ON [Partition_By_Year_PS]([Updated_On])
 GO
 
-
-DROP INDEX [ClusteredIndex_on_Partition_By_Year_PS_Ps_Eor_Tax_Updated_On] ON [CapsPay].[Ps_Eor_Tax_Pt] WITH ( ONLINE = OFF )
-GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Ps_Eor_Tax_Updated_On] ON [CapsPay].[Ps_Eor_Tax_Pt]
 (
 	[Updated_On] ASC,
@@ -22,9 +18,6 @@ CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Ps_Eor_Tax
 ON [Partition_By_Year_PS]([Updated_On])
 GO
 
-
-DROP INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Fee_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Fee_Pt] WITH ( ONLINE = OFF )
-GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Fee_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Fee_Pt]
 (
 	[Updated_On] ASC,
@@ -33,9 +26,6 @@ CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecar
 ON [Partition_By_Year_PS]([Updated_On])
 GO
 
-
-DROP INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Tax_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Tax_Pt] WITH ( ONLINE = OFF )
-GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Tax_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Tax_Pt]
 (
 	[Updated_On] ASC,
@@ -44,8 +34,6 @@ CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecar
 ON [Partition_By_Year_PS]([Updated_On])
 GO
 
-DROP INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Gross_Updated_On] ON [CapsPay].[Tc_Timecard_Gross_Pt] WITH ( ONLINE = OFF )
-GO
 CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Gross_Updated_On] ON [CapsPay].[Tc_Timecard_Gross_Pt]
 (
 	[Updated_On] ASC,
