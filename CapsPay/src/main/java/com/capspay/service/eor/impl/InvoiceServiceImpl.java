@@ -6,6 +6,7 @@ import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 import java.util.Date;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -186,13 +187,24 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			String message = EMPTY_STRING;
 			String toAddresses = EMPTY_STRING;
 			String ccAddresses = EMPTY_STRING;
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String environmentName = resource.getString("serverEnvironment");
 			if (list != null && !list.isEmpty()) {
 				for (ClientCoordinatorEmailDto coordinator : list) {
 					if (coordinator.getClientCoOrdinaterEmail() != null
 							&& !(coordinator.getClientCoOrdinaterEmail().isEmpty())) {
 						toAddresses = coordinator.getClientCoOrdinaterEmail();
 					}
-					subject = "Funds Received for invoice group " + invoiceGroupId + " through AR";
+					if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+							environmentName.equalsIgnoreCase("DEV")||
+							environmentName.equalsIgnoreCase("STAGE")||
+							environmentName.equalsIgnoreCase("UAT"))){
+						subject = "Funds Received for invoice group " + invoiceGroupId + " through AR in "+environmentName;
+					}
+					else {
+						subject = "Funds Received for invoice group " + invoiceGroupId + " through AR";
+					}
+					
 					message = "Funds Received for invoice group " + invoiceGroupId
 							+ " through AR which was processed in Project " + coordinator.getProjName()
 							+ " under Client " + coordinator.getClientName();
