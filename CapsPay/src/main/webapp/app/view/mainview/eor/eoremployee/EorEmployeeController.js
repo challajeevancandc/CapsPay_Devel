@@ -6355,7 +6355,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			} else {
 				me.lookupReference('sameAsMailingAddress').setValue(0);
-				Helper.showMessage('Info', "Mailing Address is either inactive or doesn't entered.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Info', "Mailing Address is either inactive or is not entered.", null, Ext.MessageBox.INFO);
 			}
 		} else {
 			corpAddress1.setValue('');
