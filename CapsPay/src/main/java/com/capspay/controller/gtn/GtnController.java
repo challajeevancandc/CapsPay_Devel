@@ -188,10 +188,6 @@ public class GtnController  extends ErrorHandlingController {
 			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 				submitReportService.updateBatchInvoiceOffice(preInvoiceAuditDto.getInvoiceGroupId());
 				submitReportService.generateReports(preInvoiceAuditDto, false);
-					
-				if(preInvoiceAuditDto.getIsFMSFileRefidExist() != null && preInvoiceAuditDto.getIsFMSFileRefidExist() == 1) {
-					invoiceService.updateFileRefIdByInvoiceGroupID(preInvoiceAuditDto.getInvoiceGroupId());
-				}
 			}
 			invoiceService.updateFileRefIdByInvoiceGroupID(selectedId);
 		} catch (Exception e) {
