@@ -1033,8 +1033,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						BigDecimal actualPay = BigDecimal.ZERO;
 						if(tcd.getTimecardGrossList() != null) {
 							for(TimecardGrossDto timecardGrossDto : tcd.getTimecardGrossList()) {
-								if(timecardGrossDto.getPayTypeCode() != null 
-										&& timecardGrossDto.getPayTypeCode().equals("REG") ) {
+								if(timecardGrossDto.getIsActualWork() != null 
+										&& timecardGrossDto.getIsActualWork() == 1) {
 									actualPay = actualPay.add(timecardGrossDto.getGross());
 								}
 							}
