@@ -665,18 +665,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
 				}
 				
-				if (htgDetails.getProjectSpecialRule() == null && htgDetails.getProjectSpecialRuleId() == 0) {
-					// Load SOH Rule
-					HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
-
-					if (sohRule != null) {
-						htgDetails.getSohRules().put(tcd.getGridDate(), sohRule);
-					}
-				}
-				
-
-				
-				
 				//Load SOH Rule
 				HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
 								
