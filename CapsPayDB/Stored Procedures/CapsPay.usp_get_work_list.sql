@@ -27,15 +27,12 @@ AS
 		;WITH offices
 		AS ( SELECT DISTINCT ofc.Office_Id AS office
 			 FROM   CapsPay.Cl_Client_Coordinators ccl
-					JOIN CapsPay.Cl_Client cl ON cl.Client_Id = ccl.Client_Id
-												 AND cl.Is_Deleted = 0
-					JOIN CapsPay.Ax_Office ofc ON ofc.Office_Abrev = ccl.Coordinator_Office
+					JOIN CapsPay.Sys_Security_User sys ON sys.Security_User_Id = ccl.Coordinator_User_Id
+					JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = sys.Office_Id
 												  AND ofc.Is_Deleted = 0
 			 WHERE  ccl.Coordinator_User_Id = @P_Coordinator_User_Id
 					AND ccl.Is_Deleted = 0
-					AND ccl.Coordinator_Office IS NOT NULL
-					AND ccl.Coordinator_Type = 'M'
-					AND cl.Eor_Id = @P_Eor_Id )
+					AND ccl.Coordinator_Type = 'M' )
 		SELECT @office = STUFF((SELECT   DISTINCT CONCAT(',', a.office)
 								FROM     offices a
 								ORDER BY CONCAT(',', a.office)

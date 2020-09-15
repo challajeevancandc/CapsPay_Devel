@@ -68,6 +68,10 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 					return 'Additional';
 				}
 			}
+		}, {
+			text : 'Office',
+			minWidth : 90,
+			dataIndex : 'coordinatorOffice'
 		}],
 		region : 'center',
 		bind : {
@@ -80,7 +84,7 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinator',
 		url : 'clientCoordinatorController/saveOrUpdateClientCoordinator',
 		region : 'south',
 		flex : 1,
-		maxHeight : 180,
+		maxHeight : 150,
 		split : true,
 		collapsible : true,
 		hideCollapseTool : true,
