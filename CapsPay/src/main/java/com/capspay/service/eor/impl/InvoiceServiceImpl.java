@@ -1,7 +1,6 @@
 package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 import java.util.Date;
@@ -22,7 +21,6 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.service.eor.InvoiceService;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 
 
