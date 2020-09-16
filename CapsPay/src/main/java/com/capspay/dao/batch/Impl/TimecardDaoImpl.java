@@ -13,6 +13,7 @@ import java.util.ResourceBundle;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
 
+import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -363,12 +364,28 @@ public class TimecardDaoImpl implements TimecardDao {
 				sb.append( " WHERE  batch.CapsPayBatchID =" ).append( batchId ).append(" \n ");
 				sb.append( " AND ee.IsDeleted = 0 ) temp ");
 			ResultSet rs =stmt.executeQuery(sb.toString());
-			while(rs.next()){
+			if (environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL") != null
+					|| StringUtils.isNotBlank(environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL"))) {
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
-				etcProjectAdminDataDto.setProjectadminemail(rs.getString("projectadminemail"));
-				etcProjectAdminDataDto.setCcaddress(rs.getString("ccaddress"));
-				etcProjectAdminDataDto.setSubject(rs.getString("subject"));
+				etcProjectAdminDataDto.setProjectadminemail(environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL"));
+				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+						environmentName.equalsIgnoreCase("DEV")||
+						environmentName.equalsIgnoreCase("STAGE")||
+						environmentName.equalsIgnoreCase("UAT"))){
+					etcProjectAdminDataDto.setSubject(environmentName);
+				}else {
+					etcProjectAdminDataDto.setSubject("");
+				}
+				
 				projectdto.add(etcProjectAdminDataDto);
+			} else {
+				while (rs.next()) {
+					ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
+					etcProjectAdminDataDto.setProjectadminemail(rs.getString("projectadminemail"));
+					etcProjectAdminDataDto.setCcaddress(rs.getString("ccaddress"));
+					etcProjectAdminDataDto.setSubject(rs.getString("subject"));
+					projectdto.add(etcProjectAdminDataDto);
+				}
 			}
 		} catch (SQLException e) {
 			e.printStackTrace();
