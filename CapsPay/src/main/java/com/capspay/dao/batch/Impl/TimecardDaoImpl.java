@@ -372,7 +372,7 @@ public class TimecardDaoImpl implements TimecardDao {
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
-					etcProjectAdminDataDto.setSubject(environmentName);
+					etcProjectAdminDataDto.setSubject("in " +environmentName);
 				}else {
 					etcProjectAdminDataDto.setSubject("");
 				}
