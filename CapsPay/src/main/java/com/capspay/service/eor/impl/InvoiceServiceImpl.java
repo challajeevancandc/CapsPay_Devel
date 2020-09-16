@@ -1,7 +1,6 @@
 package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 import java.util.Date;
