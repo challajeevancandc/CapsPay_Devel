@@ -6,6 +6,7 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -30,9 +31,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
-public class ConsumeTypeService {
+public class ConsumerProcessService {
 
-	private static final Logger logger = LoggerFactory.getLogger(ConsumeTypeService.class);
+	private static final Logger logger = LoggerFactory.getLogger(ConsumerProcessService.class);
 
 	@Autowired
 	PreInvoiceAuditService preInvoiceAuditService;
@@ -61,31 +62,39 @@ public class ConsumeTypeService {
 	
 
 
-	public void processConsumerByType(String type, String str)throws Exception {
+	public void processConsumer(String type, String message)throws Exception  {
+		CompletableFuture.runAsync(() -> {
+			try {
+				this.processConsumerByType(type, message);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		});
+	}
+	public void processConsumerByType(String type, String messageData)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		if(type == null) {
-			return ;
-		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
-			PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(str, PreInvoiceBatchDataVO.class);
+			return;
+		} 
+		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
+			PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 			int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
 			preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 			this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
-			PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(str, PreInvoiceAuditDto.class);
+			PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 			preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate());
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
-			PreInvoiceAuditDto preInvoice = mapper.readValue(str, PreInvoiceAuditDto.class) ;
+			PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
 			submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
-			preInvoice = submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
+			submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
-			List<PrintJobDto> printJobs = mapper.readValue(str, new TypeReference<List<PrintJobDto>>() {}) ;
+			List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
 			this.printChecks(printJobs);
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
-			PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(str, PreInvoiceAuditDto.class);
+			PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 			preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
-		} else {
-			
-		}
+		} 
 
 	}
 
@@ -179,11 +188,6 @@ public class ConsumeTypeService {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
 
-		/*if(printJobs != null && printJobs.size() > 0) {
-			User user = userDao.loadUserById(printJobs.get(0).getUserId());
-			String message = msg + "A total of " + count + " Checks have been printed for " + copies + " Invoice Groups, check numbers " + printJobs.get(0).getFirstCheckNumber() + " through " + printJobs.get(printJobs.size()-1).getLastCheckNumber() + " for a total value of " + printJobs.get(0).getTotalNetAmount();
-			emailService.sendEmail(user.getEmail(), null, "Checks print for Invoice Group #"+printJobs.get(0).getInvoiceGroupId(), message);
-		}*/
 	}
 
 }

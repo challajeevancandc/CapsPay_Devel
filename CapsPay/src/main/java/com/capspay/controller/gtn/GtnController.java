@@ -84,7 +84,7 @@ public class GtnController  extends ErrorHandlingController {
 	InvoiceDao invoiceDao;
 	
 	@Autowired
-	@Qualifier("gtnProducer")
+	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
 	
 	@Autowired
@@ -481,9 +481,9 @@ public class GtnController  extends ErrorHandlingController {
 			return map;
 		}
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
-		Boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
+		boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
 		Map<String, Object> result = null;
-		if(invoiceStatus) {
+		if(invoiceStatus && isSent.intValue() == 1) {
 			result = getFMSUploadURL(invoiceGroupId);
 		}
 		if (invoiceStatus && isSent != null && isSent == 1 && result != null) {

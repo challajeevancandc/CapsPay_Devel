@@ -322,4 +322,10 @@
 	             	#{uniqueId},
 	             	#{status}); 
     </insert>
+    <select id="getQueueLogDataByMessageId" parameterType="java.util.Map" resultType="java.lang.String">
+		select Unique_Id 
+		From CapsPay.Queue_Log
+		Where Unique_Id=#{messageId}
+		AND Status = #{status}
+</select>
 </mapper>

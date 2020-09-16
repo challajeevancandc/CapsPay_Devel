@@ -45,9 +45,7 @@
 		<init-param>
 			<param-name>contextConfigLocation</param-name>
 			<param-value>/WEB-INF/spring/springContext.xml, /WEB-INF/spring/quartz-context.xml,
-			/WEB-INF/spring/queue-common.xml,
-			 /WEB-INF/spring/queue-consumer-config.xml, 
-			 /WEB-INF/spring/queue-producer-config.xml
+			 /WEB-INF/spring/aws-queue-context.xml
 			</param-value>
 		</init-param>
 		<load-on-startup>1</load-on-startup>

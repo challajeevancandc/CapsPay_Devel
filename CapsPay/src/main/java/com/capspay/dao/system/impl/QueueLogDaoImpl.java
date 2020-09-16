@@ -43,7 +43,7 @@ public class QueueLogDaoImpl implements QueueLogDao {
 		params.put("message", queueLogVO.getMessage());
 		params.put("uniqueId", queueLogVO.getUniqueId());
 		params.put("status", queueLogVO.getStatus());
-		Integer inserted = sessionTemplate.insert("reportSqlMap.saveQueueLog", params);
+		sessionTemplate.insert("reportSqlMap.saveQueueLog", params);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
@@ -52,6 +52,18 @@ public class QueueLogDaoImpl implements QueueLogDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	@Override
+	public boolean checkMessageExistByMessageId(String messageId, String status) {
+		Map<String, String> params = new HashMap<>();
+		params.put("messageId", messageId);
+		params.put("status", status);
+		String messageIdfromDB = sessionTemplate.selectOne("reportSqlMap.getQueueLogDataByMessageId", params);
+		if(messageIdfromDB == null) {
+			return true;
+		}
+		return false;
 	}
 
 }

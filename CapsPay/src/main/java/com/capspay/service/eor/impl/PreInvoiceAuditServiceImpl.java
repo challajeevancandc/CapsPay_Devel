@@ -84,7 +84,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 
 	@Autowired
-	@Qualifier("gtnProducer")
+	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
 	
 

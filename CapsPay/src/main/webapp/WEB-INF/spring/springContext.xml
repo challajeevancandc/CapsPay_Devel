@@ -72,7 +72,7 @@
       <property name="jpaProperties">
          <props>
             <prop key="hibernate.dialect">org.hibernate.dialect.SQLServer2012Dialect</prop>
-            <prop key="hibernate.show_sql">false</prop>
+            <prop key="hibernate.show_sql">true</prop>
             <prop key="hibernate.default_schema">CapsPay</prop>
          </props>
       </property>
@@ -118,6 +118,16 @@
 	<bean id="serverBuildInfo" class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
 	    <property name="location" value="classpath:/buildInfo.properties" />
 	</bean>
+	
+	
+<bean class="org.springframework.web.context.support.ServletContextPropertyPlaceholderConfigurer">
+    <property name="systemPropertiesModeName" value="SYSTEM_PROPERTIES_MODE_OVERRIDE" />
+    <property name="searchSystemEnvironment" value="true" />
+    <property name="searchContextAttributes" value="true" />
+    <property name="contextOverride" value="true" />
+    <property name="ignoreResourceNotFound" value="true" />
+    <property name="location" value="classpath:/aws-data.properties" />
+</bean>
 	
 	<bean id="symmetryObjectPool" class="com.symmetry.ste.STEObjectPool">
         <constructor-arg index="0"	value="${STE_JNI_HOME}" />
@@ -170,4 +180,5 @@
     <mvc:interceptors>
       <bean class="com.capspay.config.AuthenticationTokenProcessingInterceptor" />
     </mvc:interceptors> 
+    
 </beans>
