@@ -1493,9 +1493,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		// Corporation Tab data
 		if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 			w4FederalIsLatest = false;
-			if (me.lookupReference('sameAsMailingAddress').getValue() == 1 && me.lookupReference('isMailingActive').getValue() == 0) {
-				me.lookupReference('sameAsMailingAddress').setValue(0);
-			}
 			var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
 			eorEmployeeCorp.fedId = me.lookupReference('txtEorCorpFEIN').getValue();
 			eorEmployeeCorp.corpName = me.lookupReference('txtEorCorpName').getValue();
@@ -1852,6 +1849,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			cmbEorCorpState.focus();
 			return false;
 		}
+		if (me.lookupReference('sameAsMailingAddress').getValue() == 1 && me.lookupReference('isMailingActive').getValue() == 0) {
+			Helper.showMessage('Info', 'Mailing Address cannot be inactivated when Corp tab is using "Same as Mailing Address"', null, Ext.MessageBox.INFO);
+			return false;
+		}
 		return true;
 	},
 
@@ -2104,9 +2105,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 				w4FederalIsLatest = false;
 				currentW4FederalIsLatest = false;
-				if (me.lookupReference('sameAsMailingAddress').getValue() == 1 && me.lookupReference('isMailingActive').getValue() == 0) {
-					me.lookupReference('sameAsMailingAddress').setValue(0);
-				}
 				var eorEmployeeCorp = me.lookupReference('eorEmployeeCorporationForm').getValues();
 				eorEmployeeCorp.fedId = me.lookupReference('txtEorCorpFEIN').getValue();
 				eorEmployeeCorp.corpName = me.lookupReference('txtEorCorpName').getValue();
