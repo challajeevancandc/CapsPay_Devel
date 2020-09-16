@@ -9,6 +9,8 @@ public class ClientCoordinatorEmailDto implements Serializable {
 	private String clientCoOrdinaterEmail;
 	private String clientName;
 	private String projName;
+	private Integer clientCount;
+	private Integer projCount;
 	
 	public String getClientCoOrdinaterEmail() {
 		return clientCoOrdinaterEmail;
@@ -28,5 +30,16 @@ public class ClientCoordinatorEmailDto implements Serializable {
 	public void setProjName(String projName) {
 		this.projName = projName;
 	}
-	
+	public Integer getClientCount() {
+		return clientCount;
+	}
+	public void setClientCount(Integer clientCount) {
+		this.clientCount = clientCount;
+	}
+	public Integer getProjCount() {
+		return projCount;
+	}
+	public void setProjCount(Integer projCount) {
+		this.projCount = projCount;
+	}
 }
