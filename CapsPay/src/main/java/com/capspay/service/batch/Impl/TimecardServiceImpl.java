@@ -253,14 +253,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 									&& !(coordinator.getProjectadminemail().isEmpty())) {
 								toAddresses = toAddresses.concat(coordinator.getProjectadminemail());
 							}
-							if (coordinator.getCcaddress() != null && !(coordinator.getCcaddress().isEmpty())) {
-								ccAddresses = ccAddresses.concat(coordinator.getCcaddress());
-							}
-							if (coordinator.getSubject() != null && !(coordinator.getSubject().isEmpty())) {
-								if (StringUtils.isBlank(subject)) {
-							subject = "Batch " + batchId + " is now ReOpen "+ coordinator.getSubject();
-								}
-							}
+						}
+						if (list.get(0).getSubject() != null && !(list.get(0).getSubject().isEmpty())) {
+							subject = "Batch " + batchId + " is now ReOpen " + list.get(0).getSubject();
+						} else {
+							subject = "Batch " + batchId + " is now ReOpen ";
 						}
 					message = "Batch " + batchId + " is now ReOpen and changes can be made ";
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message);
