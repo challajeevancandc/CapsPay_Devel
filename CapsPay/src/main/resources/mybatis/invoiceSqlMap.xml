@@ -319,7 +319,24 @@
 			              WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
 			                     AND ig.Is_Deleted = 0
 			              ORDER  BY Concat(', ', cl.Client_Name)
-			              FOR XML PATH('')), 1, 1, '') AS clientName 
+			              FOR XML PATH('')), 1, 1, '') AS clientName,
+			              COUNT(cl.Client_Name) clientCount,
+						  COUNT(proj.Proj_Name) projCount
+							FROM   CapsPay.Pr_Invoice_Group ig
+			                     INNER JOIN CapsPay.Pr_Invoice inv
+			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			                                AND inv.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Pa_Batch pb
+			                             ON pb.Invoice_Id = inv.Invoice_Id
+			                                AND pb.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Project proj
+			                             ON proj.Project_Id = pb.Project_Id
+			                                AND proj.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Cl_Client cl
+			                             ON cl.Client_Id = proj.Client_Id
+			                                AND cl.Is_Deleted = 0
+			              WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
+			                     AND ig.Is_Deleted = 0 
 </select>
 	
 	<select id="getInvoiceGroupIdByInvoiceNum" parameterType="java.lang.Long" resultType="java.lang.Long">
