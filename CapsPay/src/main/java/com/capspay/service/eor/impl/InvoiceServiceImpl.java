@@ -11,6 +11,7 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +39,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	Environment environment;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
@@ -197,7 +201,11 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			String environmentName = resource.getString("serverEnvironment");
 			if (list != null && !list.isEmpty()) {
 				for (ClientCoordinatorEmailDto coordinator : list) {
-					if (coordinator.getClientCoOrdinaterEmail() != null
+					if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
+							&& environment.getProperty("NON_PROD_EMAILS") != null
+							&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
+						toAddresses = environment.getProperty("NON_PROD_EMAILS");
+					} else if (coordinator.getClientCoOrdinaterEmail() != null
 							&& !(coordinator.getClientCoOrdinaterEmail().isEmpty())) {
 						toAddresses = coordinator.getClientCoOrdinaterEmail();
 					}
