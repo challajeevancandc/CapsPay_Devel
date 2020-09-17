@@ -1,11 +1,17 @@
 package com.capspay.util.aws;
 
+import java.io.Serializable;
 import java.util.Map;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class MessageVO {
+public class MessageVO implements Serializable {
 
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+	
 	@JsonProperty("Type")	
 	private String Type;
 	@JsonProperty("MessageId")

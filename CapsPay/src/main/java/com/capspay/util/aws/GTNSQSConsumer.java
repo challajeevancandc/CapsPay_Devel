@@ -8,21 +8,16 @@ import javax.jms.Connection;
 import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 /**	
+ * This class is used to consume GTN (Invoicing and pre-invoice) requests
  * @author vyella
  *	
  */	
 public class GTNSQSConsumer {	
-	//private static final Logger logger = LoggerFactory.getLogger(GTNSQSConsumer.class);
-
 	private Connection connection;
 	private String queueName;
 	private JMSMessageListener consumer;
-	
+
 	public void processConsumer() throws JMSException, InterruptedException {
 		Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
@@ -39,8 +34,8 @@ public class GTNSQSConsumer {
 		this.connection = connection;
 	}
 
-	public void setConsumer(com.capspay.util.aws.JMSMessageListener consumer) {
+	public void setConsumer(JMSMessageListener consumer) {
 		this.consumer = consumer;
 	}
-	
+
 }

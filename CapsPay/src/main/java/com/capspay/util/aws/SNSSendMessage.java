@@ -9,6 +9,7 @@ import java.util.Map;
 
 import com.amazonaws.auth.AWSStaticCredentialsProvider;
 import com.amazonaws.auth.BasicAWSCredentials;
+import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.sns.AmazonSNS;
 import com.amazonaws.services.sns.AmazonSNSClientBuilder;
@@ -43,7 +44,7 @@ public class SNSSendMessage extends CommonProducer {
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
 
 			Regions regions = Regions.fromName(region);
-			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new AWSStaticCredentialsProvider(new BasicAWSCredentials("AKIAZ2UCNPUIMNJK2NDP", "cgKhMse2/R/oftN5isPOoSH2JqYwPkl8VCrLNj4q")))
+			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())
 					.withRegion(regions)
 					.build();
 			PublishRequest publishReq = new PublishRequest()

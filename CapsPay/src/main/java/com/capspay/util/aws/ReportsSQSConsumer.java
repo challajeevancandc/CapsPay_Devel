@@ -9,33 +9,15 @@ import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
-
-import com.amazonaws.auth.AWSStaticCredentialsProvider;
-import com.amazonaws.auth.BasicAWSCredentials;
-import com.amazonaws.services.sqs.AmazonSQSAsync;
-import com.amazonaws.services.sqs.AmazonSQSAsyncClientBuilder;
-import com.amazonaws.services.sqs.buffered.AmazonSQSBufferedAsyncClient;
-import com.amazonaws.services.sqs.buffered.QueueBufferConfig;
-
 /**
+ * This class is used to consume reports requests
  * @author vyella
  *
  */
 public class ReportsSQSConsumer {
-	
-	private static final Logger logger = LoggerFactory.getLogger(ReportsSQSConsumer.class);
-
-	
 	private Connection connection;
 	private String queueName;
-	private com.capspay.util.aws.JMSMessageListener consumer;
-	
-	@Autowired
-	Environment environment;
+	private JMSMessageListener consumer;
 	
 	public void processConsumer() throws JMSException, InterruptedException {
 		Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
@@ -53,9 +35,7 @@ public class ReportsSQSConsumer {
 		this.connection = connection;
 	}
 
-	public void setConsumer(com.capspay.util.aws.JMSMessageListener consumer) {
+	public void setConsumer(JMSMessageListener consumer) {
 		this.consumer = consumer;
 	}
-
-	
 }

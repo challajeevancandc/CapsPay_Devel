@@ -9,24 +9,19 @@ import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 /**
+ * This class is used to consume Check print data
  * @author vyella
  *
  */
 public class CheckPrintSQSConsumer {
 	
-	private static final Logger logger = LoggerFactory.getLogger(CheckPrintSQSConsumer.class);
-
 	private Connection connection;
 	private String queueName;
-	private com.capspay.util.aws.JMSMessageListener consumer;
+	private JMSMessageListener consumer;
 	
 	public void processConsumer() throws JMSException, InterruptedException {
 		Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
-		
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
 		messageConsumer.setMessageListener(consumer);
 		connection.start();
@@ -42,7 +37,7 @@ public class CheckPrintSQSConsumer {
 		this.connection = connection;
 	}
 
-	public void setConsumer(com.capspay.util.aws.JMSMessageListener consumer) {
+	public void setConsumer(JMSMessageListener consumer) {
 		this.consumer = consumer;
 	}
 }

@@ -1,8 +1,15 @@
 package com.capspay.util.aws;
 
+import java.io.Serializable;
+
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class TypeVO {
+public class TypeVO implements Serializable {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
 
 	@JsonProperty("Type")
 	private String Type;
