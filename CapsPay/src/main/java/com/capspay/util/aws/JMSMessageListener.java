@@ -27,6 +27,14 @@ public class JMSMessageListener implements MessageListener {
 	private static final String START_STATUS="STARTED";
 	private static final String END_STATUS="COMPLETED";
 	private static final String FAILED_STATUS="FAILED";
+	
+	public JMSMessageListener(ConsumerProcessService consumerProcessService, QueueLogDao queueLogDao) {
+		super();
+		this.consumerProcessService = consumerProcessService;
+		this.queueLogDao = queueLogDao;
+	}
+
+
 	@Override
 	public void onMessage(Message message) {
 		try {
@@ -57,9 +65,9 @@ public class JMSMessageListener implements MessageListener {
 			if(duplicateMessageCheck && messageVO != null && messageVO.getMessageAttributes() != null && messageVO.getMessageAttributes().containsKey(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE)) {
 				queueAttribute = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue();
 				this.saveQueueLog(START_MESSAGE, queueAttribute, START_STATUS, message.getJMSMessageID());
-				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage());
-				message.acknowledge();
+				consumerProcessService.processConsumerByType(queueAttribute, messageVO.getMessage());
 				this.saveQueueLog(END_MESSAGE, queueAttribute, END_STATUS, message.getJMSMessageID());
+				message.acknowledge();
 			}	
 		} catch (Exception e) {
 			this.saveQueueLog(e.getLocalizedMessage(), messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue(), FAILED_STATUS, message.getJMSMessageID());
@@ -69,13 +77,5 @@ public class JMSMessageListener implements MessageListener {
 	
 	private boolean getQueueLogDataByMessageId(String messageId) {
 		return queueLogDao.checkMessageExistByMessageId(messageId, START_STATUS);
-	}
-
-	public void setConsumerProcessService(ConsumerProcessService consumerProcessService) {
-		this.consumerProcessService = consumerProcessService;
-	}
-
-	public void setQueueLogDao(QueueLogDao queueLogDao) {
-		this.queueLogDao = queueLogDao;
 	}
 }

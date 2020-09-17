@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
+import javax.jms.Message;
+
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -62,10 +64,10 @@ public class ConsumerProcessService {
 	
 
 
-	public void processConsumer(String type, String message)throws Exception  {
+	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
 		CompletableFuture.runAsync(() -> {
 			try {
-				this.processConsumerByType(type, message);
+				this.processConsumerByType(type, messageStr);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
@@ -95,7 +97,7 @@ public class ConsumerProcessService {
 			PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 			preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 		} 
-
+		
 	}
 
 	private void runInvoice(Long batchId, PreInvoiceAuditDto preInvoice, int isPensionAdjustment) throws Exception {

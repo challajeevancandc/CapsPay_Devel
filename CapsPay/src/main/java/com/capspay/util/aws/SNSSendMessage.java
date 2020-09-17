@@ -3,12 +3,9 @@
  */
 package com.capspay.util.aws;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import com.amazonaws.auth.AWSStaticCredentialsProvider;
-import com.amazonaws.auth.BasicAWSCredentials;
 import com.amazonaws.auth.DefaultAWSCredentialsProviderChain;
 import com.amazonaws.regions.Regions;
 import com.amazonaws.services.sns.AmazonSNS;

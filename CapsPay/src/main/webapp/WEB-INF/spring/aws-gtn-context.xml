@@ -7,19 +7,15 @@
 
 	<!-- AWS configuration -->
 	<import resource="aws-common-context.xml" />
-	<bean id="gtnMessageConsumer"
-		class="com.capspay.util.aws.JMSMessageListener">
-		<property name="consumerProcessService"
-			ref="consumerProcessService" />
-		<property name="queueLogDao" ref="queueLogDao" />
-	</bean>
 
 	<bean id="gtnSQSConsumer"
 		class="com.capspay.util.aws.GTNSQSConsumer"
-		init-method="processConsumer">
+		init-method="processConsumer" destroy-method="destroy">
 		<property name="connection" ref="Connection" />
-		<property name="consumer" ref="gtnMessageConsumer" />
 		<property name="queueName" value="${GTN_QUEUE_NAME}" />
+		<property name="consumerProcessService"
+			ref="consumerProcessService" />
+		<property name="queueLogDao" ref="queueLogDao" />
 	</bean>
 
 </beans>

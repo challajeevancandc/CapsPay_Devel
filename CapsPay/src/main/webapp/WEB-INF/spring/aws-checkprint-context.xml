@@ -6,19 +6,13 @@
                             http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd">
 	<import resource="aws-common-context.xml" />
 	<!-- AWS configuration -->
-	<bean id="checkMessageConsumer"
-		class="com.capspay.util.aws.JMSMessageListener">
+	<bean id="checkPrintSQSConsumer"
+		class="com.capspay.util.aws.CheckPrintSQSConsumer"
+		init-method="processConsumer" destroy-method="destroy">
+		<property name="connection" ref="Connection" />
+		<property name="queueName" value="${CHECK_QUEUE_NAME}" />
 		<property name="consumerProcessService"
 			ref="consumerProcessService" />
 		<property name="queueLogDao" ref="queueLogDao" />
-	</bean>
-
-	<bean id="checkPrintSQSConsumer"
-		class="com.capspay.util.aws.CheckPrintSQSConsumer"
-		init-method="processConsumer">
-		<property name="connection" ref="Connection" />
-		<property name="consumer" ref="checkMessageConsumer" />
-		<property name="queueName" value="${CHECK_QUEUE_NAME}" />
-
 	</bean>
 </beans>

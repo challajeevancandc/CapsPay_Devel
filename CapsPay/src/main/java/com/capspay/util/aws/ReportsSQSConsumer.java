@@ -9,6 +9,9 @@ import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
 
+import com.capspay.dao.system.QueueLogDao;
+import com.capspay.queue.rabbit.ConsumerProcessService;
+
 /**
  * This class is used to consume reports requests
  * @author vyella
@@ -17,25 +20,34 @@ import javax.jms.Session;
 public class ReportsSQSConsumer {
 	private Connection connection;
 	private String queueName;
-	private JMSMessageListener consumer;
+	private ConsumerProcessService consumerProcessService;
+	private QueueLogDao queueLogDao;
 	
 	public void processConsumer() throws JMSException, InterruptedException {
-		Session session = connection.createSession(false, Session.AUTO_ACKNOWLEDGE);
+		Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
-		messageConsumer.setMessageListener(consumer);
+		messageConsumer.setMessageListener(new JMSMessageListener(consumerProcessService, queueLogDao));
 		connection.start();
 		Thread.sleep(10000);
+	}
+	
+	public void destroy() throws JMSException {
+		connection.close();
 	}
 
 	public void setQueueName(String queueName) {
 		this.queueName = queueName;
 	}
 
-	public void setConnection(Connection connection) {
-		this.connection = connection;
+	public void setConsumerProcessService(ConsumerProcessService consumerProcessService) {
+		this.consumerProcessService = consumerProcessService;
 	}
 
-	public void setConsumer(JMSMessageListener consumer) {
-		this.consumer = consumer;
+	public void setQueueLogDao(QueueLogDao queueLogDao) {
+		this.queueLogDao = queueLogDao;
+	}
+
+	public void setConnection(Connection connection) {
+		this.connection = connection;
 	}
 }
