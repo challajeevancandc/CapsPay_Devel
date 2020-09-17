@@ -6318,7 +6318,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			corpAddress2.setValue('');
 			corpCity.setValue('');
 			corpState.setValue('');
-			corpCountry.setValue('');
+			corpCountry.setValue('US');
 			corpZip.setValue('');
 		}
 	},
@@ -6360,7 +6360,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			corpAddress2.setValue('');
 			corpCity.setValue('');
 			corpState.setValue('');
-			corpCountry.setValue('');
+			corpCountry.setValue('US');
 			corpZip.setValue('');
 		}
 	}
