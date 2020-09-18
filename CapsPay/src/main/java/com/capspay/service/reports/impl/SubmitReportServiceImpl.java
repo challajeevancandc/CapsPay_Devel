@@ -1964,6 +1964,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							for (ReportGroupAutomationDetailDto batchEntryAuditReport : batchEntryAuditReports) {
 								try {
 									String rpName = buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated, isConsolidatedAndAdjustmentInvoice);
+									String ext = ".pdf";
+									if(rpName != null && rpName.endsWith(ext)) {
+										rpName = rpName.substring(0,rpName.length() - ext.length());
+									}
 									if(batchEntryAuditReport.getFileName() != null && batchEntryAuditReport.getFileName().toLowerCase().contains("client")) {
 										//Updating Invoice report
 										preInvoiceAudit.setClientBatchEntryRpName(rpName);
