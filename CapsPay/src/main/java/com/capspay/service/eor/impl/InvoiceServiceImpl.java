@@ -22,6 +22,8 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.service.eor.InvoiceService;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 
 
@@ -42,6 +44,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	SubmitReportService submitReportService;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
@@ -98,6 +103,12 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						nonExecutiveInvoiceGrp = nonExecutiveInvoiceGrp + STR_COMMA_SPACE + invoice.getInvoiceGroupId();
 					}
 				}
+				PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
+				preInvoiceAuditDto.setInvoiceGroupId(invoice.getInvoiceGroupId());
+				preInvoiceAuditDto.setInvoiceRpName(null);
+				preInvoiceAuditDto.setClientBatchEntryRpName(null);
+				preInvoiceAuditDto.setBatchEntryRpName(null);
+				submitReportService.updateInvoiceReportName(preInvoiceAuditDto);
 			}
 			
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());

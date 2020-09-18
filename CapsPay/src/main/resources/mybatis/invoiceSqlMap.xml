@@ -276,4 +276,15 @@
 		Is_Sent_To_Accounting = 1 AND 
  		File_Reference_Id IS NOT NULL
 	</select>
+	
+	<select id="getReportNameByInvoiceGrpId" parameterType="java.util.Map" 
+	      resultType="com.capspay.dto.setup.InvoiceReportNamesVO" >
+		select TOP 1 
+		Invoice_Rpt_Name AS invoiceReportName,
+		Batch_Entry_Rpt_Name AS batchEntryReportName, 
+		Cl_Batch_Entry_Rpt_Name AS clientBatchEntryReportName
+		FROM CapsPay.Pr_Invoice_Group
+		WHERE invoice_group_id = #{invoiceGroupId}
+		AND is_deleted = 0;
+	</select>
 </mapper>

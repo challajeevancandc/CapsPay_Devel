@@ -63,5 +63,7 @@ public interface InvoiceDao {
 	boolean checkBatchesWithLiveChecksEnable(String batchIds);
 	
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
+
+	public String getReportNameByInvoiceGrpId(Long invoiceGroupId, String type);
 	
 }

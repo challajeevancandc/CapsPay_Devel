@@ -22,6 +22,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.dto.setup.InvoiceDataVO;
+import com.capspay.dto.setup.InvoiceReportNamesVO;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
 
@@ -310,6 +311,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return 0;
 	}
 	
+	
 	@Override
 	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByInvoiceGroupId(Long invoiceGroupId) {
 		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
@@ -360,6 +362,23 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		params.put("invoiceGroupIds", invoiceGroupIds);
 		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupIds", params);
 		return result;
+	}
+	
+	@Override
+	public String getReportNameByInvoiceGrpId(Long invoiceGroupId, String type) {
+		logger.info("InvoiceDaoImpl -> getReportNameByInvoiceGrpId");
+		InvoiceReportNamesVO invoiceReportNamesVO = sessionTemplate.selectOne("invoiceSqlMap.getReportNameByInvoiceGrpId", invoiceGroupId);
+		if(invoiceReportNamesVO == null) {
+			return null;	
+		}
+		if(type.equals(ApplicationConstants.BATCH_ENTRY)) {
+			return invoiceReportNamesVO.getBatchEntryReportName();
+		} else if(type.equals(ApplicationConstants.CLIENT_BATCH_ENTRY)) {
+			return invoiceReportNamesVO.getClientBatchEntryReportName();
+		} else if(type.equals(ApplicationConstants.INVOICE)) {
+			return invoiceReportNamesVO.getInvoiceReportName();
+		} 
+		return null;
 	}
 	
 }
