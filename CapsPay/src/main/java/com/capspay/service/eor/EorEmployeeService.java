@@ -106,7 +106,5 @@ public interface EorEmployeeService {
 	
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String ssn) throws Exception;
 	
-	String directDepositValidations(String ssn) throws Exception;
-	
 	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception;
 }

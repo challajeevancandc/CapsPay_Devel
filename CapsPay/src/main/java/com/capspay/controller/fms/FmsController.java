@@ -50,22 +50,18 @@ public class FmsController extends ErrorHandlingController {
 			
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			
-			String ddMesssage = eorEmployeeService.directDepositValidations(ssn);
 			String errorMessage = null;
-			
-			if (ddMesssage != null) {
-				throw new Exception(ddMesssage);
-			}
-			
+						
 			List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 				if (ddSortDto.getDeleted() == 0) {
 					sortEorEmployeeDirectDepositList.add(ddSortDto);
-				} else {
-					//deleting DD data
-					eorEmployeeService.deleteEorEmployeeDirectDepositData(ddSortDto);
 				}
 			}
+			
+			//deleting all the DD records
+			eorEmployeeService.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto.get(0));
+			
 			if (!sortEorEmployeeDirectDepositList.isEmpty()) {
 				if (sortEorEmployeeDirectDepositList.size() > 3) {
 					throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payrments");
