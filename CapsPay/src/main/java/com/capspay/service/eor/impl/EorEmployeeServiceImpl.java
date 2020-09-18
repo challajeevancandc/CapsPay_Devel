@@ -1851,6 +1851,17 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
+	public String directDepositValidations(String ssn) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> directDepositValidations");
+		try {
+			String msg = eorEmployeeDao.directDepositValidations(ssn);
+			return msg;	
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@Override
 	public void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> deleteEorEmployeeDirectDepositData");
 		try {
