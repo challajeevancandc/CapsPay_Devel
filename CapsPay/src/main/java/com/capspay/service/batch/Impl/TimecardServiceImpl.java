@@ -259,7 +259,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						} else {
 							subject = "Batch " + batchId + " is now ReOpen ";
 						}
-					message.append(" Hi,\n"
+					message.append(" Hi,\n\n"
 							).append( " Batch " ).append( batchId ).append( " has been rejected by your CAPS Coordinator and has been reopened in ETC so changes can be made. Please login to ETC, make the necessary changes and re-submit to CAPS. \n\n"
 							).append( " Thank You \n"
 							).append( " Your CAPS Team  " );
