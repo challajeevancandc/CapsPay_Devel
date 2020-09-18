@@ -53,6 +53,7 @@ import com.capspay.service.timecard.DeductionService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.HtgConstants;
 
@@ -226,7 +227,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		}
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
-		htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Header"));
+		htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Header"));
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {
@@ -260,7 +261,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			if (timecardHeaderTrackingKeys.getTimecardHeaderTkId() == null || timecardHeaderTrackingKeys.getTimecardHeaderTkId() == 0) {
 				timecardHeaderTrackingKeys.setTimecardHeaderTkId(null);
 			}
-			htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Header Tracking Keys"));
+			htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Header Tracking Keys"));
 			timecardHeaderTrackingKeys = timecardDao.saveOrUpdateTimecardHeaderTrackingkeys(timecardHeaderTrackingKeys);
 		}
 
@@ -424,11 +425,11 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setLocationId(crewTimecardDto.getHomeStateLocationId());
 					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
-				htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Day"));
+				htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Day"));
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
 				timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
-				
+				int payTypeGrossLogcount = 0 ;
 				if (timecardDayDto.getTimecardGrossList() != null) {
 					for (TimecardGrossDto tcgDto : timecardDayDto.getTimecardGrossList()) {
 
@@ -678,7 +679,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
-				    		htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Gross "+tcg.getPayTypeCode()+" Pay Type"));
+				    		if(payTypeGrossLogcount == 0) {
+				    			htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Gross with Pay Types"));
+				    			payTypeGrossLogcount = payTypeGrossLogcount+1;
+				    		}
 				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 				    		tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
@@ -695,7 +699,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				TimecardDay timecardDay = getEntityById(TimecardDay.class, timecardDayDto.getTimecardDayId());
 				timecardDay.setDeleted(1);
 				timecardDay.setUpdateUser(timecardDayDto.getUpdatedBy());
-				htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Day"));
+				htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Day"));
 				timecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}
 		}
@@ -717,7 +721,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDeductionDto.getTimecardHeaderId() == null || timecardDeductionDto.getTimecardHeaderId() == 0) {
 					timecardDeductionDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 				}
-				htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Deduction"));
+				htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Deduction"));
 				deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
 			}
 		}
@@ -788,7 +792,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
 				}
-				htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Expense"));
+				htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Expense"));
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
 				if(isNewTimeCard) {
@@ -1196,15 +1200,5 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		timecardMessageList.add(timecardMessage);
 		timecardService.insertHtgMessages(timecardMessageList);
 		
-	}
-	
-	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
-		HtgTimecardLog htgLog = new HtgTimecardLog();
-		htgLog.setBatchId(batchId);
-		htgLog.setTimecardHeaderId(timeCardId);
-		htgLog.setProcessStartTime(DateUtil.getFullDate());
-		htgLog.setProcessType(processType);
-		htgLog.setCreatedBy(createUser);
-		return htgLog;		
 	}
 }

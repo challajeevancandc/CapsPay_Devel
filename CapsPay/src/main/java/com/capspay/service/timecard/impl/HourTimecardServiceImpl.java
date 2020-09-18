@@ -41,6 +41,7 @@ import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 //import com.capspay.utils.DateUtil;
 import com.capspay.utils.DateUtil;
 
@@ -419,7 +420,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeader.setCalcError(0);
 				}
 				timecardHeader.setCreateDatetime(new Date());
-				htgLogList.add(prepareSaveHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save Hour Timecard Header"));
+				htgLogList.add(CommonUtil.prepareHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save Hour Timecard Header"));
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -580,7 +581,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
-							htgLogList.add(prepareSaveHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save Hour Timecard Day"));
+							htgLogList.add(CommonUtil.prepareHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save Hour Timecard Day"));
 							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 							timecardDayList.add(timecardDay);
 							
@@ -588,7 +589,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							//timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
 						}
 						// Save/update Time card Gross details
-						htgLogList.add(prepareSaveHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save/update Time card Gross details"));
+						htgLogList.add(CommonUtil.prepareHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save/update Time card Gross details"));
 						if (timecardGrossDto != null) {
 							
 							Integer occupationId = null;
@@ -983,14 +984,5 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void updateTimecardDayOccupation(Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardServiceImpl -> updateTimecardDayOccupation");
 		this.hourTimecardDao.updateTimecardDayOccupation(timecardHeaderId);
-	}
-	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
-		HtgTimecardLog htgLog = new HtgTimecardLog();
-		htgLog.setBatchId(batchId);
-		htgLog.setTimecardHeaderId(timeCardId);
-		htgLog.setProcessStartTime(DateUtil.getFullDate());
-		htgLog.setProcessType(processType);
-		htgLog.setCreatedBy(createUser);
-		return htgLog;		
 	}
 }
