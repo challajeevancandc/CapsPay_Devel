@@ -238,7 +238,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} else if (action.equalsIgnoreCase("reject")) {
 				if (batch.getIsEtcBatch() == 1) {
 					String subject = EMPTY_STRING;
-					String message = EMPTY_STRING;
+					StringBuilder message = new StringBuilder();
 					String toAddresses = EMPTY_STRING;
 					String ccAddresses = EMPTY_STRING;
 					List<ETCProjectAdminDataDto> list = timecardDao.rejectEtcBatch(batchId, updateUser);
@@ -259,8 +259,11 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 						} else {
 							subject = "Batch " + batchId + " is now ReOpen ";
 						}
-					message = "Batch " + batchId + " is now ReOpen and changes can be made ";
-					emailService.sendEmail(toAddresses, ccAddresses, subject, message);
+					message.append(" Hi,\n"
+							).append( " Batch " ).append( batchId ).append( " has been rejected by your CAPS Coordinator and has been reopened in ETC so changes can be made. Please login to ETC, make the necessary changes and re-submit to CAPS. \n\n"
+							).append( " Thank You \n"
+							).append( " Your CAPS Team  " );
+					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 					timecardDto.setBatchStatus("Rejected");
 					}
 				} else {
