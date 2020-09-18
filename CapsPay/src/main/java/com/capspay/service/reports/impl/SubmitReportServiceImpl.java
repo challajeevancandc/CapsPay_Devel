@@ -1522,7 +1522,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,  HttpServletResponse response) {
-		logger.info("Entry into displayReportNew " + reportName);
+		logger.info("Entry into displayReportNew " , reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -2545,39 +2545,54 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	private String getGroupFilenameForBatchEntry(String fileName, String invoiceGroupId, String cpjNum)throws Exception {
-		logger.info("getGroupFilename : " + fileName);
-		List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(Long.parseLong(invoiceGroupId));
-		PreInvoiceAuditDto dataFromDbForReport  = null;
-		boolean isMultipleBatches = false;
-		String projName = null;
-		String clNam = null;
-		if(!dataFromDbForReports.isEmpty()) {
-			dataFromDbForReport  = dataFromDbForReports.get(0);
-			projName = this.prepareProjectName(dataFromDbForReports);
-			clNam = this.prepareClientName(dataFromDbForReports);
-			
-			if(dataFromDbForReports.size() > 1 || dataFromDbForReport.getBatchList().contains(",")) {
-				isMultipleBatches = true;
-			}
-		}
-		
-		StringBuilder name = new StringBuilder(clNam.replaceAll("[^a-zA-Z0-9 ]", " "));
-		String clientOrBatch = null;
+		logger.info("getGroupFilenameForBatchEntry : {} " , fileName);
+		String reportNameFromDB = null;
+		Long invoiceGroupIdLong = Long.parseLong(invoiceGroupId);
 		if(fileName.toLowerCase().contains("client")) {
-			clientOrBatch = "_CLIENTAUDIT_";
+			reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(invoiceGroupIdLong, ApplicationConstants.CLIENT_BATCH_ENTRY);
 		} else {
-			clientOrBatch = "_BATCHAUDIT_";
+			reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(invoiceGroupIdLong, ApplicationConstants.BATCH_ENTRY);
 		}
-		//String finalStr = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
-		 projName = projName.replaceAll("[^a-zA-Z0-9 ]", " ");
 		
-		if(isMultipleBatches) {
-			name.append("_").append(projName).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(invoiceGroupId);
+		String finalStr = null;
+		if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
+			List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupIdLong);
+			PreInvoiceAuditDto dataFromDbForReport  = null;
+			boolean isMultipleBatches = false;
+			String projName = null;
+			String clNam = null;
+			if(!dataFromDbForReports.isEmpty()) {
+				dataFromDbForReport  = dataFromDbForReports.get(0);
+				projName = this.prepareProjectName(dataFromDbForReports);
+				clNam = this.prepareClientName(dataFromDbForReports);
+				
+				if(dataFromDbForReports.size() > 1 || dataFromDbForReport.getBatchList().contains(",")) {
+					isMultipleBatches = true;
+				}
+			}
+			
+			StringBuilder name = new StringBuilder(clNam.replaceAll("[^a-zA-Z0-9 ]", " "));
+			String clientOrBatch = null;
+			if(fileName.toLowerCase().contains("client")) {
+				clientOrBatch = "_CLIENTAUDIT_";
+			} else {
+				clientOrBatch = "_BATCHAUDIT_";
+			}
+			//String finalStr = name.toString().replaceAll("[^a-zA-Z0-9 ]", " ");
+			 projName = projName.replaceAll("[^a-zA-Z0-9 ]", " ");
+			
+			if(isMultipleBatches) {
+				name.append("_").append(projName).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(invoiceGroupId);
+			} else {
+				name.append("_").append(projName).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(dataFromDbForReport.getBatchList());
+			}
+			//String finalStr = name.toString().replaceAll("[^\\d|^\\w]", " ");
+			 finalStr = name.toString().replaceAll(" +", " ");
 		} else {
-			name.append("_").append(projName).append(clientOrBatch).append(dataFromDbForReport.getInvoiceList()).append("_").append(dataFromDbForReport.getBatchList());
+			finalStr = reportNameFromDB;
 		}
-		//String finalStr = name.toString().replaceAll("[^\\d|^\\w]", " ");
-		String finalStr = name.toString().replaceAll(" +", " ");
+		
+		
 		return finalStr;
 	}
 
@@ -2646,7 +2661,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) throws Exception {
 		logger.info("SubmitReportServiceImpl -> getReportAuditIdByFuzzyName" + invoiceNumber +  " , " + batchNumber);
 		String reportName = "";
-		
 		if(batchNumber.contains(",") || invoiceNumber.contains(",")) {
 			if(invoiceNumber.contains(",")) {
 				invoiceNumber = invoiceNumber.split(",")[0].trim();
@@ -2698,10 +2712,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	private Map<String, Object>  getReportNameByInvoiceGrp(PreInvoiceAuditDto dataFromDbForReport, Integer invoiceGroupId, String reportName, Map<String, Object> map)throws Exception {
 		String collatedName = "";
-		if(dataFromDbForReport.getIsFinalized() == 0) {
-			collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId.longValue());
+		String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(invoiceGroupId.longValue(), ApplicationConstants.INVOICE);
+		
+		if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) { 
+			if(dataFromDbForReport.getIsFinalized() == 0) {
+				collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), true, dataFromDbForReport.getBatchList(), invoiceGroupId.longValue());
+			} else {
+				collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId.longValue());
+			}
 		} else {
-			collatedName = ReportUtil.getCollatedNameNew(dataFromDbForReport.getClientName(), dataFromDbForReport.getProjectName(), dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId.longValue());
+			collatedName = reportNameFromDB;
 		}
 		System.out.println("File length : " + collatedName.length());
 		if(collatedName.length() > 200) {

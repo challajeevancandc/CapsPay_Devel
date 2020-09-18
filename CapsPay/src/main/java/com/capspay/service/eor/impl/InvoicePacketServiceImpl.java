@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.reports.ReportGroupDao;
@@ -36,6 +37,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.reports.ReportUtil;
 
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -85,13 +87,22 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 	@Autowired
 	ReportGroupDetailDao reportGroupDetailDao;
+	
+	@Autowired
+	InvoiceDao invoiceDao;
 
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
 		try {
-			String fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
+			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
+			String fileName = null;
+			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
+				fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
+			} else {
+				fileName = reportNameFromDB;
+			}
 			String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
