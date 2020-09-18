@@ -93,7 +93,6 @@ public interface HtgCalculationDao {
 			String startOfWeek);
 	
 	HtgSohRule getSohRule(Map<String, Object> params);
-	void saveHtgLog(HtgTimecardLog htgLog);
 
-	void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser);
+	void insertHtgLogs(List<HtgTimecardLog> htgLogList, Long batchId, Long timecardHeaderId, Integer updateUser);
 }

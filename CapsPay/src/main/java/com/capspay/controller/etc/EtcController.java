@@ -9,6 +9,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,6 +36,7 @@ import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
+import com.capspay.model.timecard.HtgTimecardLog;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.ProjectLocationService;
@@ -44,6 +46,7 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.DateUtil;
 import com.symmetry.ste.STEException;
 
 @RestController
@@ -392,6 +395,7 @@ public class EtcController extends ErrorHandlingController {
 		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		List<HtgTimecardLog> htgLogList = new ArrayList<HtgTimecardLog>();
 		boolean isFirstCompute = false;
 		try {
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
@@ -407,7 +411,7 @@ public class EtcController extends ErrorHandlingController {
 			if (crewTimecardHeaderDto.getWorkLocation() != null && crewTimecardHeaderDto.getWorkLocation().equals(HOMESTATE)) {
 				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
 			}
-			htgService.saveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUserId()), "Save/Update CrewTimecard From ETC");
+			htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUserId()), "Save/Update CrewTimecard From ETC"));
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			
 			//Calculating Fringes
@@ -452,7 +456,9 @@ public class EtcController extends ErrorHandlingController {
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgService.insertHtgLogs(htgLogList, crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser());
 				}
+				
 			}
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
@@ -477,6 +483,16 @@ public class EtcController extends ErrorHandlingController {
 			throw e1;
 		}
 		return b;
+	}
+	
+	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
+		HtgTimecardLog htgLog = new HtgTimecardLog();
+		htgLog.setBatchId(batchId);
+		htgLog.setTimecardHeaderId(timeCardId);
+		htgLog.setProcessStartTime(DateUtil.getFullDate());
+		htgLog.setProcessType(processType);
+		htgLog.setCreatedBy(createUser);
+		return htgLog;		
 	}
 	
 }

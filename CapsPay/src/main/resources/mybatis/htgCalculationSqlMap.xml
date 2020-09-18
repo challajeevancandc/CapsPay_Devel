@@ -1299,6 +1299,21 @@
 				 AND    Created_By = #{updateUser};
     </update>
     
+    <insert id="insertHtgLogs" parameterType="java.util.Map" useGeneratedKeys="false">
+	    INSERT INTO CapsPay.Tc_Htg_Timecard_Log 
+	        (
+	            Batch_Id, Timecard_Header_Id,
+	            Process_Type, Process_Start_Time, Created_By
+	        ) 
+	    VALUES
+	    <foreach collection="htgLogList" item="model" separator=","> 
+	        (           
+	             #{batchId}, #{timecardHeaderId}, 
+	             #{model.processType}, #{model.processStartTime}, #{updateUser}    
+	        )
+	    </foreach>
+</insert>
+    
 	
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	

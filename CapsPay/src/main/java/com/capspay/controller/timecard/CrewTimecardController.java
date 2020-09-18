@@ -27,6 +27,7 @@ import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.RecalcFringeDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
+import com.capspay.model.timecard.HtgTimecardLog;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.CrewTimecardService;
@@ -34,6 +35,7 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.DateUtil;
 
 @RestController
 public class CrewTimecardController extends ErrorHandlingController  {
@@ -94,6 +96,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
 		
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
+		List<HtgTimecardLog> htgLogList = new ArrayList<HtgTimecardLog>();
 		boolean isFirstCompute = false;
 		boolean isFringeError = false;
 		int isMinWageError = 0;
@@ -116,13 +119,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-					htgService.saveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Accur Payout Fringes");
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Accur Payout Fringes"));
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
 					if (result < 0) {
 						isFringeError = true;
 					}
 				} else {
-					htgService.saveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Calculating Fringes");
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Calculating Fringes"));
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
 					if (result < 0) {
 						isFringeError = true;
@@ -130,7 +133,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 				
 				if (result >= 0) {
-					htgService.saveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Update Fringe Paycodes");
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Update Fringe Paycodes"));
 					timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
@@ -156,10 +159,10 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-					htgService.saveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Calculating HTG Deductions");
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Calculating HTG Deductions"));
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
+					htgService.insertHtgLogs(htgLogList,crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser());
 				}
-				htgService.updateHtgLogTimecardHeader(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId(),Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()));
 			}
 			crewTimecardHeaderDto.setIsMinWageError(isMinWageError);	
 			
@@ -305,5 +308,15 @@ public class CrewTimecardController extends ErrorHandlingController  {
 
 	public void setCrewTimecardService(CrewTimecardService crewTimecardService) {
 		this.crewTimecardService = crewTimecardService;
+	}
+	
+	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
+		HtgTimecardLog htgLog = new HtgTimecardLog();
+		htgLog.setBatchId(batchId);
+		htgLog.setTimecardHeaderId(timeCardId);
+		htgLog.setProcessStartTime(DateUtil.getFullDate());
+		htgLog.setProcessType(processType);
+		htgLog.setCreatedBy(createUser);
+		return htgLog;		
 	}
 }
