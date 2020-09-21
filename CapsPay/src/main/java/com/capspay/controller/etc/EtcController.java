@@ -407,7 +407,6 @@ public class EtcController extends ErrorHandlingController {
 			if (crewTimecardHeaderDto.getWorkLocation() != null && crewTimecardHeaderDto.getWorkLocation().equals(HOMESTATE)) {
 				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
 			}
-			htgService.saveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUserId()), "Save/Update CrewTimecard From ETC");
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			
 			//Calculating Fringes

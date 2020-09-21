@@ -84,9 +84,7 @@ import com.capspay.dto.htg.HtgTimecardHeaderDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.TimecardGrossDto;
-import com.capspay.model.timecard.HtgTimecardLog;
 import com.capspay.service.htg.HtgService;
-import com.capspay.utils.DateUtil;
 
 @Transactional
 @Service
@@ -3831,23 +3829,5 @@ public class HtgServiceImpl implements HtgService
 		if (hoursPerDay.compareTo(BigDecimal.ZERO) == 0) {
 			hoursPerDay = htgDetails.getDailyMinCall();
 		}
-	}
-
-	@Override
-	public void saveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
-		HtgTimecardLog htgLog = new HtgTimecardLog();
-		htgLog.setBatchId(batchId);
-		htgLog.setTimecardHeaderId(timeCardId);
-		htgLog.setProcessStartTime(DateUtil.getFullDate());
-		htgLog.setProcessType(processType);
-		htgLog.setCreatedBy(createUser);
-		htgCalculationDao.saveHtgLog(htgLog);		
-	}
-
-	@Override
-	public void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser) throws Exception {
-		 logger.info("TimecardioServiceImpl -> updateHtgLogTimecardHeader");
-		 htgCalculationDao.updateHtgLogTimecardHeader(timecardHeaderId,batchId,updateUser);
-		
 	}
 }

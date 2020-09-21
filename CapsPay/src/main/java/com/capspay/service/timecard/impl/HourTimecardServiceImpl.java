@@ -418,7 +418,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeader.setCalcError(0);
 				}
 				timecardHeader.setCreateDatetime(new Date());
-				htgService.saveHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save Hour Timecard Header");
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -579,7 +578,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							}
 							
 							//timecardDay.setDeleted(hourTimecardGross.getDeleted());
-							htgService.saveHtgLog(timecardHeader.getBatchId(), timecardHeader.getTimecardHeaderId(), timecardHeader.getUpdateUser(), "Save Hour Timecard Day");
 							timecardDay = hourTimecardDao.saveOrUpdateTimecardDay(timecardDay);
 							timecardDayList.add(timecardDay);
 							
@@ -587,7 +585,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							//timecardDayDto.setTimecardDayId(timecardDay.getTimecardDayId());
 						}
 						// Save/update Time card Gross details
-						htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Save/update Time card Gross details");
 						if (timecardGrossDto != null) {
 							
 							Integer occupationId = null;
@@ -809,7 +806,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
 				}
 				//BeanUtils.copyProperties(timecardHeaderDto, hourTimecardDto);
-				htgService.updateHtgLogTimecardHeader(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId(), hourTimecardDto.getUpdateUser());
 			}
 			return hourTimecardDto;
 		} catch (Exception e) {

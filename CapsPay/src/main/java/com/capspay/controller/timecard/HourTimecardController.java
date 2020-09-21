@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
@@ -30,7 +29,6 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 
 @RestController
@@ -130,9 +128,7 @@ public class HourTimecardController extends ErrorHandlingController {
 			}
 			
 			hourTimecardDto = hourTimecardService.saveOrUpdateHourTimecard(hourTimecardDto);
-			htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Update Timecard Day");
 			hourTimecardService.updateTimecardDay(hourTimecardDto.getTimecardHeaderId());
-			htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Update Timecard Day Occupation");
 			hourTimecardService.updateTimecardDayOccupation(hourTimecardDto.getTimecardHeaderId());
 			
 			if (homeStateDto != null && homeStateDto.getErrorMessage() != null) {
@@ -165,7 +161,6 @@ public class HourTimecardController extends ErrorHandlingController {
 				 Boolean calculateEmployeeFringes = hourTimecardDto.getIsEnableFringes() == 1 ? false : true;
 				//Calculating Fringes
 				if (hourTimecardDto.getBatchType() == "ACCR-PAYOUT") {
-					htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Accur Payout Fringes");
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, false);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
@@ -173,7 +168,6 @@ public class HourTimecardController extends ErrorHandlingController {
 						hourTimecardDto.setFringeStatus("fringeWarnings");
 					}
 				} else {
-					htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Calculate Timecard Fringes");
 					result = fringeService.calculateTimeCardFringes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), calculateEmployeeFringes, true);
 					if (result < 0) {
 						hourTimecardDto.setFringeStatus("fringeError");
@@ -183,13 +177,11 @@ public class HourTimecardController extends ErrorHandlingController {
 				}
 				
 				if (result >= 0) {
-					htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Update PayCodes");
 					timecardIoService.updatePayCodes(hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getBatchId());
 				}
 				// update sick time hours for previous tc, if 1 pay unit on same date
 				/*timecardIoService.updateSickTimeHours(hourTimecardDto.getTimecardHeaderId());*/
 				// Calculating Deductions
-				htgService.saveHtgLog(hourTimecardDto.getBatchId(), hourTimecardDto.getTimecardHeaderId(), hourTimecardDto.getUpdateUser(), "Calculating Htg Deductions");
 				String error = htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 				if ((error != null && !error.isEmpty())) {
 					hourTimecardDto.setMessage(error);

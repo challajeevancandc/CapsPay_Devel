@@ -225,7 +225,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 		}
 		timecardHeader.setCalcError(crewTimecardDto.getIsCalcError());
-		htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Header");
 		timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 		
 		if (timecardHeader.getCalcError() == 1 && crewTimecardDto.getIsClientUser() == 1 && crewTimecardDto.getIsMinWageError() == 0) {
@@ -259,7 +258,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			if (timecardHeaderTrackingKeys.getTimecardHeaderTkId() == null || timecardHeaderTrackingKeys.getTimecardHeaderTkId() == 0) {
 				timecardHeaderTrackingKeys.setTimecardHeaderTkId(null);
 			}
-			htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Header Tracking Keys");
 			timecardHeaderTrackingKeys = timecardDao.saveOrUpdateTimecardHeaderTrackingkeys(timecardHeaderTrackingKeys);
 		}
 
@@ -420,7 +418,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 					timecardDay.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 				}
 
-				htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Day");
 
 				timecardDay = timecardDao.saveOrUpdateTimecardDay(timecardDay);
 				numberOfTimeCards = numberOfTimeCards + 1;
@@ -673,7 +670,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
-				    		htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Gross "+tcg.getPayTypeCode()+" Pay Type");
 				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
 				    		tcgDto.setTimecardGrossId(tcg.getTimecardGrossId());
 							totalEmployeeGross = totalEmployeeGross.add(tcg.getGross());
@@ -690,7 +686,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				TimecardDay timecardDay = getEntityById(TimecardDay.class, timecardDayDto.getTimecardDayId());
 				timecardDay.setDeleted(1);
 				timecardDay.setUpdateUser(timecardDayDto.getUpdatedBy());
-				htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Day");
 				timecardDao.saveOrUpdateTimecardDay(timecardDay);
 			}
 		}
@@ -712,7 +707,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDeductionDto.getTimecardHeaderId() == null || timecardDeductionDto.getTimecardHeaderId() == 0) {
 					timecardDeductionDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
 				}
-				htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Deduction");
 				deductionService.saveOrUpdateTimecardDeduction(timecardDeductionDto);
 			}
 		}
@@ -783,7 +777,6 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (expense.getPayTypeId() == null || expense.getProjectLocationId() == 0) {
 					expense.setPayTypeId(null);
 				}
-				htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Save Timecard Expense");
 				expense = expenseDao.saveOrUpdateExpense(expense);
 				expenseDto.setTimecardExpenseId(expense.getTimecardExpenseId());
 				if(isNewTimeCard) {
