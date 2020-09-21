@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.TCWorkStatusComboDto;
 import com.capspay.dto.combo.UnionComboDto;
-import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.OneDaySagHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
@@ -32,7 +31,6 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.DateUtil;
 
 @RestController
 public class OneDaySagTimecardController extends ErrorHandlingController {
@@ -96,11 +94,9 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		boolean isFringeError = false;
 		try {
 			oneDaySagHeaderDto = this.encodeClass(OneDaySagHeaderDto.class, oneDaySagHeaderDto);
-			htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Save/Update 1DSAG Timecard");
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 			
 			if (oneDaySagHeaderDto != null) {
-				htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Update Paycodes");
 				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 				// update sick time hours for previous tc, if 1 pay unit on same date
 				/*timecardIoService.updateSickTimeHours(oneDaySagHeaderDto.getTimecardHeaderId());*/
@@ -108,13 +104,11 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Accur Payout Fringes");
 						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
-						htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Calculate Fringes");
 						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
 						if (result < 0) {
 							
@@ -123,22 +117,18 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					}
 					
 					if (result >= 0) {
-						htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Update Fringe Paycodes");
 						timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 					}
 					
 					// Calculate Deductions
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
-					htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Calculate HTG Deductions");
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 					if (isFringeError) {
 						oneDaySagHeaderDto.setFringeStatus("fringeError");
 					}
-					htgService.saveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Get Pay Details");
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 				}
-				htgService.updateHtgLogTimecardHeader(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
 			}
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {

@@ -22,8 +22,6 @@ import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
-import com.capspay.model.gtn.GtnInvoiceLog;
-import com.capspay.model.timecard.HtgTimecardLog;
 
 public interface HtgCalculationDao {
 	HtgCdRule getCdRule(Map<String, Object> params);
@@ -93,7 +91,4 @@ public interface HtgCalculationDao {
 			String startOfWeek);
 	
 	HtgSohRule getSohRule(Map<String, Object> params);
-	void saveHtgLog(HtgTimecardLog htgLog);
-
-	void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser);
 }

@@ -17,8 +17,4 @@ public interface HtgService {
 
 	void applyHtgRules(HtgTimecardHeaderDto tch, HtgTimecardDayDto timecardDay, CrewTimeCardHtgDetails htgDetails,
 			HtgOtRule otRule, HtgMpRule mpRule, HtgNpRule npRule, HtgCodRule codRule, int dayIndex) throws Exception;
-	
-	void saveHtgLog(Long batchId, Long timeCardId, Integer updateUser, String processType);
-
-	void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser) throws Exception;
 }

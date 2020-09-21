@@ -14,7 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
-import com.capspay.dao.gtn.impl.GtnCalculationDaoImpl;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
@@ -34,7 +33,6 @@ import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
-import com.capspay.model.timecard.HtgTimecardLog;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
@@ -233,21 +231,5 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	@Override
 	public HtgSohRule getSohRule(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRule", params);
-	}
-
-	@Override
-	public void saveHtgLog(HtgTimecardLog htgLog) {
-		entityManager.merge(htgLog);
-	}
-
-	@Override
-	public void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser) {
-		logger.info("HtgCalculationDaoImpl -> updateHtgLogTimecardHeader");
-		Map<String, Object> params  = new HashMap<String, Object>();
-		params.put("timecardHeaderId", timecardHeaderId);
-		params.put("batchId", batchId);
-		params.put("updateUser", updateUser);
-		this.sessionTemplate.update("htgCalculationSqlMap.updateHtgLogTimecardHeader", params);
-		
 	}
 }
