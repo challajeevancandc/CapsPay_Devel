@@ -13,7 +13,7 @@
 		        t1.updated_on AS updateDatetime,
 		        t5.user_id AS userId,
 		        t1.coordinator_type AS coordinatorType,
-		        ofc.Office_Abrev AS coordinatorOffice
+		        ISNULL(ofc.Office_Abrev,'') AS coordinatorOffice
 		FROM    capspay.cl_client_coordinators t1
 		        INNER JOIN capspay.sys_security_user t2 ON t1.coordinator_user_id = t2.security_user_id
 		                                                  AND t2.is_deleted = 0
@@ -21,7 +21,7 @@
 		        INNER JOIN capspay.cl_client t3 ON t1.client_id = t3.client_id
 		                                           AND t3.is_deleted = 0
 		                                           AND t1.is_deleted = 0
-		        INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = t2.Office_Id 
+		        LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = t2.Office_Id 
 		        									AND ofc.Is_Deleted = 0
 		WHERE   t3.client_id = #{clientId};
    </select>
