@@ -168,6 +168,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeCorporation', {
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
+					forceSelection : true,
 					fieldLabel : 'Country',
 					labelWidth : 60,
 					valueField : 'iso',

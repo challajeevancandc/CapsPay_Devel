@@ -1319,6 +1319,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					var eorEmployeeCorpRecord = Ext.create('CapsPay.model.eor.EorEmployeeCorporation', {});
 					Ext.apply(eorEmployeeCorpRecord.data, result[0]);
 					var stateCorpStore = me.getStore('stateComboCorpList');
+					if (Ext.isEmpty(eorEmployeeCorpRecord.data.country) && !Ext.isEmpty(eorEmployeeCorpRecord.data.state)) {
+						var recordIndex = stateCorpStore.findExact('state', eorEmployeeCorpRecord.data.state);
+						if (recordIndex >= 0) {
+							eorEmployeeCorpRecord.set('country',stateCorpStore.getAt(recordIndex).get('iso'));
+						}
+					}
 					stateCorpStore.filter('iso', eorEmployeeCorpRecord.get('country'));
 					me.lookupReference('eorEmployeeCorporationForm').loadRecord(eorEmployeeCorpRecord);
 					me.lookupReference('dspCurrentCorporation').setValue(eorEmployeeCorpRecord.get('corpName'));
@@ -1848,7 +1854,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			Helper.showMessage('Corporation Data Error', 'State must not be blank.', null, Ext.MessageBox.ERROR);
 			cmbEorCorpState.focus();
 			return false;
-		}
+		}		
 		if (me.lookupReference('sameAsMailingAddress').getValue() == 1 && me.lookupReference('isMailingActive').getValue() == 0) {
 			Helper.showMessage('Info', 'Mailing Address cannot be inactivated when Corp tab is using "Same as Mailing Address"', null, Ext.MessageBox.INFO);
 			return false;
