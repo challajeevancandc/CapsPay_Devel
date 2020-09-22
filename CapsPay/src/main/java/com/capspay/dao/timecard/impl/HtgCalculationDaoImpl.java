@@ -35,7 +35,6 @@ import com.capspay.dto.htg.HtgStateMinimumWage;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.model.timecard.HtgTimecardLog;
-import com.capspay.utils.DateUtil;
 
 @Repository
 public class HtgCalculationDaoImpl implements HtgCalculationDao {
@@ -237,12 +236,18 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	}
 
 	@Override
-	public void insertHtgLogs(List<HtgTimecardLog> htgLogList,Long batchId,Long timecardHeaderId,Integer updateUser) {
+	public void saveHtgLog(HtgTimecardLog htgLog) {
+		entityManager.merge(htgLog);
+	}
+
+	@Override
+	public void updateHtgLogTimecardHeader(Long timecardHeaderId, Long batchId, Integer updateUser) {
+		logger.info("HtgCalculationDaoImpl -> updateHtgLogTimecardHeader");
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("timecardHeaderId", timecardHeaderId);
 		params.put("batchId", batchId);
 		params.put("updateUser", updateUser);
-		params.put("htgLogList", htgLogList);
-		sessionTemplate.insert("htgCalculationSqlMap.insertHtgLogs", params);
+		this.sessionTemplate.update("htgCalculationSqlMap.updateHtgLogTimecardHeader", params);
+		
 	}
 }

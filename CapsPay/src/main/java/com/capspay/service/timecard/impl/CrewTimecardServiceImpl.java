@@ -45,7 +45,6 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.setup.Contract;
-import com.capspay.model.timecard.HtgTimecardLog;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
@@ -428,7 +427,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public CrewTimecardHeaderDto saveOrUpdateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
 		logger.info("CrewTimecardServiceImpl -> saveOrUpdateCrewTimecard");
-		List<HtgTimecardLog> htgLogList = new ArrayList<HtgTimecardLog>();
 		crewTimecardDto.setIsSucces(1);
 		HomeStateDto homeStateDto = new HomeStateDto();
 		try {
@@ -460,7 +458,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			throw e;
 		}
 		
-		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto,htgLogList);
+		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 		
 		// Save time card details if everything okay.
 		if (crewTimecardDto.getIsSucces() == 1) {
@@ -469,26 +467,26 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			// Insert Or Update ClientEmployee - Assign clientEmployeeId
 			if (crewTimecardDto.getEmployeeId() == null || crewTimecardDto.getEmployeeId() <= 0) {
 				// First time card for this client - create client employee, project employee and occupation
-				htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Create Client and project employee and occupation"));
+				htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Create Client and project employee and occupation");
 				timecardIoService.saveClientAndProjectEmployee(crewTimecardDto);				
 			} else {
-				htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Verify Client Employee is Already Exist"));
+				htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Verify Client Employee is Already Exist");
 				// Client employee is already exists. Verify project employee for this contract, union and schedule occupation
 				timecardIoService.verifyAndCreateProjectEmployee(crewTimecardDto);
 			}
 			
 			// Delete existing Gross lines and TK values		
 			if (crewTimecardDto.getTimecardHeaderId() != null && crewTimecardDto.getTimecardHeaderId() > 0) {
-				htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Delete Existing Gross Lines"));
+				htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Delete Existing Gross Lines");
 				timecardIoService.deleteTimecardGross(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
 			}
 			
 			// Save time card header, day and gross information
 			boolean isExempt = crewTimeCardHtgDetails.getIsExemptIndicator() == 1;
 			crewTimecardDto.setSumToTotal(crewTimeCardHtgDetails.getSumToTotal());
-			timecardIoService.saveTimecard(crewTimecardDto, isExempt, crewTimeCardHtgDetails.getIsShowDailyRate() == 1, crewTimeCardHtgDetails.getIsPaidFullWeek() == 1, htgLogList);
+			timecardIoService.saveTimecard(crewTimecardDto, isExempt, crewTimeCardHtgDetails.getIsShowDailyRate() == 1, crewTimeCardHtgDetails.getIsPaidFullWeek() == 1);
 			// update pay codes from payment type mapping setup
-			htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Update Paycodes"));
+			htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Update Paycodes");
 			timecardIoService.updatePayCodes(crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getBatchId());
 			// update sick time hours for previous tc, if 1 pay unit on same date
 			/*timecardIoService.updateSickTimeHours(crewTimecardDto.getTimecardHeaderId());*/
@@ -524,7 +522,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		if (homeStateDto != null && homeStateDto.getIsError() == 1 && crewTimecardDto.getIsSucces() == 1) {
-			htgLogList.add(prepareSaveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Insert HomeState Messages"));
+			htgService.saveHtgLog(crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser(), "Insert HomeState Messages");
 			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
 			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
@@ -550,7 +548,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
-		htgService.insertHtgLogs(htgLogList,crewTimecardDto.getBatchId(), crewTimecardDto.getTimecardHeaderId(), crewTimecardDto.getUpdateUser());
 		return crewTimecardDto;
 	}
 	
@@ -1248,7 +1245,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,List<HtgTimecardLog> htgLogList) throws Exception {
+	public CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws Exception {
 		
 		// Fix null values for BigDecimal
 		resetNullsForTcHeader(tch);
@@ -1267,7 +1264,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardMessageDao.deleteTimecardMessage(params);	
 		}
 		
-		htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Assign Contract and Schedule Information"));
+		htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Assign Contract and Schedule Information");
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
 		
 		// Load holiday details
@@ -1276,7 +1273,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (tch.getIsSucces() == 0) {
 			return null;
 		}
-		htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Load Special Rule Details"));
+		htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Load Special Rule Details");
 		//Load special rule details
 		HtgSpecialRuleDto htgSpecialRuleDto = htgCalculationDao.getHtgSpecialRules(tch.getBatchId());
 
@@ -1385,11 +1382,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
-			htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Process Exempt Timecard"));
+			htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Process Exempt Timecard");
 			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);
 		} else {
-			htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Process Exempt Timecard"));
-			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails,htgLogList);
+			htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), Integer.valueOf(tch.getUpdateUser()), "Process NonExempt Timecard");
+			timecardComputeService.processNonExemptTimecard(tch, crewTimeCardHtgDetails);
 		}
 		return crewTimeCardHtgDetails;
 	}
@@ -2063,15 +2060,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 
 	public void setTimecardMessageDao(TimecardMessageDao timecardMessageDao) {
 		this.timecardMessageDao = timecardMessageDao;
-	}
-	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
-		HtgTimecardLog htgLog = new HtgTimecardLog();
-		htgLog.setBatchId(batchId);
-		htgLog.setTimecardHeaderId(timeCardId);
-		htgLog.setProcessStartTime(DateUtil.getFullDate());
-		htgLog.setProcessType(processType);
-		htgLog.setCreatedBy(createUser);
-		return htgLog;		
 	}
 
 }

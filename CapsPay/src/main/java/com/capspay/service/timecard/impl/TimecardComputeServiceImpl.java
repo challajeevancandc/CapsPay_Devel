@@ -84,7 +84,6 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.model.rules.SOHRule;
 import com.capspay.model.system.PayTypeMapping;
-import com.capspay.model.timecard.HtgTimecardLog;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.TimecardComputeService;
 import com.capspay.utils.ApplicationConstants;
@@ -275,7 +274,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 
 	@Override
-	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, List<HtgTimecardLog> htgLogList) throws ParseException, IllegalAccessException, InvocationTargetException {
+	public void processNonExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) throws ParseException, IllegalAccessException, InvocationTargetException {
 
 //		int firstDayOfTimecard = 1;
 		int dayNumber = 1;
@@ -574,15 +573,15 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 				
 				// Load minimum Call set up
-				htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load Minimum Call"));
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load Minimum Call");
 				getMinCallHours(tch, htgDetails, tcd);
 
 				// Load MP rule
-				htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load MP Rule"));
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load MP Rule");
 				htgDetails.getMpRules().put(tcd.getGridDate(), loadMpRuleDetails(tch, htgDetails, tcd));
 
 				// Load NP rule
-				htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load NP Rule"));
+				htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load NP Rule");
 				if ((TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus())
 						|| TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus()))
 						&& (tcd.getTimeIn().compareTo(BigDecimal.ZERO) > 0
@@ -664,7 +663,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							|| cdRule.getPayCode().equals(PAY_CODE_FLATG)
 							|| cdRule.getPayCode().equals(PAY_CODE_HALF)
 							|| cdRule.getPayCode().equals(PAY_CODE_WORKG))) {
-					htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load OT Rule"));
+					htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Load OT Rule");
 					HtgOtRule tempOtRule = htgCalculationDao.getOtRuleByRuleForDay1to5(otRule.getOtRuleHeaderId());
 					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
@@ -702,8 +701,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// Need to Pro-rate Weekly Guarantee and "1.5X After" hours
 		// TODO: 7154
-		htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Start HTG Service"));
-		HtgTimecardHeaderDto HtgTimecardHeaderDto = startHtgService(tch, htgDetails,htgLogList);
+		htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Start HTG Service");
+		HtgTimecardHeaderDto HtgTimecardHeaderDto = startHtgService(tch, htgDetails);
 		
 		
 		
@@ -723,7 +722,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						&& (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())
 								|| TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()))
 						&& tcd.getForceAlreadyProcessed() == 0) {
-					htgLogList.add(prepareSaveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Checking Rest Violations"));
+					htgService.saveHtgLog(tch.getBatchId(), tch.getTimecardHeaderId(), tch.getUpdateUser(), "Checking Rest Violations");
 					checkForRestViolations(htgDetails, tch, tcd, i);
 				}
 
@@ -788,7 +787,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		// Check for overlapping time cards.
 	}
 	
-	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails, List<HtgTimecardLog> htgLogList) {
+	private HtgTimecardHeaderDto startHtgService(CrewTimecardHeaderDto originalTch, CrewTimeCardHtgDetails htgDetails) {
 		HtgTimecardHeaderDto tch  = new HtgTimecardHeaderDto();
 		
 		int timecardDayCount = 0;
@@ -959,11 +958,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							}
 							
 							// Set Hourly Pay Rate for Week based on Days 1 - 5 Grid
-							htgLogList.add(prepareSaveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Calculate Hourly Payrate"));
-							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i,htgLogList);
+							htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Calculate Hourly Payrate");
+							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
 						}
 						//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
-						htgLogList.add(prepareSaveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Apply HTG Rules"));
+						htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Apply HTG Rules");
 						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
 						
 						if (originalTch.getTimecardTypeId() != null && originalTch.getTimecardTypeId().equals(1)) {
@@ -1049,7 +1048,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						if(actualPay.compareTo(calculatedPay) < 0) {
 							// use actual pay
 							//use calculated Pay
-							htgLogList.add(prepareSaveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "SOH Rule Apply"));
+							htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "SOH Rule Apply");
 							isSOHApplied = true;
 							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
 							tcg.setMp1Units(0);
@@ -1186,7 +1185,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		return tch;
 	}
 
-	private void calculateHourlyPayRateForWeek(CrewTimecardHeaderDto originalTch, HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, int i, List<HtgTimecardLog> htgLogList) {
+	private void calculateHourlyPayRateForWeek(CrewTimecardHeaderDto originalTch, HtgTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, HtgTimecardDayDto tcd, HtgOtRule otRule, HtgCdRule cdRule, int i) {
 		BigDecimal savedRegHours = BigDecimal.ZERO;
 		BigDecimal regHours = BigDecimal.ZERO;
 		BigDecimal meal1Time = BigDecimal.ZERO;
@@ -1538,7 +1537,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					
 				}
 				// Load Minimum Wages
-				htgLogList.add(prepareSaveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Load Minimum Wages"));
+				htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "Load Minimum Wages");
 				String workState = StringUtils.isBlank(timecardDay.getWorkState()) ? originalTch.getWorkState() : timecardDay.getWorkState();
 				Integer workLocationId = timecardDay.getLocationId() == null || timecardDay.getLocationId() < 1 ? originalTch.getLocationId() : timecardDay.getLocationId();
 				
@@ -3492,14 +3491,5 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 	public void setHtgService(HtgService htgService) {
 		this.htgService = htgService;
-	}
-	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
-		HtgTimecardLog htgLog = new HtgTimecardLog();
-		htgLog.setBatchId(batchId);
-		htgLog.setTimecardHeaderId(timeCardId);
-		htgLog.setProcessStartTime(DateUtil.getFullDate());
-		htgLog.setProcessType(processType);
-		htgLog.setCreatedBy(createUser);
-		return htgLog;		
 	}
 }

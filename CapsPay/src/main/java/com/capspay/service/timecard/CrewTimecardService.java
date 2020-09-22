@@ -11,7 +11,6 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
-import com.capspay.model.timecard.HtgTimecardLog;
 
 public interface CrewTimecardService {
 
@@ -37,7 +36,7 @@ public interface CrewTimecardService {
 	
 	CrewTimeCardHtgDetails assignContractAndScheduleInformation(CrewTimeCardHtgDetails crewTimeCardHtgDetails, CrewTimecardHeaderDto tch) throws Exception;
 	
-	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch,List<HtgTimecardLog> htgLogList) throws Exception;
+	CrewTimeCardHtgDetails computeTimecard(CrewTimecardHeaderDto tch) throws Exception;
 	
 	List<BatchDefaultDto> getBatchDefaultList(Long batchId, Integer occupationId);
 	
