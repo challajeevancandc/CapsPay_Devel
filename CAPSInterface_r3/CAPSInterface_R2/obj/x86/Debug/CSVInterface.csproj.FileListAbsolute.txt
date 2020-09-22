@@ -1,9 +1,0 @@
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\bin\x86\Debug\CAPSCSVInterface.exe.config
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CAPSCSVInterface.BarryPerftype.resources
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CAPSCSVInterface.BarryFialkCostcode.resources
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CAPSCSVInterface.frmManualInterface.resources
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CAPSCSVInterface.frmResults.resources
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CAPSCSVInterface.frmMultipleWorksheets.resources
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CAPSCSVInterface.PickList.resources
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CAPSCSVInterface.Properties.Resources.resources
-C:\Users\dbilka\Documents\Visual Studio 2010\Projects\CAPSInterface_r3\CAPSInterface_R2\obj\x86\Debug\CSVInterface.csproj.GenerateResource.Cache
