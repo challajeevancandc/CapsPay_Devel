@@ -27,7 +27,7 @@ public class GTNSQSConsumer {
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
 		messageConsumer.setMessageListener(new JMSMessageListener(consumerProcessService, queueLogDao));
 		connection.start();
-		Thread.sleep(10000);
+		Thread.sleep(2000);
 	}
 	public void destroy() throws JMSException {
 		connection.close();
