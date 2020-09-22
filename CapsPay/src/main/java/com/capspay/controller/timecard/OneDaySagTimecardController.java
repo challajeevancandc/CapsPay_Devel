@@ -33,7 +33,6 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.OneDaySagTimecardService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 @RestController
@@ -99,11 +98,11 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		boolean isFringeError = false;
 		try {
 			oneDaySagHeaderDto = this.encodeClass(OneDaySagHeaderDto.class, oneDaySagHeaderDto);
-			htgLogList.add(CommonUtil.prepareHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Save/Update 1DSAG Timecard"));
+			htgLogList.add(prepareSaveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Save/Update 1DSAG Timecard"));
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 			
 			if (oneDaySagHeaderDto != null) {
-				htgLogList.add(CommonUtil.prepareHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Update Paycodes"));
+				htgLogList.add(prepareSaveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Update Paycodes"));
 				timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 				// update sick time hours for previous tc, if 1 pay unit on same date
 				/*timecardIoService.updateSickTimeHours(oneDaySagHeaderDto.getTimecardHeaderId());*/
@@ -111,13 +110,13 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 				if (oneDaySagHeaderDto.getTimecardHeaderId() != null && oneDaySagHeaderDto.getTimecardHeaderId() > 0) {
 					// Calculate Fringes
 					if (oneDaySagHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-						htgLogList.add(CommonUtil.prepareHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Accur Payout Fringes"));
+						htgLogList.add(prepareSaveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Accur Payout Fringes"));
 						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, false);
 						if (result < 0) {
 							isFringeError = true;
 						}
 					} else {
-						htgLogList.add(CommonUtil.prepareHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Calculate Fringes"));
+						htgLogList.add(prepareSaveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Calculate Fringes"));
 						result = fringeService.calculateTimeCardFringes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), true, true);
 						if (result < 0) {
 							
@@ -126,19 +125,19 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 					}
 					
 					if (result >= 0) {
-						htgLogList.add(CommonUtil.prepareHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Update Fringe Paycodes"));
+						htgLogList.add(prepareSaveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Update Fringe Paycodes"));
 						timecardIoService.updatePayCodes(oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getBatchId());
 					}
 					
 					// Calculate Deductions
 					BeanUtils.copyProperties(hourTimecardDto, oneDaySagHeaderDto);
 					hourTimecardDto.setTotalGross(oneDaySagHeaderDto.getTotalEmployeeGross());
-					htgLogList.add(CommonUtil.prepareHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Calculate HTG Deductions"));
+					htgLogList.add(prepareSaveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Calculate HTG Deductions"));
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 					if (isFringeError) {
 						oneDaySagHeaderDto.setFringeStatus("fringeError");
 					}
-					htgLogList.add(CommonUtil.prepareHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Get Pay Details"));
+					htgLogList.add(prepareSaveHtgLog(oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser(), "Get Pay Details"));
 					oneDaySagHeaderDto.setTotalList(oneDaySagTimecardService.getPayDetails(oneDaySagHeaderDto.getTimecardHeaderId()));
 					htgService.insertHtgLogs(htgLogList,oneDaySagHeaderDto.getBatchId(), oneDaySagHeaderDto.getTimecardHeaderId(), oneDaySagHeaderDto.getUpdateUser());
 				}
@@ -177,5 +176,13 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	public void setOneDaySagTimecardService(OneDaySagTimecardService oneDaySagTimecardService) {
 		this.oneDaySagTimecardService = oneDaySagTimecardService;
 	}
-
+	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
+		HtgTimecardLog htgLog = new HtgTimecardLog();
+		htgLog.setBatchId(batchId);
+		htgLog.setTimecardHeaderId(timeCardId);
+		htgLog.setProcessStartTime(DateUtil.getFullDate());
+		htgLog.setProcessType(processType);
+		htgLog.setCreatedBy(createUser);
+		return htgLog;		
+	}
 }

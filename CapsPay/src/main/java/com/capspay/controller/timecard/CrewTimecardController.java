@@ -35,7 +35,6 @@ import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 @RestController
@@ -120,13 +119,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			//Calculating Fringes
 			if (crewTimecardHeaderDto.getTimecardHeaderId() != null && crewTimecardHeaderDto.getIsSucces() == 1) {
 				if (crewTimecardHeaderDto.getBatchType() == "ACCR-PAYOUT") {
-					htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Accur Payout Fringes"));
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Accur Payout Fringes"));
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, false);
 					if (result < 0) {
 						isFringeError = true;
 					}
 				} else {
-					htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Calculating Fringes"));
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUpdateUser()), "Calculating Fringes"));
 					result = fringeService.calculateTimeCardFringes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), true, true);
 					if (result < 0) {
 						isFringeError = true;
@@ -134,7 +133,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				}
 				
 				if (result >= 0) {
-					htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Update Fringe Paycodes"));
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Update Fringe Paycodes"));
 					timecardIoService.updatePayCodes(crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getBatchId());
 				}
 				int isSuccess = crewTimecardHeaderDto.getIsSucces();
@@ -160,7 +159,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 					BeanUtils.copyProperties(hourTimecardDto, crewTimecardHeaderDto);
 					hourTimecardDto.setCalcError(crewTimecardHeaderDto.getIsCalcError());
 					hourTimecardDto.setTotalGross(crewTimecardHeaderDto.getTotalEmployeeGross());
-					htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Calculating HTG Deductions"));
+					htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser(), "Calculating HTG Deductions"));
 					htgDeductionService.calculateHtgDeductions(hourTimecardDto);
 					htgService.insertHtgLogs(htgLogList,crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), crewTimecardHeaderDto.getUpdateUser());
 				}
@@ -309,5 +308,15 @@ public class CrewTimecardController extends ErrorHandlingController  {
 
 	public void setCrewTimecardService(CrewTimecardService crewTimecardService) {
 		this.crewTimecardService = crewTimecardService;
+	}
+	
+	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
+		HtgTimecardLog htgLog = new HtgTimecardLog();
+		htgLog.setBatchId(batchId);
+		htgLog.setTimecardHeaderId(timeCardId);
+		htgLog.setProcessStartTime(DateUtil.getFullDate());
+		htgLog.setProcessType(processType);
+		htgLog.setCreatedBy(createUser);
+		return htgLog;		
 	}
 }

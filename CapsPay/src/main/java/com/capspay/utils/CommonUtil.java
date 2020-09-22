@@ -4,7 +4,6 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import com.capspay.model.timecard.HtgTimecardLog;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -61,16 +60,6 @@ public class CommonUtil {
 	
 	public static String convertObjectToStr(Object obj) throws JsonProcessingException {
 		return mapper.writeValueAsString(obj);
-	}
-	
-	public static HtgTimecardLog prepareHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
-		HtgTimecardLog htgLog = new HtgTimecardLog();
-		htgLog.setBatchId(batchId);
-		htgLog.setTimecardHeaderId(timeCardId);
-		htgLog.setProcessStartTime(DateUtil.getFullDate());
-		htgLog.setProcessType(processType);
-		htgLog.setCreatedBy(createUser);
-		return htgLog;		
 	}
 
 }

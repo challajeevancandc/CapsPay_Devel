@@ -46,7 +46,6 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.symmetry.ste.STEException;
 
@@ -412,7 +411,7 @@ public class EtcController extends ErrorHandlingController {
 			if (crewTimecardHeaderDto.getWorkLocation() != null && crewTimecardHeaderDto.getWorkLocation().equals(HOMESTATE)) {
 				crewTimecardHeaderDto.setLocationCode(HOMESTATE);
 			}
-			htgLogList.add(CommonUtil.prepareHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUserId()), "Save/Update CrewTimecard From ETC"));
+			htgLogList.add(prepareSaveHtgLog(crewTimecardHeaderDto.getBatchId(), crewTimecardHeaderDto.getTimecardHeaderId(), Integer.valueOf(crewTimecardHeaderDto.getUserId()), "Save/Update CrewTimecard From ETC"));
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			
 			//Calculating Fringes
@@ -484,6 +483,16 @@ public class EtcController extends ErrorHandlingController {
 			throw e1;
 		}
 		return b;
+	}
+	
+	private HtgTimecardLog prepareSaveHtgLog(Long batchId, Long timeCardId, Integer createUser, String processType) {
+		HtgTimecardLog htgLog = new HtgTimecardLog();
+		htgLog.setBatchId(batchId);
+		htgLog.setTimecardHeaderId(timeCardId);
+		htgLog.setProcessStartTime(DateUtil.getFullDate());
+		htgLog.setProcessType(processType);
+		htgLog.setCreatedBy(createUser);
+		return htgLog;		
 	}
 	
 }
