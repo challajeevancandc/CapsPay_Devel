@@ -61,8 +61,8 @@ AS
 			                     AND ig.Is_Deleted = 0
 			              ORDER  BY Concat(', ', cl.Client_Name)
 			              FOR XML PATH('')), 1, 1, '') AS clientName,
-			              COUNT(cl.Client_Name) clientCount,
-						  COUNT(proj.Proj_Name) projCount
+			              COUNT(DISTINCT cl.Client_Name) clientCount,
+						  COUNT(DISTINCT proj.Proj_Name) projCount
 							FROM   CapsPay.Pr_Invoice_Group ig
 			                     INNER JOIN CapsPay.Pr_Invoice inv
 			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
