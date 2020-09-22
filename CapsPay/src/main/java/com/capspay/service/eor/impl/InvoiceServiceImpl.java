@@ -221,16 +221,16 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					else {
 						subject = "Funds Received for invoice group " + invoiceGroupId + " through AR";
 					}
-					message.append(" Funds Received for invoice group " ).append( invoiceGroupId ) .append(" through AR which was processed in " );
+					message.append("Funds Received for invoice group " ).append( invoiceGroupId ) .append(" through AR which was processed in " );
 					if (coordinator.getProjCount() != null && coordinator.getProjCount() > 1) {
-						message.append(" Projects ").append(coordinator.getProjName());
+						message.append(" Projects: ").append(coordinator.getProjName());
 					} else {
-						message.append(" Project ").append(coordinator.getProjName());
+						message.append(" Project: ").append(coordinator.getProjName());
 					}
 					if (coordinator.getClientCount() != null && coordinator.getClientCount() > 1) {
-						message.append(" under Clients ").append(coordinator.getClientName());
+						message.append(" under Clients: ").append(coordinator.getClientName());
 					} else {
-						message.append(" under Client ").append(coordinator.getClientName());
+						message.append(" under Client: ").append(coordinator.getClientName());
 					}
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 				}
