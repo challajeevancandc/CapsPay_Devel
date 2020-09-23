@@ -37,8 +37,6 @@ import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
-import com.capspay.queue.CommonProducer;
-import com.capspay.queue.Priority;
 import com.capspay.service.login.LoginService;
 import com.capspay.service.security.UserService;
 import com.capspay.utils.AES;

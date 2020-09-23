@@ -84,6 +84,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 
 	@Autowired
+	@Lazy
 	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
 	
