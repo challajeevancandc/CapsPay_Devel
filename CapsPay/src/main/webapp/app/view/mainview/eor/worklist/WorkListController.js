@@ -558,7 +558,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	afterWorkListRender : function () {
 		var me = this;
 		var defaultViewBtn = me.lookupReference('defaultPageViewRef'),
-			saveViewBtn = me.lookupReference('savePageViewRef');
+			saveViewBtn = me.lookupReference('savePageViewRef'),
+			grid = me.lookupReference('workListGrid');
 		defaultViewBtn.disable();
 		saveViewBtn.disable();
 		me.defaultGridColumnView = me.getColumnsViewOrder();
@@ -567,47 +568,47 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		var paramsObject = {
 			eorId : Helper.getEorId(),
 			updateUser :  Helper.getLoginUserId(),
-			pageViewType : me.lookupReference('workListGrid').getReference(),
+			pageViewType : grid.getReference(),
 			isDefault : 1
 		};
 		
-		UserPreferencePageView.getUserPreferenceGridColumns(me.lookupReference('workListGrid'), pageViewId, updateCount, paramsObject, saveViewBtn, defaultViewBtn);
+		UserPreferencePageView.getUserPreferenceGridColumns(grid, pageViewId, updateCount, paramsObject, saveViewBtn, defaultViewBtn);
 	},
 	
 	getColumnsViewOrder : function() {
 		var me = this;
-		var grid = me.lookupReference('workListGrid');
+		var gridCol = me.lookupReference('workListGrid').getColumns();
         var parentColumns = [];
 
-		for (var i = 0; i < grid.columns.length; i++) {
+        for (var i = 0; i < gridCol.length; i++) {
 			var colConfig = {
-				DataIndex : grid.columns[i].dataIndex,
-				DisplayOrder : grid.columns[i].fullColumnIndex + 1,
-				Width : grid.columns[i].width ? grid.columns[i].width : undefined,
-				Name : grid.columns[i].dataIndex,
-				Hidden : grid.columns[i].hidden
+				dataIndex : gridCol[i].dataIndex,
+				width : gridCol[i].width ? gridCol[i].width : undefined,
+				text : gridCol[i].text,
+				hidden : gridCol[i].hidden
 			};
 			parentColumns.push(colConfig);
 		}
 		
 		var recordToInsertOrUpdate = {
-            ColumnOrder : parentColumns  
+            ColumnsOrder : parentColumns  
         };
-		return JSON.stringify(recordToInsertOrUpdate);
+		return Ext.encode(recordToInsertOrUpdate);
 	},
 	
 	onDefaultPageViewBtnClick : function() {
 		var me = this;
 		var defaultViewBtn = me.lookupReference('defaultPageViewRef');
+		var grid = me.lookupReference('workListGrid');
 		var params = {
 			'eorId' : Helper.getEorId(),
 			'updateUser' : Helper.getLoginUserId(),
-			'pageViewType' : me.lookupReference('workListGrid').getReference(),
+			'pageViewType' : grid.getReference(),
 			'isDefault' : 1
 		};
 		UserPreferencePageView.deleteUserPreferenceGridColumns(params, defaultViewBtn);
 		if (me.defaultGridColumnView != null) {
-			UserPreferencePageView.loadDefaultGridView(me.lookupReference('workListGrid'), me.defaultGridColumnView);
+			UserPreferencePageView.loadDefaultGridView(grid.getColumns(), me.defaultGridColumnView, grid);
 		}
 	}
 });
