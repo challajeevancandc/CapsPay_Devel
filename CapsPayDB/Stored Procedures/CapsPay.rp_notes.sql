@@ -11,23 +11,18 @@ AS
                          WHERE  Usr.security_user_id = @P_User_Id);
 
 
-			  SELECT   txt.text_id,  CONCAT(clemp.First_Name, ', ', clemp.last_name) AS 'Name',
+			  SELECT  DISTINCT txt.Text_Id, txt.Updated_On,  CONCAT(clemp.First_Name, ', ', clemp.last_name) AS 'Name',
 			             FORMAT(hed.Start_Of_Week,'MM/dd/yyyy') AS 'SOW',
 						 txt.Comment AS 'Notes',
 						 hed.Timecard_Header_Id AS Timecard_Id,
 						 @V_Username AS UserName
-              FROM       capspay.Pa_Batch bat
-              INNER JOIN capspay.Tc_Timecard_Header hed ON bat.batch_id = hed.batch_id
-                                                           AND bat.is_deleted = 0
-                                                           AND hed.is_deleted = 0
+              FROM   capspay.Tc_Timecard_Header hed 
               INNER JOIN CapsPay.Su_Text txt ON hed.Timecard_Header_Id = txt.Parent_Key
 															AND txt.Is_Deleted = 0
-              INNER JOIN CapsPay.Tc_Timecard_Type tctype ON tctype.Timecard_Type_Id = hed.Timecard_Type_Id
-														   AND tctype.Is_Deleted = 0
-
               INNER JOIN CapsPay.Em_Project_Employee projemp ON hed.Project_Employee_Id = projemp.Project_Employee_Id AND projemp.Is_Deleted = 0
               INNER JOIN CapsPay.Em_Employee clemp ON clemp.Employee_Id = projemp.Employee_Id AND clemp.Is_Deleted = 0
-              WHERE      bat.batch_id = @P_Batch_Id AND 
+              WHERE      hed.batch_id = @P_Batch_Id AND 
+			             hed.Is_Deleted = 0 AND 
 						 NULLIF(txt.Comment, '') IS NOT NULL AND 
 						 txt.Parent_Table = 'TCH'
 			  ORDER BY hed.Timecard_Header_Id,txt.Updated_On DESC
