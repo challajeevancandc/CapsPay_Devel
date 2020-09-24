@@ -8,7 +8,7 @@ Ext.define('CapsPay.util.UserPreferencePageView', {
 		this.initConfig(config);
 	},
 
-	getUserPreferenceGridColumns : function(currentPage, pageViewId, updateCount, paramsObject, saveViewBtn, defaultViewBtn) {
+	getUserPreferenceGridColumns : function(currentGridView, pageViewId, updateCount, paramsObject, saveViewBtn, defaultViewBtn) {
 		Ext.Ajax.request({
 			url : 'userPreferencePageViewController/getUserPreferenceGridColumnsView',
 			timeout : 360000,
@@ -27,7 +27,7 @@ Ext.define('CapsPay.util.UserPreferencePageView', {
 						if (defaultViewBtn != null || defaultViewBtn != undefined) {
 							defaultViewBtn.enable();
 						}
-						UserPreferencePageView.loadDefaultGridView(currentPage, record.pageViewColumns);
+						UserPreferencePageView.loadDefaultGridView(currentGridView.getColumns(), record.pageViewColumns, currentGridView);
 					}
 					if (saveViewBtn != null || saveViewBtn != undefined) {
 						saveViewBtn.enable();
@@ -47,24 +47,35 @@ Ext.define('CapsPay.util.UserPreferencePageView', {
 		});
 	},
 	
-	loadDefaultGridView : function(defaultColumnsView, userColumnsViewData) {
-		var pageViewColumns = Ext.decode(Ext.util.Format.htmlDecode(userColumnsViewData));
-	    var columnsSaved = pageViewColumns.ColumnOrder;
-		var grid = defaultColumnsView;
-		var columnsOnView = grid.columns;
-		if (columnsSaved.length > 0) {
-			for (var x = 0; x < columnsOnView.length; x++) {
-				var columnOnView = columnsOnView[x];
-				for (var y = 0; y < columnsSaved.length; y++) {
-					var columnSaved = columnsSaved[y];
-					if (columnOnView.dataIndex == columnSaved.Name) {
-						grid.headerCt.move(columnOnView.fullColumnIndex, columnSaved.DisplayOrder - 1);
-						columnOnView.setWidth(columnSaved.Width);
-						columnOnView.setVisible(!(columnSaved.Hidden));
-					}
+	loadDefaultGridView : function(defaultGridColumns, userColumnsViewData, currentView) {
+		var usersDefaultColsSetting = Ext.decode(userColumnsViewData);		
+		var store = currentView.getStore();
+		var defaultSettingColumns = usersDefaultColsSetting.ColumnsOrder ? usersDefaultColsSetting.ColumnsOrder : [] ;
+		
+		var initialColumnsConfig = [];
+		for (var j = 0; j < defaultGridColumns.length; j++) {
+			var configCol = defaultGridColumns[j];
+			if (configCol && typeof (configCol.getInitialConfig) === 'function') {
+				var colCfg = configCol.initialConfig;
+				initialColumnsConfig.push(colCfg);
+			}
+		}
+		
+		var userDefinedColumns = [];
+		for (var i = 0; i < defaultSettingColumns.length; i++) {
+			var settingCol = defaultSettingColumns[i];
+			for (var j = 0; j < initialColumnsConfig.length; j++) {
+				var definedCol = initialColumnsConfig[j];
+				if (settingCol.dataIndex === definedCol.dataIndex) {
+					definedCol.width = settingCol.width;
+					definedCol.hidden = settingCol.hidden;
+					userDefinedColumns.push(definedCol);
+					break;
 				}
 			}
 		}
+		//to reconfigure the grid columns
+		currentView.reconfigure(store, userDefinedColumns);
 	},
 	
 	saveUserPreferenceGridColumns : function(pageViewId, updateCount, paramsObject, defaultViewBtn) {
