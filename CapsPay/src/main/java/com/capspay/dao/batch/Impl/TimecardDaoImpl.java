@@ -317,25 +317,26 @@ public class TimecardDaoImpl implements TimecardDao {
 		try {
 			//update ETC Batch Status
 			Statement stmt = con.createStatement();
-			StringBuilder sbldr = new StringBuilder();
+			StringBuilder sbldr = new StringBuilder(); 
 			sbldr.append( " UPDATE Batch " );
 			sbldr.append( " SET BatchStatus = 'Open' " ); 
-			sbldr.append( " WHERE CapsPayBatchID = "+batchId);
+			sbldr.append( " WHERE CapsPayBatchID = "+batchId); 
 			stmt.executeUpdate(sbldr.toString());
 			//get project admin and timecard approver emails 
 			StringBuilder sb = new StringBuilder();
-				sb.append(" SELECT DISTINCT temp.projectadminemail, temp.ccaddress,temp.subject \n " ); 
+				sb.append(" SELECT DISTINCT temp.projectadminemail, temp.ccaddress,temp.subject,temp.etcBatchId \n " ); 
 				sb.append(" FROM ( \n ");
 				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress, \n " );
 				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" 'in ").append(environmentName).append(" ' as subject \n ");
+					sb.append(" 'in ").append(environmentName).append("' as subject, \n ");
 				}
 				else {
-					sb.append(" '' ").append(" as subject \n ");
+					sb.append(" '' ").append(" as subject, \n ");
 				}
+				sb.append( " batch.BatchId AS etcBatchId \n ");
 				sb.append( " FROM Employee ee \n " );
 				sb.append( " JOIN EmployeeRole er \n " );
 				sb.append( " ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 \n " );
@@ -351,11 +352,12 @@ public class TimecardDaoImpl implements TimecardDao {
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" 'in ").append(environmentName).append(" ' as subject \n ");
+					sb.append(" 'in ").append(environmentName).append("' as subject, \n ");
 				}
 				else {
-					sb.append(" '' ").append(" as subject \n ");
+					sb.append(" '' ").append(" as subject, \n ");
 				}
+				sb.append( " batch.BatchId AS etcBatchId \n ");
 				sb.append( " FROM Employee ee \n " );
 				sb.append( " JOIN TimecardApprover tar \n " );
 				sb.append( " ON tar.EmployeeId = ee.EmployeeID \n " );
@@ -363,11 +365,16 @@ public class TimecardDaoImpl implements TimecardDao {
 				sb.append( " ON batch.ProjectID = tar.ProjectID \n " );
 				sb.append( " WHERE  batch.CapsPayBatchID =" ).append( batchId ).append(" \n ");
 				sb.append( " AND ee.IsDeleted = 0 ) temp ");
-			ResultSet rs =stmt.executeQuery(sb.toString());
+				StringBuilder strBuild = new StringBuilder();
+				strBuild.append("select BatchId from Batch where CapsPayBatchID = ").append( batchId ).append(" \n ");
 			if (environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL") != null
 					|| StringUtils.isNotBlank(environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL"))) {
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
 				etcProjectAdminDataDto.setProjectadminemail(environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL"));
+				ResultSet resultSet =stmt.executeQuery(strBuild.toString());
+				while(resultSet.next()) {
+					etcProjectAdminDataDto.setEtcBatchId(resultSet.getLong("BatchId"));
+				}
 				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
 						environmentName.equalsIgnoreCase("DEV")||
 						environmentName.equalsIgnoreCase("STAGE")||
@@ -379,11 +386,13 @@ public class TimecardDaoImpl implements TimecardDao {
 				
 				projectdto.add(etcProjectAdminDataDto);
 			} else {
+				ResultSet rs =stmt.executeQuery(sb.toString());
 				while (rs.next()) {
 					ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
 					etcProjectAdminDataDto.setProjectadminemail(rs.getString("projectadminemail"));
 					etcProjectAdminDataDto.setCcaddress(rs.getString("ccaddress"));
 					etcProjectAdminDataDto.setSubject(rs.getString("subject"));
+					etcProjectAdminDataDto.setEtcBatchId(rs.getLong("etcBatchId"));
 					projectdto.add(etcProjectAdminDataDto);
 				}
 			}

@@ -9,6 +9,7 @@ public class ETCProjectAdminDataDto implements Serializable {
 	private String projectadminemail;	
 	private String ccaddress;
 	private String subject;
+	private Long etcBatchId;
 	
 	public String getProjectadminemail() {
 		return projectadminemail;
@@ -27,6 +28,12 @@ public class ETCProjectAdminDataDto implements Serializable {
 	}
 	public void setSubject(String subject) {
 		this.subject = subject;
+	}
+	public Long getEtcBatchId() {
+		return etcBatchId;
+	}
+	public void setEtcBatchId(Long etcBatchId) {
+		this.etcBatchId = etcBatchId;
 	}
 	
 }
