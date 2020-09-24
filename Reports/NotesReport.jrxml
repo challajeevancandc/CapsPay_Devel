@@ -64,16 +64,16 @@ $P{User_Id}]]>
 		<band height="18" splitType="Stretch">
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="4f6a84d8-75d9-4c8e-bd8b-439c81c7648b" x="128" y="0" width="1000" height="15"/>
-				<box leftPadding="2"/>
+				<box leftPadding="3"/>
 				<textElement textAlignment="Left"/>
-				<textFieldExpression><![CDATA[$F{Notes}.trim()+" **"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Notes}]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="true">
 				<reportElement uuid="11578398-5689-4efd-9aa1-16f5505ef92d" x="90" y="0" width="38" height="15"/>
 				<textElement textAlignment="Right">
 					<font fontName="SansSerif"/>
 				</textElement>
-				<textFieldExpression><![CDATA["\u25aa   **  "]]></textFieldExpression>
+				<textFieldExpression><![CDATA["\u25aa   "]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>

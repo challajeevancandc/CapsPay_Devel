@@ -11,7 +11,7 @@ AS
                          WHERE  Usr.security_user_id = @P_User_Id);
 
 
-			  SELECT  DISTINCT txt.text_id,  CONCAT(clemp.First_Name, ', ', clemp.last_name) AS 'Name',
+			  SELECT   txt.text_id,  CONCAT(clemp.First_Name, ', ', clemp.last_name) AS 'Name',
 			             FORMAT(hed.Start_Of_Week,'MM/dd/yyyy') AS 'SOW',
 						 txt.Comment AS 'Notes',
 						 hed.Timecard_Header_Id AS Timecard_Id,
@@ -30,7 +30,7 @@ AS
               WHERE      bat.batch_id = @P_Batch_Id AND 
 						 NULLIF(txt.Comment, '') IS NOT NULL AND 
 						 txt.Parent_Table = 'TCH'
-			  ORDER BY hed.Timecard_Header_Id DESC,txt.Text_Id DESC
+			  ORDER BY hed.Timecard_Header_Id,txt.Updated_On DESC
 
   END; 
 
