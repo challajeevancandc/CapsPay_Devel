@@ -9,6 +9,7 @@ public class UserClientCoordinatorComboDto implements Serializable {
 	private Integer securityUserId;
 	private String firstName;
 	private String lastName;
+	private Integer officeId;
 
 	public Integer getSecurityUserId() {
 		return securityUserId;
@@ -32,6 +33,14 @@ public class UserClientCoordinatorComboDto implements Serializable {
 
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
+	}
+
+	public Integer getOfficeId() {
+		return officeId;
+	}
+
+	public void setOfficeId(Integer officeId) {
+		this.officeId = officeId;
 	}
 
 }

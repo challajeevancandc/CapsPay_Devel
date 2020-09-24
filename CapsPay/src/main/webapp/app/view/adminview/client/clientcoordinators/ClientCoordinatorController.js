@@ -39,13 +39,15 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 		var clientHeaderCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.clientId = clientHeaderCmb.getValue();
+		var officeId = 0;
 		if (me.lookupReference('clientCoordinatorCmb').getSelectedRecord() != null) {
 			formFieldValues.clientCoordinatorName = me.lookupReference('clientCoordinatorCmb').getSelectedRecord().get('lastName');
+			officeId = me.lookupReference('clientCoordinatorCmb').getSelectedRecord().get('officeId');
 		}
 		formFieldValues.clientName = clientHeaderCmb.getRawValue();
 		formFieldValues.coordinatorType = me.lookupReference('coordinatorTypeCmb').getValue();
 
-		if (!(me.isValidContent(formFieldValues.clientCoordinatorId, me.lookupReference('coordinatorTypeCmb').getValue()))) {
+		if (!(me.isValidContent(formFieldValues.clientCoordinatorId, me.lookupReference('coordinatorTypeCmb').getValue(), officeId))) {
 			if (me.currentForm.isValid()) {
 				if (formFieldValues.clientCoordinatorId != null && formFieldValues.clientCoordinatorId != '') { // update the record
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
@@ -58,15 +60,16 @@ Ext.define('CapsPay.view.adminview.client.clientcoordinators.ClientCoordinatorCo
 		}
 	},
 	
-	isValidContent : function(clientCoordinatorId, coordinatorType) {
+	isValidContent : function(clientCoordinatorId, coordinatorType, officeId) {
 		var me = this;
 		if (coordinatorType == 'M') {
 			var gridListStore = me.lookupReference('clientCoordinatorGrid').getStore();
 			var recordCount = gridListStore.getCount();
 			for (var i = 0; i < recordCount; i++ ) {
 				var record = gridListStore.data.items[i];
-				if (("M" == record.get('coordinatorType')) && (clientCoordinatorId != record.get('clientCoordinatorId'))) {
-					Helper.showMessage('Error', 'Only one Main Coordinator type can exist.', null, Ext.MessageBox.ERROR);
+				if (("M" == record.get('coordinatorType')) && (clientCoordinatorId != record.get('clientCoordinatorId'))
+						&& (officeId == record.get('officeId'))) {
+					Helper.showMessage('Error', 'Only one Office with Main Coordinator type can exist.', null, Ext.MessageBox.ERROR);
 					return true;
 				}
 			}
