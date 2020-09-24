@@ -254,15 +254,27 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 								toAddresses = toAddresses.concat(coordinator.getProjectadminemail());
 							}
 						}
+						message.append("Hi,\n\n"
+								).append( "Batch " ).append( batchId ).append( " has been rejected by your CAPS Coordinator and has been reopened in ETC so changes can be made. Please login to ETC, make the necessary changes and re-submit to CAPS. \n\n");
+
 						if (list.get(0).getSubject() != null && !(list.get(0).getSubject().isEmpty())) {
 							subject = "Batch " + batchId + " is now ReOpen " + list.get(0).getSubject();
+							if(list.get(0).getSubject().equalsIgnoreCase("in DEV")) {
+								message.append( "https://dev-etc.capspayroll.com/ETC/Batch/View/").append(list.get(0).getEtcBatchId()).append(" \n\n");
+							}
+							else if(list.get(0).getSubject().equalsIgnoreCase("in TEST")) {
+								message.append( "https://qa-etc.capspayroll.com/ETC/Batch/View/").append(list.get(0).getEtcBatchId()).append(" \n\n");
+							}
+							else {
+								message.append( "https://etc-stg.capspayroll.com/ETC/Batch/View/").append(list.get(0).getEtcBatchId()).append(" \n\n");
+							}
 						} else {
 							subject = "Batch " + batchId + " is now ReOpen ";
+							message.append( "https://etc.capspayroll.com/ETC/Batch/View/").append(list.get(0).getEtcBatchId()).append(" \n\n");
+													
 						}
-					message.append("Hi,\n\n"
-							).append( "Batch " ).append( batchId ).append( " has been rejected by your CAPS Coordinator and has been reopened in ETC so changes can be made. Please login to ETC, make the necessary changes and re-submit to CAPS. \n\n"
-							).append( "Thank You \n"
-							).append( "Your CAPS Team  " );
+						message.append( "Thank You \n"
+								).append( "Your CAPS Team  " );
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 					timecardDto.setBatchStatus("Rejected");
 					}
