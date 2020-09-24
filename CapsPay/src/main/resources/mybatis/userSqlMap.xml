@@ -7,7 +7,8 @@
     <select id="getClientCoordinatorComboList" resultType="com.capspay.dto.combo.UserClientCoordinatorComboDto">
 		SELECT  security_user_id AS securityUserId ,
 		        last_name AS lastName ,
-		        first_name AS firstName
+		        first_name AS firstName,
+		        ISNULL(Office_Id, 0) AS officeId
 		FROM    capspay.sys_security_user
 		WHERE   is_deleted = 0
 		        AND is_client_coordinator = 1

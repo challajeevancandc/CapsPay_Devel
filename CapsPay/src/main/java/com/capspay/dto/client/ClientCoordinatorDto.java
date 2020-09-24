@@ -20,6 +20,7 @@ public class ClientCoordinatorDto implements Serializable {
 	private Integer updateCount = 0;
 	private String coordinatorType;
 	private String coordinatorOffice;
+	private Integer officeId;
 
 	public Integer getClientCoordinatorId() {
 		return clientCoordinatorId;
@@ -123,5 +124,13 @@ public class ClientCoordinatorDto implements Serializable {
 
 	public void setCoordinatorOffice(String coordinatorOffice) {
 		this.coordinatorOffice = coordinatorOffice;
+	}
+
+	public Integer getOfficeId() {
+		return officeId;
+	}
+
+	public void setOfficeId(Integer officeId) {
+		this.officeId = officeId;
 	}
 }
