@@ -6,11 +6,6 @@ import java.util.List;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
-<<<<<<< HEAD
-=======
-import com.capspay.dto.projects.ClientCoordinatorEmailDto;
-import com.capspay.dto.setup.InvoiceDataVO;
->>>>>>> 5b4b29295... #9445 - COD clients sending email to client coordinators when Funds Received
 import com.capspay.model.gtn.InvoiceGroup;
 
 public interface InvoiceDao {
@@ -61,6 +56,4 @@ public interface InvoiceDao {
 	
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
 	
-	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByClientId(Long clientId);
-
 }

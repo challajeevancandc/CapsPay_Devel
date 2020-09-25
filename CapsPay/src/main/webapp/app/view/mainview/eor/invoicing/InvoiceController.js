@@ -507,13 +507,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onACHDebitApprovedBtnClick : function() {
 		var me = this;
 		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
-		var clientId       = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().clientId;
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId,
-			updateUser : Helper.getLoginUserId(),
-			clientId   : clientId
+			updateUser : Helper.getLoginUserId()
 		};
-		
 		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
 		me.lookupReference('achDebitApprovedBtn').disable();
 		me.lookupReference('achDebitNoteBtn').disable();
