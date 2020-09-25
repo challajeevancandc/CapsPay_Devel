@@ -11,11 +11,18 @@ AS
                          WHERE  Usr.security_user_id = @P_User_Id);
 
 
-			  SELECT  DISTINCT txt.Text_Id, txt.Updated_On,  CONCAT(clemp.First_Name, ', ', clemp.last_name) AS 'Name',
-			             FORMAT(hed.Start_Of_Week,'MM/dd/yyyy') AS 'SOW',
-						 txt.Comment AS 'Notes',
-						 hed.Timecard_Header_Id AS Timecard_Id,
-						 @V_Username AS UserName
+			  SELECT DISTINCT clemp.Last_Name,
+                              clemp.First_Name,
+                              clemp.Ssn,
+                              hed.Start_Of_Week,
+                              txt.Text_Id,
+                              txt.Updated_On,
+                              Concat(clemp.First_Name, ', ', clemp.last_name) AS 'Name',
+                              Format(hed.Start_Of_Week, 'MM/dd/yyyy')         AS 'SOW',
+                              txt.Comment                                     AS 'Notes',
+                              hed.Timecard_Header_Id                          AS Timecard_Id,
+                              @V_Username                                     AS UserName 
+              
               FROM   capspay.Tc_Timecard_Header hed 
               INNER JOIN CapsPay.Su_Text txt ON hed.Timecard_Header_Id = txt.Parent_Key
 															AND txt.Is_Deleted = 0
@@ -25,7 +32,7 @@ AS
 			             hed.Is_Deleted = 0 AND 
 						 NULLIF(txt.Comment, '') IS NOT NULL AND 
 						 txt.Parent_Table = 'TCH'
-			  ORDER BY hed.Timecard_Header_Id,txt.Updated_On DESC
+			  ORDER BY clemp.Last_Name  ASC, clemp.First_Name, clemp.Ssn, hed.Start_Of_Week,txt.Updated_On DESC
 
   END; 
 
