@@ -264,12 +264,6 @@
 		EXEC CapsPay.usp_gtn_get_client_coordinator_emails_by_invg #{invoiceGroupId};
 	</select>
 	
-	<select id="getInvoiceGroupIdByInvoiceNum" parameterType="java.lang.Long" resultType="java.lang.Long">
-		SELECT Invoice_Group_Id
-		FROM   CapsPay.Pr_Invoice
-		WHERE  Invoice_Num = #{invoiceNumber}
-		       AND Is_Deleted = 0;
-	</select>
 	<update id="updateFileRefIdByInvoiceGroupID" parameterType="java.util.Map">
 		UPDATE  CapsPay.Pr_Invoice_Group 
 		SET     File_Reference_Id = NULL,
