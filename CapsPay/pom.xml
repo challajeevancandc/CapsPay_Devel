@@ -523,7 +523,12 @@
 		    <artifactId>amazon-sqs-java-messaging-lib</artifactId>
 		    <version>1.0.8</version>
 		</dependency>
-				
+		<!-- New relic -->
+		<dependency>
+		    <groupId>com.newrelic.logging</groupId>
+		    <artifactId>log4j1</artifactId>
+		    <version>2.0</version>
+		 </dependency>
     </dependencies>
     
 
@@ -538,17 +543,31 @@
 		</resources>
 		
     	<plugins>
-	   	    <plugin>
-			   <groupId>org.apache.maven.plugins</groupId>
-			   <artifactId>maven-compiler-plugin</artifactId>
-			   <version>3.6.0</version>
-			   <configuration>
-			       <source>1.8</source>
-			       <target>1.8</target>
-			   </configuration>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<version>3.6.0</version>
+				<configuration>
+					<source>1.8</source>
+					<target>1.8</target>
+				</configuration>
 			</plugin>
-			
-    	</plugins>
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>findbugs-maven-plugin</artifactId>
+				<version>3.0.6-SNAPSHOT</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-site-plugin</artifactId>
+				<version>3.7.1</version>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-project-info-reports-plugin</artifactId>
+				<version>3.0.0</version>
+			</plugin>
+	</plugins>
     	<finalName>CapsPay</finalName>
 	</build>
 	
