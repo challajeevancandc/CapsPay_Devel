@@ -1052,7 +1052,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="9d18f1b1-d841-4eac-8383-98aed7e73cd7" x="0" y="9" width="572" height="9">
-					<printWhenExpression><![CDATA[$F{payment_memo_line} == null || $F{payment_memo_line}.equals("") ? false : $F{payment_memo_line}.substring(0,41).equals("CA-COVID-19 SUPPLEMENTAL PAID SICK LEAVE*")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{payment_memo_line} == null || $F{payment_memo_line}.equals("") ? false : $F{payment_memo_line}.length() < 42 ? false : $F{payment_memo_line}.substring(1,42).equals("CA-COVID-19 SUPPLEMENTAL PAID SICK LEAVE*")]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
