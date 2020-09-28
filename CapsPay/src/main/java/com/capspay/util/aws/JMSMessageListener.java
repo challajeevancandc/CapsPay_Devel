@@ -66,7 +66,6 @@ public class JMSMessageListener implements MessageListener {
 				queueAttribute = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue();
 				this.saveQueueLog(START_MESSAGE, queueAttribute, START_STATUS, message.getJMSMessageID());
 				consumerProcessService.processConsumerByType(queueAttribute, messageVO.getMessage());
-				this.saveQueueLog(END_MESSAGE, queueAttribute, END_STATUS, message.getJMSMessageID());
 				message.acknowledge();
 			}	
 		} catch (Exception e) {
