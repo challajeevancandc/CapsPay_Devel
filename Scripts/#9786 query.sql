@@ -200,6 +200,6 @@ SELECT * FROM #tmp ORDER BY CovidSuppSickLeave DESC
 
 
 
-UPDATE emp SET emp.Check_Memo='“CA-COVID-19 Supplemental Paid Sick Leave* '+CONVERT(VARCHAR,AvailableSickHours)+' Hours Available"'
+UPDATE emp SET emp.Check_Memo='"CA-COVID-19 Supplemental Paid Sick Leave* '+CONVERT(VARCHAR,AvailableSickHours)+' Hours Available"'
 FROM #tmp t
 JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = t.EorEmployeeId AND emp.Is_Deleted=0
