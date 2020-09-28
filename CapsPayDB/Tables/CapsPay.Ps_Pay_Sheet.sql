@@ -39,7 +39,7 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Is_Paper_Less] [tinyint] NULL,
-[Check_Memo] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Memo] [varchar] (150) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Do_Not_Display_Checks] [bit] NOT NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Do_Not_Display_Checks] DEFAULT ((0)),
 [ECAD] [DATE] NULL,
 [File_Reference_Id] VARCHAR(200) DEFAULT NULL,
