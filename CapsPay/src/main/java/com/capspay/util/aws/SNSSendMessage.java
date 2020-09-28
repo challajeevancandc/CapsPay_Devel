@@ -44,6 +44,9 @@ public class SNSSendMessage extends CommonProducer {
 			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())
 					.withRegion(regions)
 					.build();
+			if(awsSNS.listTopics().getTopics() == null || awsSNS.listTopics().getTopics().isEmpty()) {
+				return false;
+			}
 			PublishRequest publishReq = new PublishRequest()
 					.withTopicArn(topicArn)
 					.withMessage(obj).withMessageAttributes(messageAttributes);

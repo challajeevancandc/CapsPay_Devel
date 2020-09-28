@@ -406,11 +406,7 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
 
-		if(printJobs != null && printJobs.size() > 0) {
-			User user = userDao.loadUserById(printJobs.get(0).getUserId());
-			String message = msg + "A total of " + count + " Checks have been printed for " + copies + " Invoice Groups, check numbers " + printJobs.get(0).getFirstCheckNumber() + " through " + printJobs.get(printJobs.size()-1).getLastCheckNumber() + " for a total value of " + printJobs.get(0).getTotalNetAmount();
-			emailService.sendEmail(user.getEmail(), null, "CapsPay Message", message);
-		}
+		
 		return printJobs;
 	}
 	
