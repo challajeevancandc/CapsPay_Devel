@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+<log4j:configuration debug="false">
+	<appender name="TypicalFile"
+		class="org.apache.log4j.FileAppender">
+		<param name="file" value="C:/log/log4j1-app.log" />
+		<param name="append" value="false" />
+		<!-- layout has been replaced -->
+		<layout class="com.newrelic.logging.log4j1.NewRelicLayout" />
+	</appender>
+
+	<!-- this appender was added -->
+	<appender name="NewRelicFile"
+		class="com.newrelic.logging.log4j1.NewRelicAsyncAppender">
+		<appender-ref ref="TypicalFile" />
+	</appender>
+
+	<appender name="TypicalConsole"
+		class="org.apache.log4j.ConsoleAppender">
+		<layout class="org.apache.log4j.PatternLayout">
+			<param name="ConversionPattern" value="%-5p %c{1} - %m%n" />
+		</layout>
+	</appender>
+
+	<root>
+		<level value="INFO" />
+		<!-- the new appender was used here -->
+		<appender-ref ref="NewRelicFile" />
+		<appender-ref ref="TypicalConsole" />
+	</root>
+
+</log4j:configuration>
