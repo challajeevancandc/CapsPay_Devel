@@ -14,7 +14,7 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [Agent_Commission] [decimal] (18, 4) NULL,
 [Term_Date] [datetime] NULL,
 [Warning_Message] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Check_Memo] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Check_Memo] [varchar] (150) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Eo_Eor_Employee_Update_Count] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
