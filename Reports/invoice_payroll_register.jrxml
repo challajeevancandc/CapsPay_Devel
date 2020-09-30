@@ -2,9 +2,9 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="Invoice Payroll Register" pageWidth="612" pageHeight="792" whenNoDataType="NoDataSection" columnWidth="572" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="3becd715-05f5-459b-afbc-52f18486f8ac">
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
-	<property name="ireport.zoom" value="3.0"/>
+	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="148"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -116,6 +116,10 @@
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pUnion_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pContract_from" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_register
 $P{pOffice},
@@ -140,7 +144,9 @@ $P{pAggregateBy},
 $P{pOrderBy},
 $P{peor},
 $P{pUserId},
-$P{pIsGtnProcess}]]>
+$P{pIsGtnProcess},
+$P{pUnion_from},
+$P{pContract_from}]]>
 	</queryString>
 	<field name="idPay_sheet" class="java.lang.Long"/>
 	<field name="Process_Center_Name" class="java.lang.String"/>
