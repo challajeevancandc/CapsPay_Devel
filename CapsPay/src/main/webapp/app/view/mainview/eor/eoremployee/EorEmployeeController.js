@@ -5088,6 +5088,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PERSONALEXEMPTION':
 					fields = me.createCombo(paramsList[i], i);
 					break;
+				case 'PRINCIPALEMPLOYMENT':
+					fields = me.createCombo(paramsList[i], i);
+					break;
 
 				case 'BASICALLOWANCES':
 					fields = me.createNumberField(paramsList[i], i);
@@ -5827,7 +5830,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 
-		if (parameterType == 'PREDOMINANT_CITY') {
+		if (parameterType == 'PREDOMINANT_CITY' || parameterType == 'PRINCIPALEMPLOYMENT') {
 			var listValues = record.get('listValues');
 			if (listValues) {
 				var data = listValues.split(',');
