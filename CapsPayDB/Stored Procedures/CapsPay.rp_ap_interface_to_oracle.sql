@@ -31,7 +31,6 @@ AS
         @P_Work_Start_Date_From DATE,
         @P_Work_Start_Date_To   DATE;
       DECLARE @Debug INT = 1;
-
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
       ----------------------------------------------------------------------------------------------------
@@ -654,7 +653,9 @@ AS
                      tt.mastertax_code,
                      tt.description,
                      tt.tax_type,
-                     tt.state
+                     tt.state,
+					 case when tt.is_employer = 1 THEN 'ER' ELSE 'EE' END AS vendor_no2,
+					 tt.Tax_Type as vendor_name2
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
@@ -672,7 +673,8 @@ AS
                                                       AND t.amount != 0
               JOIN   Capspay.Pr_Tax_Type tt (Nolock) ON t.tax_type_id = tt.tax_type_id
                                                         AND tt.is_deleted = 0
-                                                        AND tt.is_employer = 1) detail
+                                                        --AND tt.is_employer = 1
+														) detail
 
       INSERT INTO #rp_invoice
                   (eor_id,
@@ -691,54 +693,9 @@ AS
                    additional_info,
                    state,
                    lia_gl_acct,
-                   exp_gl_acct)
-      SELECT eor_id,
-             MIN(pay_date),
-             invoice_group_id,
-             invoice_group_id,
-             invoice_num,
-             MIN(pay_sheet_id),
-             MIN(eor_employee_id),
-             MIN(check_number),
-             MIN(timecard_header_id),
-             MIN(ps_eor_tax_id),
-             -(SUM(amount)),
-             'TAX',
-             LEFT(isnull(description, SPACE(50)), 50),
-             LEFT(isnull(mastertax_code, SPACE(45)), 45),
-             state,
-             isnull(lia_gl_acct, SPACE(20)),
-             SPACE(20)
-      FROM   #tmp_detail_tax (Nolock)
-      GROUP  BY
-        #tmp_Detail_Tax.eor_id,
-        #tmp_Detail_Tax.invoice_group_id,
-        #tmp_Detail_Tax.invoice_num,
-        #tmp_Detail_Tax.description,
-        #tmp_Detail_Tax.mastertax_code,
-        #tmp_Detail_Tax.state,
-        #tmp_Detail_Tax.lia_gl_acct
-      HAVING
-        SUM(#tmp_Detail_Tax.amount) != 0
-
-      INSERT INTO #rp_invoice
-                  (eor_id,
-                   ar_date,
-                   invoice_group,
-                   invoice_group_id,
-                   invoice_num,
-                   pay_sheet_id,
-                   eor_employee_id,
-                   check_number,
-                   timecard_header_id,
-                   ps_eor_tax_id,
-                   amount,
-                   type,
-                   vendor_name,
-                   additional_info,
-                   state,
-                   lia_gl_acct,
-                   exp_gl_acct)
+                   exp_gl_acct,
+				   vendor_no2,
+				   vendor_name2)
       SELECT eor_id,
              MIN(pay_date),
              invoice_group_id,
@@ -754,8 +711,10 @@ AS
              LEFT(isnull(description, SPACE(50)), 50),
              LEFT(isnull(mastertax_code, SPACE(45)), 45),
              state,
-             SPACE(20),
-             isnull(exp_gl_acct, SPACE(20))
+             isnull(lia_gl_acct, SPACE(20)),
+             isnull(exp_gl_acct, SPACE(20)),
+			 vendor_no2,
+			 vendor_name2
       FROM   #tmp_detail_tax (Nolock)
       GROUP  BY
         #tmp_Detail_Tax.eor_id,
@@ -764,9 +723,12 @@ AS
         #tmp_Detail_Tax.description,
         #tmp_Detail_Tax.mastertax_code,
         #tmp_Detail_Tax.state,
-        #tmp_Detail_Tax.exp_gl_acct
+        #tmp_Detail_Tax.lia_gl_acct,
+        #tmp_Detail_Tax.exp_gl_acct,
+		#tmp_Detail_Tax.vendor_no2,
+		#tmp_Detail_Tax.vendor_name2
       HAVING
-        SUM(#tmp_Detail_Tax.amount) != 0
+        SUM(#tmp_Detail_Tax.amount) != 0;
 
       UPDATE #rp_invoice
       SET    #rp_invoice.accountmate_db = eor.accountmate_db,
@@ -781,14 +743,15 @@ AS
              #rp_invoice.employee_name = '',
              #rp_invoice.ssn = '',
              #rp_invoice.vendor_no = LEFT(COALESCE('', ''), 15),
-             #rp_invoice.vendor_no2 = LEFT(COALESCE('', ''), 15),
-             #rp_invoice.vendor_name2 = LEFT(COALESCE('', ''), 50),
+             #rp_invoice.vendor_no2 = LEFT(COALESCE(vendor_no2, ''), 15),
+             #rp_invoice.vendor_name2 = LEFT(COALESCE(vendor_name2, ''), 50),
 			 #rp_invoice.project_id = proj.project_id
       FROM   #rp_invoice (Nolock)
              JOIN Capspay.Pr_Invoice_Group ig (Nolock) ON #rp_Invoice.invoice_group_id = ig.invoice_group_id
                                                           AND ig.is_deleted = 0
              JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
                                                      AND inv.is_deleted = 0
+													 AND #rp_invoice.invoice_num = inv.Invoice_num
              JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
                                                   AND ba.is_deleted = 0
              JOIN Capspay.Cl_Project proj (Nolock) ON proj.project_id = ba.project_id
@@ -1033,6 +996,7 @@ AS
                                                  AND ig.is_deleted = 0
              JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
                                                      AND inv.is_deleted = 0
+													 AND #rp_invoice.invoice_num = inv.Invoice_num
              JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
                                                   AND ba.is_deleted = 0
              JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
@@ -1195,6 +1159,7 @@ AS
                                                           AND ig.is_deleted = 0
              JOIN Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
                                                      AND inv.is_deleted = 0
+													 AND #rp_invoice.invoice_num = inv.Invoice_num
              JOIN Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
                                                   AND ba.is_deleted = 0
              JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
@@ -1354,7 +1319,6 @@ AS
 		#tmp_detail_casting_com.vendor_no2,
 		#tmp_detail_casting_com.vendor_name2,
 		#tmp_detail_casting_com.contract_name
-
       HAVING
         SUM(#tmp_detail_casting_com.amount) != 0
 	  /* end casting commissions */
@@ -1371,6 +1335,7 @@ AS
                                                                   AND ig.is_deleted = 0
                    JOIN   Capspay.Pr_Invoice inv (Nolock) ON inv.invoice_group_id = ig.invoice_group_id
                                                              AND inv.is_deleted = 0
+															 AND #rp_invoice.invoice_num = inv.Invoice_Num
                    JOIN   Capspay.Pa_Batch ba (Nolock) ON inv.invoice_id = ba.invoice_id
                                                           AND ba.is_deleted = 0
                    JOIN   Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
@@ -1442,8 +1407,6 @@ AS
              JOIN Capspay.Cl_Project p ON l.project_id = p.project_id
                                           AND p.is_deleted = 0
 
-/* select product_line_id, client_id, proj_name from capspay.cl_project where project_id = 18491										  
-select product_line_id, eor_id, client_name from capspay.cl_client where client_id = 9464 */
       UPDATE I
       SET   i.product_line = pl.Product_Line,
 			i.acct_mask = pl.Acct_Mask,
