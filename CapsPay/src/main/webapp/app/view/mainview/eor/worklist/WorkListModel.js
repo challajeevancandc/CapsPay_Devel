@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 			autoLoad : false,
 			proxy : {
 				extraParams : {
-					isVirtualOffice : 1
+					isVirtualOffice : 0
 				},
 				type : 'ajax',
 				url : 'officeController/getOfficeComboList',
