@@ -43,8 +43,11 @@
 		                                                  AND t2.is_deleted = 0
 		        INNER JOIN capspay.cl_client t3 ON t1.client_id = t3.client_id
 		                                           AND t3.is_deleted = 0
-		WHERE   t1.Is_Deleted = 0 
-				 AND t3.eor_id = #{eorId}
+				INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = t2.Office_Id
+													AND ofc.Is_Deleted = 0
+													AND ofc.Is_Virtual_Office = 0
+		WHERE   t1.Is_Deleted = 0
+				AND t3.eor_id = #{eorId}
 				AND t1.coordinator_type = 'M'
    </select>
 </mapper>
