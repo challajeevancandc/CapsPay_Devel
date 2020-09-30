@@ -131,10 +131,3 @@ VALUES ( '54-000-1545784-CITY-000',        -- Tax_Type - varchar(50)
          15201          -- Updated_By - int
     )
 END;
-
-
-UPDATE CapsPay.Pr_Tax_Type
-SET    Is_Exclude_Billing = 0,
-       Is_Exclude_Eor = 0
-WHERE  Tax_Type = '06-000-0000-ER_SUTA_SC-004'
-       AND Description = 'California Employment Training Tax';

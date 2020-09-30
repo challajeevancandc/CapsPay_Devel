@@ -3,8 +3,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 DECLARE @today DATE= '09/25/2020'
 DECLARE @lastsixmonths DATE='03/25/2020';
 DECLARE @last14days DATE = '09/11/2020'
-DECLARE @parentClientId INT ;
+DECLARE @parentClientId INT = 8447;
 DECLARE @eoremployeeid INT;
+
+IF OBJECT_ID('tempdb..#tmp') IS NOT NULL
+DROP TABLE #tmp;
 
 ;WITH workDetails
 AS (SELECT ISNULL(cl.Client_Parent_Id,cl.Client_Id) AS Client_Parent_Id,
@@ -158,7 +161,7 @@ SELECT DISTINCT
             END
            )) AS CovidSuppSickLeave,
        wh.Sick_Taken_Hours AS "SickTakenHours(payment type 586)",
-	   IIF((CASE
+	   CONVERT(DECIMAL(18,2),IIF((CASE
                 WHEN wd.Category = 1 THEN
            (wh.totalNumberOfworkHours / 182) * 14
                 ELSE
@@ -172,7 +175,8 @@ SELECT DISTINCT
                 ELSE
            (wh.totalNumberOfworkHours / 14) * 14
             END
-           ))-wh.Sick_Taken_Hours AS AvailableSickHours
+           ))-wh.Sick_Taken_Hours) AS AvailableSickHours
+		   INTO #tmp
 FROM distinctlist
     JOIN workDays wd
         ON wd.Client_Parent_Id = distinctlist.Client_Parent_Id
@@ -191,3 +195,11 @@ FROM distinctlist
         ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 WHERE wd.Work_End_Date >= @lastsixmonths
 ORDER BY CovidSuppSickLeave DESC;
+
+SELECT * FROM #tmp ORDER BY CovidSuppSickLeave DESC
+
+
+
+UPDATE emp SET emp.Check_Memo='"CA-COVID-19 Supplemental Paid Sick Leave* '+CONVERT(VARCHAR,AvailableSickHours)+' Hours Available"'
+FROM #tmp t
+JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = t.EorEmployeeId AND emp.Is_Deleted=0
