@@ -110,7 +110,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 							&& gtnDeductionDto.getWorkPeriod().equals(previousWorkPeriod) 
 							&& gtnDeductionDto.getUnionId().equalsIgnoreCase(previousUnionId)) {
 						
-						logger.info("SSN:" + gtnDeductionDto.getSsn() + ", Work period: " + gtnDeductionDto.getWorkPeriod() + ", Union : " + gtnDeductionDto.getUnionId() + ",  Deduction: " + gtnDeductionDto.getDescription());
+						//logger.info("SSN:" + gtnDeductionDto.getSsn() + ", Work period: " + gtnDeductionDto.getWorkPeriod() + ", Union : " + gtnDeductionDto.getUnionId() + ",  Deduction: " + gtnDeductionDto.getDescription());
 
 						BeanUtils.copyProperties(gtnDeductionDto, deductionDto);
 						
