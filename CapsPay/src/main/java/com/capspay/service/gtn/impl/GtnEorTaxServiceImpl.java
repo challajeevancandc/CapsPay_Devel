@@ -109,7 +109,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				
 				while (grossRow != null) {
 					
-					logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
+					//logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 				  
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());

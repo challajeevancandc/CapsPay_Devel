@@ -96,7 +96,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				GtnGrossData gtnData = null;
 				while (grossRow != null) {
 					
-					logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
+					//logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
 					gtnData.setApplicableTaxList(billingTaxList);

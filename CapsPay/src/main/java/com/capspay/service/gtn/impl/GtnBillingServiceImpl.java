@@ -130,7 +130,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					gtnTimecardBillingDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 					
 					logger.info("===================================================");
-					logger.info("Fees for Employee #: " + gtnTimecardBillingListDto.getSsn());
+					//logger.info("Fees for Employee #: " + gtnTimecardBillingListDto.getSsn());
 					logger.info("===================================================");
 					
 					while (gtnTimecardBillingListDto != null && gtnTimecardBillingListDto.getEorEmployeeId() == previousEorEmployeeId) {
@@ -992,7 +992,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			while (taxBillingListDto != null) {
 				
 				logger.info("===================================================");
-				logger.info("Tax Fees - Fee Type ID: " + taxBillingListDto.getFeeTypeId() + " Employee #: " + taxBillingListDto.getSsn());
+				//logger.info("Tax Fees - Fee Type ID: " + taxBillingListDto.getFeeTypeId() + " Employee #: " + taxBillingListDto.getSsn());
 				logger.info("===================================================");
 				
 				previousEorEmployeeId  = taxBillingListDto.getEorEmployeeId();
