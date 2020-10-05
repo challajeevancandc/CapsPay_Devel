@@ -54,6 +54,9 @@ public class SOHRulesHeader implements Serializable {
 	
 	@Column(name = "Work_State")
 	private String workState;
+	
+	@Column(name="Location_Id")
+	private Long locationId;
 
 	public Integer getSohRuleHeaderId() {
 		return sohRuleHeaderId;
@@ -150,4 +153,13 @@ public class SOHRulesHeader implements Serializable {
 	public void setWorkState(String workState) {
 		this.workState = workState;
 	}
+
+	public Long getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Long locationId) {
+		this.locationId = locationId;
+	}
+	
 }

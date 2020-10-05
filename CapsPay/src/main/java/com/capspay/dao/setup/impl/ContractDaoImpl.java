@@ -106,6 +106,16 @@ public class ContractDaoImpl implements ContractDao {
 		parameterMap.put("projectId", projectId);
 		return sessionTemplate.selectList("contractSqlMap.getContractTypeComboList", parameterMap);
 	}
+	
+	@Override
+	public Boolean isSOHAppliesForContract(Integer contractId) {
+		logger.info("ContractDaoImpl -> getContractTypeComboList");
+		contractId = sessionTemplate.selectOne("contractSqlMap.isSOHAppliesForContract", contractId);
+		if(contractId == null) {
+			return false;
+		}
+		return true;
+	}
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

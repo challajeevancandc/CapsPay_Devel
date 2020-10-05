@@ -101,7 +101,12 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleController', {
 		me.formFieldValues = me.prepareRequestObject();
 		// checking effective date exists or not
 		var effeticeDateListStore = me.lookupReference('effectiveDateList').getStore();
+		var locationId = null;
+		if(me.lookupReference('locationList').getSelectedRecord()) {
+			locationId = me.lookupReference('locationList').getSelectedRecord().get('locationId');
+		}
 		if (me.currentForm.isValid()) {
+			me.formFieldValues.sohRulesHeaderDto.locationId=locationId;
 			if (me.formFieldValues.sohRuleId != '' && me.lookupReference('effectiveDate').getValue() != undefined && effeticeDateListStore.getCount() > 0) {
 				if (me.currentEffectiveDate != me.lookupReference('effectiveDate').getRawValue()) {
 					var recordIndex = effeticeDateListStore.findExact('effectiveDate', me.lookupReference('effectiveDate').getRawValue());
@@ -180,6 +185,7 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleController', {
 		me.formFieldValues.deleted = 0;
 		me.formFieldValues.sohRulesHeaderDto.sohRuleId = null;
 		me.formFieldValues.sohRulesHeaderDto.sohRuleHeaderId = null;
+		me.formFieldValues.sohRulesHeaderDto.locationId = null;
 		
 		// code to copy record
 		if (me.lookupReference('sohRulesForm').isValid()) {

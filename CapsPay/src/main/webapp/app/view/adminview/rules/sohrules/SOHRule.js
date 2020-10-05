@@ -67,6 +67,13 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRule', {
 			flex : 1,
 			align : 'center',
 			dataIndex : 'workState'
+		}, {
+			text : 'Location Id',
+			width : 100,
+			hidden : true,
+			flex : 1,
+			align : 'center',
+			dataIndex : 'locationId'
 		}],
 		bind : {
 			store : '{sohRuleList}'

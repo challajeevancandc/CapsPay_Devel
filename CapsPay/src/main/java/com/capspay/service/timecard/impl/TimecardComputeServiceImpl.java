@@ -58,6 +58,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.system.PayTypeMappingDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.common.MessageDto;
@@ -113,6 +114,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	@Autowired
 	PayTypeMappingDao payTypeMappingDao;
+	
+	@Autowired
+	ContractDao contractDao;
 
 	@Override
 	public void processExemptTimecard(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails) {
@@ -3432,48 +3436,29 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	
 	private HtgSohRule loadSohRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
 
-		HtgSohRule sohRule = new HtgSohRule();
+		HtgSohRule sohRule = null;
+		Integer locationId = null;
 		
-		Map<String, Object> params = new HashMap<String, Object>();
-
-		
-		params.put("contractId", tch.getContractId());
-		params.put("unionId", tch.getUnionId());
-		params.put("unionContractId", tch.getContractUnionId());
-		params.put("scheduleId", tch.getScheduleId());
-
-		if (tcd.getContractUnionScheduleOccupationId() > 0) {
-			params.put("scheduleOccupationId", tcd.getContractUnionScheduleOccupationId());
-		} else {
-			params.put("scheduleOccupationId", tch.getContractUnionScheduleOccupationId());
+		boolean isSOHApplies = contractDao.isSOHAppliesForContract(tch.getContractId());
+		if(isSOHApplies) {
+			Map<String, Object> params = new HashMap<>();
+			params.put("effectiveDate", tcd.getGridDate());
+			
+			if (StringUtils.isNotBlank(tcd.getWorkState())) {
+				locationId = tcd.getLocationId();
+			} else {
+				locationId = tch.getLocationId();
+			}
+			params.put("locationId", locationId);
+			
+			if(locationId != null) {
+				sohRule = htgCalculationDao.getSohRuleByContract(params);
+				return sohRule;
+			} else {
+				return null;
+			}
 		}
-
-		params.put("effectiveDate", tcd.getGridDate());
-		
-		String workState = null;
-		String locationCode = null;
-		if (StringUtils.isNotBlank(tcd.getWorkState())) {
-			workState = tcd.getWorkState();
-			locationCode = tcd.getLocationCode();
-		} else {
-			workState = tch.getWorkState();
-			locationCode = tch.getLocationCode();
-		}
-
-		if(locationCode != null && locationCode.contains("NYC")) {
-			params.put("workState", "NYC");
-		} else {
-			params.put("workState", workState);
-		}
-		
-		if(workState != null && workState.equals("NY")) {
-			sohRule = htgCalculationDao.getSohRule(params);
-			return sohRule;
-		} else {
-			return null;
-		}
-		
-		
+		return null;
 	}
 
 	public void setHtgService(HtgService htgService) {

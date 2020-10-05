@@ -78,11 +78,11 @@ public class SOHRulesController extends ErrorHandlingController {
 				String sohInUse = sohRulesService.checkSOHInUse(sohRulesDto.getSohRuleId());
 				if (sohInUse.length() > 0) {
 					throw new Exception("Cannot delete SOH Rule - it is used in timecards");
-				} else {
-					String sohAssigned = sohRulesService.checkSOHUseInAssignment(sohRulesDto.getSohRuleId());
-					if (sohAssigned.length() > 0) {
-						throw new Exception("Cannot delete SOH Rule - it is already assigned for some contracts");
-					}
+				} 
+			} else {
+				String sohAssigned = sohRulesService.checkDuplicateSOH(sohRulesDto.getSohRuleId(), sohRulesDto.getSohRulesHeaderDto().getLocationId());
+				if (sohAssigned.length() > 0) {
+					throw new Exception("Cannot save SOH Rule - There is an existing SOH rule with same location");
 				}
 			}
 			sohRulesDto = sohRulesService.saveOrUpdateSOHRules(sohRulesDto);

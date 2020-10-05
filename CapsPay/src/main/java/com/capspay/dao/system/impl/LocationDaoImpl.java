@@ -53,10 +53,20 @@ public class LocationDaoImpl implements LocationDao {
 	@SuppressWarnings("unchecked")
 	public List<Location> getLocationComboList(String filterParam) {
 		logger.info("LocationDaoImpl -> getLocationComboList");
-		List<Location> arrayLocationComboList = new ArrayList<Location>();
-		arrayLocationComboList = entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST).getResultList();
+		List<Location> arrayLocationComboList = new ArrayList<>();
+		if(filterParam != null && !filterParam.isEmpty()) {
+			arrayLocationComboList = this.getLocationComboListByCountry(filterParam);
+		} else {
+			arrayLocationComboList = entityManager.createNamedQuery(Location.GET_LOCATION_COMBO_LIST).getResultList();
+		}
 		return arrayLocationComboList;
 	}
+	
+	public List<Location> getLocationComboListByCountry(String country) {
+		logger.info("LocationDaoImpl -> getLocationComboListByCountry");
+		return sessionTemplate.selectList("locationSqlMap.getLocationByCountry", country);
+	}
+	
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

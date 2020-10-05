@@ -49,6 +49,21 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleModel', {
 				"locationCode" : "NYC",
 				"description" : "NYC - NEW YORK - NEW YORK CITY ONLY(5 BOROUGHS)"
 			}]
+		},
+		locationCodeList : {
+			model : 'CapsPay.model.system.Location',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'locationController/getLocationComboList',
+				extraParams : {
+					filterParam : 'US'
+				},
+				reader : {
+					type : 'json',
+					rootProperty : 'd'
+				}
+			}
 		}
 	/* declaration end */
 	}

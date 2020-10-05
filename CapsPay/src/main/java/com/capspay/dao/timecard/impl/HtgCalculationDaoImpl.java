@@ -232,4 +232,9 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	public HtgSohRule getSohRule(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRule", params);
 	}
+	
+	@Override
+	public HtgSohRule getSohRuleByContract(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRuleByContract", params);
+	}
 }

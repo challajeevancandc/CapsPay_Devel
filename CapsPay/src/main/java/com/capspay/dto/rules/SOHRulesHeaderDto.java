@@ -14,6 +14,7 @@ public class SOHRulesHeaderDto implements Serializable {
 	private BigDecimal minimumWage;
 	private Integer deleted = 0;
 	private String workState;
+	private Long locationId;
 
 	public Integer getSohRuleHeaderId() {
 		return sohRuleHeaderId;
@@ -70,4 +71,13 @@ public class SOHRulesHeaderDto implements Serializable {
 	public void setWorkState(String workState) {
 		this.workState = workState;
 	}
+
+	public Long getLocationId() {
+		return locationId;
+	}
+
+	public void setLocationId(Long locationId) {
+		this.locationId = locationId;
+	}
+
 }

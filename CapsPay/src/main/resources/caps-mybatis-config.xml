@@ -189,7 +189,6 @@
 		<mapper resource="mybatis/poolSickTimeAccrualRuleSqlMap.xml"/>
 		<mapper resource="mybatis/sickTimeZipCodeSqlMap.xml"/>
 		<mapper resource="mybatis/sohRuleSqlMap.xml"/>
-		<mapper resource="mybatis/sohRuleAssignmentSqlMap.xml"/>
 		<mapper resource="mybatis/adjustDeductionsSqlMap.xml"/>
 		<mapper resource="mybatis/workListSqlMap.xml"/>
 		<mapper resource="mybatis/userPreferencePageViewSqlMap.xml"/>

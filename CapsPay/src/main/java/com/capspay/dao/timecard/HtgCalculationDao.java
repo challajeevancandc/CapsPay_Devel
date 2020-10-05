@@ -91,4 +91,5 @@ public interface HtgCalculationDao {
 			String startOfWeek);
 	
 	HtgSohRule getSohRule(Map<String, Object> params);
+	HtgSohRule getSohRuleByContract(Map<String, Object> params);
 }

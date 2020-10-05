@@ -129,6 +129,9 @@ public class Contract implements Serializable {
 	
 	@Column(name = "Is_Home_Plan")
 	private Integer isHomePlan;
+	
+	@Column(name = "Is_Soh_Applies")
+	private Integer isSOHApplies;
 
 	public Integer getContractId() {
 		return contractId;
@@ -386,6 +389,13 @@ public class Contract implements Serializable {
 	public void setIsHomePlan(Integer isHomePlan) {
 		this.isHomePlan = isHomePlan;
 	}
-	
+
+	public Integer getIsSOHApplies() {
+		return isSOHApplies;
+	}
+
+	public void setIsSOHApplies(Integer isSOHApplies) {
+		this.isSOHApplies = isSOHApplies;
+	}
 
 }

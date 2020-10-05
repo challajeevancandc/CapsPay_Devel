@@ -31,5 +31,8 @@ Ext.define('CapsPay.model.rules.SOHRule', {
 	}, {
 		name : 'workState',
 		type : 'string'
+	}, {
+		name : 'locationId',
+		type : 'int'
 	}]
 });

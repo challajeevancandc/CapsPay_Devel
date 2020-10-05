@@ -154,6 +154,9 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 				fieldLabel : 'Sick Time Accrual',
 				checked : true,
 				name : 'isSickTimeAccrual'
+			},{
+				fieldLabel : 'SOH Applies',
+				name : 'isSOHApplies'
 			}]
 		}, {
 			columnWidth : 0.5,

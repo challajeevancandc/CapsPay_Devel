@@ -20,5 +20,5 @@ public interface SOHRulesService {
 	
 	String checkSOHInUse(Integer sohRuleId) throws Exception;
 	
-	String checkSOHUseInAssignment(Integer sohRuleId) throws Exception;
+	String checkDuplicateSOH(Integer sohRuleId, Long locationId) throws Exception;
 }

@@ -244,4 +244,12 @@
 		WHERE hso.Is_Active = 1 AND hc.Contract_Id = #{contractId}
 	
 	</select>
+	
+	<select id="isSOHAppliesForContract" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	SELECT  t1.contract_id AS contractId  
+		FROM    Capspay.Hg_Contract t1
+		WHERE   t1.is_deleted = 0
+		        AND t1.Is_Soh_Applies = 1
+		        AND t1.contract_id = #{contractId}
+	</select>
 </mapper>

@@ -130,6 +130,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			BeanUtils.copyProperties(sohRule, sohRulesDto);
 			if(sohRulesDto.getSohRulesHeaderDto() != null) {
+				sohRulesDto.setLocationId(sohRulesDto.getSohRulesHeaderDto().getLocationId());
 				sohRulesDto.setWorkState(sohRulesDto.getSohRulesHeaderDto().getWorkState());
 			}
 			return sohRulesDto;
@@ -160,9 +161,9 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 	}
 	
 	@Override
-	public String checkSOHUseInAssignment(Integer sohRuleId) throws Exception {
+	public String checkDuplicateSOH(Integer sohRuleId, Long locationId) throws Exception {
 		try {
-			return sohRulesDao.checkSOHUseInAssignment(sohRuleId);
+			return sohRulesDao.checkDuplicateSOH(sohRuleId, locationId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
