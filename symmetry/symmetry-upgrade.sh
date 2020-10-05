@@ -12,7 +12,7 @@ then
 	echo "$file exists"	
 	#unzip ste file 
 	echo "===================extracting ste zip file to /opt/"
-	sudo unzip -o /opt/ste.zip -d /opt/
+	sudo unzip -o /opt/symmetry/ste.zip -d /opt/
 	echo "===================unzipped ste file to /opt/==================="
 
 
