@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 #check directory exists or not then create
 directory=/opt/symmetry/

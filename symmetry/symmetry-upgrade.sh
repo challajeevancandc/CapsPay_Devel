@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #Copy ste zip file from share path or git repo to /home/deploy/ directory
 #backup existing ste 
 echo "===================started backup of ste directory to zip file==================="

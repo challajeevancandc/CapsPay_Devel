@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 
 #check backup zip file exits then delete
 file=/opt/ste_backup.zip
