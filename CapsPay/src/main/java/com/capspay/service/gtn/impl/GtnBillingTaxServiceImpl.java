@@ -293,9 +293,13 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								gtnData.setWorkQuarter(grossRow.getWorkQuarter());
 								if(grossRow.getIsSupplementalPay() == 0) {
 									gtnData.setNonTaxableFicaAndMediGrossValue(gtnData.getNonTaxableFicaAndMediGrossValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+									gtnData.setNonTaxableSDIGrossValue(gtnData.getNonTaxableSDIGrossValue().add(grossRow.getNonTaxableSDIGrossValue()));
+									
 								} else {
 									gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(grossRow.getNonTaxableFicaAndMediGrossValue()));
+									gtnData.setNonTaxableSDIGrossSupplementalValue(gtnData.getNonTaxableSDIGrossSupplementalValue().add(grossRow.getNonTaxableSDIGrossValue()));
 								}
+								
 								if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 									//Load State W-4 Info, if required
 									gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState());
