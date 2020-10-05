@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE log4j:configuration SYSTEM "log4j.dtd">
+<log4j:configuration debug="false">
+	<appender name="TypicalFile"
+		class="org.apache.log4j.DailyRollingFileAppender">
+		<param name="file" value="/var/newrelic_log/newrelic.log" />
+		<param name="DatePattern" value="'.'yyyy-MM-dd" />
+		<param name="append" value="false" />
+		<!-- layout has been replaced -->
+		<layout class="com.newrelic.logging.log4j1.NewRelicLayout" />
+	</appender>
+
+	<!-- this appender was added -->
+	<appender name="NewRelicFile"
+		class="com.newrelic.logging.log4j1.NewRelicAsyncAppender">
+		<appender-ref ref="TypicalFile" />
+	</appender>
+
+	<appender name="TypicalConsole"
+		class="org.apache.log4j.ConsoleAppender">
+		<layout class="org.apache.log4j.PatternLayout">
+			<param name="ConversionPattern" value="[%p] %d %c %M - %m%n" />
+		</layout>
+	</appender>
+
+	<root>
+		<level value="INFO" />
+		<!-- the new appender was used here -->
+		<appender-ref ref="NewRelicFile" />
+		<appender-ref ref="TypicalConsole" />
+	</root>
+
+</log4j:configuration>
