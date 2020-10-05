@@ -125,6 +125,10 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 				sohRulesHeader = sohRulesDao.saveOrUpdateSOHRulesHeader(sohRulesHeader);
 			}
 			BeanUtils.copyProperties(sohRule, sohRulesDto);
+			if(sohRulesDto.getSohRulesHeaderDto() != null) {
+				sohRulesDto.setLocationId(sohRulesDto.getSohRulesHeaderDto().getLocationId());
+				sohRulesDto.setWorkState(sohRulesDto.getSohRulesHeaderDto().getWorkState());
+			}
 			return sohRulesDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -132,6 +136,36 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 
+	@Override
+	public List<SOHRulesDto> getSOHRulesComboList() throws Exception {
+		try {
+			return sohRulesDao.getSOHRulesComboList();
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public String checkSOHInUse(Integer sohRuleId) throws Exception {
+		try {
+			return sohRulesDao.checkSOHInUse(sohRuleId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	@Override
+	public String checkDuplicateSOH(Integer sohRuleId, Long locationId) throws Exception {
+		try {
+			return sohRulesDao.checkDuplicateSOH(sohRuleId, locationId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
 	public void setSohRulesDao(SOHRulesDao sohRulesDao) {
 		this.sohRulesDao = sohRulesDao;
 	}

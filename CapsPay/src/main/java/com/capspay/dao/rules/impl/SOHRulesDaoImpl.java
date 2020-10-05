@@ -115,15 +115,20 @@ public class SOHRulesDaoImpl implements SOHRulesDao {
 	}
 	
 	@Override
-	public String checkSOHUseInAssignment(Integer sohRuleId) {
-		logger.info("SOHRulesDaoImpl -> checkSOHUseInAssignment");
-		String sohUsed = sessionTemplate.selectOne("sohRuleSqlMap.checkSOHUseInAssignment", sohRuleId);
+	public String checkDuplicateSOH(Integer sohRuleId, Long locationId) {
+		logger.info("SOHRulesDaoImpl -> checkSOHInUse");
+		Map<String, Object> param = new HashMap<>();
+		if(sohRuleId == null) {
+			sohRuleId = 0;
+		}
+		param.put("sohRuleId", sohRuleId);
+		param.put("locationId", locationId);
+		String sohUsed = sessionTemplate.selectOne("sohRuleSqlMap.checkDuplicateSOH", param);
 		if (sohUsed == null) {
 			sohUsed = ApplicationConstants.EMPTY_STRING;
 		}
 		return sohUsed;
 	}
-	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}

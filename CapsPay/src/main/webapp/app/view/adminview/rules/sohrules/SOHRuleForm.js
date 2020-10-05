@@ -1,5 +1,5 @@
 /**
- * ConsecDayRules form view
+\ * ConsecDayRules form view
  * 
  * @author svangara
  */
@@ -127,6 +127,26 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleForm', {
 					listeners : {
 						select : 'onEffectiveDateSelect'
 					}
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					allowBlank : false,
+					labelWidth : 120,
+					margin : '0 0 0 10',
+					fieldLabel : 'Work Location',
+					bind : {
+						store : '{locationCodeList}'
+					},
+					listConfig : {
+						minWidth : 300
+					},
+					maxWidth : 400,
+					value : 'NY',
+					valueField : 'locationCode',
+					displayField : 'locationCode',
+					queryMode : 'local',
+					name : 'workState',
+					reference : 'locationList'
 				}]
 			}, {
 				xtype : 'fieldcontainer',
@@ -147,17 +167,6 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleForm', {
 					allowDecimals : false,
 					reference : 'nfElapsedHours',
 					name : 'elapsedHours'
-				}, {
-					xtype : 'customnumberfield',
-					fieldLabel : 'Minimum Wage',
-					labelWidth : 140,
-					margin : '0 0 0 10',
-					width : '40%',
-					maxWidth : 300,
-					maxValue : 99999,
-					decimalPrecision : 2,
-					reference : 'nfMinimumWage',
-					name : 'minimumWage'
 				}]
 			}]
 		},

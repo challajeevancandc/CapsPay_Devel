@@ -31,7 +31,8 @@ CREATE TABLE [CapsPay].[Hg_Contract]
 [is_display_employer_contributions] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__is_di__6D86F84A] DEFAULT ((0)),
 [Is_Hide_Unpaid_Travel] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Hi__7C9431B0] DEFAULT ((0)),
 [DGA_Agreement_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Home_Plan] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Home_Plan] DEFAULT ((0))
+[Is_Home_Plan] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Home_Plan] DEFAULT ((0)),
+[Is_Soh_Applies] [bit] NOT NULL CONSTRAINT [DF__Hg_Contra__Is_Soh_Applies] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Contract] ADD CONSTRAINT [PK_Hg_Contract] PRIMARY KEY CLUSTERED ([Contract_Id]) ON [PRIMARY]

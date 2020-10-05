@@ -196,6 +196,12 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 			flex : 1,
 			hidden : true,
 			dataIndex : 'isHomePlan'
+		},{
+			text : 'SOH Applies',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'isSOHApplies'
 		}],
 		bind : {
 			store : '{setUpContractsList}'

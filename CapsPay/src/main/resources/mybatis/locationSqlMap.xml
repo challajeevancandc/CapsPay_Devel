@@ -49,5 +49,22 @@
 		       AND t1.loc_state = #{state}
     </select>
     
+    <select id="getLocationByCountry" resultType="com.capspay.model.system.Location">
+		SELECT t1.location_id AS locationId,
+		       t1.loc_code AS locationCode,
+		       t1.loc_name AS locationName,
+		       t1.loc_state AS locationState,
+		       t1.loc_local_tax_code AS locationLocalTaxCode,
+		       t1.addr_line_1 AS address1,
+		       t1.city AS city,
+		       t1.state AS state,
+		       t1.zip AS zip,
+		       t1.country AS country,
+		       t1.geocode AS geocode
+		FROM   Capspay.Su_Location t1
+		WHERE  t1.is_deleted = 0
+		       AND t1.Country = #{country}
+    </select>
+    
     
 </mapper>

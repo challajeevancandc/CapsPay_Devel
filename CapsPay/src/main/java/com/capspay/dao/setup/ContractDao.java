@@ -26,4 +26,6 @@ public interface ContractDao {
 	List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId);
 	
 	List<ContractTypeComboDto> getContractTypeComboList(Integer clientId, Integer projectId);
+
+	Boolean isSOHAppliesForContract(Integer contractId);
 }

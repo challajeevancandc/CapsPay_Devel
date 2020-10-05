@@ -8,7 +8,9 @@ CREATE TABLE [CapsPay].[Hg_Spread_Of_Hours_Rule_Header]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Work_State] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Location_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Spread_Of_Hours_Rule_Header] ADD CONSTRAINT [PK_Hg_Spread_Of_Hours_Rule_Header] PRIMARY KEY CLUSTERED  ([Spread_Of_Hours_Rule_Header_Id]) ON [PRIMARY]
