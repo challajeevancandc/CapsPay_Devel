@@ -6,7 +6,7 @@ sudo zip -r /opt/ste_backup.zip /opt/ste/
 echo "===================backup completed==================="
 
 #check zip file exits then delete
-file=/opt/ste.zip
+file=/opt/symmetry/ste.zip
 if [ -f "$file" ];
 then
 	echo "$file exists"	
