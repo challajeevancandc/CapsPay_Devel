@@ -227,31 +227,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero()); // YTD
 					}
 				}
-
-				if(locationGrossDetail.getNonTaxableSDIValue().compareTo(BigDecimal.ZERO) > 0 ||
-						locationGrossDetail.getNonTaxableSDISuppValue().compareTo(BigDecimal.ZERO) > 0) {
-					if (locationGrossDetail.getIsSupplementalPay() == 0) {
-						WageType sdi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
-						ste.setWages(locationGrossDetail.getLocationCode(),
-								sdi,
-								getHours(gtnData.getHours()),  // hours
-								getMoney(locationGrossDetail.getNonTaxableSDIValue()),  // wages
-								Money.zero(),                       // MTD
-								Money.zero(),                       // QTD
-								getMoney(gtnData.getYtdFitWages())); // YTD
-					} else {
-						WageType sdi = ste.setCustomSupplementalWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
-						ste.setWages(locationGrossDetail.getLocationCode(),
-								sdi,
-								getHours(gtnData.getHours()),  // hours
-								getMoney(locationGrossDetail.getNonTaxableSDISuppValue()),  // wages
-								Money.zero(),                       // MTD
-								Money.zero(), 
-								getMoney(gtnData.getYtdFitWages())); // YTD
-					}
-
-				}
-
 	
 				if (locationStateCode.equals("26")) {
 					// TODO: add muni code
@@ -1710,7 +1685,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setWages(TAX_CODE_FEDERAL,
 						fica_ER,
 						new Hours(0.00),  // hours
-						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
 						getMoney(erFicaYtdWages)); // YTD
@@ -1766,7 +1741,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				
 				ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
 						new Hours(gtnData.getFedHours()), //0.00 #346 taxEngine
-						getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),
+						getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(gtnData.getNonTaxableFicaAndMediGrossValue()))),
 						Money.zero(),																	//MTD
 						Money.zero(),																	//QTD
 						getMoney(erFutaYtdWages));	
