@@ -18,13 +18,11 @@ import org.springframework.data.redis.connection.StringRedisConnection;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.security.RedisDAO;
 import com.capspay.dto.security.URLInfoDTO;
 
 @Repository
-@Transactional
 public class RedisDAOImpl implements RedisDAO {
 	
 	private static final Logger logger = LoggerFactory.getLogger(RedisDAOImpl.class);
