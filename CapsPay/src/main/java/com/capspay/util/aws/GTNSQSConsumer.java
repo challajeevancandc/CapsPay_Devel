@@ -30,7 +30,9 @@ public class GTNSQSConsumer {
 		Thread.sleep(2000);
 	}
 	public void destroy() throws JMSException {
-		connection.close();
+		if(connection != null) {
+			connection.close();
+		}
 	}
 	public void setQueueName(String queueName) {
 		this.queueName = queueName;

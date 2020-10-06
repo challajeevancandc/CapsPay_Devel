@@ -33,7 +33,9 @@ public class CheckPrintSQSConsumer {
 	}
 	
 	public void destroy() throws JMSException {
-		connection.close();
+		if(connection != null) {
+			connection.close();
+		}
 	}
 
 
