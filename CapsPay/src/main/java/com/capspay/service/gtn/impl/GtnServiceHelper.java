@@ -1536,7 +1536,7 @@ public class GtnServiceHelper {
 					gtnData.setYtdErFutaWages(gtnData.getYtdErFutaWages().add(gtnCalculatedTaxData.getTaxGrossWages()));
 					gtnData.setYtdErFutaCalculatedOn(gtnData.getYtdErFutaCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
 							
-				} else if (gtnCalculatedTaxData.getTaxId().contains("-FICA-")) {
+				} else if (gtnCalculatedTaxData.getTaxId().contains(STR_FICA)) {
 					if (gtnCalculatedTaxData.getTaxId().equals(GtnConstants.TAX_CODE_FICA)) {
 						gtnData.setYtdFicaTaxes(gtnData.getYtdFicaTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
 						gtnData.setYtdFicaWages(gtnData.getYtdFicaWages().add(gtnCalculatedTaxData.getTaxGrossWages()));
@@ -1546,7 +1546,7 @@ public class GtnServiceHelper {
 						gtnData.setYtdErFicaWages(gtnData.getYtdErFicaWages().add(gtnCalculatedTaxData.getTaxGrossWages()));
 						gtnData.setYtdErFicaCalculatedOn(gtnData.getYtdErFicaCalculatedOn().add(gtnCalculatedTaxData.getTaxSubjectWages()));
 					}
-				} else if (gtnCalculatedTaxData.getTaxId().contains("-MEDI-")) {
+				} else if (gtnCalculatedTaxData.getTaxId().contains(STR_MEDI)) {
 					if (gtnCalculatedTaxData.getTaxId().equals(GtnConstants.TAX_CODE_MEDICARE)) {
 						gtnData.setYtdMediTaxes(gtnData.getYtdMediTaxes().add(gtnCalculatedTaxData.getTaxAmount()));
 						gtnData.setYtdMediWages(gtnData.getYtdMediWages().add(gtnCalculatedTaxData.getTaxGrossWages()));
