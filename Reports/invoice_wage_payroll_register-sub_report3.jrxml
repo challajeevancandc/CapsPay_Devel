@@ -97,6 +97,10 @@
 	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pUnion_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pContract_from" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_register_state_summary
 $P{pOffice},
@@ -119,7 +123,9 @@ $P{pCheckDate_from},
 $P{pCheckDate_to},
 $P{pAggregateBy},
 $P{peor},
-$P{pIsGtnProcess}]]>
+$P{pIsGtnProcess},
+$P{pUnion_from},
+$P{pContract_from}]]>
 	</queryString>
 	<field name="work_state" class="java.lang.String"/>
 	<field name="taxable_gross" class="java.math.BigDecimal"/>
