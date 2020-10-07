@@ -18,7 +18,9 @@ CREATE PROCEDURE [CapsPay].[rp_register_state_summary] @P_Office                
                                                        @P_Check_Date_To          DATE,
                                                        @P_Aggregate_By           VARCHAR(50),
                                                        @P_Eor                    TINYINT,
-                                                       @P_Is_Gtn_Process         BIT
+                                                       @P_Is_Gtn_Process         BIT,
+													   @P_Union_Local_Id         VARCHAR(MAX),
+												       @P_Contract_Id			  VARCHAR(MAX)
 AS
   BEGIN
       SET Nocount ON;
@@ -66,6 +68,28 @@ AS
 
       EXEC sp_executesql
         @Sql
+
+      CREATE TABLE #tmp_union_local_id
+        (
+           union_local_id INT
+        );
+      
+      SET @Sql = 'INSERT INTO #tmp_union_local_id Select '
+                 + Replace( @P_Union_Local_Id, ',', ' UNION ALL Select ' );
+      
+      EXEC Sp_executesql
+        @Sql;
+      
+      CREATE TABLE #tmp_contract_id
+        (
+           contract_id INT
+        );
+      
+      SET @Sql = 'INSERT INTO #tmp_contract_id Select '
+                 + Replace(@P_Contract_Id, ',', ' UNION ALL Select ');
+      
+      EXEC Sp_executesql
+        @Sql; 
 
       CREATE TABLE #tmp_client_prod_job_num_id
         (
@@ -197,6 +221,12 @@ AS
                     LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                         AND ps.is_deleted = 0
                     WHERE           tch.is_deleted = 0
+					                AND (@P_Union_Local_Id IS NULL
+                                OR (tcg.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tcg.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))
                     --Expenses
                     UNION ALL
                     SELECT          tch.timecard_header_id,
@@ -243,6 +273,12 @@ AS
                                                                         AND ps.is_deleted = 0
                     WHERE           tch.is_deleted = 0
                                     AND tch.timecard_type_id != 5
+									AND (@P_Union_Local_Id IS NULL
+                                OR (tch.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tch.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))
                     --Other Pay
                     UNION ALL
                     SELECT          tch.timecard_header_id,
@@ -288,7 +324,13 @@ AS
                     LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps (Nolock) ON ps.pay_sheet_id = tch.pay_sheet_id
                                                                         AND ps.is_deleted = 0
                     WHERE           tch.is_deleted = 0
-                                    AND tch.timecard_type_id != 5)gl
+                                    AND tch.timecard_type_id != 5
+									AND (@P_Union_Local_Id IS NULL
+                                OR (tch.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tch.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id))))gl
             WHERE  gl.invoice_group_id = @P_Invoice_Group_From
 
             INSERT INTO #tmpkeys
@@ -367,6 +409,12 @@ AS
                                           OR (@P_Batch_From IS NOT NULL
                                               AND @P_Batch_From = @P_Batch_To)))
                                AND Ig.is_deleted = 0
+							   AND (@P_Union_Local_Id IS NULL
+                                OR (tcg.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tcg.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))
                     UNION
                     SELECT     Ps.pay_sheet_id,
                                tch.timecard_header_id
@@ -429,6 +477,12 @@ AS
                                           OR (@P_Batch_From IS NOT NULL
                                               AND @P_Batch_From = @P_Batch_To)))
                                AND Ig.is_deleted = 0
+							   AND (@P_Union_Local_Id IS NULL
+                                OR (tch.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tch.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))
                     UNION
                     SELECT     Ps.pay_sheet_id,
                                tch.timecard_header_id
@@ -490,7 +544,13 @@ AS
                                               AND @P_Invoice_From = @P_Invoice_To)
                                           OR (@P_Batch_From IS NOT NULL
                                               AND @P_Batch_From = @P_Batch_To)))
-                               AND Ig.is_deleted = 0) AS a
+                               AND Ig.is_deleted = 0
+							   AND (@P_Union_Local_Id IS NULL
+                                OR (tch.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tch.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))) AS a
 
             --Gross
             INSERT INTO #tmp_gross_lines
@@ -537,6 +597,12 @@ AS
                     LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON Cont_type.contract_type_id = Proj.contract_type_id
                                                                           AND Cont_type.is_deleted = 0
                     WHERE           Tch.is_deleted = 0
+					                AND (@P_Union_Local_Id IS NULL
+                                OR (tcg.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tcg.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))
                     UNION ALL
                     --Hour card expenses with no timecard day
                     SELECT          Tch.timecard_header_id,
@@ -579,6 +645,12 @@ AS
                                                                           AND Cont_type.is_deleted = 0
                     WHERE           Tch.is_deleted = 0
                                     AND Tcg.timecard_day_id IS NULL
+									AND (@P_Union_Local_Id IS NULL
+                                OR (tcg.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tcg.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))
                     --Expenses
                     UNION ALL
                     SELECT          Tch.timecard_header_id,
@@ -621,6 +693,12 @@ AS
                                                                           AND Cont_type.is_deleted = 0
                     WHERE           Tch.is_deleted = 0
                                     AND isnull(Tch.timecard_type_id, 0) != 5
+									AND (@P_Union_Local_Id IS NULL
+                                OR (tch.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tch.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))
                     --Other Pay
                     UNION ALL
                     SELECT          Tch.timecard_header_id,
@@ -662,7 +740,13 @@ AS
                     LEFT OUTER JOIN Capspay.Hg_Contract_Type cont_type ON Cont_type.contract_type_id = Proj.contract_type_id
                                                                           AND Cont_type.is_deleted = 0
                     WHERE           Tch.is_deleted = 0
-                                    AND isnull(Tch.timecard_type_id, 0) != 5) AS A
+                                    AND isnull(Tch.timecard_type_id, 0) != 5
+									AND (@P_Union_Local_Id IS NULL
+                                OR (tch.Union_Local_Id IN (SELECT union_local_id
+                                                            FROM   #tmp_union_local_id)))
+					  AND (@P_Contract_Id IS NULL
+						        OR (tch.Contract_Id IN (SELECT contract_id
+													FROM   #tmp_contract_id)))) AS A
         END
 
       --  taxable and non-taxable gross earnings by Work State
