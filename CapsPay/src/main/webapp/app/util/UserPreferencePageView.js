@@ -70,10 +70,20 @@ Ext.define('CapsPay.util.UserPreferencePageView', {
 					definedCol.width = settingCol.width;
 					definedCol.hidden = settingCol.hidden;
 					userDefinedColumns.push(definedCol);
+					initialColumnsConfig.splice(j,1);
 					break;
 				}
 			}
 		}
+		
+		//adding unsaved user preference columns
+		if (initialColumnsConfig.length > 1) {
+			for (var i = 1; i < initialColumnsConfig.length; i++) {
+				var definedCol = initialColumnsConfig[i];
+				userDefinedColumns.push(definedCol);
+			}
+		}
+		
 		//to reconfigure the grid columns
 		currentView.reconfigure(store, userDefinedColumns);
 	},

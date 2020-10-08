@@ -55,6 +55,10 @@ public class WorkListDto implements Serializable {
 	int isQCQAModified;
 	Integer updateUser;
 	String userId;
+	Integer isClientApproved;
+	String clientApprovedOn;
+	String clientApprovedUpdatedOn;
+	int isClientApprovedModified;
 
 	public Integer getEorId() {
 		return eorId;
@@ -430,6 +434,38 @@ public class WorkListDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getIsClientApproved() {
+		return isClientApproved;
+	}
+
+	public void setIsClientApproved(Integer isClientApproved) {
+		this.isClientApproved = isClientApproved;
+	}
+
+	public String getClientApprovedOn() {
+		return clientApprovedOn;
+	}
+
+	public void setClientApprovedOn(String clientApprovedOn) {
+		this.clientApprovedOn = clientApprovedOn;
+	}
+
+	public String getClientApprovedUpdatedOn() {
+		return clientApprovedUpdatedOn;
+	}
+
+	public void setClientApprovedUpdatedOn(String clientApprovedUpdatedOn) {
+		this.clientApprovedUpdatedOn = clientApprovedUpdatedOn;
+	}
+
+	public int getIsClientApprovedModified() {
+		return isClientApprovedModified;
+	}
+
+	public void setIsClientApprovedModified(int isClientApprovedModified) {
+		this.isClientApprovedModified = isClientApprovedModified;
 	}
 
 }
