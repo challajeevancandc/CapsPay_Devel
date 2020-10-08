@@ -71,7 +71,6 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRule', {
 			text : 'Location Id',
 			width : 100,
 			hidden : true,
-			flex : 1,
 			align : 'center',
 			dataIndex : 'locationId'
 		}],
