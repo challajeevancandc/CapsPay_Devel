@@ -86,7 +86,7 @@
 	</select>
 	
 	<select id="checkDuplicateSOH" parameterType ="java.util.Map" resultType="java.lang.String">
-		SELECT top 1 soh.Soh_Rule_Name
+		SELECT top 1 sor.Soh_Rule_Name
 		FROM   CapsPay.Hg_Spread_Of_Hours_Rule_Header soh 
 		JOIN CapsPay.Hg_Spread_Of_Hours_Rule sor 
 		ON sor.Spread_Of_Hours_Rule_Id=soh.Spread_Of_Hours_Rule_Id
