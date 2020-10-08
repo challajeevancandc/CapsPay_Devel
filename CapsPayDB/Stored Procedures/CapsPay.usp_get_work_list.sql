@@ -53,7 +53,8 @@ AS
 		BEGIN
 			SELECT @clientIds = STUFF((SELECT   DISTINCT CONCAT(',', cl.Client_Id)
 									   FROM     CapsPay.Cl_Client cl
-									   WHERE cl.Client_Parent_Id = @P_Client_Parent_Id
+									   WHERE (cl.Client_Parent_Id = @P_Client_Parent_Id
+											  OR cl.Client_Id = @P_Client_Parent_Id)
 											 AND cl.Is_Active = 1
 											 AND cl.Is_Deleted = 0
 									   ORDER BY CONCAT(',', cl.Client_Id)
@@ -62,11 +63,7 @@ AS
 		
 		IF @P_Client_Id IS NOT NULL
 		BEGIN
-			SET @clientIds = @clientIds + ',' + CAST(@P_Client_Id AS VARCHAR(20));
-		END
-		IF @clientIds IS NULL
-		BEGIN
-			SET @clientIds = @P_Client_Id
+			SET @clientIds = ISNULL(@clientIds,'') + ',' + CAST(@P_Client_Id AS VARCHAR(20));
 		END
 
 		;WITH officeIds
