@@ -88,16 +88,18 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
-					fieldLabel : 'Last Updated By',
-					labelWidth : 90,
-					valueField : 'updateUser',
-					reference : 'lastUpdatedBy',
-					displayField : 'userId',
+					fieldLabel : 'Client Parent',
+					valueField : 'clientId',
+					displayField : 'clientCustomerName',
+					reference : 'clientParentCombo',
+					listConfig : {
+						minWidth : 300
+					},
 					queryMode : 'local',
 					bind : {
-						store : '{batchesLastUpdatedByList}'
+						store : '{clientParentComboList}'
 					},
-					name : 'updateUser'
+					name : 'clientParentId'
 				}]
 			}, {
 				columnWidth : .20,
@@ -132,11 +134,23 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					bind : {
 						store : '{projectComboList}'
 					},
-					name : 'projectId',
 					listeners : {
 						select : 'onProjectSelect'
 					},
 					name : 'projectId'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Last Updated By',
+					labelWidth : 61,
+					valueField : 'updateUser',
+					reference : 'lastUpdatedBy',
+					displayField : 'userId',
+					queryMode : 'local',
+					bind : {
+						store : '{batchesLastUpdatedByList}'
+					},
+					name : 'updateUser'
 				}]
 			}, {
 				columnWidth : .20,
@@ -384,7 +398,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	                            enableColumnHide : false,
 	                            columnLines: false,
 	                            border:true,
-	                            width : '62%',
+	                            width : '75%',
 	                            autoHeight: true,
 	                            frame: false,
 	                            columns: [{
@@ -467,6 +481,22 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	                            	width : 100,
 	                            	sortable : false,
 	                            	dataIndex : 'followedUpUpdatedOn'
+	                            }, {
+	                            	dataIndex: 'isClientApproved',
+	                            	text: 'Client Approved',
+	                            	align:'center',
+	                            	sortable : false,
+	                            	width : 80
+	                            }, {
+	                            	text : 'Client Approved On',
+	                            	width : 100,
+	                            	sortable : false,
+	                            	dataIndex : 'clientApprovedOn'
+	                            }, {
+	                            	text : 'Client Approved Updated On',
+	                            	width : 100,
+	                            	sortable : false,
+	                            	dataIndex : 'clientApprovedUpdatedOn'
 	                            }, {
 	                            	text : 'Notes',
 	                            	width : 350,
@@ -663,6 +693,27 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			editor : {
 				xtype : 'datefield',
 				name : 'followedUp',
+				format : Helper.getDefaultDateFormat()
+			}
+		}, {
+	        xtype: 'checkcolumn',
+	        dataIndex: 'isClientApproved',
+	        text: 'Client Approved',
+	        reference : 'clientApprovedColumn',
+	        width : 90,
+			hidden : false,
+	        listeners: {
+	            checkchange: 'onCheckColumnClientApproved'
+	        }
+	    }, {
+			text : 'Client Approved On',
+			width : 100,
+			hidden : false,
+			dataIndex : 'clientApprovedOn',
+			reference : 'clientApprovedOnColumn',
+			editor : {
+				xtype : 'datefield',
+				name : 'clientApprovedOn',
 				format : Helper.getDefaultDateFormat()
 			}
 		}, {

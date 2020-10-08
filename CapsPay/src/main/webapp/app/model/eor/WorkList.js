@@ -99,5 +99,11 @@ Ext.define('CapsPay.model.eor.WorkList', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'isClientApproved',
+		type : 'bool'
+	}, {
+		name : 'clientApprovedOn',
+		type : 'string'
 	}]
 });

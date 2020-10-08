@@ -16,13 +16,15 @@ CREATE PROCEDURE [CapsPay].[usp_get_work_list]
         @P_Batch_Status VARCHAR(100),
         @P_From_Due_Date DATE,
         @P_To_Due_Date DATE,
-		@P_Updated_By INT
+		@P_Updated_By INT,
+		@P_Client_Parent_Id INT
     )
 AS
     BEGIN
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         DECLARE @office VARCHAR(30);
+		DECLARE @clientIds VARCHAR(500);
 		
 		;WITH offices
 		AS ( SELECT DISTINCT ofc.Office_Id AS office
@@ -47,12 +49,35 @@ AS
 			SET @office = @P_Office_Id;
 		END
 
+		IF @P_Client_Parent_Id IS NOT NULL
+		BEGIN
+			SELECT @clientIds = STUFF((SELECT   DISTINCT CONCAT(',', cl.Client_Id)
+									   FROM     CapsPay.Cl_Client cl
+									   WHERE cl.Client_Parent_Id = @P_Client_Parent_Id
+											 AND cl.Is_Active = 1
+											 AND cl.Is_Deleted = 0
+									   ORDER BY CONCAT(',', cl.Client_Id)
+									   FOR XML PATH('')), 1, 1, '');
+		END
+		
+		IF @P_Client_Id IS NOT NULL
+		BEGIN
+			SET @clientIds = @clientIds + ',' + CAST(@P_Client_Id AS VARCHAR(20));
+		END
+		IF @clientIds IS NULL
+		BEGIN
+			SET @clientIds = @P_Client_Id
+		END
+
 		;WITH officeIds
 		AS (SELECT value 
 			FROM STRING_SPLIT(@office,',')),
 		batchStatus
 		AS (SELECT value
 			FROM STRING_SPLIT(@P_Batch_Status,',')),
+		clients
+		AS (SELECT value
+			FROM STRING_SPLIT(@clientIds,',')),
 		worklist
         AS (SELECT pb.Batch_Id AS batchId,
                    pb.Office_Id AS officeId,
@@ -106,7 +131,10 @@ AS
 				   CASE WHEN pb.QC_QA_Updated_By IS NULL THEN 0
                         ELSE 1
                    END AS isQCQAModified,
-				   pb.Updated_By AS updateUser
+				   pb.Updated_By AS updateUser,
+				   ISNULL(pb.Is_Client_Approved, 0) AS isClientApproved,
+                   FORMAT(pb.Client_Approved_On, 'yyyy-MM-dd') AS clientApprovedOn,
+				   FORMAT(pb.Client_Approved_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS clientApprovedUpdatedOn
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -127,8 +155,8 @@ AS
                    AND ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
 				   AND (@P_Updated_By IS NULL
                         OR pb.Updated_By = @P_Updated_By )
-                   AND (@P_Client_Id IS NULL
-                        OR cl.Client_Id = @P_Client_Id )
+                   AND ((@P_Client_Id IS NULL AND @P_Client_Parent_Id IS NULL)
+                        OR cl.Client_Id IN (SELECT * FROM clients) )
 				   AND (@P_Proj_Id IS NULL
                         OR proj.Project_Id = @P_Proj_Id )
                    AND (@P_Batch_Id IS NULL
@@ -235,6 +263,9 @@ AS
 			   0 AS isKeyedModified,
 			   0 AS isQCQAModified,
 			   0 AS updateUser,
+			   ISNULL(wlh.Is_Client_Approved,0) AS isClientApproved,
+			   FORMAT(wlh.Client_Approved_On, 'yyyy-MM-dd') AS clientApprovedOn,
+			   FORMAT(wlh.Client_Approved_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS clientApprovedUpdatedOn,
 			   0 AS numberOfTimecards,
 			   0.00 AS batchTotalGross,
                ISNULL(sys_mt.User_Id, '') AS masterfiledUpdatedUser,
@@ -284,6 +315,9 @@ AS
 			   isKeyedModified,
 			   isQCQAModified,
 			   updateUser,
+			   isClientApproved,
+			   clientApprovedOn,
+			   clientApprovedUpdatedOn,
 			   numberOfTimecards,
 			   batchTotalGross,
 			   masterfiledUpdatedUser,
@@ -329,6 +363,9 @@ AS
 			   isKeyedModified,
 			   isQCQAModified,
 			   updateUser,
+			   isClientApproved,
+			   clientApprovedOn,
+			   clientApprovedUpdatedOn,
 			   numberOfTimecards,
 			   batchTotalGross,
 			   masterfiledUpdatedUser,
@@ -374,6 +411,9 @@ AS
 			   0 AS isKeyedModified,
 			   0 AS isQCQAModified,
 			   0 AS updateUser,
+			   0 AS isClientApproved,
+			   '' AS clientApprovedOn,
+			   '' AS clientApprovedUpdatedOn,
 			   SUM(worklistresults.numberOfTimecards) AS numberOfTimecards,
 			   SUM(worklistresults.batchTotalGross) AS batchTotalGross,
 			   '' AS masterfiledUpdatedUser,

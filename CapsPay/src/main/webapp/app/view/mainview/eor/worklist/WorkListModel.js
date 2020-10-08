@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 				"statusValue" : "Submitted to CAPS - Sent to CAPS by client "
 			}, {
 				"statusId" : "Approved",
-				"statusValue" : "Review Complete - Waiting to process checks"
+				"statusValue" : "Review Complete"
 			}, {
 				"statusId" : "Sent",
 				"statusValue" : "Imported - Sent to process checks"
@@ -180,6 +180,34 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListModel', {
 			proxy : {
 				type : 'ajax',
 				url : 'batchController/getBatchesLastUpdatedByComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		
+		clientParentComboList : {
+			fields : [{
+				name : 'clientId',
+				type : 'int'
+			}, {
+				name : 'clientName',
+				type : 'string'
+			}, {
+				name : 'amCustomerNum',
+				type : 'string'
+			}, {
+				name : 'clientCustomerName',
+				type : 'string',
+				convert: function(v, record) {
+	       			return record.get('clientName') + ' - ' + record.get('amCustomerNum')
+	    		}
+			}],
+			autoLoad : false,
+			proxy : {
+				type : 'ajax',
+				url : 'clientsController/getClientParentList',
 				reader : {
 					type : 'json',
 					rootProperty : ''

@@ -26,6 +26,9 @@ public class WorkListHistoryDto implements Serializable {
 	String followedUpUpdatedOn;
 	String notesUpdatedOn;
 	String qcqaUpdatedOn;
+	Integer isClientApproved;
+	String clientApprovedOn;
+	String clientApprovedUpdatedOn;
 
 	public Integer getIsMasterfiled() {
 		return isMasterfiled;
@@ -185,6 +188,30 @@ public class WorkListHistoryDto implements Serializable {
 
 	public void setQcqaUpdatedOn(String qcqaUpdatedOn) {
 		this.qcqaUpdatedOn = qcqaUpdatedOn;
+	}
+
+	public Integer getIsClientApproved() {
+		return isClientApproved;
+	}
+
+	public void setIsClientApproved(Integer isClientApproved) {
+		this.isClientApproved = isClientApproved;
+	}
+
+	public String getClientApprovedOn() {
+		return clientApprovedOn;
+	}
+
+	public void setClientApprovedOn(String clientApprovedOn) {
+		this.clientApprovedOn = clientApprovedOn;
+	}
+
+	public String getClientApprovedUpdatedOn() {
+		return clientApprovedUpdatedOn;
+	}
+
+	public void setClientApprovedUpdatedOn(String clientApprovedUpdatedOn) {
+		this.clientApprovedUpdatedOn = clientApprovedUpdatedOn;
 	}
 
 }

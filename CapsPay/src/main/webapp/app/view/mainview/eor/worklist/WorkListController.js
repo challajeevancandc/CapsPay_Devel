@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		me.getCoordinatorList();
 		me.getBatchesLastUpdatedByList();
 		me.enableOrDisableGridColumns();
+		me.getClientParentList(eorCmb.getValue());
 	},
 	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
@@ -40,9 +41,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				return false;
 			} else if (ctx.record.get('isFollowedUp') == 0 && ctx.column.dataIndex == "followedUp") {
 				return false;
+			} else if (ctx.record.get('isClientApproved') == 0 && ctx.column.dataIndex == "clientApprovedOn") {
+				return false;
 			} else if (ctx.column.dataIndex == "auditSent" && !Permission.isUserAuthorized('WorkList_Audit_Sent', null)) {
 				return false;
 			} else if (ctx.column.dataIndex == "followedUp" && !Permission.isUserAuthorized('WorkList_Followed_Up', null)) {
+				return false;
+			} else if (ctx.column.dataIndex == "clientApprovedOn" && !Permission.isUserAuthorized('WorkList_Client_Approved_On', null)) {
 				return false;
 			}
 			ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
@@ -58,6 +63,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				ctx.record.set('auditSent', '');
 			} else if (ctx.record.get('isFollowedUp') == 0 && ctx.column.dataIndex == "followedUp") {
 				ctx.record.set('followedUp', '');
+			} else if (ctx.record.get('isClientApproved') == 0 && ctx.column.dataIndex == "clientApprovedOn") {
+				ctx.record.set('clientApprovedOn', '');
 			} else {
 			    ctx.record.set(ctx.column.dataIndex, Ext.util.Format.date(ctx.record.get(ctx.column.dataIndex), 'Y-m-d'));
 			}
@@ -134,7 +141,26 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
         	selectedRecord.set('followedUp', '');
         }
     },
+    
+    onCheckColumnClientApproved : function (checkcolumn, rowIndex, checked, record, eOpts) {
+    	var me = this;
+    	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
+        if (checked) {
+        	selectedRecord.set('clientApprovedOn', Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat()));
+        } else {
+        	selectedRecord.set('clientApprovedOn', '');
+        }
+    },
 
+    getClientParentList : function(eorId) {
+    	var me = this;
+		var clientParentStore = me.getStore('clientParentComboList');
+		clientParentStore.getProxy().setExtraParams({
+			'eorId' : eorId
+		});
+		clientParentStore.load();
+    },
+    
 	getClientList : function(eorId, clientName, clientId) {
 		var me = this;
 		var clientStore = me.getStore('clientComboList');
@@ -257,7 +283,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
 			//future 2 weeks from current date
 			var date = new Date();
-			date.setDate(date.getDate() + 2 * 7);
+			date.setDate(date.getDate() + 4 * 7);
 			currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
 			//past 6 months from current date
 			var d = new Date();
@@ -280,7 +306,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			'batchStatus' : currentForm.batchStatus,
 			'fromDueDate' : currentForm.fromDueDate,
 			'toDueDate' : currentForm.toDueDate,
-			'updatedBy' : currentForm.updateUser
+			'updatedBy' : currentForm.updateUser,
+			'clientParentId' : currentForm.clientParentId
 		});
 		workListStore.load(function(records, operation, success) {
 			if (success) {
@@ -411,6 +438,15 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			} else {
 				workList.isQCQAModified = 0;
 			}
+			workList.isClientApproved = noOfModifiedWorkList[i].get('isClientApproved') == true ? 1 : 0;
+			workList.clientApprovedOn = noOfModifiedWorkList[i].get('clientApprovedOn');
+			if (noOfModifiedWorkList[i].modified.isClientApproved != undefined && noOfModifiedWorkList[i].modified.clientApprovedOn != undefined) {
+				if (noOfModifiedWorkList[i].modified.clientApprovedOn != noOfModifiedWorkList[i].get('clientApprovedOn')) {
+					workList.isClientApprovedModified = 1;
+				}
+			} else {
+				workList.isClientApprovedModified = 0;
+			}
 			workListDto.push(workList);
 		}
 		
@@ -433,7 +469,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
 			//future 2 weeks from current date
 			var date = new Date();
-			date.setDate(date.getDate() + 2 * 7);
+			date.setDate(date.getDate() + 4 * 7);
 			currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
 			//past 6 months from current date
 			var d = new Date();
@@ -454,7 +490,8 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 					'batchStatus' : currentForm.batchStatus,
 					'fromDueDate' : currentForm.fromDueDate,
 					'toDueDate' : currentForm.toDueDate,
-					'updatedBy' : currentForm.updateUser
+					'updatedBy' : currentForm.updateUser,
+					'clientParentId' : currentForm.clientParentId
 			};
 			me.sendAjaxRequestforWorkListExport('workListController/getWorkListExportExcel', paramsObject);
 		} else {
@@ -466,7 +503,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		window.open(serviceUrl + "?eorId=" + paramsObject.eorId
 				+ "&clientId=" + paramsObject.clientId + "&projectId=" + paramsObject.projectId + "&batchId=" + paramsObject.batchId + "&clientTypeId=" + paramsObject.clientTypeId + "&projectTypeId=" + paramsObject.projectTypeId
 				+ "&officeId=" + paramsObject.officeId + "&coordinatorUserId=" + paramsObject.coordinatorUserId + "&batchStatus=" + paramsObject.batchStatus + "&fromDueDate=" + paramsObject.fromDueDate
-				+ "&toDueDate=" + paramsObject.toDueDate + "&updatedBy=" + paramsObject.updatedBy, "_blank");
+				+ "&toDueDate=" + paramsObject.toDueDate + "&updatedBy=" + paramsObject.updatedBy + "&clientParentId=" + paramsObject.clientParentId, "_blank");
 		return;
 	},
 	
@@ -491,6 +528,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		}
 		if (!Permission.isUserAuthorized('WorkList_Notes', null)) {
 			me.lookupReference('notesColumn').disable();
+		}
+		if (!Permission.isUserAuthorized('WorkList_Client_Approved_On', null)) {
+			me.lookupReference('clientApprovedColumn').disable();
+			me.lookupReference('clientApprovedOnColumn').disable();
 		}
 	},
 	

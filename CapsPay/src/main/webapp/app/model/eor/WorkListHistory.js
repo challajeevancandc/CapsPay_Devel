@@ -101,5 +101,21 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 	}, {
 		name : 'qcqaUpdatedOn',
 		type : 'string'
+	}, {
+		name : 'isClientApproved',
+		type : 'bool',
+		convert : function(v, record) {
+			if (v != null && v == 1) {
+				return 'YES';
+			} else if (v != null && v == 0) {
+				return 'NO';
+			}
+		}
+	}, {
+		name : 'clientApprovedOn',
+		type : 'string'
+	}, {
+		name : 'clientApprovedUpdatedOn',
+		type : 'string'
 	}]
 });

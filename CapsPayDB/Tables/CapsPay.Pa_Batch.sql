@@ -75,6 +75,9 @@ ECAD DATE NULL,
 [Followed_Up_Updated_On] [datetime] NULL,
 [Notes_Updated_On] [datetime] NULL,
 [Is_Live_Checks_Only] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Live_Checks_Only] DEFAULT ((0)),
+[Is_Client_Approved] [bit] NULL,
+[Client_Approved_On] [date] NULL,
+[Client_Approved_Updated_On] [datetime] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -113,7 +116,10 @@ AS
 				   Created_On,
 				   Created_By,
 				   Updated_On, 
-				   Updated_By)
+				   Updated_By,
+				   Is_Client_Approved,
+				   Client_Approved_On,
+				   Client_Approved_Updated_On)
       SELECT     dd.Batch_Id,
 				 dd.Is_Master_Filed,
 				 dd.Master_Filed_Updated_By,
@@ -136,7 +142,10 @@ AS
 				 dd.Created_On,
 				 dd.Created_By,
 				 dd.Updated_On, 
-				 dd.Updated_By
+				 dd.Updated_By,
+				 dd.Is_Client_Approved,
+				 dd.Client_Approved_On,
+				 dd.Client_Approved_Updated_On
       FROM       Inserted id
       INNER JOIN Deleted dd ON id.Batch_Id = dd.Batch_Id
 	  WHERE     (ISNULL(dd.Is_Master_Filed,0)!=ISNULL(id.Is_Master_Filed,0) OR
@@ -155,7 +164,10 @@ AS
 				ISNULL(dd.Notes_Updated_On,'')!=ISNULL(id.Notes_Updated_On,'') OR
 				ISNULL(dd.Is_QC_QA,0)!=ISNULL(id.Is_QC_QA,0) OR
 				ISNULL(dd.QC_QA_Updated_By,0)!=ISNULL(id.QC_QA_Updated_By,0) OR
-				ISNULL(dd.QC_QA_Updated_On,0)!=ISNULL(id.QC_QA_Updated_On,0))
+				ISNULL(dd.QC_QA_Updated_On,0)!=ISNULL(id.QC_QA_Updated_On,0) OR
+				ISNULL(dd.Is_Client_Approved,0)!=ISNULL(id.Is_Client_Approved,0) OR
+				ISNULL(dd.Client_Approved_On,0)!=ISNULL(id.Client_Approved_On,0) OR
+				ISNULL(dd.Client_Approved_Updated_On,0)!=ISNULL(id.Client_Approved_Updated_On,0))
   END 
 
 GO
