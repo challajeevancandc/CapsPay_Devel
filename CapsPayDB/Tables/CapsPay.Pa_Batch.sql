@@ -166,8 +166,8 @@ AS
 				ISNULL(dd.QC_QA_Updated_By,0)!=ISNULL(id.QC_QA_Updated_By,0) OR
 				ISNULL(dd.QC_QA_Updated_On,0)!=ISNULL(id.QC_QA_Updated_On,0) OR
 				ISNULL(dd.Is_Client_Approved,0)!=ISNULL(id.Is_Client_Approved,0) OR
-				ISNULL(dd.Client_Approved_On,0)!=ISNULL(id.Client_Approved_On,0) OR
-				ISNULL(dd.Client_Approved_Updated_On,0)!=ISNULL(id.Client_Approved_Updated_On,0))
+				ISNULL(dd.Client_Approved_On,'')!=ISNULL(id.Client_Approved_On,'') OR
+				ISNULL(dd.Client_Approved_Updated_On,'')!=ISNULL(id.Client_Approved_Updated_On,''))
   END 
 
 GO
