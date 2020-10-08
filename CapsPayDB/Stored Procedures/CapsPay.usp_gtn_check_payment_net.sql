@@ -143,7 +143,18 @@ AS
                                                                         cli.Credit_Terms
                                                                     ),
                                                             ''
-                                                        );
+                                                        )
+					AND NOT EXISTS(SELECT 1
+                                FROM   CapsPay.Pr_Invoice inv
+                                JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+                                                              AND pb.is_deleted = 0
+                                WHERE  pb.is_deleted = 0
+                                       AND inv.invoice_group_id = @P_Invoice_Group_Id
+                                GROUP  BY
+                                 inv.invoice_group_id
+                                HAVING
+                                 COUNT(DISTINCT pb.batch_id) > 1)
+					AND ISNULL(ba.Batch_Type,'') != 'Reissue-Checks';;
 
 
 
