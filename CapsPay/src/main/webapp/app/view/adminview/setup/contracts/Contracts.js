@@ -199,7 +199,6 @@ Ext.define('CapsPay.view.adminview.setup.contracts.Contracts', {
 		},{
 			text : 'SOH Applies',
 			minWidth : 100,
-			flex : 1,
 			hidden : true,
 			dataIndex : 'isSOHApplies'
 		}],

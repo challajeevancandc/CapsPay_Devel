@@ -80,9 +80,9 @@ public class SOHRulesController extends ErrorHandlingController {
 					throw new Exception("Cannot delete SOH Rule - it is used in timecards");
 				} 
 			} else {
-				String sohAssigned = sohRulesService.checkDuplicateSOH(sohRulesDto.getSohRuleId(), sohRulesDto.getSohRulesHeaderDto().getLocationId());
-				if (sohAssigned.length() > 0) {
-					throw new Exception("Cannot save SOH Rule - There is an existing SOH rule with same location");
+				String sohRule = sohRulesService.checkDuplicateSOH(sohRulesDto.getSohRuleId(), sohRulesDto.getSohRulesHeaderDto().getLocationId());
+				if (sohRule.length() > 0) {
+					throw new Exception("Cannot save SOH Rule - There is an existing SOH rule " + sohRule + " with same location");
 				}
 			}
 			sohRulesDto = sohRulesService.saveOrUpdateSOHRules(sohRulesDto);

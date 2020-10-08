@@ -86,8 +86,10 @@
 	</select>
 	
 	<select id="checkDuplicateSOH" parameterType ="java.util.Map" resultType="java.lang.String">
-		SELECT MAX(soh.Spread_Of_Hours_Rule_Id)
+		SELECT top 1 soh.Soh_Rule_Name
 		FROM   CapsPay.Hg_Spread_Of_Hours_Rule_Header soh 
+		JOIN CapsPay.Hg_Spread_Of_Hours_Rule sor 
+		ON sor.Spread_Of_Hours_Rule_Id=soh.Spread_Of_Hours_Rule_Id
 		WHERE  soh.Spread_Of_Hours_Rule_Id != #{sohRuleId}
 			   AND soh.location_id = #{locationId}
 		       AND soh.Is_Deleted = 0;
