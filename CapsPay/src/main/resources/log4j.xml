@@ -3,7 +3,7 @@
 <log4j:configuration debug="false">
 	<appender name="TypicalFile"
 		class="org.apache.log4j.DailyRollingFileAppender">
-		<param name="file" value="/var/newrelic_log/newrelic.log" />
+		<param name="file" value="/var/newrelic_log/Logs.log" />
 		<param name="DatePattern" value="'.'yyyy-MM-dd" />
 		<param name="append" value="false" />
 		<!-- layout has been replaced -->
