@@ -308,6 +308,9 @@ public class AdjustTaxesServiceImpl  extends ConcurrencyControllServiceUtility i
 			}
 		}
 		BigDecimal checkAmount = gtnCalculationDao.getEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId);
+		if(checkAmount == null) {
+			throw new Exception("This change would create a Negative Net Total which is not allowed!");
+		}
 		if (totalNet.compareTo(checkAmount) != 0) {
 			BigDecimal diffAmount = totalNet.subtract(checkAmount);
 			gtnCalculationDao.updateEorEmployeeCheckAmount(invoiceGroupId,eorEmployeeId,diffAmount);
