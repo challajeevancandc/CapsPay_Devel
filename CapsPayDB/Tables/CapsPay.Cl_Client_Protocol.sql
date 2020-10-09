@@ -32,7 +32,12 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 [Find_Approval_Is_From] [VARCHAR](500) NULL,
 [Invoice_Is_Sent_To] [VARCHAR](500) NULL,
 [Client_Terms] [VARCHAR](500) NULL,
-[Regular_Payroll_Release_Date] [VARCHAR](500) NULL
+[Regular_Payroll_Release_Date] [VARCHAR](500) NULL,
+[Client_Setup_Notes] [VARCHAR](1000) NULL,
+[Clerks] [VARCHAR](1000) NULL,
+[Coordinators] [VARCHAR](1000) NULL,
+[Duplicate_Checking_For_All] [VARCHAR](1000) NULL,
+[Notes_Processing] [VARCHAR](1000) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Protocol] ADD CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED  ([Client_Protocol_Id]) ON [PRIMARY]

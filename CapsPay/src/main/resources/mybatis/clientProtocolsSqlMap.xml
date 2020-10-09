@@ -36,7 +36,12 @@
 				cr.Questions_Sent_To AS questionsSentTo,
 				cr.Audit_Is_Sent_To AS auditIsSentTo,
 				cr.Find_Approval_Is_From AS findApprovalIsFrom,
-				cr.Invoice_Is_Sent_To AS invoiceIsSentTo
+				cr.Invoice_Is_Sent_To AS invoiceIsSentTo,
+				cr.Client_Setup_Notes AS clientSetupNotes,
+				cr.Clerks AS clerks,
+				cr.Coordinators AS coordinators,
+				cr.Duplicate_Checking_For_All AS duplicateCheckingForAll,
+				cr.Notes_Processing AS notesProcessing
 		FROM    capspay.Cl_Client_Protocol cr
 		        INNER JOIN capspay.sys_security_user sys ON sys.security_user_id = cr.updated_by
 		                                                    AND sys.is_deleted = 0

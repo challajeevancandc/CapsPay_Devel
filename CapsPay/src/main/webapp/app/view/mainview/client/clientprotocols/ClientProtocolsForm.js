@@ -294,6 +294,15 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 					reference : 'clientTerms'
 				}]
 			}]
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Client Setup Notes',
+			labelWidth : 120,
+			maxWidth : 720,
+			maxLength : 1000,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'clientSetupNotes'
 		}]
 	},
 	
@@ -403,8 +412,48 @@ Ext.define('CapsPay.view.mainview.client.clientprotocols.ClientProtocolsForm',{
 			height:30,
 			vtype : 'alphaNemericWithSpecialChar', 
 			name : 'invoiceIsSentTo'
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Clerks',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 700,
+			maxLength : 1000,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'clerks'
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Coordinators',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 700,
+			maxLength : 1000,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'coordinators'
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Duplicate Checking For All',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 700,
+			maxLength : 1000,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'duplicateCheckingForAll'
+		}, {
+			xtype : 'textarea',
+			fieldLabel: 'Notes',
+			labelWidth : 120,
+			margin : '10 0 0 0',
+			maxWidth : 700,
+			maxLength : 1000,
+			height:30,
+			vtype : 'alphaNemericWithSpecialChar', 
+			name : 'notesProcessing'
 		}]
-	}, 
+	},
 	
 	//Invoice Protocol
 	{
