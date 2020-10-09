@@ -44,6 +44,12 @@ public class ClientProtocolsDto implements Serializable {
 	private String invoiceIsSentTo;
 
 	private String invoiceProtocol;
+	
+	private String clientSetupNotes;
+	private String clerks;
+	private String coordinators;
+	private String duplicateCheckingForAll;
+	private String notesProcessing;
 
 	public Integer getClientProtocolId() {
 		return clientProtocolId;
@@ -315,6 +321,46 @@ public class ClientProtocolsDto implements Serializable {
 
 	public void setInvoiceProtocol(String invoiceProtocol) {
 		this.invoiceProtocol = invoiceProtocol;
+	}
+
+	public String getClientSetupNotes() {
+		return clientSetupNotes;
+	}
+
+	public void setClientSetupNotes(String clientSetupNotes) {
+		this.clientSetupNotes = clientSetupNotes;
+	}
+
+	public String getClerks() {
+		return clerks;
+	}
+
+	public void setClerks(String clerks) {
+		this.clerks = clerks;
+	}
+
+	public String getCoordinators() {
+		return coordinators;
+	}
+
+	public void setCoordinators(String coordinators) {
+		this.coordinators = coordinators;
+	}
+
+	public String getDuplicateCheckingForAll() {
+		return duplicateCheckingForAll;
+	}
+
+	public void setDuplicateCheckingForAll(String duplicateCheckingForAll) {
+		this.duplicateCheckingForAll = duplicateCheckingForAll;
+	}
+
+	public String getNotesProcessing() {
+		return notesProcessing;
+	}
+
+	public void setNotesProcessing(String notesProcessing) {
+		this.notesProcessing = notesProcessing;
 	}
 
 }

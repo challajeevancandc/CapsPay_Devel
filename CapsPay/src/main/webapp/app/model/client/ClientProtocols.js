@@ -113,5 +113,20 @@ Ext.define('CapsPay.model.client.ClientProtocols', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'clientSetupNotes',
+		type : 'string'
+	}, {
+		name : 'clerks',
+		type : 'string'
+	}, {
+		name : 'coordinators',
+		type : 'string'
+	}, {
+		name : 'duplicateCheckingForAll',
+		type : 'string'
+	}, {
+		name : 'notesProcessing',
+		type : 'string'
 	}]
 });

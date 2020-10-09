@@ -116,6 +116,21 @@ public class ClientProtocols implements Serializable {
 
 	@Column(name= "Description")
 	private String invoiceProtocol;
+	
+	@Column(name= "Client_Setup_Notes")
+	private String clientSetupNotes;
+	
+	@Column(name= "Clerks")
+	private String clerks;
+	
+	@Column(name= "Coordinators")
+	private String coordinators;
+	
+	@Column(name= "Duplicate_Checking_For_All")
+	private String duplicateCheckingForAll;
+	
+	@Column(name= "Notes_Processing")
+	private String notesProcessing;
 
 	public Integer getClientProtocolId() {
 		return clientProtocolId;
@@ -379,6 +394,46 @@ public class ClientProtocols implements Serializable {
 
 	public void setInvoiceProtocol(String invoiceProtocol) {
 		this.invoiceProtocol = invoiceProtocol;
+	}
+
+	public String getClientSetupNotes() {
+		return clientSetupNotes;
+	}
+
+	public void setClientSetupNotes(String clientSetupNotes) {
+		this.clientSetupNotes = clientSetupNotes;
+	}
+
+	public String getClerks() {
+		return clerks;
+	}
+
+	public void setClerks(String clerks) {
+		this.clerks = clerks;
+	}
+
+	public String getCoordinators() {
+		return coordinators;
+	}
+
+	public void setCoordinators(String coordinators) {
+		this.coordinators = coordinators;
+	}
+
+	public String getDuplicateCheckingForAll() {
+		return duplicateCheckingForAll;
+	}
+
+	public void setDuplicateCheckingForAll(String duplicateCheckingForAll) {
+		this.duplicateCheckingForAll = duplicateCheckingForAll;
+	}
+
+	public String getNotesProcessing() {
+		return notesProcessing;
+	}
+
+	public void setNotesProcessing(String notesProcessing) {
+		this.notesProcessing = notesProcessing;
 	}
 	
 }
