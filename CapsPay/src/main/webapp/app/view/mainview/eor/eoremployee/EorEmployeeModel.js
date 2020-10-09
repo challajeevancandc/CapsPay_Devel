@@ -151,7 +151,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			fields : ['idEthnicity', 'valueEthnicity'],
 			data : [{
 				"idEthnicity" : "W",
-				"valueEthnicity" : "White"
+				"valueEthnicity" : "White/Caucasian"
 			}, {
 				"idEthnicity" : "I",
 				"valueEthnicity" : "American Indian or Alaska Native"
@@ -170,6 +170,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"idEthnicity" : "M",
 				"valueEthnicity" : "Two or  More Races"
+			}, {
+				"idEthnicity" : "C",
+				"valueEthnicity" : "Choose not to disclose"
 			}]
 		},
 		// For Employee Status Combo List
