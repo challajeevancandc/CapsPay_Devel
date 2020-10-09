@@ -2696,11 +2696,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					break;
 				}
 			}
-			BigDecimal taxableWagesForDeduction = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());						
-			taxableWagesForDeduction = taxableWagesForDeduction.subtract(dcStateWages);
-			taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages());
-			partialDeductionAmount = residentStateTax.getTaxGrossWages().multiply(flat)
-					.divide(taxableWagesForDeduction, 2, RoundingMode.HALF_UP).setScale(2, RoundingMode.HALF_UP);
+			if (gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).compareTo(BigDecimal.ZERO) != 0) {
+				BigDecimal taxableWagesForDeduction = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
+				if (taxableWagesForDeduction.subtract(dcStateWages).compareTo(BigDecimal.ZERO) != 0) {
+					taxableWagesForDeduction = taxableWagesForDeduction.subtract(dcStateWages);
+				}
+				if (taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages()).compareTo(BigDecimal.ZERO) != 0) {
+					taxableWagesForDeduction = taxableWagesForDeduction.subtract(gtnData.getTotalNonTaxableStateWages());
+				}
+				partialDeductionAmount = residentStateTax.getTaxGrossWages().multiply(flat)
+						.divide(taxableWagesForDeduction, 2, RoundingMode.HALF_UP).setScale(2, RoundingMode.HALF_UP);
+			}
 		}
 		BigDecimal correctDeductionGross = residentStateTax.getTaxGrossWages().subtract(partialDeductionAmount);
 		return correctDeductionGross;
