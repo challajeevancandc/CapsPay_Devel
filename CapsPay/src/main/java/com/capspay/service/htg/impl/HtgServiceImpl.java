@@ -1978,10 +1978,10 @@ public class HtgServiceImpl implements HtgService
 			int minutes = 0, graceMinutes = 0, totalInvadedMinutes = 0;
 			int invadedMinutes = DateUtil.convertTenthOfHourToMinutes(invadedTime);
 			
-			if (isSecondHalfMP == 1 && tcd.getIsApplyGracePeriod1() == 1) {
+			if (isSecondHalfMP == 1 && tcd.getIsApplyWrapPeriod() == 1) {
 				graceMinutes = mpRule.getWrapGracePeriod();
 			}
-			else if (tcd.getIsApplyGracePeriod1() == 1) {
+			else if (isSecondHalfMP == 0 && tcd.getIsApplyGracePeriod1() == 1) {
 				graceMinutes = mpRule.getGracePeriod();
 			}
 			minutes = graceMinutes;
