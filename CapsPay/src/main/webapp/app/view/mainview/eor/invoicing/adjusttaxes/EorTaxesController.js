@@ -75,6 +75,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			}
 		}
 
+		
+		
 		var netAmount = me.netAmount;
 
 		console.log('Before Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);
@@ -197,7 +199,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			return;
 		} else {
 			var netTotal = me.netAmount;
-			if (netTotal < 0 && !me.isRecouped) {
+			if (netTotal < 0 || (netTotal < 0 && !me.isRecouped)) {
 				Ext.MessageBox.show({
 					title : 'Error',
 					msg : 'This change would create a Negative Net Total which is not allowed!',
