@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		me.currentColIndex = ctx.colIdx;
 		if (ctx.column.dataIndex == 'isMasterfiled' || ctx.column.dataIndex == 'isKeyed' || ctx.column.dataIndex == 'isQCQA') {
 			return false;
-		} else if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp") {
+		} else if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp" || ctx.column.dataIndex == "clientApprovedOn") {
 			if (ctx.record.get('isAuditSent') == 0 && ctx.column.dataIndex == "auditSent") {
 				return false;
 			} else if (ctx.record.get('isFollowedUp') == 0 && ctx.column.dataIndex == "followedUp") {
@@ -58,7 +58,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	onGridEditorEdit : function(editor, ctx, eOpts) {
 		var me = this;
-		if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp") {
+		if (ctx.column.dataIndex == "auditSent" || ctx.column.dataIndex == "followedUp" || ctx.column.dataIndex == "clientApprovedOn") {
 			if (ctx.record.get('isAuditSent') == 0 && ctx.column.dataIndex == "auditSent") {
 				ctx.record.set('auditSent', '');
 			} else if (ctx.record.get('isFollowedUp') == 0 && ctx.column.dataIndex == "followedUp") {
