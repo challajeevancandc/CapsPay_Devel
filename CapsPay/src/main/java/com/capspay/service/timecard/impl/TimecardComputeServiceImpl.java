@@ -655,19 +655,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					tempOtRule.setOtRuleMultiplierDetailList(htgCalculationDao.getOtRuleMultiplierByDayTypeCode(otRule.getOtRuleHeaderId(), "5"));
 					htgDetails.getOtRuleByCd().put(tcd.getGridDate(), tempOtRule);
 				}
-<<<<<<< HEAD
-=======
-				
-				if (htgDetails.getProjectSpecialRule() == null && htgDetails.getProjectSpecialRuleId() == 0) {
-					// Load SOH Rule
-					HtgSohRule sohRule = loadSohRule(tch, htgDetails, tcd);
-
-					if (sohRule != null) {
-						htgDetails.getSohRules().put(tcd.getGridDate(), sohRule);
-					}
-				}
-				
->>>>>>> be5db39d8... #9425 - NY Spread of Hours - SOH Rules - Requirement Changes -  Special Project Rules
 			}
 
 			if (RATE_UNIT_WEEK.equals(tch.getRateUnit())) {
