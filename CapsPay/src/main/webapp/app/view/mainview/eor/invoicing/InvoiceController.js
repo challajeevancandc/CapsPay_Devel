@@ -1221,7 +1221,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							fn : function(btn) {
 								if (btn === 'ok') {
 									// timeCard will Refresh
-									//me.onRefreshBtnClick();
+									if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+										me.onRefreshBtnClick();
+									}
 									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 									if (timecardView != undefined) {
 										var timecardController = timecardView.getController();
