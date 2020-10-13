@@ -1344,6 +1344,7 @@
 		                                                                                 AND soh.is_deleted = 0            
 		             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.State_Code = sohh.Work_State
 		                                                                   AND hmw.is_deleted = 0
+		                                                                   AND hmw.Location_Id IS NULL
 		             WHERE  sohh.location_id = #{locationId}
 		               <![CDATA[
 		                    AND sohh.effective_date = (SELECT MAX(t6.effective_date)
