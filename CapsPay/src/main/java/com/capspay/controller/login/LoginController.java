@@ -258,7 +258,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			} else {
 				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 				request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
-				request.getSession().removeAttribute(ApplicationConstants.QUEUE_ENABLED);
 				request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
 				return dto;
 			}
