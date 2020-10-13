@@ -774,7 +774,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", btn, Ext.MessageBox.ERROR);
 					return;
 				}
-				//Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+				if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+					Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
+				}
 				var textTitle = me.lookupReference('titleInfo').html;
 				me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
@@ -825,13 +827,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} else if (result.status == "Invoiced") {
 						msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
 					} else if (result.status == "Running") {
-						//msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
-						msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+							msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+						} else {
+							msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+						}
 					} else if (result.status == "Open") {
 						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {
-						//msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-						msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+							msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+						} else {
+							msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+						}
 						
 					}
 					
@@ -855,7 +863,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						}
 					});
-					me.checkBatchProcessed(result.invoiceGroupId);
+					if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+						me.checkBatchProcessed(result.invoiceGroupId);
+					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -3309,14 +3319,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							} else if (result.status == "Invoiced") {
 								msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
 							} else if (result.status == "Running") {
-								//msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+									msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+								} else {
+									msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+								}
 								msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
 							} else if (result.status == "Open") {
 								msg = "Batch(es) " + batchId + " is not Approved";
 							} else {
-								//msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-								msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
-								
+								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+									msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+								} else {
+									msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+								}
 							}
 							
 							Ext.Msg.show({
@@ -3339,7 +3355,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									}
 								}
 							});
-							me.checkBatchProcessed(result.invoiceGroupId);
+							if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+								me.checkBatchProcessed(result.invoiceGroupId);
+							}
 						} catch (ex) {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();

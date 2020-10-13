@@ -48,8 +48,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		});
 		// disable the buttons
 		me.enableDisablebuttons(null);
-		
-		me.checkInvoicesProcessed();
+		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			me.checkInvoicesProcessed();
+		}
 	},
 	onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
 		var me = this;

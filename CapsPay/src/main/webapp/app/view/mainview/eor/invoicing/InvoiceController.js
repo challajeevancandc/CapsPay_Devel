@@ -535,7 +535,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.enableDisablebuttons(null);
 		});
 
-		me.checkInvoicesProcessed();
+		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			me.checkInvoicesProcessed();
+		}
 	},
 
 	populateCheckPrinter : function() {
@@ -1165,8 +1167,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				invoiceStore.set('invoiceGroupStatus', 'RUNNING');
 				invoiceStore.commit();
 			}
-
-			//Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
+			
+			if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+				Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
+			}
 			me.enableDisablebuttons(null);
 			Ext.Ajax.request({
 				url : 'gtnController/printChecks',
@@ -1188,8 +1192,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var len1 = result.length - 1;
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
-								msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
-								//msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
+								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+									msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
+								} else {
+									msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
+								}
 								count += result[i].countOfChecks;
 								copies += result[i].copies;
 								totalNetAmount = result[i].totalNetAmount;
@@ -1197,7 +1204,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								lastCheck = result[len1].lastCheckNumber;
 							}
 						}
-						//msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck ;//+ ' for a total value of ' + totalNetAmount
+						
+						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+							msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;//
+						}
 						if (result.length == 1) {
 							if (result[0].errorMessage != null) {
 								msg = 'Check Print will processed for Invoice Group #' + result[0].invoiceGroupId + '';

@@ -74,6 +74,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			session.invalidate();
 		}
 		
+		boolean queueStatus = environment.getProperty("QUEUE_ENABLED") == null ? false : Boolean.parseBoolean(environment.getProperty("QUEUE_ENABLED"));
+		userDto.setQueueEnabled(queueStatus);
 		if(userDto.isLoginSuccess() == true) {
 			session = request.getSession(true);
 			session.setAttribute(ApplicationConstants.SECURED_TOKEN, userDto.getSecuredToken());
@@ -256,6 +258,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			} else {
 				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 				request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
+				request.getSession().removeAttribute(ApplicationConstants.QUEUE_ENABLED);
 				request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
 				return dto;
 			}
