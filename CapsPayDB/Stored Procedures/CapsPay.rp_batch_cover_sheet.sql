@@ -32,16 +32,16 @@ BEGIN
     SELECT DISTINCT
            pb.Batch_Id AS batchId,
            pb.Work_Start_Date AS workStartDate,
-           cl.Am_Customer_Num AS customer,
-           CONCAT(ISNULL(coordinator.Last_Name, ''), ' ', ISNULL(coordinator.First_Name, '')) AS coordinator,
+           cl.Am_Customer_Num AS amCustomerNum,
+           CONCAT(ISNULL(coordinator.Last_Name, ''), ' ', ISNULL(coordinator.First_Name, '')) AS clientCoordinatorName,
            COALESCE(proj.Credit_Terms, cl.Credit_Terms, '') AS creditTerms,
            cl.Client_Name AS clientName,
-           CONCAT(ISNULL(pbCreatedBy.Last_Name, ''), ' ', ISNULL(pbCreatedBy.First_Name, '')) AS batchSetupBy,
-           proj.Proj_Name AS jobName,
-           FORMAT(pb.Arrival_Date_Time, 'dd/MM hh:mm') AS receivedDateTime,
-           pb.Client_Prod_Job_Num_Id AS clientJob,
+           CONCAT(ISNULL(pbCreatedBy.Last_Name, ''), ' ', ISNULL(pbCreatedBy.First_Name, '')) AS createdUser,
+           proj.Proj_Name AS projectName,
+           FORMAT(pb.Arrival_Date_Time, 'dd/MM hh:mm') AS arrivalDate,
+           pb.Client_Prod_Job_Num_Id AS clientProductionJobNumberId,
            FORMAT(pb.Due_Date, 'dd/MM hh:mm') AS dueDate,
-           ofc.Process_Center_Name AS invoicingOffice,
+           ofc.Process_Center_Name AS officeName,
            --'' AS runner,
            CASE
                WHEN pb.Payroll_Soruce_Id = 6 THEN
@@ -50,16 +50,16 @@ BEGIN
                    'CAPSPAY'
                ELSE
                    'NON-EXTERNAL'
-           END AS externalPayroll,
-           contType.Contract_Type AS proj_type,
+           END AS payrollSourceId,
+           contType.Contract_Type AS contractType,
            --'' AS contractType,
            CONCAT(ISNULL(masterFiledBy.Last_Name, ''), ' ', ISNULL(masterFiledBy.First_Name, '')) AS eor,
            tcnemplCount.corpCount AS numberOfCorp,
-           CONCAT(ISNULL(checkedKeyed.Last_Name, ''), ' ', ISNULL(checkedKeyed.First_Name, '')) AS inputChecked,
+           CONCAT(ISNULL(checkedKeyed.Last_Name, ''), ' ', ISNULL(checkedKeyed.First_Name, '')) AS keyedUpdatedUser,
            tcnemplCount.tcCount AS numberOfTimecards,
            loc.Loc_Code city,
            loc.Loc_State AS state,
-           CONCAT(ISNULL(QCQAUpdatedBy.Last_Name, ''), ' ', ISNULL(QCQAUpdatedBy.First_Name, '')) AS qaAudit,
+           CONCAT(ISNULL(QCQAUpdatedBy.Last_Name, ''), ' ', ISNULL(QCQAUpdatedBy.First_Name, '')) AS qcqaUpdatedUser,
            --'' AS wcType,
            --'' AS duplicateCheck,
            cp.Client_Contacts AS clientContacts,
@@ -71,7 +71,7 @@ BEGIN
                    1
                ELSE
                    0
-           END AS nonUnionOnly,
+           END AS isNonUnionOnly,
            cp.Signatory_To AS signatoryTo,
            CASE
                WHEN cp.Is_Upload_Files = 1 THEN
@@ -79,35 +79,35 @@ BEGIN
                ELSE
                    0
            END AS isUploadFiles,
-           cp.Upload_File_Type AS uploadFile,
+           cp.Upload_File_Type AS uploadFileType,
            CASE
                WHEN cp.Is_Line_Numbers = 1 THEN
                    1
                ELSE
                    0
-           END AS lineNumbers,
+           END AS isLineNumbers,
            cp.Uses_Software AS usesSoftware,
            CASE
                WHEN cp.Is_Accepts_Non_Union_Guarantees = 1 THEN
                    1
                ELSE
                    0
-           END AS isAcceptNonUnionGurarantee,
-           cp.Questions_Sent_To AS questionsGoTo,
-           cp.Audit_Is_Sent_To AS auditGoTo,
-           cp.Find_Approval_Is_From AS finalApprovalBy,
-           cp.Invoice_Is_Sent_To AS invoiceGoTo,
+           END AS isAcceptsNonUnionGuarantees,
+           cp.Questions_Sent_To AS questionsSentTo,
+           cp.Audit_Is_Sent_To AS auditIsSentTo,
+           cp.Find_Approval_Is_From AS findApprovalIsFrom,
+           cp.Invoice_Is_Sent_To AS invoiceIsSentTo,
 		   cp.Client_Setup_Notes AS clientSetUpNotes,
 		   cp.clerks AS clerks,
 		   cp.Coordinators AS coordinators,
 		   cp.Duplicate_Checking_For_All AS duplicateCheckingForAll,
 		   cp.Notes_Processing AS notesProcessing,
            '' AS questionsSent,
-           pb.Audit_Sent_Updated_On AS auditSentOn,
+           pb.Audit_Sent_Updated_On AS auditSentUpdatedOn,
            --'' AS invoiceSent,
            --'' AS mailAllCehcks,
-           rg.Invoice_Copies AS numberOfInvoices,
-           ofc.Office_Abrev AS checkPrintLocation,
+           rg.Invoice_Copies AS invoiceCopies,
+           ofc.Office_Abrev AS officeAbbreviation,
            @V_Username AS UserName
 		   
     FROM CapsPay.Pa_Batch pb

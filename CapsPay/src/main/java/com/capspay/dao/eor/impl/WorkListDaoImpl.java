@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.WorkListDao;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.eor.BatchCoverSheetDto;
 import com.capspay.dto.eor.WorkListDto;
 
 @Repository
@@ -66,5 +67,14 @@ public class WorkListDaoImpl implements WorkListDao {
 			throw e;
 		}
 		return projectHeaderComboDto;
+	}
+
+	@Override
+	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) {
+		logger.info("WorkListDaoImpl -> getBatchCoverSheetData");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("batchId", batchId);
+		params.put("updatedBy", updatedBy);
+		return sessionTemplate.selectList("workListSqlMap.getBatchCoverSheetDataByBatchId", params);
 	}
 }

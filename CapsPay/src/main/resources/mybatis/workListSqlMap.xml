@@ -60,4 +60,7 @@
 		         AND proj.client_id = #{clientId}
 		ORDER BY proj.proj_name;
     </select>
+     <select id="getBatchCoverSheetDataByBatchId" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BatchCoverSheetDto">
+    	EXEC CapsPay.rp_batch_cover_sheet #{batchId}, #{updatedBy}
+    </select>
 </mapper>
