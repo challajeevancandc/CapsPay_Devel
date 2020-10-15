@@ -3,6 +3,7 @@ package com.capspay.dao.eor;
 import java.util.List;
 
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.eor.BatchCoverSheetDto;
 import com.capspay.dto.eor.WorkListDto;
 
 public interface WorkListDao {
@@ -12,4 +13,6 @@ public interface WorkListDao {
     public void updateWorkListDetailsInBatch(WorkListDto workListDto);
     
     public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId);
+    
+    public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy);
 }

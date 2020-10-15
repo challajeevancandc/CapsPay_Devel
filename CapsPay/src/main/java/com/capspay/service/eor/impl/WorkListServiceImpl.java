@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.WorkListDao;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.eor.BatchCoverSheetDto;
 import com.capspay.dto.eor.WorkListDto;
 import com.capspay.dto.eor.WorkListHistoryDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -114,5 +115,12 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 
 	public void setWorkListDao(WorkListDao workListDao) {
 		this.workListDao = workListDao;
+	}
+
+	@Override
+	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy)
+			throws Exception {
+		
+		return workListDao.getBatchCoverSheetDataByBatchId(batchId, updatedBy);
 	}
 }
