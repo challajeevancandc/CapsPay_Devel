@@ -19,4 +19,6 @@ public interface ExpenseDefinitionDao {
 
 	List<TimecardExpenseComboDto> getExpenseDefinitionComboListForTimecard(Integer isOtherExpenseOnly);
 
+	boolean checkExpenceDefinitionInUse(Integer expenceDefinitionId);
+
 }

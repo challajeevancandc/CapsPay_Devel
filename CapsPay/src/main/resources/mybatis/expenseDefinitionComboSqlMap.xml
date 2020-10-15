@@ -28,7 +28,8 @@
 				t1.expense_code AS expenseCode,
 				t1.expense_description AS expenseDescription
 		FROM capspay.as_expense_definition t1 WITH (NOLOCK)
-		WHERE is_deleted = 0
+		WHERE is_deleted = 0 
+		      AND Is_Active=1
 		ORDER BY t1.expense_name,
 				 t1.expense_code; 
     </select>
@@ -50,6 +51,7 @@
 		        INNER JOIN CapsPay.Pr_Pay_Type t2 WITH ( NOLOCK ) ON t2.pay_type = t1.am_pay_code
 		 WHERE  t1.Is_Deleted = 0
 		        AND t2.Is_Deleted = 0
+		        AND t1.Is_Active = 1
 			   AND t1.expense_code NOT IN ( 'MIL', 'CAR', 'WARD', 'PROP' )
 		 ORDER BY t1.expense_name,
 		        t1.expense_code;
@@ -67,7 +69,20 @@
 		        INNER JOIN CapsPay.Pr_Pay_Type t2 WITH ( NOLOCK ) ON t2.pay_type = t1.am_pay_code
 		 WHERE  t1.Is_Deleted = 0
 		        AND t2.Is_Deleted = 0
+		        AND t1.Is_Active = 1
 		 ORDER BY t1.expense_name,
 		        t1.expense_code;
     </select>
+    
+    <select id="checkExpenceDefinitionInUse" resultType="java.lang.Long">
+    	SELECT     TOP 1 tch.timecard_header_id
+		FROM       Capspay.Tc_Timecard_Header tch (NOLOCK)
+		INNER JOIN Capspay.Tc_Expense tce (NOLOCK) ON tce.timecard_header_id = tch.timecard_header_id
+		                                              AND tce.is_deleted = 0
+		                                              AND tch.is_deleted = 0
+		INNER JOIN  CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = tce.expense_definition_id
+		                                                AND aed.is_deleted = 0
+		WHERE      aed.expense_definition_id = #{expenceDefinitionId} 
+	</select>
+    
 </mapper>

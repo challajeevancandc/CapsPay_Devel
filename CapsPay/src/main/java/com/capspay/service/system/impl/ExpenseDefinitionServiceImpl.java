@@ -76,7 +76,12 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		logger.info("ExpenseDefinitionServiceImpl -> saveOrUpdateExpenseDefinition");
 		try {
 			ExpenseDefinition expenseDefinition = new ExpenseDefinition();
-			
+			if(expenseDefinitionDto.getDeleted() != null && expenseDefinitionDto.getDeleted() == 1) {
+				boolean inUse = expenseDefinitionDao.checkExpenceDefinitionInUse(expenseDefinitionDto.getExpenseDefinitionId());
+				if(inUse) {
+					throw new Exception("Cannot delete expense definition '" + expenseDefinitionDto.getExpenseName() + "' as it is inuse");
+				}
+			}
 			// concurrency Control
 			if (expenseDefinitionDto.getExpenseDefinitionId() != null && expenseDefinitionDto.getExpenseDefinitionId() > 0) {
 				expenseDefinition = (ExpenseDefinition) getEntityById(ExpenseDefinition.class, expenseDefinitionDto.getExpenseDefinitionId());
@@ -100,7 +105,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 				BeanUtils.copyProperties(expenseDefinitionDto.getExpenseScaleRateList().get(0), expenseScaleRate);
 				expenseScaleRate.setUpdateDatetime(new Date());
 				expenseScaleRate.setExpenseDefinitionId(expenseDefinition.getExpenseDefinitionId());
-				expenseScaleRate = expenseDefinitionDao.saveOrUpdateExpenseScaleRate(expenseScaleRate);
+				expenseDefinitionDao.saveOrUpdateExpenseScaleRate(expenseScaleRate);
 			}
 
 			BeanUtils.copyProperties(expenseDefinition, expenseDefinitionDto);

@@ -12,7 +12,8 @@ CREATE TABLE [CapsPay].[As_Expense_Definition]
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Is_Active] [bit] NULL CONSTRAINT [DF_As_Expense_Definition_Is_Active] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[As_Expense_Definition] ADD CONSTRAINT [PK_As_Expense_Definition] PRIMARY KEY CLUSTERED  ([Expense_Definition_Id]) ON [PRIMARY]

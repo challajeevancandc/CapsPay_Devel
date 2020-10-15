@@ -67,6 +67,19 @@ public class ExpenseDefinitionDaoImpl implements ExpenseDefinitionDao {
 		expenseScaleRate = entityManager.merge(expenseScaleRate);
 		return expenseScaleRate;
 	}
+	
+	@Override
+	public boolean checkExpenceDefinitionInUse(Integer expenceDefinitionId) {
+		logger.info("ExpenseDefinitionDaoImpl -> checkExpenceDefinitionInUse");
+		boolean status = false;
+		Long timecardHeaderId = sessionTemplate.selectOne("expenseDefinitionComboSqlMap.checkExpenceDefinitionInUse", expenceDefinitionId);
+		if (timecardHeaderId != null) {
+			status = true;
+		} 
+		return status;
+	}
+	
+	
 
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
