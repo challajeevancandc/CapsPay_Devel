@@ -1137,6 +1137,9 @@ AS
                                                        AND (proj_emp_exp_new.occupation_id IS NULL
                                                              OR tch.occupation_id = proj_emp_exp_new.occupation_id)
           INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
+		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = proj_emp_exp_new.expense_definition_id
+                                                AND aed.is_deleted = 0 
+												AND aed.is_active = 1
           WHERE      Proj_emp_exp_new.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
 					 AND ISNULL(tch.Timecard_Type_Id,0)!=5
@@ -1192,6 +1195,9 @@ AS
                      tce.project_employee_expense_id
           FROM       Capspay.Tc_Expense tce
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
+		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = Tce.expense_definition_id
+                                                AND aed.is_deleted = 0 
+												AND aed.is_active = 1
           WHERE      Tce.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
                      --AND @V_Copy_To_Diff_Project = 1;

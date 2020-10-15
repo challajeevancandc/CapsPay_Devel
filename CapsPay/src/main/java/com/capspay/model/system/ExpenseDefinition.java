@@ -73,6 +73,9 @@ public class ExpenseDefinition implements Serializable {
 	@OneToMany(orphanRemoval = true, fetch = FetchType.EAGER)
 	@JoinColumn(name = "Expense_Definition_Id")
 	List<ExpenseScaleRate> expenseScaleRates;
+	
+	@Column(name = "Is_Active")
+	private Integer isActive;
 
 	public Integer getExpenseDefinitionId() {
 		return expenseDefinitionId;
@@ -185,4 +188,13 @@ public class ExpenseDefinition implements Serializable {
 	public void setExpenseScaleRates(List<ExpenseScaleRate> expenseScaleRates) {
 		this.expenseScaleRates = expenseScaleRates;
 	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
+	}
+	
 }

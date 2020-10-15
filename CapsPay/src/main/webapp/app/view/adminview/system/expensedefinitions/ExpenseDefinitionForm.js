@@ -97,6 +97,12 @@ Ext.define('CapsPay.view.adminview.system.expensedefinitions.ExpenseDefinitionFo
 		uncheckedValue : 0,
 		name : 'isFringeable'
 	}, {
+		xtype : 'checkbox',
+		fieldLabel : 'Is Active',
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isActive'
+	}, {
 		xtype : 'fieldcontainer',
 		anchor : '80%',
 		layout : 'hbox',

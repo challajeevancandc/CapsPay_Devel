@@ -1332,6 +1332,9 @@ AS
                                                                                   AND clone_tch.Is_Deleted = 0
                                INNER JOIN CapsPay.Tc_Expense clone_tce ON clone_tce.Timecard_Header_Id = clone_tch.Timecard_Header_Id
                                                                           AND clone_tce.Is_Deleted = 0
+							   INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = clone_tce.expense_definition_id 
+							   AND aed.is_deleted = 0
+							   AND aed.is_active = 1
                         WHERE  tch.Is_Deleted = 0
                                AND tch.Temp_Id = @P_Clone_Timecard_Header_Id;
 
