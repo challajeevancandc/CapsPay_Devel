@@ -1588,7 +1588,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				ste.setWages(TAX_CODE_FEDERAL,
 						fica_ER,
 						new Hours(0.00),  // hours
-						getMoney(gtnData.getNonTaxableFicaAndMediGrossValue()),  // wages
+						getMoney(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue()),  // wages
 						Money.zero(),                       // MTD
 						Money.zero(),                       // QTD
 						getMoney(gtnData.getYtdErFicaWages())); // YTD
@@ -1628,7 +1628,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					|| (gtnData.getNonTaxableFicaAndMediGrossSupplementalValue() != null && gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().intValue() > 0)) {
 				ste.setWages(TAX_CODE_FEDERAL, WageType.FUTA_GROSS_WAGES, 
 						new Hours(gtnData.getFedHours()), //0.00 #346 taxEngine
-						getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(gtnData.getNonTaxableFicaAndMediGrossValue())),
+						getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().add(gtnData.getNonTaxableFicaAndMediGrossValue()))),
 						Money.zero(),																	//MTD
 						Money.zero(),																	//QTD
 						getMoney(gtnData.getYtdErFutaCalculatedOn()));	
