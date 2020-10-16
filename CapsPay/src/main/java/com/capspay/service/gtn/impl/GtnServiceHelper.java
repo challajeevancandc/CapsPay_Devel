@@ -1742,9 +1742,6 @@ public class GtnServiceHelper {
 		gtnData.setStateGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
 		gtnData.setStateSuppGrossDetails(new ArrayList<GtnStateGrossDataDetails>());
 		gtnData.setCalculatedTaxList(new ArrayList<GtnCalculatedTaxData>());
-		
-		gtnData.setNonTaxableFicaAndMediGrossSupplementalValue(BigDecimal.ZERO);
-		gtnData.setNonTaxableFicaAndMediGrossValue(BigDecimal.ZERO);
 	}
 	
 	public static BigDecimal getTaxRateIfAny(GtnGrossData gtnData, String taxId, String payType) {
