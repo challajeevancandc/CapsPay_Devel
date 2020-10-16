@@ -103,8 +103,6 @@ AS
                                                               OR (tax_type.tax_type = '00-000-0000-ER_FUTA-SUP'
                                                                   AND wb.utaxid = '00-000-0000-ER_FUTA-000')
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry nonsym ON tax_type.tax_type_id = nonsym.tax_type_id
-																AND nonsym.Is_Deleted = 0
-																AND nonsym.Is_Active = 1
           WHERE           pb.is_deleted = 0
                           AND 1 = @P_Adjust_Eor_Taxes
 						  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employee_Taxes, 0) = 0
@@ -204,8 +202,6 @@ AS
                                                               OR (tax_type.tax_type = '00-000-0000-ER_FUTA-SUP'
                                                                   AND wb.utaxid = '00-000-0000-ER_FUTA-000')
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry nonsym ON tax_type.tax_type_id = nonsym.tax_type_id
-																AND nonsym.Is_Deleted = 0
-																AND nonsym.Is_Active = 0
           WHERE           pb.is_deleted = 0
                           AND 1 = @P_Adjust_Billing_Taxes
 						  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Employer_Taxes, 0) = 0
