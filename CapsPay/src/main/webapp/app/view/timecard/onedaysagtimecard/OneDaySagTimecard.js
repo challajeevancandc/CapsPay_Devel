@@ -522,6 +522,7 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 							margin : '0 0 0 5',
 							width : 50,
 							fieldLabel : '$',
+							readOnly : true,
 							hideTrigger : true,
 							keyNavEnabled : false,
 							mouseWheelEnabled : false,
