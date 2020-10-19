@@ -3454,7 +3454,6 @@ AS
                                                                                                    FROM   #tworking t
                                                                                                    JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                                                                                                               AND ei.rownum = @fr
-																															  AND ISNULL(t.void_status,0)=0
                                                                                                    GROUP  BY
                                                                                                     t.pay_sheet_id));
 
@@ -3464,7 +3463,6 @@ AS
                                       FROM   #tworking t
                                       JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                                                  AND ei.rownum = @fr
-																 AND ISNULL(t.void_status,0)=0
                                       GROUP  BY
                                        t.pay_sheet_id)
               END
@@ -3736,7 +3734,6 @@ AS
 						 AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
                                AND er.rownum = @fr
-							   AND ISNULL(t.void_status,0)=0
                                AND ISNULL(split_payments_flag, 0) != 1;
 
                         SET @V_Counter = @V_Counter + 1;
@@ -3747,8 +3744,7 @@ AS
                  FROM   #tworking t
                  JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id
 				  AND ei.pay_sheet_id=t.pay_sheet_id
-                 WHERE  ei.rownum = @fr
-				 AND ISNULL(t.void_status,0)=0) < (SELECT MAX(check_pages_total)
+                 WHERE  ei.rownum = @fr) < (SELECT MAX(check_pages_total)
                                             FROM   #tworking t
                                             JOIN   #empiteration ei ON ei.eor_employee_id = t.eor_employee_id AND ei.pay_sheet_id=t.pay_sheet_id
                                             WHERE  ei.rownum = @fr))
@@ -4013,7 +4009,6 @@ AS
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
                                AND er.rownum = @fr
-							   AND ISNULL(t.void_status,0)=0
                      ORDER  BY t.payment_type OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY ;
                         SET @V_Counter = @V_Counter + 1;
                     END
@@ -4277,7 +4272,6 @@ AS
                   JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                   WHERE  check_pages_total >= @V_Counter
                          AND er.rownum = @fr
-						 AND ISNULL(t.void_status,0)=0
                   ORDER  BY
                     t.payment_type
 			   OFFSET 0 ROWS FETCH NEXT IIF(@V_Counter>@V_Max_Counter,@V_Max_Counter,100) ROWS ONLY;
