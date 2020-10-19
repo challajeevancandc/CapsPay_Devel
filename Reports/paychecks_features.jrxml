@@ -1047,7 +1047,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{payment_memo_line}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="dbc4ff6a-7b17-4d6d-84bb-ca9e84a2c824" x="0" y="9" width="576" height="9">
+				<reportElement uuid="dbc4ff6a-7b17-4d6d-84bb-ca9e84a2c824" x="0" y="9" width="572" height="9">
 					<printWhenExpression><![CDATA[$F{payment_memo_line} == null || $F{payment_memo_line}.equals("") ? false : $F{payment_memo_line}.length() < 50 ? false : $F{payment_memo_line}.substring(0,50).equalsIgnoreCase("CBA Return to Work Paid Sick Leave Available Hours")]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
