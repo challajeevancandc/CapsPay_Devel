@@ -2,6 +2,7 @@ package com.capspay.controller;
 
 import java.sql.SQLException;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -28,6 +29,10 @@ public class ErrorHandlingController {
 			return ApplicationConstants.INTERNAL_ERROR;
 		}
 		return ex.getLocalizedMessage();
+	}
+	
+	public String escapeHtml(String str) {
+		return StringEscapeUtils.escapeHtml(str);
 	}
 	
 	
