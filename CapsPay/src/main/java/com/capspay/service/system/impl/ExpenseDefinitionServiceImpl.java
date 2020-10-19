@@ -79,7 +79,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			if(expenseDefinitionDto.getDeleted() != null && expenseDefinitionDto.getDeleted() == 1) {
 				boolean inUse = expenseDefinitionDao.checkExpenceDefinitionInUse(expenseDefinitionDto.getExpenseDefinitionId());
 				if(inUse) {
-					throw new Exception("Cannot delete expense definition '" + expenseDefinitionDto.getExpenseName() + "' as it is inuse");
+					throw new Exception("Cannot delete expense definition '" + expenseDefinitionDto.getExpenseName() + "' as it is in use");
 				}
 			}
 			// concurrency Control
