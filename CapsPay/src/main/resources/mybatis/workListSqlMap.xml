@@ -60,7 +60,24 @@
 		         AND proj.client_id = #{clientId}
 		ORDER BY proj.proj_name;
     </select>
+    
      <select id="getBatchCoverSheetDataByBatchId" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BatchCoverSheetDto">
     	EXEC CapsPay.rp_batch_cover_sheet #{batchId}, #{updatedBy}
     </select>
+    
+    <update id="updateBatchCoverSheet" parameterType="com.capspay.dto.eor.BatchCoverSheetDto">
+    	UPDATE CapsPay.Pa_Batch
+		SET    Runner = #{runner},
+		       WC_Type = #{wcType},
+		       Duplicate_Check = #{duplicateCheck},
+		       Is_Questions_Sent = #{isQuestionsSent},
+		       Invoice_Sent = #{invoicesent},
+		       Cover_Sheet_Notes = #{coverSheetNotes},
+		       Is_Checks_Return_To_Coordinator = #{isChecksReturnToCoordinator},
+		       Is_Check_Copies = #{isCheckCopies},
+		       Is_Invoice_Only = #{isInvoiceOnly},
+		       Batch_Cover_Sheet_Updated_By = #{updateUser}
+		WHERE  Batch_Id = #{batchId}
+		       AND Is_Deleted = 0;
+    </update>
 </mapper>

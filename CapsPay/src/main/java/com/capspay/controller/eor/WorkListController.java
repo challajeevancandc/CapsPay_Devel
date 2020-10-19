@@ -394,6 +394,14 @@ public class WorkListController extends ErrorHandlingController {
 		}
 	}
 
+    @RequestMapping(value = "/workListController/updateBatchCoverSheetDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+	public BatchCoverSheetDto updateBatchCoverSheet(@RequestBody BatchCoverSheetDto coverSheetDto) throws Exception {
+		logger.info("WorkListController -> updateBatchCoverSheet");
+		coverSheetDto = this.workListService.updateBatchCoverSheet(coverSheetDto);
+		return coverSheetDto;
+	}
+    
 	public void setWorkListService(WorkListService workListService) {
 		this.workListService = workListService;
 	}    

@@ -320,6 +320,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				listeners : {
 					click : 'onDefaultPageViewBtnClick'
 				}
+			}, {
+				xtype : 'button',
+				text : 'Batch Cover Sheet',
+				reference : 'batchCoverSheetRef',
+				listeners : {
+					click : 'onBatchCoverSheetBtnClick'
+				}
 			}]
 		}, {
 			xtype : 'toolbar',

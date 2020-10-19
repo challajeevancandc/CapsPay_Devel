@@ -77,4 +77,10 @@ public class WorkListDaoImpl implements WorkListDao {
 		params.put("updatedBy", updatedBy);
 		return sessionTemplate.selectList("workListSqlMap.getBatchCoverSheetDataByBatchId", params);
 	}
+	
+	@Override
+	public void updateBatchCoverSheet(BatchCoverSheetDto coverSheetDto) {
+    	logger.info("WorkListDaoImpl -> updateBatchCoverSheet");
+    	sessionTemplate.update("workListSqlMap.updateBatchCoverSheet", coverSheetDto);
+    }
 }

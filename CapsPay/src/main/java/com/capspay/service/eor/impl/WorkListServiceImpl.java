@@ -118,9 +118,19 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 	}
 
 	@Override
-	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy)
-			throws Exception {
-		
+	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception {
+		logger.info("WorkListServiceImpl -> getBatchCoverSheetDataByBatchId");
 		return workListDao.getBatchCoverSheetDataByBatchId(batchId, updatedBy);
+	}
+	
+	@Override
+	public BatchCoverSheetDto updateBatchCoverSheet(BatchCoverSheetDto coverSheetDto) throws Exception {
+		logger.info("WorkListServiceImpl -> updateBatchCoverSheet");
+		try {
+			this.workListDao.updateBatchCoverSheet(coverSheetDto);
+			return coverSheetDto;
+		} catch (Exception e) {
+			throw e;
+		}
 	}
 }
