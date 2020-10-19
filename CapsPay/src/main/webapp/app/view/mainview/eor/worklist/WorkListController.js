@@ -651,5 +651,51 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (me.defaultGridColumnView != null) {
 			UserPreferencePageView.loadDefaultGridView(grid.getColumns(), me.defaultGridColumnView, grid);
 		}
+	},
+	
+	onBatchCoverSheetBtnClick : function(btn) {
+		var me = this;
+		var selectedRecord = me.lookupReference('workListGrid').getSelection()[0];
+		if (selectedRecord == undefined) {
+			Helper.showMessage('Error', 'You must select a batch in order to generate batch cover sheet', null, Ext.MessageBox.ERROR);
+			return false;
+		}
+		
+		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
+		var batchCoverSheetTab = Ext.ComponentQuery.query('eor-worklist-batchcoversheet', tabPanel)[0];
+		if (batchCoverSheetTab != undefined) {
+			tabPanel.remove(batchCoverSheetTab);
+		}
+
+		Helper.showScreen("Batch Cover Sheet", "Batch Cover Sheet", '', 'eor-worklist-batchcoversheet', me, false, '');
+		var batchCoverSheetView = Ext.ComponentQuery.query('eor-worklist-batchcoversheet')[0];
+		var batchCoverSheetViewController = batchCoverSheetView.getController();
+		
+		//setting read only for existing radio group fields
+		batchCoverSheetViewController.lookupReference('payrollSource').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('checkDelivery').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('invoiceDelivery').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('isNonUnionOnly').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('isUploadFiles').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('isLineNumbers').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('usesSoftware').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('isAcceptsNonUnionGuarantees').setReadOnly(true);
+		batchCoverSheetViewController.lookupReference('officeAbbreviation').setReadOnly(true);
+		
+		batchCoverSheetViewController.batchId = selectedRecord.get('batchId');
+		batchCoverSheetViewController.updatedBy = Helper.getLoginUserId();
+		
+		var batchCoverSheetStore = batchCoverSheetViewController.getStore('getBatchCoverSheetData');
+		batchCoverSheetStore.getProxy().setExtraParams({
+			'batchId' : selectedRecord.get('batchId'),
+			'updatedBy' : Helper.getLoginUserId()
+		});
+		batchCoverSheetStore.load(function(records, operation, success) {
+			if (success) {
+				if (batchCoverSheetStore.getAt(0) != null) {
+					batchCoverSheetViewController.lookupReference('batchCoverSheetForm').loadRecord(batchCoverSheetStore.getAt(0));
+				}
+			}
+		});
 	}
 });
