@@ -92,4 +92,5 @@ public interface HtgCalculationDao {
 	
 	HtgSohRule getSohRule(Map<String, Object> params);
 	HtgSohRule getSohRuleByContract(Map<String, Object> params);
+	HtgSohRule getSohRuleByContractForFED(Map<String, Object> params);
 }

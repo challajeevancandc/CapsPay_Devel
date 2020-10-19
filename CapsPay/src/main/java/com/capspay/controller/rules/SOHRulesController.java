@@ -74,7 +74,7 @@ public class SOHRulesController extends ErrorHandlingController {
 		logger.info("SOHRulesController -> saveOrUpdateSOHRule");
 		try {
 			sohRulesDto = encodeClass(SOHRulesDto.class, sohRulesDto);
-			if (sohRulesDto.getDeleted() == 1) {
+			if (sohRulesDto.getDeleted() != null && sohRulesDto.getDeleted() == 1) {
 				String sohInUse = sohRulesService.checkSOHInUse(sohRulesDto.getSohRuleId());
 				if (sohInUse.length() > 0) {
 					throw new Exception("Cannot delete SOH Rule - it is used in timecards");
@@ -84,7 +84,13 @@ public class SOHRulesController extends ErrorHandlingController {
 				if (sohRule.length() > 0) {
 					throw new Exception("Cannot save SOH Rule - There is an existing SOH rule " + sohRule + " with same location");
 				}
+				String minimumWageLocationStatus = sohRulesService.checkLocationExistInStateMinWage(sohRulesDto.getSohRulesHeaderDto().getWorkState());
+				if(minimumWageLocationStatus == null) {
+					sohRulesDto.setMessage("The selected location does not have a Minimum wage setup, it can use state minimum wage if not available it will use Federal minimum wage");
+				}
 			}
+			
+		
 			sohRulesDto = sohRulesService.saveOrUpdateSOHRules(sohRulesDto);
 		} catch (Exception e) {
 			e.printStackTrace();

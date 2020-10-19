@@ -3442,10 +3442,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	}
 	
 	private HtgSohRule loadSohRule(CrewTimecardHeaderDto tch, CrewTimeCardHtgDetails htgDetails, CrewTimecardDayDto tcd) {
-
-		HtgSohRule sohRule = null;
+  		HtgSohRule sohRule = null;
 		Integer locationId = null;
-		
+		String workState = null;
 		boolean isSOHApplies = contractDao.isSOHAppliesForContract(tch.getContractId());
 		if(isSOHApplies) {
 			Map<String, Object> params = new HashMap<>();
@@ -3453,13 +3452,20 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			if (StringUtils.isNotBlank(tcd.getWorkState())) {
 				locationId = tcd.getLocationId();
+				workState = tcd.getWorkState();
 			} else {
 				locationId = tch.getLocationId();
+				workState = tch.getWorkState();
 			}
+			
 			params.put("locationId", locationId);
+			params.put("locationCode", workState);
 			
 			if(locationId != null) {
 				sohRule = htgCalculationDao.getSohRuleByContract(params);
+				if(sohRule == null) {
+					sohRule = htgCalculationDao.getSohRuleByContractForFED(params);
+				}
 				return sohRule;
 			} else {
 				return null;
