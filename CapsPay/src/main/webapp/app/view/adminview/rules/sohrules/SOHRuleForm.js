@@ -10,7 +10,7 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleForm', {
 	xtype : 'rules-sohrulesform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
-	isDuplicateBtn : true,
+	isDuplicateBtn : false,
 	/*layout : {
 		type : 'vbox',
 		align : 'stretch',
@@ -141,7 +141,6 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleForm', {
 						minWidth : 300
 					},
 					maxWidth : 400,
-					value : 'NY',
 					valueField : 'locationCode',
 					displayField : 'locationCode',
 					queryMode : 'local',

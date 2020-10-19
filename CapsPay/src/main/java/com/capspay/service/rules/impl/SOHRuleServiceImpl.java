@@ -170,6 +170,12 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 	}
 	
+	@Override
+	public String checkLocationExistInStateMinWage(String locationCode) throws Exception {
+			return sohRulesDao.checkLocationExistInStateMinWage(locationCode);
+	}
+	
+	
 	public void setSohRulesDao(SOHRulesDao sohRulesDao) {
 		this.sohRulesDao = sohRulesDao;
 	}

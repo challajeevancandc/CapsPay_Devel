@@ -237,4 +237,11 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 	public HtgSohRule getSohRuleByContract(Map<String, Object> params) {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRuleByContract", params);
 	}
+	
+	
+	@Override
+	public HtgSohRule getSohRuleByContractForFED(Map<String, Object> params) {
+		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRuleByContractForFED", params);
+	}
+	
 }

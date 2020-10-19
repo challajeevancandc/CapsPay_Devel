@@ -173,25 +173,7 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleController', {
 	},
 
 	/* function to provide the duplicate functionality */
-	onDuplicateBtnClick : function(btn) {
-		var me = this;
-		// prepare request object
-		me.formFieldValues = me.prepareRequestObject();
-		// get the form values
-		var copyRuleName = me.lookupReference('ruleNameField').getValue() + " - Copy";
-		me.formFieldValues.ruleName = copyRuleName;
-		me.formFieldValues.sohRuleId = null;
-		me.formFieldValues.deleted = 0;
-		me.formFieldValues.sohRulesHeaderDto.sohRuleId = null;
-		me.formFieldValues.sohRulesHeaderDto.sohRuleHeaderId = null;
-		me.formFieldValues.sohRulesHeaderDto.locationId = null;
-		
-		// code to copy record
-		if (me.lookupReference('sohRulesForm').isValid()) {
-			me.showConfirmation('Confirm that you want to copy this row to "' + copyRuleName + '"?', 'Confirm', Helper.COPY_OPERATION, me.lookupReference('sohRulesGrid'), me.lookupReference('sohRulesForm').getForm(), me.formFieldValues);
-		}
-	},
-
+	
 	// Common code to display the confirmation message before submision of form
 	showConfirmation : function(confirmationMsg, title, operation, currentGrid, currentForm, formFieldValues, isGridListRefresh) {
 		var me = this;
@@ -218,11 +200,14 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleController', {
 	save : function(controller) {
 		var me = controller;
 		if (me.currentForm.isValid()) {
+			me.formFieldValues.deleted = 0;
 			// update the record
 			if (me.formFieldValues.sohRuleId != null && me.formFieldValues.sohRuleId != '') {
-				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
+				me.showProgressWindow('Updating, please wait...', 'Updating...');
+				this.submitFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, true);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
+				me.showProgressWindow('Saving, please wait...', 'Saving...');
+				this.submitFormDetails(me.currentGrid, me.currentForm, me.formFieldValues, false);
 			}
 			// clear the effective date combo
 			me.lookupReference('effectiveDateList').getStore().removeAll();
@@ -257,5 +242,73 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleController', {
 		me.reloadGrid(me.lookupReference(me.getView().gridReference), me.lookupReference(me.getView().formReference));
 		// clear the effective date combo
 		me.lookupReference('effectiveDateList').getStore().removeAll();
-	}
+	},
+	
+	submitFormDetails : function(currentGrid, currentForm, formValues, isGridListRefresh) {
+		var me = this;
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						me.onRefreshBtnClick();
+						if(record.message && record.message.length > 0){
+                            Ext.Msg.alert('Information', record.message);
+						} else {
+							Ext.MessageBox.hide();
+						}
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
+	},
+	onDeleteBtnClick : function(btn) {
+		var me = this;
+		this.currentForm = this.lookupReference(this.getView().formReference);
+		this.currentGrid = this.lookupReference(this.getView().gridReference);
+		var selectedRecord = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		selectedRecord.updateDatetime = null;
+		selectedRecord.deleted = 1;
+		
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg :  'Are you sure you want to delete this row?',
+			buttons : Ext.Msg.YESNO,
+			icon : Ext.Msg.QUESTION,
+			fn : function(btn) {
+				if (btn === 'yes') {
+					// Showing the progress bar
+					me.showProgressWindow('Updating, please wait...', 'Updating...');
+					// submiting the record
+					me.submitFormDetails(me.currentGrid, me.currentForm, selectedRecord,true);
+				} else {
+					return;
+				}
+			}
+
+		});
+		
+	},
+	
 });

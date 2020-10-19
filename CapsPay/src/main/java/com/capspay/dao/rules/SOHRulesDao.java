@@ -27,4 +27,6 @@ public interface SOHRulesDao {
 	String checkSOHInUse(Integer sohRuleId);
 	
 	String checkDuplicateSOH(Integer sohRuleId, Long locationId);
+
+	String checkLocationExistInStateMinWage(String locationCode);
 }

@@ -129,6 +129,14 @@ public class SOHRulesDaoImpl implements SOHRulesDao {
 		}
 		return sohUsed;
 	}
+	
+	@Override
+	public String checkLocationExistInStateMinWage(String locationCode) {
+		logger.info("SOHRulesDaoImpl -> checkLocationExistInStateMinWage");
+		return sessionTemplate.selectOne("sohRuleSqlMap.checkLocationCodeInStateMinWage", locationCode);
+	}
+	
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
