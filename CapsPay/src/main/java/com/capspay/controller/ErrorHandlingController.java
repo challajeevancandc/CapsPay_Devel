@@ -31,6 +31,10 @@ public class ErrorHandlingController {
 		return ex.getLocalizedMessage();
 	}
 	
+	public String escapeHtml(String str) {
+		return StringEscapeUtils.escapeHtml(str);
+	}
+	
 	
 	/**
 	 * Removing all symbols from sql strings
