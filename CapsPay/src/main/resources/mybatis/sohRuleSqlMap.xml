@@ -96,7 +96,7 @@
 	</select>
 	
 	<select id="checkLocationCodeInStateMinWage"  resultType="java.lang.String">
-		SELECT TOP 1 *
+		SELECT TOP 1 minWage.state_code
 		FROM   CapsPay.Hg_State_Min_Wage minWage
 		WHERE  minWage.state_code = #{locationCode}
 		       AND minWage.is_deleted = 0 

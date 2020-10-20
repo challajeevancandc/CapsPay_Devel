@@ -16,6 +16,7 @@ import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.SOHRulesHeaderDto;
 import com.capspay.dto.rules.SOHRulesDto;
 import com.capspay.service.rules.SOHRulesService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * Rules - SOHRules Controller
@@ -86,7 +87,7 @@ public class SOHRulesController extends ErrorHandlingController {
 				}
 				String minimumWageLocationStatus = sohRulesService.checkLocationExistInStateMinWage(sohRulesDto.getSohRulesHeaderDto().getWorkState());
 				if(minimumWageLocationStatus == null) {
-					sohRulesDto.setMessage("The selected location does not have a Minimum wage setup, it can use state minimum wage if not available it will use Federal minimum wage");
+					sohRulesDto.setMessage(ApplicationConstants.SOH_VALIDATION_IF_MIN_WAGE_NOTAVAILABLE);
 				}
 			}
 			

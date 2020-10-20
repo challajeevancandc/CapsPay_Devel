@@ -110,5 +110,5 @@ public class ApplicationConstants {
 	public static final String ETC_DB_ERROR="Unable to Connect ETC server";
 	public static final String CONSOLIDATE_LIVE_CHECKS_VALIDATION="Both batches should have same check option when consolidating";
 	public static final String QUEUE_MESSAGE_ATTRIBUTE="queue_type";
-	
+	public static final String SOH_VALIDATION_IF_MIN_WAGE_NOTAVAILABLE="The selected location does not have a Minimum wage setup, it can use state minimum wage if state minimum wage not available it will use Federal minimum wage";
 }
