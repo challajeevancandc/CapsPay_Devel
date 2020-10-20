@@ -16,6 +16,7 @@ import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.SOHRulesHeaderDto;
 import com.capspay.dto.rules.SOHRulesDto;
 import com.capspay.service.rules.SOHRulesService;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * Rules - SOHRules Controller
@@ -74,7 +75,7 @@ public class SOHRulesController extends ErrorHandlingController {
 		logger.info("SOHRulesController -> saveOrUpdateSOHRule");
 		try {
 			sohRulesDto = encodeClass(SOHRulesDto.class, sohRulesDto);
-			if (sohRulesDto.getDeleted() == 1) {
+			if (sohRulesDto.getDeleted() != null && sohRulesDto.getDeleted() == 1) {
 				String sohInUse = sohRulesService.checkSOHInUse(sohRulesDto.getSohRuleId());
 				if (sohInUse.length() > 0) {
 					throw new Exception("Cannot delete SOH Rule - it is used in timecards");
@@ -84,7 +85,13 @@ public class SOHRulesController extends ErrorHandlingController {
 				if (sohRule.length() > 0) {
 					throw new Exception("Cannot save SOH Rule - There is an existing SOH rule " + sohRule + " with same location");
 				}
+				String minimumWageLocationStatus = sohRulesService.checkLocationExistInStateMinWage(sohRulesDto.getSohRulesHeaderDto().getWorkState());
+				if(minimumWageLocationStatus == null) {
+					sohRulesDto.setMessage(ApplicationConstants.SOH_VALIDATION_IF_MIN_WAGE_NOTAVAILABLE);
+				}
 			}
+			
+		
 			sohRulesDto = sohRulesService.saveOrUpdateSOHRules(sohRulesDto);
 		} catch (Exception e) {
 			e.printStackTrace();

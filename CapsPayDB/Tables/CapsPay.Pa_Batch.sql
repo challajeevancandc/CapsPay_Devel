@@ -77,7 +77,17 @@ ECAD DATE NULL,
 [Is_Live_Checks_Only] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Live_Checks_Only] DEFAULT ((0)),
 [Is_Client_Approved] [bit] NULL,
 [Client_Approved_On] [date] NULL,
-[Client_Approved_Updated_On] [datetime] NULL
+[Client_Approved_Updated_On] [datetime] NULL,
+[Runner] [varchar] (5) NULL,
+[WC_Type] [varchar] (100) NULL,
+[Duplicate_Check] [varchar] (10) NULL,
+[Is_Questions_Sent] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Questions_Sent] DEFAULT ((0)),
+[Invoice_Sent] [datetime] NULL,
+[Cover_Sheet_Notes] [varchar] (500) NULL,
+[Is_Checks_Return_To_Coordinator] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Checks_Return_To_Coordinator] DEFAULT ((0)),
+[Is_Check_Copies] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Check_Copies] DEFAULT ((0)),
+[Is_Invoice_Only] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Invoice_Only] DEFAULT ((0)),
+[Batch_Cover_Sheet_Updated_By] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]

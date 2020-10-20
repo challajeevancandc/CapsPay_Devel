@@ -244,6 +244,10 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					}
 					oneDaySagHeaderDto.deductions = me.tempDeductionList;
 				}
+				
+				if (Ext.isEmpty(oneDaySagHeaderDto.miles)) {
+					oneDaySagHeaderDto.mileage = '';
+				}
 				me.saveOneDaySagTimecard(oneDaySagHeaderDto, 'oneDaySagTimecardController/saveOrUpdateOneDaySagTimecard');
 			}
 		} catch (e) {

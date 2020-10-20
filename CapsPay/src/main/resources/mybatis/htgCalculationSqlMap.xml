@@ -1345,7 +1345,7 @@
 		             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.State_Code = sohh.Work_State
 		                                                                   AND hmw.is_deleted = 0
 		                                                                   AND hmw.Location_Id IS NULL
-		             WHERE  sohh.location_id = #{locationId}
+		             WHERE  sohh.Work_State = #{locationCode}
 		               <![CDATA[
 		                    AND sohh.effective_date = (SELECT MAX(t6.effective_date)
 		                                               FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
@@ -1362,6 +1362,40 @@
 		               sohRuleId DESC
 	</select>	
     
+    <select id="getSohRuleByContractForFED" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgSohRule">
+    	SELECT TOP(1) soh.spread_of_hours_rule_id AS sohRuleId,
+              soh.soh_rule_name AS ruleName,
+              soh.description AS description,
+              sohh.effective_date AS effectiveDate,
+              sohh.elapsed_hours AS elapsedHours,
+              (SELECT TOP 1 hmw.min_wage
+               FROM   CapsPay.Hg_State_Min_Wage hmw
+               WHERE  hmw.state_code = 'FED'
+                      AND hmw.is_deleted = 0
+                      <![CDATA[
+                      AND hmw.effective_date = (SELECT MAX(t7.effective_date)
+                                                FROM   Capspay.Hg_State_Min_Wage t7
+                                                WHERE  t7.is_deleted = 0
+                                                       AND t7.state_code = 'FED'
+                                                       AND t7.effective_date <= #{effectiveDate})) AS minimumWage
+                      ]]>
+		FROM   Capspay.Hg_Spread_Of_Hours_Rule soh
+		JOIN   Capspay.Hg_Spread_Of_Hours_Rule_Header sohh WITH (NOLOCK) ON sohh.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
+		                                                                    AND sohh.is_deleted = 0
+		                                                                    AND soh.is_active = 1
+		                                                                    AND soh.is_deleted = 0
+		WHERE  
+		  <![CDATA[
+					sohh.effective_date = (SELECT MAX(t6.effective_date)
+		                              FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
+		                              WHERE  t6.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
+		                                     AND t6.is_deleted = 0
+		                                     AND t6.effective_date <= #{effectiveDate})
+		     ]]>
+		ORDER  BY
+		  sohruleid DESC 
+    
+    </select>
 	
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	

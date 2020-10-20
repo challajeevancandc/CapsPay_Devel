@@ -64,6 +64,7 @@
 		FROM   Capspay.Su_Location t1
 		WHERE  t1.is_deleted = 0
 		       AND t1.Country = #{country}
+		       ORDER BY locationCode ASC
     </select>
     
     

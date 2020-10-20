@@ -1450,5 +1450,25 @@ public class SubmitReportController extends ErrorHandlingController {
 	        }
 	}
 	
-	
+	@RequestMapping(value = "/submitReportController/batchCoverSheetReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> batchCoverSheetReport(String batchId, String updateUser, Integer isPDF) throws Exception {
+		logger.info("SubmitReportController -> batchCoverSheetReport");
+		Integer reportId = 0;
+		Map<String, String> parameters = new LinkedHashMap<String, String>();
+		reportId = submitReportService.getReportId("BATCH_COVER_SHEET");
+		parameters.put("Batch_Id", batchId);
+		parameters.put("reportId", reportId.toString());
+		if (isPDF != null && isPDF == 0) {
+			parameters.put("Rpt_Fmt", "XLS");
+		} else {
+			parameters.put("Rpt_Fmt", "PDF");
+		}
+		parameters.put("User_Id", updateUser);
+		parameters.put("isCrystal", "0");
+		parameters.put("pdfOnly", "0");
+		parameters.put("userViewable", "1");
+		parameters.put("reportName", "Batch Cover Sheet");
+		return this.submitReportService.buildReport(parameters);
+	}
 }

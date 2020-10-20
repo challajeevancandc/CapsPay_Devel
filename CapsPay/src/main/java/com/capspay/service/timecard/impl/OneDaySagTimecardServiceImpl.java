@@ -227,7 +227,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		crewTimecardDto.setUpdateUser(oneDaySagHeaderDto.getUpdateUser());
 		BeanUtils.copyProperties(oneDaySagHeaderDto, dayDto);
 		dayDto.setPayRate(oneDaySagHeaderDto.getNegotiationRate());
-		
 		dayDto.setGridDate(oneDaySagHeaderDto.getStartOfWeek());
 		dayDto.setIsNdb(oneDaySagHeaderDto.getIsNdb());
 		dayDto.setNdbTimeOut(oneDaySagHeaderDto.getNdbStart());
@@ -244,8 +243,16 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		
 		dayDto.setMeal1TimeOut(oneDaySagHeaderDto.getMeal1Start());
 		dayDto.setMeal1TimeIn(oneDaySagHeaderDto.getMeal1Finish());
-		dayDto.setIsApplyGracePeriod1(oneDaySagHeaderDto.getMeal1Grace());
-		dayDto.setIsApplyWrapPeriod(oneDaySagHeaderDto.getMeal2Wrap());
+		if(oneDaySagHeaderDto.getMeal1Grace() != null) {
+			dayDto.setIsApplyGracePeriod1(oneDaySagHeaderDto.getMeal1Grace());
+		} else {
+			dayDto.setIsApplyGracePeriod1(0);
+		}
+		if(oneDaySagHeaderDto.getMeal2Wrap() != null) {
+			dayDto.setIsApplyWrapPeriod(oneDaySagHeaderDto.getMeal2Wrap());
+		} else {
+			dayDto.setIsApplyWrapPeriod(0);
+		}
 		
 		dayDto.setMeal2TimeOut(oneDaySagHeaderDto.getMeal2Start());
 		dayDto.setMeal2TimeIn(oneDaySagHeaderDto.getMeal2Finish());
@@ -309,7 +316,6 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 				projectEmployee.setSource(ApplicationConstants.ONEDAYSAG);
 				projectEmployee = timecardDao.saveOrUpdateProjectEmployee(projectEmployee);
 				oneDaySagHeaderDto.setProjectEmployeeId(projectEmployee.getProjectEmployeeId());
-				
 				// Create EmOccupation
 				BeanUtils.copyProperties(oneDaySagHeaderDto, projectEmployeeOccupation);
 				projectEmployeeOccupation.setOccupationId(null);
@@ -1421,6 +1427,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setEstimatedGross(crewTimecardDto.getEstimatedGross());
 		oneDaySagHeaderDto.setIsFlagged(crewTimecardDto.getIsFlagged());
 		oneDaySagHeaderDto.setVoucherNumber(crewTimecardDto.getVoucherNumber());
+		
+		oneDaySagHeaderDto.setMeal2Wrap(timecardDay.getIsApplyWrapPeriod());
 		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 		
 		BeanUtils.copyProperties(oneDaySagHeaderDto, crewTimecardDto);

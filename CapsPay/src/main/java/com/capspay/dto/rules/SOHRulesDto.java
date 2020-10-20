@@ -20,6 +20,7 @@ public class SOHRulesDto implements Serializable {
 	private SOHRulesHeaderDto sohRulesHeaderDto;
 	private String workState;
 	private Long locationId;
+	private String message;
 	public Integer getSohRuleId() {
 		return sohRuleId;
 	}
@@ -115,6 +116,12 @@ public class SOHRulesDto implements Serializable {
 	public void setLocationId(Long locationId) {
 		this.locationId = locationId;
 	}
-	
 
+	public String getMessage() {
+		return message;
+	}
+
+	public void setMessage(String message) {
+		this.message = message;
+	}
 }

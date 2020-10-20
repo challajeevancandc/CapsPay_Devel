@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
+import com.capspay.dto.eor.BatchCoverSheetDto;
 import com.capspay.dto.eor.WorkListDto;
 import com.capspay.service.eor.WorkListService;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
@@ -380,7 +381,27 @@ public class WorkListController extends ErrorHandlingController {
 		}
 		return projectHeaderComboDtoList;
 	}
+    
+    @RequestMapping(value = "/workListController/getBatchCoverSheetDataByBatchId", method = RequestMethod.GET)
+    @ResponseBody
+	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception {
+		logger.info("workListController -> getBatchCoverSheetDataByBatchId");
+		try {
+			List<BatchCoverSheetDto> batchCoverSheetList = workListService.getBatchCoverSheetDataByBatchId(batchId,updatedBy);
+			return batchCoverSheetList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
+    @RequestMapping(value = "/workListController/updateBatchCoverSheetDetails", method = RequestMethod.POST, headers = "Accept=application/json")
+    @ResponseBody
+	public BatchCoverSheetDto updateBatchCoverSheet(@RequestBody BatchCoverSheetDto coverSheetDto) throws Exception {
+		logger.info("WorkListController -> updateBatchCoverSheet");
+		coverSheetDto = this.workListService.updateBatchCoverSheet(coverSheetDto);
+		return coverSheetDto;
+	}
+    
 	public void setWorkListService(WorkListService workListService) {
 		this.workListService = workListService;
 	}    
