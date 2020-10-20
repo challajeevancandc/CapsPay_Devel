@@ -444,7 +444,8 @@ AS
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = inv.invoice_group_id
                                                 AND ig.is_deleted = 0
-      INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
+      INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pa_batch.Project_Id AND proj.Is_Deleted=0
+	  INNER JOIN Capspay.Cl_Client cl ON cl.client_id = proj.Client_Id
                                          AND cl.is_deleted = 0
       INNER JOIN Capspay.Pr_Pay_Type pt ON tcg.pay_type_id = pt.pay_type_id
                                            AND pt.is_deleted = 0
@@ -459,7 +460,7 @@ AS
                                                           AND tcg.timecard_expense_id IS NOT NULL
       LEFT JOIN  Capspay.Su_Location Loc ON Tcg.location_id = Loc.location_id
                                             AND Loc.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Project_Location Ploc ON Ploc.project_id = Ig.project_id
+      LEFT JOIN  Capspay.Cl_Project_Location Ploc ON Ploc.project_id = proj.project_id
                                                      AND Ploc.project_location_id = tcg.project_location_id
                                                      AND ploc.is_deleted = 0
       LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = Ploc.state
