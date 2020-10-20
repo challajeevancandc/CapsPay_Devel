@@ -240,7 +240,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			        if(!(year != null && year.equals(currentYear))) {
 			        	 reissuePayDate = year+"-12-31";
 			        }else {
-			        	reissuePayDate = previousInvoceDate;
+			        	reissuePayDate = DateUtil.getCurrentDate();
 			        }	
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, reissuePayDate, result.getStatus(), isFinalized);
 					result.setPayDate(reissuePayDate);
