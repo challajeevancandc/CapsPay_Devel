@@ -99,10 +99,12 @@ public class ApplicationConstants {
 	public static final String FORGOT_PWD_MESSAGE="We have sent you an email to your registered email Id";
 	public static final String HOME_PLAN_CONTRACT="Employee was paid under home plan contract before for this union, please verify the contract";
 	public static final String ETC_DB_ERROR="Unable to Connect ETC server";
-	public static String CONSOLIDATE_LIVE_CHECKS_VALIDATION="Both batches should have same check option when consolidating";
 	public static final String FUNDS_RECIEVED="Funds Recieved through AR";
 	public static final String BATCH_ENTRY="BATCH_ENTRY";
 	public static final String CLIENT_BATCH_ENTRY="CLIENT_BATCH_ENTRY";
 	public static final String INVOICE="INVOICE";
 	public static final String ALL="ALL";
+	public static final String CONSOLIDATE_LIVE_CHECKS_VALIDATION="Both batches should have same check option when consolidating";
+	public static final String SOH_VALIDATION_IF_MIN_WAGE_NOTAVAILABLE="The selected location does not have a Minimum wage setup, it can use state minimum wage if state minimum wage not available it will use Federal minimum wage";
+
 }
