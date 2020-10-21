@@ -4911,14 +4911,6 @@ AS
 																  AND tcha.is_deleted = 0
 		WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' 
 
-    UPDATE #tworking
-    SET    micr_line = CONCAT(RIGHT(REPLICATE(' ', 18)
-                                    + LEFT(CONCAT( 'C', ISNULL( check_number, '' ), 'C' ), 18), 18), ' ', RIGHT(REPLICATE(' ', 11)
-                                                                                                                + LEFT(CONCAT( 'A', ISNULL( bank_route, '' ), 'A' ), 11), 11), RIGHT(
-                                          REPLICATE(' ', 15)
-                                          + LEFT(CONCAT( ISNULL( bank_account, '' ), 'C' ), 15), 15))
-                                          WHERE ISNULL(is_lastpage,0) = 1 AND ISNULL(micr_line,'') = '' AND ISNULL(@P_Print_Check,0) = 1
-
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 BEGIN
 INSERT INTO #tworking_pp
