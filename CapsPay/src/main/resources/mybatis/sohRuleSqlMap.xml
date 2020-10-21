@@ -96,10 +96,12 @@
 	</select>
 	
 	<select id="checkLocationCodeInStateMinWage"  resultType="java.lang.String">
-		SELECT TOP 1 minWage.state_code
-		FROM   CapsPay.Hg_State_Min_Wage minWage
-		WHERE  minWage.state_code = #{locationCode}
-		       AND minWage.is_deleted = 0 
+		SELECT  TOP 1 
+		        t1.state_code AS stateCode 
+		FROM    capspay.hg_state_min_wage t1
+		        LEFT OUTER JOIN capspay.su_location t2 ON t1.location_id = t2.location_id
+		        LEFT JOIN capspay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
+		WHERE   t1.is_deleted = 0 AND t2.Loc_Code=#{locationCode}
 	</select>
 	
 </mapper>
