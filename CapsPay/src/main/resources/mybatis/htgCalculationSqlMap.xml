@@ -1384,9 +1384,9 @@
 		                                                                    AND sohh.is_deleted = 0
 		                                                                    AND soh.is_active = 1
 		                                                                    AND soh.is_deleted = 0
-		WHERE  
+		WHERE    sohh.Work_State=#{locationCode} 
 		  <![CDATA[
-					sohh.effective_date = (SELECT MAX(t6.effective_date)
+					AND sohh.effective_date = (SELECT MAX(t6.effective_date)
 		                              FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
 		                              WHERE  t6.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
 		                                     AND t6.is_deleted = 0
