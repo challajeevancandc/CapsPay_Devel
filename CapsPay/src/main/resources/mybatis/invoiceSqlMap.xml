@@ -222,38 +222,6 @@
 		       AND pb.batch_id IN (${batchIds})
 	</select>
 	
-	<update id="updateInvoiceReportName" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group
-		SET Invoice_Rpt_Name = #{reportName} ,
-		Updated_On= GETDATE(),
-		Updated_By= #{updatedBy}
-		WHERE invoice_group_id = #{invoiceGroupId};
-	</update>
-	<update id="updateClientBatchEntryReportName" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group
-		SET Cl_Batch_Entry_Rpt_Name = #{reportName} ,
-		Updated_On= GETDATE(),
-		Updated_By= #{updatedBy}
-		WHERE invoice_group_id = #{invoiceGroupId};
-	</update>
-	<update id="updateBatchEntryReportName" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group
-		SET Batch_Entry_Rpt_Name = #{reportName},
-		Updated_On= GETDATE(),
-		Updated_By= #{updatedBy}
-		WHERE invoice_group_id = #{invoiceGroupId};
-	</update>
-	
-	<update id="updateAllReportNames" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group
-		SET Invoice_Rpt_Name = #{reportName} ,
-		Batch_Entry_Rpt_Name = #{batchEntryRptName},
-		Cl_Batch_Entry_Rpt_Name = #{clientBatchEntryRptName} ,
-		Updated_On= GETDATE(),
-		Updated_By= #{updatedBy}
-		WHERE invoice_group_id = #{invoiceGroupId};
-	</update>
-	
 	<select id="getClientCoOrdinatorEmailsByInvoiceGroupId" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ClientCoordinatorEmailDto">                  	                   
 		EXEC CapsPay.usp_gtn_get_client_coordinator_emails_by_invg #{invoiceGroupId};
 	</select>
