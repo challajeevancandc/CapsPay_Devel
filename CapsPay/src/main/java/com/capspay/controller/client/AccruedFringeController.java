@@ -28,13 +28,15 @@ public class AccruedFringeController extends ErrorHandlingController {
 	public @ResponseBody
 	ResponseList<AccruedFringeDto> getAccruedFringeList(Integer eorId, Integer clientId,  Integer showAllClients,  Integer fringeTypeId,  Integer showPendingBatches, String filter, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("AccruedFringeController -> getAccruedFringeList");
-		List<AccruedFringeDto> accruedFringeDtoList = new ArrayList<AccruedFringeDto>();
+		List<AccruedFringeDto> accruedFringeDtoList = null;
+		filter = escapeHtml(filter);
+		sortColumn = escapeHtml(sortColumn);
+		sortDirection =  escapeHtml(sortDirection);
 		accruedFringeDtoList = accruedFringeService.getAccruedFringeList(eorId, clientId, showAllClients, fringeTypeId, showPendingBatches, filter, sortColumn, sortDirection, startIndex, pageSize);
 		AccruedFringeDto accruedFringeDto = new AccruedFringeDto();
 		accruedFringeDto = accruedFringeDtoList.get(accruedFringeDtoList.size() - 1);
 		accruedFringeDtoList.remove(accruedFringeDtoList.size() - 1);
-		ResponseList<AccruedFringeDto> response = new ResponseList<AccruedFringeDto>(accruedFringeDtoList, accruedFringeDto.getTotal(), accruedFringeDto, true);
-		return response;
+		return new ResponseList<AccruedFringeDto>(accruedFringeDtoList, accruedFringeDto.getTotal(), accruedFringeDto, true);
 	}
 
 	public void setAccruedFringeService(AccruedFringeService accruedFringeService) {

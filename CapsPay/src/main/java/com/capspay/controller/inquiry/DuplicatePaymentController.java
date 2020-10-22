@@ -10,12 +10,13 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.inquiry.DuplicatePaymentDto;
 import com.capspay.service.inquiry.DuplicatePaymentService;
 import com.capspay.utils.ResponseList;
 
 @RestController
-public class DuplicatePaymentController {
+public class DuplicatePaymentController  extends ErrorHandlingController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(DuplicatePaymentController.class);
 	
@@ -27,6 +28,13 @@ public class DuplicatePaymentController {
 		logger.info("DuplicatePaymentController -> getDuplicatePaymentList");
 		DuplicatePaymentDto duplicatePaymentDto = new DuplicatePaymentDto();
 		Integer totalRecords = 0;
+		
+		workStartDateFrom =  escapeHtml(workStartDateFrom);
+		workStartDateTo =  escapeHtml(workStartDateTo); 
+		sortColumn =  escapeHtml(sortColumn); 
+		sortOrder =  escapeHtml(sortOrder);
+		filter = escapeHtml(filter);
+		
 		List<DuplicatePaymentDto> duplicatePaymentList = this.duplicatePaymentService.getDuplicatePaymentList(clientId, projectId, batchId, isCheckPaymentType, isShowAllBatches, isCheckPerformanceType, isCheckCostCode, isCheckCpjn, isShowAllProjects, workStartDateFrom, workStartDateTo, startIndex, pageSize, sortColumn, sortOrder, filter);
 		duplicatePaymentDto = duplicatePaymentList.get(duplicatePaymentList.size() - 1);
 		duplicatePaymentList.remove(duplicatePaymentList.size() - 1);

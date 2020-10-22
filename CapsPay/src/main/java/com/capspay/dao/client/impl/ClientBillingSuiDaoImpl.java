@@ -57,10 +57,9 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 				+ " WHERE   cl.is_deleted = 0 AND cl.eor_id =:eorId"
 				+ " ORDER BY cl.year;");
 		query.setParameter("eorId", eorId);
-		List<Object[]> yearList = query.getResultList();
-		Iterator<Object[]> it = yearList.iterator();
+		Iterator<Object[]> it = query.getResultList().iterator();
 		while (it.hasNext()) {
-			Object[] yearObj = (Object[]) it.next();
+			Object[] yearObj = it.next();
 			clientBillingSuiYearComboList.add(yearObj);
 		}
 		return clientBillingSuiYearComboList;

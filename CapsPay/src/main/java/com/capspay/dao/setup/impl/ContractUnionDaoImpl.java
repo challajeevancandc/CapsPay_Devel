@@ -90,7 +90,6 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	@Override
 	public List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> getMissingContractUnionComboList");
-		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
 		Query query = entityManager.createNativeQuery("SELECT  0 AS idunioncontract,"
 						+ " t2.union_id AS unionId,"
 						+ " t2.description AS description,"
@@ -103,8 +102,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 						+ " AND t1.union_local_id IS NULL"
 						+ " ORDER BY t2.union_id," + " t2.description;");
 		query.setParameter("contractId", contractId);
-		missingContractUnionComboList = query.getResultList();
-		return missingContractUnionComboList;
+		return query.getResultList();
 	}
 
 	@Override
@@ -124,8 +122,7 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 	@Override
 	public List<ContractUnionComboDto> getContractUnionComboListByContractId(Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> getContractUnionComboListByContractId");
-		List<ContractUnionComboDto> contractUnionComboListByContractId = new ArrayList<ContractUnionComboDto>();
-		contractUnionComboListByContractId = sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionComboListByContractId", contractId);
+		List<ContractUnionComboDto> contractUnionComboListByContractId = sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionComboListByContractId", contractId);
 		return contractUnionComboListByContractId;
 	}
 

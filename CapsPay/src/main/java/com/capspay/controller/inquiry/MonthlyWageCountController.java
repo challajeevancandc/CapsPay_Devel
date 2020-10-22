@@ -39,12 +39,22 @@ public class MonthlyWageCountController extends ErrorHandlingController {
 	@RequestMapping(value = "/monthlyWageCountController/getMonthlyWageCountList", method = RequestMethod.GET)
 	public @ResponseBody List<MonthlyWageCountDto> getMonthlyWageCountList(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates) throws Exception {
 		logger.info("MonthlyWageCountController -> getMonthlyWageCountList");
+		checkDateTo = escapeHtml(checkDateTo);
+		workStartDate = escapeHtml(workStartDate);
+		workEndDate = escapeHtml(workEndDate);
+		checkDateFrom = escapeHtml(checkDateFrom);
 		return this.monthlyWageCountService.getMonthlyWageCountList(eorId, workStartDate, workEndDate, isAllWorkDates, checkDateFrom, checkDateTo, isAllCheckDates);
 	}
 	
 	@RequestMapping(value = "/monthlyWageCountController/getMonthlyWageCountListCsv", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource getMonthlyWageCountListCsv(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates, HttpServletResponse response) throws Exception {
 		logger.info("MonthlyWageCountController -> getMonthlyWageCountListCsv");
+		
+		checkDateFrom = escapeHtml(checkDateFrom);
+		checkDateTo = escapeHtml(checkDateTo);
+		workEndDate = escapeHtml(workEndDate);
+		workStartDate = escapeHtml(workStartDate);
+		
 		
 		List<MonthlyWageCountDto> monthlyWageCountList = monthlyWageCountService.getMonthlyWageCountList(eorId, workStartDate, workEndDate, isAllWorkDates, checkDateFrom, checkDateTo, isAllCheckDates);
 		

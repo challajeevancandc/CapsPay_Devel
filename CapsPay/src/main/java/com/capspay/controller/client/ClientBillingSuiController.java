@@ -61,6 +61,7 @@ public class ClientBillingSuiController extends ErrorHandlingController {
 		if (eorId == null || eorId < 1) {
 			eorId = 1;
 		}
+		filterParam = escapeHtml(filterParam);
 		return this.clientBillingSuiService.getClientBillingSuiYearComboList(eorId, filterParam);
 	}
 	

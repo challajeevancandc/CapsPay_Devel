@@ -35,6 +35,7 @@ public class WorkStatusController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkStatusDto> getWorkStatusList(String contractType,  Integer unionLocalId) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusList");
+		contractType = escapeHtml(contractType);
 		List<WorkStatusDto> workStatusDtoList = new ArrayList<WorkStatusDto>();
 		try {
 			workStatusDtoList = this.workStatusService.getWorkStatusList(contractType, unionLocalId);
@@ -62,6 +63,7 @@ public class WorkStatusController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListByDistinctStatus(String filterParam) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByDistinctStatus");
+		filterParam = escapeHtml(filterParam);
 		List<WorkStatusComboDto> workStatusComboDtoDistinctList = new ArrayList<WorkStatusComboDto>();
 		try {
 			workStatusComboDtoDistinctList = workStatusService.getWorkStatusComboListByDistinctStatus(filterParam);
@@ -75,6 +77,8 @@ public class WorkStatusController extends ErrorHandlingController {
 	public @ResponseBody
 	List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByUnionId");
+		contractType = escapeHtml(contractType);
+		unionId = escapeHtml(unionId);
 		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId, isInternalUser);
@@ -114,6 +118,8 @@ public class WorkStatusController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkStatusComboDto> getWorkStatusComboListByStatus(String contractType, String workStatus) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByStatus");
+		contractType = escapeHtml(contractType);
+		workStatus = escapeHtml(workStatus);
 		return workStatusService.getWorkStatusComboListByStatus(contractType,workStatus);
 	}
 

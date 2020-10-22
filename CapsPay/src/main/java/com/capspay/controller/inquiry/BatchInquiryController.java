@@ -27,6 +27,8 @@ import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
 
+import net.sf.jasperreports.components.headertoolbar.actions.EditColumnValuesAction;
+
 @RestController
 public class BatchInquiryController extends ErrorHandlingController {
 
@@ -43,6 +45,18 @@ public class BatchInquiryController extends ErrorHandlingController {
 	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryList");
 		Integer total = 0;
+		transactionDateFrom = escapeHtml(transactionDateFrom);
+		transactionDateTo = escapeHtml(transactionDateTo);
+		sortColumn = escapeHtml(sortColumn);
+		sortDirection = escapeHtml(sortDirection);
+		transactionDateTo = escapeHtml(transactionDateTo);
+		transactionDateFrom = escapeHtml(transactionDateFrom);
+		dueDateFrom = escapeHtml(dueDateFrom);
+		dueDateTo = escapeHtml(dueDateTo);
+		invoiceDateFrom = escapeHtml(invoiceDateFrom);
+		invoiceDateTo = escapeHtml(invoiceDateTo);
+		invoiceNumber = escapeHtml(invoiceNumber);
+		batchStatus = escapeHtml(batchStatus);
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, sortColumn, sortDirection, startIndex, pageSize);
 		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
 		if (batchInquiryDtoList.size() > 0) {
@@ -72,6 +86,18 @@ public class BatchInquiryController extends ErrorHandlingController {
 	public @ResponseBody
 	FileSystemResource getBatchInquiryListCsv(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryListCsv");
+
+		
+		sortColumn = escapeHtml(sortColumn);
+		sortDirection = escapeHtml(sortDirection);
+		transactionDateFrom = escapeHtml(transactionDateFrom);
+		transactionDateTo = escapeHtml(transactionDateTo);
+		dueDateFrom = escapeHtml(dueDateFrom);
+		dueDateTo = escapeHtml(dueDateTo);
+		invoiceDateFrom = escapeHtml(invoiceDateFrom);
+		invoiceDateTo = escapeHtml(invoiceDateTo);
+		invoiceNumber = escapeHtml(invoiceNumber);
+		batchStatus = escapeHtml(batchStatus);
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, sortColumn, sortDirection, startIndex, pageSize);
 		
 		if (batchInquiryDtoList != null && !batchInquiryDtoList.isEmpty()) {

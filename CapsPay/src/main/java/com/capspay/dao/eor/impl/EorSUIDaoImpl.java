@@ -68,10 +68,9 @@ public class EorSUIDaoImpl implements EorSUIDao {
 		ArrayList<Object[]> eorSuiComboList = new ArrayList<Object[]>();
 		Query query = entityManager.createNamedQuery(EorSUI.GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR);
 		query.setParameter("eorId", eorId);
-		List<Object[]> yearList = query.getResultList();
-		Iterator<Object[]> it = yearList.iterator();
+		Iterator<Object[]> it = query.getResultList().iterator();
 		while (it.hasNext()) {
-			Object[] yearObj = (Object[]) it.next();
+			Object[] yearObj = it.next();
 			eorSuiComboList.add(yearObj);
 		}
 		return eorSuiComboList;

@@ -91,6 +91,7 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("TimecardController -> getTimecardsList");
 		Integer totalRecords = 0;
 		try {
+			filter = escapeHtml(filter);
 			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
 			TimecardDto timecardDto = new TimecardDto();
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
@@ -112,6 +113,9 @@ public class TimecardController extends ErrorHandlingController {
 		Integer totalRecords = 0;
 		String filter = null;
 		try {
+			lastName = escapeHtml(lastName);
+			sortColumn = escapeHtml(sortColumn);
+			sortOrder = escapeHtml(sortOrder);
 			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();			
 			TimecardDto timecardDto = new TimecardDto();
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
@@ -135,6 +139,9 @@ public class TimecardController extends ErrorHandlingController {
 	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
+			firstName = escapeHtml(firstName);
+			lastName = escapeHtml(lastName);
+			ssn = escapeHtml(ssn);
 			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, ssn, eorId);
 		} catch (Exception e){
 			e.printStackTrace();
@@ -173,6 +180,7 @@ public class TimecardController extends ErrorHandlingController {
 	TimecardDto deleteTimecards(Integer updateUser, String timecardHeaderIds, Integer isOverriden) throws Exception {
 		logger.info("TimecardController -> deleteTimecards");
 		try {
+			timecardHeaderIds = escapeHtml(timecardHeaderIds);
 			return timecardService.deleteTimecards(updateUser, timecardHeaderIds, isOverriden);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -196,6 +204,9 @@ public class TimecardController extends ErrorHandlingController {
 	TimecardDto updateBatch(Long batchId, Integer updateUser, String batchStatus, Integer isFlagged, Integer isErrored, Integer isContainTimecards, Integer isZeroGross, String action, String text) throws Exception {
 		logger.info("TimecardController -> updateBatch");
 		try {
+			batchStatus = escapeHtml(batchStatus);
+			action = escapeHtml(action);
+			text = escapeHtml(text);
 			return timecardService.updateBatch(batchId, updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -220,6 +231,7 @@ public class TimecardController extends ErrorHandlingController {
 	Map<String, String> generateTcReport(String params) throws Exception {
 		logger.info("TimecardController -> generateTcReport");
 		try {
+			params = escapeHtml(params);
 			Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
 			Map<String, String> results = timecardService.generateTcReport(parameter);
 			if(results.containsKey("ERROR") && results.get("ERROR") != null) {
@@ -238,7 +250,8 @@ public class TimecardController extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, String> batchEntryAuditReport(String batchId, String updateUser, Integer eorId, Integer projectId) throws Exception {
 		logger.info("timecardController -> batchEntryAuditReport");
-		
+		batchId = escapeHtml(batchId);
+		updateUser = escapeHtml(updateUser);
 		String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("pBatch_from", batchId);
@@ -263,6 +276,7 @@ public class TimecardController extends ErrorHandlingController {
 	Map<String, String> generateAllocationTcReport(String params) throws Exception {
 		logger.info("TimecardController -> generateAllocationTcReport");
 		try {
+			params = escapeHtml(params);
 			Map<String, String> parameter = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>(){});
 			Map<String, String> results = timecardService.generateTcReport(parameter);
 			
@@ -271,7 +285,7 @@ public class TimecardController extends ErrorHandlingController {
 			}
 			
 			if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
-				results.put("fileName", (String) parameter.get("reportName"));
+				results.put("fileName",  parameter.get("reportName"));
 			}
 			return results;
 		} catch (Exception e) {
@@ -284,6 +298,7 @@ public class TimecardController extends ErrorHandlingController {
 	@ResponseBody
 	public FileSystemResource displayReport(String reportName, Integer userId, HttpServletResponse response) throws Exception {
 		logger.info("TimecardController -> displayReport");
+		reportName = escapeHtml(reportName);
 		File report = submitReportService.displayReport(reportName, null, userId, response);
 		return new FileSystemResource(report);
 	}
@@ -316,6 +331,7 @@ public class TimecardController extends ErrorHandlingController {
 	List<BatchComboDto> getTargetBatchList(Integer projectId, Integer lockedClientId, String batchType, Long batchId) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		try {
+			batchType = escapeHtml(batchType);
 			return timecardService.getTargetBatchList(projectId, lockedClientId, batchType, batchId);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -328,6 +344,7 @@ public class TimecardController extends ErrorHandlingController {
 	String moveTimecardsToOtherBatch(String timecardHeaderIds, Long sourceBatchId, Long targetBatchId, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> moveTimecardsToOtherBatch");
 		try {
+			timecardHeaderIds = escapeHtml(timecardHeaderIds);
 			return timecardService.moveTimecardsToOtherBatch(timecardHeaderIds, sourceBatchId, targetBatchId, updateUser);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -340,17 +357,21 @@ public class TimecardController extends ErrorHandlingController {
 	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> changeLocation");
 		try {
+			timecardHeaderIds = escapeHtml(timecardHeaderIds);
 			timecardService.changeLocation(timecardHeaderIds, targetLocationId, targetProjectLocationId, targetWorkState, updateUser);
 		} catch (Exception e) {
-			e.printStackTrace();
+			
 			throw e;
 		}
 	}
 	
 	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LookupEmployeeData> getLookupEmployeeSearchList(final String ssn, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
+	List<LookupEmployeeData> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
+		firstName = escapeHtml(firstName);
+		lastName = escapeHtml(lastName);
+		ssn = escapeHtml(ssn);
 		return timecardService.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
 	}
 	
@@ -375,6 +396,9 @@ public class TimecardController extends ErrorHandlingController {
 		List<MessageDto> htgMessageList = new ArrayList<MessageDto>();
 		boolean isErrored = false;
 		try {
+			lastName = escapeHtml(lastName);
+			sortColumn = escapeHtml(sortColumn);
+			sortOrder = escapeHtml(sortOrder);
 			List<CrewTimecardHeaderDto> crewTimecardDtoList = timecardService.getCrewTimecardDtoList(batchId, userId, onlyFlaggedTc);
 			if (crewTimecardDtoList.size() > 0) {
 				
@@ -541,7 +565,8 @@ public class TimecardController extends ErrorHandlingController {
 	@ResponseBody
 	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn) throws Exception {
 		logger.info("TimecardController -> ssnCloneTimecardSearch");
-		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
+		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = null;
+		ssn = escapeHtml(ssn);
 		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, ssn);
 		return eorEmployeeCloneSSNList;
 	}
@@ -550,6 +575,7 @@ public class TimecardController extends ErrorHandlingController {
 	@ResponseBody
 	public String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser) throws Exception {
 		logger.info("TimecardController -> cloneSSNTimecard");
+		eorEmployeeIds = escapeHtml(eorEmployeeIds);
 		String msg = timecardService.cloneTimecards(timecardHeaderId, eorEmployeeIds, updateUser);
 		return msg;
 	}
