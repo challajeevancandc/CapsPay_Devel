@@ -28,6 +28,8 @@ public class PayTypeController extends ErrorHandlingController {
 	public @ResponseBody
 	List<PayTypeDto> getPayTypeSearchList(@RequestParam String searchByColumn, @RequestParam String searchByValue, @RequestParam Integer isFringeable) throws Exception {
 		logger.info("PayTypeController -> getPayTypeSearchList");
+		searchByColumn = escapeHtml(searchByColumn);
+		searchByValue = escapeHtml(searchByValue);
 		List<PayTypeDto> payTypeDtoList = new ArrayList<PayTypeDto>();
 		try {
 			payTypeDtoList = payTypeService.getPayTypeSearchList(searchByColumn, searchByValue, isFringeable);
@@ -41,6 +43,7 @@ public class PayTypeController extends ErrorHandlingController {
 	public @ResponseBody
 	List<PayTypeDto> getPayTypeDetailByPayType(@RequestParam String payType) throws Exception {
 		logger.info("PayTypeController -> getPayTypeDetailByPayType");
+		payType = escapeHtml(payType);
 		List<PayTypeDto> payTypeDtoList = new ArrayList<PayTypeDto>();
 		try {
 			payTypeDtoList = payTypeService.getPayTypeDetailByPayType(payType);

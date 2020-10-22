@@ -35,7 +35,6 @@ import com.capspay.dao.security.UserDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
-import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -219,6 +218,8 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		logger.info("GtnController -> performConsolidateGtnProcess");
+		batchIds = escapeHtml(batchIds);
+		invoiceDate = escapeHtml(invoiceDate);
 		PreInvoiceAuditDto preInvoiceDto = new PreInvoiceAuditDto();
 		preInvoiceDto = preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
 		preInvoiceDto.setBatchList(batchIds);
@@ -311,6 +312,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
 	public FileSystemResource displayReport(Integer auditReportId, Integer userId, String reportName, HttpServletResponse response) throws Exception {
+		reportName = escapeHtml(reportName);
 		logger.info("GtnController -> displayReport " + reportName);
 		File report = null;
 		if(reportName != null && !reportName.isEmpty()) {
@@ -353,18 +355,7 @@ public class GtnController  extends ErrorHandlingController {
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = checkPrintService.printChecks(printJobs);
 		logger.info("Re-generating Reports after checks printed");
-		int count = 0;
-		int copies = 0;
-		String msg= "";
 		for (PrintJobDto job : printJobs) {
-			if(job.getErrorMessage() == null) {
-				msg += "Check Print has been submitted for " + job.getCountOfChecks() 
-				+ " Check(s): " + job.getFirstCheckNumber() + " through "
-				+ job.getLastCheckNumber() + " for Invoice Group #" 
-				+ job.getInvoiceGroupId() + " \n";
-				count = job.getCountOfChecks();
-				copies = job.getCopies();
-			}
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
 				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
@@ -405,7 +396,6 @@ public class GtnController  extends ErrorHandlingController {
 		if(duplicateCheckNumberErrorMessage.length() > 0) {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
-
 		
 		return printJobs;
 	}
@@ -470,6 +460,8 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
+		invoiceNumber = escapeHtml(invoiceNumber);
+		batchNumber = escapeHtml(batchNumber);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
@@ -536,6 +528,8 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
+		reportName = escapeHtml(reportName);
+		invoiceNumber = escapeHtml(invoiceNumber);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
@@ -548,10 +542,7 @@ public class GtnController  extends ErrorHandlingController {
 			Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
 			return batchEntryAuditIdMap;
 		}
-		
-	}
-	
-	
+	}	
 	
 	@RequestMapping(value = "/gtnController/approveOrPreinvoice", method = RequestMethod.GET)
 	@ResponseBody
@@ -590,7 +581,6 @@ public class GtnController  extends ErrorHandlingController {
 		return preInvoice;
 	}
 	
-	
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public void logout(HttpServletResponse response, HttpServletRequest request) throws Exception {
@@ -605,6 +595,7 @@ public class GtnController  extends ErrorHandlingController {
 		this.eraseCookie(request, response);
 		
 	}
+	
 	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
 	    Cookie[] cookies = req.getCookies();
 	    if (cookies != null)

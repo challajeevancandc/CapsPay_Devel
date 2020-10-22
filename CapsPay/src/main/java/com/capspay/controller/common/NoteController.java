@@ -32,6 +32,7 @@ public class NoteController extends ErrorHandlingController {
 	public @ResponseBody
 	List<NoteDto> getNoteList(String parentTable, Integer parentKey) throws Exception {
 		logger.info("NoteController -> getNoteList");
+		parentTable = escapeHtml(parentTable);
 		return noteService.getNoteList(parentTable, parentKey);
 	}
 

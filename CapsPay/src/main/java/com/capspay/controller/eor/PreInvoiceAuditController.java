@@ -29,6 +29,10 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	@ResponseBody
 	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditController -> getPreInvoiceAuditList");
+		status = escapeHtml(status);
+		batchType = escapeHtml(batchType);
+		searchEndDate = escapeHtml(searchEndDate);
+		searchStartDate = escapeHtml(searchStartDate);
 		List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchType, status);
 		int totalRecords = 0;
 		if (preInvoiceAuditDtoList != null && !preInvoiceAuditDtoList.isEmpty()) {
@@ -42,6 +46,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public @ResponseBody
 	Integer updateDueDateOfInvoiceGroup(String payDate, Integer updateUser, Long invoiceGroupId) throws Exception {
 		logger.info("PreInvoiceAuditController -> updateDueDateOfInvoiceGroup");
+		payDate = escapeHtml(payDate);
 		return preInvoiceAuditService.updateDueDateOfInvoiceGroup(payDate, updateUser, invoiceGroupId);
 	}
 	
@@ -49,6 +54,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	public @ResponseBody
 	PreInvoiceAuditDto unconsolidateInvoiceGroup(Long invoiceGroupId, Integer updateUser,Integer procedureReturnCode, String process, boolean isAdmin) throws Exception {
 		logger.info("PreInvoiceAuditController -> unconsolidateInvoiceGroup");
+		process = escapeHtml(process);
 		return preInvoiceAuditService.unconsolidateInvoiceGroup(invoiceGroupId, updateUser, procedureReturnCode, process, isAdmin);
 	}
 	

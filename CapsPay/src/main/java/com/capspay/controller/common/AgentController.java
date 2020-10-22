@@ -26,6 +26,7 @@ public class AgentController extends ErrorHandlingController {
 	public @ResponseBody
 	List<AgentDto> getAgentList(String param, String paramValue) throws Exception {
 		logger.info("AgentController -> getAgentList");
+		paramValue = escapeHtml(paramValue);
 		return agentService.getAgentList(param, paramValue);
 	}
 

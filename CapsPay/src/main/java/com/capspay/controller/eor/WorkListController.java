@@ -47,6 +47,9 @@ public class WorkListController extends ErrorHandlingController {
 			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId) throws Exception {
 		logger.info("WorkListController -> getWorkList");
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
+		batchStatus = escapeHtml(batchStatus);
+		fromDueDate = escapeHtml(fromDueDate);
+		toDueDate = escapeHtml(toDueDate);
 		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId);
 		WorkListDto worklist = new WorkListDto();
 		worklist = workListDto.get(workListDto.size() - 1);
@@ -67,7 +70,9 @@ public class WorkListController extends ErrorHandlingController {
 	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
 			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId, HttpServletResponse response) throws Exception {
 		logger.info("WorkListController -> getWorkListExportExcel");
-		
+		toDueDate = escapeHtml(toDueDate);
+		fromDueDate = escapeHtml(fromDueDate);
+		batchStatus = escapeHtml(batchStatus);
 		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId);
 		workListDto.remove(workListDto.size() - 1);
 	    DecimalFormat df = new DecimalFormat("#.##");

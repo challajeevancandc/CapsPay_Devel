@@ -24,7 +24,6 @@ import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.service.batch.TimecardService;
-import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HourTimecardService;
 import com.capspay.service.timecard.HtgDeductionService;
@@ -51,9 +50,6 @@ public class HourTimecardController extends ErrorHandlingController {
 	@Autowired
 	private TimecardService timecardService;
 	
-	@Autowired
-	private HtgService htgService;
- 
 	@RequestMapping(value = "/hourTimecardController/getHourTimecardHeaderDetail", method = RequestMethod.GET)
 	public @ResponseBody
 	TimecardHeaderDto getHourTimecardHeaderDetail(@RequestParam Long timecardHeaderId) throws Exception {
@@ -94,7 +90,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		HomeStateDto homeStateDto = new HomeStateDto();
 		Map<String, Object> params = new HashMap<String, Object>();
 		try {
-			hourTimecardDto = this.encodeClass(HourTimecardDto.class, hourTimecardDto);
+			hourTimecardDto = encodeClass(HourTimecardDto.class, hourTimecardDto);
 			if (hourTimecardDto.getTimecardHeaderId() != null  && hourTimecardDto.getTimecardHeaderId() != 0) {
 				// Delete all error or warning message
 				params = new HashMap<String, Object>();
@@ -221,6 +217,7 @@ public class HourTimecardController extends ErrorHandlingController {
 		logger.info("HourTimecardController -> getEmployeeDetailsBySSN");
 		HourTimecardDto hourTimecard = new HourTimecardDto();
 		try {
+			ssn = escapeHtml(ssn);
 			hourTimecard = this.hourTimecardService.getEmployeeDetailsBySSN(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
 			return hourTimecard;
 		} catch (Exception e) {

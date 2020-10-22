@@ -26,6 +26,10 @@ public class ConsolidateController extends ErrorHandlingController {
 	@ResponseBody
 	public ResponseList<List<ConsolidateDto>> getConsolidateList(final Integer eorId, final Integer clientId, final Integer officeId, final Integer projectId, final Integer clientParentId, final Integer billingPoolId, final Integer userId, String batchDueDateFrom, String batchDueDateTo, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize) throws Exception {
 		logger.info("ConsolidateController -> getConsolidateList");
+		batchDueDateFrom = escapeHtml(batchDueDateFrom);
+		batchDueDateTo = escapeHtml(batchDueDateTo);
+		sortColumn = escapeHtml(sortColumn);
+		sortOrder = escapeHtml(sortOrder);
 		ConsolidateDto consolidateDto  = new ConsolidateDto();
 		Integer totalRecords = 0;
 		List<ConsolidateDto> consolidateDtoList = consolidateService.getConsolidateList(eorId, clientId, officeId, projectId, clientParentId, billingPoolId, userId, batchDueDateFrom, batchDueDateTo, startIndex, sortColumn, sortOrder, pageSize);

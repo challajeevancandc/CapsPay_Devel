@@ -41,7 +41,8 @@ public class TaxPaymentController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/taxPaymentController/getTaxPaymentList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, final String state, final Integer taxYear, final Integer taxQuarter) throws Exception {
+	List<TaxPaymentDto> getTaxPaymentList(final Integer eorId, String state, final Integer taxYear, final Integer taxQuarter) throws Exception {
+		state = escapeHtml(state);
 		List<TaxPaymentDto>  results = new ArrayList<TaxPaymentDto>();
 		try {
 			logger.info("TaxPaymentController -> getTaxPaymentList");

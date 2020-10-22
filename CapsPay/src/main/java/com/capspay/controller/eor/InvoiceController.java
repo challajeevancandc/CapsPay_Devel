@@ -69,6 +69,10 @@ public class InvoiceController extends ErrorHandlingController {
 	@ResponseBody
 	public ResponseList<List<PreInvoiceAuditDto>> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("InvoiceController -> getInvoiceList - START");
+		batchType = escapeHtml(batchType);
+		status = escapeHtml(status);
+		searchStartDate = escapeHtml(searchStartDate);
+		searchEndDate = escapeHtml(searchEndDate);
 		List<PreInvoiceAuditDto> invoiceList = invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, 0);
 		int totalRecords = 0;
 		if (invoiceList != null && !invoiceList.isEmpty()) {
@@ -91,6 +95,7 @@ public class InvoiceController extends ErrorHandlingController {
 	public @ResponseBody
 	Integer updateInvoiceGroupOnHold(@RequestParam String invoiceGroupIds, @RequestParam Integer isOnHold) throws Exception {
 		logger.info("InvoiceController -> updateInvoiceGroupOnHold");
+		invoiceGroupIds = escapeHtml(invoiceGroupIds);
 		return invoiceService.updateInvoiceGroupOnHold(invoiceGroupIds, isOnHold);
 	}
 
@@ -147,6 +152,7 @@ public class InvoiceController extends ErrorHandlingController {
 	public @ResponseBody
 	String checkACHDebitToConfirmOrNot(@RequestParam String invoiceGroupIds) throws Exception {
 		logger.info("InvoiceController -> checkACHDebitConfirmForSelectedInvoices");
+		invoiceGroupIds = escapeHtml(invoiceGroupIds);
 		return invoiceService.checkACHDebitToConfirmOrNot(invoiceGroupIds);
 	}
 
@@ -224,6 +230,7 @@ public class InvoiceController extends ErrorHandlingController {
 	@RequestMapping(value = "/invoiceController/getInvoiceDataByIds", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
 	public List<InvoiceDataVO> getInvoiceDataById(String invoiceGroupIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
+		invoiceGroupIds = escapeHtml(invoiceGroupIds);
 		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
 		return invoiceGroupDto;
 	}
