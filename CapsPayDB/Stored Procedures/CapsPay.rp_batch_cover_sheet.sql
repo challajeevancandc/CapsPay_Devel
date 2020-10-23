@@ -25,7 +25,22 @@ AS
                                                                 AND emp.Is_Deleted = 0
              WHERE    tch.Is_Deleted = 0
                       AND tch.Batch_Id = @P_Batch_Id
-             GROUP BY tch.Batch_Id )
+             GROUP BY tch.Batch_Id
+			 UNION ALL
+			 SELECT tch.Batch_Id,
+				 COUNT(tch.Timecard_Header_Id)                                           AS tcCount,
+				 COUNT(DISTINCT ( Iif(clemp.Is_Corp_Ind = 1, clemp.Employee_Id, NULL) )) AS corpCount
+			 FROM   CapsPay.Tc_Timecard_Header tch
+				 JOIN CapsPay.Em_Project_Employee projemp
+					 ON projemp.Project_Employee_Id = tch.Project_Employee_Id
+						 AND projemp.Is_Deleted = 0
+				 JOIN CapsPay.Em_Employee clemp
+					 ON clemp.Employee_Id = projemp.Employee_Id
+						 AND clemp.Is_Deleted = 0
+			 WHERE  tch.Eor_Employee_Id IS NULL
+				 AND tch.Is_Deleted = 0
+				 AND tch.Batch_Id = @P_Batch_Id
+			 GROUP  BY tch.Batch_Id )
         SELECT DISTINCT pb.Batch_Id AS batchId,
                         pb.Work_Start_Date AS workStartDate,
                         cl.Am_Customer_Num AS amCustomerNum,

@@ -391,12 +391,8 @@ public class WorkListController extends ErrorHandlingController {
     @ResponseBody
 	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception {
 		logger.info("workListController -> getBatchCoverSheetDataByBatchId");
-		try {
-			List<BatchCoverSheetDto> batchCoverSheetList = workListService.getBatchCoverSheetDataByBatchId(batchId,updatedBy);
-			return batchCoverSheetList;
-		} catch (Exception e) {
-			throw e;
-		}
+		List<BatchCoverSheetDto> batchCoverSheetList = workListService.getBatchCoverSheetDataByBatchId(batchId,updatedBy);
+		return batchCoverSheetList;
 	}
 
     @RequestMapping(value = "/workListController/updateBatchCoverSheetDetails", method = RequestMethod.POST, headers = "Accept=application/json")
