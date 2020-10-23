@@ -30,7 +30,6 @@ public class BatchDeductionController extends ErrorHandlingController {
 	public @ResponseBody
 	List<DeductionTypeDto> getDeductionTypeComboList(String lookup,Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient) throws Exception {
 		logger.info("BatchDeductionController -> getDeductionTypeComboList");
-		lookup = escapeHtml(lookup);
 		return this.batchDeductionService.getDeductionTypeComboList(lookup, isUnionDeduction, isAllowForBatch, isAllowForTc, isRestrictToClient);
 	}
 	

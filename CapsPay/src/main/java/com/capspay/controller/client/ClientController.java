@@ -44,7 +44,6 @@ public class ClientController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientHeaderComboList");
-		clientName = escapeHtml(clientName);
 		return this.clientService.getClientHeaderComboList(eorId, clientId, clientName);
 	}
 	
@@ -54,10 +53,6 @@ public class ClientController extends ErrorHandlingController {
 				@RequestParam String sortColumn, @RequestParam String sortOrder,  String filter) {
 		logger.info("ClientController -> getClientsLists");
 		try {
-			sortOrder = escapeHtml(sortOrder);
-			sortColumn = escapeHtml(sortColumn);
-			filter = escapeHtml(filter);
-			
 			List<ClientDto> clientDtoList = this.clientService.getClientLists(eorId, clientId, page, startIndex, pageSize, sortColumn, sortOrder, filter);
 			Integer totalRecords = this.clientService.getTotalClients(eorId,clientId, filter);
 			ResponseList<List<ClientDto>> response = new ResponseList<List<ClientDto>>(clientDtoList, totalRecords, true);
@@ -113,7 +108,6 @@ public class ClientController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
 		logger.info("ClientController -> getClientTkComboList");
-		clientName = escapeHtml(clientName);
 		return this.clientService.getClientTkComboList(eorId, clientId, clientName);
 	}
 	

@@ -45,9 +45,8 @@ public class ProjectController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ProjectHeaderComboDto> getProjectHeaderComboList(final Integer clientId, final Integer projectId, Integer isClientUser, String projectName) throws Exception {
 		logger.info("ProjectController -> getProjectHeaderComboList");
-		List<ProjectHeaderComboDto> projectHeaderComboDtoList = null;
+		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
-			projectName = escapeHtml(projectName);
 			projectHeaderComboDtoList = projectService.getProjectHeaderComboList(clientId, projectId, isClientUser, projectName);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -92,9 +91,6 @@ public class ProjectController extends ErrorHandlingController {
 		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
 		Integer totalRecords = 0;
 		try {
-			sortColumn = escapeHtml(sortColumn);
-			sortOrder = escapeHtml(sortOrder);
-			filter = escapeHtml(filter);
 			projectDtoList = projectService.getProjectList(clientId, projectId, isExternalUser, page, startIndex, sortColumn, sortOrder, filter);
 			ProjectDto projectDto = projectDtoList.get(projectDtoList.size() - 1);
 			projectDtoList.remove(projectDtoList.size() - 1);

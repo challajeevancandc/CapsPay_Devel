@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.combo.UnionComboDto;
 import com.capspay.dto.inquiry.ClientInquiryDto;
@@ -34,7 +33,7 @@ import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
 
 @RestController
-public class EmployeeInquiryController extends ErrorHandlingController {
+public class EmployeeInquiryController {
 
 	private static final Logger logger = LoggerFactory.getLogger(EmployeeInquiryController.class);
 	
@@ -56,17 +55,6 @@ public class EmployeeInquiryController extends ErrorHandlingController {
 			String sortColumn, String sortOrder, Integer pageSize) throws Exception {
 		logger.info("EmployeeInquiryController -> getEmployeeInquiryList");
 		EmployeeInquiryDto employeeInquiryDto = new EmployeeInquiryDto();
-		
-		checkNumber = escapeHtml(checkNumber);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		sortColumn = escapeHtml(sortColumn);
-		sortOrder = escapeHtml(sortOrder);
-		voucherNumber = escapeHtml(voucherNumber);
-		workStartDateFrom = escapeHtml(workStartDateFrom);
-		workStartDateTo = escapeHtml(workStartDateTo);
-		occupationCode = escapeHtml(occupationCode);
-		
 		Integer totalRecords = 0;
 		List<EmployeeInquiryDto> employeeInquirydetailsList = this.employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId,
 				occupationCode, payType, batchId, voucherNumber,
@@ -102,7 +90,6 @@ public class EmployeeInquiryController extends ErrorHandlingController {
 	@RequestMapping(value = "/employeeInquiryController/getUnionComboDetails", method = RequestMethod.GET)
 	public @ResponseBody List<UnionComboDto> getUnionComboDetails(String contractType, Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getUnionComboDetails");
-		contractType = escapeHtml(contractType);
 		return this.employeeInquiryService.getUnionComboDetails(contractType, eorEmployeeId);
 	}
 	
@@ -115,7 +102,6 @@ public class EmployeeInquiryController extends ErrorHandlingController {
 	@RequestMapping(value = "/employeeInquiryController/getPayTypeComboDetails", method = RequestMethod.GET)
 	public @ResponseBody List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) throws Exception {
 		logger.info("EmployeeInquiryController -> getPayTypeComboDetails");
-		description = escapeHtml(description);
 		return this.employeeInquiryService.getPayTypeComboDetails(description, eorEmployeeId);
 	}
 	
@@ -129,15 +115,6 @@ public class EmployeeInquiryController extends ErrorHandlingController {
 			Integer consolidatedBy, Integer paymentStatus, Integer startIndex,
 			String sortColumn, String sortOrder, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("EmployeeInquiryController -> getEmployeeInquiryList");
-		checkNumber = escapeHtml(checkNumber);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		sortColumn = escapeHtml(sortColumn);
-		sortOrder = escapeHtml(sortOrder);
-		workStartDateFrom = escapeHtml(workStartDateFrom);
-		workStartDateTo = escapeHtml(workStartDateTo);
-		voucherNumber = escapeHtml(voucherNumber);
-		occupationCode = escapeHtml(occupationCode);
 		
 		List<EmployeeInquiryDto> employeeInquiryDetailList = new ArrayList<EmployeeInquiryDto>();
 		

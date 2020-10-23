@@ -41,17 +41,8 @@ public class EmployeeWorkedByStateController extends ErrorHandlingController {
 	ResponseList<EmployeeWorkedByStateDto> getEmployeeWorkedByStateList(Integer eorEmployeeId, Integer officeId, String searchState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy,
 			Integer weekStartDay, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("EmployeeWorkedByStateController -> getEmployeeWorkedByStateList");
-		
-		searchState = escapeHtml(searchState);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		workDateFrom = escapeHtml(workDateFrom);
-		workDateTo = escapeHtml(workDateTo);
-		sortColumn = escapeHtml(sortColumn);
-		sortOrder = escapeHtml(sortOrder);
-		
 		List<EmployeeWorkedByStateDto> employeeWorkedByStateDtoList = employeeWorkedByStateService.getEmployeeWorkedByStateList(eorEmployeeId, officeId, searchState, allCheckDates, checkDateFrom, checkDateTo, allWorkDates, workDateFrom, workDateTo, sortColumn, sortOrder, consolidateBy, weekStartDay, startIndex, pageSize);
-		EmployeeWorkedByStateDto employeeWorkedByStateDto = null;
+		EmployeeWorkedByStateDto employeeWorkedByStateDto = new EmployeeWorkedByStateDto();
 		employeeWorkedByStateDto = employeeWorkedByStateDtoList.get(employeeWorkedByStateDtoList.size() - 1);
 		employeeWorkedByStateDtoList.remove(employeeWorkedByStateDtoList.size() - 1);
 		ResponseList<EmployeeWorkedByStateDto> response = new ResponseList<EmployeeWorkedByStateDto>(employeeWorkedByStateDtoList, employeeWorkedByStateDto.getOffsetRecordsCount(), employeeWorkedByStateDto, true);
@@ -62,13 +53,6 @@ public class EmployeeWorkedByStateController extends ErrorHandlingController {
 	public @ResponseBody
 	FileSystemResource getEmployeeWorkedByStateListCsv(Integer eorEmployeeId, Integer officeId, String searchState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy, Integer weekStartDay, Integer startIndex, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("EmployeeWorkedByStateController -> getEmployeeWorkedByStateList");
-		searchState = escapeHtml(searchState);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		workDateFrom = escapeHtml(workDateFrom);
-		workDateTo = escapeHtml(workDateTo);
-		sortColumn = escapeHtml(sortColumn);
-		sortOrder = escapeHtml(sortOrder);
 		
 		List<EmployeeWorkedByStateDto> employeeWorkedByStateDtoList = employeeWorkedByStateService.getEmployeeWorkedByStateList(eorEmployeeId, officeId, searchState, allCheckDates, checkDateFrom, checkDateTo, allWorkDates, workDateFrom, workDateTo, sortColumn, sortOrder, consolidateBy, weekStartDay, startIndex, pageSize);
 		

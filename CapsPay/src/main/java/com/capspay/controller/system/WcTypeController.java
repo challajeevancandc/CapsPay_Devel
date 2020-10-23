@@ -35,7 +35,6 @@ public class WcTypeController extends ErrorHandlingController {
 	public List<WcTypeDto> getAllWcTypeList(String contractType) throws Exception {
 		logger.info("WcTypeController -> getAllWcTypeList");
 		try {
-			contractType = escapeHtml(contractType);
 			List<WcTypeDto> wcTypeDtos = wcTypeService.getAllWcTypeList(contractType);
 			return wcTypeDtos;
 		} catch (Exception e) {
@@ -64,7 +63,6 @@ public class WcTypeController extends ErrorHandlingController {
 		logger.info("WcTypeController -> getWcTypeComboListByContractType");
 		List<WcTypeComboDto> wcTypeComboDtoList = new ArrayList<WcTypeComboDto>();
 		try {
-			contractType = escapeHtml(contractType);
 			wcTypeComboDtoList = wcTypeService.getWcTypeComboListByContractType(contractType);
 			return wcTypeComboDtoList;
 		} catch (Exception e) {

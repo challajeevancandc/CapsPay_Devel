@@ -72,7 +72,7 @@ public class MpRuleDaoImpl implements MpRuleDao {
 		try {
 			Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_meal_penalty_detail WHERE is_deleted = 0 AND meal_penalty_id = :mpRuleId ORDER BY effective_date DESC ");
 			resultQuery.setParameter("mpRuleId", mpRuleId);
-			resultList = resultQuery.getResultList();
+			resultList = (List<Object>) resultQuery.getResultList();
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

@@ -33,12 +33,8 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	
 	@RequestMapping(value = "/clientEmployeeController/getClientEmployeeList", method = RequestMethod.GET)
 	public @ResponseBody
-	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, String lastName, final Integer page, final Integer startIndex, final Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
+	ResponseList<List<ClientEmployeeDto>> getClientEmployeeList(final Integer clientId, final String lastName, final Integer page, final Integer startIndex, final Integer pageSize, final String sortColumn, final String sortOrder, String filter) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeList");
-		lastName = escapeHtml(lastName);
-		sortColumn = escapeHtml(sortColumn);
-		sortOrder = escapeHtml(sortOrder);
-		filter = escapeHtml(filter);
 		
 		if (filter != null && !filter.isEmpty()) {
 			JSONParser parser = new JSONParser();
@@ -68,12 +64,8 @@ private static final Logger logger = LoggerFactory.getLogger(ClientEmployeeContr
 	public @ResponseBody
 	List<EorClientEmployeeDto> getClientEmployeeSearchList (Integer clientId, Integer projectId, String lastName, String firstName, String ssn, Integer eorId) throws Exception {
 		logger.info("ClientEmployeeController -> getClientEmployeeSearchList");
-		List<EorClientEmployeeDto> clientEmployeeSearchList = null;
+		List<EorClientEmployeeDto> clientEmployeeSearchList = new ArrayList<EorClientEmployeeDto>();
 		try {
-			lastName = escapeHtml(lastName);
-			firstName = escapeHtml(firstName);
-			ssn = escapeHtml(ssn);
-			
 			clientEmployeeSearchList = this.clientEmployeeService.getClientEmployeeSearchList(clientId, projectId, lastName, firstName, ssn, eorId);
 			return clientEmployeeSearchList;
 		} catch (Exception e) {

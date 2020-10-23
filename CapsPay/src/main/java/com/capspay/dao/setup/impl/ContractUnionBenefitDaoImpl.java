@@ -13,7 +13,6 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionBenefitDao;
 import com.capspay.model.setup.ContractUnionBenefit;
-import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 import com.capspay.model.setup.BenefitGroup;
 
 @Repository
@@ -28,9 +27,12 @@ public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao {
 	@Override
 	public List<ContractUnionBenefit> getContractUnionBenefitList(final Integer contractUnionId) {
 		logger.info("ContractUnionBenefitDaoIpml -> getContractUnionBenefitList");
+		List<ContractUnionBenefit> contractUnionBenefitList = new ArrayList<ContractUnionBenefit>();
 		Query resultQuery = entityManager.createNamedQuery(ContractUnionBenefit.GET_CONTRACT_UNION_BENEFIT_LIST);
 		resultQuery.setParameter("contractUnionId", contractUnionId);
-		return resultQuery.getResultList();
+		contractUnionBenefitList = resultQuery.getResultList();
+		return contractUnionBenefitList;
+
 	}
 
 	@Override

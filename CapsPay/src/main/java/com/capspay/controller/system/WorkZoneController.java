@@ -33,7 +33,6 @@ public class WorkZoneController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneList( String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneList");
-		contractType = escapeHtml(contractType);
 		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
 			workZoneDtoList = this.workZoneService.getWorkZoneList(contractType, unionLocalId);
@@ -62,7 +61,6 @@ public class WorkZoneController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboList");
-		contractType = escapeHtml(contractType);
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
 			WorkZoneDtoList = workZoneService.getWorkZoneComboList(contractType, unionLocalId);
@@ -76,8 +74,6 @@ public class WorkZoneController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboListByUnionId");
-		contractType = escapeHtml(contractType);
-		unionId = escapeHtml(unionId);
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
 			WorkZoneDtoList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);

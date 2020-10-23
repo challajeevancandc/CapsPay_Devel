@@ -54,7 +54,7 @@ public class OtRuleDaoImpl implements OtRuleDao {
 		logger.info("OtRuleDaoImpl -> getOTRulesComboList");
 		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_ot_rule_header WHERE is_deleted = 0 AND ot_rule_id = :otRuleId ORDER BY effective_date DESC ");
 		resultQuery.setParameter("otRuleId", otRuleId);
-		return resultQuery.getResultList();
+		return (List<Object>) resultQuery.getResultList();
 	}
 
 	@Override
