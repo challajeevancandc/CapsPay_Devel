@@ -50,6 +50,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WcGroupDetailDto> getWcGroupDetailList(Integer wcGroupId, String state) throws Exception {
 		logger.info("WcGroupDetailController -> getWcGroupDetailList");
+		state = escapeHtml(state);
 		List<WcGroupDetailDto> wcGroupDetailDtoList = new ArrayList<WcGroupDetailDto>();
 		try {
 			wcGroupDetailDtoList = wcGroupDetailService.getWcGroupDetailList(wcGroupId, state);

@@ -11,11 +11,12 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.CostCodeComboDto;
 import com.capspay.service.setup.CostCodeService;
 
 @RestController
-public class CostCodeController {
+public class CostCodeController extends ErrorHandlingController {
 
 	private static final Logger logger = LoggerFactory.getLogger(CostCodeController.class);
 
@@ -28,6 +29,11 @@ public class CostCodeController {
 		List<CostCodeComboDto> costCodeComboDtoList = new ArrayList<CostCodeComboDto>();
 		try {
 			logger.info("costCodeController -> getCostCodeComboList");
+			tk1Value = escapeHtml(tk1Value);
+			tk2Value = escapeHtml(tk2Value);
+			tk3Value = escapeHtml(tk3Value);
+			tk4Value = escapeHtml(tk4Value);
+			tk5Value = escapeHtml(tk5Value);
 			costCodeComboDtoList = this.costCodeService.getCostCodeComboList(tk1Value, tk2Value, tk3Value, tk4Value, tk5Value);
 		} catch (Exception e) {
 			e.printStackTrace();

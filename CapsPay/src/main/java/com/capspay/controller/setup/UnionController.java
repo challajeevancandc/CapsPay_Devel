@@ -70,8 +70,9 @@ public class UnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/unionController/getUnionComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionComboDto> getUnionComboList(final String filterParam) throws Exception {
+	List<UnionComboDto> getUnionComboList(String filterParam) throws Exception {
 		logger.info("UnionController -> getUnionComboList");
+		filterParam = escapeHtml(filterParam);
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoList = this.unionService.getUnionComboList(filterParam);
@@ -84,8 +85,9 @@ public class UnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/unionController/getUnionComboListByContractType", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionComboDto> getUnionComboListByContractType(final String contractType) throws Exception {
+	List<UnionComboDto> getUnionComboListByContractType(String contractType) throws Exception {
 		logger.info("UnionController -> getUnionComboListByContractType");
+		contractType = escapeHtml(contractType);
 		List<UnionComboDto> unionComboDtoListByContractType = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoListByContractType = this.unionService.getUnionComboListByContractType(contractType);
@@ -100,6 +102,7 @@ public class UnionController extends ErrorHandlingController {
 	public @ResponseBody
 	 List<UnionComboDto> getUnionComboListForDeductions(String unionId) throws Exception {
 		logger.info("UnionController -> getUnionComboListByContractType");
+		unionId = escapeHtml(unionId);
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoList = this.unionService.getUnionComboListForDeductions(unionId);
@@ -111,8 +114,9 @@ public class UnionController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/unionController/getUnionLocalComboListForTimecard", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UnionComboDto> getUnionLocalComboListForTimecard(final Integer clientId, final Integer projectId, final Integer locationId, final String contractType, final Integer isHRCSchedules) throws Exception {
+	List<UnionComboDto> getUnionLocalComboListForTimecard(final Integer clientId, final Integer projectId, final Integer locationId,String contractType, final Integer isHRCSchedules) throws Exception {
 		logger.info("UnionController -> getUnionLocalComboListForTimecard");
+		contractType = escapeHtml(contractType);
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		try {
 			unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, locationId, contractType, isHRCSchedules);

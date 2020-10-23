@@ -32,6 +32,9 @@ public class ProjectEmployeeController extends ErrorHandlingController {
     public @ResponseBody
     ResponseList<List<ProjectEmployeeDto>> getProjectEmployeeList(@RequestParam Integer projectId, @RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("projectEmployeeController -> getProjectEmployeeList");
+		sortDirection = escapeHtml(sortDirection);
+		sortColumn = escapeHtml(sortColumn);
+		filter = escapeHtml(filter);
 		Integer totalRecords = 0;
 		try {
 			List<ProjectEmployeeDto> projectEmployeeList = new ArrayList<ProjectEmployeeDto>();

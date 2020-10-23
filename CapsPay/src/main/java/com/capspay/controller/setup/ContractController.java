@@ -80,6 +80,7 @@ public class ContractController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ContractComboDto> getContractListByContractType(String contractType) throws Exception {
 		logger.info("ContractController -> getContractListByContractType");
+		contractType = escapeHtml(contractType);
 		return this.contractService.getContractListByContractType(contractType);
 	}
 	
@@ -87,6 +88,7 @@ public class ContractController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForClient(Integer clientId, String contractType, Integer projectId) throws Exception {
 		logger.info("ContractController -> getContractComboListForClient");
+		contractType = escapeHtml(contractType);
 		List<ContractComboDto> contractComboDtoList = null;
 		try {
 			contractComboDtoList = this.contractService.getContractComboListForClient(clientId, contractType, projectId);
@@ -101,6 +103,7 @@ public class ContractController extends ErrorHandlingController {
 	public @ResponseBody
 	List<ContractComboDto> getContractComboListForHourcard(Integer clientId, String contractType, Integer projectId) throws Exception {
 		logger.info("ContractController -> getContractComboListForHourcard");
+		contractType = escapeHtml(contractType);
 		List<ContractComboDto> contractComboDtoList = null;
 		try {
 			contractComboDtoList = this.contractService.getContractComboListForHourcard(clientId, contractType, projectId);
