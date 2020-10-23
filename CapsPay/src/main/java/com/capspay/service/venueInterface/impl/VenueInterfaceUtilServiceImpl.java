@@ -255,6 +255,7 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		batchDto.setIsAllowWalkingMeals(0);
 		batchDto.setIsWaiveMp(0);
 		batchDto.setIsIgnorePremiumOT(0);
+		batchDto.setLiveChecksOnly(0);
 		batchDto.setInvoiceId(null);
 		batchDto.setUpdateUser(job.getVenueBatch().getUpdateUser());
 		batchDto.setInvoiceId(null);
