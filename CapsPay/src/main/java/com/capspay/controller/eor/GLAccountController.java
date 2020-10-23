@@ -47,9 +47,6 @@ public class GLAccountController extends ErrorHandlingController {
 			@RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("GLAccountController -> getGLAccountList");
 		try {
-			sortDirection = escapeHtml(sortDirection);
-			sortColumn = escapeHtml(sortColumn);
-			filter = escapeHtml(filter);			
 			List<GLAccountDto> glAccountDtos = glAccountService.getGLAccountList(page, startIndex, pageSize, sortColumn,sortDirection, filter);
 			Integer totalRecords = glAccountService.getTotalGLAccount(filter);
 
@@ -93,7 +90,6 @@ public class GLAccountController extends ErrorHandlingController {
 	public @ResponseBody
 	List<GLAccountComboDto> getGLAccountComboList(String filterParam) throws Exception {
 		logger.info("GLAccountController -> getGLAccountComboList");
-		filterParam = escapeHtml(filterParam);
 		List<GLAccountComboDto> glAccountComboDtoList = this.glAccountService.getGLAccountComboList(filterParam);
 		return glAccountComboDtoList;
 	}

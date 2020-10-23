@@ -94,7 +94,7 @@ public class EorSUIController extends ErrorHandlingController {
 	public @ResponseBody
 	List<Object[]> getYearComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("eorSUIController -> getYearComboList");
-		filterParam = escapeHtml(filterParam);
+		
 		if (eorId == null || eorId < 1) {
 			eorId = 1;
 		}

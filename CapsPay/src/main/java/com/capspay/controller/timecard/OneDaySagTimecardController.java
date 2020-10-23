@@ -68,8 +68,6 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardDefaultsSettingBySsn");
-		ssn = escapeHtml(ssn);
-		timecardType = escapeHtml(timecardType);
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
 		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
@@ -95,7 +93,7 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		boolean isFringeError = false;
 		try {
-			oneDaySagHeaderDto = encodeClass(OneDaySagHeaderDto.class, oneDaySagHeaderDto);
+			oneDaySagHeaderDto = this.encodeClass(OneDaySagHeaderDto.class, oneDaySagHeaderDto);
 			oneDaySagHeaderDto = oneDaySagTimecardService.saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
 			
 			if (oneDaySagHeaderDto != null) {
@@ -142,7 +140,6 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 	public @ResponseBody
 	OneDaySagHeaderDto getTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardHeaderDetail");
-		timecardType = escapeHtml(timecardType);
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
 		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();

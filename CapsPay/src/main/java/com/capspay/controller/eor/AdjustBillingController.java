@@ -34,7 +34,6 @@ public class AdjustBillingController extends ErrorHandlingController {
 	@ResponseBody
 	public List<BillingDto> getAdjustBillingList(Long invoiceGroupId, Integer eorEmployeeId, String billingType, Integer billingTypeId) throws Exception {
 		logger.info("AdjustBillingController -> getTimecardBillingTaxList");
-		billingType = escapeHtml(billingType);
 		List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
 		timecardBillingTaxList = this.adjustBillingService.getAdjustBillingList(invoiceGroupId, eorEmployeeId, billingType, billingTypeId);
 		return timecardBillingTaxList;

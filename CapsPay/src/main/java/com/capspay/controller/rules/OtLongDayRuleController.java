@@ -60,7 +60,6 @@ public class OtLongDayRuleController extends ErrorHandlingController {
 	public @ResponseBody
 	List<OtLongDayRuleDetailDto> getOTLongDayRuleDetailList(String effectiveDate, Integer otLongDayRuleId) throws Exception {
 		logger.info("OTLongDayRuleController -> getOTLongDayRuleDetailList");
-		effectiveDate = escapeHtml(effectiveDate);
 		return this.otLongDayRuleService.getOTLongDayRuleDetailList(effectiveDate, otLongDayRuleId);
 		
 	}

@@ -59,9 +59,8 @@ public class SOHRulesController extends ErrorHandlingController {
 	 */	
 	@RequestMapping(value = "/sohRulesController/getSOHRuleHeaderList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<SOHRulesHeaderDto> getSOHRuleHeaderList(final Integer sohRuleId, String effectiveDate) throws Exception {
+	List<SOHRulesHeaderDto> getSOHRuleHeaderList(final Integer sohRuleId, final String effectiveDate) throws Exception {
 		logger.info("SOHRulesController -> getSOHRuleHeaderList");
-		effectiveDate = escapeHtml(effectiveDate);
 		return this.sohRulesService.getSOHRuleHeaderList(sohRuleId, effectiveDate);
 	}
 	

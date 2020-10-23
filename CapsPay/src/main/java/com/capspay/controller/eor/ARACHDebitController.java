@@ -31,15 +31,6 @@ public class ARACHDebitController extends ErrorHandlingController {
 			Integer isPaymentOnHold, Integer isACHDebitSpecialRequirements, Integer eorId, Long userId)
 			throws Exception {
 		logger.info("ARACHDebitController -> getARACHDebitInvoiceList");
-		invoiceGroupFrom = escapeHtml(invoiceGroupFrom);
-		invoiceGroupTo = escapeHtml(invoiceGroupTo);
-		invoiceNumberFrom = escapeHtml(invoiceNumberFrom);
-		invoiceNumberTo = escapeHtml(invoiceNumberTo);
-		invoiceDateFrom = escapeHtml(invoiceDateFrom);
-		invoiceDateTo = escapeHtml(invoiceDateTo);
-		paymentDueDateFrom = escapeHtml(paymentDueDateFrom);
-		paymentDueDateTo = escapeHtml(paymentDueDateTo);
-		creditTerms = escapeHtml(creditTerms);
 		List<ARACHDebitsDto> arachDebitInvoiceList = new ArrayList<ARACHDebitsDto>();
 		arachDebitInvoiceList = this.arachDebitService.getARACHDebitInvoiceList(clientId, projectId, invoiceGroupFrom,
 				invoiceGroupTo, invoiceNumberFrom, invoiceNumberTo, invoiceDateFrom, invoiceDateTo, paymentDueDateFrom,

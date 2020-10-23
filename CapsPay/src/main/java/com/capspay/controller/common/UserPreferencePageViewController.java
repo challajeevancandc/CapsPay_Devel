@@ -37,7 +37,6 @@ public class UserPreferencePageViewController extends ErrorHandlingController {
 	@ResponseBody
 	public UserPreferencePageViewDto getUserPreferenceGridColumnsView(Integer eorId, Integer updateUser, String pageViewType, Integer isDefault) throws Exception {
 		logger.info("UserPreferencePageViewController -> getUserPreferenceGridColumnsView");
-		pageViewType = escapeHtml(pageViewType);
 		UserPreferencePageViewDto pageViewDto = new UserPreferencePageViewDto();
 		try {
 			pageViewDto = this.userPreferencePageViewService.getUserPreferenceGridColumnsView(eorId, updateUser, pageViewType, isDefault);

@@ -51,7 +51,7 @@ public class ConsecDayRuleAssignmentController extends ErrorHandlingController {
 	public @ResponseBody
 	ConsecDayRuleAssignmentDto saveOrUpdateConsecDayRuleAssignment(@RequestBody ConsecDayRuleAssignmentDto consecDayRuleAssignmentDto) throws Exception {
 		logger.info("ConsecDayRuleAssignmentController -> saveOrUpdateConsecDayRuleAssignment");
-		consecDayRuleAssignmentDto = encodeClass(ConsecDayRuleAssignmentDto.class, consecDayRuleAssignmentDto);
+		consecDayRuleAssignmentDto = this.encodeClass(ConsecDayRuleAssignmentDto.class, consecDayRuleAssignmentDto);
 		return this.consecDayRuleAssignmentService.saveOrUpdateConsecDayRuleAssignment(consecDayRuleAssignmentDto);
 	}
 }

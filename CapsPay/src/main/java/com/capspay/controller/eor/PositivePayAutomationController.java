@@ -33,9 +33,6 @@ public class PositivePayAutomationController  extends ErrorHandlingController {
 	@ResponseBody
 	public ResponseList<List<PositivePayAutomationFileDto>> getPositivePayAutomationDataList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String filter, Integer eorId) throws Exception {
 		logger.info("PositivePayAutomationController -> getPositivePayAutomationDataList");
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		filter = escapeHtml(filter);
 		List<PositivePayAutomationFileDto> positivePayAutomationList = positivePayAutomationService.getPositivePayAutomationDataList(bankId, startIndex, sortColumn, sortOrder, pageSize, filter, eorId);
 		int totalRecords = 0;
 		if (positivePayAutomationList != null && !positivePayAutomationList.isEmpty()) {

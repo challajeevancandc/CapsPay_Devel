@@ -34,9 +34,8 @@ public class FringeRuleLinesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fringeRuleLinesController/getFringeRuleLineDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	FringeRuleLineDetailDto getFringeRuleLineDetails(final Integer fringeLineId, String effectiveDate) throws Exception {
+	FringeRuleLineDetailDto getFringeRuleLineDetails(final Integer fringeLineId, final String effectiveDate) throws Exception {
 		logger.info("FringeRuleLinesController -> getFringeRuleLineDetails");
-		effectiveDate = escapeHtml(effectiveDate);
 		return fringeRuleLineService.getFringeRuleLineDetails(fringeLineId, effectiveDate);
 	}
 	

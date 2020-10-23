@@ -65,7 +65,6 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardHeaderDetail(@RequestParam Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardHeaderDetail");
-		timecardType = escapeHtml(timecardType);
 		CrewTimecardHeaderDto timecardHeaderDto = new CrewTimecardHeaderDto();
 //		HourTimecardDto hourTimecardDto = new HourTimecardDto();
 		try {
@@ -213,8 +212,6 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	public @ResponseBody
 	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardDefaultsSettingBySsn");
-		ssn = escapeHtml(ssn);
-		timecardType = escapeHtml(timecardType);
 		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
 		try {
 			crewTimecardHeaderDto = this.crewTimecardService.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId, timecardType);
@@ -271,11 +268,6 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	{
 		logger.info("CrewTimecardController -> getHolidayList");
 		try {
-			clientType = escapeHtml(clientType);
-			timecardType = escapeHtml(timecardType);
-			unionId = escapeHtml(unionId);
-			startOfWeek = escapeHtml(startOfWeek);
-			endOfWeek = escapeHtml(endOfWeek);
 			return this.crewTimecardService.getHolidayDateList(clientType, timecardType, contractId, unionId, startOfWeek, endOfWeek, timecardHeaderId, projectEmployeeId);
 		} catch (Exception e) {
 			throw e;
@@ -298,7 +290,6 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	TimecardDto unDeleteTimecards(Integer updateUser, String timecardHeaderId, String timecardHeaderOverridenFromId) throws Exception {
 		logger.info("TimecardController -> unDeleteTimecards");
 		try {
-			timecardHeaderId = escapeHtml(timecardHeaderId);
 			crewTimecardService.unDeleteTimecards(updateUser, timecardHeaderOverridenFromId, timecardHeaderId);
 			return timecardService.deleteTimecards(updateUser, timecardHeaderId, 0);
 		} catch (Exception e) {

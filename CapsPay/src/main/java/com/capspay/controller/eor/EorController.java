@@ -73,7 +73,6 @@ public class EorController extends ErrorHandlingController {
 	public @ResponseBody List<EorDto> getEorComboList(String filterParam) throws Exception {
 		List<EorDto> eorList = null;
 		logger.info("EorController -> getEorComboList");
-		filterParam = escapeHtml(filterParam);
 		eorList = this.eorService.getEorComboList(filterParam);
 		return eorList;
 	}

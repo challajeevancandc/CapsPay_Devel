@@ -78,9 +78,8 @@ public class ConsecDayRulesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/consecDayRulesController/getConsecDayRuleHeaderDetailsList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(final Integer consecutiveDayRuleId, String effectiveDate) throws Exception {
+	List<ConsecDayRulesDetailDto> getConsecDayRuleHeaderDetailsList(final Integer consecutiveDayRuleId, final String effectiveDate) throws Exception {
 		logger.info("ConsecDayRulesController -> getConsecDayRuleDetails");
-		effectiveDate = escapeHtml(effectiveDate);
 		return this.consecDayRulesService.getConsecDayRuleHeaderDetailsList(consecutiveDayRuleId, effectiveDate);
 	}
 	

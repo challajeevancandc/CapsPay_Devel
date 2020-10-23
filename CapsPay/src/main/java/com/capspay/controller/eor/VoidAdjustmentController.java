@@ -11,7 +11,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.AdjustmentBatchComboDto;
 import com.capspay.dto.eor.VoidAdjustmentDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
@@ -19,7 +18,7 @@ import com.capspay.service.eor.VoidAdjustmentService;
 import com.capspay.utils.ResponseList;
 
 @RestController
-public class VoidAdjustmentController extends ErrorHandlingController {
+public class VoidAdjustmentController {
 	
 	private static final Logger logger = LoggerFactory.getLogger(VoidAdjustmentController.class);
 	
@@ -36,8 +35,6 @@ public class VoidAdjustmentController extends ErrorHandlingController {
 		logger.info("VoidAdjustmentController -> getVoidAdjustmentList");
 		Integer totalRecords = 0;
 		try {
-			payDateFrom = escapeHtml(payDateFrom);
-			payDateTo = escapeHtml(payDateTo);
 			List<VoidAdjustmentDto> voidAdjustmentList = this.voidAdjustmentService.getVoidAdjustmentList(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks, startIndex, pageSize);
 			VoidAdjustmentDto voidAdjustmentDto = new VoidAdjustmentDto();
 //			Integer totalRecords = this.voidAdjustmentService.getVoidAdjustmentListTotalCount(eorEmployeeId, clientId, projectId, officeId, bankId, invoiceGroupIdFrom, invoiceGroupIdTo, batchIdFrom, batchIdTo, checkNumberFrom, checkNumberTo, payDateFrom, payDateTo, isReIssuechecks);
@@ -63,11 +60,6 @@ public class VoidAdjustmentController extends ErrorHandlingController {
 	public @ResponseBody
 	String performWageMove(String paySheetId, Integer userId, String adjustmentType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) throws Exception {
 		logger.info("VoidAdjustmentController -> performWageMove");
-		paySheetId = escapeHtml(paySheetId);
-		adjustmentType = escapeHtml(adjustmentType);
-		batchNotes = escapeHtml(batchNotes);
-		customerNotes = escapeHtml(customerNotes);
-		targetSsn = escapeHtml(targetSsn);
 		return voidAdjustmentService.performWageMove(paySheetId, userId, batchNotes, adjustmentType, customerNotes, targetEorEmployeeId, targetSsn);
 	}
 	
@@ -95,13 +87,6 @@ public class VoidAdjustmentController extends ErrorHandlingController {
 					Integer isDoNotReCalculateEmployeeTaxes, Integer isDoNotReCalculateWorkersComp, Integer isDoNotReCalculateHandlingFees) throws Exception {
 		
 		logger.info("VoidAdjustmentController -> performVoidAdjustment");
-		paySheetIds = escapeHtml(paySheetIds);
-		negativeType = escapeHtml(negativeType);
-		adjustmentType = escapeHtml(adjustmentType);
-		targetSsn = escapeHtml(targetSsn);
-		voidType = escapeHtml(voidType);
-		batchNotes = escapeHtml(batchNotes);
-		customerNotes = escapeHtml(customerNotes);
 		String message = null;
 		message = voidAdjustmentService.validatePensionAdjustments(batchId, isPensionAdjustment);
 		if (message == null) {

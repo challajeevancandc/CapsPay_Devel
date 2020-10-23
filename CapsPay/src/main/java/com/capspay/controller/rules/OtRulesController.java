@@ -68,9 +68,8 @@ public class OtRulesController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/otRulesController/getOtRuleHeaderDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	OtRuleHeaderDto getOtRuleHeaderDetails(final Integer otRuleId, String effectiveDate) throws Exception {
+	OtRuleHeaderDto getOtRuleHeaderDetails(final Integer otRuleId, final String effectiveDate) throws Exception {
 		logger.info("OTRulesController -> getOtRuleHeaderDetails");
-		effectiveDate = escapeHtml(effectiveDate);
 		return this.otRuleService.getOtHeaderDetailsList(otRuleId, effectiveDate);
 	}
 

@@ -43,7 +43,6 @@ public class DeductionController extends ErrorHandlingController  {
 	public @ResponseBody
 	List<DeductionTypeComboDto> getTimecardDeductionTypeComboList(String deductionTypeSearch, Integer isBillableDeduction) throws Exception {
 		logger.info("DeductionController -> getTimecardDeductionTypeComboList");
-		deductionTypeSearch = escapeHtml(deductionTypeSearch);
 		List<DeductionTypeComboDto> deductionComboDtoList = new ArrayList<DeductionTypeComboDto>();
 		try {
 			deductionComboDtoList = deductionService.getTimecardDeductionTypeComboList(deductionTypeSearch, isBillableDeduction );
