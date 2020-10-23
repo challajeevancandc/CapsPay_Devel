@@ -14,7 +14,7 @@ public interface WorkListDao {
     
     public List<ProjectHeaderComboDto> getProjectComboListByClientId(final Integer clientId);
     
-    public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy);
+    public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception;
     
     public void updateBatchCoverSheet(BatchCoverSheetDto coverSheetDto);
 }

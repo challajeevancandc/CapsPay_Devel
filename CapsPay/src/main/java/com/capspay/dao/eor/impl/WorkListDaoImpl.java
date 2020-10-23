@@ -70,8 +70,8 @@ public class WorkListDaoImpl implements WorkListDao {
 	}
 
 	@Override
-	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) {
-		logger.info("WorkListDaoImpl -> getBatchCoverSheetData");
+	public List<BatchCoverSheetDto> getBatchCoverSheetDataByBatchId(Integer batchId, Integer updatedBy) throws Exception {
+		logger.info("WorkListDaoImpl -> getBatchCoverSheetDataByBatchId");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
 		params.put("updatedBy", updatedBy);
