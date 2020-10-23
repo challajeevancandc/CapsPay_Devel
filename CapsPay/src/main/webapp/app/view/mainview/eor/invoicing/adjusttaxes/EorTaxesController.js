@@ -79,7 +79,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 		
 		var netAmount = me.netAmount;
 
-		console.log('Before Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);
+		//console.log('Before Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);
 		if (field && newVal >= 0) {
 			if (me.isRecouped && currentRecoup && currentRecoup.length > 0) {
 				var calcNetAmount = currentRecoup.split('$').length > 1 ? currentRecoup.split('$')[1] : "X";
@@ -94,7 +94,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 				}
 			}
 			oldVal = oldVal ? oldVal : 0;
-			netAmount = netAmount + (oldVal - newVal);
+
+			var calculatedVal = (oldVal - newVal);
+			netAmount = netAmount +  Number.parseFloat(calculatedVal.toFixed(2));
 			me.netAmount = netAmount;
 
 			if (netAmount < 0) {
@@ -112,7 +114,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjusttaxes.EorTaxesController',
 			netTotalField.setValue('US $' + Ext.util.Format.number(netAmount, '0.00'));
 			recoupField.setValue('US $' + Ext.util.Format.number(me.recoupAmount, '0.00'));
 		}
-		console.log('After Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);
+		//console.log('After Calc - netAmount, recoupAmount, isRecouped', me.netAmount, me.recoupAmount, me.isRecouped);
 	},
 
 	setNetAmountAfterBlur : function(field, e) {
