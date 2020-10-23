@@ -60,11 +60,6 @@ AS
 									   ORDER BY CONCAT(',', cl.Client_Id)
 									   FOR XML PATH('')), 1, 1, '');
 		END
-		
-		IF @P_Client_Id IS NOT NULL
-		BEGIN
-			SET @clientIds = ISNULL(@clientIds,'') + ',' + CAST(@P_Client_Id AS VARCHAR(20));
-		END
 
 		;WITH officeIds
 		AS (SELECT value 
@@ -152,8 +147,10 @@ AS
                    AND ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
 				   AND (@P_Updated_By IS NULL
                         OR pb.Updated_By = @P_Updated_By )
-                   AND ((@P_Client_Id IS NULL AND @P_Client_Parent_Id IS NULL)
+                   AND ((@P_Client_Parent_Id IS NULL)
                         OR cl.Client_Id IN (SELECT * FROM clients) )
+                   AND (@P_Client_Id IS NULL 
+                        OR cl.Client_Id = @P_Client_Id )
 				   AND (@P_Proj_Id IS NULL
                         OR proj.Project_Id = @P_Proj_Id )
                    AND (@P_Batch_Id IS NULL
