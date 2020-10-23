@@ -5,6 +5,8 @@
 		class="org.apache.log4j.DailyRollingFileAppender">
 		<param name="file" value="/var/newrelic_log/Logs.log" />
 		<param name="DatePattern" value="'.'yyyy-MM-dd" />
+		<param name="maxBackupIndex" value="30" />
+		<param name="maxFileSize" value="5MB" />
 		<param name="append" value="false" />
 		<!-- layout has been replaced -->
 		<layout class="com.newrelic.logging.log4j1.NewRelicLayout" />
