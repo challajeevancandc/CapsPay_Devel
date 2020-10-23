@@ -10,7 +10,6 @@ import javax.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
@@ -18,8 +17,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
-import com.capspay.dto.eor.SaveSecurableaAPIDTO;
-import com.capspay.dto.login.SystemSecurityQuestionDto;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
@@ -50,6 +47,9 @@ public class UserController extends ErrorHandlingController {
 	@ResponseBody
 	public ResponseList<List<UserDto>> getUserList(Integer isShowClientUser, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("UserController -> getUserList");
+		sortColumn = escapeHtml(sortColumn);
+		sortOrder = escapeHtml(sortOrder);
+		filter = escapeHtml(filter);
 		Integer totalRecords = 0;
 		UserDto userDto = new UserDto();
 		List<UserDto> userList = new ArrayList<UserDto>();
