@@ -52,7 +52,6 @@ public class BenefitGroupController extends ErrorHandlingController {
 	public @ResponseBody
 	List<BenefitGroupComboDto> getBenefitGroupComboList(String filterParam) throws Exception {
 		logger.info("BenefitGroupController -> getBenefitGroupComboList");
-		filterParam = escapeHtml(filterParam);
 		List<BenefitGroupComboDto> benefitGroupComboDtoList = this.benefitGroupService.getBenefitGroupComboList(filterParam);
 		return benefitGroupComboDtoList;
 	}

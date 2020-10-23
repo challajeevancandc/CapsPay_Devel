@@ -39,9 +39,6 @@ public class FeeTypeController extends ErrorHandlingController {
 	ResponseList<List<FeeTypeDto>> getFeeTypeList(@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		try {
 			logger.info("FeeTypeController -> getFeeTypeList");
-			sortColumn = escapeHtml(sortColumn);
-			sortDirection = escapeHtml(sortDirection);
-			filter = escapeHtml(filter);
 			List<FeeTypeDto> feeTypeDtos = feeTypeService.getFeeTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			Integer totalRecords = feeTypeService.getTotalFeeType(filter);
 			ResponseList<List<FeeTypeDto>> response = new ResponseList<List<FeeTypeDto>>(feeTypeDtos, totalRecords, true);
@@ -69,7 +66,6 @@ public class FeeTypeController extends ErrorHandlingController {
 	public @ResponseBody
 	List<FeeTypeComboDto> getFeeTypeComboList(String feeType, Integer feeTypeId, Integer isGlBreakdown, Integer isBatchFee) throws Exception {
 		logger.info("FeeTypeController -> getFeeTypeComboList");
-		feeType = escapeHtml(feeType);
 		List<FeeTypeComboDto> feeTypeComboList = new ArrayList<FeeTypeComboDto>();
 		try {
 			feeTypeComboList = feeTypeService.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown, isBatchFee);

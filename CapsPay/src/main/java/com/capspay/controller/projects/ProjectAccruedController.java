@@ -48,12 +48,6 @@ public class ProjectAccruedController extends ErrorHandlingController {
 	public @ResponseBody
 	ResponseList<ProjectAccruedDto> getProjectProjectAccruedList(Integer projectId, String startOfWeekFrom, String startOfWeekTo, Integer fringeTypeId, String showPendingBatches, String filter, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("ProjectAccruedController -> getProjectProjectAccruedList");
-		startOfWeekFrom = escapeHtml(startOfWeekFrom);
-		startOfWeekTo = escapeHtml(startOfWeekTo);
-		showPendingBatches = escapeHtml(showPendingBatches);
-		filter = escapeHtml(filter);
-		sortColumn = escapeHtml(sortColumn);
-		sortDirection = escapeHtml(sortDirection);
 		List<ProjectAccruedDto> ProjectAccruedDtoList = new ArrayList<ProjectAccruedDto>();
 		ProjectAccruedDtoList = projectAccruedService.getProjectProjectAccruedList(projectId, startOfWeekFrom, startOfWeekTo, fringeTypeId, showPendingBatches, filter, sortColumn, sortDirection, startIndex, pageSize);
 		ProjectAccruedDto ProjectAccruedDto = new ProjectAccruedDto();
@@ -67,8 +61,6 @@ public class ProjectAccruedController extends ErrorHandlingController {
 	public @ResponseBody
 	Integer payOutBatch(Integer batchId, Integer userId, Integer projectId, String fromDate, String toDate, Integer fringeTypeId) throws Exception {
 		logger.info("ProjectAccruedController -> payOutBatch");
-		fromDate = escapeHtml(fromDate);
-		toDate = escapeHtml(toDate);
 		return projectAccruedService.payOutBatch(batchId, userId, projectId, fromDate, toDate, fringeTypeId);
 	}
 	

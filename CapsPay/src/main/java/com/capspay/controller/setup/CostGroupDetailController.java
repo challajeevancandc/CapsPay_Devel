@@ -67,7 +67,6 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	public @ResponseBody
 	List<CostGroupDetailDto> getCostGroupCostCodeList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId) {
 		logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
-		tk1Value = escapeHtml(tk1Value);
 		List<CostGroupDetailDto> costGroupDetailDtoList = new ArrayList<CostGroupDetailDto>();
 		try {
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(eorId, costGroupId, tk1Value, categoryTypeId);

@@ -56,7 +56,6 @@ public class WcCodeController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WcCodeComboDto> getWcCodeComboList(String filterParam) throws Exception {
 		logger.info("WcCodeController -> getWcCodeComboList");
-		filterParam = escapeHtml(filterParam);
 		List<WcCodeComboDto> wcCodeComboDtoList = this.wcCodeService.getWcCodeComboList(filterParam);
 		return wcCodeComboDtoList;
 	}

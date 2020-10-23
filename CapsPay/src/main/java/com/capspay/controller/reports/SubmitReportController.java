@@ -118,13 +118,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public List<ParamsComboDto> populateReportParamCombo(String sourceTable, String sourceDisplayValue, String sourceReportValue, String sourceSql, String filter, String searchValue, String defaultSql, Integer eorId) throws Exception {
 		logger.info("SubmitReportController -> populateReportParamCombo");
-		sourceTable = escapeHtml(sourceTable);
-		defaultSql = escapeHtml(defaultSql);
-		searchValue = escapeHtml(searchValue);
-		sourceSql = escapeHtml(sourceSql);
-		filter = escapeHtml(filter);
-		sourceReportValue = escapeHtml(sourceReportValue);
-		sourceDisplayValue = escapeHtml(sourceDisplayValue);
 		List<ParamsComboDto> paramsComboDtos = this.submitReportService.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, sourceSql, filter, searchValue, defaultSql, eorId);
 		return paramsComboDtos;
 	}
@@ -133,7 +126,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public List<ReportParamsDto> getSubmitReportParams(String reportCode) throws Exception {
 		logger.info("submitReportController -> getSubmitReportParams");
-		reportCode = escapeHtml(reportCode);
 		List<ReportParamsDto> ReportParamsDtos = this.submitReportService.getSubmitReportParams(reportCode);
 		return ReportParamsDtos;
 	}
@@ -143,7 +135,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	public Map<String, String> submitReport(String params) throws Exception {
 
 		logger.info("SubmitReportController -> submitReport");
-		params = escapeHtml(params);
 		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
 			// Convert string of parameters to map
 		});
@@ -154,8 +145,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public Map<String, String> timeSheetReport(String batchId, String updateUser, Integer eorId, Integer projectId) throws Exception {
 
 		logger.info("SubmitReportController -> timeSheetReport");
-		batchId = escapeHtml(batchId);
-		updateUser = escapeHtml(updateUser);
+
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 
@@ -189,8 +179,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	public Map<String, String> notesReport(String batchId, String updateUser) throws Exception {
 
 		logger.info("SubmitReportController -> notesReport");
-		batchId = escapeHtml(batchId);
-		updateUser = escapeHtml(updateUser);
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 		reportId = submitReportService.getReportId("TJ_NOTES");
@@ -217,9 +205,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer projectId, Integer isCheckStub, Integer userId, Integer eorId, String userName, String ssn) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
-		checkNumber = escapeHtml(checkNumber);
-		ssn = escapeHtml(ssn);
-		userName = escapeHtml(userName);
 		Integer reportId = 0;
 
 		reportId = submitReportService.getCheckStubReportId(projectId);
@@ -250,8 +235,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
-		invoiceNumber = escapeHtml(invoiceNumber);
-		batchNumber = escapeHtml(batchNumber);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
@@ -271,8 +254,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
-		reportName = escapeHtml(reportName);
-		invoiceNumber = escapeHtml(invoiceNumber);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
@@ -291,20 +272,13 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/getMonthlyWageCountList", method = RequestMethod.GET)
 	public @ResponseBody List<MonthlyWageCountDto> getMonthlyWageCountList(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates) throws Exception {
 		logger.info("SubmitReportController -> getMonthlyWageCountList");
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		workEndDate = escapeHtml(workEndDate);
-		workStartDate = escapeHtml(workStartDate);
 		return this.monthlyWageCountService.getMonthlyWageCountList(eorId, workStartDate, workEndDate, isAllWorkDates, checkDateFrom, checkDateTo, isAllCheckDates);
 	}
 	
 	@RequestMapping(value = "/submitReportController/getMonthlyWageCountListCsv", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource getMonthlyWageCountListCsv(Integer eorId, String workStartDate, String workEndDate, Integer isAllWorkDates, String checkDateFrom, String checkDateTo, Integer isAllCheckDates, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> getMonthlyWageCountListCsv");
-		workStartDate = escapeHtml(workStartDate);
-		workEndDate = escapeHtml(workEndDate);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
+		
 		List<MonthlyWageCountDto> monthlyWageCountList = monthlyWageCountService.getMonthlyWageCountList(eorId, workStartDate, workEndDate, isAllWorkDates, checkDateFrom, checkDateTo, isAllCheckDates);
 		
 		if (monthlyWageCountList != null && !monthlyWageCountList.isEmpty()) {
@@ -373,15 +347,6 @@ public class SubmitReportController extends ErrorHandlingController {
 			Integer consolidatedBy, Integer paymentStatus, Integer startIndex,
 			String sortColumn, String sortOrder, Integer pageSize) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeInquiryList");
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		checkDateTo = escapeHtml(checkDateTo);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		workStartDateFrom = escapeHtml(workStartDateFrom);
-		workStartDateTo = escapeHtml(workStartDateTo);
-		checkNumber = escapeHtml(checkNumber);
-		voucherNumber = escapeHtml(voucherNumber);
-		occupationCode = escapeHtml(occupationCode);
 		EmployeeInquiryDto employeeInquiryDto = new EmployeeInquiryDto();
 		Integer totalRecords = 0;
 		List<EmployeeInquiryDto> employeeInquirydetailsList = this.employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId,
@@ -418,7 +383,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/getUnionComboDetails", method = RequestMethod.GET)
 	public @ResponseBody List<UnionComboDto> getUnionComboDetails(String contractType, Integer eorEmployeeId) throws Exception {
 		logger.info("SubmitReportController -> getUnionComboDetails");
-		contractType = escapeHtml(contractType);
 		return this.employeeInquiryService.getUnionComboDetails(contractType, eorEmployeeId);
 	}
 	
@@ -431,7 +395,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/getPayTypeComboDetails", method = RequestMethod.GET)
 	public @ResponseBody List<PayTypeComboDto> getPayTypeComboDetails(String description, Integer eorEmployeeId) throws Exception {
 		logger.info("SubmitReportController -> getPayTypeComboDetails");
-		description = escapeHtml(description);
 		return this.employeeInquiryService.getPayTypeComboDetails(description, eorEmployeeId);
 	}
 	
@@ -446,15 +409,7 @@ public class SubmitReportController extends ErrorHandlingController {
 			Integer consolidatedBy, Integer paymentStatus, Integer startIndex,
 			String sortColumn, String sortOrder, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeInquiryList");
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		checkDateTo = escapeHtml(checkDateTo);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		workStartDateTo = escapeHtml(workStartDateTo);
-		workStartDateFrom = escapeHtml(workStartDateFrom);
-		checkNumber = escapeHtml(checkNumber);
-		voucherNumber = escapeHtml(voucherNumber);
-		occupationCode = escapeHtml(occupationCode);
+		
 		List<EmployeeInquiryDto> employeeInquiryDetailList = new ArrayList<EmployeeInquiryDto>();
 		
 		employeeInquiryDetailList = employeeInquiryService.getEmployeeInquiryList(eorEmployeeId, clientId, projectId, unionLocalId, occupationCode, payType, batchId, voucherNumber, checkNumber, isAllWorkDates, workStartDateFrom, workStartDateTo, isAllCheckDates, checkDateFrom, checkDateTo, consolidatedBy, paymentStatus, startIndex, sortColumn, sortOrder, pageSize);
@@ -763,16 +718,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	public @ResponseBody
 	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("SubmitReportController -> getBatchInquiryList");
-		sortDirection = escapeHtml(sortDirection);
-		sortColumn = escapeHtml(sortColumn);
-		transactionDateFrom = escapeHtml(transactionDateFrom);
-		transactionDateTo = escapeHtml(transactionDateTo);
-		dueDateFrom = escapeHtml(dueDateFrom);
-		dueDateTo = escapeHtml(dueDateTo);
-		invoiceDateFrom = escapeHtml(invoiceDateFrom);
-		invoiceDateTo = escapeHtml(invoiceDateTo);
-		invoiceNumber = escapeHtml(invoiceNumber);
-		batchStatus = escapeHtml(batchStatus);
 		Integer total = 0;
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, sortColumn, sortDirection, startIndex, pageSize);
 		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
@@ -803,16 +748,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	public @ResponseBody
 	FileSystemResource getBatchInquiryListCsv(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> getBatchInquiryListCsv");
-		batchStatus = escapeHtml(batchStatus);
-		invoiceNumber = escapeHtml(invoiceNumber);
-		invoiceDateFrom = escapeHtml(invoiceDateFrom);
-		invoiceDateTo = escapeHtml(invoiceDateTo);
-		dueDateFrom = escapeHtml(dueDateFrom);
-		dueDateTo = escapeHtml(dueDateTo);
-		transactionDateFrom = escapeHtml(transactionDateFrom);
-		transactionDateTo = escapeHtml(transactionDateTo);
-		sortColumn = escapeHtml(sortColumn); 
-		sortDirection = escapeHtml(sortDirection);
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, sortColumn, sortDirection, startIndex, pageSize);
 		
 		if (batchInquiryDtoList != null && !batchInquiryDtoList.isEmpty()) {
@@ -1062,13 +997,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	public @ResponseBody
 	ResponseList<EmployeeCheckDto> getEmployeeCheckList(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checkStatus, String sortColumn, String sortOrder, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeCheckList");
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		quarter = escapeHtml(quarter);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		checkNumber = escapeHtml(checkNumber);
-		checkStatus = escapeHtml(checkStatus);
 		List<EmployeeCheckDto> employeeCheckList = employeeCheckService.getEmployeeCheckList(eorId, eorEmployeeId, checkNumber, allCheckDates, checkDateFrom, checkDateTo, taxYear, quarter, checkStatus, sortColumn, sortOrder, startIndex, pageSize);
 		EmployeeCheckDto employeeCheckDto = new EmployeeCheckDto();
 		employeeCheckDto = employeeCheckList.get(employeeCheckList.size() - 1);
@@ -1080,13 +1008,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/getEmployeeCheckListCsv", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource getEmployeeCheckListCsv(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checkStatus, String sortColumn, String sortOrder, Integer startIndex, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeCheckListCsv");
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		checkStatus = escapeHtml(checkStatus);
-		quarter = escapeHtml(quarter);
-		checkDateTo = escapeHtml(checkDateTo);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		checkNumber = escapeHtml(checkNumber);
 		List<EmployeeCheckDto> employeeCheckList = employeeCheckService.getEmployeeCheckList(eorId, eorEmployeeId, checkNumber, allCheckDates, checkDateFrom, checkDateTo, taxYear, quarter, checkStatus, sortColumn, sortOrder, startIndex, pageSize);
 		
 		if (employeeCheckList != null && employeeCheckList.size() > 1) {
@@ -1304,13 +1225,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	ResponseList<EmployeeWorkedByStateDto> getEmployeeWorkedByStateList(Integer eorEmployeeId, Integer officeId, String searchState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy,
 			Integer weekStartDay, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeWorkedByStateList");
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		workDateTo = escapeHtml(workDateTo);
-		workDateFrom = escapeHtml(workDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		searchState = escapeHtml(searchState);
 		List<EmployeeWorkedByStateDto> employeeWorkedByStateDtoList = employeeWorkedByStateService.getEmployeeWorkedByStateList(eorEmployeeId, officeId, searchState, allCheckDates, checkDateFrom, checkDateTo, allWorkDates, workDateFrom, workDateTo, sortColumn, sortOrder, consolidateBy, weekStartDay, startIndex, pageSize);
 		EmployeeWorkedByStateDto employeeWorkedByStateDto = new EmployeeWorkedByStateDto();
 		employeeWorkedByStateDto = employeeWorkedByStateDtoList.get(employeeWorkedByStateDtoList.size() - 1);
@@ -1323,13 +1237,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public @ResponseBody
 	FileSystemResource getEmployeeWorkedByStateListCsv(Integer eorEmployeeId, Integer officeId, String searchState, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer allWorkDates, String workDateFrom, String workDateTo, String sortColumn, String sortOrder, Integer consolidateBy, Integer weekStartDay, Integer startIndex, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> getEmployeeWorkedByStateList");
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		workDateTo = escapeHtml(workDateTo);
-		workDateFrom = escapeHtml(workDateFrom);
-		checkDateTo = escapeHtml(checkDateTo);
-		checkDateFrom = escapeHtml(checkDateFrom);
-		searchState = escapeHtml(searchState);
+		
 		List<EmployeeWorkedByStateDto> employeeWorkedByStateDtoList = employeeWorkedByStateService.getEmployeeWorkedByStateList(eorEmployeeId, officeId, searchState, allCheckDates, checkDateFrom, checkDateTo, allWorkDates, workDateFrom, workDateTo, sortColumn, sortOrder, consolidateBy, weekStartDay, startIndex, pageSize);
 		
 		if (employeeWorkedByStateDtoList != null && !employeeWorkedByStateDtoList.isEmpty() && employeeWorkedByStateDtoList.size() > 1) {
@@ -1459,11 +1367,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/getDuplicatePaymentList", method = RequestMethod.GET)
 	public @ResponseBody ResponseList<List<DuplicatePaymentDto>> getDuplicatePaymentList(Integer clientId, Integer projectId, Long batchId, Integer isCheckPaymentType, Integer isShowAllBatches, Integer isCheckPerformanceType, Integer isCheckCostCode, Integer isCheckCpjn, Integer isShowAllProjects, String workStartDateFrom, String workStartDateTo, Integer startIndex, Integer pageSize, String sortColumn, String sortOrder, String filter) throws Exception {
 		logger.info("SubmitReportController -> getDuplicatePaymentList");
-		filter = escapeHtml(filter);
-		sortOrder = escapeHtml(sortOrder);
-		sortColumn = escapeHtml(sortColumn);
-		workStartDateFrom = escapeHtml(workStartDateFrom);
-		workStartDateTo = escapeHtml(workStartDateTo);
 		DuplicatePaymentDto duplicatePaymentDto = new DuplicatePaymentDto();
 		Integer totalRecords = 0;
 		List<DuplicatePaymentDto> duplicatePaymentList = this.duplicatePaymentService.getDuplicatePaymentList(clientId, projectId, batchId, isCheckPaymentType, isShowAllBatches, isCheckPerformanceType, isCheckCostCode, isCheckCpjn, isShowAllProjects, workStartDateFrom, workStartDateTo, startIndex, pageSize, sortColumn, sortOrder, filter);
@@ -1477,8 +1380,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/getPayrollHistoryDetails", method = RequestMethod.GET)
 	public @ResponseBody PayrollHistoryDetailDto getPayrollHistoryDetails(Integer eorEmployeeId, Long paySheetId, Integer checkNumber, Integer isAllCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, Integer quarter) throws Exception {
 		logger.info("SubmitReportController -> getPayrollHistoryDetails");
-		checkDateTo = escapeHtml(checkDateTo);
-		checkDateFrom = escapeHtml(checkDateFrom);
 		return this.payrollHistoryService.getPayrollHistoryDetails(eorEmployeeId, null, checkNumber, isAllCheckDates, checkDateFrom, checkDateTo, taxYear, quarter);
 	}
 	
@@ -1486,7 +1387,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/fetchFileFromFMS", method = RequestMethod.POST)
 	public @ResponseBody Map<String, String> fetchFileFromFMS(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, Integer eorEmployeeId, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> fetchFileFromFMS");
-		checkNumber = escapeHtml(checkNumber);
 		Map<String, String> result = new HashMap<String, String>();
 		result.put("isFMSFile", "true");
 		try {
@@ -1554,8 +1454,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, String> batchCoverSheetReport(String batchId, String updateUser, Integer isPDF) throws Exception {
 		logger.info("SubmitReportController -> batchCoverSheetReport");
-		batchId = escapeHtml(batchId);
-		updateUser = escapeHtml(updateUser);
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 		reportId = submitReportService.getReportId("BATCH_COVER_SHEET");
