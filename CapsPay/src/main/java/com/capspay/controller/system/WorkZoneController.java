@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -49,7 +50,7 @@ public class WorkZoneController extends ErrorHandlingController {
 	WorkZoneDto saveOrUpdateWorkZone(@RequestBody WorkZoneDto workZoneDto) throws Exception {
 		try {
 			logger.info("WorkZoneController -> saveOrUpdateWorkZone");
-			workZoneDto = encodeClass(WorkZoneDto.class, workZoneDto);
+			workZoneDto = this.encodeClass(WorkZoneDto.class, workZoneDto);
 			workZoneDto = this.workZoneService.saveOrUpateWorkZone(workZoneDto);
 			return workZoneDto;
 		} catch (Exception e) {

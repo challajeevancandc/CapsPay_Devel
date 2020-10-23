@@ -63,7 +63,7 @@ public class ContractUnionScheduleOccupationScaleController extends ErrorHandlin
 			throws Exception {
 		logger.info("ContractUnionScheduleOccupationScaleController -> saveOrUpdateContractUnionScheduleOccupationScale");
 		try {
-			occupationScaleDto = encodeClass(ContractUnionScheduleOccupationScaleDto.class, occupationScaleDto);
+			occupationScaleDto = this.encodeClass(ContractUnionScheduleOccupationScaleDto.class, occupationScaleDto);
 			occupationScaleDto = this.occupationScaleService.saveOrUpdateContractUnionScheduleOccupationScale(occupationScaleDto);
 			return occupationScaleDto;
 		} catch (Exception e) {

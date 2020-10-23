@@ -53,7 +53,7 @@ public class CostGroupController extends ErrorHandlingController {
 	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) throws Exception {
 		logger.info("CostGroupController -> saveOrUpdateCostGroup");
 		try {
-			costGroupDto = encodeClass(CostGroupDto.class, costGroupDto);
+			costGroupDto = this.encodeClass(CostGroupDto.class, costGroupDto);
 			costGroupDto = this.costGroupService.saveOrUpdateCostGroup(costGroupDto);
 			return costGroupDto;
 		} catch (Exception e) {

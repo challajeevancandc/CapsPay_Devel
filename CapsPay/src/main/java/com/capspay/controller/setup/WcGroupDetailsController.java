@@ -64,7 +64,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 	WcGroupDetailDto saveOrUpateWcGroupDetail(@RequestBody WcGroupDetailDto wcGroupDetailDto) throws Exception {
 		logger.info("WcGroupDetailController -> saveOrUpateWcGroupDetail");
 		try {
-			wcGroupDetailDto = encodeClass(WcGroupDetailDto.class, wcGroupDetailDto);
+			wcGroupDetailDto = this.encodeClass(WcGroupDetailDto.class, wcGroupDetailDto);
 			wcGroupDetailDto = this.wcGroupDetailService.saveOrUpateWcGroupDetail(wcGroupDetailDto);
 			return wcGroupDetailDto;
 		} catch (Exception e) {

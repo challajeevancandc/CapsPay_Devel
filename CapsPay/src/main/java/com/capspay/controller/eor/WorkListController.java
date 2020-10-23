@@ -29,7 +29,6 @@ import com.capspay.utils.ResponseList;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
-import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class WorkListController extends ErrorHandlingController {
@@ -60,7 +59,6 @@ public class WorkListController extends ErrorHandlingController {
     @ResponseBody
 	public List<WorkListDto> updateWorkListDetailsInBatch(@RequestBody List<WorkListDto> workListDto) throws Exception {
 		logger.info("WorkListController -> updateWorkListDetailsInBatch");
-		workListDto = encodeClassList(new TypeReference<List<WorkListDto>>() {}, workListDto);
 		workListDto = this.workListService.updateWorkListDetailsInBatch(workListDto);
 		return workListDto;
 	}
@@ -396,7 +394,6 @@ public class WorkListController extends ErrorHandlingController {
     @ResponseBody
 	public BatchCoverSheetDto updateBatchCoverSheet(@RequestBody BatchCoverSheetDto coverSheetDto) throws Exception {
 		logger.info("WorkListController -> updateBatchCoverSheet");
-		coverSheetDto = encodeClass(BatchCoverSheetDto.class, coverSheetDto);
 		coverSheetDto = this.workListService.updateBatchCoverSheet(coverSheetDto);
 		return coverSheetDto;
 	}

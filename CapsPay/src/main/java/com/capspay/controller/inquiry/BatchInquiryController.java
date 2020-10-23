@@ -27,6 +27,8 @@ import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
 
+import net.sf.jasperreports.components.headertoolbar.actions.EditColumnValuesAction;
+
 @RestController
 public class BatchInquiryController extends ErrorHandlingController {
 
