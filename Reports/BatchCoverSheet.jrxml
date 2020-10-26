@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BatchCoverSheet" pageWidth="800" pageHeight="842" columnWidth="755" leftMargin="25" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b6790d28-1d0d-4289-af7a-9a77ce3b4787">
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="94"/>
+	<property name="ireport.y" value="631"/>
 	<parameter name="Batch_Id" class="java.lang.String">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -698,7 +698,7 @@ $P{User_Id}]]>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
 					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{invoiceDelivery}.equals("RUNNER")? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("RUNNER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="6e32943c-ce66-4ccf-913f-aecbd93fc1e9" x="120" y="221" width="410" height="39"/>
@@ -719,7 +719,7 @@ $P{User_Id}]]>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
 					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{checkDelivery}.equals("PICK UP")? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{checkDelivery} != null && $F{checkDelivery}.equals("PICK UP")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="a6d620b2-64cf-4873-9eb1-c4c9d0554256" x="382" y="273" width="38" height="13"/>
@@ -739,7 +739,7 @@ $P{User_Id}]]>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
 					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{checkDelivery}.equals("RUNNER")? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{checkDelivery} != null && $F{checkDelivery}.equals("RUNNER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="false">
 				<reportElement uuid="601f000b-2883-47b3-943e-bdb7749841ba" mode="Transparent" x="370" y="273" width="12" height="13" forecolor="#000000" backcolor="#000000"/>
@@ -749,7 +749,7 @@ $P{User_Id}]]>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
 					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{invoiceDelivery}.equals("EMAIL")? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("EMAIL")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="eebe5ca4-983c-491d-b842-a28e9205a2ee" key="staticText-37" mode="Transparent" x="20" y="273" width="100" height="13" backcolor="#FFFFFF"/>
@@ -783,7 +783,7 @@ $P{User_Id}]]>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
 					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{checkDelivery}.equals("MAIL")? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{checkDelivery} != null && $F{checkDelivery}.equals("MAIL")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="5995706e-6c32-464e-aa50-2de1af5dd17f" x="184" y="273" width="30" height="13"/>
@@ -813,7 +813,7 @@ $P{User_Id}]]>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
 					<font fontName="SansSerif" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{invoiceDelivery}.equals("EGNYTE")? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("EGNYTE")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="42bea10c-e5d8-41bb-aba0-316d066f7a08" key="staticText-37" mode="Transparent" x="20" y="260" width="100" height="13" backcolor="#FFFFFF"/>
@@ -1498,6 +1498,7 @@ $P{User_Id}]]>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="ec6c2a26-290c-43d9-994a-d9af019c1beb" mode="Opaque" x="20" y="0" width="510" height="13" backcolor="#CCCCCC"/>
 				<box leftPadding="2">
+					<leftPen lineWidth="0.5"/>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Center">
