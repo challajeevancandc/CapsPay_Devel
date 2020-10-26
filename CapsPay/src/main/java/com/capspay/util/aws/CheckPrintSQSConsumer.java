@@ -32,11 +32,7 @@ public class CheckPrintSQSConsumer {
 		Thread.sleep(2000);
 	}
 	
-	public void destroy() throws JMSException {
-		if(connection != null) {
-			connection.close();
-		}
-	}
+	
 
 
 	public void setQueueName(String queueName) {

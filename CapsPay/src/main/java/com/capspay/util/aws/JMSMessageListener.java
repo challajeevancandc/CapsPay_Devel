@@ -70,6 +70,7 @@ public class JMSMessageListener implements MessageListener {
 			}	
 		} catch (Exception e) {
 			this.saveQueueLog(e.getLocalizedMessage(), messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue(), FAILED_STATUS, message.getJMSMessageID());
+			message.acknowledge();
 		}
 		
 	}

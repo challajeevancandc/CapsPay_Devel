@@ -75,28 +75,43 @@ public class ConsumerProcessService {
 	}
 	public void processConsumerByType(String type, String messageData)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
+		Long invoiceGroupId = null;
+		
 		if(type == null) {
 			return;
 		} 
-		if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
-			PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
-			int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
-			preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
-			this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
-		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
-			PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
-			preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate());
-		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
-			PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
-			submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
-			submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
-		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
-			List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
-			this.printChecks(printJobs);
-		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
-			PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
-			preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
-		} 
+		try {
+			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
+				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
+				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
+				int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
+				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
+				this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
+			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
+				PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
+				invoiceGroupId = preInvoiceAuditDto.getInvoiceGroupId();
+				preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate());
+			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
+				PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
+				invoiceGroupId = preInvoice.getInvoiceGroupId();
+				submitReportService.updateBatchInvoiceOffice(preInvoice.getInvoiceGroupId());
+				submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
+			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
+				List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
+				this.printChecks(printJobs);
+			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
+				PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
+				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();
+				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
+			} 
+		} catch (Exception e) {
+			if(invoiceGroupId != null) {
+				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
+			} else {
+				throw e;
+			}
+		}
+		
 		
 	}
 
@@ -124,7 +139,6 @@ public class ConsumerProcessService {
 			}
 		} catch (Exception e) {
 			gtnCalculationService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), GtnConstants.ERRORED);
-			throw e;
 		}
 	}
 

@@ -648,6 +648,7 @@ public enum URLDetails {
 	WORKLISTCONTROLLER_GETBATCHCOVERSHEETDATABYBATCHID(643),
 	WORKLISTCONTROLLER_UPDATEBATCHCOVERSHEETDETAILS(644),
 	SUBMITREPORTCONTROLLER_BATCHCOVERSHEETREPORT(645),
+	MESSAGEQUEUECONTROLLER_PURGEALL(646),
 	
 	
 	;
@@ -672,7 +673,9 @@ public enum URLDetails {
 		return urlId;
 	}
 
-
+public static void main(String[] args) {
+	System.out.println(getUrlIdByURL("messageQueuController/purgeAll"));
+}
 
 	public static int getUrlIdByURL(String url) {
 		URLDetails value = URLDetails.valueOf(url.toUpperCase().replace("/", "_"));

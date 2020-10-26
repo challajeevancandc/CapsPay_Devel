@@ -9,7 +9,7 @@
 	<bean id="checkPrintSQSConsumer"
 		class="com.capspay.util.aws.CheckPrintSQSConsumer"
 		init-method="processConsumer" >
-		<property name="connection" ref="Connection" />
+		<property name="connection" ref="chkPrintConnection" />
 		<property name="queueName" value="${CHECK_QUEUE_NAME}" />
 		<property name="consumerProcessService"
 			ref="consumerProcessService" />
