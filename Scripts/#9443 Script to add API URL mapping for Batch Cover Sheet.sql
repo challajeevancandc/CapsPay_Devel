@@ -1,4 +1,23 @@
 IF NOT EXISTS (SELECT 1
+               FROM   CapsPay.Sys_Security_Securable 
+               WHERE  Securable_Name = 'BatchCoverSheet')
+BEGIN
+INSERT INTO CapsPay.Sys_Security_Securable ( Securable_Name,
+                                             Description,
+                                             Is_Deleted,
+                                             Update_Count,
+                                             Updated_On,
+                                             Updated_By )
+VALUES ( 'BatchCoverSheet',        -- Securable_Name - varchar(45)
+         'Batch Cover Sheet',        -- Description - varchar(255)
+         0,      -- Is_Deleted - bit
+         0,         -- Update_Count - int
+         GETDATE(), -- Updated_On - datetime
+         0          -- Updated_By - int
+    )
+END;
+
+IF NOT EXISTS (SELECT 1
                FROM   CapsPay.API_URLs
                WHERE  URl IN ('workListController/getBatchCoverSheetDataByBatchId',
 							  'workListController/updateBatchCoverSheetDetails',
@@ -49,7 +68,7 @@ END;
 
 DECLARE @Sys_Security_Securable_Id INT = (SELECT TOP 1 Security_Securable_Id
                                           FROM   CapsPay.Sys_Security_Securable
-                                          WHERE  Securable_Name = 'WorkList');
+                                          WHERE  Securable_Name = 'BatchCoverSheet');
 
 IF NOT EXISTS (SELECT 1
                FROM   CapsPay.Sys_Security_Securable_API_URL

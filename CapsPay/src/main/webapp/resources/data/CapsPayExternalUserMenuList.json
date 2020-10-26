@@ -14,6 +14,7 @@
 	{'text':"Void/Adjustment",'leaf':true,'iconCls':"book-icon",'xtype':'eor-voidadjustment',securableName : "VoidAdjustments", categoryName : 'eor-category', isEorHeaderDependent : true, isClientHeaderDependent : true, isHelpFile : false},
 	{'text':"A/R ACH Debits and Credits",'leaf':true,'iconCls':"book-icon",'xtype':'eor-arachdebit',securableName : "ARACHDebits", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
 	{'text':"Work List",'leaf':true,'iconCls':"book-icon",'xtype':'eor-worklist',securableName : "WorkList", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
+	{'text':"Batch Cover Sheet",'leaf':true,'iconCls':"book-icon",'xtype':'eor-batchcoversheet',securableName : "BatchCoverSheet", categoryName : 'eor-category', isEorHeaderDependent : true, isHelpFile : false},
 
 	{'text':"Clients",'leaf':true,'iconCls':"clients-icon","xtype":"client-clients",securableName : "ClClient", categoryName : 'client-category',isEorHeaderDependent : true, isClientHeaderDependent : false, isHelpFile : true},
 	{'text':"Client Billing Contact",'leaf':true,'iconCls':"table-icon",'xtype':'client-clientbillingcontactdetail',securableName : "ClClientBillingContact", categoryName : 'client-category',isEorHeaderDependent : true,isClientHeaderDependent : true, isHelpFile : false},
