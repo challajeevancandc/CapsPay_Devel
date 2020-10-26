@@ -86,7 +86,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.adjustdeductions.AdjustDeduction
 				}
 			}
 			oldVal = oldVal ? oldVal : 0;
-			netAmount = netAmount + (oldVal - newVal);
+			var calculatedVal = (oldVal - newVal);
+			netAmount = netAmount +  Number.parseFloat(calculatedVal.toFixed(2));
 			me.netAmount = netAmount;
 			
 			if (currentDeductionVal && currentDeductionVal.length > 0) {
