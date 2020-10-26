@@ -4,9 +4,9 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetForm',{
+Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 	extend : 'Ext.form.Panel',
-	xtype : 'eor-worklist-batchcoversheetform',
+	xtype : 'eor-batchcoversheetform',
 	bodyPadding : '5 10 5 10',
 	autoScroll : true,
 	layout : {
@@ -757,27 +757,6 @@ Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetFo
 				name : 'isInvoiceOnly',
 				reference : 'isInvoiceOnly'
 			}]
-		}]
-	}, {
-		xtype : 'container',
-		layout : 'hbox',
-		padding : '5 5 0 0',
-		items : [{
-			xtype : 'displayfield',
-			fieldLabel : 'Last updated By'
-		}, {
-			xtype : 'displayfield',
-			name : 'userId'
-		}, {
-			xtype : 'displayfield',
-			labelSeparator : '',
-			margin : '0 0 0 10',
-			labelWidth : 15,
-			fieldLabel : ' @ '
-		}, {
-			xtype : 'displayfield',
-			margin : '0 0 0 10',
-			name : 'updateDatetime'
 		}]
 	}]
 });

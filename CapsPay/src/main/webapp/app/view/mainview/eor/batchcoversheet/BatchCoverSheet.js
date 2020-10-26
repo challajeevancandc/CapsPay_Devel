@@ -4,14 +4,14 @@
  * @author svangara
  */
 
-Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheet', {
+Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheet', {
 	extend : 'Ext.container.Container',
-	xtype : 'eor-worklist-batchcoversheet',
+	xtype : 'eor-batchcoversheet',
 	title : 'Batch Cover Sheet',
-	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetForm', 'CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetController', 'CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetModel'],
-	controller : 'eor-worklist-batchcoversheet-viewctrl',
+	requires : ['Ext.container.Container', 'CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm', 'CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetController', 'CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetModel'],
+	controller : 'eor-batchcoversheet-viewctrl',
 	viewModel : {
-		type : 'eor-worklist-batchcoversheet-viewmodel'
+		type : 'eor-batchcoversheet-viewmodel'
 	},
 	// added property to get the grid object and form dynamically
 	formReference : 'batchCoverSheetForm',
@@ -26,6 +26,24 @@ Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheet',
 		xtype : 'fieldcontainer',
 		layout : 'hbox',
 		items : [{
+			xtype : 'numberfield',
+			fieldLabel : 'Batch #',
+			reference : 'batchSearchField',
+			minValue : 0,
+			hideTrigger : true,
+			keyNavEnabled : false,
+			mouseWheelEnabled : false,
+			name : 'batchSearchField',
+			listeners : {
+				specialkey : 'onEnterClick'
+			}
+		}, {
+			xtype : 'button',
+			text : 'Search',
+			margin : '0 0 0 10',
+			reference : 'batchCoverSheetSearchBtn',
+			handler : 'onSearchBtnClick'
+		}, {
 			xtype : 'button',
 			text : 'Save',
 			margin : '0 0 0 10',
@@ -51,7 +69,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheet',
 			handler : 'onGenerateReportBtnClick'
 		}]
 	}],
-	xtype : 'eor-worklist-batchcoversheetform',
+	xtype : 'eor-batchcoversheetform',
 	url : 'workListController/updateBatchCoverSheetDetails',
 	region : 'center',
 	header : false,

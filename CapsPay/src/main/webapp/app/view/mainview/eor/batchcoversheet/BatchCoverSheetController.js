@@ -1,11 +1,43 @@
-Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetController', {
+Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetController', {
 	extend : 'Ext.app.ViewController',
 
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
-	alias : 'controller.eor-worklist-batchcoversheet-viewctrl',
+	alias : 'controller.eor-batchcoversheet-viewctrl',
 	batchId : null,
 	updatedBy : null,
 
+	initViewModel : function(viewModel) {
+		var me = this;
+		//setting read only for existing radio group fields
+		me.lookupReference('payrollSource').setReadOnly(true);
+		me.lookupReference('checkDelivery').setReadOnly(true);
+		me.lookupReference('invoiceDelivery').setReadOnly(true);
+		me.lookupReference('isNonUnionOnly').setReadOnly(true);
+		me.lookupReference('isUploadFiles').setReadOnly(true);
+		me.lookupReference('isLineNumbers').setReadOnly(true);
+		me.lookupReference('usesSoftware').setReadOnly(true);
+		me.lookupReference('isAcceptsNonUnionGuarantees').setReadOnly(true);
+		me.lookupReference('officeAbbreviation').setReadOnly(true);
+	},
+	
+	onEnterClick : function(button, e, options) {
+		var me = this;
+		if (e.getKey() == e.ENTER) {
+			me.onSearchBtnClick();
+		}
+	},
+	
+	onSearchBtnClick : function() {
+		var me = this;
+		if (Ext.isEmpty(me.lookupReference('batchSearchField').getValue())) {
+			Helper.showMessage('Error', 'You must enter a batch in order to generate batch cover sheet', null, Ext.MessageBox.ERROR);
+			return false;
+		}
+		me.batchId = me.lookupReference('batchSearchField').getValue();
+		me.updatedBy = Helper.getLoginUserId();
+		me.onRefreshBtnClick();
+	},
+	
 	onClearBtnClick : function(btn) {
 		var me = this;
 		me.lookupReference('wcType').reset();
@@ -14,6 +46,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetCo
 		me.lookupReference('isQuestionsSent').reset();
 		me.lookupReference('invoiceSent').reset();
 		me.lookupReference('coverSheetNotes').reset();
+		me.lookupReference('isMailChecks').reset();
+		me.lookupReference('isChecksReturnToCoordinator').reset();
+		me.lookupReference('isCheckCopies').reset();
+		me.lookupReference('isMailChecksExceptForTheseNames').reset();
+		me.lookupReference('isInvoiceOnly').reset();
 	},
 	
 	onRefreshBtnClick : function(btn) {
@@ -37,6 +74,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.batchcoversheet.BatchCoverSheetCo
 		me.currentForm = me.lookupReference('batchCoverSheetForm');
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.updateUser = Helper.getLoginUserId();
+		delete formFieldValues.batchSearchField;
 		me.saveFormDetails(me.currentForm, formFieldValues);
 	},
 	

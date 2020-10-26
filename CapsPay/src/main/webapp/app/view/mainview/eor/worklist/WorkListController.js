@@ -28,6 +28,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		me.getBatchesLastUpdatedByList();
 		me.enableOrDisableGridColumns();
 		me.getClientParentList(eorCmb.getValue());
+		if (!Permission.isUserAuthorized('BatchCoverSheet', null)) {
+			me.lookupReference('batchCoverSheetRef').hide();
+		}
 	},
 	
 	onGridEditorBeforeEdit : function(editor, ctx, eOpts) {
@@ -662,13 +665,13 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		}
 		
 		var tabPanel = Ext.ComponentQuery.query('#centerTabPanelItemId')[0];
-		var batchCoverSheetTab = Ext.ComponentQuery.query('eor-worklist-batchcoversheet', tabPanel)[0];
+		var batchCoverSheetTab = Ext.ComponentQuery.query('eor-batchcoversheet', tabPanel)[0];
 		if (batchCoverSheetTab != undefined) {
 			tabPanel.remove(batchCoverSheetTab);
 		}
 
-		Helper.showScreen("Batch Cover Sheet", "Batch Cover Sheet", '', 'eor-worklist-batchcoversheet', me, false, '');
-		var batchCoverSheetView = Ext.ComponentQuery.query('eor-worklist-batchcoversheet')[0];
+		Helper.showScreen("Batch Cover Sheet", "Batch Cover Sheet", '', 'eor-batchcoversheet', me, false, '');
+		var batchCoverSheetView = Ext.ComponentQuery.query('eor-batchcoversheet')[0];
 		var batchCoverSheetViewController = batchCoverSheetView.getController();
 		
 		//setting read only for existing radio group fields
@@ -681,6 +684,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		batchCoverSheetViewController.lookupReference('usesSoftware').setReadOnly(true);
 		batchCoverSheetViewController.lookupReference('isAcceptsNonUnionGuarantees').setReadOnly(true);
 		batchCoverSheetViewController.lookupReference('officeAbbreviation').setReadOnly(true);
+		
+		batchCoverSheetViewController.lookupReference('batchCoverSheetSearchBtn').hide();
+		batchCoverSheetViewController.lookupReference('batchSearchField').hide();
 		
 		batchCoverSheetViewController.batchId = selectedRecord.get('batchId');
 		batchCoverSheetViewController.updatedBy = Helper.getLoginUserId();
