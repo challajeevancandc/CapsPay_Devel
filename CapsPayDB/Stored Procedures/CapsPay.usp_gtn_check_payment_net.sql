@@ -22,7 +22,6 @@ AS
                ppnet DECIMAL(18, 2),
                psnet DECIMAL(18, 2)
             )
-			
 
           INSERT INTO #pay_sheet_errors_temp
                       (emp,
@@ -80,72 +79,6 @@ AS
             SUM(COALESCE(pp.amount, 0)) != SUM(ps.net_amount)
           ORDER           BY
             ps.pay_sheet_id DESC
-			
-			INSERT INTO #pay_sheet_errors_temp
-        (
-            emp,
-            ppnet,
-            psnet
-        )
-        SELECT TOP 1
-               'Invoice Credit Terms ' + ISNULL(Inv.Credit_Terms, '') + ' does not match with the setup '
-               + ISNULL(COALESCE(   CASE
-                                        WHEN LEN(LTRIM(RTRIM(ISNULL(proj.Credit_Terms, '')))) = 0 THEN
-                                            NULL
-                                        ELSE
-                                            proj.Credit_Terms
-                                    END,
-                                    cli.Credit_Terms
-                                ),
-                        ''
-                       ),
-               0 AS ppnet,
-               0 AS psnet
-        FROM CapsPay.Pr_Invoice Inv
-            JOIN CapsPay.Pr_Invoice_Group Ig
-                ON Ig.Invoice_Group_Id = Inv.Invoice_Group_Id
-                   AND Ig.Is_Deleted = 0
-                   AND Inv.Is_Deleted = 0
-            JOIN [CapsPay].Pa_Batch ba
-                ON Inv.Invoice_Id = ba.Invoice_Id
-                   AND ba.Is_Deleted = 0
-            JOIN [CapsPay].Cl_Project proj
-                ON ba.Project_Id = proj.Project_Id
-                   AND proj.Is_Deleted = 0
-            JOIN [CapsPay].Cl_Client cli
-                ON proj.Client_Id = cli.Client_Id
-                   AND cli.Is_Deleted = 0
-            JOIN [CapsPay].[Su_Lookup] Terms
-                ON Terms.Value = COALESCE(   CASE
-                                                 WHEN LEN(LTRIM(RTRIM(ISNULL(proj.Credit_Terms, '')))) = 0 THEN
-                                                     NULL
-                                                 ELSE
-                                                     proj.Credit_Terms
-                                             END,
-                                             cli.Credit_Terms
-                                         )
-                   AND Terms.Is_Deleted = 0
-        WHERE Ig.Invoice_Group_Id = @P_Invoice_Group_Id
-              AND ISNULL(Inv.Credit_Terms, '') != ISNULL(
-                                                            COALESCE(
-                                                                        CASE
-                                                                            WHEN LEN(LTRIM(RTRIM(ISNULL(
-                                                                                                           proj.Credit_Terms,
-                                                                                                           ''
-                                                                                                       )
-                                                                                                )
-                                                                                          )
-                                                                                    ) = 0 THEN
-                                                                                NULL
-                                                                            ELSE
-                                                                                proj.Credit_Terms
-                                                                        END,
-                                                                        cli.Credit_Terms
-                                                                    ),
-                                                            ''
-                                                        );
-
-
 
           SELECT TOP(1) emp
           FROM   #pay_sheet_errors_temp
