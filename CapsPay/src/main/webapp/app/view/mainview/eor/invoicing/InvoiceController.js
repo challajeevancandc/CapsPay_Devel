@@ -1790,7 +1790,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    		  }		
         });
     },
-     checkInvoicesProcessed : function(){
+    checkInvoicesProcessed : function(){
 		var me = this;
 		var preInvoiceStore = me.getStore('invoiceList');
 		var preInvoiceAuditList ="";
@@ -1896,6 +1896,60 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		}
+	},
+	
+	fetchInvoiceTotalData : function(invoiceGroupId){
+		var me = this;
+		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var paramsObject = {
+				eorId : eorId,
+				invoiceGroupId : invoiceGroupId,
+				invoiceNumber : currentForm.invoiceNumber,
+				batchId : currentForm.batchId > 0 ? currentForm.batchId : null,
+				officeId : currentForm.officeId == 0 ? null : currentForm.officeId,// need to add static data - all offices
+				clientId : currentForm.isFromAllClients ? null : clienHeaderId,
+				projectId : currentForm.isFromAllProjects ? null : projectHeaderId,
+				batchType : currentForm.batchType ? currentForm.batchType : null,
+				status : currentForm.status ? currentForm.status : null,
+				showActive : currentForm.showActive,
+				loginUserId : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
+				searchStartDate : currentForm.fromPayDate,
+				searchEndDate : currentForm.toPayDate,
+				page: 1,
+				startIndex: 0,
+				pageSize: 200
+		};
+		var statusResponse = null;
+		Ext.Ajax.request({
+			url : 'invoiceController/getInvoiceList',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					statusResponse = Ext.util.JSON.decode(response.responseText)
+					return statusResponse;
+				} catch (ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+		return statusResponse;
+	
 	}
     
 });
