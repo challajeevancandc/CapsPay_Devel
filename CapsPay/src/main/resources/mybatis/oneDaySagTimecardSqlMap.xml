@@ -504,6 +504,7 @@
 		                                                 AND (budget.budget_type IS NULL OR budget.budget_type = '')
 		WHERE           aex.expense_code = #{expenseCode} 
 		                AND aex.is_deleted = 0
+		                AND aex.is_active = 1
 		ORDER           BY
 		  COALESCE(aexa.schedule_occupation_id, -1) DESC,
 		  COALESCE(aexa.schedule_id, -1) DESC,
@@ -563,6 +564,7 @@
 		                                                    AND (cont.am_contract_type = #{contractType} OR cont.am_contract_type = '' )
 		WHERE           aex.expense_code = #{expenseCode} 
 		                AND aex.is_deleted = 0
+		                AND aex.is_active = 1
 		ORDER           BY
 		  COALESCE(aexa.schedule_occupation_id, -1) DESC,
 		  COALESCE(aexa.schedule_id, -1) DESC,

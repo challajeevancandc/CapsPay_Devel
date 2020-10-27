@@ -244,4 +244,17 @@ public class HtgCalculationDaoImpl implements HtgCalculationDao {
 		return sessionTemplate.selectOne("htgCalculationSqlMap.getSohRuleByContractForFED", params);
 	}
 	
+	@Override
+	public String checkExpensesActiveorNot(Long timecardHeaderId) {
+		logger.info("To check whether expenses are active or not form Tc texpenses");
+		String expenses = sessionTemplate.selectOne("htgCalculationSqlMap.checkExpensesActiveorNot", timecardHeaderId);
+		return expenses;
+	}
+	
+	@Override
+	public String checkExpenseDefinitionActiveorNot(Integer expenseDefinitionId) {
+		logger.info("To check whether expenses are active or not form Expense definition");
+		String expenses = sessionTemplate.selectOne("htgCalculationSqlMap.checkExpenseDefinitionActiveorNot", expenseDefinitionId);
+		return expenses;
+	}
 }

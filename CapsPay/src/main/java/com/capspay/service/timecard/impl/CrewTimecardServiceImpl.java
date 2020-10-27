@@ -40,6 +40,7 @@ import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
+import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
@@ -459,6 +460,26 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+		
+		String inActiveExpenses = null;
+		if (crewTimecardDto.getExpenseList() != null) {
+			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
+				if (expenseDto.getExpenseDefinitionId() != null) {
+					String expenseName = htgCalculationDao.checkExpenseDefinitionActiveorNot(expenseDto.getExpenseDefinitionId());
+					if (inActiveExpenses == null && (!expenseName.isEmpty() || expenseName != null)) {
+						inActiveExpenses = expenseName;
+					} else if (!expenseName.isEmpty() || expenseName != null) {
+						inActiveExpenses += ", " + expenseName;
+					}
+				}
+			}			
+		} else if (crewTimecardDto.getTimecardHeaderId() != null){
+			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
+		}
+		if (inActiveExpenses != null) {
+			crewTimecardDto.setIsSucces(0);
+			crewTimecardDto.getMessageList().add(new MessageDto(0, "Error - Expenses " + inActiveExpenses + " is in active. Please contact CapsPay Support."));
+		}
 		
 		// Save time card details if everything okay.
 		if (crewTimecardDto.getIsSucces() == 1) {
