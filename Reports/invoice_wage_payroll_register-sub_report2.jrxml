@@ -94,6 +94,10 @@
 		<parameterDescription><![CDATA[Print list of parameters at bottom of report?]]></parameterDescription>
 		<defaultValueExpression><![CDATA[new Long(1)]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pUnion_from" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pContract_from" class="java.lang.String"/>
 	<queryString>
 		<![CDATA[EXEC capspay.rp_register_summary
 $P{pOffice},
@@ -115,7 +119,9 @@ $P{pWorkDate_to},
 $P{pCheckDate_from},
 $P{pCheckDate_to},
 $P{pAggregateBy},
-$P{peor}]]>
+$P{peor},
+$P{pUnion_from},
+$P{pContract_from}]]>
 	</queryString>
 	<field name="idtable" class="java.lang.Long"/>
 	<field name="idPay_sheet" class="java.lang.Long"/>
