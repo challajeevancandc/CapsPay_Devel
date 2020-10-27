@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="148"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -631,9 +631,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pInvoiceGroup_to}.toString() :
     ($P{pAggregateBy}.equals("Invoice") ? $F{idInvoice_group}.toString() : $P{pInvoiceGroup_to}.toString())]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pUnion_from">
-						<subreportParameterExpression><![CDATA[$P{pUnion_from}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pAggregateBy">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
 					</subreportParameter>
@@ -670,9 +667,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pCheckDate_from">
 						<subreportParameterExpression><![CDATA[$P{pCheckDate_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pContract_from">
-						<subreportParameterExpression><![CDATA[$P{pContract_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "invoice_wage_payroll_register-sub_report2.jasper"]]></subreportExpression>
@@ -780,9 +774,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy} == null ? $P{pInvoiceGroup_to}.toString() :
     ($P{pAggregateBy}.equals("Invoice") ? $F{idInvoice_group}.toString() : $P{pInvoiceGroup_to}.toString())]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pUnion_from">
-						<subreportParameterExpression><![CDATA[$P{pUnion_from}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pAggregateBy">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}]]></subreportParameterExpression>
 					</subreportParameter>
@@ -802,11 +793,11 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="pBatch_to">
 						<subreportParameterExpression><![CDATA[$P{pBatch_to}]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pClient_from">
-						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pOffice">
 						<subreportParameterExpression><![CDATA[$P{pOffice}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pClient_from">
+						<subreportParameterExpression><![CDATA[$P{pClient_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pUserId">
 						<subreportParameterExpression><![CDATA[$P{pUserId}]]></subreportParameterExpression>
@@ -816,9 +807,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pCheckDate_from">
 						<subreportParameterExpression><![CDATA[$P{pCheckDate_from}]]></subreportParameterExpression>
-					</subreportParameter>
-					<subreportParameter name="pContract_from">
-						<subreportParameterExpression><![CDATA[$P{pContract_from}]]></subreportParameterExpression>
 					</subreportParameter>
 					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "invoice_wage_payroll_register-sub_report3.jasper"]]></subreportExpression>
