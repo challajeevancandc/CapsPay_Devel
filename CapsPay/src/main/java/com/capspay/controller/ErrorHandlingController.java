@@ -46,10 +46,6 @@ public class ErrorHandlingController {
 		return str;
 	}
 	
-	public String escapeHtml(String str) {
-		return StringEscapeUtils.escapeHtml(str);
-	}
-	
 	
 	public String unescapeHtml(String str) {
 		return StringEscapeUtils.unescapeHtml(str);
