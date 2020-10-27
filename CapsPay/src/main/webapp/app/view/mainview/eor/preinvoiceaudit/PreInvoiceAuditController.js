@@ -1243,6 +1243,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
 			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
 			var store = me.getStore('preInvoiceGroupList');
+			var processedInvoices = "";
 			for(var j=0; j < data.length; j++) {
 				var invoiceStatus = data[j].status;
 				var invoiceGrpId = data[j].invoiceGroupId;
@@ -1253,9 +1254,24 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					store.getAt(index).commit();
 					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 							invoiceStatus.toUpperCase() == 'ERRORED' ) {
+						if(processedInvoices == ""){
+							processedInvoices = processedInvoices + invoiceGrpId;
+						} else {
+							processedInvoices = processedInvoices + "," + invoiceGrpId;
+						}
 						me.enableButtonsAfterTriggerFinish();
 					}
 				}
+			}
+			
+			
+			if(processedInvoices != ""){
+				Ext.Msg.show({
+					title : 'Info',
+					msg : 'Process completed for invoice(es) : '+ processedInvoices,
+					icon : Ext.Msg.INFO,
+					buttons : Ext.Msg.OK
+				});
 			}
 			
 		}

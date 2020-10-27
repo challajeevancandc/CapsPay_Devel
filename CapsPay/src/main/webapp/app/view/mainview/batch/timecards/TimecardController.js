@@ -15,6 +15,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	cloneSSNTimecardList : [],
 	isPensionAdjustment : 0,
 	timecardData : null,
+	triggerStatus : false,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -2578,10 +2579,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('lookupEmployeeBtn').disable();
 				}
 				// hide the progress window
-				if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
-					Ext.MessageBox.hide();
-				} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
-					Ext.MessageBox.hide();
+				if(me.triggerStatus == false) {
+					if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
+						Ext.MessageBox.hide();
+					} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
+						Ext.MessageBox.hide();
+					}
+				} else {
+					me.triggerStatus = false;
 				}
 				return;
 			}
@@ -2722,11 +2727,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 
+		
 		// hide the progress window
-		if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
-			Ext.MessageBox.hide();
-		} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
-			Ext.MessageBox.hide();
+		if(me.triggerStatus == false) {
+			if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
+				Ext.MessageBox.hide();
+			} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
+				Ext.MessageBox.hide();
+			}
+		} else {
+			me.triggerStatus == false
 		}
 	},
 
@@ -3554,6 +3564,17 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						}
 					}
+					if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined) {
+						if( Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype != 'main-eor-preinvoiceaudit')
+						 Ext.Msg.show({
+								title : 'Info',
+								msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
+								icon : Ext.Msg.INFO,
+								buttons : Ext.Msg.OK
+							});
+						    me.triggerStatus = true;
+					}
+				   
 					return;
 				}
 			}

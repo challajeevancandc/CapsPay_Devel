@@ -1812,6 +1812,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
 			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
 			var store = me.getStore('invoiceList');
+			var processedInvoices = "";
 			for(var j=0; j < data.length; j++) {
 				var invoiceStatus = data[j].status;
 				var invoiceGrpId = data[j].invoiceGroupId;
@@ -1837,12 +1838,25 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					
 					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 					   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
+						if(processedInvoices == ""){
+							processedInvoices = processedInvoices + invoiceGrpId;
+						} else {
+							processedInvoices = processedInvoices + "," + invoiceGrpId;
+						}
 						me.enableDisbleAfterTriggerFinish();
 						if(selectRecord.getData() && selectRecord.getData() != null && selectRecord.getData().batchList){
 							me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
 						}
 					}
 				}
+			}
+			if(processedInvoices != ""){
+				Ext.Msg.show({
+					title : 'Info',
+					msg : 'Process completed for invoice(es) : '+ processedInvoices,
+					icon : Ext.Msg.INFO,
+					buttons : Ext.Msg.OK
+				});
 			}
 		}
 		setTimeout(function() {
