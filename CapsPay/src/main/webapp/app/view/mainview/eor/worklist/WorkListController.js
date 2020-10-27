@@ -292,7 +292,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			var d = new Date();
 			d.setMonth(d.getMonth() - 6);
 			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
-			me.lookupReference('dspSearchMessage').setValue("<span><b> (Search results data from last 6 months to future 4 weeks from current date only)</span>");
+			me.lookupReference('dspSearchMessage').setValue("<span><b> (Search result data displays information from 6 months prior to 1 month in the future of the current date)</span>");
 		} else {
 			me.lookupReference('dspSearchMessage').setValue();
 		}
