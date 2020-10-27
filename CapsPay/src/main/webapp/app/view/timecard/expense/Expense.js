@@ -164,6 +164,11 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 			hidden : true,
 			minWidth : 100,
 			dataIndex : 'projectLocationId'
+		},{
+			text : 'isActive',
+			hidden : true,
+			minWidth : 100,
+			dataIndex : 'isActive'
 		}],
 		bind : {
 			store : '{timecardExpenseList}'
@@ -256,6 +261,21 @@ Ext.define('CapsPay.view.timecard.expense.Expense', {
 				listeners : {
 					select : 'onExpenseSelect'
 				}
+			},{
+				xtype : 'displayfield',
+				selectOnFocus : true,
+				allowBlank : true,
+				hidden : true,
+				labelWidth : 70,
+				valueField : 'expenseDefinitionReadOnlyId',
+				displayField : 'expenseReadOnlyName',
+				queryMode : 'local',
+				fieldLabel : 'Expense',
+				width : 330,
+				// maxWidth : 250,
+				reference : 'expenseReadOnlyCombo',
+				name : 'expenseDefinitionReadOnlyId'
+				
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Quantity',

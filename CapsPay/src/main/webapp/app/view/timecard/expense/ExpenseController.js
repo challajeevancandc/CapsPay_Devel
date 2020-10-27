@@ -50,6 +50,13 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onExpenseRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
+			if(selectedRecord.isActive == 1){
+				me.lookupReference('expenseReadOnlyCombo').hide();
+			} else {
+				me.lookupReference('expenseCombo').hide();
+				me.lookupReference('expenseReadOnlyCombo').show();
+				me.lookupReference('expenseReadOnlyCombo').setValue(selectedRecord.getData().expenseName);
+			}
 			me.lookupReference('timecardExpenseForm').loadRecord(selectedRecord);
 			if (me.crewTimecardController.isOpen(me.batchStatus) && Permission.isUserAuthorized("PcWorkBatch", null)) {
 				me.lookupReference('deleteButton').enable();
@@ -213,6 +220,8 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 			me.lookupReference('saveButton').disable();
 			me.lookupReference('deleteButton').disable();
 		}
+		me.lookupReference('expenseReadOnlyCombo').hide();
+		me.lookupReference('expenseCombo').show();
 	},
 
 	onSaveBtnClick : function(btn) {
@@ -222,6 +231,17 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 		var formFieldValues = me.currentForm.getValues();
 		formFieldValues.deleted = 0;
 		var selectedExpense = me.lookupReference('expenseCombo').getSelectedRecord();
+		
+		if(selectedExpense == null){
+			Ext.Msg.show({
+				title : 'Error',
+				msg : 'You can not update this expense, because it is inactive',
+				icon : Ext.Msg.INFO,
+				buttons : Ext.Msg.OK
+			});
+			return;
+		}
+		
 		formFieldValues.expenseName = selectedExpense.getData().expenseName;
 		formFieldValues.timecardHeaderId = me.timecardHeaderId;
 		formFieldValues.batchId = Helper.getBatchId();
