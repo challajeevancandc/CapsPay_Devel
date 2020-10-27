@@ -15,7 +15,7 @@ public class BatchCoverSheetDto implements Serializable {
 	private String createdUser;
 	private String projectName;
 	private String arrivalDate;
-	private Integer clientProductionJobNumberId;
+	private String jobNumber;
 	private String dueDate;
 	private String officeName;
 	private String payrollSource;
@@ -137,12 +137,12 @@ public class BatchCoverSheetDto implements Serializable {
 		this.arrivalDate = arrivalDate;
 	}
 
-	public Integer getClientProductionJobNumberId() {
-		return clientProductionJobNumberId;
+	public String getJobNumber() {
+		return jobNumber;
 	}
 
-	public void setClientProductionJobNumberId(Integer clientProductionJobNumberId) {
-		this.clientProductionJobNumberId = clientProductionJobNumberId;
+	public void setJobNumber(String jobNumber) {
+		this.jobNumber = jobNumber;
 	}
 
 	public String getDueDate() {

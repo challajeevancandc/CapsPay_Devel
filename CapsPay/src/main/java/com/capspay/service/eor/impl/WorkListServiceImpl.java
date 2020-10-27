@@ -127,6 +127,9 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 	public BatchCoverSheetDto updateBatchCoverSheet(BatchCoverSheetDto coverSheetDto) throws Exception {
 		logger.info("WorkListServiceImpl -> updateBatchCoverSheet");
 		try {
+			if (coverSheetDto.getInvoiceSent().isEmpty()) {
+				coverSheetDto.setInvoiceSent(null);
+			}
 			this.workListDao.updateBatchCoverSheet(coverSheetDto);
 			return coverSheetDto;
 		} catch (Exception e) {

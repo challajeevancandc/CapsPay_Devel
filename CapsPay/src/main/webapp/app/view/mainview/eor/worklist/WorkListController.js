@@ -685,8 +685,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		batchCoverSheetViewController.lookupReference('isAcceptsNonUnionGuarantees').setReadOnly(true);
 		batchCoverSheetViewController.lookupReference('officeAbbreviation').setReadOnly(true);
 		
-		batchCoverSheetViewController.lookupReference('batchCoverSheetSearchBtn').hide();
-		batchCoverSheetViewController.lookupReference('batchSearchField').hide();
+		batchCoverSheetViewController.lookupReference('batchSearchField').setValue(selectedRecord.get('batchId'));
 		
 		batchCoverSheetViewController.batchId = selectedRecord.get('batchId');
 		batchCoverSheetViewController.updatedBy = Helper.getLoginUserId();
@@ -700,6 +699,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			if (success) {
 				if (batchCoverSheetStore.getAt(0) != null) {
 					batchCoverSheetViewController.lookupReference('batchCoverSheetForm').loadRecord(batchCoverSheetStore.getAt(0));
+					batchCoverSheetViewController.lookupReference('batchCoverSheetSaveBtn').enable();
+					batchCoverSheetViewController.lookupReference('batchCoverSheetRefreshBtn').enable();
+					batchCoverSheetViewController.lookupReference('batchCoverSheetGenerateReportBtn').enable();
 				}
 			}
 		});
