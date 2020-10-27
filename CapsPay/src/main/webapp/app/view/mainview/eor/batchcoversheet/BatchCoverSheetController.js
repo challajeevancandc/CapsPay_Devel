@@ -18,6 +18,10 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetController'
 		me.lookupReference('usesSoftware').setReadOnly(true);
 		me.lookupReference('isAcceptsNonUnionGuarantees').setReadOnly(true);
 		me.lookupReference('officeAbbreviation').setReadOnly(true);
+		
+		me.lookupReference('batchCoverSheetSaveBtn').disable();
+		me.lookupReference('batchCoverSheetRefreshBtn').disable();
+		me.lookupReference('batchCoverSheetGenerateReportBtn').disable();
 	},
 	
 	onEnterClick : function(button, e, options) {
@@ -40,21 +44,16 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetController'
 	
 	onClearBtnClick : function(btn) {
 		var me = this;
-		me.lookupReference('wcType').reset();
-		me.lookupReference('runner').reset();
-		me.lookupReference('isDuplicateCheck').reset();
-		me.lookupReference('isQuestionsSent').reset();
-		me.lookupReference('invoiceSent').reset();
-		me.lookupReference('coverSheetNotes').reset();
-		me.lookupReference('isMailChecks').reset();
-		me.lookupReference('isChecksReturnToCoordinator').reset();
-		me.lookupReference('isCheckCopies').reset();
-		me.lookupReference('isMailChecksExceptForTheseNames').reset();
-		me.lookupReference('isInvoiceOnly').reset();
+		me.lookupReference('batchCoverSheetSaveBtn').disable();
+		me.lookupReference('batchCoverSheetRefreshBtn').disable();
+		me.lookupReference('batchCoverSheetGenerateReportBtn').disable();
+		me.lookupReference('batchCoverSheetForm').reset();
 	},
 	
 	onRefreshBtnClick : function(btn) {
 		var me = this;
+		me.lookupReference('batchCoverSheetForm').reset();
+		me.lookupReference('batchSearchField').setValue(me.batchId);
 		var batchCoverSheetStore = me.getStore('getBatchCoverSheetData');
 		batchCoverSheetStore.getProxy().setExtraParams({
 			'batchId' : me.batchId,
@@ -64,6 +63,9 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetController'
 			if (success) {
 				if (batchCoverSheetStore.getAt(0) != null) {
 					me.lookupReference('batchCoverSheetForm').loadRecord(batchCoverSheetStore.getAt(0));
+					me.lookupReference('batchCoverSheetSaveBtn').enable();
+					me.lookupReference('batchCoverSheetRefreshBtn').enable();
+					me.lookupReference('batchCoverSheetGenerateReportBtn').enable();
 				}
 			}
 		});

@@ -18,7 +18,9 @@ CREATE PROCEDURE [CapsPay].[rp_register_state_summary] @P_Office                
                                                        @P_Check_Date_To          DATE,
                                                        @P_Aggregate_By           VARCHAR(50),
                                                        @P_Eor                    TINYINT,
-                                                       @P_Is_Gtn_Process         BIT
+                                                       @P_Is_Gtn_Process         BIT,
+													   @P_Union_Local_Id         VARCHAR(MAX),
+										               @P_Contract_Id			  VARCHAR(MAX)
 AS
   BEGIN
       SET Nocount ON;
@@ -85,6 +87,28 @@ AS
 
       EXEC sp_executesql
         @Sql
+
+      CREATE TABLE #tmp_union_local_id
+        (
+           union_local_id INT
+        );
+      
+      SET @Sql = 'INSERT INTO #tmp_union_local_id Select '
+                 + Replace( @P_Union_Local_Id, ',', ' UNION ALL Select ' );
+      
+      EXEC Sp_executesql
+        @Sql;
+      
+      CREATE TABLE #tmp_contract_id
+        (
+           contract_id INT
+        );
+      
+      SET @Sql = 'INSERT INTO #tmp_contract_id Select '
+                 + Replace(@P_Contract_Id, ',', ' UNION ALL Select ');
+      
+      EXEC Sp_executesql
+        @Sql;
 
       CREATE TABLE #tmpkeys
         (
@@ -367,6 +391,12 @@ AS
                                           OR (@P_Batch_From IS NOT NULL
                                               AND @P_Batch_From = @P_Batch_To)))
                                AND Ig.is_deleted = 0
+							   AND (@P_Union_Local_Id IS NULL
+							        OR (tcg.Union_Local_Id IN (SELECT union_local_id
+															FROM   #tmp_union_local_id)))
+							   AND (@P_Contract_Id IS NULL
+								    OR (tcg.Contract_Id IN (SELECT contract_id
+                                							FROM   #tmp_contract_id)))
                     UNION
                     SELECT     Ps.pay_sheet_id,
                                tch.timecard_header_id
@@ -429,6 +459,12 @@ AS
                                           OR (@P_Batch_From IS NOT NULL
                                               AND @P_Batch_From = @P_Batch_To)))
                                AND Ig.is_deleted = 0
+							   AND (@P_Union_Local_Id IS NULL
+							        OR (tch.Union_Local_Id IN (SELECT union_local_id
+															FROM   #tmp_union_local_id)))
+							   AND (@P_Contract_Id IS NULL
+								    OR (tch.Contract_Id IN (SELECT contract_id
+                                							FROM   #tmp_contract_id)))
                     UNION
                     SELECT     Ps.pay_sheet_id,
                                tch.timecard_header_id
@@ -490,7 +526,13 @@ AS
                                               AND @P_Invoice_From = @P_Invoice_To)
                                           OR (@P_Batch_From IS NOT NULL
                                               AND @P_Batch_From = @P_Batch_To)))
-                               AND Ig.is_deleted = 0) AS a
+                               AND Ig.is_deleted = 0
+							   AND (@P_Union_Local_Id IS NULL
+							        OR (tch.Union_Local_Id IN (SELECT union_local_id
+															FROM   #tmp_union_local_id)))
+							   AND (@P_Contract_Id IS NULL
+								    OR (tch.Contract_Id IN (SELECT contract_id
+                                							FROM   #tmp_contract_id)))) AS a
 
             --Gross
             INSERT INTO #tmp_gross_lines

@@ -93,4 +93,8 @@ public interface HtgCalculationDao {
 	HtgSohRule getSohRule(Map<String, Object> params);
 	HtgSohRule getSohRuleByContract(Map<String, Object> params);
 	HtgSohRule getSohRuleByContractForFED(Map<String, Object> params);
+	
+	String checkExpensesActiveorNot(Long timecardHeaderId);
+	
+	String checkExpenseDefinitionActiveorNot(Integer expenseDefinitionId);
 }

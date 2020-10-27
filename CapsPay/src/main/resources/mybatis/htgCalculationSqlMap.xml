@@ -1397,6 +1397,26 @@
     
     </select>
 	
+	<select id="checkExpensesActiveorNot" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT expenses = STUFF(
+		                  (SELECT DISTINCT CONCAT(', ', exd.Expense_Name)
+		                   FROM   CapsPay.Tc_Expense tce
+		                          JOIN CapsPay.As_Expense_Definition exd ON exd.Expense_Definition_Id = tce.Expense_Definition_Id
+		                                                                    AND exd.Is_Deleted = 0
+		                                                                    AND exd.Is_Active = 0
+		                   WHERE  tce.Timecard_Header_Id = #{timecardHeaderId}
+		                          AND tce.Is_Deleted = 0
+		                   FOR XML PATH('')),1,1,'');
+    </select>
+    
+    <select id="checkExpenseDefinitionActiveorNot" parameterType="java.lang.Integer" resultType="java.lang.String">
+		SELECT ex.Expense_Name
+		FROM   CapsPay.As_Expense_Definition ex
+		WHERE  (ex.Is_Deleted = 1
+		        OR ex.Is_Active = 0)
+		       AND ex.Expense_Definition_Id = #{expenseDefinitionId};
+    </select>
+    
 	<!-- <select id="getScaleRateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.setup.ContractUnionScheduleOccupationScaleDto">
 	
 	   EXECUTE CapsPay.usp_htg_get_union_id_list #{contractId}, #{unionLocalId}, #{contractUnionScheduleOccupationId}, #{contractTypeId}, #{effectiveDate};
