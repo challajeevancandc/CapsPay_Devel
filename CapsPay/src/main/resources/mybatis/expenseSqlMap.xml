@@ -31,7 +31,8 @@
 	        t1.Updated_By AS updateUser ,
 	        t1.Expense_Location AS expenseLocation ,
 	        t1.Project_Location_Id AS projectLocationId,
-		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId
+		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId,
+		    t2.Is_Active AS isActive
 	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
 	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}
@@ -69,7 +70,8 @@
 	        t1.updated_On AS updateDatetime,
 	        t1.Expense_Location AS expenseLocation ,
 	        t1.Project_Location_Id AS projectLocationId,
-		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId
+		    t1.Project_Employee_Expense_Id AS projectEmployeeExpenseId,
+		    t2.Is_Active AS isActive
 	FROM    CapsPay.Tc_Expense t1 WITH (NOLOCK) 
 	        INNER JOIN CapsPay.As_Expense_Definition t2  WITH (NOLOCK) ON t1.Expense_Definition_Id = t2.Expense_Definition_Id
 	WHERE   t1.Timecard_Header_Id = #{timecardHeaderId}

@@ -89,6 +89,9 @@ Ext.define('CapsPay.model.timecard.Expense', {
 	}, {
 		name : 'isHomeState',
 		type : 'int'
+	}, {
+		name : 'isActive',
+		type : 'int'
 	}]
 
 });
