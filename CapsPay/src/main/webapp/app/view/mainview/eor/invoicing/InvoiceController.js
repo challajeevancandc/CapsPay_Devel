@@ -1073,7 +1073,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			jobs.batchType = selectedRecord[i].get('batchType');
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
-			jobs.payDate = selectedRecord[i].get('payDate');
+			
 			printJobs.push(jobs);
 
 			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED')) && (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'SENT TO GL')) {
