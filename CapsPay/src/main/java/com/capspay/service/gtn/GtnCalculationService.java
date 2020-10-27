@@ -24,6 +24,7 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.DeductionDto;
 
 public interface GtnCalculationService {
@@ -138,4 +139,5 @@ public interface GtnCalculationService {
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 
 	boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId) throws Exception;
+	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceIds) throws Exception;
 }

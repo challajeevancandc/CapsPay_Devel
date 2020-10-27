@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:task="http://www.springframework.org/schema/task"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.0.xsd
+                            http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd
+                            http://www.springframework.org/schema/task http://www.springframework.org/schema/task/spring-task-4.0.xsd">
+
+	<!-- AWS configuration -->
+	<bean id="basicCredentials"
+		class="com.amazonaws.auth.DefaultAWSCredentialsProviderChain" />
+
+
+	<bean id="ClientBuilder"
+		class="com.amazonaws.services.sqs.AmazonSQSClientBuilder"
+		factory-method="standard">
+		<property name="region" value="us-east-2" />
+		<property name="credentials" ref="basicCredentials" />
+	</bean>
+
+	<!-- JMS setup for backup -->
+	<bean id="ProviderConfiguration"
+		class="com.amazon.sqs.javamessaging.ProviderConfiguration">
+		<property name="numberOfMessagesToPrefetch" value="${QUEUE_PREFETCH_COUNT}" />
+	</bean>
+	<bean id="ConnectionFactory"
+		class="com.amazon.sqs.javamessaging.SQSConnectionFactory">
+		<constructor-arg ref="ProviderConfiguration" />
+		<constructor-arg ref="ClientBuilder" />
+	</bean>
+	<bean id="chkPrintConnection" class="javax.jms.Connection"
+		factory-bean="ConnectionFactory" factory-method="createConnection"
+		init-method="start" destroy-method="close" />
+			
+	<bean id="gtnConnection" class="javax.jms.Connection"
+			factory-bean="ConnectionFactory" factory-method="createConnection"
+			init-method="start" destroy-method="close" />
+	<bean id="reportConnection" class="javax.jms.Connection"
+			factory-bean="ConnectionFactory"  factory-method="createConnection"
+			init-method="start" destroy-method="close" />
+			
+			
+			
+	<bean id="snsSendMessage"
+		class="com.capspay.util.aws.SNSSendMessage">
+		<constructor-arg name="topicArn"
+			value="${SNS_TOPIC_ARN}" />
+		<constructor-arg name="region" value="${AWS_REGION}" />
+	</bean>
+
+	<bean id="queueLogDao"
+		class="com.capspay.dao.system.impl.QueueLogDaoImpl" />
+	<bean id="consumerProcessService"
+		class="com.capspay.queue.rabbit.ConsumerProcessService" />
+
+</beans>

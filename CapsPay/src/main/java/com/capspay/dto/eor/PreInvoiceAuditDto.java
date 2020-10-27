@@ -94,7 +94,6 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer clientParentOrgId;
 	private Integer clientParentId;
 	private String jobId;
-
 	private List<String> errorList;
 	private int isSubmitReport = 0;
 	private Long invoiceNumber;
@@ -103,6 +102,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isFMSFileRefidExist;
 	private String invoiceRpName;
 	private String clientBatchEntryRpName;
+	private boolean isAutomated;
 	
 	
 	
@@ -716,7 +716,13 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.isFMSFileRefidExist = isFMSFileRefidExist;
 	}	
 	
-	
+	public boolean isAutomated() {
+		return isAutomated;
+	}
+
+	public void setAutomated(boolean isAutomated) {
+		this.isAutomated = isAutomated;
+	}
 }
 
 

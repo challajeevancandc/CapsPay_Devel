@@ -307,4 +307,25 @@
 	                     AND is_deleted = 0)); 
     </insert>
     
+    <insert id="saveQueueLog" parameterType="java.util.Map">
+	    INSERT INTO CapsPay.Queue_Log
+	            (Queue_Name,
+	             Message,
+	             is_deleted,
+	             updated_on,
+	             Unique_Id,
+	             Status)
+		VALUES      (#{queueName},
+	             	 #{message},
+	             	 0,
+	             	 GETDATE(),
+	             	#{uniqueId},
+	             	#{status}); 
+    </insert>
+    <select id="getQueueLogDataByMessageId" parameterType="java.util.Map" resultType="java.lang.String">
+		select Unique_Id 
+		From CapsPay.Queue_Log
+		Where Unique_Id=#{messageId}
+		AND Status = #{status}
+</select>
 </mapper>
