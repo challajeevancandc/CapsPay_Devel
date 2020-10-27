@@ -233,7 +233,6 @@ BEGIN
            eor_employee_id        BIGINT,
            as_of_date             DATETIME,
            is_corp                SMALLINT,
-		   timecard_header_id     BIGINT,
            PRIMARY KEY(table_id)
         )
 
@@ -1065,8 +1064,7 @@ BEGIN
               client_prod_job_num_id,
               eor_employee_id,
               as_of_date,
-              is_corp,
-			  timecard_header_id)
+              is_corp)
       SELECT     DISTINCT
                  Ps.pay_sheet_id,
                  ISNULL(gl.client_prod_job_num_id, 0) AS Client_prod_job_num_id,
@@ -1077,11 +1075,9 @@ BEGIN
                      0
                    ELSE
                      1
-                 END AS Is_corp,
-				 gl.timecard_header_id
+                 END AS Is_corp
       FROM       (SELECT DISTINCT
                          pay_sheet_id,
-						 timecard_header_id,
                          client_prod_job_num_id
                   FROM   #tmp_gross_lines) gl
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON gl.pay_sheet_id = ps.pay_sheet_id
@@ -1140,9 +1136,8 @@ BEGIN
                           END) AS Pay_nontaxable_units
       FROM            #tmp_iwr_keys
       INNER JOIN      #tmp_gross_lines tcg ON #tmp_Iwr_Keys.pay_sheet_id = Tcg.pay_sheet_id
-		AND #tmp_iwr_keys.timecard_header_id=tcg.timecard_header_id
-		AND ISNULL(#tmp_Iwr_Keys.client_prod_job_num_id, 0) = ISNULL(tcg.client_prod_job_num_id, 0)
-		AND ISNULL(#tmp_Iwr_Keys.eor_employee_id, 0) = ISNULL(tcg.eor_employee_id, 0)
+                                              AND ISNULL(#tmp_Iwr_Keys.client_prod_job_num_id, 0) = ISNULL(tcg.client_prod_job_num_id, 0)
+                                              AND ISNULL(#tmp_Iwr_Keys.eor_employee_id, 0) = ISNULL(tcg.eor_employee_id, 0)
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
                                                                     AND Tcha.is_deleted = 0
       LEFT JOIN       Capspay.Pr_Pay_Type pt ON Tcg.pay_type_id = Pt.pay_type_id
@@ -1201,13 +1196,11 @@ BEGIN
                       0 AS Taxable_units,
                       0 AS Nontaxable_units
       FROM            (SELECT DISTINCT
-                              pay_sheet_id,
-							  timecard_header_id
+                              pay_sheet_id
                        FROM   #tmp_iwr_keys) AS #tmp_iwr_keys
       INNER JOIN      Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                                  AND Ps.is_deleted = 0
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
-		AND tch.Timecard_Header_Id = #tmp_iwr_keys.timecard_header_id
                                                         AND Tch.is_deleted = 0
       INNER JOIN      Capspay.Ps_Eor_Tax emp_tax ON Tch.timecard_header_id = Emp_tax.timecard_header_id
                                                     AND Emp_tax.is_employee_tax = 1
@@ -1269,13 +1262,11 @@ BEGIN
                       0 AS Taxable_units,
                       0 AS Nontaxable_units
       FROM            (SELECT DISTINCT
-                              pay_sheet_id,
-							  timecard_header_id
+                              pay_sheet_id
                        FROM   #tmp_iwr_keys) AS #tmp_iwr_keys
       INNER JOIN      Capspay.Ps_Pay_Sheet ps ON #tmp_Iwr_Keys.pay_sheet_id = Ps.pay_sheet_id
                                                  AND Ps.is_deleted = 0
       INNER JOIN      Capspay.Tc_Timecard_Header tch ON Ps.pay_sheet_id = Tch.pay_sheet_id
-	  AND tch.Timecard_Header_Id = #tmp_iwr_keys.timecard_header_id
                                                         AND Tch.is_deleted = 0
       LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON Tcha.timecard_header_id = Tch.timecard_header_id
                                                                     AND Tcha.is_deleted = 0
@@ -2619,3 +2610,5 @@ BEGIN
   END
 
 GO
+
+
