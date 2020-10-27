@@ -35,9 +35,10 @@ public class ErrorHandlingController {
 		return StringEscapeUtils.escapeHtml(str);
 	}
 	
-	
-	
-	
+	public String unescapeHtml(String str) {
+		return StringEscapeUtils.unescapeHtml(str);
+	}
+
 	/*******  Below changes for encoding post body in CapsPay *************/
 	public static <T> T encodeClass(Class<T> clazz, T t) {
 		ObjectMapper mapper = new  ObjectMapper();
