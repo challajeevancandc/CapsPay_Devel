@@ -93,8 +93,8 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					reference : 'projectName'
 				}, {
 					fieldLabel: 'CLIENT JOB #',
-					name : 'clientProductionJobNumberId',
-					reference : 'clientProductionJobNumberId'
+					name : 'jobNumber',
+					reference : 'jobNumber'
 				}, {
 					fieldLabel: 'INVOICING OFFICE',
 					name : 'officeName',
@@ -110,17 +110,18 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				}, {
 					xtype : 'radiogroup',
 					fieldLabel: 'CONTRACT TYPE',
+					reference : 'contractType',
 					margin : '7 0 0 0',
 					columns: 2,
 					vertical: true,
 					items: [{				    	 
 				    	 boxLabel: 'UNION',
 				    	 name: 'contractType',
-				    	 inputValue: '1'
+				    	 inputValue: 'UNION'
 				    }, {
 				    	boxLabel: 'NON-UNION',
 				    	name: 'contractType',
-				    	inputValue: '0'
+				    	inputValue: 'NON-UNION'
 				    }]
 				}, {
 					xtype : 'displayfield',
@@ -223,7 +224,8 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					defaults : {
 						margin : '15 0 0 0',
 						labelWidth : 170,
-						width: 265
+						width: 265,
+						readOnly : true
 					},
 					items : [{
 						xtype : 'textfield',
@@ -245,7 +247,8 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					defaults : {
 						margin : '5 0 0 0',
 						labelWidth : 170,
-						width: 265
+						width: 265,
+						readOnly : true
 					},
 					items : [{
 						xtype : 'textfield',

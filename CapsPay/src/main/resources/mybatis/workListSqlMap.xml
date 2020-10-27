@@ -61,7 +61,7 @@
 		ORDER BY proj.proj_name;
     </select>
     
-     <select id="getBatchCoverSheetDataByBatchId" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BatchCoverSheetDto">
+    <select id="getBatchCoverSheetDataByBatchId" parameterType="java.util.Map" resultType="com.capspay.dto.eor.BatchCoverSheetDto">
     	EXEC CapsPay.rp_batch_cover_sheet #{batchId}, #{updatedBy}
     </select>
     
@@ -76,6 +76,7 @@
 		       Is_Checks_Return_To_Coordinator = #{isChecksReturnToCoordinator},
 		       Is_Check_Copies = #{isCheckCopies},
 		       Is_Invoice_Only = #{isInvoiceOnly},
+		       Cover_Sheet_Contract_Type = #{contractType},
 		       Batch_Cover_Sheet_Updated_By = #{updateUser}
 		WHERE  Batch_Id = #{batchId}
 		       AND Is_Deleted = 0;

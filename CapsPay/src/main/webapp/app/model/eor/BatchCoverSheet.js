@@ -25,7 +25,7 @@ Ext.define('CapsPay.model.eor.BatchCoverSheet', {
 		name : 'projectName',
 		type : 'string'
 	}, {
-		name : 'clientProductionJobNumberId',
+		name : 'jobNumber',
 		type : 'string'
 	}, {
 		name : 'officeName',
