@@ -3538,47 +3538,48 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	
 	checkBatchProcessed : function(invoiceGroupId){
 		var me = this;
-		var data =Helper.getInvoicesStatus(invoiceGroupId);
-	
-		if(invoiceGroupId){
-			for(var j=0; j < data.length; j++) {
-				var invoiceStatus = data[j].status;
-				var invoiceGrpId = data[j].invoiceGroupId;
-				if(invoiceStatus.toUpperCase().indexOf('PROCESSED') != -1 || 
-						invoiceStatus.toUpperCase().indexOf('ERRORED') != -1){
-					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-					if (timecardView != undefined) {
-						var timecardController = timecardView.getController();
-						timecardController.getTimecardList();
-						// Ext.MessageBox.hide();
-						timecardController.setButtonsDisabled();
-					}
-					//Refreshing worklist data
-					var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-					if (workListView != undefined) {
-						var workListController = workListView.getController();
-						if (workListController.getStore('workListDetails').getCount() > 0) {
-							var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
-							if (wlIndex >= 0) {
-								workListController.onRefreshBtnClick();
+		try {
+			var data =Helper.getInvoicesStatus(invoiceGroupId);
+			if(invoiceGroupId){
+				for(var j=0; j < data.length; j++) {
+					var invoiceStatus = data[j].status;
+					var invoiceGrpId = data[j].invoiceGroupId;
+					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') != -1 || 
+							invoiceStatus.toUpperCase().indexOf('ERRORED') != -1){
+						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+						if (timecardView != undefined) {
+							var timecardController = timecardView.getController();
+							timecardController.getTimecardList();
+							// Ext.MessageBox.hide();
+							timecardController.setButtonsDisabled();
+						}
+						//Refreshing worklist data
+						var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
+						if (workListView != undefined) {
+							var workListController = workListView.getController();
+							if (workListController.getStore('workListDetails').getCount() > 0) {
+								var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
+								if (wlIndex >= 0) {
+									workListController.onRefreshBtnClick();
+								}
 							}
 						}
+						Ext.Msg.show({
+							title : 'Info',
+							msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
+							icon : null,
+							buttons : Ext.Msg.OK
+						});
+						me.triggerStatus = true;
+						return;
 					}
-					if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined) {
-						if( Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype != 'main-eor-preinvoiceaudit')
-						 Ext.Msg.show({
-								title : 'Info',
-								msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
-								icon : Ext.Msg.INFO,
-								buttons : Ext.Msg.OK
-							});
-						    me.triggerStatus = true;
-					}
-				   
-					return;
 				}
 			}
+		} catch (e) {
+			console.log("Error occurred while running tc trigger");
 		}
+		
+		
 		setTimeout(function() {
 			me.checkBatchProcessed(invoiceGroupId);
 		}, 10000);

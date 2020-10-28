@@ -1168,9 +1168,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				invoiceStore.commit();
 			}
 			
-			if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+			//if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
 				Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
-			}
+			//}
 			me.enableDisablebuttons(null);
 			Ext.Ajax.request({
 				url : 'gtnController/printChecks',
@@ -1193,7 +1193,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
 								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-									msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
+									//msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
 								} else {
 									msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								}
@@ -1793,71 +1793,94 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     checkInvoicesProcessed : function(){
 		var me = this;
 		var preInvoiceStore = me.getStore('invoiceList');
-		var preInvoiceAuditList ="";
-		if(preInvoiceStore) {
-			for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
-				var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-				if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 
-						|| invoiceStatus.toUpperCase() == 'RUNNING' 
-							|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1){
-					if(preInvoiceAuditList == ""){
-						preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-					} else {
-						preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-					}
-				}
-			}
-		}
-		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
-			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
-			var store = me.getStore('invoiceList');
-			var processedInvoices = "";
-			for(var j=0; j < data.length; j++) {
-				var invoiceStatus = data[j].status;
-				var invoiceGrpId = data[j].invoiceGroupId;
-				var ddEffectiveDate = data[j].ddEffectiveDate;
-				var index = store.findExact('invoiceGroupId', invoiceGrpId);
-				if(index >= 0) {
-					var selectRecord = store.getAt(index);
-					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
-					if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1){
-						store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
-						var invoice = Ext.create('CapsPay.model.eor.Invoice');
-						
-						var invStore = me.fetchInvoiceTotalData(invoiceGrpId);
-						if(invStore.data && invStore.data.length > 0) {
-							Ext.apply(invoice.data, invStore.data[0]);
-							store.removeAt(index);
-							var dueDate = Ext.util.Format.date(new Date(invoice.data.dueDate), Helper.getDefaultDateFormat());
-	                        invoice.data.dueDate=dueDate;
-							store.insert(index, invoice);
-						}
-					}
-					store.getAt(index).commit();
-					
-					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
-					   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
-						if(processedInvoices == ""){
-							processedInvoices = processedInvoices + invoiceGrpId;
+		try {
+			var preInvoiceAuditList ="";
+			if(preInvoiceStore) {
+				for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
+					var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
+					if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 
+							|| invoiceStatus.toUpperCase() == 'RUNNING' 
+								|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1){
+						if(preInvoiceAuditList == ""){
+							preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
 						} else {
-							processedInvoices = processedInvoices + "," + invoiceGrpId;
-						}
-						me.enableDisbleAfterTriggerFinish();
-						if(selectRecord.getData() && selectRecord.getData() != null && selectRecord.getData().batchList){
-							me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
+							preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
 						}
 					}
 				}
 			}
-			if(processedInvoices != ""){
-				Ext.Msg.show({
-					title : 'Info',
-					msg : 'Process completed for invoice(es) : '+ processedInvoices,
-					icon : Ext.Msg.INFO,
-					buttons : Ext.Msg.OK
-				});
+			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
+				var data =Helper.getInvoicesStatus(preInvoiceAuditList);
+				var store = me.getStore('invoiceList');
+				var processedInvoices = "";
+				var msg = "";
+				var count = 0;
+				var copies = 0;
+				var msg = "";
+				var lastCheck = null;
+				var firstCheck = null;
+				var totalNetAmount = null;
+				for(var j=0; j < data.length; j++) {
+					var invoiceStatus = data[j].status;
+					var invoiceGrpId = data[j].invoiceGroupId;
+					var ddEffectiveDate = data[j].ddEffectiveDate;
+					var index = store.findExact('invoiceGroupId', invoiceGrpId);
+					if(index >= 0) {
+						var selectRecord = store.getAt(index);
+						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+						if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1){
+							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
+							var invoice = Ext.create('CapsPay.model.eor.Invoice');
+							
+							var invStore = me.fetchInvoiceTotalData(invoiceGrpId);
+							if(invStore.data && invStore.data.length > 0) {
+								Ext.apply(invoice.data, invStore.data[0]);
+								store.removeAt(index);
+								var dueDate = Ext.util.Format.date(new Date(invoice.data.dueDate), Helper.getDefaultDateFormat());
+		                        invoice.data.dueDate=dueDate;
+								store.insert(index, invoice);
+								msg += 'Check Print has been submitted for ' + invoice.data.checksCount + ' Check(s): ' + invoice.data.fromCheckNumber + ' through ' + invoice.data.toCheckNumber + ' for Invoice Group #' + invoiceGrpId + '.<br/>';
+								
+								count += invoice.data.checksCount;
+								copies = copies+1;
+								totalNetAmount += invoice.data.netAmount;
+								if(firstCheck == null){
+									firstCheck = invoice.data.fromCheckNumber;
+								}
+								lastCheck = invoice.data.toCheckNumber;
+							}
+							
+						}
+						store.getAt(index).commit();
+						
+						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
+						   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
+							if(processedInvoices == ""){
+								processedInvoices = processedInvoices + invoiceGrpId;
+							} else {
+								processedInvoices = processedInvoices + "," + invoiceGrpId;
+							}
+							me.enableDisbleAfterTriggerFinish();
+							if(selectRecord.getData() && selectRecord.getData() != null && selectRecord.getData().batchList){
+								me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
+							}
+						}
+					}
+				}
+				
+				if(msg != "" && msg.length > 0){
+					msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
+					Ext.Msg.show({
+						title : 'Printing',
+						msg : msg,
+						buttons : Ext.Msg.OK,
+					});
+				}
 			}
+		} catch (e) {
+			console.log("Error occurred while running inv trigger");
 		}
+		
 		setTimeout(function() {
 			me.checkInvoicesProcessed();
 		}, 10000);
