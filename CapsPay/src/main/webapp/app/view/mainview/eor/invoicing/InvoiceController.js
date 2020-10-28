@@ -1213,30 +1213,31 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								msg = 'Check Print will processed for Invoice Group #' + result[0].invoiceGroupId + '';
 							}
 						}
-						
-						Ext.Msg.show({
-							title : 'Printing',
-							msg : msg,
-							buttons : Ext.Msg.OK,
-							fn : function(btn) {
-								if (btn === 'ok') {
-									// timeCard will Refresh
-									if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
-										me.onRefreshBtnClick();
+						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+							Ext.Msg.show({
+								title : 'Printing',
+								msg : msg,
+								buttons : Ext.Msg.OK,
+								fn : function(btn) {
+									if (btn === 'ok') {
+										// timeCard will Refresh
+										if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+											me.onRefreshBtnClick();
+										}
+										var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+										if (timecardView != undefined) {
+											var timecardController = timecardView.getController();
+											timecardController.getTimecardList();
+											Ext.MessageBox.hide();
+											timecardController.setButtonsDisabled();
+										}
+									} else {
+										return;
 									}
-									var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-									if (timecardView != undefined) {
-										var timecardController = timecardView.getController();
-										timecardController.getTimecardList();
-										Ext.MessageBox.hide();
-										timecardController.setButtonsDisabled();
-									}
-								} else {
-									return;
 								}
-							}
-						
-						})
+
+							})
+						}
 					} catch (ex) {
 						// Hide the progress bar upon success of operation
 						Ext.MessageBox.hide();
@@ -1820,6 +1821,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var lastCheck = null;
 				var firstCheck = null;
 				var totalNetAmount = null;
+				var statusInvoice = "";
 				for(var j=0; j < data.length; j++) {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
@@ -1855,10 +1857,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 						   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
-							if(processedInvoices == ""){
-								processedInvoices = processedInvoices + invoiceGrpId;
-							} else {
-								processedInvoices = processedInvoices + "," + invoiceGrpId;
+							if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1){
+								msg = 'Check Print will processed for Invoice Group #' + invoiceGrpId + '';
+								statusInvoice="ERRORED";
 							}
 							me.enableDisbleAfterTriggerFinish();
 							if(selectRecord.getData() && selectRecord.getData() != null && selectRecord.getData().batchList){
@@ -1869,7 +1870,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				
 				if(msg != "" && msg.length > 0){
-					msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
+					if(statusInvoice == "") {
+						msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
+					}
 					Ext.Msg.show({
 						title : 'Printing',
 						msg : msg,

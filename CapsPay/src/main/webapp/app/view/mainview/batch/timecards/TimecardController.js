@@ -3564,12 +3564,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								}
 							}
 						}
-						Ext.Msg.show({
-							title : 'Info',
-							msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
-							icon : null,
-							buttons : Ext.Msg.OK
-						});
+						if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined) {
+							if( Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype != 'main-eor-invoice')
+							{
+								Ext.Msg.show({
+									title : 'Info',
+									msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
+									icon : null,
+									buttons : Ext.Msg.OK
+								});			
+							}
+						}
+						
 						me.triggerStatus = true;
 						return;
 					}
