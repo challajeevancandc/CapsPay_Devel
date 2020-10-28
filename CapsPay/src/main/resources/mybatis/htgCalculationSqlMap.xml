@@ -1385,7 +1385,6 @@
 		                                                                    AND sohh.is_deleted = 0
 		                                                                    AND soh.is_active = 1
 		                                                                    AND soh.is_deleted = 0
-		WHERE    sohh.Work_State=#{locationCode} 
 	    JOIN CapsPay.Su_Location loc WITH(NOLOCK) ON loc.Loc_Code=sohh.Work_State 
 	    											 AND loc.Is_Deleted=0
 	    											 AND loc.Loc_Code IS NOT NULL
