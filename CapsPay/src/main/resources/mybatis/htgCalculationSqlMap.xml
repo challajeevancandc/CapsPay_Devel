@@ -1355,7 +1355,6 @@
 		                                                      AND t6.effective_date <= #{effectiveDate})
 		                    AND hmw.effective_date = (SELECT MAX(t7.effective_date)
 		                                              FROM   Capspay.Hg_State_Min_Wage t7
-		                                              WHERE  t7.State_Code = sohh.Work_State
 		                                              WHERE  t7.State_Code = loc.Loc_State
 		                                                     AND t7.is_deleted = 0
 		                                                     AND t7.effective_date <= #{effectiveDate})
