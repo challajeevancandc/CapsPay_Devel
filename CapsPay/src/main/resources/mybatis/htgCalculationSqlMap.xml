@@ -1299,7 +1299,7 @@
 				 AND    Created_By = #{updateUser};
     </update>
     
-    <select id="getSohRuleByContract" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgSohRule">
+   <select id="getSohRuleByContract" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgSohRule">
 		  SELECT TOP(1) soh.spread_of_hours_rule_id AS sohRuleId,
               soh.soh_rule_name AS ruleName,
               soh.description AS description,
@@ -1343,9 +1343,12 @@
 		                                                                                 AND soh.is_active = 1
 		                                                                                 AND soh.is_deleted = 0            
 		             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.State_Code = sohh.Work_State
+		             JOIN  CapsPay.Su_Location loc WITH(NOLOCK) ON loc.Loc_Code = sohh.Work_State AND loc.Is_Deleted=0															           
+		             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.State_Code = loc.Loc_State
 		                                                                   AND hmw.is_deleted = 0
 		                                                                   AND hmw.Location_Id IS NULL
 		             WHERE  sohh.Work_State = #{locationCode}
+		             WHERE  loc.Loc_State = #{locationCode}
 		               <![CDATA[
 		                    AND sohh.effective_date = (SELECT MAX(t6.effective_date)
 		                                               FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
@@ -1354,6 +1357,7 @@
 		                                                      AND t6.effective_date <= #{effectiveDate})
 		                    AND hmw.effective_date = (SELECT MAX(t7.effective_date)
 		                                              FROM   Capspay.Hg_State_Min_Wage t7
+		                                              WHERE  t7.State_Code = sohh.Work_State
 		                                              WHERE  t7.State_Code = loc.Loc_State
 		                                                     AND t7.is_deleted = 0
 		                                                     AND t7.effective_date <= #{effectiveDate})
@@ -1385,6 +1389,11 @@
 		                                                                    AND soh.is_active = 1
 		                                                                    AND soh.is_deleted = 0
 		WHERE    sohh.Work_State=#{locationCode} 
+	    JOIN CapsPay.Su_Location loc WITH(NOLOCK) ON loc.Loc_Code=sohh.Work_State 
+	    											 AND loc.Is_Deleted=0
+	    											 AND loc.Loc_Code IS NOT NULL
+		WHERE    loc.Loc_State=#{locationCode}
+	
 		  <![CDATA[
 					AND sohh.effective_date = (SELECT MAX(t6.effective_date)
 		                              FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6

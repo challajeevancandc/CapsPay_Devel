@@ -3457,7 +3457,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				locationId = tch.getLocationId();
 				workState = tch.getWorkState();
 			}
-			
+			if(workState != null && workState.contains("-")) {
+				workState = workState.split("-")[0];
+			}
 			params.put("locationId", locationId);
 			params.put("locationCode", workState);
 			
