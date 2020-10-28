@@ -88,6 +88,7 @@ ECAD DATE NULL,
 [Is_Check_Copies] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Check_Copies] DEFAULT ((0)),
 [Is_Invoice_Only] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Invoice_Only] DEFAULT ((0)),
 [Cover_Sheet_Contract_Type] [VARCHAR] (10) NULL,
+[Is_Mail_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Mail_Checks] DEFAULT ((0)),
 [Batch_Cover_Sheet_Updated_By] [int] NULL
 ) ON [PRIMARY]
 GO

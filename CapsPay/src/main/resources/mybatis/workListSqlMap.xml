@@ -77,6 +77,7 @@
 		       Is_Check_Copies = #{isCheckCopies},
 		       Is_Invoice_Only = #{isInvoiceOnly},
 		       Cover_Sheet_Contract_Type = #{contractType},
+		       Is_Mail_Checks = #{isMailChecks},
 		       Batch_Cover_Sheet_Updated_By = #{updateUser}
 		WHERE  Batch_Id = #{batchId}
 		       AND Is_Deleted = 0;

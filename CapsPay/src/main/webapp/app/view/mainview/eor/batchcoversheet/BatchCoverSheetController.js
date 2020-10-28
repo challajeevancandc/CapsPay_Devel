@@ -66,6 +66,9 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetController'
 					me.lookupReference('batchCoverSheetSaveBtn').enable();
 					me.lookupReference('batchCoverSheetRefreshBtn').enable();
 					me.lookupReference('batchCoverSheetGenerateReportBtn').enable();
+				} else {
+					Helper.showMessage("Search completed", "You have enter Invalid Batch #", null, Ext.MessageBox.ERROR);
+					return;
 				}
 			}
 		});

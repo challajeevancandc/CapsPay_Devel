@@ -344,6 +344,10 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				    	boxLabel: 'MAIL',
 				    	name: 'checkDelivery',
 				    	inputValue: 'MAIL'
+				    }, {
+				    	boxLabel: 'OTHER',
+				    	name: 'checkDelivery',
+				    	inputValue: 'OTHER'
 				    }]
 				}, {
 					fieldLabel: 'INVOICE DELIVERY',
@@ -364,6 +368,10 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				    	boxLabel: 'EGNYTE',
 				    	name: 'invoiceDelivery',
 				    	inputValue: 'EGNYTE'
+				    }, {
+				    	boxLabel: 'OTHER',
+				    	name: 'invoiceDelivery',
+				    	inputValue: 'OTHER'
 				    }]
 				}]
 			}]
@@ -443,6 +451,10 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				    	 name: 'usesSoftware',
 				    	 inputValue: '2'
 				    }, {
+				    	boxLabel: 'BOTH',
+				    	name: 'usesSoftware',
+				    	inputValue: '3'
+				    }, {
 				    	boxLabel: 'CAPSPAY',
 				    	name: 'usesSoftware',
 				    	inputValue: '1'
@@ -501,7 +513,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				pack : 'start'
 			},
 			defaults : {
-				xtype : 'textfield',
+				xtype : 'textarea',
 				labelWidth : 150,
 				labelStyle: 'font-weight: bold;',
 				width : 725,
@@ -540,7 +552,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 				vtype : 'alphaNemericWithSpecialChar', 
 				name : 'findApprovalIsFrom'
 			}, {
-				fieldLabel: 'INVOICE GOES TO',
+				fieldLabel: 'INVOICES GO TO',
 				maxLength : 500,
 				vtype : 'alphaNemericWithSpecialChar', 
 				name : 'invoiceIsSentTo'
