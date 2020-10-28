@@ -1342,12 +1342,10 @@
 		                                                                                 AND sohh.is_deleted = 0
 		                                                                                 AND soh.is_active = 1
 		                                                                                 AND soh.is_deleted = 0            
-		             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.State_Code = sohh.Work_State
 		             JOIN  CapsPay.Su_Location loc WITH(NOLOCK) ON loc.Loc_Code = sohh.Work_State AND loc.Is_Deleted=0															           
 		             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.State_Code = loc.Loc_State
 		                                                                   AND hmw.is_deleted = 0
 		                                                                   AND hmw.Location_Id IS NULL
-		             WHERE  sohh.Work_State = #{locationCode}
 		             WHERE  loc.Loc_State = #{locationCode}
 		               <![CDATA[
 		                    AND sohh.effective_date = (SELECT MAX(t6.effective_date)
