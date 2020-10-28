@@ -65,16 +65,13 @@ AS
                         END AS payrollSource,
                         contType.Contract_Type AS projectType,
                         pb.Cover_Sheet_Contract_Type AS contractType,
-                        CONCAT(ISNULL(SUBSTRING(masterFiledBy.Last_Name,1,1), ''),'',
-                            ISNULL(SUBSTRING(masterFiledBy.First_Name,1,1), '')) AS masterfiledUpdatedUser,
+                        masterFiledBy.User_Id AS masterfiledUpdatedUser,
                         tcnemplCount.corpCount AS numberOfCorp,
-                        CONCAT(ISNULL(SUBSTRING(checkedKeyed.Last_Name,1,1), ''),'',
-                            ISNULL(SUBSTRING(checkedKeyed.First_Name,1,1), '')) AS keyedUpdatedUser,
+                        checkedKeyed.User_Id AS keyedUpdatedUser,
                         tcnemplCount.tcCount AS numberOfTimecards,
                         loc.Loc_Code city,
                         loc.Loc_State AS state,
-                        CONCAT(ISNULL(SUBSTRING(QCQAUpdatedBy.Last_Name,1,1), ''),'',
-                            ISNULL(SUBSTRING(QCQAUpdatedBy.First_Name,1,1), '')) AS qcqaUpdatedUser,
+                        QCQAUpdatedBy.User_Id AS qcqaUpdatedUser,
                         pb.WC_Type AS wcType,
                         pb.Duplicate_Check AS duplicateCheck,
                         cp.Client_Contacts AS clientContacts,
@@ -142,7 +139,7 @@ AS
                INNER JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Invoice_Office_Id
                                                    AND ofc.Is_Deleted = 0
                LEFT JOIN CapsPay.Sys_Security_User masterFiledBy ON masterFiledBy.Security_User_Id = pb.Master_Filed_Updated_By
-               LEFT JOIN CapsPay.Sys_Security_User checkedKeyed ON checkedKeyed.Security_User_Id = pb.Is_Checked_Keyed
+               LEFT JOIN CapsPay.Sys_Security_User checkedKeyed ON checkedKeyed.Security_User_Id = pb.Checked_Keyed_Updated_By
                INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = pb.Location_Id
                LEFT JOIN CapsPay.Cl_Client_Protocol cp ON cp.Client_Id = cl.Client_Id
                LEFT JOIN CapsPay.Sys_Security_User QCQAUpdatedBy ON QCQAUpdatedBy.Security_User_Id = pb.QC_QA_Updated_By
