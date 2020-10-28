@@ -90,16 +90,16 @@ AS
                                  COALESCE(tcg.hourly_pay_rate, tcd.hourly_pay_rate, tch.hourly_pay_rate) AS Hourly_pay_rate,
                                  ISNULL(tcg.work_start_date, tcd.g_date) AS Work_start_date,
                                  tcg.work_state,
-                                 ISNULL(tcga.tk1_val, tcg.tk1_val) AS tk1_val,
-                                 ISNULL(tcga.tk2_val, tcg.tk2_val) AS tk2_val,
-                                 ISNULL(tcga.tk3_val, tcg.tk3_val) AS tk3_val,
-                                 ISNULL(tcga.tk4_val, tcg.tk4_val) AS tk4_val,
-                                 ISNULL(tcga.tk5_val, tcg.tk5_val) AS tk5_val,
-                                 ISNULL(tcga.tk6_val, tcg.tk6_val) AS tk6_val,
-                                 ISNULL(tcga.tk7_val, tcg.tk7_val) AS tk7_val,
-                                 ISNULL(tcga.tk8_val, tcg.tk8_val) AS tk8_val,
-                                 ISNULL(tcga.tk9_val, tcg.tk9_val) AS tk9_val,
-                                 ISNULL(tcga.tk10_val, tcg.tk10_val) AS tk10_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk1_Val,NULL), tcga.tk1_val, tcg.tk1_val) AS tk1_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk2_Val,NULL), tcga.tk2_val, tcg.tk2_val) AS tk2_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk3_Val,NULL), tcga.tk3_val, tcg.tk3_val) AS tk3_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk4_Val,NULL), tcga.tk4_val, tcg.tk4_val) AS tk4_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk5_Val,NULL), tcga.tk5_val, tcg.tk5_val) AS tk5_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk6_Val,NULL), tcga.tk6_val, tcg.tk6_val) AS tk6_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk7_Val,NULL), tcga.tk7_val, tcg.tk7_val) AS tk7_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk8_Val,NULL), tcga.tk8_val, tcg.tk8_val) AS tk8_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk9_Val,NULL), tcga.tk9_val, tcg.tk9_val) AS tk9_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk10_Val,NULL),tcga.tk10_val, tcg.tk10_val) AS tk10_val,
                                  tcg.pay_type_code AS Pay_type_code,
                                  tcg.pay_type,
                                  ISNULL(tcga.Split_Units, tcg.g_mult) AS Multiplier,
@@ -151,6 +151,7 @@ AS
                                                               AND un.is_deleted = 0
                  LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND ps.is_deleted = 0
+			     LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
                  WHERE           tch.is_deleted = 0
                                  AND tcg.is_compable = 1
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
@@ -167,16 +168,16 @@ AS
                                  tch.hourly_pay_rate AS Hourly_pay_rate,
                                  tce.expense_date AS Work_start_date,
                                  loc.loc_state AS Work_state,
-                                 ISNULL(tcea.tk1_val, tce.tk1_val) AS tk1_val,
-                                 ISNULL(tcea.tk2_val, tce.tk2_val) AS tk2_val,
-                                 ISNULL(tcea.tk3_val, tce.tk3_val) AS tk3_val,
-                                 ISNULL(tcea.tk4_val, tce.tk4_val) AS tk4_val,
-                                 ISNULL(tcea.tk5_val, tce.tk5_val) AS tk5_val,
-                                 ISNULL(tcea.tk6_val, tce.tk6_val) AS tk6_val,
-                                 ISNULL(tcea.tk7_val, tce.tk7_val) AS tk7_val,
-                                 ISNULL(tcea.tk8_val, tce.tk8_val) AS tk8_val,
-                                 ISNULL(tcea.tk9_val, tce.tk9_val) AS tk9_val,
-                                 ISNULL(tcea.tk10_val, tce.tk10_val) AS tk10_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk1_Val,NULL), tcea.tk1_val, tce.tk1_val) AS tk1_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk2_Val,NULL), tcea.tk2_val, tce.tk2_val) AS tk2_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk3_Val,NULL), tcea.tk3_val, tce.tk3_val) AS tk3_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk4_Val,NULL), tcea.tk4_val, tce.tk4_val) AS tk4_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk5_Val,NULL), tcea.tk5_val, tce.tk5_val) AS tk5_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk6_Val,NULL), tcea.tk6_val, tce.tk6_val) AS tk6_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk7_Val,NULL), tcea.tk7_val, tce.tk7_val) AS tk7_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk8_Val,NULL), tcea.tk8_val, tce.tk8_val) AS tk8_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk9_Val,NULL), tcea.tk9_val, tce.tk9_val) AS tk9_val,
+                                 COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk10_Val,NULL),tcea.tk10_val, tce.tk10_val) AS tk10_val,
                                  exp_def.expense_code AS Pay_type_code,
                                  exp_def.am_pay_code AS Pay_type,
                                  ISNULL(tcea.Split_Units, 100) AS Multiplier,
@@ -226,7 +227,8 @@ AS
                                                                           AND exp_def.is_deleted = 0
                  LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                             AND ps.is_deleted = 0
-                 WHERE           tch.is_deleted = 0
+                 LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
+				 WHERE           tch.is_deleted = 0
                                  AND tce.is_compable = 1
                                  AND ig.invoice_group_id = @P_Invoice_Group_Id
                                  AND ISNULL(tch.timecard_type_id, 0) != 5
@@ -242,16 +244,16 @@ AS
                                   tch.hourly_pay_rate AS Hourly_pay_rate,
                                   tco.other_pay_date AS Work_start_date,
                                   loc.loc_state AS Work_state,
-                                  tco.tk1_val,
-                                  tco.tk2_val,
-                                  tco.tk3_val,
-                                  tco.tk4_val,
-                                  tco.tk5_val,
-                                  tco.tk6_val,
-                                  tco.tk7_val,
-                                  tco.tk8_val,
-                                  tco.tk9_val,
-                                  tco.tk10_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk1_Val,NULL), tco.tk1_val) AS tk1_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk2_Val,NULL), tco.tk2_val) AS tk2_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk3_Val,NULL), tco.tk3_val) AS tk3_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk4_Val,NULL), tco.tk4_val) AS tk4_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk5_Val,NULL), tco.tk5_val) AS tk5_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk6_Val,NULL), tco.tk6_val) AS tk6_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk7_Val,NULL), tco.tk7_val) AS tk7_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk8_Val,NULL), tco.tk8_val) AS tk8_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk9_Val,NULL), tco.tk9_val) AS tk9_val,
+                                  COALESCE(IIF(tch.Timecard_Type_Id=4,tch_tk.Tk10_Val,NULL),tco.tk10_val) AS tk10_val,
                                   other_pay_def.other_pay_code AS Pay_type_code,
                                   other_pay_def.am_pay_code AS Pay_type,
                                   100 AS Multiplier,
@@ -299,7 +301,8 @@ AS
                                                                                    AND other_pay_def.is_deleted = 0
                   LEFT OUTER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                                              AND ps.is_deleted = 0
-                  WHERE           tch.is_deleted = 0
+                  LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ON tch_tk.Timecard_Header_Id = tch.Timecard_Header_Id AND tch_tk.Is_Deleted=0
+				  WHERE           tch.is_deleted = 0
                                   AND tco.is_compable = 1
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND ISNULL(tch.timecard_type_id, 0) != 5
