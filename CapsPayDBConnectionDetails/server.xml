@@ -100,7 +100,7 @@
                 name="jdbc/capspaySubmitReport"
                 password="password3"
                 type="javax.sql.DataSource"
-                url="jdbc:jtds:sqlserver://rptDBServerName;instance=Capspay;DatabaseName=dbName"
+                url="jdbc:jtds:sqlserver://DBRPTServerName;instance=Capspay;DatabaseName=dbName"
                 username="username3"              
                 defaultTransactionIsolation="READ_UNCOMMITTED"
                 factory="org.apache.tomcat.jdbc.pool.DataSourceFactory"
