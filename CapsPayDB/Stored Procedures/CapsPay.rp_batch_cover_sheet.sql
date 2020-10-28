@@ -42,18 +42,17 @@ AS
 				 AND tch.Batch_Id = @P_Batch_Id
 			 GROUP  BY tch.Batch_Id )
         SELECT DISTINCT pb.Batch_Id AS batchId,
-                        pb.Work_Start_Date AS workStartDate,
+                         FORMAT(pb.Work_Start_Date, 'dd-MM-yyyy') AS workStartDate,
                         cl.Am_Customer_Num AS amCustomerNum,
                         CONCAT(ISNULL(coordinator.Last_Name, ''),' ',
                             ISNULL(coordinator.First_Name, '')) AS clientCoordinatorName,
                         COALESCE(proj.Credit_Terms, cl.Credit_Terms, '') AS creditTerms,
                         cl.Client_Name AS clientName,
-                        CONCAT(ISNULL(pbCreatedBy.Last_Name, ''),' ',
-                            ISNULL(pbCreatedBy.First_Name, '')) AS createdUser,
+                        pbCreatedBy.User_Id AS createdUser,
                         proj.Proj_Name AS projectName,
-                        FORMAT(pb.Arrival_Date_Time, 'dd/MM hh:mm') AS arrivalDate,
-                        pb.Client_Prod_Job_Num_Id AS clientProductionJobNumberId,
-                        FORMAT(pb.Due_Date, 'dd/MM hh:mm') AS dueDate,
+                        FORMAT(pb.Arrival_Date_Time, 'dd/MM/yyyy hh:mm') AS arrivalDate,
+                        proj.job_number AS jobNumber,
+                        FORMAT(pb.Due_Date, 'dd/MM/yyyy hh:mm') AS dueDate,
                         ofc.Process_Center_Name AS officeName,
                         pb.Runner AS runner,
                         CASE 
@@ -65,23 +64,23 @@ AS
 							'NON-EXTERNAL'
                         END AS payrollSource,
                         contType.Contract_Type AS projectType,
-                        --'' AS contractType,
-                        CONCAT(ISNULL(masterFiledBy.Last_Name, ''),' ',
-                            ISNULL(masterFiledBy.First_Name, '')) AS masterfiledUpdatedUser,
+                        pb.Cover_Sheet_Contract_Type AS contractType,
+                        CONCAT(ISNULL(SUBSTRING(masterFiledBy.Last_Name,1,1), ''),'',
+                            ISNULL(SUBSTRING(masterFiledBy.First_Name,1,1), '')) AS masterfiledUpdatedUser,
                         tcnemplCount.corpCount AS numberOfCorp,
-                        CONCAT(ISNULL(checkedKeyed.Last_Name, ''),' ',
-                            ISNULL(checkedKeyed.First_Name, '')) AS keyedUpdatedUser,
+                        CONCAT(ISNULL(SUBSTRING(checkedKeyed.Last_Name,1,1), ''),'',
+                            ISNULL(SUBSTRING(checkedKeyed.First_Name,1,1), '')) AS keyedUpdatedUser,
                         tcnemplCount.tcCount AS numberOfTimecards,
                         loc.Loc_Code city,
                         loc.Loc_State AS state,
-                        CONCAT(ISNULL(QCQAUpdatedBy.Last_Name, ''),' ',
-                            ISNULL(QCQAUpdatedBy.First_Name, '')) AS qcqaUpdatedUser,
-                        '' AS wcType,
+                        CONCAT(ISNULL(SUBSTRING(QCQAUpdatedBy.Last_Name,1,1), ''),'',
+                            ISNULL(SUBSTRING(QCQAUpdatedBy.First_Name,1,1), '')) AS qcqaUpdatedUser,
+                        pb.WC_Type AS wcType,
                         pb.Duplicate_Check AS duplicateCheck,
                         cp.Client_Contacts AS clientContacts,
-                        CONCAT(ISNULL(proj.Contact_Name, ''),' ',
-                            ISNULL(proj.Contact_Phone, ''),' ',
-                            ISNULL(proj.Contact_Email, '')) AS psuInfo,
+                        CONCAT(ISNULL(proj.Contact_Name, ''),', ',
+                            ISNULL(proj.Contact_Email, ''),', ',
+                            ISNULL(proj.Contact_Phone, '')) AS psuInfo,
                         cp.Check_Delivery AS checkDelivery,
                         cp.Invoice_Delivery AS invoiceDelivery,
                         cp.Is_Non_Union_Only AS isNonUnionOnly,
@@ -113,10 +112,15 @@ AS
 						ELSE 
 							'Other'
                         END AS officeAbbreviation,
-                        --0 AS isMailChecks,
+                        pb.Is_Mail_Checks AS isMailChecks,
                         pb.Is_Checks_Return_To_Coordinator AS isChecksReturnToCoordinator,
                         pb.Is_Check_Copies AS isCheckCopies,
-                        --0 AS isMailChecksExceptForTheseNames,
+						CASE 
+						WHEN cp.Description = '' THEN 
+							0
+						ELSE 
+							1
+						END AS isMailChecksExceptForTheseNames,
                         pb.Is_Invoice_Only AS isInvoiceOnly,
                         @V_Username AS UserName
         FROM   CapsPay.Pa_Batch pb
