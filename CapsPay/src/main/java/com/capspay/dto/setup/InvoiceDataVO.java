@@ -15,6 +15,8 @@ public class InvoiceDataVO {
 	
 	private String ddEffectiveDate;
 	
+	private Integer processState;
+	
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -39,5 +41,13 @@ public class InvoiceDataVO {
 	public void setDdEffectiveDate(String ddEffectiveDate) {
 		this.ddEffectiveDate = ddEffectiveDate;
 	}
-	
+
+	public Integer getProcessState() {
+		return processState;
+	}
+
+	public void setProcessState(Integer processState) {
+		this.processState = processState;
+	}
+
 }

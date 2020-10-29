@@ -283,7 +283,8 @@
 		SELECT Invoice_Group_Id AS invoiceGroupId,
 				iif(Is_checks_printed = 1, iif(Is_on_hold = 1, status
 		                               + '-cp(H)', status + '-cp'), status) AS status,
-		        Dd_Effective_Date AS ddEffectiveDate
+		        Dd_Effective_Date AS ddEffectiveDate,
+		        Process_Status AS processState
 				FROM   CapsPay.Pr_Invoice_Group
 				WHERE  invoice_group_id IN (${invoiceGroups})
 				       AND is_deleted = 0

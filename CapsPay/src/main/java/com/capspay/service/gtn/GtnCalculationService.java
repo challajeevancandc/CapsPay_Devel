@@ -139,5 +139,10 @@ public interface GtnCalculationService {
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 
 	boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId) throws Exception;
+
 	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceIds) throws Exception;
+
+
+	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
+
 }
