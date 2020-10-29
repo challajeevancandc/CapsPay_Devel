@@ -6,7 +6,6 @@
                             http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd">
 
 	<!-- AWS configuration -->
-	<import resource="aws-common-context.xml" />
 
 	<bean id="gtnSQSConsumer"
 		class="com.capspay.util.aws.GTNSQSConsumer"
