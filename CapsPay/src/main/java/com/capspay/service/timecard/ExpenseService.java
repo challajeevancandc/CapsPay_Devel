@@ -16,4 +16,6 @@ public interface ExpenseService {
 	public ExpenseDto updateTimecardHeaderExpenseTotals(ExpenseDto expenseDto) throws Exception;
 	
 	public BigDecimal getTotalGross(Long timecardHeaderId) throws Exception;
+
+	String checkExpenseDefinitionInUse(Integer expenseDefinitionId);
 }

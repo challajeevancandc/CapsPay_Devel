@@ -55,6 +55,12 @@ public class ExpenseController extends ErrorHandlingController  {
 		logger.info("ExpenseController -> saveOrUpdateExpense");
 		try {
 			expenseDto = encodeClass(ExpenseDto.class, expenseDto);
+			if(expenseDto.getExpenseDefinitionId() != null && expenseDto.getDeleted() == 0) {
+				String expenceDefString = expenseService.checkExpenseDefinitionInUse(expenseDto.getExpenseDefinitionId());
+				if(expenceDefString != null) {
+					throw new Exception("You can not update this expense, because it is inactive");
+				}
+			}
 			expenseDto = expenseService.saveOrUpdateExpense(expenseDto);
 			expenseDto = expenseService.updateTimecardHeaderExpenseTotals(expenseDto);
 			return expenseDto;

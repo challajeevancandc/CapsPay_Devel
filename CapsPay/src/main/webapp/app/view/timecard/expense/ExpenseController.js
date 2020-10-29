@@ -50,8 +50,9 @@ Ext.define('CapsPay.view.timecard.expense.ExpenseController', {
 	onExpenseRecordSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
 		if (selectedRecord != undefined) {
-			if(selectedRecord.isActive == 1){
+			if(selectedRecord.getData().isActive == 1){
 				me.lookupReference('expenseReadOnlyCombo').hide();
+				me.lookupReference('expenseCombo').show();
 			} else {
 				me.lookupReference('expenseCombo').hide();
 				me.lookupReference('expenseReadOnlyCombo').show();
