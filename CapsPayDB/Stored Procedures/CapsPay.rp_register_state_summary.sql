@@ -112,12 +112,8 @@ AS
 
       CREATE TABLE #tmpkeys
         (
-           pay_sheet_id       BIGINT,
-           timecard_header_id BIGINT
+           pay_sheet_id       BIGINT
         )
-
-      CREATE INDEX Ix_#tmpkeys_timecard_header_id
-        ON #tmpkeys(timecard_header_id)
 
       CREATE TABLE #tmp_gross_lines
         (
@@ -316,11 +312,9 @@ AS
             WHERE  gl.invoice_group_id = @P_Invoice_Group_From
 
             INSERT INTO #tmpkeys
-                        (pay_sheet_id,
-                         timecard_header_id)
+                        (pay_sheet_id)
             SELECT DISTINCT
-                   pay_sheet_id,
-                   timecard_header_id
+                   pay_sheet_id
             FROM   #tmp_gross_lines
         END
       ELSE IF (@P_Is_Gtn_Process = 0)
@@ -328,10 +322,8 @@ AS
             --pay sheets for given parameters
             INSERT INTO #tmpkeys
             SELECT DISTINCT
-                   pay_sheet_id,
-                   a.timecard_header_id
-            FROM   (SELECT     Ps.pay_sheet_id,
-                               tch.timecard_header_id
+                   pay_sheet_id
+            FROM   (SELECT     Ps.pay_sheet_id
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                          AND Inv.is_deleted = 0
@@ -398,8 +390,7 @@ AS
 								    OR (tcg.Contract_Id IN (SELECT contract_id
                                 							FROM   #tmp_contract_id)))
                     UNION
-                    SELECT     Ps.pay_sheet_id,
-                               tch.timecard_header_id
+                    SELECT     Ps.pay_sheet_id
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                          AND Inv.is_deleted = 0
@@ -466,8 +457,7 @@ AS
 								    OR (tch.Contract_Id IN (SELECT contract_id
                                 							FROM   #tmp_contract_id)))
                     UNION
-                    SELECT     Ps.pay_sheet_id,
-                               tch.timecard_header_id
+                    SELECT     Ps.pay_sheet_id
                     FROM       Capspay.Pr_Invoice_Group ig
                     INNER JOIN Capspay.Pr_Invoice inv ON Ig.invoice_group_id = Inv.invoice_group_id
                                                          AND Inv.is_deleted = 0
@@ -553,7 +543,7 @@ AS
                                     isnull(tcg.work_end_date, tcd.g_date) AS Work_End_Date,
                                     un_local.union_local_id
                     FROM            Capspay.Tc_Timecard_Header tch
-                    INNER JOIN      #tmpkeys ON #tmpkeys.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
                     INNER JOIN      Capspay.Tc_Timecard_Day tcd ON Tcd.timecard_header_id = Tch.timecard_header_id
                                                                    AND Tcd.is_deleted = 0
                     INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
@@ -597,7 +587,7 @@ AS
                                     tcg.work_end_date AS Work_End_Date,
                                     un_local.union_local_id
                     FROM            Capspay.Tc_Timecard_Header tch
-                    INNER JOIN      #tmpkeys ON #tmpkeys.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
                     INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON Tcg.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tcg.is_deleted = 0
                     INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = COALESCE(Tcg.occupation_id, Tch.occupation_id)
@@ -639,7 +629,7 @@ AS
                                     Tce.expense_date AS Work_end_date,
                                     un_local.union_local_id
                     FROM            Capspay.Tc_Timecard_Header tch
-                    INNER JOIN      #tmpkeys ON #tmpkeys.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
                     INNER JOIN      Capspay.Tc_Expense tce ON Tce.timecard_header_id = Tch.timecard_header_id
                                                               AND Tce.is_deleted = 0
                     INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
@@ -681,7 +671,7 @@ AS
                                     Tco.other_pay_date AS Work_end_date,
                                     un_local.union_local_id
                     FROM            Capspay.Tc_Timecard_Header tch
-                    INNER JOIN      #tmpkeys ON #tmpkeys.timecard_header_id = Tch.timecard_header_id
+                    INNER JOIN      #tmpkeys ON #tmpkeys.pay_sheet_id = Tch.pay_sheet_id
                     INNER JOIN      Capspay.Tc_Other_Pay tco ON Tco.timecard_header_id = Tch.timecard_header_id
                                                                 AND Tco.is_deleted = 0
                     INNER JOIN      Capspay.Em_Occupation occ ON Occ.occupation_id = Tch.occupation_id
@@ -731,7 +721,7 @@ AS
                      END) AS corporate_gross,
                  SUM(isnull(ROUND(tcg.pay_amount, 2), 0)) AS total_gross
       FROM       #tmpkeys
-      INNER JOIN #tmp_gross_lines tcg ON #tmpkeys.timecard_header_id = tcg.timecard_header_id
+      INNER JOIN #tmp_gross_lines tcg ON #tmpkeys.pay_sheet_id = tcg.pay_sheet_id
       LEFT JOIN  Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
                                                 AND emp.is_deleted = 0
       GROUP      BY
