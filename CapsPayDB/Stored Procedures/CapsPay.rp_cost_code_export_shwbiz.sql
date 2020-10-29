@@ -4,11 +4,11 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_shwbiz] 
-														@P_Invoice_Number_From BIGINT ,
-                                                        @P_Invoice_Number_To   BIGINT ,
-                                                        @P_Rpt_Format          VARCHAR(50),
-                                                        @P_User_Id             INT,
-                                                        @P_Eor_Id              TINYINT
+														@P_Invoice_Number_From BIGINT=1000820043,
+                                                        @P_Invoice_Number_To   BIGINT=1000820043,
+                                                        @P_Rpt_Format          VARCHAR(50)='CSV',
+                                                        @P_User_Id             INT=707,
+                                                        @P_Eor_Id              TINYINT=1
 AS
 BEGIN
       SET Nocount ON;
@@ -681,6 +681,7 @@ join capspay.Aa_Employee_Type et
 on ee.Employee_Type_Id = et.Employee_Type_Id
 and et.Is_Deleted = 0;
 
+
 UPDATE t
 SET t.taxable_amount = transaction_amount, 
 t.pay_type_description = pt.Description
@@ -688,8 +689,9 @@ FROM #tworking t
 JOIN capspay.Pr_Pay_Type pt
 on t.idpay_type = pt.Pay_Type_Id
 and t.idpay_type IS NOT NULL
-AND pt.Is_Taxable = 1
-and t.employee_type != 'CORP'
+AND (pt.Is_Taxable = 1
+and t.employee_type != 'CORP')
+AND pt.Is_Misc = 1
 and record_type = 'EARNINGS';
 
 UPDATE t
@@ -701,13 +703,41 @@ on t.idpay_type = pt.Pay_Type_Id
 and t.idpay_type IS NOT NULL
 AND (pt.Is_Taxable = 0
 OR t.employee_type = 'CORP')
+AND pt.Is_Misc = 1
 and record_type = 'EARNINGS';
 
 UPDATE t
 set t.occupation = h.description
 FROM #tworking t
 JOIN capspay.Hg_Schedule_Occupation h
-on t.idscheduleoccupation = h.Schedule_Occupation_Id;
+on t.idscheduleoccupation = h.Schedule_Occupation_Id
+and t.idscheduleoccupation is not null;
+
+
+-- select * from #tworking;
+UPDATE t
+set t.occupation = h.description,
+	t.pay_type_description = h.description
+FROM #tworking t
+JOIN capspay.tc_timecard_header tch
+on t.idtimecard_header = tch.timecard_header_id
+and tch.is_deleted = 0
+join capspay.em_occupation occ
+on tch.occupation_id = occ.occupation_id
+and occ.is_deleted = 0
+JOIN capspay.Hg_Schedule_Occupation h
+on occ.schedule_occupation_id = h.Schedule_Occupation_Id
+and t.idscheduleoccupation is null;
+
+UPDATE t
+set t.pay_type_description = pt.description
+FROM #tworking t
+JOIN capspay.pr_pay_type pt
+on t.idpay_type = pt.pay_type_id
+and pt.is_deleted = 0
+and t.pay_type_description is null;
+
+
 
       INSERT INTO #tresult
                   (record_type,
@@ -808,13 +838,14 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
                 ELSE
                   0
               END) AS rate,
-             isnull(transaction_amount, 0) AS transaction_amount,
+             isnull(regular_amount, 0)  AS transaction_amount,
              isnull(overtime_amount, 0) AS overtime_amount,
              isnull((CASE
                        WHEN record_type = 'Earnings'
                             AND isnull(vacation, 0) = 0
-                            AND isnull(holiday, 0) = 0 THEN
-                         transaction_amount
+                            AND isnull(holiday, 0) = 0 
+							THEN
+                         ISNULL(regular_amount, 0)
                        ELSE
                          0
                      END), 0) AS earnings_amount,
@@ -855,9 +886,10 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
              employee_last_name,
 			 CASE WHEN is_standard_earnings_flag = 1 then occupation else pay_type_description end,
 			 idbatch,
-			 ISNULL(taxable_amount, 0),
-			 ISNULL(nontaxable_amount, 0),
-			 CASE WHEN is_standard_earnings_flag = 1 then occupation else pay_type_description end
+			 ISNULL(other_amount, 0) as taxable_amount,
+			 ISNULL(reimbursable_amount, 0) as nontaxable_amount,
+			 -- CASE WHEN is_standard_earnings_flag = 1 then occupation else pay_type_description end
+			 CASE WHEN record_type = 'Billing' then occupation else pay_type_description end
       FROM   #tworking
 
       SELECT *
@@ -939,6 +971,8 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
                                             fringe_section_category
                                         END;
 
+
+
       SELECT invoice_number,
              MAX(original_work_date) AS original_work_date,
              pono,
@@ -957,8 +991,9 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
              formatted_social_security,
              masked_social_security,
              employee_name,
-             SUM(earnings_units) AS earnings_units,
-             rate,
+             -- SUM(earnings_units) AS earnings_units,
+			 0 AS earnings_units,
+             0 as rate,
              SUM(transaction_amount) AS transaction_amount,
              SUM(overtime_amount) AS overtime_amount,
              SUM(earnings_amount) AS earnings_amount,
@@ -981,8 +1016,8 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
              MAX(check_week_ending_date) AS check_week_ending_date,
 			 occupation,
 			 idbatch,
-			 SUM(taxable_amount) AS taxable_amount,
-			 SUM(nontaxable_amount) AS nontaxable_amount
+			 SUM(ISNULL(taxable_amount, 0)) AS taxable_amount,
+			 SUM(ISNULL(nontaxable_amount, 0)) AS nontaxable_amount
       INTO   #tresultfinal
       FROM   #tresult
       GROUP  BY
@@ -1016,12 +1051,13 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
 		occupation,
 		idbatch;
 		
+--										select * from #tresult;
+--										select * from #tresultfinal;
 
 		UPDATE f SET earnings_units  = ROUND(ISNULL(earnings_units, 0) / 8, 12, 2) FROM  #tresultfinal f;
 
       -- If there are no earnings records, then it is a batch fee only billing and we must create a "dummy employee" earnings record using fringe record info
       --
-
 
 
       SELECT @Earnings_Record_Count = COUNT(*)
@@ -1065,24 +1101,21 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
 			CONCAT(
              isnull(CONVERT(VARCHAR, 'Account'), ''),
               @Field_Delimiter, 'Date',
-			 @Field_Delimiter , 'Type' ,
              @Field_Delimiter , isnull(CONVERT(VARCHAR, 'Vendor'), '') ,
-			 @Field_Delimiter , 'PO' ,
-			 @Field_Delimiter , 'PC' ,
 			 @Field_Delimiter , isnull(CONVERT(varchar(10), 'ID'), '') ,
 			 @Field_Delimiter , isnull(convert(varchar(10), 'PAYID'), '') ,
 			 @Field_Delimiter , isnull(convert(varchar(50), 'Description'), '') ,
-			 @Field_Delimiter, isnull(CONVERT(VARCHAR, 'Amount'), ''),  
-			 @Field_Delimiter, isnull('Days', 0),
-			 @Field_Delimiter ,  isnull('Rate', ''),
-             @Field_Delimiter,  isnull(CONVERT(VARCHAR, 'OT'), ''), 
+			 @Field_Delimiter, isnull('Quan', 0),
+			 @Field_Delimiter, isnull('Unit', ''),
+			 @Field_Delimiter, isnull('Rate', ''),
+             @Field_Delimiter,  isnull(CONVERT(VARCHAR, 'Total OT'), ''), 
              @Field_Delimiter,isnull(CONVERT(VARCHAR, 'Taxable'), ''), 
              @Field_Delimiter,isnull(CONVERT(VARCHAR, 'Non-Taxable'), ''), 
 			 @Field_Delimiter,isnull(CONVERT(VARCHAR, 'Fringes'), ''), 
+			 @Field_Delimiter, isnull(CONVERT(VARCHAR, 'Amount'), ''),  
              --	'\n\r'
              --	'\r'
              '')
-
 
       INSERT #texport
              (record_order,
@@ -1096,16 +1129,15 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
                                      ELSE
                                        FORMAT(tResult.original_work_date, 'MM/dd/yyyy')
                                    END),
-			 @Field_Delimiter , 'TMC' ,
              @Field_Delimiter , isnull(CONVERT(VARCHAR, tResult.employee_name), '') ,
-			 @Field_Delimiter , '' ,
-			 @Field_Delimiter , '' ,
 			 @Field_Delimiter , isnull(CONVERT(varchar(10), tResult.invoice_number), '') ,
 			 @Field_Delimiter , isnull(convert(varchar(10), tResult.idbatch), '') ,
 			 @Field_Delimiter , isnull(convert(varchar(50), tResult.occupation), '') ,
-			 @Field_Delimiter, isnull(CONVERT(VARCHAR, tResult.earnings_amount), ''),  
-			 @Field_Delimiter, isnull(tResult.earnings_units, 0),
-			 @Field_Delimiter ,  isnull(CONVERT(VARCHAR, CONVERT(NUMERIC(9, 2), ROUND(tResult.rate, 2))), ''),
+			 -- @Field_Delimiter, isnull(tResult.earnings_units, 0),
+			 @Field_Delimiter, case when isnull(tResult.earnings_amount, 0) != 0 then 1 else 0 end,
+			 @Field_Delimiter, isnull('', 'Unit'),
+			 @Field_Delimiter ,  isnull(CONVERT(VARCHAR, CONVERT(NUMERIC(9, 2), ROUND(tResult.earnings_amount, 2))), ''),
+			 -- @Field_Delimiter ,  isnull(CONVERT(VARCHAR, CONVERT(NUMERIC(9, 2), ROUND(tResult.rate, 2))), ''),
              @Field_Delimiter,  isnull(CONVERT(VARCHAR, tResult.overtime_amount), ''), 
              @Field_Delimiter,isnull(CONVERT(VARCHAR, tResult.taxable_amount), ''), 
              @Field_Delimiter,isnull(CONVERT(VARCHAR, tResult.nontaxable_amount), ''), 
@@ -1120,16 +1152,19 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
 			 isnull(tResult.phw, 0.00) + 
 			 isnull(tResult.holiday, 0.00) + 
 			 isnull(tResult.vacation, 0.00)),
-             --	'\n\r'
+			 @Field_Delimiter, isnull(CONVERT(VARCHAR, tResult.earnings_amount + tResult.overtime_amount + tResult.fica + tResult.medicare + tResult.fui + tResult.sui + tResult.wc +  tResult.handling_fee + tResult.phw + tResult.holiday + tResult.vacation + tResult.taxable_amount + tResult.nontaxable_amount), ''),  
+			 --	'\n\r'
              --	'\r'
              '')
       FROM   #tresultfinal tResult
-      WHERE  ((isnull(tresult.vacation, 0))
-			+ (isnull(tresult.holiday, 0))
-			+ (isnull(tresult.overtime_amount, 0))
-			  + (isnull(tresult.earnings_amount, 0)
-               + isnull(tResult.rate, 0)
-               + isnull(tResult.earnings_units, 0)) <> 0)
+   --   WHERE  ((isnull(tresult.vacation, 0))
+			--+ (isnull(tresult.holiday, 0))
+			--+ (isnull(tresult.overtime_amount, 0))
+			--  + (isnull(tresult.earnings_amount, 0)
+   --            + isnull(tResult.rate, 0)
+			--   + isnull(tResult.nontaxable_amount, 0)
+			--   + isnull(tResult.taxable_amount, 0)
+   --            + isnull(tResult.earnings_units, 0)) <> 0)
       ORDER  BY
         tResult.invoice_number,
         tResult.social_security,
@@ -1142,8 +1177,7 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
         record_order,
         rec_id
 
-
-	IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
+		IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
       IF OBJECT_ID('tempdb..#tResultClone') IS NOT NULL
@@ -1152,11 +1186,11 @@ on t.idscheduleoccupation = h.Schedule_Occupation_Id;
       IF OBJECT_ID('tempdb..#tResultFinal') IS NOT NULL
         DROP TABLE #tresultfinal
 
-      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
-        DROP TABLE #texport
-
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
+
+      IF OBJECT_ID('tempdb..#tExport') IS NOT NULL
+        DROP TABLE #texport
 
       IF OBJECT_ID('tempdb..#stt_earnings') IS NOT NULL
         DROP TABLE #stt_earnings
