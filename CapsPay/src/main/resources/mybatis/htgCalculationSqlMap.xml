@@ -1300,68 +1300,68 @@
     </update>
     
    <select id="getSohRuleByContract" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgSohRule">
-		  SELECT TOP(1) soh.spread_of_hours_rule_id AS sohRuleId,
-              soh.soh_rule_name AS ruleName,
-              soh.description AS description,
-              sohh.effective_date AS effectiveDate,
-              sohh.elapsed_hours AS elapsedHours,
-              hmw.Min_Wage AS minimumWage
-             FROM   Capspay.Hg_Spread_Of_Hours_Rule soh
-             JOIN   Capspay.Hg_Spread_Of_Hours_Rule_Header sohh WITH (NOLOCK) ON sohh.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
-                                                                                 AND sohh.is_deleted = 0
-                                                                                 AND soh.is_active = 1
-                                                                                 AND soh.is_deleted = 0
-             
-             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.Location_Id = sohh.Location_Id
-                                                                   AND hmw.Location_Id IS NOT NULL
-                                                                   AND hmw.is_deleted = 0
-             WHERE  sohh.location_id = #{locationId}
-              <![CDATA[
-                    AND sohh.effective_date = (SELECT MAX(t6.effective_date)
-                                               FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
-                                               WHERE  t6.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
-                                                      AND t6.is_deleted = 0
-                                                      AND t6.effective_date <= #{effectiveDate})
-                                                      
-                    AND hmw.effective_date = (SELECT MAX(t7.effective_date)
-                                              FROM   Capspay.Hg_State_Min_Wage t7
-                                              WHERE  t7.location_id = sohh.location_id
-                                                     AND t7.is_deleted = 0
-                                                     AND t7.effective_date <= #{effectiveDate})
-                ]]>
-		UNION ALL
-		
-		SELECT TOP(1) soh.spread_of_hours_rule_id AS sohRuleId,
-		              soh.soh_rule_name AS ruleName,
-		              soh.description AS description,
-		              sohh.effective_date AS effectiveDate,
-		              sohh.elapsed_hours AS elapsedHours,
-		              hmw.Min_Wage AS minimumWage
-		             FROM   Capspay.Hg_Spread_Of_Hours_Rule soh
-		             JOIN   Capspay.Hg_Spread_Of_Hours_Rule_Header sohh WITH (NOLOCK) ON sohh.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
-		                                                                                 AND sohh.is_deleted = 0
-		                                                                                 AND soh.is_active = 1
-		                                                                                 AND soh.is_deleted = 0            
-		             JOIN  CapsPay.Su_Location loc WITH(NOLOCK) ON loc.Loc_Code = sohh.Work_State AND loc.Is_Deleted=0															           
-		             JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.State_Code = loc.Loc_State
-		                                                                   AND hmw.is_deleted = 0
-		                                                                   AND hmw.Location_Id IS NULL
-		             WHERE  loc.Loc_State = #{locationCode}
-		               <![CDATA[
-		                    AND sohh.effective_date = (SELECT MAX(t6.effective_date)
-		                                               FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
-		                                               WHERE  t6.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
-		                                                      AND t6.is_deleted = 0
-		                                                      AND t6.effective_date <= #{effectiveDate})
-		                    AND hmw.effective_date = (SELECT MAX(t7.effective_date)
-		                                              FROM   Capspay.Hg_State_Min_Wage t7
-		                                              WHERE  t7.State_Code = sohh.Work_State
-		                                              WHERE  t7.State_Code = loc.Loc_State
-		                                                     AND t7.is_deleted = 0
-		                                                     AND t7.effective_date <= #{effectiveDate})
-		              ]]>
-		             ORDER  BY
-		               sohRuleId DESC
+		SELECT soh.spread_of_hours_rule_id AS sohRuleId,
+			    soh.soh_rule_name AS ruleName,
+			    soh.description AS description,
+			    sohh.effective_date AS effectiveDate,
+			    sohh.elapsed_hours AS elapsedHours,
+			    hmw.min_wage AS minimumWage,
+			    1 AS orderpriority
+			FROM   Capspay.Hg_Spread_Of_Hours_Rule soh
+			JOIN   Capspay.Hg_Spread_Of_Hours_Rule_Header sohh WITH (NOLOCK) ON sohh.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
+			                                                                    AND sohh.is_deleted = 0
+			                                                                    AND soh.is_active = 1
+			                                                                    AND soh.is_deleted = 0
+			JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.location_id = sohh.location_id
+			                                                      AND hmw.location_id IS NOT NULL
+			                                                      AND hmw.is_deleted = 0
+			WHERE  sohh.location_id = #{locationId}
+			 <![CDATA[
+			       AND sohh.effective_date = (SELECT MAX(t6.effective_date)
+			                                  FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
+			                                  WHERE  t6.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
+			                                         AND t6.is_deleted = 0
+			                                         AND t6.effective_date <= #{effectiveDate})
+			       AND hmw.effective_date = (SELECT MAX(t7.effective_date)
+			                                 FROM   Capspay.Hg_State_Min_Wage t7
+			                                 WHERE  t7.location_id = sohh.location_id
+			                                        AND t7.is_deleted = 0
+			                                        AND t7.effective_date <= #{effectiveDate})
+			   ]]>
+			UNION ALL
+	    SELECT soh.spread_of_hours_rule_id AS sohRuleId,
+			       soh.soh_rule_name AS ruleName,
+			       soh.description AS description,
+			       sohh.effective_date AS effectiveDate,
+			       sohh.elapsed_hours AS elapsedHours,
+			       hmw.min_wage AS minimumWage,
+			       2 AS orderpriority
+			FROM   Capspay.Hg_Spread_Of_Hours_Rule soh
+			JOIN   Capspay.Hg_Spread_Of_Hours_Rule_Header sohh WITH (NOLOCK) ON sohh.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
+			                                                                    AND sohh.is_deleted = 0
+			                                                                    AND soh.is_active = 1
+			                                                                    AND soh.is_deleted = 0
+			JOIN   CapsPay.Su_Location loc WITH(NOLOCK) ON loc.loc_code = sohh.work_state
+			                                               AND loc.is_deleted = 0
+			JOIN   CapsPay.Hg_State_Min_Wage hmw WITH (NOLOCK) ON hmw.state_code = loc.loc_state
+			                                                      AND hmw.is_deleted = 0
+			                                                      AND hmw.location_id IS NULL
+			WHERE  loc.loc_state = #{locationCode}
+			 <![CDATA[
+			       AND sohh.effective_date = (SELECT MAX(t6.effective_date)
+			                                  FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
+			                                  WHERE  t6.spread_of_hours_rule_id = soh.spread_of_hours_rule_id
+			                                         AND t6.is_deleted = 0
+			                                         AND t6.effective_date <= #{effectiveDate})
+			       AND hmw.effective_date = (SELECT MAX(t7.effective_date)
+			                                 FROM   Capspay.Hg_State_Min_Wage t7
+			                                 WHERE  t7.state_code = loc.loc_state
+			                                        AND t7.is_deleted = 0
+			                                        AND t7.effective_date <= #{effectiveDate})
+			    ]]>
+			ORDER  BY
+			  sohruleid DESC 
+			,orderpriority OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY
 	</select>	
     
     <select id="getSohRuleByContractForFED" parameterType="java.util.Map" resultType="com.capspay.dto.htg.HtgSohRule">
