@@ -14,12 +14,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.ExpenseDao;
+import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.model.timecard.Expense;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.timecard.ExpenseService;
 import com.capspay.service.timecard.HourTimecardService;
+import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 @Service(value = "expenseService")
 @Transactional
@@ -32,6 +34,9 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	HourTimecardService hourTimecardService;
+	
+	@Autowired
+	HtgCalculationDao htgCalculationDao;
 	
 	@Override
 	public List<ExpenseDto> getTimecardExpenseList(Long timecardHeaderId, Integer isOtherExpenseOnly) throws Exception {
@@ -184,6 +189,11 @@ public class ExpenseServiceImpl extends ConcurrencyControllServiceUtility implem
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@Override
+	public String checkExpenseDefinitionInUse(Integer expenseDefinitionId) {
+		return htgCalculationDao.checkExpenseDefinitionActiveorNot(expenseDefinitionId);
 	}
 	
 	public void setExpenseDao(ExpenseDao expenseDao) {
