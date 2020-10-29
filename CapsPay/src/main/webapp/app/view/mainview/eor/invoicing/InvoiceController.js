@@ -1826,6 +1826,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
 					var ddEffectiveDate = data[j].ddEffectiveDate;
+					var processState = data[j].processState;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
@@ -1841,15 +1842,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								var dueDate = Ext.util.Format.date(new Date(invoice.data.dueDate), Helper.getDefaultDateFormat());
 		                        invoice.data.dueDate=dueDate;
 								store.insert(index, invoice);
-								msg += 'Check Print has been submitted for ' + invoice.data.checksCount + ' Check(s): ' + invoice.data.fromCheckNumber + ' through ' + invoice.data.toCheckNumber + ' for Invoice Group #' + invoiceGrpId + '.<br/>';
-								
-								count += invoice.data.checksCount;
-								copies = copies+1;
-								totalNetAmount += invoice.data.netAmount;
-								if(firstCheck == null){
-									firstCheck = invoice.data.fromCheckNumber;
+								if(processState != null && processState == 2 ) {
+									msg += 'Check Print has been submitted for ' + invoice.data.checksCount + ' Check(s): ' + invoice.data.fromCheckNumber + ' through ' + invoice.data.toCheckNumber + ' for Invoice Group #' + invoiceGrpId + '.<br/>';
+									
+									count += invoice.data.checksCount;
+									copies = copies+1;
+									totalNetAmount += invoice.data.netAmount;
+									if(firstCheck == null){
+										firstCheck = invoice.data.fromCheckNumber;
+									}
+									lastCheck = invoice.data.toCheckNumber;
 								}
-								lastCheck = invoice.data.toCheckNumber;
+								
 							}
 							
 						}
@@ -1857,7 +1861,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 						   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
-							if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1){
+							if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1 && 
+									processState != null && processState == 2){
 								msg = 'Check Print will processed for Invoice Group #' + invoiceGrpId + '';
 								statusInvoice="ERRORED";
 							}

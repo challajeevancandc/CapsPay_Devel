@@ -1273,5 +1273,11 @@ import com.symmetry.ste.FederalFilingStatus;
 	public boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId)throws Exception {
 		return invoiceDao.getBatchLiveChecksOnlyStatus(invoiceGroupId);
 	}
+
+	@Override
+	public void updateInvoiceProcesStatus(Long invoiceGroupId, int status) {
+		gtnCalculationDao.updateInvoiceProcesStatus(invoiceGroupId, status);
+		
+	}
 }
 

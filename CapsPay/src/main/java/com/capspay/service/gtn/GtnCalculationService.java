@@ -141,4 +141,6 @@ public interface GtnCalculationService {
 	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceIds) throws Exception;
 
 	boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId) throws Exception;
+
+	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
 }
