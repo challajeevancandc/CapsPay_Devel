@@ -466,10 +466,12 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
 				if (expenseDto.getExpenseDefinitionId() != null) {
 					String expenseName = htgCalculationDao.checkExpenseDefinitionActiveorNot(expenseDto.getExpenseDefinitionId());
-					if (inActiveExpenses == null && (!expenseName.isEmpty() || expenseName != null)) {
-						inActiveExpenses = expenseName;
-					} else if (!expenseName.isEmpty() || expenseName != null) {
-						inActiveExpenses += ", " + expenseName;
+					if(expenseName != null) {
+						if (inActiveExpenses == null && (!expenseName.isEmpty())) {
+							inActiveExpenses = expenseName;
+						} else if (!expenseName.isEmpty() || expenseName != null) {
+							inActiveExpenses += ", " + expenseName;
+						}
 					}
 				}
 			}			
@@ -477,8 +479,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
 		}
 		if (inActiveExpenses != null) {
+			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
+			timecardMessage.setComputeMessage("(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support.");
+			timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+			timecardMessage.setSeverity("E");
+			timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
+			timecardMessage.setDeleted(0);
+			timecardMessage.setCreatedOn(DateUtil.getFullDate());
+			
+			timecardMessageList.add(timecardMessage);
+			timecardService.insertHtgMessages(timecardMessageList);
 			crewTimecardDto.setIsSucces(0);
 			crewTimecardDto.getMessageList().add(new MessageDto(0, "(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support."));
+			
 		}
 		
 		// Save time card details if everything okay.
