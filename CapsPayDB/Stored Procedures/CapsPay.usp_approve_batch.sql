@@ -1096,6 +1096,36 @@ AS
             SELECT error_message
             FROM   @V_Error_Msg;
         END;
+		
+		
+		-- Inactive expense error 
+			INSERT INTO @V_Error_Msg
+			  SELECT '(E) - Expenses ' + exd.Expense_Name + ' is inactive. Please contact CapsPay Support.' AS error_message,
+					 0
+			  FROM  CapsPay.Pa_Batch pb
+							INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
+																		AND tch.Is_Deleted = 0
+							INNER JOIN CapsPay.Tc_Expense tce ON tce.Timecard_Header_Id = tch.Timecard_Header_Id
+																	   AND tce.Is_Deleted=0
+							JOIN CapsPay.As_Expense_Definition exd ON exd.Expense_Definition_Id = tce.Expense_Definition_Id
+																					AND exd.Is_Deleted = 0
+																					AND exd.Is_Active = 0
+																		
+			  WHERE  pb.is_deleted = 0
+					 AND pb.batch_id = @P_Batch_Id
+
+			  IF EXISTS (SELECT 1
+						 FROM   @V_Error_Msg
+						 WHERE  iswarning = 0)
+				BEGIN
+					SELECT error_message
+					FROM   @V_Error_Msg;
+
+					RETURN;
+				END;
+		
+		
+		
 
       EXEC CapsPay.usp_update_sick_time_hours
         @P_Batch_Id;

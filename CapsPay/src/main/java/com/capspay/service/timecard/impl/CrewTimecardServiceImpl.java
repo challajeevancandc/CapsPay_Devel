@@ -478,7 +478,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		if (inActiveExpenses != null) {
 			crewTimecardDto.setIsSucces(0);
-			crewTimecardDto.getMessageList().add(new MessageDto(0, "Error - Expenses " + inActiveExpenses + " is in active. Please contact CapsPay Support."));
+			crewTimecardDto.getMessageList().add(new MessageDto(0, "(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support."));
 		}
 		
 		// Save time card details if everything okay.
