@@ -4,11 +4,11 @@ SET ANSI_NULLS ON
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_shwbiz] 
-														@P_Invoice_Number_From BIGINT=1000820043,
-                                                        @P_Invoice_Number_To   BIGINT=1000820043,
-                                                        @P_Rpt_Format          VARCHAR(50)='CSV',
-                                                        @P_User_Id             INT=707,
-                                                        @P_Eor_Id              TINYINT=1
+                                                        @P_Invoice_Number_From BIGINT,
+                                                        @P_Invoice_Number_To   BIGINT,
+                                                        @P_Rpt_Format          VARCHAR(50),
+                                                        @P_User_Id             INT,
+                                                        @P_Eor_Id              TINYINT
 AS
 BEGIN
       SET Nocount ON;
