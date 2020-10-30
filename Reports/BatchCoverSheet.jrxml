@@ -61,7 +61,7 @@ $P{User_Id}]]>
 	<field name="coordinators" class="java.lang.String"/>
 	<field name="duplicateCheckingForAll" class="java.lang.String"/>
 	<field name="notesProcessing" class="java.lang.String"/>
-	<field name="isQuestionsSent" class="java.lang.Boolean"/>
+	<field name="isQuestionsSent" class="java.lang.Integer"/>
 	<field name="auditSentUpdatedOn" class="java.lang.String"/>
 	<field name="invoiceSent" class="java.lang.String"/>
 	<field name="coverSheetNotes" class="java.lang.String"/>
@@ -100,14 +100,14 @@ $P{User_Id}]]>
 				<reportElement uuid="ee8f5fd8-37c1-42ae-9a91-1ec883c2edb8" x="66" y="15" width="110" height="20"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Center">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{batchId}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="3bd01141-3cc2-49ed-9f8c-9978e38eaf23" key="staticText-37" mode="Transparent" x="270" y="0" width="122" height="15" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[WORK START DATE
@@ -116,7 +116,7 @@ $P{User_Id}]]>
 			<staticText>
 				<reportElement uuid="00210b32-de99-4b0d-b5fb-cf8f80f7fbf1" key="staticText-37" mode="Transparent" x="492" y="0" width="124" height="15" backcolor="#FFFFFF"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CUSTOMER #
@@ -126,7 +126,7 @@ $P{User_Id}]]>
 				<reportElement uuid="d6e7a4ee-40e3-41ae-8693-1184ae2dd187" x="270" y="15" width="122" height="20"/>
 				<box topPadding="2"/>
 				<textElement textAlignment="Center">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{workStartDate}]]></textFieldExpression>
 			</textField>
@@ -134,7 +134,7 @@ $P{User_Id}]]>
 				<reportElement uuid="7658dfc4-6233-406d-abb2-908d0b71fe3c" x="492" y="15" width="124" height="20"/>
 				<box topPadding="2"/>
 				<textElement textAlignment="Center">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{amCustomerNum}]]></textFieldExpression>
 			</textField>
@@ -142,7 +142,7 @@ $P{User_Id}]]>
 				<reportElement uuid="444716fe-7993-43c7-b3ac-b869e133333c" key="staticText-37" mode="Transparent" x="66" y="0" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Center" verticalAlignment="Top">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CAPSPAY BATCH #
@@ -157,7 +157,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{creditTerms}]]></textFieldExpression>
 			</textField>
@@ -170,7 +170,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{clientCoordinatorName}]]></textFieldExpression>
 			</textField>
@@ -183,7 +183,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.0"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CREDIT TERMS:
@@ -198,7 +198,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.0"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[COORDINATOR:
@@ -208,7 +208,7 @@ $P{User_Id}]]>
 				<reportElement uuid="ee7727f8-8245-4340-af1e-d51b5028641b" x="66" y="35" width="550" height="15"/>
 				<box topPadding="2"/>
 				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -224,14 +224,14 @@ $P{User_Id}]]>
 				<reportElement uuid="f3c2af0f-477c-47bd-b911-c034e6b91294" x="462" y="155" width="154" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Non-External"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="27f39ab3-176e-41ab-b3b6-b902f40af0f3" key="staticText-37" mode="Transparent" x="326" y="125" width="118" height="15" backcolor="#FFFFFF"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[RUNNER:
@@ -241,7 +241,7 @@ $P{User_Id}]]>
 				<reportElement uuid="0567fa85-af36-45c0-aa5d-33a7fb2a94fd" key="staticText-37" mode="Transparent" x="66" y="110" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CLIENT JOB #:
@@ -251,7 +251,7 @@ $P{User_Id}]]>
 				<reportElement uuid="3631dc1f-cae7-4fa4-b4c0-bde9e23c3d14" key="staticText-37" mode="Transparent" x="66" y="95" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[JOB NAME:
@@ -261,7 +261,7 @@ $P{User_Id}]]>
 				<reportElement uuid="acd305e5-b57f-4cdf-aa1f-ea8c1ac82f07" x="492" y="110" width="124" height="15"/>
 				<box leftPadding="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{dueDate}]]></textFieldExpression>
 			</textField>
@@ -269,7 +269,7 @@ $P{User_Id}]]>
 				<reportElement uuid="6720dfdb-6391-4aa2-9935-eac554bb551e" x="462" y="140" width="76" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Caps Pay"]]></textFieldExpression>
 			</textField>
@@ -277,7 +277,7 @@ $P{User_Id}]]>
 				<reportElement uuid="56034759-5f4e-4d96-b2fe-6856b399662d" x="176" y="110" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{jobNumber}]]></textFieldExpression>
 			</textField>
@@ -285,7 +285,7 @@ $P{User_Id}]]>
 				<reportElement uuid="9271c180-0c98-4d96-8515-af438d3cc00b" mode="Transparent" x="444" y="125" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="SansSerif" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{runner}.equals("AM")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -293,7 +293,7 @@ $P{User_Id}]]>
 				<reportElement uuid="13b04fab-f900-4951-ad02-704b0e304773" key="staticText-37" mode="Transparent" x="66" y="125" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[INVOICING OFFICE:
@@ -303,7 +303,7 @@ $P{User_Id}]]>
 				<reportElement uuid="fbe52b28-4748-42ea-8f10-d68ace5a7636" mode="Transparent" x="444" y="155" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="SansSerif" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payrollSource}.equals("NON-EXTERNAL")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -311,14 +311,14 @@ $P{User_Id}]]>
 				<reportElement uuid="57806de5-62bc-4d22-b528-c320539260bb" x="556" y="140" width="60" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["ETC"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="472a67ab-fb5a-4fc1-809f-40f7ae482e9a" key="staticText-37" mode="Transparent" x="326" y="140" width="118" height="15" backcolor="#FFFFFF"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[EXTERNAL:
@@ -328,14 +328,14 @@ $P{User_Id}]]>
 				<reportElement uuid="5f10afe2-b74e-4e92-80e8-58220d55bdcc" mode="Transparent" x="538" y="140" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="SansSerif" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payrollSource}.equals("ETC")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="17d64c19-1ce7-4183-aac2-b7de4857e8af" key="staticText-37" mode="Transparent" x="326" y="95" width="166" height="15" backcolor="#FFFFFF"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[RECEIVED DATE/TIME:
@@ -345,7 +345,7 @@ $P{User_Id}]]>
 				<reportElement uuid="0b2a3df9-ca87-4948-ad84-6f7b58232e3d" key="staticText-37" mode="Transparent" x="66" y="80" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CLIENT NAME:
@@ -354,7 +354,7 @@ $P{User_Id}]]>
 			<staticText>
 				<reportElement uuid="26585401-ef43-4aa6-9661-f320ed47f9b5" key="staticText-37" mode="Transparent" x="326" y="110" width="166" height="15" backcolor="#FFFFFF"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[DUE DATE:]]></text>
@@ -363,7 +363,7 @@ $P{User_Id}]]>
 				<reportElement uuid="9aa0268c-e94f-41ed-9a29-340abcb0022f" x="462" y="125" width="30" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="11" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["AM"]]></textFieldExpression>
 			</textField>
@@ -371,7 +371,7 @@ $P{User_Id}]]>
 				<reportElement uuid="e9a980f0-0eb5-4ca4-b035-b97c82f216e0" mode="Transparent" x="538" y="125" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="SansSerif" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{runner}.equals("PM")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -379,7 +379,7 @@ $P{User_Id}]]>
 				<reportElement uuid="dab580fa-6ae7-448a-b4df-3b70db24fc26" x="176" y="95" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{projectName}]]></textFieldExpression>
 			</textField>
@@ -387,7 +387,7 @@ $P{User_Id}]]>
 				<reportElement uuid="572c25cb-804a-4cb8-b396-a8be5948ea54" x="492" y="95" width="124" height="15"/>
 				<box leftPadding="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{arrivalDate}]]></textFieldExpression>
 			</textField>
@@ -395,7 +395,7 @@ $P{User_Id}]]>
 				<reportElement uuid="25f1dfc6-4c03-4e4f-bb53-1ba3c2781ebb" x="176" y="125" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{officeName}]]></textFieldExpression>
 			</textField>
@@ -403,7 +403,7 @@ $P{User_Id}]]>
 				<reportElement uuid="759da0b8-01e0-43bf-8dbf-82c6b0934d85" mode="Transparent" x="444" y="140" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payrollSource}.equals("CAPSPAY")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -411,7 +411,7 @@ $P{User_Id}]]>
 				<reportElement uuid="edfb4528-8570-4e4d-92c0-b4f97907f3da" x="492" y="80" width="124" height="15"/>
 				<box leftPadding="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{createdUser}]]></textFieldExpression>
 			</textField>
@@ -419,7 +419,7 @@ $P{User_Id}]]>
 				<reportElement uuid="601ada83-2a43-4b0c-93ef-901774f53ae0" x="556" y="125" width="60" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="11" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["PM"]]></textFieldExpression>
 			</textField>
@@ -427,14 +427,14 @@ $P{User_Id}]]>
 				<reportElement uuid="175768a2-00f6-438d-b340-046b86ae5dd4" x="176" y="80" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement textAlignment="Center" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{clientName}]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="701e2d6a-0747-42a5-a3ef-0d597aa83461" key="staticText-37" mode="Transparent" x="326" y="80" width="166" height="15" backcolor="#FFFFFF"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[BATCH SETUP BY:
@@ -444,7 +444,7 @@ $P{User_Id}]]>
 				<reportElement uuid="e0ad9bb7-f46b-47a8-bb73-ba24f666e16e" x="66" y="65" width="550" height="15"/>
 				<box topPadding="2"/>
 				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -452,7 +452,7 @@ $P{User_Id}]]>
 				<reportElement uuid="445a4c7d-e67d-427f-8190-fd883f26d5d1" mode="Transparent" x="234" y="170" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{contractType}.equals("NON-UNION")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -460,7 +460,7 @@ $P{User_Id}]]>
 				<reportElement uuid="65042e58-d8dc-4644-9912-6c6ce9261d42" x="176" y="155" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{projectType}]]></textFieldExpression>
 			</textField>
@@ -468,7 +468,7 @@ $P{User_Id}]]>
 				<reportElement uuid="eccac0ef-2a7f-49d4-b91e-ffb756690e9b" x="492" y="185" width="64" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{keyedUpdatedUser}]]></textFieldExpression>
 			</textField>
@@ -476,7 +476,7 @@ $P{User_Id}]]>
 				<reportElement uuid="f353f4ef-2251-4a0c-82b8-fee4369bd288" key="staticText-37" mode="Transparent" x="66" y="200" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[STATE:
@@ -486,7 +486,7 @@ $P{User_Id}]]>
 				<reportElement uuid="109ccd58-75b8-4100-b8d1-cb3010138a8a" key="staticText-37" mode="Transparent" x="326" y="170" width="118" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[EOR:
@@ -496,7 +496,7 @@ $P{User_Id}]]>
 				<reportElement uuid="6dbdc957-a2ca-43cb-9307-8714ebc92559" key="staticText-37" mode="Transparent" x="66" y="185" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CITY:
@@ -506,7 +506,7 @@ $P{User_Id}]]>
 				<reportElement uuid="705cfe6b-5213-4335-aa3c-7fc335754111" mode="Transparent" x="538" y="215" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{duplicateCheck}.equals("COORD")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -514,7 +514,7 @@ $P{User_Id}]]>
 				<reportElement uuid="d64fde62-b253-462d-bba1-18e04bdbe20c" x="556" y="215" width="60" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["COORD"]]></textFieldExpression>
 			</textField>
@@ -522,7 +522,7 @@ $P{User_Id}]]>
 				<reportElement uuid="1210b589-b566-48d4-999b-702169727295" x="194" y="170" width="40" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Union"]]></textFieldExpression>
 			</textField>
@@ -530,7 +530,7 @@ $P{User_Id}]]>
 				<reportElement uuid="413c94b4-f963-4395-bf3c-d1e3c0ba7b59" x="596" y="170" width="20" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="10" isBold="false" isStrikeThrough="false"/>
+					<font fontName="Arial" size="8" isBold="false" isStrikeThrough="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{numberOfCorp}]]></textFieldExpression>
 			</textField>
@@ -538,7 +538,7 @@ $P{User_Id}]]>
 				<reportElement uuid="c5f098dd-dc89-4439-90c8-89647be8914d" mode="Transparent" x="176" y="170" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{contractType}.equals("UNION")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -546,7 +546,7 @@ $P{User_Id}]]>
 				<reportElement uuid="4d0f3590-cb40-4078-8f71-6f982f277326" x="176" y="185" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{city}]]></textFieldExpression>
 			</textField>
@@ -554,7 +554,7 @@ $P{User_Id}]]>
 				<reportElement uuid="33e6bd02-ac4f-4ecf-a6cd-f010568343b3" x="492" y="170" width="64" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{masterfiledUpdatedUser}]]></textFieldExpression>
 			</textField>
@@ -562,7 +562,7 @@ $P{User_Id}]]>
 				<reportElement uuid="c8d9ab87-2458-4172-b4f6-7f6325b40735" x="462" y="215" width="30" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["QC"]]></textFieldExpression>
 			</textField>
@@ -570,7 +570,7 @@ $P{User_Id}]]>
 				<reportElement uuid="8364dd6a-3ef8-4c10-8a4b-fd62ce15a9f8" x="596" y="185" width="20" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="10" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{numberOfTimecards}]]></textFieldExpression>
 			</textField>
@@ -578,7 +578,7 @@ $P{User_Id}]]>
 				<reportElement uuid="286fe3da-0c51-4c10-9458-7687cc5811b5" x="176" y="200" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state}]]></textFieldExpression>
 			</textField>
@@ -586,7 +586,7 @@ $P{User_Id}]]>
 				<reportElement uuid="8c9fc822-0c61-48cb-895d-be5d604c6fc9" key="staticText-37" mode="Transparent" x="66" y="170" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CONTRACT TYPE:
@@ -596,7 +596,7 @@ $P{User_Id}]]>
 				<reportElement uuid="1277d056-2273-4cd2-964c-0c10771b4762" key="staticText-37" mode="Transparent" x="326" y="200" width="118" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[QA AUDIT:
@@ -606,7 +606,7 @@ $P{User_Id}]]>
 				<reportElement uuid="b0e6db97-5826-4b07-9c18-4c0cd7b28706" key="staticText-37" mode="Transparent" x="66" y="155" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[PROJECT TYPE:
@@ -616,7 +616,7 @@ $P{User_Id}]]>
 				<reportElement uuid="86c8f19e-e3ba-4721-8a05-028e5541f5bd" key="staticText-37" mode="Transparent" x="556" y="170" width="40" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="10" isBold="false" isStrikeThrough="false"/>
+					<font fontName="Arial" size="8" isBold="false" isStrikeThrough="false"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CORP#
@@ -626,7 +626,7 @@ $P{User_Id}]]>
 				<reportElement uuid="93b03dff-792e-4423-ac69-32b4760e9289" key="staticText-37" mode="Transparent" x="326" y="215" width="118" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[DUPLICATE CHECK:
@@ -636,7 +636,7 @@ $P{User_Id}]]>
 				<reportElement uuid="3e464f8c-b111-49fe-8e19-dd30e0adf532" x="176" y="215" width="150" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{wcType}]]></textFieldExpression>
 			</textField>
@@ -644,7 +644,7 @@ $P{User_Id}]]>
 				<reportElement uuid="e78c0201-9fb2-4af6-87a3-cfdec5d2a4e1" key="staticText-37" mode="Transparent" x="326" y="185" width="118" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[INPUT/CHECKED:
@@ -654,7 +654,7 @@ $P{User_Id}]]>
 				<reportElement uuid="ce734828-4693-4edc-a6d9-4bba02d7364d" key="staticText-37" mode="Transparent" x="66" y="215" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="9"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[W/C TYPE:
@@ -664,7 +664,7 @@ $P{User_Id}]]>
 				<reportElement uuid="ec16d764-f440-44f2-95eb-537d94a044c5" mode="Transparent" x="444" y="215" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{duplicateCheck}.equals("QC")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -672,7 +672,7 @@ $P{User_Id}]]>
 				<reportElement uuid="73677282-5cbd-4e37-ae4e-35a1f49f136e" x="492" y="200" width="124" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{qcqaUpdatedUser}]]></textFieldExpression>
 			</textField>
@@ -680,7 +680,7 @@ $P{User_Id}]]>
 				<reportElement uuid="edcc384d-de71-4f23-801d-0273ab9b7683" key="staticText-37" mode="Transparent" x="556" y="185" width="40" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="10" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[TC #]]></text>
@@ -689,7 +689,7 @@ $P{User_Id}]]>
 				<reportElement uuid="62209661-bce2-4562-8636-e34c6df30b40" x="252" y="170" width="74" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Non-Union"]]></textFieldExpression>
 			</textField>
@@ -698,8 +698,8 @@ $P{User_Id}]]>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{psuInfo}]]></textFieldExpression>
 			</textField>
@@ -709,7 +709,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("RUNNER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -720,7 +720,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Top">
-					<font fontName="Calibri" size="10" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{clientContacts}]]></textFieldExpression>
 			</textField>
@@ -730,7 +730,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{checkDelivery} != null && $F{checkDelivery}.equals("PICK UP")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -740,7 +740,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["EMAIL"]]></textFieldExpression>
 			</textField>
@@ -750,7 +750,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{checkDelivery} != null && $F{checkDelivery}.equals("RUNNER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -760,7 +760,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("EMAIL")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -771,7 +771,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CHECK DELIVERY:
@@ -784,7 +784,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["RUNNER"]]></textFieldExpression>
 			</textField>
@@ -794,7 +794,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{checkDelivery} != null && $F{checkDelivery}.equals("MAIL")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -804,7 +804,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["MAIL"]]></textFieldExpression>
 			</textField>
@@ -815,7 +815,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["EGNYTE"]]></textFieldExpression>
 			</textField>
@@ -825,7 +825,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("EGNYTE")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -835,7 +835,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[PSU INFO:
@@ -848,7 +848,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Top">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CLIENT CONTACTS:
@@ -860,7 +860,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["RUNNER"]]></textFieldExpression>
 			</textField>
@@ -870,7 +870,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[INVOICE DELIVERY:
@@ -882,7 +882,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["PICK UP"]]></textFieldExpression>
 			</textField>
@@ -890,7 +890,7 @@ $P{User_Id}]]>
 				<reportElement uuid="99dd1151-90cd-4815-bb3d-0c2bc1c56557" x="66" y="230" width="550" height="15"/>
 				<box topPadding="2"/>
 				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -898,7 +898,7 @@ $P{User_Id}]]>
 				<reportElement uuid="7df0adbb-325b-4a26-90e0-050181aa4cd8" x="66" y="329" width="550" height="15"/>
 				<box topPadding="2"/>
 				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -911,7 +911,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.0"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[
@@ -923,7 +923,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{checkDelivery} != null && $F{checkDelivery}.equals("OTHER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -933,7 +933,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["OTHER"]]></textFieldExpression>
 			</textField>
@@ -944,7 +944,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[
@@ -957,7 +957,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["OTHER"]]></textFieldExpression>
 			</textField>
@@ -967,7 +967,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Middle" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("OTHER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -977,7 +977,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[
@@ -993,7 +993,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Center">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA["CLIENT SETUP PROTOCOL"]]></textFieldExpression>
 			</textField>
@@ -1001,14 +1001,14 @@ $P{User_Id}]]>
 				<reportElement uuid="33705b59-5bc6-4336-9f01-5196508114c5" x="270" y="15" width="56" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="ca6c7b87-028f-4b95-a363-da25a2d76ec5" key="staticText-37" mode="Transparent" x="326" y="30" width="136" height="15" backcolor="#FFFFFF"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[UPLOAD FILES:
@@ -1020,7 +1020,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[UPLOAD FILES?
@@ -1030,7 +1030,7 @@ $P{User_Id}]]>
 				<reportElement uuid="371f6184-baa4-4312-b174-098676272028" x="270" y="30" width="56" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
 			</textField>
@@ -1038,14 +1038,14 @@ $P{User_Id}]]>
 				<reportElement uuid="fceb676d-5e32-4d56-af9a-83890a57c4e3" mode="Transparent" x="252" y="30" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isUploadFiles} != null && $F{isUploadFiles}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="524cdf91-4234-4202-9834-571f66094bad" key="staticText-37" mode="Transparent" x="326" y="15" width="136" height="15" backcolor="#FFFFFF"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[SIGNATORY TO:
@@ -1057,7 +1057,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{uploadFileType}]]></textFieldExpression>
 			</textField>
@@ -1065,7 +1065,7 @@ $P{User_Id}]]>
 				<reportElement uuid="af17a9b6-ca99-498f-9203-fa8fa7bb0566" mode="Transparent" x="176" y="30" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isUploadFiles} != null && $F{isUploadFiles}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1075,7 +1075,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[NON-UNION ONLY?
@@ -1087,7 +1087,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{signatoryTo}]]></textFieldExpression>
 			</textField>
@@ -1095,7 +1095,7 @@ $P{User_Id}]]>
 				<reportElement uuid="1ef3837c-ded9-4370-a13b-902f72a2562c" x="194" y="15" width="58" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Yes"]]></textFieldExpression>
 			</textField>
@@ -1103,7 +1103,7 @@ $P{User_Id}]]>
 				<reportElement uuid="820bfb0b-727f-4204-ab6c-4fc2ea273998" mode="Transparent" x="176" y="15" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isNonUnionOnly} != null && $F{isNonUnionOnly}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1111,7 +1111,7 @@ $P{User_Id}]]>
 				<reportElement uuid="484382de-2fb7-4c12-8c3f-3fac811e211b" mode="Transparent" x="252" y="15" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isNonUnionOnly} != null && $F{isNonUnionOnly}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1119,7 +1119,7 @@ $P{User_Id}]]>
 				<reportElement uuid="bcebd5ca-2af9-4b82-89e9-5fd012f21236" x="194" y="30" width="58" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Yes"]]></textFieldExpression>
 			</textField>
@@ -1129,7 +1129,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Top">
-					<font fontName="Calibri" size="11" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{clientSetUpNotes}]]></textFieldExpression>
 			</textField>
@@ -1137,15 +1137,15 @@ $P{User_Id}]]>
 				<reportElement uuid="e3a29e46-dfe0-4258-9889-6ee8c8b80bd0" mode="Transparent" x="252" y="60" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{usesSoftware} != null && $F{usesSoftware}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{usesSoftware} != null && $F{usesSoftware}==1 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="5bc6013b-6f59-44eb-956e-a8f9ac704c91" x="194" y="45" width="58" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Yes"]]></textFieldExpression>
 			</textField>
@@ -1155,7 +1155,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[USES SOFTWARE:
@@ -1165,7 +1165,7 @@ $P{User_Id}]]>
 				<reportElement uuid="fbc83a71-34f9-44f5-a958-a394b0fe5fdd" mode="Transparent" x="176" y="45" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isLineNumbers} != null && $F{isLineNumbers}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1173,15 +1173,15 @@ $P{User_Id}]]>
 				<reportElement uuid="a8571ce8-752b-459d-acb3-9e7affc3140d" mode="Transparent" x="176" y="60" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{usesSoftware} != null && $F{usesSoftware}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{usesSoftware} != null && $F{usesSoftware}== 2 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="false">
 				<reportElement uuid="c0620386-b064-4707-8d20-931812eb7be9" mode="Transparent" x="252" y="45" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isLineNumbers} != null && $F{isLineNumbers}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1189,7 +1189,7 @@ $P{User_Id}]]>
 				<reportElement uuid="c9575894-6d7e-497a-9573-8b66f035dff6" x="270" y="60" width="56" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["CAPSPAY"]]></textFieldExpression>
 			</textField>
@@ -1199,7 +1199,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[LINE NUMBERS?
@@ -1209,7 +1209,7 @@ $P{User_Id}]]>
 				<reportElement uuid="5104bd11-878e-4804-85c6-2b28f72e81c2" x="270" y="45" width="56" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
 			</textField>
@@ -1217,7 +1217,7 @@ $P{User_Id}]]>
 				<reportElement uuid="4b4e11bc-e1d8-4296-8c4c-3aefd8b516a0" x="194" y="60" width="58" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["ETC"]]></textFieldExpression>
 			</textField>
@@ -1225,7 +1225,7 @@ $P{User_Id}]]>
 				<reportElement uuid="a130f7ea-f21d-4511-8995-1a61b8f37482" x="410" y="105" width="52" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
 			</textField>
@@ -1235,19 +1235,19 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[FINAL APPROVAL BY:
 ]]></text>
 			</staticText>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="07f7de16-611f-438b-8122-29eb8a3e0107" x="176" y="150" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{findApprovalIsFrom}]]></textFieldExpression>
 			</textField>
@@ -1257,7 +1257,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[ACCEPTS NON-UNION GUARANTEES?
@@ -1269,7 +1269,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[INVOICES GO TO:
@@ -1279,7 +1279,7 @@ $P{User_Id}]]>
 				<reportElement uuid="6170b842-0094-4cec-9272-0759714bf2ed" mode="Transparent" x="326" y="105" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isAcceptsNonUnionGuarantees} != null && $F{isAcceptsNonUnionGuarantees}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1287,17 +1287,17 @@ $P{User_Id}]]>
 				<reportElement uuid="38eee39a-567c-4c5d-b8a2-68bbb5460df5" mode="Transparent" x="392" y="105" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isAcceptsNonUnionGuarantees} != null && $F{isAcceptsNonUnionGuarantees}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="05a158c9-47df-447d-87b3-979d6fda458e" x="176" y="135" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{auditIsSentTo}]]></textFieldExpression>
 			</textField>
@@ -1308,7 +1308,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Center">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA["PROCESSING PROTOCOL"]]></textFieldExpression>
 			</textField>
@@ -1316,7 +1316,7 @@ $P{User_Id}]]>
 				<reportElement uuid="ab5bb3fa-cf9f-46ba-9a90-ad671d3cd9e0" x="344" y="105" width="48" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Yes"]]></textFieldExpression>
 			</textField>
@@ -1326,29 +1326,29 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[QUESTIONS GO TO:
 ]]></text>
 			</staticText>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="7fe837a6-f10a-4a3f-ac6d-1d436aae45e6" x="176" y="120" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{questionsSentTo}]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="ce55a5e6-4fda-4a2b-b05e-f4e8895a1a8a" x="176" y="165" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
-				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoiceIsSentTo}]]></textFieldExpression>
 			</textField>
@@ -1358,7 +1358,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[AUDIT GOES TO:]]></text>
@@ -1369,7 +1369,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement>
-					<font fontName="Calibri" size="9" isBold="true"/>
+					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{clerks}]]></textFieldExpression>
 			</textField>
@@ -1379,7 +1379,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement>
-					<font fontName="Calibri" size="9" isBold="true"/>
+					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{duplicateCheckingForAll}]]></textFieldExpression>
 			</textField>
@@ -1389,7 +1389,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement>
-					<font fontName="Calibri" size="9" isBold="true"/>
+					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{coordinators}]]></textFieldExpression>
 			</textField>
@@ -1399,7 +1399,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement>
-					<font fontName="Calibri" size="9" isBold="true"/>
+					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{notesProcessing}]]></textFieldExpression>
 			</textField>
@@ -1407,7 +1407,7 @@ $P{User_Id}]]>
 				<reportElement uuid="934a6ff6-4ea0-40a1-bbd9-a5a602ef4ed9" x="176" y="446" width="200" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -1417,7 +1417,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[INVOICE SENT :
@@ -1429,7 +1429,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[AUDIT SENT :
@@ -1439,7 +1439,7 @@ $P{User_Id}]]>
 				<reportElement uuid="7c220bf8-a5a4-4b89-86dc-f7a377885d24" x="176" y="431" width="200" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="9" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{auditSentUpdatedOn}]]></textFieldExpression>
 			</textField>
@@ -1449,7 +1449,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Top">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{coverSheetNotes}]]></textFieldExpression>
 			</textField>
@@ -1459,7 +1459,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[QUESTIONS SENT :
@@ -1469,9 +1469,9 @@ $P{User_Id}]]>
 				<reportElement uuid="4694a4ad-9d81-40eb-a833-eb39900544fb" mode="Transparent" x="176" y="416" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA["\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{isQuestionsSent} != null && $F{isQuestionsSent}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="c9728b5e-d92e-4b05-b56a-35e99e4d373c" x="462" y="105" width="154" height="15"/>
@@ -1479,7 +1479,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -1487,15 +1487,15 @@ $P{User_Id}]]>
 				<reportElement uuid="735f62f3-97a9-4e61-b47a-1aae55c19945" mode="Transparent" x="176" y="75" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{usesSoftware} != null && $F{usesSoftware}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{usesSoftware} != null && $F{usesSoftware}==3 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
 				<reportElement uuid="6805be25-35b0-4f31-97a2-42e9e9875297" x="194" y="75" width="58" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["BOTH"]]></textFieldExpression>
 			</textField>
@@ -1505,7 +1505,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Top">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -1515,7 +1515,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Top">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -1525,7 +1525,7 @@ $P{User_Id}]]>
 				<reportElement uuid="50c7101e-2711-4861-a41b-1b1d94e38b7b" mode="Transparent" x="474" y="15" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{officeAbbreviation}.equals("OTHER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1535,7 +1535,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["Other"]]></textFieldExpression>
 			</textField>
@@ -1543,7 +1543,7 @@ $P{User_Id}]]>
 				<reportElement uuid="f089c337-6847-450a-9677-9e4eed5484a6" mode="Transparent" x="506" y="30" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isCheckCopies} != null && $F{isCheckCopies}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1551,7 +1551,7 @@ $P{User_Id}]]>
 				<reportElement uuid="705d3618-9adc-4e20-81f9-44b526a753bd" key="staticText-37" mode="Transparent" x="84" y="30" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[MAIL ALL CHECKS]]></text>
@@ -1560,7 +1560,7 @@ $P{User_Id}]]>
 				<reportElement uuid="018fd824-4462-433f-a61f-e632ee16d788" x="444" y="15" width="30" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["NY"]]></textFieldExpression>
 			</textField>
@@ -1570,7 +1570,7 @@ $P{User_Id}]]>
 					<leftPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="true"/>
+					<font fontName="Arial" size="9" isBold="true"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[NUMBER OF INVOICES:
@@ -1580,7 +1580,7 @@ $P{User_Id}]]>
 				<reportElement uuid="97ba34b4-efb9-4326-95a1-22f12c56dbf3" key="staticText-37" mode="Transparent" x="288" y="30" width="218" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[RETURN CHECKES TO COORDINATOR]]></text>
@@ -1592,7 +1592,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.0"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isMailChecks} != null && $F{isMailChecks}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1603,7 +1603,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isMailChecksExceptForTheseNames} != null && $F{isMailChecksExceptForTheseNames}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1614,7 +1614,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Center">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA["INVOICING PROTOCOL"]]></textFieldExpression>
 			</textField>
@@ -1624,7 +1624,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CHECK COPIES]]></text>
@@ -1635,7 +1635,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[MAIL CHECKS EXCEPT FOR THESE NAMES]]></text>
@@ -1644,7 +1644,7 @@ $P{User_Id}]]>
 				<reportElement uuid="13830eb8-d7b3-4e7b-9ccf-626af95351d1" x="392" y="15" width="32" height="15"/>
 				<box leftPadding="2"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["LA"]]></textFieldExpression>
 			</textField>
@@ -1655,7 +1655,7 @@ $P{User_Id}]]>
 					<rightPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[INVOICE ONLY]]></text>
@@ -1664,7 +1664,7 @@ $P{User_Id}]]>
 				<reportElement uuid="83f32141-5b3d-427e-a689-8eb25ceaf215" x="206" y="15" width="28" height="15"/>
 				<box leftPadding="10"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoiceCopies}]]></textFieldExpression>
 			</textField>
@@ -1672,7 +1672,7 @@ $P{User_Id}]]>
 				<reportElement uuid="65b6f1f2-01cc-4bbb-ba82-17781e3e5ab9" mode="Transparent" x="270" y="30" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isChecksReturnToCoordinator} != null && $F{isChecksReturnToCoordinator}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1680,7 +1680,7 @@ $P{User_Id}]]>
 				<reportElement uuid="d6c9023f-3c55-4b21-956c-e549005b1edb" mode="Transparent" x="424" y="15" width="20" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{officeAbbreviation}.equals("NY")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1688,7 +1688,7 @@ $P{User_Id}]]>
 				<reportElement uuid="0a858c66-80f2-47b7-82ae-8124ca24e310" key="staticText-37" mode="Transparent" x="234" y="15" width="142" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12"/>
+					<font fontName="Arial" size="10"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CHECK PRINT LOCATION:]]></text>
@@ -1697,7 +1697,7 @@ $P{User_Id}]]>
 				<reportElement uuid="001eb937-4451-4c6b-a801-dc5a7a63401f" mode="Transparent" x="376" y="15" width="16" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{officeAbbreviation}.equals("LA")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1707,7 +1707,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
-					<font fontName="Calibri" size="10" isBold="true"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{isInvoiceOnly} != null && $F{isInvoiceOnly}== 1 ? "\u2611" :"\u2610"]]></textFieldExpression>
 			</textField>
@@ -1717,7 +1717,7 @@ $P{User_Id}]]>
 					<bottomPen lineWidth="0.5"/>
 				</box>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Calibri" size="12" isBold="false"/>
+					<font fontName="Arial" size="10" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
@@ -1729,7 +1729,7 @@ $P{User_Id}]]>
 				<reportElement uuid="fd35e94d-6beb-46e5-8819-55491e0c6ecb" x="66" y="0" width="550" height="15"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" markup="styled">
-					<font fontName="Calibri" size="10" isStrikeThrough="false"/>
+					<font fontName="Arial" size="8" isStrikeThrough="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_footer_user_date}]]></textFieldExpression>
 			</textField>
@@ -1747,7 +1747,7 @@ $P{User_Id}]]>
 			<textField>
 				<reportElement uuid="cbf85ab7-3a81-430a-bdce-357ae1651beb" x="66" y="22" width="550" height="20"/>
 				<textElement textAlignment="Center" markup="html">
-					<font fontName="Arial" size="8"/>
+					<font fontName="Arial" size="10"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{report_footer_params}]]></textFieldExpression>
 			</textField>
