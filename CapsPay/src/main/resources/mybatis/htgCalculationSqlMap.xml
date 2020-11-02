@@ -1347,6 +1347,7 @@
 			                                                      AND hmw.is_deleted = 0
 			                                                      AND hmw.location_id IS NULL
 			WHERE  loc.loc_state = #{locationCode}
+			       AND loc.location_id = #{locationId}
 			 <![CDATA[
 			       AND sohh.effective_date = (SELECT MAX(t6.effective_date)
 			                                  FROM   Capspay.Hg_Spread_Of_Hours_Rule_Header t6
