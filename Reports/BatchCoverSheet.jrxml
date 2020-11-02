@@ -2,7 +2,7 @@
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="BatchCoverSheet" pageWidth="800" pageHeight="842" columnWidth="755" leftMargin="25" rightMargin="20" topMargin="20" bottomMargin="20" uuid="b6790d28-1d0d-4289-af7a-9a77ce3b4787">
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="939"/>
+	<property name="ireport.y" value="564"/>
 	<parameter name="Batch_Id" class="java.lang.String">
 		<parameterDescription><![CDATA[Batch]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
@@ -713,8 +713,8 @@ $P{User_Id}]]>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{invoiceDelivery} != null && $F{invoiceDelivery}.equals("RUNNER")? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="6e32943c-ce66-4ccf-913f-aecbd93fc1e9" x="176" y="245" width="440" height="39"/>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="6e32943c-ce66-4ccf-913f-aecbd93fc1e9" stretchType="RelativeToTallestObject" x="176" y="245" width="440" height="39"/>
 				<box>
 					<topPen lineWidth="0.5"/>
 					<rightPen lineWidth="0.5"/>
@@ -1230,7 +1230,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["No"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="51026577-bf19-4ab9-8351-851f445ffc07" key="staticText-37" mode="Transparent" x="66" y="150" width="110" height="15" backcolor="#FFFFFF"/>
+				<reportElement uuid="51026577-bf19-4ab9-8351-851f445ffc07" key="staticText-37" stretchType="RelativeToTallestObject" mode="Transparent" x="66" y="150" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1242,7 +1242,7 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="07f7de16-611f-438b-8122-29eb8a3e0107" x="176" y="150" width="440" height="15"/>
+				<reportElement uuid="07f7de16-611f-438b-8122-29eb8a3e0107" stretchType="RelativeToTallestObject" x="176" y="150" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1264,7 +1264,7 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="09442c99-6969-4834-9aa8-d7851ba330c3" key="staticText-37" mode="Transparent" x="66" y="165" width="110" height="15" backcolor="#FFFFFF"/>
+				<reportElement uuid="09442c99-6969-4834-9aa8-d7851ba330c3" key="staticText-37" stretchType="RelativeToTallestObject" mode="Transparent" x="66" y="165" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1292,7 +1292,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{isAcceptsNonUnionGuarantees} != null && $F{isAcceptsNonUnionGuarantees}==0 ? "\u2611":"\u2610"]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="05a158c9-47df-447d-87b3-979d6fda458e" x="176" y="135" width="440" height="15"/>
+				<reportElement uuid="05a158c9-47df-447d-87b3-979d6fda458e" stretchType="RelativeToTallestObject" x="176" y="135" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1321,7 +1321,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA["Yes"]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="6ebdc302-a0ff-489d-ae3a-9a681a9181c1" key="staticText-37" mode="Transparent" x="66" y="120" width="110" height="15" backcolor="#FFFFFF"/>
+				<reportElement uuid="6ebdc302-a0ff-489d-ae3a-9a681a9181c1" key="staticText-37" stretchType="RelativeToTallestObject" mode="Transparent" x="66" y="120" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1333,7 +1333,7 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="7fe837a6-f10a-4a3f-ac6d-1d436aae45e6" x="176" y="120" width="440" height="15"/>
+				<reportElement uuid="7fe837a6-f10a-4a3f-ac6d-1d436aae45e6" stretchType="RelativeToTallestObject" x="176" y="120" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1343,7 +1343,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{questionsSentTo}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="ce55a5e6-4fda-4a2b-b05e-f4e8895a1a8a" x="176" y="165" width="440" height="15"/>
+				<reportElement uuid="ce55a5e6-4fda-4a2b-b05e-f4e8895a1a8a" stretchType="RelativeToTallestObject" x="176" y="165" width="440" height="15"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1353,7 +1353,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{invoiceIsSentTo}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="a1331d93-b397-4c5f-a9f4-cb3f1e2f2597" key="staticText-37" mode="Transparent" x="66" y="135" width="110" height="15" backcolor="#FFFFFF"/>
+				<reportElement uuid="a1331d93-b397-4c5f-a9f4-cb3f1e2f2597" key="staticText-37" stretchType="RelativeToTallestObject" mode="Transparent" x="66" y="135" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1364,7 +1364,7 @@ $P{User_Id}]]>
 				<text><![CDATA[AUDIT GOES TO:]]></text>
 			</staticText>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="4fc16a73-ba9f-4c79-8614-33dbcc9f991c" x="66" y="205" width="426" height="111" isRemoveLineWhenBlank="true"/>
+				<reportElement uuid="4fc16a73-ba9f-4c79-8614-33dbcc9f991c" stretchType="RelativeToTallestObject" x="66" y="205" width="426" height="111"/>
 				<box leftPadding="10">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1374,7 +1374,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{clerks}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="695651d9-c36e-47b3-8568-0a4eeca3b076" x="492" y="205" width="124" height="111"/>
+				<reportElement uuid="695651d9-c36e-47b3-8568-0a4eeca3b076" stretchType="RelativeToTallestObject" x="492" y="205" width="124" height="111"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1384,7 +1384,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{duplicateCheckingForAll}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="88dd0af7-e048-4ee6-a1e2-bd37468a1ac8" x="66" y="331" width="426" height="125"/>
+				<reportElement uuid="88dd0af7-e048-4ee6-a1e2-bd37468a1ac8" stretchType="RelativeToTallestObject" x="66" y="331" width="426" height="125"/>
 				<box leftPadding="10">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1394,7 +1394,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{coordinators}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="fbebe680-a5d0-4218-bdb3-2ae6e1dd032b" x="492" y="331" width="124" height="125"/>
+				<reportElement uuid="fbebe680-a5d0-4218-bdb3-2ae6e1dd032b" stretchType="RelativeToTallestObject" x="492" y="331" width="124" height="125"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1444,7 +1444,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{auditSentUpdatedOn}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="edac7719-7b78-428b-9e00-c2e2e2b437c8" x="376" y="456" width="240" height="15"/>
+				<reportElement uuid="edac7719-7b78-428b-9e00-c2e2e2b437c8" stretchType="RelativeToTallestObject" x="376" y="456" width="240" height="45"/>
 				<box leftPadding="10">
 					<rightPen lineWidth="0.5"/>
 				</box>
@@ -1454,7 +1454,7 @@ $P{User_Id}]]>
 				<textFieldExpression><![CDATA[$F{coverSheetNotes}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="71fc6f9f-2ef0-4334-b6fa-49b679689486" key="staticText-37" mode="Transparent" x="66" y="456" width="110" height="15" backcolor="#FFFFFF"/>
+				<reportElement uuid="71fc6f9f-2ef0-4334-b6fa-49b679689486" key="staticText-37" stretchType="RelativeToTallestObject" mode="Transparent" x="66" y="456" width="110" height="15" backcolor="#FFFFFF"/>
 				<box leftPadding="2">
 					<leftPen lineWidth="0.5"/>
 				</box>
@@ -1466,7 +1466,7 @@ $P{User_Id}]]>
 ]]></text>
 			</staticText>
 			<textField pattern="" isBlankWhenNull="false">
-				<reportElement uuid="4694a4ad-9d81-40eb-a833-eb39900544fb" mode="Transparent" x="176" y="456" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
+				<reportElement uuid="4694a4ad-9d81-40eb-a833-eb39900544fb" stretchType="RelativeToTallestObject" mode="Transparent" x="176" y="456" width="18" height="15" forecolor="#000000" backcolor="#000000"/>
 				<box rightPadding="5"/>
 				<textElement textAlignment="Left" verticalAlignment="Bottom" markup="styled">
 					<font fontName="Arial" size="10" isBold="false"/>
@@ -1498,26 +1498,6 @@ $P{User_Id}]]>
 					<font fontName="Arial" size="8" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["BOTH"]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="862a8484-a04c-485a-add5-b5b372dd3103" x="376" y="471" width="240" height="15"/>
-				<box leftPadding="10">
-					<rightPen lineWidth="0.5"/>
-				</box>
-				<textElement verticalAlignment="Top">
-					<font fontName="Arial" size="10" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[]]></textFieldExpression>
-			</textField>
-			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="e1e2c9f3-45d4-4637-bb77-4eb612345611" x="376" y="486" width="240" height="15"/>
-				<box leftPadding="10">
-					<rightPen lineWidth="0.5"/>
-				</box>
-				<textElement verticalAlignment="Top">
-					<font fontName="Arial" size="10" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[]]></textFieldExpression>
 			</textField>
 			<staticText>
 				<reportElement uuid="284e58d1-c3ca-448e-af41-fa9b49e36a0f" key="staticText-37" mode="Transparent" x="66" y="316" width="110" height="15" backcolor="#FFFFFF"/>
@@ -1731,7 +1711,7 @@ $P{User_Id}]]>
 				<reportElement uuid="0a858c66-80f2-47b7-82ae-8124ca24e310" key="staticText-37" mode="Transparent" x="234" y="15" width="142" height="15" backcolor="#FFFFFF"/>
 				<box topPadding="0" leftPadding="0" bottomPadding="0" rightPadding="0"/>
 				<textElement verticalAlignment="Bottom">
-					<font fontName="Arial" size="9"/>
+					<font fontName="Arial" size="8"/>
 					<paragraph rightIndent="2"/>
 				</textElement>
 				<text><![CDATA[CHECK PRINT LOCATION:]]></text>
