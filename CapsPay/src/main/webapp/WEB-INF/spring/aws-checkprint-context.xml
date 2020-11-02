@@ -6,6 +6,21 @@
                             http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.0.xsd">
 	
 	<!-- AWS configuration -->
+	<bean id="ProviderConfigurationCHECK"
+		class="com.amazon.sqs.javamessaging.ProviderConfiguration">
+		<property name="numberOfMessagesToPrefetch" value="${QUEUE_PREFETCH_COUNT_CHECK}" />
+	</bean>
+	
+	<bean id="ConnectionFactoryCHECK"
+		class="com.amazon.sqs.javamessaging.SQSConnectionFactory">
+		<constructor-arg ref="ProviderConfigurationCHECK" />
+		<constructor-arg ref="ClientBuilder" />
+	</bean>
+	
+	<bean id="chkPrintConnection" class="javax.jms.Connection"
+		factory-bean="ConnectionFactoryCHECK" factory-method="createConnection"
+		init-method="start" destroy-method="close" />
+		
 	<bean id="checkPrintSQSConsumer"
 		class="com.capspay.util.aws.CheckPrintSQSConsumer"
 		init-method="processConsumer" >
