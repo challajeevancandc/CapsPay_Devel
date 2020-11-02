@@ -479,19 +479,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
 		}
 		if (inActiveExpenses != null) {
-			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
-			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
-			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
-			timecardMessage.setComputeMessage("(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support.");
-			timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-			timecardMessage.setSeverity("E");
-			timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
-			timecardMessage.setDeleted(0);
-			timecardMessage.setCreatedOn(DateUtil.getFullDate());
-			
-			timecardMessageList.add(timecardMessage);
-			timecardService.insertHtgMessages(timecardMessageList);
-			crewTimecardDto.setIsSucces(0);
+			//crewTimecardDto.setIsSucces(0);
+			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(0, "(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support."));
 			
 		}
@@ -568,6 +557,21 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardService.insertHtgMessages(timecardMessageList);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, homeStateDto.getErrorMessage()));
 		}
+		
+		if(inActiveExpenses  != null) {
+			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
+			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
+			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
+			timecardMessage.setComputeMessage("(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support.");
+			timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
+			timecardMessage.setSeverity("E");
+			timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
+			timecardMessage.setDeleted(0);
+			timecardMessage.setCreatedOn(DateUtil.getFullDate());
+			
+			timecardMessageList.add(timecardMessage);
+			timecardService.insertHtgMessages(timecardMessageList);
+		}
 		if(crewTimecardDto != null && crewTimecardDto.getTimecardTypeId() != null && crewTimecardDto.getTimecardTypeId() != 2) {
 			Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
 			if (isHomePlanContract !=null && isHomePlanContract == 0) {
@@ -579,6 +583,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		}
+		
+		
 		return crewTimecardDto;
 	}
 	
