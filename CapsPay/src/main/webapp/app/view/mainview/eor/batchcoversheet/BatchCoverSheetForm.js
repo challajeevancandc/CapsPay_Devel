@@ -357,7 +357,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					columns: 2,
 					vertical: true,
 					items: [{				    	 
-				    	 boxLabel: 'MAIL',
+				    	 boxLabel: 'EMAIL',
 				    	 name: 'invoiceDelivery',
 				    	 inputValue: 'EMAIL'
 				    }, {
