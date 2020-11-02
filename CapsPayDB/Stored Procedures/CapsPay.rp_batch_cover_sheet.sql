@@ -40,19 +40,39 @@ AS
 			 WHERE  tch.Eor_Employee_Id IS NULL
 				 AND tch.Is_Deleted = 0
 				 AND tch.Batch_Id = @P_Batch_Id
-			 GROUP  BY tch.Batch_Id )
+			 GROUP  BY tch.Batch_Id ),
+			 coordinator
+			 AS
+			 (SELECT DISTINCT pb.Batch_Id,CONCAT(ISNULL(coordinator.Last_Name, ''),' ',
+                            ISNULL(coordinator.First_Name, '')) AS clientCoordinatorName
+			 FROM CapsPay.Pa_Batch pb
+               INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+                                                     AND proj.Is_Deleted = 0
+               INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+                                                  AND cl.Is_Deleted = 0
+               INNER JOIN CapsPay.Cl_Client_Coordinators clco ON clco.Client_Id = cl.Client_Id
+                                                                 AND clco.Is_Deleted = 0
+                                                                 AND clco.Coordinator_Type = 'M'
+               INNER JOIN CapsPay.Sys_Security_User coordinator ON coordinator.Security_User_Id = clco.Coordinator_User_Id
+                                                                   AND pb.Office_Id = coordinator.Office_Id
+                                                                   AND coordinator.Is_Deleted = 0
+			  WHERE pb.Batch_Id=@P_Batch_Id)
         SELECT DISTINCT pb.Batch_Id AS batchId,
                          FORMAT(pb.Work_Start_Date, 'dd-MM-yyyy') AS workStartDate,
                         cl.Am_Customer_Num AS amCustomerNum,
-                        CONCAT(ISNULL(coordinator.Last_Name, ''),' ',
-                            ISNULL(coordinator.First_Name, '')) AS clientCoordinatorName,
+                        coordinator.clientCoordinatorName,
                         COALESCE(proj.Credit_Terms, cl.Credit_Terms, '') AS creditTerms,
                         cl.Client_Name AS clientName,
                         pbCreatedBy.User_Id AS createdUser,
 						CASE WHEN proj.proj_name LIKE ('%#%')THEN SUBSTRING(REPLACE(proj.proj_name,',',''), 0, CHARINDEX('#', REPLACE(proj.proj_name,',','')))ELSE REPLACE(proj.proj_name,',','') END AS  projectName,
-                        FORMAT(pb.Arrival_Date_Time, 'dd/MM/yy hh:mm') AS arrivalDate,
+				   FORMAT(CASE
+                        WHEN ofc.Office_Abrev = 'NY' THEN
+                          DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Date_Time))
+                        ELSE
+                          pb.Arrival_Date_Time
+                      END,'dd/MM/yy HH:mm') AS arrivalDate,
                         proj.job_number AS jobNumber,
-                        FORMAT(pb.Due_Date, 'dd/MM/yy hh:mm') AS dueDate,
+                        FORMAT(pb.Due_Date, 'dd/MM/yy 00:00') AS dueDate,
                         ofc.Process_Center_Name AS officeName,
                         ISNULL(pb.Runner,'') AS runner,
                         CASE 
@@ -75,9 +95,9 @@ AS
                         pb.WC_Type AS wcType,
                         pb.Duplicate_Check AS duplicateCheck,
                         cp.Client_Contacts AS clientContacts,		
-                        CONCAT(ISNULL(proj.Contact_Name,''), IIF(proj.Contact_Name <> '' AND proj.Contact_Email <> '' OR proj.Contact_Name <> '' AND proj.Contact_Phone <> '',',', '')+
-                              ISNULL(proj.Contact_Email,''), IIF( proj.Contact_Email <> '' AND proj.Contact_Phone <> '',',', '')+
-                              ISNULL(proj.Contact_Phone,'')) AS psuInfo,
+                        CONCAT(ISNULL(proj.Contact_Name,''), IIF(ISNULL(proj.Contact_Name,'')!='' AND (ISNULL(proj.Contact_Email,'')!='' OR ISNULL(proj.Contact_Phone,'')!=''),', ',''),
+						       ISNULL(proj.Contact_Email,''), IIF(ISNULL(proj.Contact_Email,'')!='' AND ISNULL(proj.Contact_Phone,'')!='',', ',''),
+							   ISNULL(proj.Contact_Phone,'')) AS psuInfo,
                         cp.Check_Delivery AS checkDelivery,
                         cp.Invoice_Delivery AS invoiceDelivery,
                         cp.Is_Non_Union_Only AS isNonUnionOnly,
@@ -97,7 +117,7 @@ AS
                         cp.Duplicate_Checking_For_All AS duplicateCheckingForAll,
                         cp.Notes_Processing AS notesProcessing,
                         ISNULL(pb.Is_Questions_Sent, 0) AS isQuestionsSent,
-                        FORMAT(pb.Audit_Sent, 'dd/MM/yy hh:mm') AS auditSentUpdatedOn,
+                        FORMAT(pb.Audit_Sent, 'dd/MM/yy HH:mm') AS auditSentUpdatedOn,
 						FORMAT(Pb.Invoice_Sent, 'yyyy-MM-dd HH:mm:ss') AS invoiceSent,
                         pb.Cover_Sheet_Notes AS coverSheetNotes,
                         rg.Invoice_Copies AS invoiceCopies,
@@ -122,18 +142,13 @@ AS
                         @V_Username AS UserName
         FROM   CapsPay.Pa_Batch pb
                LEFT JOIN tcnemplCount ON tcnemplCount.Batch_Id = pb.Batch_Id
-               LEFT JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
+               INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                      AND proj.Is_Deleted = 0
-               LEFT JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
+               INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = proj.Client_Id
                                                   AND cl.Is_Deleted = 0
                LEFT JOIN CapsPay.Hg_Contract_Type contType ON contType.Contract_Type_Id = proj.Contract_Type_Id
                                                               AND contType.Is_Deleted = 0
-               LEFT JOIN CapsPay.Cl_Client_Coordinators clco ON clco.Client_Id = cl.Client_Id
-                                                                 AND clco.Is_Deleted = 0
-                                                                 AND clco.Coordinator_Type = 'M'
-               LEFT JOIN CapsPay.Sys_Security_User coordinator ON coordinator.Security_User_Id = clco.Coordinator_User_Id
-                                                                   AND pb.Office_Id = coordinator.Office_Id
-                                                                   AND coordinator.Is_Deleted = 0
+			   LEFT JOIN coordinator ON coordinator.Batch_Id = pb.Batch_Id
                LEFT JOIN CapsPay.Sys_Security_User pbCreatedBy ON pbCreatedBy.Security_User_Id = ISNULL(pb.Created_By, pb.Updated_By)
                                                                    AND pbCreatedBy.Is_Deleted = 0
                LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Invoice_Office_Id
