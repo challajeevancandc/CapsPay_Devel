@@ -54,7 +54,7 @@ AS
                         proj.job_number AS jobNumber,
                         FORMAT(pb.Due_Date, 'dd/MM/yy hh:mm') AS dueDate,
                         ofc.Process_Center_Name AS officeName,
-                        pb.Runner AS runner,
+                        ISNULL(pb.Runner,'') AS runner,
                         CASE 
 							WHEN pb.Payroll_Soruce_Id = 6 THEN 
 								'ETC'
@@ -75,9 +75,9 @@ AS
                         pb.WC_Type AS wcType,
                         pb.Duplicate_Check AS duplicateCheck,
                         cp.Client_Contacts AS clientContacts,		
-                        CONCAT(ISNULL(proj.Contact_Name, ''),IIF(proj.Contact_Name IS NULL OR proj.Contact_Name='','', ', ')+
-                            ISNULL(proj.Contact_Email, ''), IIF(proj.Contact_Email IS NULL OR proj.Contact_Email='','', ', ')+
-                            ISNULL(proj.Contact_Phone, '')) AS psuInfo,
+                        CONCAT(ISNULL(proj.Contact_Name,''), IIF(proj.Contact_Name <> '' AND proj.Contact_Email <> '' OR proj.Contact_Name <> '' AND proj.Contact_Phone <> '',',', '')+
+                              ISNULL(proj.Contact_Email,''), IIF( proj.Contact_Email <> '' AND proj.Contact_Phone <> '',',', '')+
+                              ISNULL(proj.Contact_Phone,'')) AS psuInfo,
                         cp.Check_Delivery AS checkDelivery,
                         cp.Invoice_Delivery AS invoiceDelivery,
                         cp.Is_Non_Union_Only AS isNonUnionOnly,
@@ -109,16 +109,16 @@ AS
 						ELSE 
 							'Other'
                         END AS officeAbbreviation,
-                        pb.Is_Mail_Checks AS isMailChecks,
-                        pb.Is_Checks_Return_To_Coordinator AS isChecksReturnToCoordinator,
-                        pb.Is_Check_Copies AS isCheckCopies,
+                        ISNULL(pb.Is_Mail_Checks,0) AS isMailChecks,
+                        ISNULL(pb.Is_Checks_Return_To_Coordinator,0) AS isChecksReturnToCoordinator,
+                        ISNULL(pb.Is_Check_Copies,0) AS isCheckCopies,
 						CASE 
 						WHEN cp.Description = '' THEN 
 							0
 						ELSE 
 							1
 						END AS isMailChecksExceptForTheseNames,
-                        pb.Is_Invoice_Only AS isInvoiceOnly,
+                        ISNULL(pb.Is_Invoice_Only,0) AS isInvoiceOnly,
                         @V_Username AS UserName
         FROM   CapsPay.Pa_Batch pb
                LEFT JOIN tcnemplCount ON tcnemplCount.Batch_Id = pb.Batch_Id
