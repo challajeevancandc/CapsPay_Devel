@@ -61,7 +61,7 @@ AS
                          FORMAT(pb.Work_Start_Date, 'dd-MM-yyyy') AS workStartDate,
                         cl.Am_Customer_Num AS amCustomerNum,
                         coordinator.clientCoordinatorName,
-                        COALESCE(proj.Credit_Terms, cl.Credit_Terms, '') AS creditTerms,
+                        COALESCE(NULLIF(proj.Credit_Terms,''), cl.Credit_Terms, '') AS creditTerms,
                         cl.Client_Name AS clientName,
                         pbCreatedBy.User_Id AS createdUser,
 						CASE WHEN proj.proj_name LIKE ('%#%')THEN SUBSTRING(REPLACE(proj.proj_name,',',''), 0, CHARINDEX('#', REPLACE(proj.proj_name,',','')))ELSE REPLACE(proj.proj_name,',','') END AS  projectName,
