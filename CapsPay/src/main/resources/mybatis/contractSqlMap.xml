@@ -62,7 +62,10 @@
 		                t1.is_hide_unpaid_travel AS isHideUnpaidTravel,
 		                t1.DGA_Agreement_Code AS dgaAgreemntCode,
 		                t1.is_home_plan AS isHomePlan,
-		                t1.is_Soh_Applies AS isSOHApplies
+		                t1.is_Soh_Applies AS isSOHApplies,
+		                t1.scale_notes AS scaleNotes,
+						t1.rule_notes AS ruleNotes,
+						t1.fringe_notes AS fringeNotes
 		FROM            capspay.Hg_Contract t1
 		LEFT JOIN       capspay.Hg_Contract_Type ct ON t1.contract_type_id = ct.contract_type_id
 		                                               AND ct.is_deleted = 0

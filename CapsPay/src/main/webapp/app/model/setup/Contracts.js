@@ -116,5 +116,14 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	}, {
 		name : 'isHideUnpaidTravel',
 		type : 'int'
+	}, {
+		name : 'scaleNotes',
+		type : 'string'
+	}, {
+		name : 'ruleNotes',
+		type : 'string'
+	}, {
+		name : 'fringeNotes',
+		type : 'string'
 	}]
 });
