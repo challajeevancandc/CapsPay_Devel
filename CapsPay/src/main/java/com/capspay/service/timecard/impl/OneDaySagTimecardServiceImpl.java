@@ -262,6 +262,27 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		crewTimecardDto.setIsHomeState(0);
 		List<MessageDto> messageList = new ArrayList<MessageDto>();
 //		crewTimecardDto.setIsHolidayFound(oneDaySagHeaderDto.getIsHoliday());
+		String inActiveExpenses = null;
+		if (oneDaySagHeaderDto.getExpenseList() != null) {
+			for (ExpenseDto expenseDto : oneDaySagHeaderDto.getExpenseList()) {
+				if (expenseDto.getExpenseDefinitionId() != null) {
+					String expenseName = htgCalculationDao.checkExpenseDefinitionActiveorNot(expenseDto.getExpenseDefinitionId());
+					if(expenseName != null) {
+						if (inActiveExpenses == null && (!expenseName.isEmpty())) {
+							inActiveExpenses = expenseName;
+						} else if (!expenseName.isEmpty() || expenseName != null) {
+							inActiveExpenses += ", " + expenseName;
+						}
+					}
+				}
+			}			
+		} else if (crewTimecardDto.getTimecardHeaderId() != null){
+			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
+		}
+		if(inActiveExpenses != null) {
+			throw new Exception("Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support.");
+		}
+		
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);
 		if (htgResultDetails != null) {
 			

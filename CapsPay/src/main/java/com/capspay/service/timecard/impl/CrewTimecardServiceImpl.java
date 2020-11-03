@@ -479,9 +479,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
 		}
 		if (inActiveExpenses != null) {
-			//crewTimecardDto.setIsSucces(0);
 			crewTimecardDto.setIsCalcError(1);
-			crewTimecardDto.getMessageList().add(new MessageDto(0, "(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support."));
+			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support."));
 			
 		}
 		
@@ -559,6 +558,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		if(inActiveExpenses  != null) {
+			crewTimecardDto.setIsSucces(0);
 			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
 			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
 			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
