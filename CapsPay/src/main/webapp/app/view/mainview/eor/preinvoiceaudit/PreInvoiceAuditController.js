@@ -1124,7 +1124,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var batchesView = Ext.ComponentQuery.query('project-batches')[0];
 		if (batchesView != undefined) {
 			var batchesController = batchesView.getController();
-			Ext.MessageBox.hide();
+			//Ext.MessageBox.hide();
 			batchesController.refreshGrid();
 		}
 		
