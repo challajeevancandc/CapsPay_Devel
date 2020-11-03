@@ -10,241 +10,280 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 	xtype : 'setup-contractsform',
 	bodyPadding : '5 0 5 10',
 	autoScroll : true,
-	layout : 'anchor',
 	fieldDefaults : {
 		labelWidth : 180,
 		labelSeparator : ''
 	},
-	defaults : {
-		xtype : 'customtextfield',
-		anchor : '100%',
-		maxWidth : 700
-	},
 	items : [
 	/* hidden field is used to save/update/delete the form */
 	{
-		xtype : 'customtextfield',
+		xtype : 'hiddenfield',
 		fieldLabel : 'ContractId',
-		hidden : true,
 		reference : 'txtContractId',
 		name : 'contractId'
 	}, {
+		xtype : 'hiddenfield',
 		fieldLabel : 'UpdateCount',
-		hidden : true,
 		name : 'updateCount'
 	},
 	/* end hidden field */
 	{
-		xtype : 'customtextfield',
-		fieldLabel : 'Contract Name',
-		maxLength : 128,
-		allowBlank : false,
-		vtype : 'spaceNotAllowed',
-		name : 'contractName',
-		reference : 'contractName'
-	}, {
-		xtype : 'customtextarea',
-		fieldLabel : 'Description',
-		allowBlank : false,
-		name : 'description',
-		vtype : 'alphaNemericWithSpecialChar',
-		reference : 'description'
-	}, {
-		xtype : 'panel',
-		layout : 'column',
-		defaults : {
-			xtype : 'checkbox',
-			inputValue : 1,
-			uncheckedValue : 0
-		},
-		border : false,
+		xtype : 'container',
+		layout : 'hbox',
 		items : [{
-			columnWidth : .5,
 			xtype : 'container',
-			layout : {
-				type : 'vbox',
-				align : 'stretch',
-				pack : 'start'
-			},
+			layout : 'vbox',
 			defaults : {
-				labelWidth : 180,
-				xtype : 'checkbox',
-				maxWidth : 400,
-				inputValue : 1,
-				uncheckedValue : 0
+				xtype : 'customtextfield',
+				width : 700
 			},
 			items : [{
-				fieldLabel : 'Active',
-				name : 'isActive',
-				reference : 'activeField'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				bind : {
-					store : '{contractTypeComboList}'
-				},
-				valueField : 'lookupId',
-				displayField : 'value',
-				listConfig : {
-					minWidth : 300
-				},
-				queryMode : 'local',
-				fieldLabel : 'Contract Type',
-				forceSelection : true,
-				allowBlank : false,
-				name : 'contractTypeId',
-				reference : 'contractTypeCmb'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				bind : {
-					store : '{timeRoundingDayMinsComboList}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
-				queryMode : 'local',
-				valueField : 'value',
-				displayField : 'description',
-				fieldLabel : 'Time Rounding Day Mins',
-				forceSelection : true,
-				allowBlank : false,
-				name : 'timeRoundingDayMins'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				bind : {
-					store : '{timeRoundingDayMinsComboList}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
-				queryMode : 'local',
-				valueField : 'value',
-				displayField : 'description',
-				fieldLabel : 'Time Rounding Punch Mins',
-				forceSelection : true,
-				allowBlank : false,
-				name : 'timeRoundingPunchMins'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Travel Hours Min',
-				maxLength : 9,
-				decimalPrecision : 2,
-				name : 'travelHoursMin'
-			}, {
-				fieldLabel : 'Consec Days from Pev Week',
-				name : 'isPrevWeekConsecDays'
-			}, {
-				fieldLabel : 'Sunday is Day 7',
-				name : 'isSundayIsDay7'
-			}, {
-				fieldLabel : 'Calc Fringes',
-				checked : true,
-				name : 'isCalcFringes'
-			}, {
-				fieldLabel : 'Does Not Require Hire Loc',
-				name : 'isDoesNotRequireHireLocations'
-			}, {
 				xtype : 'customtextfield',
-				fieldLabel : 'AM Contract Type',
-				maxLength : 20,
-				name : 'amContractType'
+				fieldLabel : 'Contract Name',
+				maxLength : 128,
+				allowBlank : false,
+				vtype : 'spaceNotAllowed',
+				name : 'contractName',
+				reference : 'contractName'
 			}, {
-				fieldLabel : 'Sick Time Accrual',
-				checked : true,
-				name : 'isSickTimeAccrual'
-			},{
-				fieldLabel : 'SOH Applies',
-				name : 'isSOHApplies'
+				xtype : 'customtextarea',
+				fieldLabel : 'Description',
+				allowBlank : false,
+				name : 'description',
+				vtype : 'alphaNemericWithSpecialChar',
+				reference : 'description'
+			}, {
+				xtype : 'panel',
+				layout : 'column',
+				defaults : {
+					xtype : 'checkbox',
+					inputValue : 1,
+					uncheckedValue : 0
+				},
+				border : false,
+				items : [{
+					columnWidth : .5,
+					xtype : 'container',
+					layout : {
+						type : 'vbox',
+						align : 'stretch',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 180,
+						xtype : 'checkbox',
+						width : 400,
+						inputValue : 1,
+						uncheckedValue : 0
+					},
+					items : [{
+						fieldLabel : 'Active',
+						name : 'isActive',
+						reference : 'activeField'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						bind : {
+							store : '{contractTypeComboList}'
+						},
+						valueField : 'lookupId',
+						displayField : 'value',
+						listConfig : {
+							minWidth : 300
+						},
+						queryMode : 'local',
+						fieldLabel : 'Contract Type',
+						forceSelection : true,
+						allowBlank : false,
+						name : 'contractTypeId',
+						reference : 'contractTypeCmb'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						bind : {
+							store : '{timeRoundingDayMinsComboList}'
+						},
+						listConfig : {
+							minWidth : 300
+						},
+						queryMode : 'local',
+						valueField : 'value',
+						displayField : 'description',
+						fieldLabel : 'Time Rounding Day Mins',
+						forceSelection : true,
+						allowBlank : false,
+						name : 'timeRoundingDayMins'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						bind : {
+							store : '{timeRoundingDayMinsComboList}'
+						},
+						listConfig : {
+							minWidth : 300
+						},
+						queryMode : 'local',
+						valueField : 'value',
+						displayField : 'description',
+						fieldLabel : 'Time Rounding Punch Mins',
+						forceSelection : true,
+						allowBlank : false,
+						name : 'timeRoundingPunchMins'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Travel Hours Min',
+						maxLength : 9,
+						decimalPrecision : 2,
+						name : 'travelHoursMin'
+					}, {
+						fieldLabel : 'Consec Days from Pev Week',
+						name : 'isPrevWeekConsecDays'
+					}, {
+						fieldLabel : 'Sunday is Day 7',
+						name : 'isSundayIsDay7'
+					}, {
+						fieldLabel : 'Calc Fringes',
+						checked : true,
+						name : 'isCalcFringes'
+					}, {
+						fieldLabel : 'Does Not Require Hire Loc',
+						name : 'isDoesNotRequireHireLocations'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'AM Contract Type',
+						maxLength : 20,
+						name : 'amContractType'
+					}, {
+						fieldLabel : 'Sick Time Accrual',
+						checked : true,
+						name : 'isSickTimeAccrual'
+					},{
+						fieldLabel : 'SOH Applies',
+						name : 'isSOHApplies'
+					}]
+				}, {
+					columnWidth : 0.5,
+					xtype : 'container',
+					layout : {
+						type : 'vbox',
+						align : 'stretch',
+						pack : 'start'
+					},
+					margin : '0 0 0 10',
+					defaults : {
+						labelWidth : 230,
+						xtype : 'checkbox',
+						width : 400,
+						inputValue : 1,
+						uncheckedValue : 0
+					},
+					items : [{
+						fieldLabel : 'Apply Producers Week',
+						name : 'isApplyProducersWeek'
+					},{
+						fieldLabel : 'Gold Time Supported',
+						name : 'goldTimeSupported'
+					}, {
+						fieldLabel : 'Half Day Allowed',
+						checked : true,
+						name : 'isHalfDayAllowed'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						bind : {
+							store : '{otRoundingMinsComboList}'
+						},
+						listConfig : {
+							minWidth : 300
+						},
+						queryMode : 'local',
+						valueField : 'value',
+						displayField : 'description',
+						fieldLabel : 'OT Rounding Mins',
+						forceSelection : true,
+						allowBlank : false,
+						name : 'otRoundingMins'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Travel Hours Max',
+						maxLength : 9,
+						decimalPrecision : 2,
+						name : 'travelHoursMax'
+					}, {
+						fieldLabel : 'Same OT Bump rate on premium days',
+						name : 'isSameBumpOnPremiumDays'
+					}, {
+						fieldLabel : 'NDB Allowed',
+						name : 'isNdbAllowed'
+					}, {
+						fieldLabel : 'Force Prem OT Based on 10',
+						name : 'isForcePremOtBased10'
+					}, {
+						fieldLabel : 'Hide Drive Time on Timecard',
+						name : 'isHideDriveTime'
+					}, {
+						fieldLabel : 'Is Non Union',
+						name : 'isNonUnion'
+					}, {
+						fieldLabel : 'Display Employer Contributions',
+						name : 'isDisplayEmployerContributions'
+					}, {
+						fieldLabel : 'Hide Unpaid Travel on Timecard',
+						name : 'isHideUnpaidTravel'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						bind : {
+							store : '{dgaAgreemntCodesComboList}'
+						},
+						listConfig : {
+							minWidth : 300
+						},
+						queryMode : 'local',
+						valueField : 'dgaAgreeCode',
+						displayField : 'dgaAgreeName',
+						fieldLabel : 'DGA Agreement Code',	
+						forceSelection : true,
+						name : 'dgaAgreemntCode'
+					},{
+						fieldLabel : 'Home Plan',
+						name : 'isHomePlan'
+					}]
+				}]
 			}]
 		}, {
-			columnWidth : 0.5,
 			xtype : 'container',
 			layout : {
 				type : 'vbox',
 				align : 'stretch',
 				pack : 'start'
 			},
-			margin : '0 0 0 10',
 			defaults : {
-				labelWidth : 230,
-				xtype : 'checkbox',
-				maxWidth : 400,
-				inputValue : 1,
-				uncheckedValue : 0
+				labelWidth : 100,
+				width : 400,
+				maxLength : 250,
 			},
 			items : [{
-				fieldLabel : 'Apply Producers Week',
-				name : 'isApplyProducersWeek'
-			},{
-				fieldLabel : 'Gold Time Supported',
-				name : 'goldTimeSupported'
+				xtype : 'customtextarea',
+				fieldLabel : 'Scale Notes',
+				name : 'scaleNotes',
+				vtype : 'alphaNemericWithSpecialChar',
+				margin : '0 0 0 10',
+				reference : 'scaleNotes'
 			}, {
-				fieldLabel : 'Half Day Allowed',
-				checked : true,
-				name : 'isHalfDayAllowed'
+				xtype : 'customtextarea',
+				fieldLabel : 'Rule Notes',
+				name : 'ruleNotes',
+				vtype : 'alphaNemericWithSpecialChar',
+				margin : '30 0 0 10',
+				reference : 'ruleNotes'
 			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				bind : {
-					store : '{otRoundingMinsComboList}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
-				queryMode : 'local',
-				valueField : 'value',
-				displayField : 'description',
-				fieldLabel : 'OT Rounding Mins',
-				forceSelection : true,
-				allowBlank : false,
-				name : 'otRoundingMins'
-			}, {
-				xtype : 'customnumberfield',
-				fieldLabel : 'Travel Hours Max',
-				maxLength : 9,
-				decimalPrecision : 2,
-				name : 'travelHoursMax'
-			}, {
-				fieldLabel : 'Same OT Bump rate on premium days',
-				name : 'isSameBumpOnPremiumDays'
-			}, {
-				fieldLabel : 'NDB Allowed',
-				name : 'isNdbAllowed'
-			}, {
-				fieldLabel : 'Force Prem OT Based on 10',
-				name : 'isForcePremOtBased10'
-			}, {
-				fieldLabel : 'Hide Drive Time on Timecard',
-				name : 'isHideDriveTime'
-			}, {
-				fieldLabel : 'Is Non Union',
-				name : 'isNonUnion'
-			}, {
-				fieldLabel : 'Display Employer Contributions',
-				name : 'isDisplayEmployerContributions'
-			}, {
-				fieldLabel : 'Hide Unpaid Travel on Timecard',
-				name : 'isHideUnpaidTravel'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				bind : {
-					store : '{dgaAgreemntCodesComboList}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
-				queryMode : 'local',
-				valueField : 'dgaAgreeCode',
-				displayField : 'dgaAgreeName',
-				fieldLabel : 'DGA Agreement Code',	
-				forceSelection : true,
-				name : 'dgaAgreemntCode'
-			},{
-				fieldLabel : 'Home Plan',
-				name : 'isHomePlan'
+				xtype : 'customtextarea',
+				fieldLabel : 'Fringe Notes',
+				name : 'fringeNotes',
+				vtype : 'alphaNemericWithSpecialChar',
+				margin : '10 0 0 10',
+				reference : 'fringeNotes'
 			}]
 		}]
 	}, {

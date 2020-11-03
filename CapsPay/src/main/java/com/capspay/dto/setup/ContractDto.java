@@ -54,6 +54,9 @@ public class ContractDto implements Serializable {
 	private String dgaAgreemntCode;
 	private Integer isHomePlan;
 	private Integer isSOHApplies;
+	private String scaleNotes;
+	private String ruleNotes;
+	private String fringeNotes;
 
 	public Integer getContractId() {
 		return contractId;
@@ -357,5 +360,29 @@ public class ContractDto implements Serializable {
 
 	public void setIsSOHApplies(Integer isSOHApplies) {
 		this.isSOHApplies = isSOHApplies;
+	}
+
+	public String getScaleNotes() {
+		return scaleNotes;
+	}
+
+	public void setScaleNotes(String scaleNotes) {
+		this.scaleNotes = scaleNotes;
+	}
+
+	public String getRuleNotes() {
+		return ruleNotes;
+	}
+
+	public void setRuleNotes(String ruleNotes) {
+		this.ruleNotes = ruleNotes;
+	}
+
+	public String getFringeNotes() {
+		return fringeNotes;
+	}
+
+	public void setFringeNotes(String fringeNotes) {
+		this.fringeNotes = fringeNotes;
 	}
 }

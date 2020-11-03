@@ -132,6 +132,15 @@ public class Contract implements Serializable {
 	
 	@Column(name = "Is_Soh_Applies")
 	private Integer isSOHApplies;
+	
+	@Column(name = "Scale_Notes")
+	private String scaleNotes;
+	
+	@Column(name = "Rule_Notes")
+	private String ruleNotes;
+	
+	@Column(name = "Fringe_Notes")
+	private String fringeNotes;
 
 	public Integer getContractId() {
 		return contractId;
@@ -396,6 +405,30 @@ public class Contract implements Serializable {
 
 	public void setIsSOHApplies(Integer isSOHApplies) {
 		this.isSOHApplies = isSOHApplies;
+	}
+
+	public String getScaleNotes() {
+		return scaleNotes;
+	}
+
+	public void setScaleNotes(String scaleNotes) {
+		this.scaleNotes = scaleNotes;
+	}
+
+	public String getRuleNotes() {
+		return ruleNotes;
+	}
+
+	public void setRuleNotes(String ruleNotes) {
+		this.ruleNotes = ruleNotes;
+	}
+
+	public String getFringeNotes() {
+		return fringeNotes;
+	}
+
+	public void setFringeNotes(String fringeNotes) {
+		this.fringeNotes = fringeNotes;
 	}
 
 }
