@@ -97,6 +97,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Long invoiceNumber;
 	private Integer isFMSFileRefidExist;
 	private String checkDate;
+	private int processState;
 	
 	
 	
@@ -714,5 +715,13 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setCheckDate(String checkDate) {
 		this.checkDate = checkDate;
+	}
+
+	public int getProcessState() {
+		return processState;
+	}
+
+	public void setProcessState(int processState) {
+		this.processState = processState;
 	}
 }
