@@ -462,7 +462,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 		
 		String inActiveExpenses = null;
-		boolean isExpenseMultiple = false;
 		if (crewTimecardDto.getExpenseList() != null) {
 			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
 				if (expenseDto.getExpenseDefinitionId() != null) {
@@ -472,7 +471,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							inActiveExpenses = expenseName;
 						} else if (!expenseName.isEmpty() || expenseName != null) {
 							inActiveExpenses += ", " + expenseName;
-							isExpenseMultiple = true;
 						}
 					}
 				}
@@ -482,7 +480,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		if (inActiveExpenses != null) {
 			crewTimecardDto.setIsCalcError(1);
-			crewTimecardDto.getMessageList().add(new MessageDto(1, isExpenseMultiple == true?"Expenses ": "Expense " + inActiveExpenses + " is inactive."));
+			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 			
 		}
 		
