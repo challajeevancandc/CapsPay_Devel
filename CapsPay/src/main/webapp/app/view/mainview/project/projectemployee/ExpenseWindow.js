@@ -111,6 +111,11 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			hidden : true,
 			flex : 1,
 			dataIndex : 'updateCount'
+		},{
+			text : 'isActive',
+			hidden : true,
+			minWidth : 100,
+			dataIndex : 'isActive'
 		}],
 		bind : {
 			store : '{expenseWindowList}'
@@ -166,10 +171,16 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				valueField : 'expenseDefinitionId',
 				displayField : 'expenseDescription',
 				queryMode : 'local',
-				forceSelection : true,
 				allowBlank : false,
 				reference : 'expenseDefinitionCmb',
 				name : 'expenseDefinitionId'
+			},{
+				xtype : 'displayfield',
+				fieldLabel : 'Expense',
+				hidden : true,
+				width : '35%',
+				maxWidth : 210,
+				reference : 'expenseReadOnlyCombo'
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Quantity',
@@ -267,6 +278,10 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				reference : 'expWinTk5Value',
 				hidden : true,
 				name : 'tk5Value'
+			},{
+				xtype :  'hiddenfield',
+				margin : '0 0 0 10',
+				name : 'isActive'
 			}]
 		}, {
 			xtype : 'container',

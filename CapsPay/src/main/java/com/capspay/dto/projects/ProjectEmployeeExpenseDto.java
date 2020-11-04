@@ -35,6 +35,7 @@ public class ProjectEmployeeExpenseDto implements Serializable {
     private Integer expenseOccupationId;
     private String description;
     private String message;
+	private Integer isActive;
     
     public Integer getProjectEmployeeExpenseId() {
 	return projectEmployeeExpenseId;
@@ -242,6 +243,14 @@ public class ProjectEmployeeExpenseDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 }
