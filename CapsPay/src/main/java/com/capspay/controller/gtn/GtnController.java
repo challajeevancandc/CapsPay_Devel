@@ -135,7 +135,6 @@ public class GtnController  extends ErrorHandlingController {
 			try {
 				 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, updateUser, isPensionAdjustment);
 				 if(isPensionAdjustment == 1) {
-					 preInvoice.setProcessState(ProcessTypeEnum.getPrcessTypeStatusByType(ProcessTypeEnum.GTN.name())); 
 					this.doPreInvoiceForAdjustments(preInvoice, updateUser, queueStatus);
 				 }
 			} catch(Exception e) {
@@ -150,17 +149,28 @@ public class GtnController  extends ErrorHandlingController {
 	
 	
 	private PreInvoiceAuditDto doPreInvoiceForAdjustments(PreInvoiceAuditDto preInvoice, Integer updateUser, String queueStatus)throws Exception {
+		gtnCalculationService.updateInvoiceProcesStatus(preInvoice.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RPT));
 		preInvoice.setUserId(updateUser.toString());
 		preInvoice.setInvoiceGroupStatus(RUNNING);
 		preInvoice.setStatus(RUNNING);
-		gtnCalculationService.updateInvoiceProcesStatus(preInvoice.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
+		
 		//Process Pension Adjustment Payments and Taxes
 		gtnService.processPensionAdjustments(preInvoice.getInvoiceGroupId(), preInvoice.getPayDate(), updateUser);
 		
 		//update Invoice group Status as finalized
 		gtnService.updateInvoiceGroupStatus(preInvoice.getInvoiceGroupId(), updateUser, preInvoice.getPayDate(), preInvoice.getStatus(), 1);
-		// generate reports 
-		preInvoice = submitReportService.generateReports(preInvoice, true);
+		if (queueStatus != null && queueStatus.equals("true")) {
+			preInvoice.setAutomated(true);
+			preInvoice.setProcessState(ProcessTypeEnum.getPrcessTypeStatusByType(ProcessTypeEnum.GTN.name())); 
+			boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoice), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW);
+			if (!status) {
+				// generate reports 
+				preInvoice = submitReportService.generateReports(preInvoice, true);
+			}
+		} else {
+			// generate reports 
+			preInvoice = submitReportService.generateReports(preInvoice, true);
+		}
 		preInvoice.setStatus(PROCESSED);
 		if (preInvoice.getStatus().equals(PROCESSED)) {
 			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(preInvoice.getInvoiceGroupId());
