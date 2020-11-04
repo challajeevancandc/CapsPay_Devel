@@ -1099,7 +1099,7 @@ AS
 		
 		-- Inactive expense error 
 			INSERT INTO @V_Error_Msg
-			  SELECT '(E) - Expenses ' + exd.Expense_Name + ' is inactive. Please contact CapsPay Support.' AS error_message,
+			  SELECT 'Expenses ' + exd.Expense_Name + ' is inactive.' AS error_message,
 					 0
 			  FROM  CapsPay.Pa_Batch pb
 							INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
