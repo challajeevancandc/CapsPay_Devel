@@ -41,7 +41,8 @@
 		        t1.updated_on AS updateDatetime,
 		        t3.user_id AS userId,
 		        t1.Occupation_Id AS expenseOccupationId,
-				t5.Description AS description
+				t5.Description AS description,
+				t2.is_active AS isActive
 		FROM    capspay.em_project_employee_expense t1
 		        INNER JOIN capspay.as_expense_definition t2 ON t1.expense_definition_id = t2.expense_definition_id
 		        LEFT JOIN CapsPay.Em_Occupation t4 ON t4.Occupation_Id = t1.Occupation_Id AND t4.Is_Deleted = 0

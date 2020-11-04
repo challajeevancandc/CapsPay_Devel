@@ -462,6 +462,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
 		
 		String inActiveExpenses = null;
+		boolean isExpenseMultiple = false;
 		if (crewTimecardDto.getExpenseList() != null) {
 			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
 				if (expenseDto.getExpenseDefinitionId() != null) {
@@ -471,6 +472,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							inActiveExpenses = expenseName;
 						} else if (!expenseName.isEmpty() || expenseName != null) {
 							inActiveExpenses += ", " + expenseName;
+							isExpenseMultiple = true;
 						}
 					}
 				}
@@ -480,7 +482,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		if (inActiveExpenses != null) {
 			crewTimecardDto.setIsCalcError(1);
-			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support."));
+			crewTimecardDto.getMessageList().add(new MessageDto(1, isExpenseMultiple == true?"Expenses ": "Expense " + inActiveExpenses + " is inactive."));
 			
 		}
 		
@@ -559,18 +561,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		if(inActiveExpenses  != null) {
 			crewTimecardDto.setIsSucces(0);
-			List<TimeCardMessageDto> timecardMessageList = new ArrayList<TimeCardMessageDto>();
-			TimeCardMessageDto timecardMessage = new TimeCardMessageDto();
-			timecardMessage.setBatchId(crewTimecardDto.getBatchId());
-			timecardMessage.setComputeMessage("(E) - Expenses " + inActiveExpenses + " is inactive. Please contact CapsPay Support.");
-			timecardMessage.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-			timecardMessage.setSeverity("E");
-			timecardMessage.setUpdateUser(homeStateDto.getUpdateUser());
-			timecardMessage.setDeleted(0);
-			timecardMessage.setCreatedOn(DateUtil.getFullDate());
 			
-			timecardMessageList.add(timecardMessage);
-			timecardService.insertHtgMessages(timecardMessageList);
 		}
 		if(crewTimecardDto != null && crewTimecardDto.getTimecardTypeId() != null && crewTimecardDto.getTimecardTypeId() != 2) {
 			Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());

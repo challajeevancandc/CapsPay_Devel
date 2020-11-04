@@ -27,6 +27,15 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 		formFieldValues.expenseName = expenseDefinitionCmb;
 		formFieldValues.description = me.lookupReference('expenseOccupationCmb').getRawValue();
 		formFieldValues.projectEmployeeId = me.lookupReference('txtProjectEmployeeId').getValue();
+		if(formFieldValues.isActive && formFieldValues.isActive == 0) {
+				Ext.Msg.show({
+					title : 'Error',
+					msg : 'You can not update this expense, because it is inactive',
+					icon : Ext.Msg.INFO,
+					buttons : Ext.Msg.OK
+				});
+				return;
+		}
 		if (me.currentForm.isValid()) {
 			// update the record
 			if (formFieldValues.projectEmployeeExpenseId != null && formFieldValues.projectEmployeeExpenseId != '') {
@@ -57,6 +66,8 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 				refreshBtn.enable();
 			}
 		});
+		me.lookupReference('expenseReadOnlyCombo').hide();
+		me.lookupReference('expenseDefinitionCmb').show();
 	},
 
 	setExpenseWindowTrackingKeys : function() {
@@ -113,5 +124,76 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindowControlle
 				me.lookupReference('expWinTk5Column').hide();
 			}
 		}
+	},
+	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
+		var me = this;
+		if (selectedRecord != undefined) {
+			me.lookupReference('expenseWindowForm').loadRecord(selectedRecord);
+			if(selectedRecord.getData().isActive == 1){
+				me.lookupReference('expenseReadOnlyCombo').hide();
+				me.lookupReference('expenseDefinitionCmb').show();
+			} else {
+				me.lookupReference('expenseDefinitionCmb').hide();
+				me.lookupReference('expenseReadOnlyCombo').show();
+				me.lookupReference('expenseReadOnlyCombo').setValue(selectedRecord.getData().expenseName);
+			}
+			
+			me.enableButtonsOnRecordSelection(me.lookupReference('expenseWindowForm'));
+		}
+	},
+	enableButtonsOnRecordSelection : function(currentForm) {
+        if (currentForm) {
+            // Searching the delete button
+            var deleteBtn = Ext.ComponentQuery.query('button[text="Delete"]', currentForm)[0];
+            if (deleteBtn) {
+                // enabling delete button
+                deleteBtn.setDisabled(false);
+            }
+        }
+    },
+    /* function is called to save/delete/update/duplicate the form */
+	submitFormDetails : function(operation, currentGrid, currentForm, formValues, isGridListRefresh) {
+		// add login user id
+		formValues.updateUser = Helper.getLoginUserId();
+		var me = this;
+		// Validating form data
+		if (!currentForm.isValid()) {
+			return;
+		}
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : currentForm.url,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			jsonData : formValues,
+			success : function(response) {
+				try {
+					var record = Ext.decode(response.responseText);
+					if (record != undefined) {
+						// me.showPageSpecificMessageBasedUponUpdateCount(record);
+						me.reloadGrid(currentGrid, currentForm);
+						
+						// hide and show form data
+						Ext.MessageBox.hide();
+						
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					// Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	}
+    
 });
