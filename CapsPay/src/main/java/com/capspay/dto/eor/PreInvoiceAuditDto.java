@@ -98,6 +98,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isFMSFileRefidExist;
 	private String checkDate;
 	private int processState;
+	private boolean isPensionAdjustment;
 	
 	
 	
@@ -724,4 +725,14 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setProcessState(int processState) {
 		this.processState = processState;
 	}
+
+	public boolean isPensionAdjustment() {
+		return isPensionAdjustment;
+	}
+
+	public void setPensionAdjustment(boolean isPensionAdjustment) {
+		this.isPensionAdjustment = isPensionAdjustment;
+	}
+	
+	
 }

@@ -576,6 +576,7 @@ public class GtnController  extends ErrorHandlingController {
 				try {
 					 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, userId, isPensionAdjustment);
 					 if(isPensionAdjustment == 1) {
+						 preInvoice.setPensionAdjustment(true);
 						 this.doPreInvoiceForAdjustments(preInvoice, userId, queueStatus);
 					 }
 				} catch(Exception e) {
