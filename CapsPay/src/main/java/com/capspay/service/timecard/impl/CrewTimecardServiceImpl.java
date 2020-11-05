@@ -481,7 +481,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (inActiveExpenses != null) {
 			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
-			
 		}
 		
 		// Save time card details if everything okay.
