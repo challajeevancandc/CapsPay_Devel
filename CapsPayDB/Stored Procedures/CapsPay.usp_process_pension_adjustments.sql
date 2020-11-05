@@ -1323,12 +1323,10 @@ AS
                  JOIN #tmp_invoicetotals invt ON inv.invoice_id = invt.invoice_id;
       --------------------------------------------------------------------------------
       --------------------------------------------------------------------------------
-
-EXEC CapsPay.usp_fringes_remap @P_Invoice_Group_Id,@P_User_Id;
 /*consolidate payment lines*/
-EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoice_Group_Id;
+EXEC CapsPay.usp_consolidate_billing_fee_payment_line_by_Invoice_group @P_Invoice_Group_Id
 
-EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id;
+EXEC CapsPay.usp_update_invoice_total @P_Invoice_Group_Id
 
 EXEC CapsPay.usp_update_invoice_net @P_Invoice_Group_Id;
 
