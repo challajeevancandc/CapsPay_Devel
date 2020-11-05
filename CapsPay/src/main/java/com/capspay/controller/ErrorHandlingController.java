@@ -71,5 +71,19 @@ public class ErrorHandlingController {
 		} 
 		return null;
 	}
+	
+	public static <T> T decodeClass(Class<T> clazz, T t) {
+		ObjectMapper mapper = new  ObjectMapper();
+		try {
+			String str = mapper.writeValueAsString(t);
+			str = StringUtils.htmlspecialcharsEncode(str);
+			T result = mapper.readValue(str, clazz);
+			return result;
+		} catch (Exception e) {
+			e.printStackTrace();
+		} 
+		return null;
+	}
 	/******* Changes for encoding post body in CapsPay end here*************/
+	
 }
