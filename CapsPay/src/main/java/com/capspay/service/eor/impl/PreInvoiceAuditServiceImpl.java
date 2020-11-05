@@ -191,7 +191,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 							gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
 							
 							if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-								gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
+//								gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
 							}
 						} catch (Exception e) {
 							e.printStackTrace();
@@ -287,7 +287,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				gtnService.createNegativesForAdjustments(batchInfo.getInvoiceGroupId(), updateUser);
 				
 				if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-					gtnService.processInvoiceGroupAdjustments(batchInfo.getInvoiceGroupId(), updateUser);
+//					gtnService.processInvoiceGroupAdjustments(batchInfo.getInvoiceGroupId(), updateUser);
 				}
 			} catch (Exception e) {
 				e.printStackTrace();
