@@ -67,18 +67,7 @@ AS
                                  tcg.is_pensionable AS is_fringeable,
                                  tcg.is_feesable,
                                  ps.pay_sheet_id,
-                                 tcg.is_deleted,
-								 tch.Timecard_Type_Id,
-                                 COALESCE(tch_tk.tk1_val, tcd.tk1_val,tcg.tk1_val) AS tch_tk1_val,
-                                 COALESCE(tch_tk.tk2_val, tcd.tk2_val, tcg.tk2_val) AS tch_tk2_val,
-                                 COALESCE(tch_tk.tk3_val, tcd.tk3_val, tcg.tk3_val) AS tch_tk3_val,
-                                 COALESCE(tch_tk.tk4_val, tcd.tk4_val, tcg.tk4_val) AS tch_tk4_val,
-                                 COALESCE(tch_tk.tk5_val, tcd.tk5_val, tcg.tk5_val) AS tch_tk5_val,
-                                 COALESCE(tch_tk.tk6_val, tcd.tk6_val, tcg.tk6_val) AS tch_tk6_val,
-                                 COALESCE(tch_tk.tk7_val, tcd.tk7_val, tcg.tk7_val) AS tch_tk7_val,
-                                 COALESCE(tch_tk.tk8_val, tcd.tk8_val, tcg.tk8_val) AS tch_tk8_val,
-                                 COALESCE(tch_tk.tk9_val, tcd.tk9_val, tcg.tk9_val) AS tch_tk9_val,
-                                 COALESCE(tch_tk.tk10_val, tcd.tk10_val, tcg.tk10_val) AS tch_tk10_val
+                                 tcg.is_deleted
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                                 AND tcd.is_deleted = 0
@@ -146,18 +135,7 @@ AS
                                  tcg.is_pensionable AS is_fringeable,
                                  tcg.is_feesable,
                                  ps.pay_sheet_id,
-                                 tcg.is_deleted,
-								 tch.Timecard_Type_Id,
-                                 COALESCE(tch_tk.tk1_val, tcg.tk1_val) AS tch_tk1_val,
-                                 COALESCE(tch_tk.tk2_val, tcg.tk2_val) AS tch_tk2_val,
-                                 COALESCE(tch_tk.tk3_val, tcg.tk3_val) AS tch_tk3_val,
-                                 COALESCE(tch_tk.tk4_val, tcg.tk4_val) AS tch_tk4_val,
-                                 COALESCE(tch_tk.tk5_val, tcg.tk5_val) AS tch_tk5_val,
-                                 COALESCE(tch_tk.tk6_val, tcg.tk6_val) AS tch_tk6_val,
-                                 COALESCE(tch_tk.tk7_val, tcg.tk7_val) AS tch_tk7_val,
-                                 COALESCE(tch_tk.tk8_val, tcg.tk8_val) AS tch_tk8_val,
-                                 COALESCE(tch_tk.tk9_val, tcg.tk9_val) AS tch_tk9_val,
-                                 COALESCE(tch_tk.tk10_val, tcg.tk10_val) AS tch_tk10_val
+                                 tcg.is_deleted
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Timecard_Gross tcg ON tcg.timecard_header_id = tch.timecard_header_id
                                                                   AND tcg.is_deleted = 0
@@ -223,18 +201,7 @@ AS
                                  tce.is_fringeable AS is_fringeable,
                                  tce.is_feesable AS is_feesable,
                                  ps.pay_sheet_id,
-                                 tce.is_deleted,
-								 tch.Timecard_Type_Id,
-                                 COALESCE(tch_tk.tk1_val, tce.tk1_val) AS tch_tk1_val,
-                                 COALESCE(tch_tk.tk2_val, tce.tk2_val) AS tch_tk2_val,
-                                 COALESCE(tch_tk.tk3_val, tce.tk3_val) AS tch_tk3_val,
-                                 COALESCE(tch_tk.tk4_val, tce.tk4_val) AS tch_tk4_val,
-                                 COALESCE(tch_tk.tk5_val, tce.tk5_val) AS tch_tk5_val,
-                                 COALESCE(tch_tk.tk6_val, tce.tk6_val) AS tch_tk6_val,
-                                 COALESCE(tch_tk.tk7_val, tce.tk7_val) AS tch_tk7_val,
-                                 COALESCE(tch_tk.tk8_val, tce.tk8_val) AS tch_tk8_val,
-                                 COALESCE(tch_tk.tk9_val, tce.tk9_val) AS tch_tk9_val,
-                                 COALESCE(tch_tk.tk10_val, tce.tk10_val) AS tch_tk10_val
+                                 tce.is_deleted
                  FROM            Capspay.Tc_Timecard_Header tch
                  INNER JOIN      Capspay.Tc_Expense tce ON tce.timecard_header_id = tch.timecard_header_id
                                                            AND tce.is_deleted = 0
@@ -301,18 +268,7 @@ AS
                                   is_fringeable is_fringeable,
                                   is_feesable AS is_feesable,
                                   ps.pay_sheet_id,
-                                  tco.is_deleted,
-								 tch.Timecard_Type_Id,
-                                 COALESCE(tch_tk.tk1_val, tco.tk1_val) AS tch_tk1_val,
-                                 COALESCE(tch_tk.tk2_val, tco.tk2_val) AS tch_tk2_val,
-                                 COALESCE(tch_tk.tk3_val, tco.tk3_val) AS tch_tk3_val,
-                                 COALESCE(tch_tk.tk4_val, tco.tk4_val) AS tch_tk4_val,
-                                 COALESCE(tch_tk.tk5_val, tco.tk5_val) AS tch_tk5_val,
-                                 COALESCE(tch_tk.tk6_val, tco.tk6_val) AS tch_tk6_val,
-                                 COALESCE(tch_tk.tk7_val, tco.tk7_val) AS tch_tk7_val,
-                                 COALESCE(tch_tk.tk8_val, tco.tk8_val) AS tch_tk8_val,
-                                 COALESCE(tch_tk.tk9_val, tco.tk9_val) AS tch_tk9_val,
-                                 COALESCE(tch_tk.tk10_val, tco.tk10_val) AS tch_tk10_val
+                                  tco.is_deleted
                   FROM            Capspay.Tc_Timecard_Header tch
                   INNER JOIN      Capspay.Tc_Other_Pay tco ON tco.timecard_header_id = tch.timecard_header_id
                                                               AND tco.is_deleted = 0
@@ -3338,36 +3294,16 @@ AS
                                      tcg.timecard_day_id,
                                      tcg.work_start_date,
                                      tcg.schedule_occupation_id,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk1_val
-									 ELSE ISNULL(tcga.tk1_val, tcg.tk1_val) END AS tk1_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk2_val
-									 ELSE isnull(tcga.tk2_val, tcg.tk2_val) END AS tk2_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk3_val
-									 ELSE isnull(tcga.tk3_val, tcg.tk3_val) END AS tk3_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk4_val
-									 ELSE isnull(tcga.tk4_val, tcg.tk4_val) END AS tk4_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk5_val
-									 ELSE isnull(tcga.tk5_val, tcg.tk5_val) END AS tk5_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk6_val
-									 ELSE isnull(tcga.tk6_val, tcg.tk6_val) END AS tk6_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk7_val
-									 ELSE isnull(tcga.tk7_val, tcg.tk7_val) END AS tk7_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk8_val
-									 ELSE isnull(tcga.tk8_val, tcg.tk8_val) END AS tk8_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk9_val
-									 ELSE isnull(tcga.tk9_val, tcg.tk9_val) END AS tk9_val,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk10_val
-									 ELSE isnull(tcga.tk10_val, tcg.tk10_val) END AS tk10_val,
+                                     isnull(tcga.tk1_val, tcg.tk1_val) AS tk1_val,
+                                     isnull(tcga.tk2_val, tcg.tk2_val) AS tk2_val,
+                                     isnull(tcga.tk3_val, tcg.tk3_val) AS tk3_val,
+                                     isnull(tcga.tk4_val, tcg.tk4_val) AS tk4_val,
+                                     isnull(tcga.tk5_val, tcg.tk5_val) AS tk5_val,
+                                     isnull(tcga.tk6_val, tcg.tk6_val) AS tk6_val,
+                                     isnull(tcga.tk7_val, tcg.tk7_val) AS tk7_val,
+                                     isnull(tcga.tk8_val, tcg.tk8_val) AS tk8_val,
+                                     isnull(tcga.tk9_val, tcg.tk9_val) AS tk9_val,
+                                     isnull(tcga.tk10_val, tcg.tk10_val) AS tk10_val,
                                      COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0) AS client_prod_job_num_id,
                                      ROUND(SUM(isnull(tcga.split_gross, tcg.pay_amount)), 2) AS pay_amount,
                                      MAX(tot.tot_taxable) AS tot_taxable,
@@ -3419,36 +3355,16 @@ AS
                       tcg.work_start_date,
                       tcg.schedule_occupation_id,
                       COALESCE(tcg.client_prod_job_num_id, pb.client_prod_job_num_id, proj.client_prod_job_num_id, 0),
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk1_val
-									 ELSE ISNULL(tcga.tk1_val, tcg.tk1_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk2_val
-									 ELSE isnull(tcga.tk2_val, tcg.tk2_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk3_val
-									 ELSE isnull(tcga.tk3_val, tcg.tk3_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk4_val
-									 ELSE isnull(tcga.tk4_val, tcg.tk4_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk5_val
-									 ELSE isnull(tcga.tk5_val, tcg.tk5_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk6_val
-									 ELSE isnull(tcga.tk6_val, tcg.tk6_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk7_val
-									 ELSE isnull(tcga.tk7_val, tcg.tk7_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk8_val
-									 ELSE isnull(tcga.tk8_val, tcg.tk8_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk9_val
-									 ELSE isnull(tcga.tk9_val, tcg.tk9_val) END,
-                                     CASE WHEN tcg.timecard_type_id=4
-									 THEN tcg.tch_tk10_val
-									 ELSE isnull(tcga.tk10_val, tcg.tk10_val) END) rate ON tcb.timecard_header_id = rate.timecard_header_id
+                      isnull(tcga.tk1_val, tcg.tk1_val),
+                      isnull(tcga.tk2_val, tcg.tk2_val),
+                      isnull(tcga.tk3_val, tcg.tk3_val),
+                      isnull(tcga.tk4_val, tcg.tk4_val),
+                      isnull(tcga.tk5_val, tcg.tk5_val),
+                      isnull(tcga.tk6_val, tcg.tk6_val),
+                      isnull(tcga.tk7_val, tcg.tk7_val),
+                      isnull(tcga.tk8_val, tcg.tk8_val),
+                      isnull(tcga.tk9_val, tcg.tk9_val),
+                      isnull(tcga.tk10_val, tcg.tk10_val)) rate ON tcb.timecard_header_id = rate.timecard_header_id
                                                                    AND tcb.timecard_day_id = rate.timecard_day_id
                                                                    --and tcd.g_date = rate.work_start_date
                                                                    AND isnull(tcb.schedule_occupation_id, rate.schedule_occupation_id) = rate.schedule_occupation_id
