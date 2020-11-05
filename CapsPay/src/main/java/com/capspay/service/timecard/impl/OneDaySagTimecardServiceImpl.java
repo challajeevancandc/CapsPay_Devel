@@ -280,7 +280,8 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
 		}
 		if(inActiveExpenses != null) {
-			throw new Exception("Expenses " + inActiveExpenses + " is inactive.");
+			crewTimecardDto.setIsCalcError(1);
+			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
 		}
 		
 		htgResultDetails = crewTimecardService.computeTimecard(crewTimecardDto);

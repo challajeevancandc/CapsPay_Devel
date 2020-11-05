@@ -481,7 +481,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		if (inActiveExpenses != null) {
 			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));
-			
 		}
 		
 		// Save time card details if everything okay.
@@ -557,10 +556,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto.getMessageList().add(new MessageDto(1, homeStateDto.getErrorMessage()));
 		}
 		
-		if(inActiveExpenses  != null) {
-			crewTimecardDto.setIsSucces(0);
-			
-		}
+		
 		if(crewTimecardDto != null && crewTimecardDto.getTimecardTypeId() != null && crewTimecardDto.getTimecardTypeId() != 2) {
 			Integer isHomePlanContract = timecardService.isHomePlanContract(crewTimecardDto.getContractId());
 			if (isHomePlanContract !=null && isHomePlanContract == 0) {
