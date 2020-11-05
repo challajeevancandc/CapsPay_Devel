@@ -865,11 +865,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					});
 					if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-						if(result.processState && result.processState == 1){
-							return;
-						} else {
 							me.checkBatchProcessed(result.invoiceGroupId);
-						}
+						
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
