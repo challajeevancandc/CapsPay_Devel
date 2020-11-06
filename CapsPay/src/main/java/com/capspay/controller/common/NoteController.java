@@ -37,7 +37,7 @@ public class NoteController extends ErrorHandlingController {
 	List<NoteDto> getNoteList(String parentTable, Integer parentKey) throws Exception {
 		logger.info("NoteController -> getNoteList");
 		List<NoteDto> notesList =  noteService.getNoteList(parentTable, parentKey);
-		List<NoteDto> decodeNotesList  = new ArrayList<NoteDto>();
+		List<NoteDto> decodeNotesList  = new ArrayList<>();
 		for (NoteDto noteDto : notesList) {
 			noteDto.setNote(StringEscapeUtils.unescapeHtml(noteDto.getNote()));
 			decodeNotesList.add(noteDto);
