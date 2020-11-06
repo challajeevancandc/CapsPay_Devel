@@ -481,7 +481,8 @@
 		                COALESCE(aexa.tk7_val, '') AS tk7Value,
 		                COALESCE(aexa.tk8_val, '') AS tk8Value,
 		                COALESCE(aexa.tk9_val, '') AS tk9Value,
-		                COALESCE(aexa.tk10_val, '') AS tk10Value
+		                COALESCE(aexa.tk10_val, '') AS tk10Value,
+		                aex.is_active AS isActive
 		FROM            Capspay.As_Expense_Definition aex
 		LEFT OUTER JOIN Capspay.As_Expense_Scale_Rate scale ON scale.expense_definition_id = aex.expense_definition_id
 		                                                       AND scale.is_deleted = 0
@@ -504,7 +505,6 @@
 		                                                 AND (budget.budget_type IS NULL OR budget.budget_type = '')
 		WHERE           aex.expense_code = #{expenseCode} 
 		                AND aex.is_deleted = 0
-		                AND aex.is_active = 1
 		ORDER           BY
 		  COALESCE(aexa.schedule_occupation_id, -1) DESC,
 		  COALESCE(aexa.schedule_id, -1) DESC,
@@ -534,7 +534,8 @@
 		                COALESCE(aexa.tk7_val, '') AS tk7Value,
 		                COALESCE(aexa.tk8_val, '') AS tk8Value,
 		                COALESCE(aexa.tk9_val, '') AS tk9Value,
-		                COALESCE(aexa.tk10_val, '') AS tk10Value
+		                COALESCE(aexa.tk10_val, '') AS tk10Value,
+		                aex.is_active AS isActive
 		FROM            Capspay.As_Expense_Definition aex
 		LEFT OUTER JOIN Capspay.As_Expense_Scale_Rate scale ON scale.expense_definition_id = aex.expense_definition_id
 		                                                       AND scale.is_deleted = 0
@@ -564,7 +565,6 @@
 		                                                    AND (cont.am_contract_type = #{contractType} OR cont.am_contract_type = '' )
 		WHERE           aex.expense_code = #{expenseCode} 
 		                AND aex.is_deleted = 0
-		                AND aex.is_active = 1
 		ORDER           BY
 		  COALESCE(aexa.schedule_occupation_id, -1) DESC,
 		  COALESCE(aexa.schedule_id, -1) DESC,

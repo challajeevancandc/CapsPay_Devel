@@ -34,7 +34,7 @@ public class ExpenseScaleRateData implements Serializable {
 	private String tk8Value;
 	private String tk9Value;
 	private String tk10Value;
-
+	private Integer isActive;
 	public Integer getExpenseAssignmentId() {
 		return expenseAssignmentId;
 	}
@@ -250,6 +250,14 @@ public class ExpenseScaleRateData implements Serializable {
 
 	public void setTk10Value(String tk10Value) {
 		this.tk10Value = tk10Value;
+	}
+
+	public Integer getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Integer isActive) {
+		this.isActive = isActive;
 	}
 
 }

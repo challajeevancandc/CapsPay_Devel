@@ -1109,8 +1109,12 @@ AS
 							JOIN CapsPay.As_Expense_Definition exd ON exd.Expense_Definition_Id = tce.Expense_Definition_Id
 																					AND exd.Is_Deleted = 0
 																					AND exd.Is_Active = 0
-																		
-			  WHERE  pb.is_deleted = 0
+																					AND NOT EXISTS(
+																					SELECT 1
+																					FROM CapsPay.Tc_Timecard_Header tch
+																					JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+																					WHERE tch.Batch_Id=@P_Batch_Id  AND tch.Is_Deleted=0)
+					 WHERE  pb.is_deleted = 0
 					 AND pb.batch_id = @P_Batch_Id
 
 			  IF EXISTS (SELECT 1

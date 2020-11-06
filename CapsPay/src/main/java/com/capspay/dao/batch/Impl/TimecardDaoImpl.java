@@ -488,4 +488,9 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.isHomePlanContract", params);
 	}
 	
+	@Override
+	public String  checkBatchIsAdjustment(Long batchId) {
+		logger.info("TimecardDaoImpl -> checkBatchIsAdjustment");
+		return sessionTemplate.selectOne("timecardSqlMap.checkBatchIsAdjustment", batchId);
+	}
 }
