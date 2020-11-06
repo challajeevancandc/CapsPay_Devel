@@ -270,8 +270,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 							}
 						} else {
 							subject = "Batch " + batchId + " is now ReOpen ";
-							message.append( "https://etc.capspayroll.com/ETC/Batch/View/").append(list.get(0).getEtcBatchId()).append(" \n\n");
-													
+							message.append( "https://etc.capspayroll.com/ETC/Batch/View/").append(list.get(0).getEtcBatchId()).append(" \n\n");						
 						}
 						message.append( "Thank You \n"
 								).append( "Your CAPS Team  " );
