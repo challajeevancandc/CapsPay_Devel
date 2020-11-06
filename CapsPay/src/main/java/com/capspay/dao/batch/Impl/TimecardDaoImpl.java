@@ -1,4 +1,5 @@
 package com.capspay.dao.batch.Impl;
+import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -326,50 +327,8 @@ public class TimecardDaoImpl implements TimecardDao {
 			sbldr.append( " WHERE CapsPayBatchID = "+batchId); 
 			stmt.executeUpdate(sbldr.toString());
 			//get project admin and timecard approver emails 
-			StringBuilder sb = new StringBuilder();
-				sb.append(" SELECT DISTINCT temp.projectadminemail, temp.ccaddress,temp.subject,temp.etcBatchId \n " ); 
-				sb.append(" FROM ( \n ");
-				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail,'' as ccaddress, \n " );
-				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-						environmentName.equalsIgnoreCase("DEV")||
-						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" 'in ").append(environmentName).append("' as subject, \n ");
-				}
-				else {
-					sb.append(" '' ").append(" as subject, \n ");
-				}
-				sb.append( " batch.BatchId AS etcBatchId \n ");
-				sb.append( " FROM Employee ee \n " );
-				sb.append( " JOIN EmployeeRole er \n " );
-				sb.append( " ON er.EmployeeID = ee.EmployeeID AND er.IsActive = 1 \n " );
-				sb.append( " JOIN Batch batch \n " );
-				sb.append( " ON batch.ProjectID = er.ProjectID \n " );
-				sb.append( " WHERE  batch.CapsPayBatchID =" ).append( batchId ).append(" \n ");
-				sb.append( " AND er.Role = 'ProjectAdmin' \n " );
-				sb.append( " AND ee.IsDeleted = 0 \n " );
-				sb.append( " UNION ALL \n " );
-				sb.append( " SELECT DISTINCT ee.Email AS projectadminemail, \n " );
-				sb.append( " '' as ccaddress, \n " );
-				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-						environmentName.equalsIgnoreCase("DEV")||
-						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("UAT"))){
-					sb.append(" 'in ").append(environmentName).append("' as subject, \n ");
-				}
-				else {
-					sb.append(" '' ").append(" as subject, \n ");
-				}
-				sb.append( " batch.BatchId AS etcBatchId \n ");
-				sb.append( " FROM Employee ee \n " );
-				sb.append( " JOIN TimecardApprover tar \n " );
-				sb.append( " ON tar.EmployeeId = ee.EmployeeID \n " );
-				sb.append( " JOIN Batch batch \n " );
-				sb.append( " ON batch.ProjectID = tar.ProjectID \n " );
-				sb.append( " WHERE  batch.CapsPayBatchID =" ).append( batchId ).append(" \n ");
-				sb.append( " AND ee.IsDeleted = 0 ) temp ");
-				StringBuilder strBuild = new StringBuilder();
-				strBuild.append("select BatchId from Batch where CapsPayBatchID = ").append( batchId ).append(" \n ");
+			StringBuilder strBuild = new  StringBuilder();
+			strBuild.append("select BatchId from Batch where CapsPayBatchID = ").append(batchId);
 			if (environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL") != null
 					|| StringUtils.isNotBlank(environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL"))) {
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
@@ -378,24 +337,16 @@ public class TimecardDaoImpl implements TimecardDao {
 				while(resultSet.next()) {
 					etcProjectAdminDataDto.setEtcBatchId(resultSet.getLong("BatchId"));
 				}
-				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-						environmentName.equalsIgnoreCase("DEV")||
-						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("UAT"))){
-					etcProjectAdminDataDto.setSubject("in " +environmentName);
-				}else {
-					etcProjectAdminDataDto.setSubject("");
-				}
-				
 				projectdto.add(etcProjectAdminDataDto);
 			} else {
-				ResultSet rs =stmt.executeQuery(sb.toString());
+				String sql = "{call dbo.usp_getBatchWorkFlowApprovers (?)}"; 
+				  CallableStatement cstmt = con.prepareCall(sql);
+				 			cstmt.setLong(1, batchId);
+				ResultSet rs =cstmt.executeQuery();
 				while (rs.next()) {
 					ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
-					etcProjectAdminDataDto.setProjectadminemail(rs.getString("projectadminemail"));
-					etcProjectAdminDataDto.setCcaddress(rs.getString("ccaddress"));
-					etcProjectAdminDataDto.setSubject(rs.getString("subject"));
-					etcProjectAdminDataDto.setEtcBatchId(rs.getLong("etcBatchId"));
+					etcProjectAdminDataDto.setProjectadminemail(rs.getString("ApproverEmail"));
+					etcProjectAdminDataDto.setEtcBatchId(rs.getLong("BatchID"));
 					projectdto.add(etcProjectAdminDataDto);
 				}
 			}
@@ -409,6 +360,16 @@ public class TimecardDaoImpl implements TimecardDao {
 				}
 			} catch (SQLException e) {
 				e.printStackTrace();
+			}
+		}
+		if(!(projectdto.isEmpty())) {
+			if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+					environmentName.equalsIgnoreCase("DEV")||
+					environmentName.equalsIgnoreCase("STAGE")||
+					environmentName.equalsIgnoreCase("UAT"))){
+				projectdto.get(0).setSubject("in " +environmentName);
+			}else {
+				projectdto.get(0).setSubject("");
 			}
 		}
 		return projectdto;
@@ -527,4 +488,9 @@ public class TimecardDaoImpl implements TimecardDao {
 		return sessionTemplate.selectOne("timecardSqlMap.isHomePlanContract", params);
 	}
 	
+	@Override
+	public String  checkBatchIsAdjustment(Long batchId) {
+		logger.info("TimecardDaoImpl -> checkBatchIsAdjustment");
+		return sessionTemplate.selectOne("timecardSqlMap.checkBatchIsAdjustment", batchId);
+	}
 }

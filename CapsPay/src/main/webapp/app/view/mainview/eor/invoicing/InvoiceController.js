@@ -1867,9 +1867,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								msg = 'Check Print will processed for Invoice Group #' + invoiceGrpId + '';
 								statusInvoice="ERRORED";
 							}
-							if(processState != null && processState == 1){
-								msg1 = "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId;	
-							}
+							
 							me.enableDisbleAfterTriggerFinish();
 							if(selectRecord.getData() && selectRecord.getData() != null && selectRecord.getData().batchList){
 								me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
@@ -1888,29 +1886,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						buttons : Ext.Msg.OK,
 					});
 				}
-				if(msg1 != "" && msg1.length > 0){
-					Ext.Msg.show({
-						title : 'Info',
-						msg : msg1,
-						buttons : Ext.Msg.OK,
-						icon : null,
-						fn : function(btn) {
-							if (btn === 'ok') {
-								var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-								var timecardController = timecardView.getController();
-								if(timecardController) {
-									timecardController.getTimecardList();
-									if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
-										Ext.MessageBox.hide();
-									}
-									timecardController.setButtonsDisabled();
-								}
-							} else {
-								return;
-							}
-						}
-					});
-				}
+				
 			}
 		} catch (e) {
 			console.log("Error occurred while running inv trigger");

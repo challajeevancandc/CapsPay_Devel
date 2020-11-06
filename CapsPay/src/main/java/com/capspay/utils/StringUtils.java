@@ -5,6 +5,10 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.lang.StringEscapeUtils;
+
+import com.capspay.controller.ErrorHandlingController;
+
 public class StringUtils
 {
 
@@ -13,12 +17,13 @@ public class StringUtils
 	static {
 		html_specialchars_table.put("&lt;","<");
 		html_specialchars_table.put("&gt;",">");
-		html_specialchars_table.put("&amp;","&");
+		html_specialchars_table.put("&#65310;","＞");
+		html_specialchars_table.put("&#65308;","＜");
 		
-		//encode_specialchars_table.put("&", "&amp;");
 		encode_specialchars_table.put("<", "&lt;");
 		encode_specialchars_table.put(">", "&gt;");
-		
+		encode_specialchars_table.put("＞", "&#65310;");
+		encode_specialchars_table.put("＜", "&#65308;");
 	}
 	
 	

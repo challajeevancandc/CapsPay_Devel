@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.timecard.ExpenseDao;
 import com.capspay.dao.timecard.FringeDao;
 import com.capspay.dao.timecard.HourTimecardDao;
@@ -102,6 +103,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 	
 	@Autowired
 	HtgService htgService;
+	
+	@Autowired
+	TimecardDao timecardsDao;
 	
 	@Override
 	public OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
@@ -262,8 +266,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		crewTimecardDto.setIsHomeState(0);
 		List<MessageDto> messageList = new ArrayList<MessageDto>();
 //		crewTimecardDto.setIsHolidayFound(oneDaySagHeaderDto.getIsHoliday());
+		String isAdjustmentBatch = timecardsDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId());  
 		String inActiveExpenses = null;
-		if (oneDaySagHeaderDto.getExpenseList() != null) {
+		if (oneDaySagHeaderDto.getExpenseList() != null && isAdjustmentBatch == null) {
 			for (ExpenseDto expenseDto : oneDaySagHeaderDto.getExpenseList()) {
 				if (expenseDto.getExpenseDefinitionId() != null) {
 					String expenseName = htgCalculationDao.checkExpenseDefinitionActiveorNot(expenseDto.getExpenseDefinitionId());
@@ -276,7 +281,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 					}
 				}
 			}			
-		} else if (crewTimecardDto.getTimecardHeaderId() != null){
+		} else if (crewTimecardDto.getTimecardHeaderId() != null && isAdjustmentBatch == null){
 			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
 		}
 		if(inActiveExpenses != null) {
@@ -659,6 +664,13 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 							oneDaySagHeaderDto.getContractUnionScheduleOccupationId(), oneDaySagHeaderDto.getContractUnionId(), oneDaySagHeaderDto.getContractId(), oneDaySagHeaderDto.getBatchId(), crewTimecardDto.getScheduleId(), oneDaySagHeaderDto.getContractType());
 					
 					if (expenseDefinitions != null) {
+						
+						if(expenseDefinitions.getIsActive() != null && expenseDefinitions.getIsActive() == 0 && isAdjustmentBatch == null) {
+							crewTimecardDto.setIsCalcError(1);
+							crewTimecardDto.getMessageList().add(new MessageDto(0, "Expenses " + expenseCode.getExpenseCode() + " is inactive. it will not save into system"));
+							continue;
+						}
+						
 						expenseDefinitionDto = new ExpenseDto();
 						BeanUtils.copyProperties(expenseDefinitions, expenseDefinitionDto);
 						
