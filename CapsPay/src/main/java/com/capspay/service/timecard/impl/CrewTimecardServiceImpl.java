@@ -27,6 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
@@ -88,6 +89,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	private HtgService htgService;
+	
+	@Autowired
+	TimecardDao timecardDao;
 	
 	@Override
 	public CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId,
@@ -460,24 +464,27 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
-		
+		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId()); 
 		String inActiveExpenses = null;
-		if (crewTimecardDto.getExpenseList() != null) {
-			for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
-				if (expenseDto.getExpenseDefinitionId() != null) {
-					String expenseName = htgCalculationDao.checkExpenseDefinitionActiveorNot(expenseDto.getExpenseDefinitionId());
-					if(expenseName != null) {
-						if (inActiveExpenses == null && (!expenseName.isEmpty())) {
-							inActiveExpenses = expenseName;
-						} else if (!expenseName.isEmpty() || expenseName != null) {
-							inActiveExpenses += ", " + expenseName;
+		if(isAdjustmentBatch == null) {
+			if (crewTimecardDto.getExpenseList() != null) {
+				for (ExpenseDto expenseDto : crewTimecardDto.getExpenseList()) {
+					if (expenseDto.getExpenseDefinitionId() != null) {
+						String expenseName = htgCalculationDao.checkExpenseDefinitionActiveorNot(expenseDto.getExpenseDefinitionId());
+						if(expenseName != null) {
+							if (inActiveExpenses == null && (!expenseName.isEmpty())) {
+								inActiveExpenses = expenseName;
+							} else if (!expenseName.isEmpty() || expenseName != null) {
+								inActiveExpenses += ", " + expenseName;
+							}
 						}
 					}
-				}
-			}			
-		} else if (crewTimecardDto.getTimecardHeaderId() != null){
-			inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
+				}			
+			} else if (crewTimecardDto.getTimecardHeaderId() != null){
+				inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
+			}
 		}
+		
 		if (inActiveExpenses != null) {
 			crewTimecardDto.setIsCalcError(1);
 			crewTimecardDto.getMessageList().add(new MessageDto(1, "Expenses " + inActiveExpenses + " is inactive."));

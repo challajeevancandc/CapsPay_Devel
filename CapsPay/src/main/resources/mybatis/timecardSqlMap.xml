@@ -695,6 +695,15 @@
 		WHERE  cont.Is_Deleted = 0
 		       AND cont.Contract_Id = #{contractId};
      </select>
+     
+      <select id="checkBatchIsAdjustment" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT top 1 tcha.Adjustment_Type
+		FROM CapsPay.Tc_Timecard_Header tch
+		JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
+															AND tcha.Is_Deleted=0
+															WHERE tch.Batch_Id=#{batchId} AND tch.Is_Deleted=0
+     </select>
+     
     
     
 </mapper>

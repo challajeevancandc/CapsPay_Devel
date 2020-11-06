@@ -81,4 +81,6 @@ public interface TimecardDao {
 	public Integer getHomePlanContract(Integer unionlocalId, Integer eorEmployeeId);
 
 	public Integer isHomePlanContract(Integer contractId);
+
+	String checkBatchIsAdjustment(Long batchId);
 }
