@@ -15,64 +15,13 @@ AS
       IF OBJECT_ID('tempdb..#tmp_Eor_employee_master_id') IS NOT NULL
         DROP TABLE #tmp_eor_employee_master_id
 
+BEGIN TRY
       DECLARE @Sql NVARCHAR(2000)
       DECLARE @Totsql NVARCHAR(2000)
       DECLARE @Sql_Where NVARCHAR(2000)
-      DECLARE @Sql_Order_By NVARCHAR(2000)=concat(' Order By ', @P_Order_By, ' OFFSET ', CONVERT(VARCHAR, @P_Offset), ' ROWS FETCH NEXT ', CONVERT(VARCHAR, @P_Pagelimit), ' ROWS ONLY')
+      DECLARE @Sql_Order_By NVARCHAR(2000)=CONCAT(' Order By ', @P_Order_By, ' OFFSET ', CONVERT(VARCHAR, @P_Offset), ' ROWS FETCH NEXT ', CONVERT(VARCHAR, @P_Pagelimit), ' ROWS ONLY')
       DECLARE @V_Last_Name VARCHAR(200)
-      DECLARE @V_First_Name VARCHAR(200)
-
-      IF(@P_Filter_Type = 'Names')
-        BEGIN
-            SET @V_Last_Name=SUBSTRING(@P_Filter_Id, 1, CHARINDEX('#', @P_Filter_Id, 1) - 1)
-            SET @V_First_Name=SUBSTRING(@P_Filter_Id, CHARINDEX('#', @P_Filter_Id, 1) + 1, 200)
-        END
-
-      IF @P_Filter_Type = 'EmployeeId'
-        BEGIN
-            SET @Sql_Where=' Where emp.Eor_Employee_Id = '''
-                           + @P_Filter_Id + ''''
-        END
-      ELSE IF @P_Filter_Type = 'SSN'
-        BEGIN
-            SET @Sql_Where=' Where emp_m.ssn=''' + @P_Filter_Id + ''''
-        END
-      ELSE IF @P_Filter_Type = 'AlternateEmployeeID'
-        BEGIN
-            IF @P_Filter_Id IS NOT NULL
-              SET @Sql_Where=' Where emp_m.alternate_employee_id like ''%'
-                             + @P_Filter_Id + '%'''
-            ELSE
-              SET @Sql_Where=' Where emp_m.alternate_employee_id IS NULL '
-        END
-      ELSE IF @P_Filter_Type = 'SSN4LastName'
-        BEGIN
-            SET @Sql_Where=' Where Right(emp_m.SSN,4)='''
-                           + SUBSTRING(@P_Filter_Id, 1, 4)
-                           + iif(SUBSTRING(@P_Filter_Id, 5, 200) IS NOT NULL, ''' AND emp_m.Last_Name Like '''+ SUBSTRING(@P_Filter_Id, 5, 200) + '%''', '')
-        END
-      ELSE IF @P_Filter_Type = 'Names'
-        BEGIN
-            SET @Sql_Where=' Where emp_m.Last_Name like '''
-                           + @V_Last_Name
-                           + '%'' AND emp_m.First_Name like '''
-                           + @V_First_Name + '%'''
-        END
-      ELSE IF @P_Filter_Type = 'Phone'
-        BEGIN
-            SET @Sql_Where=' Where COALESCE(emp_m.Phone1,emp_m.Phone2,'''') = '''
-                           + @P_Filter_Id + '' + ''''
-        END
-      ELSE IF @P_Filter_Type = 'Corp'
-        BEGIN
-            SET @Sql_Where=' Where eor_locorp.Corp_Name like '''
-                           + @P_Filter_Id + '%'''
-        END
-      ELSE IF @P_Filter_Type = 'CorpFedId'
-        BEGIN
-            SET @Sql_Where=' Where eor_locorp.Fed_Id = '''
-                           + @P_Filter_Id + ''''
-        END
+      DECLARE @V_First_Name VARCHAR(200);
 
       CREATE TABLE #tmp_pre_results
         (
@@ -111,50 +60,497 @@ AS
            id                  INT IDENTITY PRIMARY KEY
         )
 
-      SET @Sql=
-'Insert Into #tmp_pre_results SELECT Distinct Emp.Eor_Employee_Id,Emp_m.Last_Name,Emp_m.First_name,Emp_m.Ssn,Emp_m.Alternate_Employee_ID,Concat(Emp_type.Employee_type,IIF(Emp.[status]=''A'','''',CONCAT(''('',Emp.[status],'')''))),Eor_address.[state],isnull(Emp_m.Phone1, Emp_m.Phone2) As Phone,eor_locorp.Corp_Name,CONCAT(COALESCE(eor_address.addr_line_1, ''''), '' '',COALESCE(eor_address.addr_line_2, ''''), '' '',COALESCE(eor_address.city, ''''), '' '',COALESCE(eor_address.[state], ''''), '' '',COALESCE(eor_address.zip, '''')) AS fullAddress,emp.Eor_Loan_Out_Corp_Id as eorLoanOutCorpId,emp.Employee_Type_Id as employeeTypeId,null as totalcount, ''01-details'' as detail_type FROM Capspay.Eo_eor_employee_master emp_m INNER JOIN Capspay.Eo_eor_employee emp ON Emp.Eor_employee_master_id = Emp_m.Eor_employee_master_id AND Emp.Is_deleted = 0 INNER JOIN Capspay.Aa_employee_type emp_type ON Emp_type.Employee_type_id = Emp.Employee_type_id AND Emp_type.Is_deleted = 0 LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp ON eor_locorp. Eor_Loan_Out_Corp_Id= emp.Eor_Loan_Out_Corp_Id AND eor_locorp.Is_Deleted=0 LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address eor_address ON eor_address.eor_employee_id = Emp.eor_employee_id AND eor_address.is_latest = 1 AND eor_address.addr_type = ''P'' AND Eor_address.effective_date < GETDATE() AND Eor_address.is_deleted = 0'
-    SET @Totsql=@Sql + @Sql_Where + ' AND emp.Eor_Id='
-                + CONVERT(VARCHAR, @P_Eor_Id)
+      IF @P_Filter_Type = 'EmployeeId'
+        BEGIN
+			IF(ISNUMERIC(@P_Filter_Type)=0)
+			BEGIN
+				RAISERROR ('Invalid Parameter',16,1);
+			END
 
-    PRINT @Totsql
+			INSERT INTO #tmp_pre_results 
+			SELECT DISTINCT
+					emp.Eor_Employee_Id,
+					emp_m.Last_Name,
+					emp_m.First_Name,
+					emp_m.SSN,
+					emp_m.alternate_employee_id,
+					CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+					eor_address.[State],
+					ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+					eor_locorp.Corp_Name,
+					CONCAT(
+								COALESCE(eor_address.Addr_Line_1, ''),
+								' ',
+								COALESCE(eor_address.Addr_Line_2, ''),
+								' ',
+								COALESCE(eor_address.City, ''),
+								' ',
+								COALESCE(eor_address.[State], ''),
+								' ',
+								COALESCE(eor_address.Zip, '')
+							) AS fullAddress,
+					emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+					emp.Employee_Type_Id AS employeeTypeId,
+					NULL AS totalcount,
+					'01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+						AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+						AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+						AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+						AND eor_address.Is_Latest = 1
+						AND eor_address.Addr_Type = 'P'
+						AND eor_address.Effective_Date < GETDATE()
+						AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+					AND emp.Eor_Employee_Id = @P_Filter_Id;
+        END
+      ELSE IF @P_Filter_Type = 'SSN'
+        BEGIN
+			IF(ISNUMERIC(@P_Filter_Type)=0 OR LEN(@P_Filter_Type)>10)
+				BEGIN
+					RAISERROR ('Invalid Parameter',16,1);
+				END
 
-    EXEC sp_executesql
-      @Totsql;
+			INSERT INTO #tmp_pre_results 
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+				  AND emp_m.SSN = @P_Filter_Id;
 
-    IF @P_Filter_Type = 'SSN'
-       AND NOT EXISTS(SELECT DISTINCT
-                             1
+		IF NOT EXISTS(SELECT 1
                       FROM   #tmp_pre_results)
-      BEGIN
-          SET @Sql_Where=' Where  (IIF(SUBSTRING(emp_m.ssn, 1,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 1, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 2,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 2, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 3,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 3, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 4,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 4, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 5,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 5, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 6,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 6, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 7,1)= '''
-                         + SUBSTRING(@P_Filter_Id, 7, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 8,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 8, 1)
-                         + ''',1,0) +IIF(SUBSTRING(emp_m.ssn, 9,1) = '''
-                         + SUBSTRING(@P_Filter_Id, 9, 1)
-                         + ''',1,0)) > 6'
-          SET @Totsql=@Sql + @Sql_Where + ' AND emp.Eor_Id='
-                      + CONVERT(VARCHAR, @P_Eor_Id)
+		BEGIN
+			
+			INSERT INTO #tmp_pre_results 
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+                AND (IIF(SUBSTRING(emp_m.SSN, 1,1) =  SUBSTRING(@P_Filter_Id, 1, 1),1,0) +
+				     IIF(SUBSTRING(emp_m.SSN, 2,1) =  SUBSTRING(@P_Filter_Id, 2, 1),1,0) +
+					 IIF(SUBSTRING(emp_m.SSN, 3,1) =  SUBSTRING(@P_Filter_Id, 3, 1),1,0) +
+					 IIF(SUBSTRING(emp_m.SSN, 4,1) =  SUBSTRING(@P_Filter_Id, 4, 1),1,0) +
+					 IIF(SUBSTRING(emp_m.SSN, 5,1) =  SUBSTRING(@P_Filter_Id, 5, 1),1,0) +
+					 IIF(SUBSTRING(emp_m.SSN, 6,1) =  SUBSTRING(@P_Filter_Id, 6, 1),1,0) +
+					 IIF(SUBSTRING(emp_m.SSN, 7,1)=   SUBSTRING(@P_Filter_Id, 7, 1),1,0) +
+					 IIF(SUBSTRING(emp_m.SSN, 8,1) =  SUBSTRING(@P_Filter_Id, 8, 1),1,0) +
+					 IIF(SUBSTRING(emp_m.SSN, 9,1) =  SUBSTRING(@P_Filter_Id, 9, 1),1,0)) > 6
+			END
+        END
+      ELSE IF @P_Filter_Type = 'AlternateEmployeeID'
+        BEGIN
+			IF(ISNUMERIC(@P_Filter_Type)=0)
+				BEGIN
+					RAISERROR ('Invalid Parameter',16,1);
+				END
 
-          PRINT @Totsql
+			INSERT INTO #tmp_pre_results
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+				  AND emp_m.alternate_employee_id LIKE '%' + @P_Filter_Id + '%';
+        END
+      ELSE IF @P_Filter_Type = 'SSN4LastName'
+        BEGIN
+			IF(ISNUMERIC(SUBSTRING(@P_Filter_Id, 1, 4))=0 OR LEN(SUBSTRING(@P_Filter_Id, 5, 200))>50)
+				BEGIN
+					RAISERROR ('Invalid Parameter',16,1);
+				END
 
-          EXEC sp_executesql
-            @Totsql;
-      END
+			INSERT INTO #tmp_pre_results
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+				  AND RIGHT(emp_m.SSN, 4) = SUBSTRING(@P_Filter_Id, 1, 4)
+				  AND
+				  (
+					  SUBSTRING(@P_Filter_Id, 5, 200) IS NULL
+					  OR emp_m.Last_Name LIKE SUBSTRING(@P_Filter_Id, 5, 200) + '%'
+				  );
+        END
+      ELSE IF @P_Filter_Type = 'Names'
+        BEGIN
+			SET @V_Last_Name = '%' + SUBSTRING(@P_Filter_Id, 1, CHARINDEX('#', @P_Filter_Id, 1) - 1) + '%';
+			SET @V_First_Name = '%' + SUBSTRING(@P_Filter_Id, CHARINDEX('#', @P_Filter_Id, 1) + 1, 200) + '%';
+			PRINT @V_First_Name
+			PRINT @V_Last_Name
 
-    SET @Totsql =concat('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' )
+			PRINT LEN(@V_Last_Name)
+			PRINT LEN(@V_First_Name)
+
+			IF (LEN(@V_Last_Name)>50 OR LEN(@V_First_Name)>50)
+				BEGIN
+					RAISERROR ('Invalid Parameter',16,1);
+				END
+
+			INSERT INTO #tmp_pre_results
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+				  AND emp_m.Last_Name LIKE @V_Last_Name
+				  AND emp_m.First_Name LIKE @V_First_Name;
+
+        END
+      ELSE IF @P_Filter_Type = 'Phone'
+        BEGIN
+			IF(LEN(@P_Filter_Id)>20)
+				BEGIN
+					RAISERROR ('Invalid Parameter',16,1);
+				END
+
+			INSERT INTO #tmp_pre_results
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+				  AND COALESCE(emp_m.Phone1, emp_m.Phone2, '') = @P_Filter_Id;
+        END
+      ELSE IF @P_Filter_Type = 'Corp'
+        BEGIN
+			IF(LEN(@P_Filter_Id)>45)
+				BEGIN
+					RAISERROR ('Invalid Parameter',16,1);
+				END
+
+			INSERT INTO #tmp_pre_results
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+				  AND eor_locorp.Corp_Name LIKE '%' + @P_Filter_Id + '%';
+        END
+      ELSE IF @P_Filter_Type = 'CorpFedId'
+        BEGIN
+			IF(LEN(@P_Filter_Id)>11)
+				BEGIN
+					RAISERROR ('Invalid Parameter',16,1);
+				END
+
+			INSERT INTO #tmp_pre_results
+			SELECT DISTINCT
+				   emp.Eor_Employee_Id,
+				   emp_m.Last_Name,
+				   emp_m.First_Name,
+				   emp_m.SSN,
+				   emp_m.alternate_employee_id,
+				   CONCAT(emp_type.Employee_Type, IIF(emp.[Status] = 'A', '', CONCAT('(', emp.[Status], ')'))),
+				   eor_address.[State],
+				   ISNULL(emp_m.Phone1, emp_m.Phone2) AS Phone,
+				   eor_locorp.Corp_Name,
+				   CONCAT(
+							 COALESCE(eor_address.Addr_Line_1, ''),
+							 ' ',
+							 COALESCE(eor_address.Addr_Line_2, ''),
+							 ' ',
+							 COALESCE(eor_address.City, ''),
+							 ' ',
+							 COALESCE(eor_address.[State], ''),
+							 ' ',
+							 COALESCE(eor_address.Zip, '')
+						 ) AS fullAddress,
+				   emp.Eor_Loan_Out_Corp_Id AS eorLoanOutCorpId,
+				   emp.Employee_Type_Id AS employeeTypeId,
+				   NULL AS totalcount,
+				   '01-details' AS detail_type
+			FROM CapsPay.Eo_Eor_Employee_Master emp_m
+				INNER JOIN CapsPay.Eo_Eor_Employee emp
+					ON emp.Eor_Employee_Master_Id = emp_m.Eor_Employee_Master_Id
+					   AND emp.Is_Deleted = 0
+				INNER JOIN CapsPay.Aa_Employee_Type emp_type
+					ON emp_type.Employee_Type_Id = emp.Employee_Type_Id
+					   AND emp_type.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Loan_Out_Corp eor_locorp
+					ON eor_locorp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+					   AND eor_locorp.Is_Deleted = 0
+				LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address eor_address
+					ON eor_address.Eor_Employee_Id = emp.Eor_Employee_Id
+					   AND eor_address.Is_Latest = 1
+					   AND eor_address.Addr_Type = 'P'
+					   AND eor_address.Effective_Date < GETDATE()
+					   AND eor_address.Is_Deleted = 0
+			WHERE emp.Eor_Id = @P_Eor_Id
+				  AND eor_locorp.Fed_Id = @P_Filter_Id;
+        END
+
+    SET @Totsql =CONCAT('Insert Into #tmp_results Select * From #tmp_pre_results ', ' ' )
                  + @Sql_Order_By;
 
     PRINT @Totsql
@@ -186,6 +582,10 @@ AS
     FROM   #tmp_results
     ORDER  BY
       id;
+END TRY
+BEGIN CATCH
+	THROW;
+END CATCH
 END
 
 GO
