@@ -54,13 +54,11 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Invoice_Rpt_Name] VARCHAR(300) DEFAULT NULL,
 [Cl_Batch_Entry_Rpt_Name] VARCHAR(300) DEFAULT NULL,
 [Batch_Entry_Rpt_Name] VARCHAR(300) DEFAULT NULL,
-[Process_Status] [int] NULL CONSTRAINT [DF_Pr_Invoice_Group_Process_Status] DEFAULT (NULL),
-[Approval_Status] [tinyint] NULL,
-[Check_Print_Date] [Date] NULL,
-[Is_Auto_Mode] [Bit] NULL,
-[Auto_Fields_Updated_On] DateTime NULL,
-[Auto_Fields_Updated_By] int NULL,
-[Is_Ready_To_Print] BIT null
+[Batch_Entry_File_Reference_Id] VARCHAR(200) DEFAULT NULL,
+[Process_Status] [int] NULL CONSTRAINT [DF_Pr_Invoice_Group_Process_Status] DEFAULT (NULL)
+[First_CBEA_Uploaded_On] [datetime] NULL,
+[Client_Batch_Entry_File_Reference_Id] VARCHAR(200) DEFAULT NULL,
+[First_Pre_Invoice_Uploaded_On] [datetime] NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
