@@ -1150,7 +1150,7 @@ and record_type = 'EARNINGS';
 		
 
 	  INSERT INTO #texport (data_record, record_order)
-	  SELECT 'Project, Project Task, Cost Code, Transaction Description, Debit Amount, Credit Amount, Account' AS data_out, 0 as record_order;
+	  SELECT 'Project/Contract,Project Task,Cost Code,Transaction Description,Debit Amount,Credit Amount,Account' AS data_out, 0 as record_order;
  
 
 	  INSERT INTO #texport (data_record, record_order)
