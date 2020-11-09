@@ -313,11 +313,14 @@ public class TimecardDaoImpl implements TimecardDao {
 	private List<ETCProjectAdminDataDto> getProjectAdminDataDtoList(Long batchId) throws Exception {
 		List<ETCProjectAdminDataDto> projectdto = new ArrayList<ETCProjectAdminDataDto>();
 		Connection con = getEtcDBConnection();
+		Statement stmt = null;
+		CallableStatement cstmt = null;
+		ResultSet resultSet = null;
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String environmentName = resource.getString("serverEnvironment");
 		try {
 			//update ETC Batch Status
-			Statement stmt = con.createStatement();
+			stmt = con.createStatement();
 			StringBuilder sbldr = new StringBuilder(); 
 			sbldr.append( " UPDATE Batch " );
 			sbldr.append( " SET BatchStatus = 'Open' " ); 
@@ -326,47 +329,58 @@ public class TimecardDaoImpl implements TimecardDao {
 			//get project admin and timecard approver emails 
 			StringBuilder strBuild = new  StringBuilder();
 			strBuild.append("select BatchId from Batch where CapsPayBatchID = ").append(batchId);
-			if (environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL") != null
-					|| StringUtils.isNotBlank(environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL"))) {
+			String nonProdRejectEtcBatchEmail = environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL");
+			if (nonProdRejectEtcBatchEmail != null
+					|| StringUtils.isNotBlank(nonProdRejectEtcBatchEmail)) {
 				ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
-				etcProjectAdminDataDto.setProjectadminemail(environment.getProperty("NON_PROD_REJECT_ETC_BATCH_EMAIL"));
-				ResultSet resultSet =stmt.executeQuery(strBuild.toString());
+				etcProjectAdminDataDto.setProjectadminemail(nonProdRejectEtcBatchEmail);
+				 resultSet =stmt.executeQuery(strBuild.toString());
 				while(resultSet.next()) {
 					etcProjectAdminDataDto.setEtcBatchId(resultSet.getLong("BatchId"));
 				}
 				projectdto.add(etcProjectAdminDataDto);
 			} else {
 				String sql = "{call dbo.usp_getBatchWorkFlowApprovers (?)}"; 
-				  CallableStatement cstmt = con.prepareCall(sql);
+				  cstmt = con.prepareCall(sql);
 				 			cstmt.setLong(1, batchId);
-				ResultSet rs =cstmt.executeQuery();
-				while (rs.next()) {
+				 resultSet =cstmt.executeQuery();
+				while (resultSet.next()) {
 					ETCProjectAdminDataDto etcProjectAdminDataDto = new ETCProjectAdminDataDto();
-					etcProjectAdminDataDto.setProjectadminemail(rs.getString("ApproverEmail"));
-					etcProjectAdminDataDto.setEtcBatchId(rs.getLong("BatchID"));
+					etcProjectAdminDataDto.setProjectadminemail(resultSet.getString("ApproverEmail"));
+					etcProjectAdminDataDto.setEtcBatchId(resultSet.getLong("BatchID"));
 					projectdto.add(etcProjectAdminDataDto);
 				}
 			}
+			
+			if(!(projectdto.isEmpty())) {
+				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+						environmentName.equalsIgnoreCase("DEV")||
+						environmentName.equalsIgnoreCase("STAGE")||
+						environmentName.equalsIgnoreCase("UAT"))){
+					projectdto.get(0).setSubject("in " +environmentName);
+				}else {
+					projectdto.get(0).setSubject("");
+				}
+			}	
 		} catch (SQLException e) {
 			e.printStackTrace();
 			throw e;
 		}finally {
 			try {
+				if(resultSet != null) {
+					resultSet.close();
+				}
+				if(stmt != null) {
+					stmt.close();
+				}
+				if(cstmt != null) {
+					cstmt.close();
+				}
 				if(con != null) {
 					con.close();
 				}
 			} catch (SQLException e) {
 				e.printStackTrace();
-			}
-		}
-		if(!(projectdto.isEmpty())) {
-			if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-					environmentName.equalsIgnoreCase("DEV")||
-					environmentName.equalsIgnoreCase("STAGE")||
-					environmentName.equalsIgnoreCase("UAT"))){
-				projectdto.get(0).setSubject("in " +environmentName);
-			}else {
-				projectdto.get(0).setSubject("");
 			}
 		}
 		return projectdto;
