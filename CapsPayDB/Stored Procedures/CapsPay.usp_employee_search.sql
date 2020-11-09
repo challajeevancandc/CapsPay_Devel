@@ -62,7 +62,7 @@ BEGIN TRY
 
       IF @P_Filter_Type = 'EmployeeId'
         BEGIN
-			IF(ISNUMERIC(@P_Filter_Type)=0)
+			IF(ISNUMERIC(@P_Filter_Id)=0)
 			BEGIN
 				RAISERROR ('Invalid Parameter',16,1);
 			END
@@ -114,7 +114,7 @@ BEGIN TRY
         END
       ELSE IF @P_Filter_Type = 'SSN'
         BEGIN
-			IF(ISNUMERIC(@P_Filter_Type)=0 OR LEN(@P_Filter_Type)>10)
+			IF(ISNUMERIC(@P_Filter_Id)=0 OR LEN(@P_Filter_Id)>10)
 				BEGIN
 					RAISERROR ('Invalid Parameter',16,1);
 				END
@@ -224,11 +224,11 @@ BEGIN TRY
         END
       ELSE IF @P_Filter_Type = 'AlternateEmployeeID'
         BEGIN
-			IF(ISNUMERIC(@P_Filter_Type)=0)
+			IF(LEN(@P_Filter_Id)>20)
 				BEGIN
 					RAISERROR ('Invalid Parameter',16,1);
 				END
-
+				
 			INSERT INTO #tmp_pre_results
 			SELECT DISTINCT
 				   emp.Eor_Employee_Id,
