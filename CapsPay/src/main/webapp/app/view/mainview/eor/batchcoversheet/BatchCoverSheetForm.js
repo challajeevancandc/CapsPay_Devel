@@ -756,7 +756,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 			items : [{
 				fieldLabel: 'MAIL CHECKS EXCEPT FOR THESE NAMES',
 				name : 'isMailChecksExceptForTheseNames',
-				labelWidth : 255,
+				labelWidth : 198,
 				width: 250,
 				reference : 'isMailChecksExceptForTheseNames'
 			}, {

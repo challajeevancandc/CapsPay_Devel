@@ -132,12 +132,7 @@ AS
                         ISNULL(pb.Is_Mail_Checks,0) AS isMailChecks,
                         ISNULL(pb.Is_Checks_Return_To_Coordinator,0) AS isChecksReturnToCoordinator,
                         ISNULL(pb.Is_Check_Copies,0) AS isCheckCopies,
-						CASE 
-						WHEN cp.Description = '' THEN 
-							0
-						ELSE 
-							1
-						END AS isMailChecksExceptForTheseNames,
+						ISNULL(pb.Is_Mail_Checks_Except_For_These_Names,0) AS isMailChecksExceptForTheseNames,
                         ISNULL(pb.Is_Invoice_Only,0) AS isInvoiceOnly,
                         @V_Username AS UserName
         FROM   CapsPay.Pa_Batch pb

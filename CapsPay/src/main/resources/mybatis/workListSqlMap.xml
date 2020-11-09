@@ -78,6 +78,7 @@
 		       Is_Invoice_Only = #{isInvoiceOnly},
 		       Cover_Sheet_Contract_Type = #{contractType},
 		       Is_Mail_Checks = #{isMailChecks},
+		       Is_Mail_Checks_Except_For_These_Names = #{isMailChecksExceptForTheseNames},
 		       Batch_Cover_Sheet_Updated_By = #{updateUser}
 		WHERE  Batch_Id = #{batchId}
 		       AND Is_Deleted = 0;
