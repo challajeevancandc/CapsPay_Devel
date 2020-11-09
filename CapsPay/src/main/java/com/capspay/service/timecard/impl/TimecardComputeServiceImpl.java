@@ -1048,7 +1048,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						if(actualPay.compareTo(calculatedPay) < 0) {
 							// use actual pay
 							//use calculated Pay
-							htgService.saveHtgLog(originalTch.getBatchId(), originalTch.getTimecardHeaderId(), originalTch.getUpdateUser(), "SOH Rule Apply");
 							isSOHApplied = true;
 							tcg.setPayTypeCode(HtgConstants.PAY_TYPE_SOH_CODE);
 							tcg.setMp1Units(0);

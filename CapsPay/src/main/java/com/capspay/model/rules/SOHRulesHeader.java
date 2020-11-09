@@ -39,6 +39,12 @@ public class SOHRulesHeader implements Serializable {
 	
 	@Column(name = "Update_Count")
 	private Integer updateCount;
+	
+	@Column(name = "Created_On")
+	private Date createDatetime;
+
+	@Column(name = "Created_By")
+	private Integer createUser;
 
 	@Column(name = "Updated_On")
 	private Date updateDatetime;
