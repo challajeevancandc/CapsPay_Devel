@@ -160,7 +160,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			//for supplement
 			WageType excludeSDIBonus = new WageType ("Exclude SDI Bonus", 111);
 			if (!gtnData.getResStateCode().equals("06")) {
-				String[] excludeSDITaxIDs = {"06-000-0000-SDI-000", "%-ER_SUTA-%", "%-ER_FUTA-%", "34-000-0000-SUI-000", "34-000-0000-FLI-000"', "34-000-0000-SDI-000", "34-000-0000-ER_SDI-001"};
+				String[] excludeSDITaxIDs = {"06-000-0000-SDI-000", "%-ER_SUTA-%", "%-ER_FUTA-%", "34-000-0000-SUI-000", "34-000-0000-FLI-000", "34-000-0000-SDI-000", "34-000-0000-ER_SDI-001"};
 				for (GtnGrossDataDetail	locationGrossDetail : locationGrossDetails) {
 					String locationStateCode = locationGrossDetail.getLocationCode().substring(0, 2);
 					if (locationStateCode.equals("06") && locationGrossDetail.getIsSupplementalPay() == 0) {
