@@ -697,11 +697,11 @@
      </select>
      
       <select id="checkBatchIsAdjustment" parameterType="java.lang.Long" resultType="java.lang.String">
-		SELECT top 1 tcha.Adjustment_Type
-		FROM CapsPay.Tc_Timecard_Header tch
-		JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id 
-															AND tcha.Is_Deleted=0
-															WHERE tch.Batch_Id=#{batchId} AND tch.Is_Deleted=0
+		SELECT top 1 ba.batch_type
+		FROM   CapsPay.Pa_Batch ba
+		WHERE  ba.is_deleted = 0
+		       AND ISNULL(ba.batch_type, '') IN ('Adjustment', 'Reissue-Checks')
+		       AND ba.batch_id = #{batchId} 
      </select>
      
     
