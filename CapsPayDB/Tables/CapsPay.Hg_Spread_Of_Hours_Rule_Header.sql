@@ -7,6 +7,8 @@ CREATE TABLE [CapsPay].[Hg_Spread_Of_Hours_Rule_Header]
 [Minimum_Rate] [decimal] (9, 2) NULL CONSTRAINT [DF_Hg_Spread_Of_Hours_Rule_Header_Minimum_Rate] DEFAULT ((0.000000)),
 [Is_Deleted] [bit] NULL,
 [Update_Count] [int] NULL,
+[Created_On] [datetime] NULL,
+[Created_By] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Work_State] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
