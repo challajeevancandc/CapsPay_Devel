@@ -64,7 +64,7 @@ BEGIN TRY
         BEGIN
 			IF(ISNUMERIC(@P_Filter_Id)=0)
 			BEGIN
-				RAISERROR ('Invalid Parameter',16,1);
+				RAISERROR ('Invalid Request',16,1);
 			END
 
 			INSERT INTO #tmp_pre_results 
@@ -116,7 +116,7 @@ BEGIN TRY
         BEGIN
 			IF(ISNUMERIC(@P_Filter_Id)=0 OR LEN(@P_Filter_Id)>10)
 				BEGIN
-					RAISERROR ('Invalid Parameter',16,1);
+					RAISERROR ('Invalid Request',16,1);
 				END
 
 			INSERT INTO #tmp_pre_results 
@@ -226,7 +226,7 @@ BEGIN TRY
         BEGIN
 			IF(LEN(@P_Filter_Id)>20)
 				BEGIN
-					RAISERROR ('Invalid Parameter',16,1);
+					RAISERROR ('Invalid Request',16,1);
 				END
 				
 			INSERT INTO #tmp_pre_results
@@ -278,7 +278,7 @@ BEGIN TRY
         BEGIN
 			IF(ISNUMERIC(SUBSTRING(@P_Filter_Id, 1, 4))=0 OR LEN(SUBSTRING(@P_Filter_Id, 5, 200))>50)
 				BEGIN
-					RAISERROR ('Invalid Parameter',16,1);
+					RAISERROR ('Invalid Request',16,1);
 				END
 
 			INSERT INTO #tmp_pre_results
@@ -343,7 +343,7 @@ BEGIN TRY
 
 			IF (LEN(@V_Last_Name)>50 OR LEN(@V_First_Name)>50)
 				BEGIN
-					RAISERROR ('Invalid Parameter',16,1);
+					RAISERROR ('Invalid Request',16,1);
 				END
 
 			INSERT INTO #tmp_pre_results
@@ -397,7 +397,7 @@ BEGIN TRY
         BEGIN
 			IF(LEN(@P_Filter_Id)>20)
 				BEGIN
-					RAISERROR ('Invalid Parameter',16,1);
+					RAISERROR ('Invalid Request',16,1);
 				END
 
 			INSERT INTO #tmp_pre_results
@@ -449,7 +449,7 @@ BEGIN TRY
         BEGIN
 			IF(LEN(@P_Filter_Id)>45)
 				BEGIN
-					RAISERROR ('Invalid Parameter',16,1);
+					RAISERROR ('Invalid Request',16,1);
 				END
 
 			INSERT INTO #tmp_pre_results
@@ -501,7 +501,7 @@ BEGIN TRY
         BEGIN
 			IF(LEN(@P_Filter_Id)>11)
 				BEGIN
-					RAISERROR ('Invalid Parameter',16,1);
+					RAISERROR ('Invalid Request',16,1);
 				END
 
 			INSERT INTO #tmp_pre_results
