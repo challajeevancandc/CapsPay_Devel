@@ -20,6 +20,7 @@ import com.capspay.dto.rules.SOHRulesHeaderDto;
 import com.capspay.dto.rules.SOHRulesDto;
 import com.capspay.model.rules.SOHRule;
 import com.capspay.model.rules.SOHRulesHeader;
+import com.capspay.utils.ApplicationConstants;
 
 /**
  * DB layer for Hg_Spread_Of_Hours_Rule(SOHRule) table
