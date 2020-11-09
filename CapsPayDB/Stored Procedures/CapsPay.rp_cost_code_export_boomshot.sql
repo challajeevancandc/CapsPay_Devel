@@ -1115,33 +1115,34 @@ and record_type = 'EARNINGS';
                    vacation = NULL
         END
 
+
 		select *
 		into #tout
 		from
 		(
-		select pono as Project, cattype as ProjectTask, CONCAT(cattype, tk1_val) AS [Cost Code], employee_name AS [Transaction Description],  sum(earnings_amount + overtime_amount + nontaxable_amount + taxable_amount) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val  having sum(earnings_amount + overtime_amount + nontaxable_amount + taxable_amount) !=0
+		select pono as Project, cattype as [Project Task], CONCAT(cattype, tk1_val) AS [Cost Code], employee_name AS [Transaction Description],  sum(earnings_amount + overtime_amount + nontaxable_amount + taxable_amount) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val  having sum(earnings_amount + overtime_amount + nontaxable_amount + taxable_amount) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(fica) [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(fica) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(fica) [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(fica) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(medicare) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono, cattype, tk1_val having sum(medicare) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(medicare) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono, cattype, tk1_val having sum(medicare) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(fui) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val  having sum(fui) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(fui) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val  having sum(fui) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(sui) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono, cattype, tk1_val having sum(sui) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(sui) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono, cattype, tk1_val having sum(sui) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(wc) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name , pono, cattype, tk1_val  having sum(wc) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(wc) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name , pono, cattype, tk1_val  having sum(wc) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(handling_fee) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(handling_fee) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(handling_fee) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(handling_fee) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(phw) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(phw) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(phw) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(phw) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(holiday) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(holiday) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(holiday) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(holiday) !=0
 		union all
-		select pono as Project, cattype as ProjectTask, 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(vacation) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(vacation) !=0
+		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(vacation) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(vacation) !=0
 		) agg
 
 
-        INSERT INTO #tout ([Project], [ProjectTask], [Cost Code], [Transaction Description], [Debit Amount], [Credit Amount], [Account])		
+        INSERT INTO #tout ([Project], [Project Task], [Cost Code], [Transaction Description], [Debit Amount], [Credit Amount], [Account])		
 		SELECT [Project], 'ZZZ', 'PAY', @P_Invoice_Number_From, 0 as [Debit Amount], SUM([Debit Amount]) AS [Credit Amount], '5099' AS [Account]
 		FROM #tout
 		GROUP BY [Project]
@@ -1149,13 +1150,13 @@ and record_type = 'EARNINGS';
 		
 
 	  INSERT INTO #texport (data_record, record_order)
-	  SELECT 'Project, ProjectTask, Cost Code, Transaction Description, Debit Amount, Credit Amount, Account' AS data_out, 0 as record_order;
+	  SELECT 'Project/Contract,Project Task,Cost Code,Transaction Description,Debit Amount,Credit Amount,Account' AS data_out, 0 as record_order;
  
 
 	  INSERT INTO #texport (data_record, record_order)
       SELECT CONCAT(
              isnull(CONVERT(VARCHAR(50), [Project]), ''),
-			 @Field_Delimiter , [ProjectTask] ,
+			 @Field_Delimiter , [Project Task] ,
              @Field_Delimiter , isnull(CONVERT(VARCHAR, [Cost Code]), '') ,
 			 @Field_Delimiter , isnull(CONVERT(varchar(255), [Transaction Description]), '') ,
 			 @Field_Delimiter , isnull(convert(varchar(50), [Debit Amount]), '') ,
@@ -1165,7 +1166,7 @@ and record_type = 'EARNINGS';
              --	'\r'
              ''),
 			 2
-      FROM  #tout ORDER BY [ProjectTask], [Transaction Description], [Cost Code]
+      FROM  #tout ORDER BY [Project Task], [Transaction Description], [Cost Code]
 
 	  SELECT data_record FROM #texport ORDER BY record_order;
 
