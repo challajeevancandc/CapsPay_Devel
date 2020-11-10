@@ -78,6 +78,7 @@ public class WorkStatusController extends ErrorHandlingController {
 	List<TCWorkStatusComboDto> getWorkStatusComboListByUnionId(String contractType, String unionId, Integer isInternalUser) throws Exception {
 		logger.info("WorkStatusController -> getWorkStatusComboListByUnionId");
 		contractType = escapeHtml(contractType);
+		unionId = escapeHtml(unionId);
 		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		try {
 			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(contractType, unionId, isInternalUser);
