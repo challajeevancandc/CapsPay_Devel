@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.service.common.NoteService;
-import com.capspay.utils.StringUtils;
-import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 
 /**
@@ -36,6 +34,7 @@ public class NoteController extends ErrorHandlingController {
 	public @ResponseBody
 	List<NoteDto> getNoteList(String parentTable, Integer parentKey) throws Exception {
 		logger.info("NoteController -> getNoteList");
+		parentTable = escapeHtml(parentTable);
 		List<NoteDto> notesList =  noteService.getNoteList(parentTable, parentKey);
 		return notesList;
 	}
@@ -51,6 +50,5 @@ public class NoteController extends ErrorHandlingController {
 	
 	public void setNoteService(NoteService noteService) {
 		this.noteService = noteService;
-	}
-	
+	}	
 }

@@ -136,6 +136,8 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		logger.info("GtnController -> performConsolidateGtnProcess");
+		batchIds = escapeHtml(batchIds);
+		invoiceDate = escapeHtml(invoiceDate);
 		PreInvoiceAuditDto preInvoiceDto = new PreInvoiceAuditDto();
 		preInvoiceDto = preInvoiceAuditService.performConsolidateGtnProcess(batchIds, invoiceDate, isOneInvoicePerBatch, updateUser);
 		preInvoiceDto.setBatchList(batchIds);
@@ -201,6 +203,8 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public FileSystemResource displayReport(Integer auditReportId, Integer userId, String reportName, HttpServletResponse response) throws Exception {
 		logger.info("GtnController -> displayReport " + reportName);
+		reportName = escapeHtml(reportName);
+		reportName = unescapeHtml(reportName);
 		File report = null;
 		if(reportName != null && !reportName.isEmpty()) {
 			 report = submitReportService.displayReportNew(null, auditReportId, userId, reportName, response);
@@ -319,6 +323,8 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
+		invoiceNumber = escapeHtml(invoiceNumber);
+		batchNumber = escapeHtml(batchNumber);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
@@ -385,6 +391,9 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
+		reportName = escapeHtml(reportName);
+		reportName = unescapeHtml(reportName);
+		invoiceNumber = escapeHtml(invoiceNumber);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);

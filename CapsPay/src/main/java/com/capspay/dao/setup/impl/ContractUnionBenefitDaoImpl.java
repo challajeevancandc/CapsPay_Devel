@@ -1,19 +1,20 @@
 package com.capspay.dao.setup.impl;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
+import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.ContractUnionBenefitDao;
-import com.capspay.model.setup.ContractUnionBenefit;
+import com.capspay.dto.setup.ContractUnionBenefitDto;
 import com.capspay.model.setup.BenefitGroup;
+import com.capspay.model.setup.ContractUnionBenefit;
 
 @Repository
 public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao {
@@ -22,17 +23,14 @@ public class ContractUnionBenefitDaoImpl implements ContractUnionBenefitDao {
 
 	@PersistenceContext
 	private EntityManager entityManager;
+	
+	@Autowired
+	SqlSessionTemplate sessionTemplate;
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<ContractUnionBenefit> getContractUnionBenefitList(final Integer contractUnionId) {
+	public List<ContractUnionBenefitDto> getContractUnionBenefitList(final Integer contractUnionId) {
 		logger.info("ContractUnionBenefitDaoIpml -> getContractUnionBenefitList");
-		List<ContractUnionBenefit> contractUnionBenefitList = new ArrayList<ContractUnionBenefit>();
-		Query resultQuery = entityManager.createNamedQuery(ContractUnionBenefit.GET_CONTRACT_UNION_BENEFIT_LIST);
-		resultQuery.setParameter("contractUnionId", contractUnionId);
-		contractUnionBenefitList = resultQuery.getResultList();
-		return contractUnionBenefitList;
-
+		return sessionTemplate.selectList("contractUnionBenefitSqlMap.getContractUnionBenefitList", contractUnionId);
 	}
 
 	@Override

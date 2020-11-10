@@ -11,7 +11,7 @@ public interface ContractUnionService {
 	
 	ContractUnionDto saveOrUpdateContractUnion(ContractUnionDto contractUnionDto) throws Exception;
 
-	List<Object[]> getMissingContractUnionComboListByContractId (final Integer contractId) throws Exception;
+	List<ContractUnionComboDto> getMissingContractUnionComboListByContractId (final Integer contractId) throws Exception;
 
 	ContractUnionDto copyUnion(Integer contractId,Integer unionLocalId,Integer contractIdTo,Integer unionLocalIdTo,Integer updateUser) throws Exception;
 	

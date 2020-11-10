@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientProdJobNumberDto;
-import com.capspay.dto.client.ClientProtocolsDto;
 import com.capspay.service.client.ClientProdJobNumberService;
 
 /**

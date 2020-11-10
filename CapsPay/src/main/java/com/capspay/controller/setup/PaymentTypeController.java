@@ -36,6 +36,10 @@ public class PaymentTypeController extends ErrorHandlingController {
 	ResponseList<List<PaymentTypeDto>> getPaymentTypeList(@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("PaymentTypeController -> getPaymentTypeList");
 		try {
+			sortColumn = escapeHtml(sortColumn);
+			sortDirection = escapeHtml(sortDirection);
+			filter = escapeHtml(filter);
+			filter = unescapeHtml(filter);
 			List<PaymentTypeDto> paymentTypeDtos = paymentTypeService.getPaymentTypeList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			Integer totalRecords = paymentTypeService.getTotalPaymentType(filter);
 			ResponseList<List<PaymentTypeDto>> response = new ResponseList<List<PaymentTypeDto>>(paymentTypeDtos, totalRecords, true);

@@ -98,8 +98,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		if(session != null) {
 			session.invalidate();
 		}
-		Map<String, String> map = new HashMap<String, String>();
-		
 		
 		session = request.getSession(true);
 		session.setAttribute(ApplicationConstants.SECURED_TOKEN, accessToken);

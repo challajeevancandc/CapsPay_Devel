@@ -22,9 +22,7 @@ import javax.persistence.Table;
 
 @NamedQueries({
 	@NamedQuery(name="EorSUI.getEorSuiListByEor" , 
-	                      query="SELECT e FROM EorSUI e WHERE e.deleted = 0 And e.eorId = :eorId AND e.year = :year ORDER BY e.state , e.year , e.effectiveDate , e.updateDatetime  "),
-  	@NamedQuery(name="EorSUI.getYearComboList" , 
-  	                      query="SELECT  DISTINCT e.year , e.deleted FROM EorSUI e WHERE e.deleted = 0 AND e.eorId = :eorId ORDER BY e.year ")	                      
+	                      query="SELECT e FROM EorSUI e WHERE e.deleted = 0 And e.eorId = :eorId AND e.year = :year ORDER BY e.state , e.year , e.effectiveDate , e.updateDatetime  ")
 })
 
 @Entity
@@ -34,7 +32,6 @@ public class EorSUI implements Serializable {
 	private static final long serialVersionUID = 5365199205198371714L;
 
 	public static final String GET_EOR_SUI_LIST_BY_EOR = "EorSUI.getEorSuiListByEor";
-	public static final String GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR = "EorSUI.getYearComboList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

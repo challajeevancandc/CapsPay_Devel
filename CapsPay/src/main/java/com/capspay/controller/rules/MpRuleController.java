@@ -73,8 +73,9 @@ public class MpRuleController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/mpRulesController/getMPRuleDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	MpRuleHeaderDto getMpHeaderDetailsList(final Integer mpRuleId, final String effectiveDate) throws Exception {
+	MpRuleHeaderDto getMpHeaderDetailsList(final Integer mpRuleId, String effectiveDate) throws Exception {
 		logger.info("MpRuleController -> getMpHeaderDetailsList");
+		effectiveDate = escapeHtml(effectiveDate);
 		return this.mpRuleService.getMpHeaderDetailsList(mpRuleId, effectiveDate);
 	}
 

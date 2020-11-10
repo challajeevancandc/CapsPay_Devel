@@ -1,14 +1,11 @@
 package com.capspay.dao.client.impl;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -18,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientBillingSuiDao;
 import com.capspay.dto.client.ClientBillingSuiDto;
+import com.capspay.dto.combo.YearDto;
 import com.capspay.model.client.ClientBillingSui;
 
 @Repository
@@ -47,23 +45,9 @@ public class ClientBillingSuiDaoImpl implements ClientBillingSuiDao {
 	 * @author svangara
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Object[]> getClientBillingSuiYearComboList(final Integer eorId, final String filterParam) {
+	public List<YearDto> getClientBillingSuiYearComboList(final Integer eorId, final String filterParam) {
 		logger.info("ClientBillingSuiDaoImpl -> getClientBillingSuiYearComboList");
-		ArrayList<Object[]> clientBillingSuiYearComboList = new ArrayList<Object[]>();
-		Query query = entityManager.createNativeQuery("SELECT DISTINCT"
-				+ " cl.year, cl.is_deleted "
-				+ " FROM    capspay.cl_client_sui cl"
-				+ " WHERE   cl.is_deleted = 0 AND cl.eor_id =:eorId"
-				+ " ORDER BY cl.year;");
-		query.setParameter("eorId", eorId);
-		List<Object[]> yearList = query.getResultList();
-		Iterator<Object[]> it = yearList.iterator();
-		while (it.hasNext()) {
-			Object[] yearObj = (Object[]) it.next();
-			clientBillingSuiYearComboList.add(yearObj);
-		}
-		return clientBillingSuiYearComboList;
+		return sessionTemplate.selectList("clientBillingSuiSqlMap.getClientBillingSuiYearComboList", eorId);
 	}
 	
 	@Override

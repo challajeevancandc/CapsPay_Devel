@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.combo.YearDto;
 import com.capspay.dto.eor.EorSUIDto;
 import com.capspay.service.eor.EorSUIService;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
@@ -92,9 +93,9 @@ public class EorSUIController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/eorSUIController/getYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getYearComboList(Integer eorId, String filterParam) throws Exception {
+	List<YearDto> getYearComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("eorSUIController -> getYearComboList");
-		
+		filterParam = escapeHtml(filterParam);
 		if (eorId == null || eorId < 1) {
 			eorId = 1;
 		}

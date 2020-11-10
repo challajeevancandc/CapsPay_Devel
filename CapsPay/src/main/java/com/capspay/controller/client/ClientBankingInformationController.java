@@ -72,6 +72,8 @@ public class ClientBankingInformationController extends ErrorHandlingController 
 	public @ResponseBody
 	Integer clientACHDebitUpdate(@RequestParam Integer clientId, @RequestParam Integer isACHDebitConsolidateToOneTransaction, @RequestParam Integer isACHDebitSpecialRequirements, @RequestParam String achDebitNotes) throws Exception {
 		logger.info("clientBankingInformationController -> clientACHDebitUpdate");
+		achDebitNotes = escapeHtml(achDebitNotes);
+		achDebitNotes = unescapeHtml(achDebitNotes);
 		return clientBankingInformationService.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements, achDebitNotes);
 	}
 

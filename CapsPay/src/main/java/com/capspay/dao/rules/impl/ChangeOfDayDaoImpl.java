@@ -7,7 +7,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -16,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.ChangeOfDayDao;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.ChangeOfDayDto;
 import com.capspay.dto.rules.ChangeOfDayRuleDetailDto;
 import com.capspay.model.rules.ChangeOfDay;
@@ -66,13 +66,10 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		return sessionTemplate.selectList("changeOfDaySqlMap.getChangeOfDayList");
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object> getChangeOfDayEffectiveDateList(Integer changeOfDayRuleId) {
+	public List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Integer changeOfDayRuleId) {
 		logger.info("ChangeOfDayDaoImpl -> getChangeOfDayEffectiveDateList");
-		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_change_of_day_rule_detail WHERE is_deleted = 0 AND hg_change_of_day_rule_id =:changeOfDayRuleId ORDER BY effective_date DESC ");
-		resultQuery.setParameter("changeOfDayRuleId", changeOfDayRuleId);
-		return (List<Object>) resultQuery.getResultList();
+		return sessionTemplate.selectList("changeOfDayRuleDetailSqlMap.getChangeOfDayEffectiveDateList", changeOfDayRuleId);
 	}
 
 	public List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetails(Integer changeOfDayRuleId, String effectiveDate) {

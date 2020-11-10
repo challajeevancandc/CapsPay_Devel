@@ -69,10 +69,10 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 			if (batchExpenseCostCode.getContractTypeId() == null || batchExpenseCostCode.getContractTypeId() == 0) {
 				batchExpenseCostCode.setContractTypeId(null);
 			}
-			if (batchExpenseCostCode.getContractUnionScheduleId() == null || batchExpenseCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getContractUnionScheduleId() <= 0) {
+			if (batchExpenseCostCode.getContractUnionScheduleId() == null || batchExpenseCostCode.getContractUnionScheduleId().toString().equals(ApplicationConstants.EMPTY_STRING) || batchExpenseCostCode.getContractUnionScheduleId() <= 0) {
 				batchExpenseCostCode.setContractUnionScheduleId(null);
 			}
-			if (batchExpenseCostCode.getContractUnionScheduleOccupationId() == null || batchExpenseCostCode.getContractUnionScheduleOccupationId().toString() == ApplicationConstants.EMPTY_STRING || batchExpenseCostCode.getContractUnionScheduleOccupationId() <= 0) {
+			if (batchExpenseCostCode.getContractUnionScheduleOccupationId() == null || batchExpenseCostCode.getContractUnionScheduleOccupationId().toString().equals(ApplicationConstants.EMPTY_STRING) || batchExpenseCostCode.getContractUnionScheduleOccupationId() <= 0) {
 				batchExpenseCostCode.setContractUnionScheduleOccupationId(null);
 			}
 			//set effective date value

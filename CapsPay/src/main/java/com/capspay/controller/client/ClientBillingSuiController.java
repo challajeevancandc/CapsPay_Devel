@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientBillingSuiDto;
+import com.capspay.dto.combo.YearDto;
 import com.capspay.service.client.ClientBillingSuiService;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
@@ -56,11 +57,12 @@ public class ClientBillingSuiController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/clientBillingSuiController/getClientBillingSuiYearComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getClientBillingSuiYearComboList(Integer eorId, String filterParam) throws Exception {
+	List<YearDto> getClientBillingSuiYearComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("clientBillingSuiController -> getClientBillingSuiYearComboList");
 		if (eorId == null || eorId < 1) {
 			eorId = 1;
 		}
+		filterParam = escapeHtml(filterParam);
 		return this.clientBillingSuiService.getClientBillingSuiYearComboList(eorId, filterParam);
 	}
 	

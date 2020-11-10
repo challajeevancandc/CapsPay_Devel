@@ -7,7 +7,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -16,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.MpRuleDao;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.MpRuleDto;
 import com.capspay.dto.rules.MpRuleHeaderDetailDto;
 import com.capspay.dto.rules.MpRuleHeaderDto;
@@ -66,18 +66,9 @@ public class MpRuleDaoImpl implements MpRuleDao {
 	
 	
 	@Override
-	public List<Object> getMpRulesEffectiveDates(final Integer mpRuleId) {
+	public List<RulesEffectiveDateComboDto> getMpRulesEffectiveDates(final Integer mpRuleId) {
 		logger.info("MpRuleDaoImpl -> getMpRulesEffectiveDateList");
-		List<Object> resultList = new ArrayList<Object>();
-		try {
-			Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_meal_penalty_detail WHERE is_deleted = 0 AND meal_penalty_id = :mpRuleId ORDER BY effective_date DESC ");
-			resultQuery.setParameter("mpRuleId", mpRuleId);
-			resultList = (List<Object>) resultQuery.getResultList();
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
-		return resultList;
+		return sessionTemplate.selectList("mpRuleHeaderDetailSqlMap.getMpRulesEffectiveDates", mpRuleId);
 	}
 
 	

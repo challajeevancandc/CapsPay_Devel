@@ -41,6 +41,13 @@ private static final Logger logger = LoggerFactory.getLogger(EmployeeCheckContro
 	public @ResponseBody
 	ResponseList<EmployeeCheckDto> getEmployeeCheckList(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checkStatus, String sortColumn, String sortOrder, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("EmployeeCheckController -> getEmployeeCheckList");
+		checkNumber = escapeHtml(checkNumber);
+		checkDateFrom = escapeHtml(checkDateFrom);
+		checkDateTo = escapeHtml(checkDateTo);
+		sortColumn = escapeHtml(sortColumn);
+		sortOrder = escapeHtml(sortOrder);
+		quarter = escapeHtml(quarter);
+		checkStatus = escapeHtml(checkStatus);
 		List<EmployeeCheckDto> employeeCheckList = employeeCheckService.getEmployeeCheckList(eorId, eorEmployeeId, checkNumber, allCheckDates, checkDateFrom, checkDateTo, taxYear, quarter, checkStatus, sortColumn, sortOrder, startIndex, pageSize);
 		EmployeeCheckDto employeeCheckDto = new EmployeeCheckDto();
 		employeeCheckDto = employeeCheckList.get(employeeCheckList.size() - 1);
@@ -52,6 +59,13 @@ private static final Logger logger = LoggerFactory.getLogger(EmployeeCheckContro
 	@RequestMapping(value = "/employeeCheckController/getEmployeeCheckListCsv", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
 	public @ResponseBody FileSystemResource getEmployeeCheckListCsv(Integer eorId, Integer eorEmployeeId, String checkNumber, Integer allCheckDates, String checkDateFrom, String checkDateTo, Integer taxYear, String quarter, String checkStatus, String sortColumn, String sortOrder, Integer startIndex, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("EmployeeCheckController -> getEmployeeCheckListCsv");
+		checkNumber = escapeHtml(checkNumber);
+		checkDateFrom = escapeHtml(checkDateFrom);
+		checkDateTo = escapeHtml(checkDateTo);
+		sortColumn = escapeHtml(sortColumn);
+		sortOrder = escapeHtml(sortOrder);
+		quarter = escapeHtml(quarter);
+		checkStatus = escapeHtml(checkStatus);
 		List<EmployeeCheckDto> employeeCheckList = employeeCheckService.getEmployeeCheckList(eorId, eorEmployeeId, checkNumber, allCheckDates, checkDateFrom, checkDateTo, taxYear, quarter, checkStatus, sortColumn, sortOrder, startIndex, pageSize);
 		
 		if (employeeCheckList != null && employeeCheckList.size() > 1) {

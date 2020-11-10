@@ -71,8 +71,9 @@ public class ChangeOfDayController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/changeOfDayController/getChangeOfDayRulesDetailsList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(final Integer changeOfDayRuleId, final  String effectiveDate) throws Exception {
+	List<ChangeOfDayRuleDetailDto> getChangeOfDayRulesDetailsList(final Integer changeOfDayRuleId, String effectiveDate) throws Exception {
 		logger.info("ChangeOfDayController -> getChangeOfDayRulesDetailsList");
+		effectiveDate = escapeHtml(effectiveDate);
 		List<ChangeOfDayRuleDetailDto> changeOfDayRuleDetailDtoList = this.changeOfDayService.getChangeOfDayRuleDetailList(changeOfDayRuleId, effectiveDate);
 		return changeOfDayRuleDetailDtoList;
 	}

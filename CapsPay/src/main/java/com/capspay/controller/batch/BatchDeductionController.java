@@ -14,7 +14,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.batch.BatchDeductionDto;
-import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.setup.DeductionTypeDto;
 import com.capspay.service.batch.BatchDeductionService;
 
@@ -30,6 +29,7 @@ public class BatchDeductionController extends ErrorHandlingController {
 	public @ResponseBody
 	List<DeductionTypeDto> getDeductionTypeComboList(String lookup,Integer isUnionDeduction, Integer isAllowForBatch, Integer isAllowForTc, Integer isRestrictToClient) throws Exception {
 		logger.info("BatchDeductionController -> getDeductionTypeComboList");
+		lookup = escapeHtml(lookup);
 		return this.batchDeductionService.getDeductionTypeComboList(lookup, isUnionDeduction, isAllowForBatch, isAllowForTc, isRestrictToClient);
 	}
 	

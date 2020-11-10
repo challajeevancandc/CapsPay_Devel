@@ -6,7 +6,6 @@ import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 
 import org.mybatis.spring.SqlSessionTemplate;
 import org.slf4j.Logger;
@@ -15,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.rules.OtRuleDao;
+import com.capspay.dto.combo.RulesEffectiveDateComboDto;
 import com.capspay.dto.rules.OtRuleHeaderDetailDto;
 import com.capspay.dto.rules.OtRuleHeaderDto;
 import com.capspay.dto.rules.OtRuleMultiplierDetailDto;
@@ -48,13 +48,10 @@ public class OtRuleDaoImpl implements OtRuleDao {
 		return (List<OtRule>) entityManager.createNamedQuery(OtRule.GET_OT_RULE_LIST).getResultList();
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object> getOtRuleEffectiveDateList(final Integer otRuleId) {
+	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer otRuleId) {
 		logger.info("OtRuleDaoImpl -> getOTRulesComboList");
-		Query resultQuery = entityManager.createNativeQuery("SELECT effective_date FROM capspay.hg_ot_rule_header WHERE is_deleted = 0 AND ot_rule_id = :otRuleId ORDER BY effective_date DESC ");
-		resultQuery.setParameter("otRuleId", otRuleId);
-		return (List<Object>) resultQuery.getResultList();
+		return sessionTemplate.selectList("otRuleHeaderDetailSqlMap.getOtRuleEffectiveDateList", otRuleId);
 	}
 
 	@Override

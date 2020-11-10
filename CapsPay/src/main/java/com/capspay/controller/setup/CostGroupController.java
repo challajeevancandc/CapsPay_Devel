@@ -37,6 +37,10 @@ public class CostGroupController extends ErrorHandlingController {
 	public @ResponseBody
 	ResponseList<List<CostGroupDto>> getCostGroupList(@RequestParam Integer eorId,@RequestParam Integer page, @RequestParam Integer startIndex, @RequestParam Integer pageSize, @RequestParam String sortColumn, @RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("CostGroupController -> getCostGroupList");
+		sortColumn = escapeHtml(sortColumn);
+		sortDirection = escapeHtml(sortDirection);
+		filter = escapeHtml(filter);
+		filter = unescapeHtml(filter);
 		try {
 			List<CostGroupDto> costGroupDtos = costGroupService.getCostGroupList(eorId, page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			Integer totalRecords = costGroupService.getTotalCostGroup(eorId, filter);
@@ -53,7 +57,7 @@ public class CostGroupController extends ErrorHandlingController {
 	CostGroupDto saveOrUpdateCostGroup(@RequestBody CostGroupDto costGroupDto) throws Exception {
 		logger.info("CostGroupController -> saveOrUpdateCostGroup");
 		try {
-			costGroupDto = this.encodeClass(CostGroupDto.class, costGroupDto);
+			costGroupDto = encodeClass(CostGroupDto.class, costGroupDto);
 			costGroupDto = this.costGroupService.saveOrUpdateCostGroup(costGroupDto);
 			return costGroupDto;
 		} catch (Exception e) {
@@ -67,6 +71,7 @@ public class CostGroupController extends ErrorHandlingController {
 			Integer costGroupId) throws Exception {
 		List<CostGroupComboDto> costGroupComboDtoList = new ArrayList<CostGroupComboDto>();
 		logger.info("CostGroupController -> getCostGroupComboList");
+		costGroup = escapeHtml(costGroup);
 		try {
 			costGroupComboDtoList = this.costGroupService.getCostGroupComboList(eorId, costGroup, costGroupId);
 			return costGroupComboDtoList;

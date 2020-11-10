@@ -48,26 +48,26 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		if (batchType == null || batchType.length() <= 0 || batchType == ApplicationConstants.EMPTY_STRING) {
+		if (batchType == null || batchType.length() <= 0 || batchType.equals(ApplicationConstants.EMPTY_STRING)) {
 			parameters.put("batchType", null);
 		} else {
 			parameters.put("batchType", batchType);
 		}
 
-		if (status == null || status.length() <= 0 || status == ApplicationConstants.EMPTY_STRING) {
+		if (status == null || status.length() <= 0 || status.equals(ApplicationConstants.EMPTY_STRING)) {
 			parameters.put("status", null);
 		} else {
 			parameters.put("status", status);
 		}
 		parameters.put("showActive", showActive);
 		parameters.put("loginUserId", loginUserId);
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
+		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate.equals(ApplicationConstants.EMPTY_STRING)) {
 			parameters.put("searchStartDate", null);
 		} else {
 			parameters.put("searchStartDate", searchStartDate);
 		}
 
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
+		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate.equals(ApplicationConstants.EMPTY_STRING)) {
 			parameters.put("searchEndDate", null);
 		} else {
 			parameters.put("searchEndDate", searchEndDate);

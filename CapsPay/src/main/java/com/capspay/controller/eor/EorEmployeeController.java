@@ -59,6 +59,16 @@ public class EorEmployeeController extends ErrorHandlingController {
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String ssn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmpolyeeSearchList");
 		try {
+			ssn = escapeHtml(ssn);
+			firstName = escapeHtml(firstName);
+			lastName = escapeHtml(lastName);
+			sortDirection = escapeHtml(sortDirection);
+			sortColumn = escapeHtml(sortColumn);
+			filter = escapeHtml(filter);			
+			corporation = escapeHtml(corporation);
+			corporationFedId = escapeHtml(corporationFedId);
+			phone = escapeHtml(phone);
+			searchType = escapeHtml(searchType);
 			List<EorEmployeeDto> eorEmployeeDto = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			return eorEmployeeDto;
 		} catch (Exception e) {
@@ -101,6 +111,7 @@ public class EorEmployeeController extends ErrorHandlingController {
     public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeExternalSearch");
 		try {
+			SSN = escapeHtml(SSN);
 			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
 			employeeSearchList = eorEmployeeService.getEorEmployeeExternalSearch(eorId, clientId, SSN);
 			return employeeSearchList;
@@ -231,6 +242,8 @@ public class EorEmployeeController extends ErrorHandlingController {
 	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount,String ssnNumber) throws Exception {
 		logger.info("EorEmployeeController -> checkDirectDepositBankAccountExistOrNot");
 		try {
+			bankAccount = escapeHtml(bankAccount);
+			ssnNumber = escapeHtml(ssnNumber);
 			String ssn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, ssnNumber);
 			return ssn;
 		} catch (Exception e) {
@@ -255,6 +268,7 @@ public class EorEmployeeController extends ErrorHandlingController {
     public List<EorEmployeeI9DocumentCombo> getDocumentsList(String  listType) throws Exception {
 		logger.info("EorEmployeeController -> getDocumentsList");
 		try {
+			listType = escapeHtml(listType);
 			List<EorEmployeeI9DocumentCombo> eorEmployeeDeductionList = eorEmployeeService.getDocumentsList(listType);
 			return eorEmployeeDeductionList;
 		} catch (Exception e) {
@@ -367,6 +381,8 @@ public class EorEmployeeController extends ErrorHandlingController {
 	public List<EorEmployeeW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId) throws Exception {
 		logger.info("EorEmployeeController -> getW4StateList");
 		try {
+			state = escapeHtml(state);
+			effectiveDate = escapeHtml(effectiveDate);
 			List<EorEmployeeW4StateParamDto> stateW4ParamList = eorEmployeeService.getW4StateParamsList(state, effectiveDate, eorEmployeeId);
 			return stateW4ParamList;
 		} catch (Exception e) {
@@ -411,6 +427,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 	public EorEmployeeCorporationDto fetchEorEmployeeCorpDataByFEIN(String fein) throws Exception {
 		logger.info("EorEmployeeController -> fetchEorEmployeeCorpDataByFEIN");
 		try {
+			fein = escapeHtml(fein);
 			EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(fein);
 			return corporationDto;
 		} catch (Exception e) {

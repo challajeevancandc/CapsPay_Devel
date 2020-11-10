@@ -82,8 +82,9 @@ public class ConsecDayPayBandController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/consecDayPayBandController/getConsecDayPayBandDetailList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(final Integer consecutiveDayPayBandId, final String effectiveDate) throws Exception {
+	List<ConsecDayPayBandDetailDto> getConsecDayPayBandDetailList(final Integer consecutiveDayPayBandId, String effectiveDate) throws Exception {
 		logger.info("ConsecDayPayBandController -> getConsecDayPayBandDetailList");
+		effectiveDate = escapeHtml(effectiveDate);
 		return this.consecDayPayBandService.getConsecDayPayBandDetailList(consecutiveDayPayBandId, effectiveDate);
 	}
 	/**

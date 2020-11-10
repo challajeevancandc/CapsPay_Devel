@@ -73,11 +73,11 @@ public class ClientOtherPayCostCodeServiceImpl extends ConcurrencyControllServic
 				clientOtherPayCostCode.setHireLocationId(null);
 			}*/
 
-			if (clientOtherPayCostCode.getContractUnionScheduleId() == null || clientOtherPayCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || clientOtherPayCostCode.getContractUnionScheduleId() <= 0) {
+			if (clientOtherPayCostCode.getContractUnionScheduleId() == null || clientOtherPayCostCode.getContractUnionScheduleId().toString().equals(ApplicationConstants.EMPTY_STRING) || clientOtherPayCostCode.getContractUnionScheduleId() <= 0) {
 				clientOtherPayCostCode.setContractUnionScheduleId(null);
 			}
 
-			if (clientOtherPayCostCode.getContractUnionScheduleOccupationId() == null || clientOtherPayCostCode.getContractUnionScheduleOccupationId().toString() == ApplicationConstants.EMPTY_STRING || clientOtherPayCostCode.getContractUnionScheduleOccupationId() <= 0) {
+			if (clientOtherPayCostCode.getContractUnionScheduleOccupationId() == null || clientOtherPayCostCode.getContractUnionScheduleOccupationId().toString().equals(ApplicationConstants.EMPTY_STRING) || clientOtherPayCostCode.getContractUnionScheduleOccupationId() <= 0) {
 				clientOtherPayCostCode.setContractUnionScheduleOccupationId(null);
 			}
 			

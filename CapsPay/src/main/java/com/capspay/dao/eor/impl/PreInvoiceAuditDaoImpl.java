@@ -49,8 +49,8 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("officeId", officeId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		parameters.put("batchType", (batchType == EMPTY_STRING ? null : batchType));
-		parameters.put("status", (status == EMPTY_STRING ? null : status));
+		parameters.put("batchType", (batchType.equals(EMPTY_STRING) ? null : batchType));
+		parameters.put("status", (status.equals(EMPTY_STRING) ? null : status));
 		parameters.put("loginUserId", loginUserId);
 
 

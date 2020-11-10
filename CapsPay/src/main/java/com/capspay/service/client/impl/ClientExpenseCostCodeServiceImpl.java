@@ -70,13 +70,13 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			/*if (clientExpenseCostCode.getContractType() == null) {
 				clientExpenseCostCode.setContractType(ApplicationConstants.EMPTY_STRING);
 			}*/
-			if (clientExpenseCostCode.getHireLocationId() == null || clientExpenseCostCode.getHireLocationId().toString() == ApplicationConstants.EMPTY_STRING || clientExpenseCostCode.getHireLocationId() <= 0) {
+			if (clientExpenseCostCode.getHireLocationId() == null || clientExpenseCostCode.getHireLocationId().toString().equals(ApplicationConstants.EMPTY_STRING) || clientExpenseCostCode.getHireLocationId() <= 0) {
 				clientExpenseCostCode.setHireLocationId(null);
 			}
-			if (clientExpenseCostCode.getContractUnionScheduleId() == null || clientExpenseCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || clientExpenseCostCode.getContractUnionScheduleId() <= 0) {
+			if (clientExpenseCostCode.getContractUnionScheduleId() == null || clientExpenseCostCode.getContractUnionScheduleId().toString().equals(ApplicationConstants.EMPTY_STRING) || clientExpenseCostCode.getContractUnionScheduleId() <= 0) {
 				clientExpenseCostCode.setContractUnionScheduleId(null);
 			}
-			if (clientExpenseCostCode.getContractUnionScheduleOccupationId() == null || clientExpenseCostCode.getContractUnionScheduleOccupationId().toString() == ApplicationConstants.EMPTY_STRING || clientExpenseCostCode.getContractUnionScheduleOccupationId() <= 0) {
+			if (clientExpenseCostCode.getContractUnionScheduleOccupationId() == null || clientExpenseCostCode.getContractUnionScheduleOccupationId().toString().equals(ApplicationConstants.EMPTY_STRING) || clientExpenseCostCode.getContractUnionScheduleOccupationId() <= 0) {
 				clientExpenseCostCode.setContractUnionScheduleOccupationId(null);
 			}
 			

@@ -22,13 +22,8 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiModel', {
 			}
 		},
 		yearComboList : {
-			type : 'array',
-			// model : 'CapsPay.model.eor.EorSui',
 			fields : [{
 				name : 'year',
-				type : 'int'
-			}, {
-				name : 'deleted',
 				type : 'int'
 			}],
 			autoLoad : true,
@@ -37,10 +32,10 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiModel', {
 				type : 'ajax',
 				url : 'eorSUIController/getYearComboList',
 				reader : {
-					type : 'array'
+					type : 'json',
+					rootProperty : ''
 				}
 			}
 		}
 	}
-
 });

@@ -22,12 +22,8 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel
 			}
 		},
 		clientBillingSuiYearComboList : {
-			// model : 'CapsPay.model.client.ClientBillingSui',
 			fields : [{
 				name : 'year',
-				type : 'int'
-			}, {
-				name : 'deleted',
 				type : 'int'
 			}],
 			autoLoad : true,
@@ -36,11 +32,10 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSuiModel
 				type : 'ajax',
 				url : 'clientBillingSuiController/getClientBillingSuiYearComboList',
 				reader : {
-					type : 'array',
+					type : 'json',
 					rootProperty : ''
 				}
 			}
 		}
 	}
-
 });

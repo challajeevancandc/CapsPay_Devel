@@ -19,7 +19,7 @@ public interface ContractUnionDao {
 
 	Integer checkContractUnionExistsOrNot(final Integer unionLocalId, final Integer contractId);
 
-	List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId);
+	List<ContractUnionComboDto> getMissingContractUnionComboListByContractId(final Integer contractId);
 
 	ContractUnion copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser);
 

@@ -33,8 +33,10 @@ Ext.define('CapsPay.view.adminview.eor.eorsui.EorSuiController', {
 		var me = this;
 		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 		var store = me.getStore('yearComboList');
-		// load year combo
-		Helper.getStoreRecordsBasedUponId(store, eorCmb);
+		store.getProxy().setExtraParams({
+			'eorId' : eorCmb.getValue()
+		});
+		store.load();
 	},
 
 	onYearSelect : function(cmb, rec, eOpts) {
