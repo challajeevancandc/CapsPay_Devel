@@ -2421,7 +2421,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						ytdSutaGross = ytdSutaGrossDto.getCalculatedOn();
 					}
 					// Load SUTA wages for regular pay
-					ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(gtnData.getNonTaxableSDIGrossValue().add(gtnData.getNonTaxableSDIGrossSupplementalValue()))), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
+					ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
 					ste.setUnemploymentExt(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), Money.zero(), gtnData.getIsExemptSuta() == 1);
 				} else if (gtnData.getIsExemptSuta() == 0
 						&& (!localCode.startsWith(DEFAULT_TAX_CODE) || localTaxCode.contains("ER_TRANS")
