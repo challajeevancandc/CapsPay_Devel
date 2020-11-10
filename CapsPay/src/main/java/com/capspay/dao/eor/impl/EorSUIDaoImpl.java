@@ -2,7 +2,6 @@ package com.capspay.dao.eor.impl;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 
@@ -17,6 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.EorSUIDao;
+import com.capspay.dto.combo.YearDto;
 import com.capspay.model.eor.EorSUI;
 
 /**
@@ -62,19 +62,9 @@ public class EorSUIDaoImpl implements EorSUIDao {
 	 * @author svangara
 	 */
 	@Override
-	@SuppressWarnings("unchecked")
-	public List<Object[]> getYearComboList(final Integer eorId,final String filterParam) {
+	public List<YearDto> getYearComboList(final Integer eorId,final String filterParam) {
 		logger.info("EorSUIDaoImpl -> getYearEorSUIComboList");
-		ArrayList<Object[]> eorSuiComboList = new ArrayList<Object[]>();
-		Query query = entityManager.createNamedQuery(EorSUI.GET_Eor_SUI_YEAR_COMBO_LIST_BY_EOR);
-		query.setParameter("eorId", eorId);
-		List<Object[]> yearList = query.getResultList();
-		Iterator<Object[]> it = yearList.iterator();
-		while (it.hasNext()) {
-			Object[] yearObj = (Object[]) it.next();
-			eorSuiComboList.add(yearObj);
-		}
-		return eorSuiComboList;
+		return sessionTemplate.selectList("eorSuiSqlMap.getYearComboList", eorId);
 	}
 	
 	@Override

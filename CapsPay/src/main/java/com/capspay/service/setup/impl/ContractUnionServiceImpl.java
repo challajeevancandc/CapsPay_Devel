@@ -1,16 +1,14 @@
 package com.capspay.service.setup.impl;
 
-import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-
-import org.springframework.transaction.annotation.Transactional;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.setup.ContractUnionDao;
 import com.capspay.dto.combo.ContractUnionComboDto;
@@ -94,12 +92,10 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 
 	@Override
-	public List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId) throws Exception {
+	public List<ContractUnionComboDto> getMissingContractUnionComboListByContractId(final Integer contractId) throws Exception {
 		logger.info("ContractUnionServiceImpl -> getMissingContractUnionComboListByContractId");
-		List<Object[]> missingContractUnionList = new ArrayList<Object[]>();
 		try {
-			missingContractUnionList = contractUnionDao.getMissingContractUnionComboListByContractId(contractId);
-			return missingContractUnionList;
+			return contractUnionDao.getMissingContractUnionComboListByContractId(contractId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

@@ -5,29 +5,16 @@ import java.util.Date;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.NamedQueries;
-import javax.persistence.NamedQuery;
-import javax.persistence.OneToOne;
 import javax.persistence.Table;
-
-@NamedQueries({
-	@NamedQuery(name = "ContractUnionBenefit.getContractUnionBenefitList", 
-			query = "SELECT c FROM ContractUnionBenefit c WHERE c.deleted = 0 "
-					+ "AND c.contractUnionId = :contractUnionId ORDER BY c.effectiveDate ") 
-})
 
 @Entity
 @Table(name = "Hg_Union_Contract_Benefit_Group")
 public class ContractUnionBenefit implements Serializable {
 
 	private static final long serialVersionUID = -7622800287536192442L;
-
-	public static final String GET_CONTRACT_UNION_BENEFIT_LIST = "ContractUnionBenefit.getContractUnionBenefitList";
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -66,10 +53,6 @@ public class ContractUnionBenefit implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
-
-	@OneToOne(orphanRemoval = true, fetch = FetchType.EAGER)
-	@JoinColumn(name = "Benefit_Group_Id", updatable = false, insertable = false)
-	BenefitGroup benefitGroupObj;
 	
 	@Column(name = "Sag_Xml_Contract_Type_Id")
 	private Integer xmlContractTypeId;
@@ -169,14 +152,6 @@ public class ContractUnionBenefit implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
-	}
-
-	public BenefitGroup getBenefitGroupObj() {
-		return benefitGroupObj;
-	}
-
-	public void setBenefitGroupObj(BenefitGroup benefitGroupObj) {
-		this.benefitGroupObj = benefitGroupObj;
 	}
 
 	public Integer getXmlContractTypeId() {

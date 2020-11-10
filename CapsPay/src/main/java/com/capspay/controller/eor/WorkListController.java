@@ -29,6 +29,7 @@ import com.capspay.utils.ResponseList;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class WorkListController extends ErrorHandlingController {
@@ -46,6 +47,9 @@ public class WorkListController extends ErrorHandlingController {
 	public ResponseList<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
 			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId) throws Exception {
 		logger.info("WorkListController -> getWorkList");
+		batchStatus = escapeHtml(batchStatus);
+		fromDueDate = escapeHtml(fromDueDate);
+		toDueDate = escapeHtml(toDueDate);
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
 		workListDto = this.workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId);
 		WorkListDto worklist = new WorkListDto();
@@ -59,6 +63,7 @@ public class WorkListController extends ErrorHandlingController {
     @ResponseBody
 	public List<WorkListDto> updateWorkListDetailsInBatch(@RequestBody List<WorkListDto> workListDto) throws Exception {
 		logger.info("WorkListController -> updateWorkListDetailsInBatch");
+		workListDto = encodeClassList(new TypeReference<List<WorkListDto>>() {}, workListDto);
 		workListDto = this.workListService.updateWorkListDetailsInBatch(workListDto);
 		return workListDto;
 	}
@@ -67,7 +72,9 @@ public class WorkListController extends ErrorHandlingController {
 	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
 			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId, HttpServletResponse response) throws Exception {
 		logger.info("WorkListController -> getWorkListExportExcel");
-		
+		toDueDate = escapeHtml(toDueDate);
+		fromDueDate = escapeHtml(fromDueDate);
+		batchStatus = escapeHtml(batchStatus);
 		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId);
 		workListDto.remove(workListDto.size() - 1);
 	    DecimalFormat df = new DecimalFormat("#.##");
@@ -394,6 +401,7 @@ public class WorkListController extends ErrorHandlingController {
     @ResponseBody
 	public BatchCoverSheetDto updateBatchCoverSheet(@RequestBody BatchCoverSheetDto coverSheetDto) throws Exception {
 		logger.info("WorkListController -> updateBatchCoverSheet");
+		coverSheetDto = encodeClass(BatchCoverSheetDto.class, coverSheetDto);
 		coverSheetDto = this.workListService.updateBatchCoverSheet(coverSheetDto);
 		return coverSheetDto;
 	}

@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.eor.EorSUIDao;
+import com.capspay.dto.combo.YearDto;
 import com.capspay.dto.eor.EorSUIDto;
 import com.capspay.model.eor.EorSUI;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -83,7 +84,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 
 	@Override
-	public List<Object[]> getYearComboList(final Integer eorId, final String filterParam) throws Exception {
+	public List<YearDto> getYearComboList(final Integer eorId, final String filterParam) throws Exception {
 		logger.info("EorSUIServiceImpl -> getYearComboList");
 		try {
 			//Reading EOR SUI List for Combo

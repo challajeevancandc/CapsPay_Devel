@@ -2,6 +2,7 @@ package com.capspay.controller.client;
 
 import java.util.ArrayList;
 import java.util.List;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,11 +13,11 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
+
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.quartz.schedule.CreateOrgService;
-import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ProjectService;
 import com.capspay.utils.ResponseList;
 
@@ -47,6 +48,8 @@ public class ProjectController extends ErrorHandlingController {
 		logger.info("ProjectController -> getProjectHeaderComboList");
 		List<ProjectHeaderComboDto> projectHeaderComboDtoList = new ArrayList<ProjectHeaderComboDto>();
 		try {
+			projectName = escapeHtml(projectName);
+			projectName = unescapeHtml(projectName);
 			projectHeaderComboDtoList = projectService.getProjectHeaderComboList(clientId, projectId, isClientUser, projectName);
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -91,6 +94,10 @@ public class ProjectController extends ErrorHandlingController {
 		List<ProjectDto> projectDtoList = new ArrayList<ProjectDto>();
 		Integer totalRecords = 0;
 		try {
+			sortColumn = escapeHtml(sortColumn);
+			sortOrder = escapeHtml(sortOrder);
+			filter = escapeHtml(filter);
+			filter = unescapeHtml(filter);
 			projectDtoList = projectService.getProjectList(clientId, projectId, isExternalUser, page, startIndex, sortColumn, sortOrder, filter);
 			ProjectDto projectDto = projectDtoList.get(projectDtoList.size() - 1);
 			projectDtoList.remove(projectDtoList.size() - 1);

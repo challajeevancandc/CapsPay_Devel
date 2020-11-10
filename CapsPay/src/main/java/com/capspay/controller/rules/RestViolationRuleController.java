@@ -65,8 +65,9 @@ public class RestViolationRuleController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/restViolationRuleController/getRestViolationRuleDetails", method = RequestMethod.GET)
 	public @ResponseBody
-	RestViolationRuleDetailDto getRestViolationRuleDetails(final Integer restViolationRuleId, final String effectiveDate) throws Exception {
+	RestViolationRuleDetailDto getRestViolationRuleDetails(final Integer restViolationRuleId, String effectiveDate) throws Exception {
 		logger.info("RestViolationRuleController -> getOtRuleHeaderDetails");
+		effectiveDate = escapeHtml(effectiveDate);
 		return this.restViolationRuleService.getRestViolationRuleDetailsList(restViolationRuleId, effectiveDate);
 	}
 

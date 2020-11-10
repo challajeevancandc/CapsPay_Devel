@@ -86,25 +86,10 @@ public class ContractUnionDaoImpl implements ContractUnionDao {
 		return count;
 	}
 
-	@SuppressWarnings("unchecked")
 	@Override
-	public List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId) {
+	public List<ContractUnionComboDto> getMissingContractUnionComboListByContractId(final Integer contractId) {
 		logger.info("ContractUnionDaoImpl -> getMissingContractUnionComboList");
-		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
-		Query query = entityManager.createNativeQuery("SELECT  0 AS idunioncontract,"
-						+ " t2.union_id AS unionId,"
-						+ " t2.description AS description,"
-						+ " t2.union_local_id AS idunionlocal"
-						+ " FROM    capspay.ax_union_local t2"
-						+ " LEFT OUTER JOIN capspay.hg_union_contract t1 ON t1.union_local_id = t2.union_local_id"
-						+ " AND t1.is_deleted = 0"
-						+ " AND t1.contract_id = :contractId"
-						+ " WHERE   t2.is_deleted = 0"
-						+ " AND t1.union_local_id IS NULL"
-						+ " ORDER BY t2.union_id," + " t2.description;");
-		query.setParameter("contractId", contractId);
-		missingContractUnionComboList = query.getResultList();
-		return missingContractUnionComboList;
+		return sessionTemplate.selectList("contractUnionComboSqlMap.getContractUnionComboListByContractId", contractId);
 	}
 
 	@Override

@@ -14,5 +14,12 @@
 		        AND Eor_Id = #{eorId}
 		        AND Is_Deleted = 0;	
 	</select>
-	
+
+	<select id="getYearComboList" parameterType = "java.lang.Integer" resultType = "com.capspay.dto.combo.YearDto">
+		SELECT   DISTINCT e.year AS year
+		FROM     CapsPay.Aa_Eor_Sui e
+		WHERE    e.Is_Deleted = 0
+		         AND e.Eor_Id = #{eorId}
+		ORDER BY e.year;
+	</select>	
 </mapper>

@@ -1,7 +1,5 @@
 package com.capspay.service.symmetry.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
 import java.io.Serializable;
 
 public class AddressVerificationData implements Serializable {

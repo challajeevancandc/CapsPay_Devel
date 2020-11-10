@@ -89,7 +89,7 @@ public class BillingSuiController extends ErrorHandlingController {
 	public @ResponseBody
 	List<BillingSuiDto> getYearBillingSuiComboList(Integer eorId, String filterParam) throws Exception {
 		logger.info("billingSuiController -> getYearBillingSuiComboList");
-		
+		filterParam = escapeHtml(filterParam);
 		if(eorId == null || eorId < 1){
 			eorId = 1;
 		}

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="contractUnionBenefitSqlMap">    
+    <select id="getContractUnionBenefitList" parameterType ="java.lang.Integer" resultType="com.capspay.dto.setup.ContractUnionBenefitDto">
+    	SELECT   cub.Union_Contract_Benefit_Group_Id AS contractUnionBenefitId,
+		         cub.Union_Contract_Id AS contractUnionId,
+		         cub.Benefit_Group_Id AS benefitGroupId,
+		         bg.Benefit_Group AS benefitGroup,
+		         bg.Description AS description,
+		         cub.Effective_Date AS effectiveDate,
+		         cub.Union_Code AS unionCode,
+		         cub.Rate_Group AS rateGroup,
+		         cub.Production_Code AS productionCode,
+		         cub.Created_On AS createDatetime,
+		         cub.Is_Deleted AS deleted,
+		         cub.Update_Count AS updateCount,
+		         cub.Updated_On AS updateDatetime,
+		         cub.Updated_By AS updateUser,
+		         cub.Sag_Xml_Contract_Type_Id AS xmlContractTypeId,
+		         sxcl.sag_xml_contract_type_name AS xmlContractTypeName
+		FROM     CapsPay.Hg_Union_Contract_Benefit_Group cub
+		         INNER JOIN CapsPay.Cc_Benefit_Group bg ON bg.Benefit_Group_Id = cub.Benefit_Group_Id
+		                                                   AND bg.Is_Deleted = 0
+		         LEFT JOIN CapsPay.Sag_Xml_Contract_Type sxcl ON sxcl.Sag_Xml_Contract_Type_Id = cub.Sag_Xml_Contract_Type_Id
+		                                                         AND sxcl.Is_Deleted = 0
+		WHERE    cub.Is_Deleted = 0
+		         AND cub.Union_Contract_Id = #{contractUnionId}
+		ORDER BY cub.Effective_Date;
+    </select>
+</mapper>

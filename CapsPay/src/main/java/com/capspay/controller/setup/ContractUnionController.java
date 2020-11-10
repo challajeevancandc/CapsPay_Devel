@@ -74,9 +74,9 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/getMissingContractUnionComboListByContractId", method = RequestMethod.GET)
 	public @ResponseBody
-	List<Object[]> getMissingContractUnionComboListByContractId(final Integer contractId) throws Exception {
+	List<ContractUnionComboDto> getMissingContractUnionComboListByContractId(final Integer contractId) throws Exception {
 		logger.info("ContractUnionController -> getMissingContractUnionComboListByContractId");
-		List<Object[]> missingContractUnionComboList = new ArrayList<Object[]>();
+		List<ContractUnionComboDto> missingContractUnionComboList = new ArrayList<ContractUnionComboDto>();
 		try {
 			missingContractUnionComboList = contractUnionService.getMissingContractUnionComboListByContractId(contractId);
 			return missingContractUnionComboList;

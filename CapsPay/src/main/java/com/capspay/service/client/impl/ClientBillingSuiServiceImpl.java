@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientBillingSuiDao;
 import com.capspay.dto.client.ClientBillingSuiDto;
+import com.capspay.dto.combo.YearDto;
 import com.capspay.model.client.ClientBillingSui;
 import com.capspay.service.client.ClientBillingSuiService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -56,7 +57,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 			}
 			BeanUtils.copyProperties(clientBillingSuiDto, clientBillingSui);
 			//Save/Update Record 
-			if (clientBillingSui.getClientBillingSuiId() == null || clientBillingSui.getClientBillingSuiId() <= 0 || clientBillingSui.getClientBillingSuiId().equals(ApplicationConstants.EMPTY_STRING)) {
+			if (clientBillingSui.getClientBillingSuiId() == null || clientBillingSui.getClientBillingSuiId() <= 0 || clientBillingSui.getClientBillingSuiId().toString().equals(ApplicationConstants.EMPTY_STRING)) {
 				clientBillingSui.setClientBillingSuiId(null);
 				clientBillingSui.setUpdateCount(0);
 			} else {
@@ -76,7 +77,7 @@ public class ClientBillingSuiServiceImpl extends ConcurrencyControllServiceUtili
 	}
 
 	@Override
-	public List<Object[]> getClientBillingSuiYearComboList(final Integer eorId, final String filterParam) throws Exception {
+	public List<YearDto> getClientBillingSuiYearComboList(final Integer eorId, final String filterParam) throws Exception {
 		logger.info("ClientBillingSuiServiceImpl -> getClientBillingSuiYearComboList");
 		try {
 			return clientBillingSuiDao.getClientBillingSuiYearComboList(eorId, filterParam);

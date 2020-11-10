@@ -41,7 +41,7 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	public @ResponseBody
 	ContractUnionScheduleOccupationDto saveOrUpdateContractUnionScheduleOccupation(@RequestBody ContractUnionScheduleOccupationDto contractUnionScheduleOccupationDto) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> saveOrUpdateContractUnionScheduleOccupation");
-		contractUnionScheduleOccupationDto = this.encodeClass(ContractUnionScheduleOccupationDto.class, contractUnionScheduleOccupationDto);
+		contractUnionScheduleOccupationDto = encodeClass(ContractUnionScheduleOccupationDto.class, contractUnionScheduleOccupationDto);
 		return contractUnionScheduleOccupationService.saveOrUpdateContractUnionScheduleOccupation(contractUnionScheduleOccupationDto);
 	}
 
@@ -56,6 +56,8 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	public @ResponseBody
 	List<TimecardOccupationComboDto> getOccupationComboListForTimecard(Integer clientId, Integer projectId, String unionId, Integer locationId, String contractType, Integer isHRCSchedules) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getOccupationComboListForTimecard");
+		unionId = escapeHtml(unionId);
+		contractType = escapeHtml(contractType);
 		return this.contractUnionScheduleOccupationService.getOccupationComboListForTimecard(clientId, projectId, unionId, locationId, contractType, isHRCSchedules);
 	}
 
@@ -63,6 +65,8 @@ public class ContractUnionScheduleOccupationController extends ErrorHandlingCont
 	public @ResponseBody
 	List<ContractUnionScheduleOccupationDto> getContractUnionScheduleOccupationListByColumns(String occupationCode, String occupationType) throws Exception {
 		logger.info("ContractUnionScheduleOccupationController -> getContractUnionScheduleOccupationListByColumns");
+		occupationCode = escapeHtml(occupationCode);
+		occupationType = escapeHtml(occupationType);
 		return contractUnionScheduleOccupationService.getContractUnionScheduleOccupationListByColumns(occupationCode, occupationType);
 	}
 

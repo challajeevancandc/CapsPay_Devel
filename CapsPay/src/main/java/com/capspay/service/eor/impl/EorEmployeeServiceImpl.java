@@ -455,7 +455,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 							eorEmployeeDataDto.getEorEmployeeId());
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
 						String corpMessage = eorEmployeeDataDto.getMessage();
-						if (corpMessage == null || corpMessage == ApplicationConstants.EMPTY_STRING) {
+						if (corpMessage == null || corpMessage.equals(EMPTY_STRING)) {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
 						} else {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this." +corpMessage);
@@ -884,7 +884,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	private String getFormattedAddress(String addressLine) {
 		
-		if (addressLine != null && addressLine != EMPTY_STRING && (addressLine.contains("PO BOX") || addressLine.contains("P.O. BOX") || addressLine.contains("P O BOX")) && Character.isDigit(addressLine.charAt(0))) {
+		if (addressLine != null && !addressLine.equals(EMPTY_STRING) && (addressLine.contains("PO BOX") || addressLine.contains("P.O. BOX") || addressLine.contains("P O BOX")) && Character.isDigit(addressLine.charAt(0))) {
 			
 			Matcher matcher = Pattern.compile("\\d+").matcher(addressLine);
 			matcher.find();
@@ -1102,13 +1102,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeGarnishment = getEntityById(EorEmployeeGarnishment.class, eorEmployeeGarnishmentDto.getEorEmployeeGarnishmentId());
 				checkConcurrencyControl(eorEmployeeGarnishment.getUpdateCount(), eorEmployeeGarnishmentDto.getUpdateCount());
 			}
-			if (eorEmployeeGarnishmentDto.getEffectiveDate() == EMPTY_STRING) {
+			if (eorEmployeeGarnishmentDto.getEffectiveDate().equals(EMPTY_STRING)) {
 				eorEmployeeGarnishmentDto.setEffectiveDate(null);
 			}
-			if (eorEmployeeGarnishmentDto.getExpiryDate() == EMPTY_STRING) {
+			if (eorEmployeeGarnishmentDto.getExpiryDate().equals(EMPTY_STRING)) {
 				eorEmployeeGarnishmentDto.setExpiryDate(null);
 			}
-			if (eorEmployeeGarnishmentDto.getReceived668D() == EMPTY_STRING) {
+			if (eorEmployeeGarnishmentDto.getReceived668D().equals(EMPTY_STRING)) {
 				eorEmployeeGarnishment.setReceived668D(null);
 			}
 			if (eorEmployeeGarnishmentDto.getVendorId() == null || eorEmployeeGarnishmentDto.getVendorId() == 0) {
@@ -1666,7 +1666,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if ((otherSsn != null) && (!otherSsn.isEmpty())) {
 						otherSsn = otherSsn.replace(otherSsn.substring(0, 6), "XXX-XX");
 						String corpMessage = eorEmployeeDataDto.getMessage();
-						if (corpMessage == null || corpMessage == ApplicationConstants.EMPTY_STRING) {
+						if (corpMessage == null || corpMessage.equals(EMPTY_STRING)) {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this.");
 						} else {
 							eorEmployeeDataDto.setMessage("SSN " + otherSsn + " has the same name and address - please check this." +corpMessage);

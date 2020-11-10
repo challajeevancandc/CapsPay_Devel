@@ -27,8 +27,6 @@ import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
 
-import net.sf.jasperreports.components.headertoolbar.actions.EditColumnValuesAction;
-
 @RestController
 public class BatchInquiryController extends ErrorHandlingController {
 
@@ -44,6 +42,16 @@ public class BatchInquiryController extends ErrorHandlingController {
 	public @ResponseBody
 	ResponseList<BatchInquiryDto> getBatchInquiryList(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryList");
+		sortColumn = escapeHtml(sortColumn);
+		sortDirection = escapeHtml(sortDirection);
+		transactionDateTo = escapeHtml(transactionDateTo);
+		transactionDateFrom = escapeHtml(transactionDateFrom);
+		dueDateFrom = escapeHtml(dueDateFrom);
+		dueDateTo = escapeHtml(dueDateTo);
+		invoiceDateFrom = escapeHtml(invoiceDateFrom);
+		invoiceDateTo = escapeHtml(invoiceDateTo);
+		invoiceNumber = escapeHtml(invoiceNumber);
+		batchStatus = escapeHtml(batchStatus);
 		Integer total = 0;
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, sortColumn, sortDirection, startIndex, pageSize);
 		BatchInquiryDto batchInquiryDto = new BatchInquiryDto();
@@ -75,7 +83,16 @@ public class BatchInquiryController extends ErrorHandlingController {
 	FileSystemResource getBatchInquiryListCsv(Integer batchId, Integer clientId, Integer projectId, String batchStatus, String invoiceNumber, Integer officeId, Integer allInvoice, String invoiceDateFrom, String invoiceDateTo, Integer allDue, String dueDateFrom, String dueDateTo, Integer allTrans, String transactionDateFrom, String transactionDateTo, String sortColumn, String sortDirection, Integer startIndex, Integer pageSize, HttpServletResponse response) throws Exception {
 		logger.info("BatchInquiryController -> getBatchInquiryListCsv");
 		List<BatchInquiryDto> batchInquiryDtoList = batchInquiryService.getBatchInquiryList(batchId, clientId, projectId, batchStatus, invoiceNumber, officeId, allInvoice, invoiceDateFrom, invoiceDateTo, allDue, dueDateFrom, dueDateTo, allTrans, transactionDateFrom, transactionDateTo, sortColumn, sortDirection, startIndex, pageSize);
-		
+		sortColumn = escapeHtml(sortColumn);
+		sortDirection = escapeHtml(sortDirection);
+		transactionDateFrom = escapeHtml(transactionDateFrom);
+		transactionDateTo = escapeHtml(transactionDateTo);
+		dueDateFrom = escapeHtml(dueDateFrom);
+		dueDateTo = escapeHtml(dueDateTo);
+		invoiceDateFrom = escapeHtml(invoiceDateFrom);
+		invoiceDateTo = escapeHtml(invoiceDateTo);
+		invoiceNumber = escapeHtml(invoiceNumber);
+		batchStatus = escapeHtml(batchStatus);
 		if (batchInquiryDtoList != null && !batchInquiryDtoList.isEmpty()) {
 			batchInquiryDtoList.remove(batchInquiryDtoList.size() - 1);
 			

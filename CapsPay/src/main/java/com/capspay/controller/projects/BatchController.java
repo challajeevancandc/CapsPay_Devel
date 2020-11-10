@@ -31,8 +31,10 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/getBatchHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, final String batchStatus, final String batchType, final Integer isClientUser) throws Exception {
+	List<BatchHeaderComboDto> getBatchHeaderComboList(final Integer projectId, String batchStatus, String batchType, final Integer isClientUser) throws Exception {
 		logger.info("BatchController -> getBatchHeaderComboList");
+		batchStatus = escapeHtml(batchStatus);
+		batchType = escapeHtml(batchType);
 		List<BatchHeaderComboDto> batchHeaderComboDtoList = new ArrayList<BatchHeaderComboDto>();
 		try {
 			batchHeaderComboDtoList = this.batchService.getBatchHeaderComboList(projectId, batchStatus, batchType, isClientUser);
@@ -75,6 +77,7 @@ public class BatchController extends ErrorHandlingController {
 	public @ResponseBody
 	List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) throws Exception {
 		logger.info("BatchController -> getBatchList");
+		batchStatus = escapeHtml(batchStatus);
 		List<BatchDto> batchDtoList = new ArrayList<BatchDto>();
 		try {
 			batchDtoList = this.batchService.getBatchList(clientId, projectId, batchStatus, clientUser);

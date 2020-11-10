@@ -74,7 +74,7 @@ Ext.define('CapsPay.view.adminview.setup.contractunions.ContractUnionModel', {
 					contractId : ''
 				},
 				reader : {
-					type : 'array',
+					type : 'json',
 					rootProperty : ''
 				}
 			}

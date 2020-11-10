@@ -3,6 +3,7 @@ package com.capspay.dao.eor;
 
 import java.util.List;
 
+import com.capspay.dto.combo.YearDto;
 import com.capspay.model.eor.EorSUI;
 
 public interface EorSUIDao {
@@ -11,7 +12,7 @@ public interface EorSUIDao {
 
 	EorSUI saveOrUpdateEorSUI(EorSUI eorSUI);
 
-	List<Object[]> getYearComboList(Integer ideor, String filterParam);
+	List<YearDto> getYearComboList(Integer ideor, String filterParam);
 	
 	Integer getExistingEorSuiId(Integer eorId, Integer year, String state, String effectiveDate);
 }

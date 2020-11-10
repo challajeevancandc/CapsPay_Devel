@@ -74,6 +74,7 @@ public class HireLocationController extends ErrorHandlingController {
 	@RequestMapping(value = "/hireLocationController/getHireLocationComboListForTimecard", method = RequestMethod.GET)
 	public @ResponseBody
 	List<HireLocationComboDto> getHireLocationComboListForTimecard(Integer clientId, Integer projectId, Integer locationId, String unionId) throws Exception {
+		unionId = escapeHtml(unionId);
 		List<HireLocationComboDto> hireLocationComboDtoList = new ArrayList<HireLocationComboDto>();
 		logger.info("HireLocationController -> getHireLocationComboListForTimecard");
 		try {

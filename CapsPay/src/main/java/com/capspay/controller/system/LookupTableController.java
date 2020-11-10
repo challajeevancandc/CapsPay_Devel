@@ -51,6 +51,7 @@ public class LookupTableController extends ErrorHandlingController {
 	public @ResponseBody
 	List<LookupComboDto> getLookupComboList(String lookupName) throws Exception {
 		logger.info("LookupTableController -> getLookupComboList");
+		lookupName = escapeHtml(lookupName);
 		List<LookupComboDto> lookupComboList = new ArrayList<LookupComboDto>();
 		try {
 			lookupComboList = this.lookupService.getLookupComboList(lookupName);

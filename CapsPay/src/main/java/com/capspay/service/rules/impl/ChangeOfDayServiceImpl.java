@@ -80,16 +80,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 	public List<RulesEffectiveDateComboDto> getChangeOfDayEffectiveDateList(Integer changeOfDayRuleId) throws Exception {
 		logger.info("ChangeOfDayServiceImpl -> getChangeOfDayEffectiveDateList");
 		try {
-			List<RulesEffectiveDateComboDto> changeOfDayEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-			List<Object> effectiveDateList = changeOfDayDao.getChangeOfDayEffectiveDateList(changeOfDayRuleId);
-			int count = 0;
-			for (Object object : effectiveDateList) {
-				RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-				effectiveDate.setEffectiveDate(object.toString());
-				effectiveDate.setId(count++);
-				changeOfDayEffectiveDates.add(effectiveDate);
-			}
-			return changeOfDayEffectiveDates;
+			return changeOfDayDao.getChangeOfDayEffectiveDateList(changeOfDayRuleId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
