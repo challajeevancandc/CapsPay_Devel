@@ -41,6 +41,8 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		var me = this;
 		// clear dependent combo store
 		me.clearComboStore(true, true, true, true);
+		me.lookupReference('expenseReadOnlyCombo').hide();
+		me.lookupReference('expenseDefinitionCmb').show();
 		var contractNameCmb = me.lookupReference('contractComboForClientExpenseCostCode');
 		var clientCmb = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var unionLocalStore = me.getStore('contractUnionComboListByContractId');
@@ -153,6 +155,15 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			// Getting the current form object
 			me.currentForm = me.lookupReference('clientExpenseCostCodeForm');
+			
+			if(selectedRecord.getData() && selectedRecord.getData().isActive == false){
+				this.lookupReference('expenseReadOnlyCombo').show();
+				this.lookupReference('expenseReadOnlyCombo').setValue(selectedRecord.getData().expenseCode);
+				this.lookupReference('expenseDefinitionCmb').hide();
+			} else {
+				this.lookupReference('expenseReadOnlyCombo').hide();
+				this.lookupReference('expenseDefinitionCmb').show();
+			}
 			// load dependent combo and record in form
 			me.loadDependentComboStore(selectedRecord);
 			// calling this mixin function to enable the toolbar
@@ -225,6 +236,8 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		me.getStore('hiringLocationComboList').load();
 		me.getStore('workZoneComboList').load();
 		me.getStore('expenseComboList').load();
+		me.lookupReference('expenseReadOnlyCombo').hide();
+		me.lookupReference('expenseDefinitionCmb').show();
 
 	},
 
@@ -270,6 +283,15 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		formFieldValues.clientId = clientHeaderCmb.getValue();
 		formFieldValues.contractId = contractNameCmb.getValue();
 		formFieldValues.unionId = me.lookupReference('contractUnoinLocalCmb').getRawValue();
+		if(formFieldValues.isActive == "false"){
+			Ext.Msg.show({
+				title : 'Error',
+				msg : 'You can not update this expense, because it is inactive',
+				icon : Ext.Msg.INFO,
+				buttons : Ext.Msg.OK
+			});
+			return;
+		}
 		if (this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
 			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		}

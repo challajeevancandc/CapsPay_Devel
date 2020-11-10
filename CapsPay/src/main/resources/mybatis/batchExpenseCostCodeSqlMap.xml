@@ -36,7 +36,8 @@
             COALESCE(t1.tk7_val, '') AS tk7Value,
             COALESCE(t1.tk8_val, '') AS tk8Value,
             COALESCE(t1.tk9_val, '') AS tk9Value,
-            COALESCE(t1.tk10_val, '') AS tk10Value
+            COALESCE(t1.tk10_val, '') AS tk10Value,
+            t2.is_active AS isActive
     FROM    capspay.pa_batch_expense_costcode_mapping t1
     		LEFT JOIN capspay.hg_contract_type ct ON t1.contract_type_id = ct.contract_type_id AND ct.is_deleted = 0
     		LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0

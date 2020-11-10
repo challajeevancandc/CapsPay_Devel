@@ -45,6 +45,7 @@ public class ClientExpenseCostCodeDto implements Serializable {
 	private String occupationCode;
 	private String expenseCode;
 	private String userId; 
+	private Boolean isActive;
 
 	public Integer getClientExpenseCostCodeId() {
 		return clientExpenseCostCodeId;
@@ -319,4 +320,11 @@ public class ClientExpenseCostCodeDto implements Serializable {
 		this.description = description;
 	}
 
+	public Boolean getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Boolean isActive) {
+		this.isActive = isActive;
+	}
 }

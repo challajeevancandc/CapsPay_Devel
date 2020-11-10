@@ -32,6 +32,11 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
+	},{
+		xtype : 'hiddenfield',
+		fieldLabel : 'isActive',
+		hidden : true,
+		name : 'isActive'
 	}, {
 		xtype : 'combo',
 		selectOnFocus : true,
@@ -164,6 +169,13 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 		queryMode : 'local',
 		reference : 'expenseDefinitionCmb',
 		name : 'expenseDefinitionId'
+	}, {
+		xtype : 'displayfield',
+		fieldLabel : 'Expense',
+		hidden : true,
+		width : '35%',
+		maxWidth : 400,
+		reference : 'expenseReadOnlyCombo'
 	}, {
 		xtype : 'container',
 		reference : 'trackingKeysFieldSet',

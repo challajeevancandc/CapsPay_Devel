@@ -35,6 +35,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		var me = this;
 		// clear dependent combo store
 		me.clearComboStore(true, true, true, true);
+		me.lookupReference('expenseReadOnlyCombo').hide();
+		me.lookupReference('expenseDefinitionCmb').show();
 		var contractNameCmb = this.lookupReference('contractComboForBatchExpenseCostCode');
 		var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		var unionLocalStore = this.getStore('contractUnionComboListByContractId');
@@ -142,6 +144,14 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		if (selectedRecord != undefined) {
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			this.selectedGridRecord = selectedRecord;
+			if(selectedRecord.getData() && selectedRecord.getData().isActive == false){
+				this.lookupReference('expenseReadOnlyCombo').show();
+				this.lookupReference('expenseReadOnlyCombo').setValue(selectedRecord.getData().expenseCode);
+				this.lookupReference('expenseDefinitionCmb').hide();
+			} else {
+				this.lookupReference('expenseReadOnlyCombo').hide();
+				this.lookupReference('expenseDefinitionCmb').show();
+			}
 			// Getting the current form object
 			this.currentForm = this.lookupReference('batchExpenseCostCodeForm');
 			// load dependent combo and record in form
@@ -215,6 +225,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		me.getStore('hiringLocationComboList').load();
 		me.getStore('workZoneComboList').load();
 		me.getStore('expenseComboList').load();
+		me.lookupReference('expenseReadOnlyCombo').hide();
+		me.lookupReference('expenseDefinitionCmb').show();
 	},
 
 	// Deleting the form
@@ -224,6 +236,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		var selectedRecord = this.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
 		this.deleteFormDetails(this.currentGrid, this.currentForm, selectedRecord);
+		me.lookupReference('expenseReadOnlyCombo').hide();
+		me.lookupReference('expenseDefinitionCmb').show();
 	},
 
 	// Reseting the form
@@ -267,6 +281,15 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		formFieldValues.batchId = batchHeaderCmb.getValue();
 		formFieldValues.contractId = contractNameCmb.getValue();
 		formFieldValues.unionId = this.lookupReference('contractUnoinLocalCmb').getRawValue();
+		 if(formFieldValues.isActive == "false"){
+	        	Ext.Msg.show({
+						title : 'Error',
+						msg : 'You can not update this expense, because it is inactive',
+						icon : Ext.Msg.INFO,
+						buttons : Ext.Msg.OK
+					});
+					return;
+	        }
 		if (this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord()) {
 			formFieldValues.scheduleName = this.lookupReference('contractUnoinScheduleCmb').getSelectedRecord().get('scheduleName');
 		}
@@ -322,6 +345,8 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 					me.showProgressWindow('Updating, please wait...', 'Updating...');
 					// submiting the record
 					me.submitFormDetails(operation, currentGrid, currentForm, formFieldValues, isGridListRefresh);
+					me.lookupReference('expenseReadOnlyCombo').hide();
+					me.lookupReference('expenseDefinitionCmb').show();
 				} else {
 					return;
 				}
