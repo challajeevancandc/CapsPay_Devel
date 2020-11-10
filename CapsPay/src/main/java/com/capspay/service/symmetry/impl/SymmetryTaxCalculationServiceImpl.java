@@ -210,6 +210,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 									Money.zero()); // YTD
 						}
 						
+						if (locationStateCode.equals("06") && isResState) {
+							gtnData.setCaSDIExemptWages(gtnData.getCaSDIExemptWages().add(locationGrossDetail.getNonTaxableSDIValue()));
+						}
 						WageType sdi = ste.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
 						ste.setWages(locationGrossDetail.getLocationCode(),
 								sdi,
@@ -239,6 +242,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 									Money.zero()); // YTD
 						}
 						
+						if (locationStateCode.equals("06") && isResState) {
+							gtnData.setCaSDIExemptWages(gtnData.getCaSDIExemptWages().add(locationGrossDetail.getNonTaxableSDISuppValue()));
+						}
 						WageType sdi = ste.setCustomSupplementalWageType(new WageType ("ExcludeSDISupp",102), "%-000-0000-SDI-000");
 						ste.setWages(locationGrossDetail.getLocationCode(),
 								sdi,
@@ -2420,7 +2426,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						ytdSutaGross = ytdSutaGrossDto.getCalculatedOn();
 					}
 					// Load SUTA wages for regular pay
-					ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages())), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
+					ste.setWages(stateCode + DEFAULT_TAX_CODE, WageType.SUTA_GROSS_WAGES, getHours(gtnData.getFedHours()), getMoney(gtnData.getFedWages().add(gtnData.getFedSupplementalWages()).subtract(gtnData.getCaSDIExemptWages())), Money.zero(), Money.zero(), getMoney(ytdSutaGross));
 					ste.setUnemploymentExt(stateCode  + DEFAULT_TAX_CODE, new Rate(GtnServiceHelper.getSutaRate(gtnData, stateCode)), Money.zero(), gtnData.getIsExemptSuta() == 1);
 				} else if (gtnData.getIsExemptSuta() == 0
 						&& (!localCode.startsWith(DEFAULT_TAX_CODE) || localTaxCode.contains("ER_TRANS")
