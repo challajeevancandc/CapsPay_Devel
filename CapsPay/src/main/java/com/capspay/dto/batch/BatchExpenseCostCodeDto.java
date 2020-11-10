@@ -42,6 +42,7 @@ public class BatchExpenseCostCodeDto implements Serializable {
 	private String expenseCode;
 	private String userId;
 	private Integer budgetTypeId;
+	private Boolean isActive;
 
 	public Integer getBatchExpenseCostCodeId() {
 		return batchExpenseCostCodeId;
@@ -316,4 +317,11 @@ public class BatchExpenseCostCodeDto implements Serializable {
 		this.budgetTypeId = budgetTypeId;
 	}
 
+	public Boolean getIsActive() {
+		return isActive;
+	}
+
+	public void setIsActive(Boolean isActive) {
+		this.isActive = isActive;
+	}
 }

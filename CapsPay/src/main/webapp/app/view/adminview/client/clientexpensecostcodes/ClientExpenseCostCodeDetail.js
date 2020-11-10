@@ -207,6 +207,11 @@ Ext.define('CapsPay.view.adminview.client.clientexpensecostcodes.ClientExpenseCo
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'updateDatetime'
+		}, {
+			text : 'isActive',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isActive'
 		}],
 		region : 'center',
 		bind : {

@@ -32,7 +32,12 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		fieldLabel : 'UpdateCount',
 		hidden : true,
 		name : 'updateCount'
-	},
+	},{
+		xtype : 'hiddenfield',
+		fieldLabel : 'isActive',
+		hidden : true,
+		name : 'isActive'
+	}, 
 	/* eof the hidden field */
 	{
 		xtype : 'combo',
@@ -171,12 +176,18 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 		},
 		maxWidth : 400,
 		allowBlank : false,
-		forceSelection : true,
 		valueField : 'expenseDefinitionId',
 		displayField : 'expenseCode',
 		queryMode : 'local',
 		reference : 'expenseDefinitionCmb',
 		name : 'expenseDefinitionId'
+	}, {
+		xtype : 'displayfield',
+		fieldLabel : 'Expense',
+		hidden : true,
+		width : '35%',
+		maxWidth : 400,
+		reference : 'expenseReadOnlyCombo'
 	}, {
 		xtype : 'fieldcontainer',
 		reference : 'trackingKeysFieldSet',
