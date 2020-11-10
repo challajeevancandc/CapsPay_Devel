@@ -17,15 +17,15 @@ CREATE PROCEDURE [CapsPay].[rp_wci_subject_vs_gross_wages] @P_Office            
                                         @P_Work_Date_From      DATE,
                                         @P_Work_Date_To        DATE,
                                         @P_Invoice_State       TINYINT,--  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
+										@P_Aggregate_By        VARCHAR(50),
                                         @P_Order_By            VARCHAR(50),
 										@P_Rpt_Fmt			   VARCHAR(50),
-                                        @P_User_Id             VARCHAR(50),
-                                        @P_Eor                 VARCHAR(50)
+										@P_Eor_Id              TINYINT,
+                                        @P_User_Id             INT
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
       DECLARE @Swgv_Includecomments SMALLINT
       DECLARE @Sql NVARCHAR(Max);
 	  DECLARE @P_Text VARCHAR(Max);
@@ -38,6 +38,50 @@ AS
 	@Str_Field_Delimiter_Fterm     VARCHAR(256),
 	@Str_Field_Delimiter_Rterm     VARCHAR(256);
 
+-- SELECT * FROM capspay.rp_report where is_deleted = 0 and report_name like '%cost code report%'
+-- select * from capspay.rp_report_param where is_deleted = 0 and  report_id = 835;
+-- insert into capspay.rp_report_param select as report_id, param_id , param_code, 'Aggregate By' as param_prompt, 'SELECT sourceDisplayValue,sourceReportValue FROM (SELECT 'Employee' AS sourceDisplayValue, 'Employee' AS sourceReportValue ,'0' AS columnValue 	UNION SELECT 'State', 'State' ,'1' 	UNION SELECT 'WC Class Code', 'WC Class Code','2') tmp ORDER BY columnValue' as source_sql, 'SELECT 'Employee' AS paramDefaultValue' as default_sql
+-- select distinct param_id from capspay.rp_report_param where is_deleted = 0;
+-- select * from capspay.rp_report_param where is_deleted = 0 and param_id = 12 and report_id is not null; -- pAggregateBy
+-- select * from capspay.rp_param where is_deleted = 0
+-- select * from capspay.rp_report where is_deleted = 0 and report_name like '%wci%';
+-- select * from capspay.rp_report_param where is_deleted = 0 and report_id = 1040;
+/*
+
+
+exec CapsPay.rp_wci_subject_vs_gross_wages 
+NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
+N'2020-02-01',N'2020-02-29',
+N'0',
+N'WC Class Code',
+N'Invoice',
+N'CSV',
+N'707',
+N'1'
+
+select * from capspay.rp_report where report_id = 1040;
+
+
+1.)  update capspay.rp_report set report_formats = 'TXT,CSV' where report_id = 1040;
+
+select * from capspay.rp_report_param order by 1 desc;
+
+
+2.)
+insert into capspay.rp_report_param  (report_id, param_id, display_order, param_prompt, source_sql, default_sql, 
+is_required, is_deleted, update_count, updated_on, updated_by)
+select 1040 as report_id, 
+12 as param_id , 
+65 as display_order, 
+'Aggregate By' as param_prompt, 
+'SELECT sourceDisplayValue,sourceReportValue FROM (SELECT ''Employee'' AS sourceDisplayValue, ''Employee'' AS sourceReportValue ,''0'' AS columnValue 	UNION SELECT ''State'', ''State'' ,''1'' 	UNION SELECT ''WC Class Code'', ''WC Class Code'',''2'') tmp ORDER BY columnValue' as source_sql, 
+'SELECT ''Employee'' AS paramDefaultValue' as default_sql,
+0 as is_required,
+0 as is_deleted,
+0 as update_count,
+'2020-07-01 01:02:03' AS UPDATED_ON,
+707 as updated_by
+*/
 
    IF UPPER(@P_Rpt_Fmt) IN ('ABC', 'CSV', 'ABD')
 	   BEGIN
@@ -77,7 +121,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 			DECLARE @P_Order_By varchar(50)
 			DECLARE @P_Rpt_Fmt VARCHAR(50) = 'TXT'
 			DECLARE @P_User_Id int = 707
-			DECLARE @P_Eor tinyint = 1
+			DECLARE @P_Eor_Id tinyint = 1
 		
 
 			EXECUTE @RC = [CapsPay].[rp_wci_subject_vs_gross_wages] 
@@ -98,10 +142,10 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 			  ,@P_Order_By
 			  ,@P_Rpt_Fmt
 			  ,@P_User_Id
-			  ,@P_Eor
+			  ,@P_Eor_Id
 	  */
 
-      IF isnull(@P_Eor, 0) = 0 -- test/dev  
+      IF isnull(@P_Eor_Id, 0) = 0 -- test/dev  
         BEGIN
             SET @P_Office = NULL
             SET @P_Client_Id = NULL
@@ -118,9 +162,9 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
             SET @P_Work_Date_To = NULL
             SET @P_Invoice_State = NULL --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = don't care (default)
             SET @P_Order_By = NULL
-            SET @P_Eor = 1
+            SET @P_Eor_Id = 1
             SET @P_User_Id =(SELECT security_user_id
-                             FROM   Sys_Security_User
+                             FROM   CapsPay.Sys_Security_User
                              WHERE  user_id = 'manusd'
                                     AND is_deleted = 0)
         END
@@ -284,7 +328,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
                                                              AND tched.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                               AND tcgross.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
+              WHERE      inv_grp.eor_id = @P_Eor_Id
                          AND (@P_Invoice_Group_From IS NULL
                                OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
                                    AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
@@ -337,7 +381,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
                                                     AND proj.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
                                                   AND cli.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
+              WHERE      inv_grp.eor_id = @P_Eor_Id
                          AND ((@P_Invoice_Group_From = @P_Invoice_Group_To
                                AND inv_grp.invoice_group_id = @P_Invoice_Group_From
                                AND @P_Invoice_Num_From IS NULL)
@@ -367,7 +411,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
                                                   AND cli.is_deleted = 0
               INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
                                                      AND office.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor
+              WHERE      inv_grp.eor_id = @P_Eor_Id
                          AND (@P_Invoice_Group_From IS NULL
                                OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
                                    AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
@@ -553,10 +597,6 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 	  ON t.timecard_header_id = wci_wages.timecard_header_id
 
 
-
-
-
-
 	  UPDATE #tResultsFinal
 	  set [WC Classification] = wci_codes_agg.description,
 	  [WC Code] = wci_codes_agg.wc_code
@@ -579,8 +619,6 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 	  ON t.timecard_header_id = wci_codes_agg.timecard_header_id
 
 
-
-
 	  UPDATE #tResultsFinal
 		SET [Medicare (941) Subject Wages] = medicare_wages.wages
 	  FROM #tResultsFinal t
@@ -591,7 +629,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 	  ON t.timecard_header_id = tax.timecard_header_id
 	  and tax.is_deleted = 0
 	  JOIN
-	  (SELECT tax_type_id FROM capspay.pr_tax_type where is_deleted = 0 and is_fed = 1 and is_employer = 0 and description like '%medicare%') medicare
+	  (SELECT tax_type_id FROM capspay.pr_tax_type where is_deleted = 0 and is_fed = 1 and is_employer = 0 and tax_type = '00-000-0000-MEDI-000') medicare
 	  ON tax.tax_type_id = medicare.Tax_Type_Id
 	  GROUP BY t.timecard_header_id
 	  ) medicare_wages
@@ -603,6 +641,8 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 
 		ALTER TABLE #tResultsFinal DROP COLUMN eor_employee_id, invoice_group_id, invoice_id, client_id, timecard_header_id, wci_pay_code_count, wci_class_count;
 
+		-- select * from #tResultsFinal INTO ##whatisthis;
+		/*
 		DECLARE C1 CURSOR FOR SELECT name from tempdb.sys.columns where object_id = object_id('tempdb..#tResultsFinal') ORDER BY column_id
 		OPEN C1;
 		FETCH NEXT FROM C1 INTO @P_Name;
@@ -629,7 +669,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 		EXECUTE(@P_Text);
 
 		SELECT data_record FROM #tExport ORDER BY record_order;
-
+		*/
 
 		
 
