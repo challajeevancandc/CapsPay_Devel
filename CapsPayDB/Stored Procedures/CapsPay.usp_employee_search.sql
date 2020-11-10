@@ -60,6 +60,33 @@ BEGIN TRY
            id                  INT IDENTITY PRIMARY KEY
         )
 
+		IF (@P_Filter_Id LIKE '%&%' OR 
+		    @P_Filter_Id LIKE '%=%' OR
+			@P_Filter_Id LIKE '%<%' OR
+			@P_Filter_Id LIKE '%>%')
+			BEGIN
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
+			END
+
       IF @P_Filter_Type = 'EmployeeId'
         BEGIN
 			IF(ISNUMERIC(@P_Filter_Id)=0)
