@@ -82,7 +82,8 @@
             COALESCE(t1.tk7_val, '') AS tk7Value,
             COALESCE(t1.tk8_val, '') AS tk8Value,
             COALESCE(t1.tk9_val, '') AS tk9Value,
-            COALESCE(t1.tk10_val, '') AS tk10Value
+            COALESCE(t1.tk10_val, '') AS tk10Value,
+            t2.is_active AS isActive
      FROM   capspay.as_expense_assignment t1
      		LEFT JOIN capspay.cl_budget_type bt ON t1.budget_type_id = bt.budget_type_id AND bt.is_deleted = 0
             INNER JOIN capspay.as_expense_definition t2 ON t1.expense_definition_id = t2.expense_definition_id

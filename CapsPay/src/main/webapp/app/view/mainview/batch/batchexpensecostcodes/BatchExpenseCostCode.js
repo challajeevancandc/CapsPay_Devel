@@ -208,6 +208,11 @@ Ext.define('CapsPay.view.mainview.batch.batchexpensecostcodes.BatchExpenseCostCo
 			minWidth : 120,
 			hidden : true,
 			dataIndex : 'updateDatetime'
+		}, {
+			text : 'isActive',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isActive'
 		}],
 		region : 'center',
 		bind : {

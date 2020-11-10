@@ -1200,7 +1200,7 @@ AS
 												AND aed.is_active = 1
           WHERE      Tce.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
-                     AND @V_Copy_To_Diff_Project = 1;
+                     --AND @V_Copy_To_Diff_Project = 1;
 
           -- pay-card-gross just for hour-cards
           INSERT INTO Capspay.Tc_Timecard_Gross
