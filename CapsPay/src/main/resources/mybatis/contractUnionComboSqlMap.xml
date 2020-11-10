@@ -50,5 +50,20 @@
 			        AND Union_Local_Id = #{unionLocalId} ;
 			        
     </select>
+    
+    <select id="getMissingContractUnionComboListByContractId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ContractUnionComboDto">
+    	SELECT   0 AS contractUnionId,
+		         t2.union_id AS unionId,
+		         t2.description AS description,
+		         t2.union_local_id AS unionLocalId
+		FROM     capspay.ax_union_local t2
+		         LEFT OUTER JOIN capspay.hg_union_contract t1 ON t1.union_local_id = t2.union_local_id
+		                                                         AND t1.is_deleted = 0
+		                                                         AND t1.contract_id = #{contractId}
+		WHERE    t2.is_deleted = 0
+		         AND t1.union_local_id IS NULL
+		ORDER BY t2.union_id,
+		         t2.description;
+    </select>
 </mapper>
 

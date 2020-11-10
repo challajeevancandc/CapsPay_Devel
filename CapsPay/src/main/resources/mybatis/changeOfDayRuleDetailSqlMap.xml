@@ -26,5 +26,14 @@
 		ORDER BY t1.effective_date DESC
 		        OFFSET 0 ROWS
 					FETCH NEXT 1 ROWS ONLY;
-	  </select>
+	</select>
+	  
+	<select id="getChangeOfDayEffectiveDateList" parameterType = "java.lang.Integer" resultType = "com.capspay.dto.combo.RulesEffectiveDateComboDto">
+		SELECT   effective_date AS effectiveDate,
+		         ROW_NUMBER() OVER ( ORDER BY Effective_Date ) AS id
+		FROM     capspay.hg_change_of_day_rule_detail
+		WHERE    is_deleted = 0
+		         AND hg_change_of_day_rule_id = #{changeOfDayRuleId}
+		ORDER BY effective_date DESC;
+	</select>
 </mapper>

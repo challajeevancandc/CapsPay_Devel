@@ -34,6 +34,10 @@ public class AgentMaintenanceController extends ErrorHandlingController {
 			@RequestParam String sortDirection, String filter) throws Exception {
 		logger.info("AgentMaintenanceController -> getAgentMaintenanceList");
 		try {
+			sortDirection = escapeHtml(sortDirection);
+			sortColumn = escapeHtml(sortColumn);
+			filter = escapeHtml(filter);
+			filter = unescapeHtml(filter);
 			List<AgentMaintenanceDto> agentMaintenanceList = agentMaintenanceService.getAgentMaintenanceList(page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			Integer totalRecords = agentMaintenanceService.getTotalAgentMaintenance(filter);
 

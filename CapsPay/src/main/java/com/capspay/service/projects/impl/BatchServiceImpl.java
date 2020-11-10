@@ -77,7 +77,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public List<BatchDto> getBatchList(Integer clientId, Integer projectId, String batchStatus, Integer clientUser) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchList");
 		try {
-			if (batchStatus == EMPTY_STRING || batchStatus.equals("*")) {
+			if (batchStatus.equals(EMPTY_STRING) || batchStatus.equals("*")) {
 				batchStatus = null;
 			}
 			List<BatchDto> batchDtoList = batchDao.getBatchList(clientId, projectId, batchStatus, clientUser);

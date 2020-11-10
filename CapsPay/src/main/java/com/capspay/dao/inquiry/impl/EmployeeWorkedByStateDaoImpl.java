@@ -32,13 +32,13 @@ public class EmployeeWorkedByStateDaoImpl implements EmployeeWorkedByStateDao {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorEmployeeId", eorEmployeeId);
 		parameters.put("officeId", officeId);
-		parameters.put("workState", workState == EMPTY_STRING ? null : workState);
+		parameters.put("workState", workState.equals(EMPTY_STRING) ? null : workState);
 		parameters.put("allCheckDates", allCheckDates);
-		parameters.put("checkDateFrom", checkDateFrom == EMPTY_STRING ? null : checkDateFrom);
-		parameters.put("checkDateTo", checkDateTo == EMPTY_STRING ? null : checkDateTo);
+		parameters.put("checkDateFrom", checkDateFrom.equals(EMPTY_STRING) ? null : checkDateFrom);
+		parameters.put("checkDateTo", checkDateTo.equals(EMPTY_STRING) ? null : checkDateTo);
 		parameters.put("allWorkDates", allWorkDates);
-		parameters.put("workDateFrom", workDateFrom == EMPTY_STRING ? null : workDateFrom);
-		parameters.put("workDateTo", workDateTo == EMPTY_STRING ? null : workDateTo);
+		parameters.put("workDateFrom", workDateFrom.equals(EMPTY_STRING) ? null : workDateFrom);
+		parameters.put("workDateTo", workDateTo.equals(EMPTY_STRING) ? null : workDateTo);
 		parameters.put("sortCol", sortColumn + EMPTY_SPACE + sortOrder);
 		parameters.put("consolidatedBy", consolidatedBy);
 		parameters.put("weekStartDay", weekStartDay);

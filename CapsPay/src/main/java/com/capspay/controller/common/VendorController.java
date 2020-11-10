@@ -26,6 +26,9 @@ public class VendorController extends ErrorHandlingController {
 	public @ResponseBody
 	List<VendorDto> getVendorList(String vendorName, String vendorNumber, Integer eorId) throws Exception {
 		logger.info("VendorController -> getVendorList");
+		vendorName = escapeHtml(vendorName);
+		vendorNumber = escapeHtml(vendorNumber);
+		vendorName = unescapeHtml(vendorName);
 		return vendorService.getVendorList(vendorName, vendorNumber, eorId);
 	}
 

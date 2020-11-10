@@ -51,7 +51,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 		String tk3Value = "%";
 		String tk4Value = "%";
 		String tk5Value = "%";
-		if (tk1Value == null || tk1Value == ApplicationConstants.EMPTY_STRING) {
+		if (tk1Value == null || tk1Value.equals(ApplicationConstants.EMPTY_STRING)) {
 			tk1Value = "%";
 		}
 		if (categoryTypeId == null) {

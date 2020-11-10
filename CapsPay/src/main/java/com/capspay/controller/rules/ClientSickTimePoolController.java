@@ -16,7 +16,6 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientSickTimePoolComboDto;
 import com.capspay.dto.rules.ClientSickTimePoolDto;
-import com.capspay.dto.rules.ConsecDayPayBandDto;
 import com.capspay.service.rules.ClientSickTimePoolService;
 
 /**

@@ -45,4 +45,12 @@
 		        AND Is_Deleted = 0;	
 	</select>
 	
+	<select id="getClientBillingSuiYearComboList" parameterType = "java.lang.Integer" resultType = "com.capspay.dto.combo.YearDto">
+		SELECT   DISTINCT cl.year AS year
+		FROM     capspay.cl_client_sui cl
+		WHERE    cl.is_deleted = 0
+		         AND cl.eor_id = #{eorId}
+		ORDER BY cl.year;
+	</select>
+	
 	</mapper>

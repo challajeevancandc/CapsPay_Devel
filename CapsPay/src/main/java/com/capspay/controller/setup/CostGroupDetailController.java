@@ -47,7 +47,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 /**
  * 
  * @author svangara
- * @author vyella
  * 
  */
 
@@ -67,6 +66,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 	public @ResponseBody
 	List<CostGroupDetailDto> getCostGroupCostCodeList(Integer eorId, Integer costGroupId, String tk1Value, Integer categoryTypeId) {
 		logger.info("CostGroupDetailController -> getCostGroupCostCodeList");
+		tk1Value = escapeHtml(tk1Value);
 		List<CostGroupDetailDto> costGroupDetailDtoList = new ArrayList<CostGroupDetailDto>();
 		try {
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(eorId, costGroupId, tk1Value, categoryTypeId);
@@ -288,8 +288,6 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			boolean duplicateCheck = false;
 			List<String> duplicateFilter = new ArrayList<String>();
 			Map<String, Integer> mapData = costGroupDetailService.getOverheadTypeData(eorId);
-			List<CategoryTypeComboDto> costCodes = costGroupDetailService.fetchAllCostCodeDetails(eorId);
-			Map<String, String> costCodesMap = this.prepareCostCodesMap(costCodes);
 			Integer costGroupId = null;
 			Integer categoryTypeId = null;
 			for (CostGroupOverHeadDto costGroupOverHeadDto : costGroupOverHeadDtos) {

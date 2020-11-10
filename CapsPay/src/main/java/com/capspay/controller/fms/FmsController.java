@@ -34,7 +34,7 @@ public class FmsController extends ErrorHandlingController {
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
 			logger.info("FmsController -> saveEorEmployeeDraftData");
-//			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
+			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveEorEmployeeDraftData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
 		} catch (Exception e) {

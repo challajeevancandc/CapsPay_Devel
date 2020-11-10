@@ -66,10 +66,10 @@ public class BatchOtherPayCostCodeServiceImpl extends ConcurrencyControllService
 			if (batchOtherPayCostCode.getHireLocationId() == null || batchOtherPayCostCode.getHireLocationId() == 0) {
 				batchOtherPayCostCode.setHireLocationId(null);
 			}
-			if (batchOtherPayCostCode.getContractUnionScheduleId() == null || batchOtherPayCostCode.getContractUnionScheduleId().toString() == ApplicationConstants.EMPTY_STRING || batchOtherPayCostCode.getContractUnionScheduleId() <= 0) {
+			if (batchOtherPayCostCode.getContractUnionScheduleId() == null || batchOtherPayCostCode.getContractUnionScheduleId().toString().equals(ApplicationConstants.EMPTY_STRING) || batchOtherPayCostCode.getContractUnionScheduleId() <= 0) {
 				batchOtherPayCostCode.setContractUnionScheduleId(null);
 			}
-			if (batchOtherPayCostCode.getContractUnionScheduleOccupationId() == null || batchOtherPayCostCode.getContractUnionScheduleOccupationId().toString() == ApplicationConstants.EMPTY_STRING || batchOtherPayCostCode.getContractUnionScheduleOccupationId() <= 0) {
+			if (batchOtherPayCostCode.getContractUnionScheduleOccupationId() == null || batchOtherPayCostCode.getContractUnionScheduleOccupationId().toString().equals(ApplicationConstants.EMPTY_STRING) || batchOtherPayCostCode.getContractUnionScheduleOccupationId() <= 0) {
 				batchOtherPayCostCode.setContractUnionScheduleOccupationId(null);
 			}
 			batchOtherPayCostCode.setUpdateDatetime(new Date());

@@ -47,17 +47,11 @@ public class ProjectLocationController extends ErrorHandlingController {
 	public @ResponseBody
 	void UpdateProjectLocation(String state) throws Exception {
 		logger.info("ProjectLocationController -> UpdateProjectLocation");
-		ProjectLocationDto projectLocationDto = new ProjectLocationDto();
-		
 		List<ProjectLocationDto> projectLocationList = new ArrayList<ProjectLocationDto>();
-
-			projectLocationList = projectLocationService.getProjectLocationData(state);
-			
-			for (ProjectLocationDto projectLocationListDto : projectLocationList ) {
-				
-				projectLocationDto = projectLocationService.saveOrUpdateProjectLocationApi(projectLocationListDto);
-				
-			}
+		projectLocationList = projectLocationService.getProjectLocationData(state);
+		for (ProjectLocationDto projectLocationListDto : projectLocationList ) {
+			projectLocationService.saveOrUpdateProjectLocationApi(projectLocationListDto);
+		}
 	}
 
 	@RequestMapping(value = "/projectLocationController/getClientWorkLocationList", method = RequestMethod.GET)

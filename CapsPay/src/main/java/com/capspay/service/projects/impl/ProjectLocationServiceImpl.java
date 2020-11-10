@@ -172,8 +172,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 
 				if (projectLocationDto.getCountry().equalsIgnoreCase("US") && projectLocationDto.getDeleted() == 0) {
 					
-					boolean isGecoded = false;
-					
 					if (StringUtils.isBlank(projectLocationDto.getCity())) {
 						String zipCode = projectLocationDto.getZip();
 						
@@ -192,8 +190,6 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 							}
 							
 							projectLocationDto.setState(state);
-							
-							isGecoded = true;
 						}
 					}
 					

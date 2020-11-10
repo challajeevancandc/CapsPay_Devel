@@ -36,8 +36,8 @@ public class DuplicatePaymentDaoImpl implements DuplicatePaymentDao {
 		parameter.put("isCheckCostCode", isCheckCostCode);
 		parameter.put("isCheckCpjn", isCheckCpjn);
 		parameter.put("isShowAllProjects", isShowAllProjects);
-		parameter.put("workStartDateFrom", workStartDateFrom == null || workStartDateFrom == ApplicationConstants.EMPTY_STRING ? null : workStartDateFrom);
-		parameter.put("workStartDateTo", workStartDateTo == null || workStartDateTo == ApplicationConstants.EMPTY_STRING ? null : workStartDateTo);
+		parameter.put("workStartDateFrom", workStartDateFrom == null || workStartDateFrom.equals(ApplicationConstants.EMPTY_STRING) ? null : workStartDateFrom);
+		parameter.put("workStartDateTo", workStartDateTo == null || workStartDateTo.equals(ApplicationConstants.EMPTY_STRING) ? null : workStartDateTo);
 		parameter.put("startIndex", startIndex);
 		parameter.put("pageSize", pageSize);
 		parameter.put("orderColumn", sortColumn+ApplicationConstants.EMPTY_SPACE+sortOrder);

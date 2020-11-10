@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -34,6 +33,7 @@ public class WorkZoneController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneList( String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneList");
+		contractType = escapeHtml(contractType);
 		List<WorkZoneDto> workZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
 			workZoneDtoList = this.workZoneService.getWorkZoneList(contractType, unionLocalId);
@@ -50,7 +50,7 @@ public class WorkZoneController extends ErrorHandlingController {
 	WorkZoneDto saveOrUpdateWorkZone(@RequestBody WorkZoneDto workZoneDto) throws Exception {
 		try {
 			logger.info("WorkZoneController -> saveOrUpdateWorkZone");
-			workZoneDto = this.encodeClass(WorkZoneDto.class, workZoneDto);
+			workZoneDto = encodeClass(WorkZoneDto.class, workZoneDto);
 			workZoneDto = this.workZoneService.saveOrUpateWorkZone(workZoneDto);
 			return workZoneDto;
 		} catch (Exception e) {
@@ -62,6 +62,7 @@ public class WorkZoneController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneComboList(String contractType, Integer unionLocalId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboList");
+		contractType = escapeHtml(contractType);
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
 			WorkZoneDtoList = workZoneService.getWorkZoneComboList(contractType, unionLocalId);
@@ -75,6 +76,8 @@ public class WorkZoneController extends ErrorHandlingController {
 	public @ResponseBody
 	List<WorkZoneDto> getWorkZoneComboListByUnionId(String contractType, String unionId) throws Exception {
 		logger.info("WorkZoneController -> getWorkZoneComboListByUnionId");
+		contractType = escapeHtml(contractType);
+		unionId = escapeHtml(unionId);
 		List<WorkZoneDto> WorkZoneDtoList = new ArrayList<WorkZoneDto>();
 		try {
 			WorkZoneDtoList = workZoneService.getWorkZoneComboListByUnionId(contractType, unionId);
@@ -83,7 +86,6 @@ public class WorkZoneController extends ErrorHandlingController {
 			throw e;
 		}
 	}
-	
 	
 	public void setWorkZoneService(WorkZoneService workZoneService) {
 		this.workZoneService = workZoneService;

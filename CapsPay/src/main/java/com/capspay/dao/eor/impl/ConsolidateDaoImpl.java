@@ -40,8 +40,8 @@ public class ConsolidateDaoImpl implements ConsolidateDao {
 		params.put("clientParentId", clientParentId);
 		params.put("billingPoolId", billingPoolId);
 		params.put("userId", userId);
-		params.put("batchDueDateFrom", batchDueDateFrom == ApplicationConstants.EMPTY_STRING ? null : batchDueDateFrom);
-		params.put("batchDueDateTo", batchDueDateTo == ApplicationConstants.EMPTY_STRING ? null : batchDueDateTo);
+		params.put("batchDueDateFrom", batchDueDateFrom.equals(ApplicationConstants.EMPTY_STRING) ? null : batchDueDateFrom);
+		params.put("batchDueDateTo", batchDueDateTo.equals(ApplicationConstants.EMPTY_STRING) ? null : batchDueDateTo);
 		params.put("pageOffset", pageOffset);
 		params.put("orderBy", sortColumn + " " + sortOrder);
 		params.put("pageLimit", pageLimit);

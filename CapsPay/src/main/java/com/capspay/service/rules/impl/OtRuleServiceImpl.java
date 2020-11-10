@@ -100,16 +100,7 @@ public class OtRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	public List<RulesEffectiveDateComboDto> getOtRuleEffectiveDateList(final Integer otRuleId) throws Exception {
 		logger.info("OTRuleServiceImpl -> getOtRuleEffectiveDateList");
 		try {
-			List<RulesEffectiveDateComboDto> otRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-			List<Object> effectiveDateList = otRuleDao.getOtRuleEffectiveDateList(otRuleId);
-			int count = 0;
-			for (Object object : effectiveDateList) {
-				RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-				effectiveDate.setEffectiveDate(object.toString());
-				effectiveDate.setId(count++);
-				otRuleEffectiveDates.add(effectiveDate);
-			}
-			return otRuleEffectiveDates;
+			return otRuleDao.getOtRuleEffectiveDateList(otRuleId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

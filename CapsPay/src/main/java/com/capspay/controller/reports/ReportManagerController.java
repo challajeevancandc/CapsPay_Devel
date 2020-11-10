@@ -25,6 +25,9 @@ public class ReportManagerController extends ErrorHandlingController {
 	@ResponseBody
 	public List<ReportManagerDto> getReportManagerList(Integer userId, String reportInterval, String searchOptional, Integer basedOnId, String reportType, Integer programType) throws Exception {
 		logger.info("ReportManagerController -> getReportManagerList");
+		reportInterval = escapeHtml(reportInterval);
+		searchOptional = escapeHtml(searchOptional);
+		reportType = escapeHtml(reportType);
 		List<ReportManagerDto> reportGroupDtos = this.reportManagerService.getReportManagerList(userId, reportInterval, searchOptional, basedOnId, reportType, programType);
 		return reportGroupDtos;
 	}

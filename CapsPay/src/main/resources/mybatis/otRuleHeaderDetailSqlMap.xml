@@ -80,6 +80,13 @@
 		        AND Is_Deleted = 0;
 	
 	</select>
-	
-</mapper>
 
+	<select id="getOtRuleEffectiveDateList" parameterType = "java.lang.Integer" resultType = "com.capspay.dto.combo.RulesEffectiveDateComboDto">
+		SELECT   effective_date AS effectiveDate,
+		         ROW_NUMBER() OVER ( ORDER BY Effective_Date ) AS id
+		FROM     capspay.hg_ot_rule_header
+		WHERE    is_deleted = 0
+		         AND ot_rule_id = #{otRuleId}
+		ORDER BY effective_date DESC;
+	</select>	
+</mapper>

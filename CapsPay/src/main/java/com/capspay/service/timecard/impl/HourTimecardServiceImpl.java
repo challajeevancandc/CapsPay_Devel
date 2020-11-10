@@ -296,7 +296,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				timecardHeaderDto.setPayRate(hourTimecardGrossDto.getPayRate());
 				timecardHeaderDto.setStartOfWeek(hourTimecardDto.getHourTimecardGrossList().get(0).getWorkStartDate());
 				timecardHeaderDto.setTimecardTypeId(5); // 5-HRC
-				timecardHeaderDto.setVoucherNumber(hourTimecardGrossDto.getVoucherNumber() == null || hourTimecardGrossDto.getVoucherNumber() == ApplicationConstants.EMPTY_STRING  ? null : hourTimecardGrossDto.getVoucherNumber());
+				timecardHeaderDto.setVoucherNumber(hourTimecardGrossDto.getVoucherNumber() == null || hourTimecardGrossDto.getVoucherNumber().equals(ApplicationConstants.EMPTY_STRING)  ? null : hourTimecardGrossDto.getVoucherNumber());
 				timecardHeaderDto.setClientProductionJobNumberId(hourTimecardGrossDto.getClientProductionJobNumberId());
 				timecardHeaderDto.setResidentGeoCode(hourTimecardGrossDto.getGeoCode());
 				timecardHeaderDto.setUnionLocalId(hourTimecardDto.getHourTimecardGrossList().get(0).getUnionLocalId());
@@ -753,16 +753,16 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							timecardGrossDto.setUpdateUser(timecardHeader.getUpdateUser());
 							timecardGrossDto.setIsOtherPay(hourTimecardGross.getIsSession());
 							
-							timecardGrossDto.setTk1Value(timecardGrossDto.getTk1Value() == null || timecardGrossDto.getTk1Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk1Value());
-							timecardGrossDto.setTk2Value(timecardGrossDto.getTk2Value() == null || timecardGrossDto.getTk2Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk2Value());
-							timecardGrossDto.setTk3Value(timecardGrossDto.getTk3Value() == null || timecardGrossDto.getTk3Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk3Value());
-							timecardGrossDto.setTk4Value(timecardGrossDto.getTk4Value() == null || timecardGrossDto.getTk4Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk4Value());
-							timecardGrossDto.setTk5Value(timecardGrossDto.getTk5Value() == null || timecardGrossDto.getTk5Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk5Value());
-							timecardGrossDto.setTk6Value(timecardGrossDto.getTk6Value() == null || timecardGrossDto.getTk6Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk6Value());
-							timecardGrossDto.setTk7Value(timecardGrossDto.getTk7Value() == null || timecardGrossDto.getTk7Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk7Value());
-							timecardGrossDto.setTk8Value(timecardGrossDto.getTk8Value() == null || timecardGrossDto.getTk8Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk8Value());
-							timecardGrossDto.setTk9Value(timecardGrossDto.getTk9Value() == null || timecardGrossDto.getTk9Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk9Value());
-							timecardGrossDto.setTk10Value(timecardGrossDto.getTk10Value() == null || timecardGrossDto.getTk10Value() == ApplicationConstants.EMPTY_STRING ? null : timecardGrossDto.getTk10Value());
+							timecardGrossDto.setTk1Value(timecardGrossDto.getTk1Value() == null || timecardGrossDto.getTk1Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk1Value());
+							timecardGrossDto.setTk2Value(timecardGrossDto.getTk2Value() == null || timecardGrossDto.getTk2Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk2Value());
+							timecardGrossDto.setTk3Value(timecardGrossDto.getTk3Value() == null || timecardGrossDto.getTk3Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk3Value());
+							timecardGrossDto.setTk4Value(timecardGrossDto.getTk4Value() == null || timecardGrossDto.getTk4Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk4Value());
+							timecardGrossDto.setTk5Value(timecardGrossDto.getTk5Value() == null || timecardGrossDto.getTk5Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk5Value());
+							timecardGrossDto.setTk6Value(timecardGrossDto.getTk6Value() == null || timecardGrossDto.getTk6Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk6Value());
+							timecardGrossDto.setTk7Value(timecardGrossDto.getTk7Value() == null || timecardGrossDto.getTk7Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk7Value());
+							timecardGrossDto.setTk8Value(timecardGrossDto.getTk8Value() == null || timecardGrossDto.getTk8Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk8Value());
+							timecardGrossDto.setTk9Value(timecardGrossDto.getTk9Value() == null || timecardGrossDto.getTk9Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk9Value());
+							timecardGrossDto.setTk10Value(timecardGrossDto.getTk10Value() == null || timecardGrossDto.getTk10Value().equals(ApplicationConstants.EMPTY_STRING) ? null : timecardGrossDto.getTk10Value());
 							
 							
 							// Setting defaults - as these are required for CREW TC

@@ -85,20 +85,10 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 	
 	@Override
-	public List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Integer mpRuleId) throws Exception {
-		
+	public List<RulesEffectiveDateComboDto> getMPRulesEffectiveDates(Integer mpRuleId) throws Exception {		
 		logger.info("MPRulesServiceImpl -> getMPRulesEffectiveDates");
 		try {
-			List<RulesEffectiveDateComboDto> mpRuleEffectiveDates = new ArrayList<RulesEffectiveDateComboDto>();
-			List<Object> effectiveDateList = mpRuleDao.getMpRulesEffectiveDates(mpRuleId);
-			int count = 0;
-			for (Object object : effectiveDateList) {
-				RulesEffectiveDateComboDto effectiveDate = new RulesEffectiveDateComboDto();
-				effectiveDate.setEffectiveDate(object.toString());
-				effectiveDate.setId(count++);
-				mpRuleEffectiveDates.add(effectiveDate);
-			}
-			return mpRuleEffectiveDates;
+			return mpRuleDao.getMpRulesEffectiveDates(mpRuleId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

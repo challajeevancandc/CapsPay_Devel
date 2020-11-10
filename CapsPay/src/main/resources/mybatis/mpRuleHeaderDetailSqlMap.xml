@@ -111,5 +111,14 @@
 			t1.mp_rule_num; 
 
 	</select>
+	
+	<select id="getMpRulesEffectiveDates" parameterType = "java.lang.Integer" resultType = "com.capspay.dto.combo.RulesEffectiveDateComboDto">
+		SELECT   effective_date AS effectiveDate,
+		         ROW_NUMBER() OVER ( ORDER BY Effective_Date ) AS id
+		FROM     capspay.hg_meal_penalty_detail
+		WHERE    is_deleted = 0
+		         AND meal_penalty_id = #{mpRuleId}
+		ORDER BY effective_date DESC;
+	</select>
 </mapper>
 

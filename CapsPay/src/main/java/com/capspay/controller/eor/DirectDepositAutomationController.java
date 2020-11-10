@@ -33,6 +33,10 @@ public class DirectDepositAutomationController extends ErrorHandlingController {
 	@ResponseBody
 	public ResponseList<List<DirectDepositAutomationDto>> getDirectDepositAutomationList(Integer bankId, Integer startIndex, String sortColumn, String sortOrder, Integer pageSize, String filter, Integer eorId) throws Exception {
 		logger.info("DirectDepositAutomationController -> getDirectDepositAutomationList");
+		sortOrder = escapeHtml(sortOrder);
+		sortColumn = escapeHtml(sortColumn);
+		filter = escapeHtml(filter);
+		filter = unescapeHtml(filter);
 		List<DirectDepositAutomationDto> directDepositAutomationList = directDepositAutomationService.getDirectDepositAutomationList(bankId, startIndex, sortColumn, sortOrder, pageSize, filter, eorId);
 		int totalRecords = 0;
 		if (directDepositAutomationList != null && !directDepositAutomationList.isEmpty()) {
