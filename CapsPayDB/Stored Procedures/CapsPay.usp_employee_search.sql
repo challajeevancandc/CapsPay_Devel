@@ -64,7 +64,26 @@ BEGIN TRY
         BEGIN
 			IF(ISNUMERIC(@P_Filter_Id)=0)
 			BEGIN
-				RAISERROR ('Invalid Request',16,1);
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
 			END
 
 			INSERT INTO #tmp_pre_results 
@@ -116,7 +135,26 @@ BEGIN TRY
         BEGIN
 			IF(ISNUMERIC(@P_Filter_Id)=0 OR LEN(@P_Filter_Id)>10)
 				BEGIN
-					RAISERROR ('Invalid Request',16,1);
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
 				END
 
 			INSERT INTO #tmp_pre_results 
@@ -226,7 +264,26 @@ BEGIN TRY
         BEGIN
 			IF(LEN(@P_Filter_Id)>20)
 				BEGIN
-					RAISERROR ('Invalid Request',16,1);
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
 				END
 				
 			INSERT INTO #tmp_pre_results
@@ -278,7 +335,26 @@ BEGIN TRY
         BEGIN
 			IF(ISNUMERIC(SUBSTRING(@P_Filter_Id, 1, 4))=0 OR LEN(SUBSTRING(@P_Filter_Id, 5, 200))>50)
 				BEGIN
-					RAISERROR ('Invalid Request',16,1);
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
 				END
 
 			INSERT INTO #tmp_pre_results
@@ -343,7 +419,26 @@ BEGIN TRY
 
 			IF (LEN(@V_Last_Name)>50 OR LEN(@V_First_Name)>50)
 				BEGIN
-					RAISERROR ('Invalid Request',16,1);
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
 				END
 
 			INSERT INTO #tmp_pre_results
@@ -397,7 +492,26 @@ BEGIN TRY
         BEGIN
 			IF(LEN(@P_Filter_Id)>20)
 				BEGIN
-					RAISERROR ('Invalid Request',16,1);
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
 				END
 
 			INSERT INTO #tmp_pre_results
@@ -501,7 +615,26 @@ BEGIN TRY
         BEGIN
 			IF(LEN(@P_Filter_Id)>11)
 				BEGIN
-					RAISERROR ('Invalid Request',16,1);
+					IF (@P_Is_Clone=0)
+						BEGIN
+						INSERT INTO #tmp_results
+						SELECT 0 AS Eor_Employee_Id,
+							   '' AS last_name,
+							   '' AS First_name,
+							   '' AS SSN,
+							   '' AS alternateEmployeeID,
+							   '' AS Employee_Type,
+							   '' AS state,
+							   '' AS Phone,
+							   '' AS Corp_Name,
+							   '' AS fullAddress,
+							   '' AS eorLoanOutCorpId,
+							   '' AS employeeTypeId,
+							   COUNT(*) AS c,
+							   '02-Totals' AS detail_type
+						FROM   #tmp_pre_results
+						END
+						RETURN;
 				END
 
 			INSERT INTO #tmp_pre_results
