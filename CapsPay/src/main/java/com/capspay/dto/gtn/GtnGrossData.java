@@ -348,6 +348,8 @@ public class GtnGrossData implements Serializable {
 	
 	private BigDecimal nonTaxableSDIGrossSupplementalValue = BigDecimal.ZERO;
 	
+	private BigDecimal caSDIExemptWages = BigDecimal.ZERO;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2236,6 +2238,13 @@ public class GtnGrossData implements Serializable {
 	public void setNonTaxableSDIGrossSupplementalValue(BigDecimal nonTaxableSDIGrossSupplementalValue) {
 		this.nonTaxableSDIGrossSupplementalValue = nonTaxableSDIGrossSupplementalValue;
 	}
-	
+
+	public BigDecimal getCaSDIExemptWages() {
+		return caSDIExemptWages;
+	}
+
+	public void setCaSDIExemptWages(BigDecimal caSDIExemptWages) {
+		this.caSDIExemptWages = caSDIExemptWages;
+	}
 	
 }
