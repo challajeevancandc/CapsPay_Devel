@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -111,6 +113,17 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
+			String costCodeFileName = null;
+			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
+			for (ReportGroupAutomationDetailDto report : automationDetail) {
+				if (StringUtils.isNotBlank(report.getFileName())) {
+					if(report.getFileName().contains("cost_code")) {
+						costCodeFileName = report.getFileName();
+					}
+				}
+			}
+			costCodeFileName = this.getGroupFilename(costCodeFileName, preInvoiceAuditDto.getInvoiceGroupId());
+			fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 			
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 			
@@ -144,6 +157,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				logger.info("File exist in remote server");
 			}
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
+			preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
 			
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
 				CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName() + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
@@ -185,6 +199,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 	}
 
+	private String getGroupFilename(String fileName, long invoiceGroupId) {
+		String grpFilename = FilenameUtils.getBaseName(fileName);
+		grpFilename += "_" + ("edit_" + invoiceGroupId);
+		return grpFilename;
+	}
 
 	private void generateBatchEntryAuditReportFromSubmitReport(PreInvoiceAuditDto preInvoiceAuditDto) throws Exception {
 		Map<String, String> parameterMap = this.prepareBatchEntryAuditRequest(preInvoiceAuditDto);
@@ -388,6 +407,60 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 		}
 		return collatedName;
+	}
+	
+	@Override
+	public Map<String, FMSDataVO> processInvoiceUpload(PreInvoiceAuditDto preInvoiceAuditDto,
+			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
+		try {
+			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
+			String fileName = null;
+			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
+				fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
+			} else {
+				fileName = reportNameFromDB;
+			}
+			FileDataVO fileDetailsVo = new FileDataVO();
+			fileDetailsVo.setFileName(fileName);
+			
+			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
+			
+			String projectName = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
+			fileDetailsVo.setProjectName(projectName);
+			
+			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
+			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
+			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
+			fileDetailsVo.setProjectOrganizationId(preInvoiceAuditDto.getProjectOrgId());
+			if(fileDetailsVo.getProjectOrganizationId() == null || fileDetailsVo.getProjectOrganizationInvoicesId() == null) {
+				fileDetailsVo = createOrgService.createOrg(fileDetailsVo,authResponse);
+			}
+			if(fileDetailsVo.getProjectOrganizationId() == null) {
+				logger.info("Invalid Project org id");
+			}
+			
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+					fileName + ".pdf");
+			// If report not found in directory generating again
+			if (!resultFile.exists()) {
+				PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
+				submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
+				submitReportService.generateReports(preAuditDtoForReports, false);
+			}
+			
+			fileDetailsVo.setIsInvoiceReport(true);
+			fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+			if(responseMap == null) {
+				responseMap = new HashMap<String, FMSDataVO>();
+			}
+			responseMap = UploadAPIService.uploadInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
+			return responseMap;
+		} catch (Exception e) {
+			e.printStackTrace();
+			// TODO Need to handle failure reports
+			throw new Exception("Error while PROCESS " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
+		}
+
 	}
 	
 }

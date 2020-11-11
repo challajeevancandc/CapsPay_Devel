@@ -192,7 +192,8 @@ AS
           SET    is_deleted = 1,
 		         File_Reference_Id = NULL,
 				 Batch_Entry_File_Reference_Id = NULL,
-				 Client_Batch_Entry_File_Reference_Id = NULL
+				 Client_Batch_Entry_File_Reference_Id = NULL,
+				 Cost_Code_File_Reference_Id = NULL
           WHERE  invoice_group_id = @P_Invoice_Group_Id
 
           SET @V_Ing_Rows = @@ROWCOUNT

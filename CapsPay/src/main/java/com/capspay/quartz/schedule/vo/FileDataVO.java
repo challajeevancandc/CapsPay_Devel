@@ -19,6 +19,8 @@ public class FileDataVO {
 	private String fileRefId;
 	private Integer batchId;
 	private Long reportAuditId;
+	private Integer projectOrganizationEditsId;
+	private Integer projectOrganizationInvoicesId;
 	
 	
 	private String ssn;
@@ -43,6 +45,8 @@ public class FileDataVO {
 	private Integer clientParentOrgId;
 	private String token;
 	private String batchEntryAuditFileName;
+	private String clientBatchEntryAuditFileName;
+	private Boolean isCBEAReport;
 	
 	private MultipartFile file;
 	
@@ -51,6 +55,10 @@ public class FileDataVO {
 	private String metadata;
 	private String templateId;
 	private String defaultOrganizationId;
+	private String clientBatchEntryAuditMetadata;
+	private String preInvoiceAuditMetadata;
+	private String costCodeMetadata;
+	private String costCodeAuditFileName;
 	
 	public String getFileName() {
 		return fileName;
@@ -298,5 +306,53 @@ public class FileDataVO {
 	}
 	public void setDefaultOrganizationId(String defaultOrganizationId) {
 		this.defaultOrganizationId = defaultOrganizationId;
+	}
+	public String getClientBatchEntryAuditFileName() {
+		return clientBatchEntryAuditFileName;
+	}
+	public void setClientBatchEntryAuditFileName(String clientBatchEntryAuditFileName) {
+		this.clientBatchEntryAuditFileName = clientBatchEntryAuditFileName;
+	}
+	public Boolean getIsCBEAReport() {
+		return isCBEAReport;
+	}
+	public void setIsCBEAReport(Boolean isCBEAReport) {
+		this.isCBEAReport = isCBEAReport;
+	}
+	public String getCostCodeMetadata() {
+		return costCodeMetadata;
+	}
+	public void setCostCodeMetadata(String costCodeMetadata) {
+		this.costCodeMetadata = costCodeMetadata;
+	}
+	public String getCostCodeAuditFileName() {
+		return costCodeAuditFileName;
+	}
+	public void setCostCodeAuditFileName(String costCodeAuditFileName) {
+		this.costCodeAuditFileName = costCodeAuditFileName;
+	}
+	public Integer getProjectOrganizationEditsId() {
+		return projectOrganizationEditsId;
+	}
+	public void setProjectOrganizationEditsId(Integer projectOrganizationEditsId) {
+		this.projectOrganizationEditsId = projectOrganizationEditsId;
+	}
+	public Integer getProjectOrganizationInvoicesId() {
+		return projectOrganizationInvoicesId;
+	}
+	public void setProjectOrganizationInvoicesId(Integer projectOrganizationInvoicesId) {
+		this.projectOrganizationInvoicesId = projectOrganizationInvoicesId;
+	}
+	public String getClientBatchEntryAuditMetadata() {
+		return clientBatchEntryAuditMetadata;
+	}
+	public void setClientBatchEntryAuditMetadata(String clientBatchEntryAuditMetadata) {
+		this.clientBatchEntryAuditMetadata = clientBatchEntryAuditMetadata;
+	}
+	public String getPreInvoiceAuditMetadata() {
+		return preInvoiceAuditMetadata;
+	}
+	public void setPreInvoiceAuditMetadata(String preInvoiceAuditMetadata) {
+		this.preInvoiceAuditMetadata = preInvoiceAuditMetadata;
 	}
 }

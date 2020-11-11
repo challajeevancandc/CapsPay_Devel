@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnAujustTaxes').disable();
 					me.lookupReference('btnAujustDeductions').disable();
 					me.lookupReference('btnAdjustBilling').disable();
+					me.lookupReference('btnUploadInvoice').disable();
 					me.lookupReference('btnNotes').enable();
 					if(Helper.getLoginData() && Helper.getLoginData().invPushToFMS == true){
 						me.lookupReference('uploadFileRef').enable();
@@ -164,6 +165,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnRemapFringes').disable();
 				me.lookupReference('btnAddDDEffectiveDate').enable();
 				me.lookupReference('btnInvSaveAuto').enable();
+				me.lookupReference('btnUploadInvoice').disable();
 				if(!Permission.getIsMasterAdmin()){
 					me.lookupReference('achDebitBtnUnclick').hide();
 				} else {
@@ -645,6 +647,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('holdFromGLBtn').enable();
 			me.lookupReference('btnShowErrorWarnings').enable();
 			me.lookupReference('btnInvSaveAuto').enable();
+			me.lookupReference('btnUploadInvoice').enable();
 		} else {
 			me.lookupReference('btnUnFinalize').disable();
 			me.lookupReference('btnRegenerateReports').disable();
@@ -667,6 +670,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnAddDDEffectiveDate').disable();
 			me.lookupReference('achDebitBtnUnclick').disable();
 			me.lookupReference('btnInvSaveAuto').disable();
+			me.lookupReference('btnUploadInvoice').disable();
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
@@ -2441,6 +2445,47 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         });
     },
 	
+	onUploadInvoiceBtnClick : function(btn) {
+		var me = this;
+		var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+		var invoiceGroupStatus = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+		if (invoiceGroupStatus == 'ERRORED') {
+            Ext.Msg.alert('Error', "Invalid Status");
+            return;
+        }
+    	Helper.showProgressWin('Uploading...', 'Please wait...');
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId
+		};
+		me.uploadInvoice('invoiceController/uploadInvoice', paramsObject);
+	},
+
+	uploadInvoice : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					Ext.MessageBox.hide();
+		   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	}
 			onDateAfterRender : function(field, eOpts){
 				var today = new Date();
 				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);

@@ -46,7 +46,7 @@ public interface InvoiceDao {
 	
 	public Integer checkInvoiceGroupLocked(String checkInvoiceGrpLocked);
 
-	Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId, String batchEntryAuditFileId);
+	Integer updateInvoiceGroupForFMS(Long invoiceGroup, String fileReferenceId, String batchEntryAuditFileId, String costCodeAuditFileId);
 
 	public String getFileRefIdByInvoiceGroupID(Integer invoiceGroupId);
 
@@ -65,6 +65,16 @@ public interface InvoiceDao {
 	int updateInvoiceReportName(Long id, String reportName, String type, String batchEntryRptName, String clientBatchEntryRptName, String updatedBy);
 
 	public String getReportNameByInvoiceGrpId(Long invoiceGroupId, String type);
+
+	public Integer updatePreInvoiceUploadRefId(Long invoiceGroupId, String refId);
+
+	public Integer updateClientBEAUploadRefId(Long invoiceGroupId, String refId);
+
+	public List<PreInvoiceAuditDto> getInvoicePacketList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest);
+
+	public String getCBEAFileRefIdByInvoiceGroupID(Long invoiceGroupId);
+
+	Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId);
 	
 	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception;
 

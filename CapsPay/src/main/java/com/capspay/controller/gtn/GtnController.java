@@ -61,8 +61,11 @@ import com.capspay.service.batch.TimecardService;
 import com.capspay.model.security.User;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.service.eor.ClientBEAPacketService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
@@ -102,6 +105,12 @@ public class GtnController  extends ErrorHandlingController {
 
 	@Autowired
 	InvoicePacketService invoicePacketService;
+	
+	@Autowired
+	ClientBEAPacketService clientBEAPacketService;
+	
+	@Autowired
+	PreInvoicePacketService preInvoicePacketService;
 	
 	@Autowired
 	InvoiceDao invoiceDao;
@@ -679,6 +688,41 @@ public class GtnController  extends ErrorHandlingController {
 	
 	}
 	
+	@RequestMapping(value = "/gtnController/uploadClientBEA", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Object uploadClientBEA(Integer invoiceGroupId,Integer eorId) throws Exception {
+		logger.info("InvoiceController -> uploadClientBEA");
+		if(invoiceGroupId == null) {
+			throw new Exception("Invalid request");
+		}	
+		try {
+				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, null, null);
+				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
+					clientBEAPacketService.processClientBEAPacket(preInvoiceAuditDtos.get(0), null, null);
+				}
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+		return "{'success': true, 'msg': 'File uploded successfully'}";
+	}
+	
+	@RequestMapping(value = "/gtnController/uploadPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	Object uploadPreInvoice(Integer invoiceGroupId,Integer eorId) throws Exception {
+		logger.info("InvoiceController -> uploadPreInvoice");
+		if(invoiceGroupId == null) {
+			throw new Exception("Invalid request");
+		}	
+		try {
+				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, null, null);
+				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
+					preInvoicePacketService.processPreInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
+				}
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+		return "{'success': true, 'msg': 'File uploded successfully'}";
+	}
 	
 	@RequestMapping(value = "/gtnController/exportReportsToDrive", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
