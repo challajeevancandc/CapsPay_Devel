@@ -118,6 +118,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				valueField : 'trackingKeySetId',
 				displayField : 'setName',
 				queryMode : 'local',
+				value : '3',
+				allowBlank : false,
 				reference : 'trackingKeySetCombo',
 				bind : {
 					store : '{trackingKeySetComboList}'
