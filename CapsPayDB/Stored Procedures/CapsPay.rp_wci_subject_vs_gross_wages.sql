@@ -3,7 +3,9 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_wci_subject_vs_gross_wages] @P_Office              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_wci_subject_vs_gross_wages] 
+(
+										@P_Office              TINYINT,
                                         @P_Client_Id           VARCHAR(Max),
                                         @P_Project_Id          VARCHAR(Max),
                                         @P_Invoice_Group_From  BIGINT,
@@ -17,15 +19,19 @@ CREATE PROCEDURE [CapsPay].[rp_wci_subject_vs_gross_wages] @P_Office            
                                         @P_Work_Date_From      DATE,
                                         @P_Work_Date_To        DATE,
                                         @P_Invoice_State       TINYINT,--  0 = sent to A/C; 1 = finalized only (default), but not sent to A/C; 2 = unfinalized; 3 = Any State 
-										@P_Aggregate_By        VARCHAR(50),
                                         @P_Order_By            VARCHAR(50),
 										@P_Rpt_Fmt			   VARCHAR(50),
-										@P_Eor_Id              TINYINT,
-                                        @P_User_Id             INT
+                                        @P_User_Id             VARCHAR(50),
+                                        @P_Eor                 VARCHAR(50)
+)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
+	SET QUOTED_IDENTIFIER OFF
+	SET ANSI_NULLS ON 
+	  -- select * from capspay.rp_report where is_deleted = 0 and report_name like '%wci%';
+	  -- UPDATE capspay.rp_report SET report_formats = 'TXT,CSV' where report_id = 1040;
       DECLARE @Swgv_Includecomments SMALLINT
       DECLARE @Sql NVARCHAR(Max);
 	  DECLARE @P_Text VARCHAR(Max);
@@ -38,57 +44,18 @@ AS
 	@Str_Field_Delimiter_Fterm     VARCHAR(256),
 	@Str_Field_Delimiter_Rterm     VARCHAR(256);
 
--- SELECT * FROM capspay.rp_report where is_deleted = 0 and report_name like '%cost code report%'
--- select * from capspay.rp_report_param where is_deleted = 0 and  report_id = 835;
--- insert into capspay.rp_report_param select as report_id, param_id , param_code, 'Aggregate By' as param_prompt, 'SELECT sourceDisplayValue,sourceReportValue FROM (SELECT 'Employee' AS sourceDisplayValue, 'Employee' AS sourceReportValue ,'0' AS columnValue 	UNION SELECT 'State', 'State' ,'1' 	UNION SELECT 'WC Class Code', 'WC Class Code','2') tmp ORDER BY columnValue' as source_sql, 'SELECT 'Employee' AS paramDefaultValue' as default_sql
--- select distinct param_id from capspay.rp_report_param where is_deleted = 0;
--- select * from capspay.rp_report_param where is_deleted = 0 and param_id = 12 and report_id is not null; -- pAggregateBy
--- select * from capspay.rp_param where is_deleted = 0
--- select * from capspay.rp_report where is_deleted = 0 and report_name like '%wci%';
--- select * from capspay.rp_report_param where is_deleted = 0 and report_id = 1040;
-/*
-
-
-exec CapsPay.rp_wci_subject_vs_gross_wages 
-NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,
-N'2020-02-01',N'2020-02-29',
-N'0',
-N'WC Class Code',
-N'Invoice',
-N'CSV',
-N'707',
-N'1'
-
-select * from capspay.rp_report where report_id = 1040;
-
-
-1.)  update capspay.rp_report set report_formats = 'TXT,CSV' where report_id = 1040;
-
-select * from capspay.rp_report_param order by 1 desc;
-
-
-2.)
-insert into capspay.rp_report_param  (report_id, param_id, display_order, param_prompt, source_sql, default_sql, 
-is_required, is_deleted, update_count, updated_on, updated_by)
-select 1040 as report_id, 
-12 as param_id , 
-65 as display_order, 
-'Aggregate By' as param_prompt, 
-'SELECT sourceDisplayValue,sourceReportValue FROM (SELECT ''Employee'' AS sourceDisplayValue, ''Employee'' AS sourceReportValue ,''0'' AS columnValue 	UNION SELECT ''State'', ''State'' ,''1'' 	UNION SELECT ''WC Class Code'', ''WC Class Code'',''2'') tmp ORDER BY columnValue' as source_sql, 
-'SELECT ''Employee'' AS paramDefaultValue' as default_sql,
-0 as is_required,
-0 as is_deleted,
-0 as update_count,
-'2020-07-01 01:02:03' AS UPDATED_ON,
-707 as updated_by
-*/
 
    IF UPPER(@P_Rpt_Fmt) IN ('ABC', 'CSV', 'ABD')
 	   BEGIN
-		  SET @P_Field_Delimiter = ',';
-		  SET @Str_Field_Delimiter_Fbeginend = '"';
-		  SET @Str_Field_Delimiter_Fterm = '",';
-		  SET @Str_Field_Delimiter_Rterm = '"';
+--		  SET @P_Field_Delimiter = ',';
+		  --SET @Str_Field_Delimiter_Fbeginend = '"';
+		  --SET @Str_Field_Delimiter_Fterm = '",';
+		  --SET @Str_Field_Delimiter_Rterm = '"';
+		  SET @P_Field_Delimiter = ','
+		  SET @Field_Delimiter = ',';
+		  SET @Str_Field_Delimiter_Fbeginend = '';
+		  SET @Str_Field_Delimiter_Fterm = '';
+		  SET @Str_Field_Delimiter_Rterm = '';
 	   END
    ELSE
 	   BEGIN
@@ -119,9 +86,9 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 			DECLARE @P_Work_Date_To date
 			DECLARE @P_Invoice_State tinyint
 			DECLARE @P_Order_By varchar(50)
-			DECLARE @P_Rpt_Fmt VARCHAR(50) = 'TXT'
+			DECLARE @P_Rpt_Fmt VARCHAR(50) = 'CSV'
 			DECLARE @P_User_Id int = 707
-			DECLARE @P_Eor_Id tinyint = 1
+			DECLARE @P_Eor tinyint = 1
 		
 
 			EXECUTE @RC = [CapsPay].[rp_wci_subject_vs_gross_wages] 
@@ -142,10 +109,10 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 			  ,@P_Order_By
 			  ,@P_Rpt_Fmt
 			  ,@P_User_Id
-			  ,@P_Eor_Id
+			  ,@P_Eor
 	  */
 
-      IF isnull(@P_Eor_Id, 0) = 0 -- test/dev  
+      IF isnull(@P_Eor, 0) = 0 -- test/dev  
         BEGIN
             SET @P_Office = NULL
             SET @P_Client_Id = NULL
@@ -162,9 +129,9 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
             SET @P_Work_Date_To = NULL
             SET @P_Invoice_State = NULL --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = don't care (default)
             SET @P_Order_By = NULL
-            SET @P_Eor_Id = 1
+            SET @P_Eor = 1
             SET @P_User_Id =(SELECT security_user_id
-                             FROM   CapsPay.Sys_Security_User
+                             FROM   Sys_Security_User
                              WHERE  user_id = 'manusd'
                                     AND is_deleted = 0)
         END
@@ -328,7 +295,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
                                                              AND tched.is_deleted = 0
               INNER JOIN Capspay.Tc_Timecard_Gross tcgross ON tched.timecard_header_id = tcgross.timecard_header_id
                                                               AND tcgross.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor_Id
+              WHERE      inv_grp.eor_id = @P_Eor
                          AND (@P_Invoice_Group_From IS NULL
                                OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
                                    AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
@@ -381,7 +348,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
                                                     AND proj.is_deleted = 0
               INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
                                                   AND cli.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor_Id
+              WHERE      inv_grp.eor_id = @P_Eor
                          AND ((@P_Invoice_Group_From = @P_Invoice_Group_To
                                AND inv_grp.invoice_group_id = @P_Invoice_Group_From
                                AND @P_Invoice_Num_From IS NULL)
@@ -411,7 +378,7 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
                                                   AND cli.is_deleted = 0
               INNER JOIN Capspay.Ax_Office office ON batch.office_id = office.office_id
                                                      AND office.is_deleted = 0
-              WHERE      inv_grp.eor_id = @P_Eor_Id
+              WHERE      inv_grp.eor_id = @P_Eor
                          AND (@P_Invoice_Group_From IS NULL
                                OR (inv_grp.invoice_group_id >= @P_Invoice_Group_From
                                    AND inv_grp.invoice_group_id <= @P_Invoice_Group_To))
@@ -597,6 +564,10 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 	  ON t.timecard_header_id = wci_wages.timecard_header_id
 
 
+
+
+
+
 	  UPDATE #tResultsFinal
 	  set [WC Classification] = wci_codes_agg.description,
 	  [WC Code] = wci_codes_agg.wc_code
@@ -618,6 +589,8 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 	  ) wci_codes_agg
 	  ON t.timecard_header_id = wci_codes_agg.timecard_header_id
 
+
+-- select * from capspay.pr_tax_type where is_deleted = 0 and is_fed = 1;
 
 	  UPDATE #tResultsFinal
 		SET [Medicare (941) Subject Wages] = medicare_wages.wages
@@ -641,42 +614,51 @@ exec CapsPay.rp_wci_subject_vs_gross_wages NULL,NULL,NULL,NULL,NULL,NULL,NULL,N'
 
 		ALTER TABLE #tResultsFinal DROP COLUMN eor_employee_id, invoice_group_id, invoice_id, client_id, timecard_header_id, wci_pay_code_count, wci_class_count;
 
-		-- select * from #tResultsFinal INTO ##whatisthis;
-		/*
 		DECLARE C1 CURSOR FOR SELECT name from tempdb.sys.columns where object_id = object_id('tempdb..#tResultsFinal') ORDER BY column_id
 		OPEN C1;
 		FETCH NEXT FROM C1 INTO @P_Name;
 		SET @SQL = CONCAT('',  @P_Name, CHAR(9));
-		SET @P_Text = CONCAT('INSERT INTO #tExport (record_order, data_record) SELECT 20, ', @Str_Field_Delimiter_Fbeginend, 'CONCAT(ISNULL(CONVERT(VARCHAR, [', @P_Name, ']), SPACE(0)),', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter);
+		IF @P_Rpt_Fmt = 'CSV'
+		BEGIN
+			SET @P_Text = CONCAT('INSERT INTO #tExport (record_order, data_record) SELECT 20, ', 'CONCAT(ISNULL(CONVERT(VARCHAR, [', @P_Name, ']), SPACE(0)),', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter);
+			INSERT INTO #tExport (record_order, data_record) SELECT 0, 'Payroll Company,Employee SSN,Corp ID,Employee Name,WC Classification,WC Code,Hire State,Resident State,Resident Country,Work State,Work Country,ProdCo #,Production Company Name,Project #,Project Name,WCI Pay Codes,Supplemental WCI Pay Codes,Medicare (941) Subject Wages,Cafeteria Plans,Corporation Earnings,N-Corp Earnings,Foreign Earnings,ITIDN Earnings,Pending SSN Earnings,Tax Waiver,Total Gross Wages,Variance 941 to Gross,Self Insured Reduction,Overtime WCI Reduction,Over Limit WCI Reduction,Non-subject WCI Reduction,Subject Reimbursements,Total WCI Subject Wages,Variance WCI Subject to Gross,Monopolistic WCI Subject Wages,Non-monopolistic WCI Subject Wages,Foreign WCI Subject Wages,Foreign WCI Subject Wages';
+		END
+		ELSE
+			SET @P_Text = CONCAT('INSERT INTO #tExport (record_order, data_record) SELECT 20, ', @Str_Field_Delimiter_Fbeginend, 'CONCAT(ISNULL(CONVERT(VARCHAR, [', @P_Name, ']), SPACE(0)),', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter);
 		WHILE @@FETCH_STATUS = 0 
 		BEGIN
 			PRINT @P_Name;
   		    FETCH NEXT FROM C1 INTO @P_Name;
 			IF @P_Name IS NOT NULL
-				SET @SQL = CONCAT(@SQL, @Str_Field_Delimiter_Fbeginend, @P_Name, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter)
-				SET @P_Text = CONCAT(@P_Text, @Str_Field_Delimiter_Fbeginend, ', ISNULL(CONVERT(VARCHAR, [', @P_Name, ']), SPACE(0)), ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter);
+				IF @P_Rpt_Fmt = 'CSV'
+				BEGIN
+					SET @SQL = CONCAT(@SQL, @Str_Field_Delimiter_Fbeginend, @P_Name, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter)
+					SET @P_Text = CONCAT(@P_Text, '"', ', ISNULL(CONVERT(VARCHAR, [', @P_Name, ']), SPACE(0)), ', '",');
+					INSERT INTO #tExport (record_order, data_record) SELECT 20, CONCAT('"',ISNULL(CONVERT(VARCHAR, [Payroll Company]), SPACE(0)),'","',ISNULL(CONVERT(VARCHAR, [Employee SSN]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Corp ID]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Employee Name]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [WC Classification]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [WC Code]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Hire State]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Resident State]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Resident Country]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Work State]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Work Country]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [ProdCo #]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Production Company Name]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Project #]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Project Name]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [WCI Pay Codes]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Supplemental WCI Pay Codes]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Medicare (941) Subject Wages]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Cafeteria Plans]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Corporation Earnings]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [N-Corp Earnings]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Foreign Earnings]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [ITIDN Earnings]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Pending SSN Earnings]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Tax Waiver]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Total Gross Wages]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Variance 941 to Gross]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Self Insured Reduction]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Overtime WCI Reduction]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Over Limit WCI Reduction]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Non-subject WCI Reduction]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Subject Reimbursements]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Total WCI Subject Wages]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Variance WCI Subject to Gross]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Monopolistic WCI Subject Wages]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Non-monopolistic WCI Subject Wages]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Foreign WCI Subject Wages]), SPACE(0)), '","', ISNULL(CONVERT(VARCHAR, [Foreign WCI Subject Wages]), SPACE(0)), '"') FROM #tResultsFinal; 
+				END
+				ELSE
+				BEGIN
+					SET @SQL = CONCAT(@SQL, @Str_Field_Delimiter_Fbeginend, @P_Name, @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter)
+					SET @P_Text = CONCAT(@P_Text, @Str_Field_Delimiter_Fbeginend, ', ISNULL(CONVERT(VARCHAR, [', @P_Name, ']), SPACE(0)), ', @Str_Field_Delimiter_Fbeginend, @Field_Delimiter);
+				END
+			IF @P_Name IS NULL AND @P_Rpt_Fmt = 'CSV'
+				SET @P_Text = SUBSTRING(@P_Text, 1, LEN(@P_Text) - 7)
 		END;
 		SET @P_Text = CONCAT(@P_Text, ') FROM #tResultsFinal; ');
 		CLOSE C1;
 		DEALLOCATE C1;
 
-		INSERT INTO #tExport(record_order, data_record) SELECT 10, @SQL;
+		IF @P_Rpt_Fmt != 'CSV'
+			INSERT INTO #tExport(record_order, data_record) SELECT 10, @SQL;
 
 		-- EXECUTE(@P_Text)
 		PRINT @SQL;
 		PRINT @P_Text;
 --		SELECT * FROM #tResultsFinal;
-		EXECUTE(@P_Text);
+		IF @P_Rpt_Fmt != 'CSV'
+				EXECUTE(@P_Text);
 
 		SELECT data_record FROM #tExport ORDER BY record_order;
-		*/
-
-		
-
-
-
-
-
       ----------------------------------------------------------------------------------------------------
       -- Drop temp tables
       IF OBJECT_ID('tempdb..#tResultsFinal') IS NOT NULL
