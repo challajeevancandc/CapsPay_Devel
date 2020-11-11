@@ -184,6 +184,7 @@
 		SET file_reference_id = #{fileRefId} , 
 		is_ready_to_push_fms = #{isReadyToPushFMS},
 		batch_entry_file_reference_id = #{batchEntryAuditFileId},
+		cost_code_file_reference_id = #{costCodeAuditFileId},
 		Fms_File_Uploaded_On= GETDATE()
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
@@ -288,4 +289,34 @@
 		WHERE invoice_group_id = #{invoiceGroupId}
 		AND is_deleted = 0;
 	</select>
+	
+	<update id="updateClientBEAUploadRefId" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET client_batch_entry_file_reference_id = #{clientBatchEntryAuditFileId},
+            First_CBEA_Uploaded_On = CASE WHEN First_CBEA_Uploaded_On IS NULL THEN GETDATE() ELSE First_CBEA_Uploaded_On END
+   		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	
+	<update id="updatePreInvoiceUploadRefId" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET file_reference_id = #{preInvoiceAuditFileId}, 
+		First_Pre_Invoice_Uploaded_On = CASE WHEN First_Pre_Invoice_Uploaded_On IS NULL THEN GETDATE() ELSE First_Pre_Invoice_Uploaded_On END
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	
+	<select id="getInvoicePacketList" resultType ="com.capspay.dto.eor.PreInvoiceAuditDto" parameterType = "java.util.Map">
+		EXEC capspay.usp_invoice_packet_list  #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{showActive}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit}, #{isFMSRequest};
+	</select>
+	<select id="getCBEAFileRefIdByInvoiceGroupID"  parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT Client_Batch_Entry_File_Reference_Id
+		FROM   CapsPay.Pr_Invoice_Group
+		WHERE  invoice_group_id = #{invoiceGroupId}
+	</select>
+	<update id="updateInvoiceGroupForUploadInvoice" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET file_reference_id = #{fileRefId} , 
+		is_ready_to_push_fms = #{isReadyToPushFMS},
+		Fms_File_Uploaded_On= GETDATE()
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
 </mapper>

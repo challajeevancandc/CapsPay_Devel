@@ -99,6 +99,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String checkDate;
 	private int processState;
 	private boolean isPensionAdjustment;
+	private String costCodeRpName;
 	
 	
 	
@@ -717,7 +718,6 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setCheckDate(String checkDate) {
 		this.checkDate = checkDate;
 	}
-
 	public int getProcessState() {
 		return processState;
 	}
@@ -733,6 +733,12 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setPensionAdjustment(boolean isPensionAdjustment) {
 		this.isPensionAdjustment = isPensionAdjustment;
 	}
-	
-	
+
+	public String getCostCodeRpName() {
+		return costCodeRpName;
+	}
+
+	public void setCostCodeRpName(String costCodeRpName) {
+		this.costCodeRpName = costCodeRpName;
+	}
 }

@@ -209,5 +209,39 @@ public class ProjectDaoImpl implements ProjectDao {
 		params.put("prevContractTypeId", prevContractTypeId);
 		return sessionTemplate.selectOne("projectSqlMap.isSentToGLProject", params);
 	}
+	
+	@Override
+	public Integer getProjectOrgEditsIdById(Integer projectId) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		Integer projectOrgEditsId = sessionTemplate.selectOne("projectSqlMap.getProjectOrgEditsIdById", param);
+		return projectOrgEditsId;
+	}
+	
+	@Override
+	public void updateProjectOrgEditsDetails(Integer projectId, Integer projectOrgEditsId) {
+		logger.info("ClientDaoImpl -> updateProjectOrgEditsDetails");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("projectOrgEditsId", projectOrgEditsId);
+		sessionTemplate.update("projectSqlMap.updateProjectOrgEditsDetails",param);
+	}
+	
+	@Override
+	public Integer getProjectOrgInvoicesIdById(Integer projectId) {
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		Integer projectOrgInvoicesId = sessionTemplate.selectOne("projectSqlMap.getProjectOrgInvoicesIdById", param);
+		return projectOrgInvoicesId;
+	}
+	
+	@Override
+	public void updateProjectOrgInvoicesDetails(Integer projectId, Integer projectOrgInvoicesId) {
+		logger.info("ClientDaoImpl -> updateProjectOrgInvoicesDetails");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		param.put("projectOrgInvoicesId", projectOrgInvoicesId);
+		sessionTemplate.update("projectSqlMap.updateProjectOrgInvoicesDetails",param);
+	}
 
 }

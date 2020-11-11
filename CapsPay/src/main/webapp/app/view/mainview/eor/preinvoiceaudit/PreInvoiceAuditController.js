@@ -228,6 +228,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnBatchAuditEntryReport').enable();
 			me.lookupReference('btnClientBatchAuditEntryReport').enable();
 			me.lookupReference('btnExportReports').enable();
+			me.lookupReference('btnUploadCBEA').enable();
+			me.lookupReference('btnUploadPreInvoice').enable();	
 		} else {
 			me.lookupReference('btnShowErrorWarnings').disable();
 			me.lookupReference('btnUpdateDueDate').disable();
@@ -245,6 +247,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
 			me.lookupReference('btnExportReports').disable();
+			me.lookupReference('btnUploadCBEA').disable();
+			me.lookupReference('btnUploadPreInvoice').disable();	
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
@@ -812,7 +816,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 
 		me.sendAjaxRequestForReportAuditId('gtnController/getBatchEntryAuditIdByFuzzyName', paramsObject);
 	},
-
+	
 	sendAjaxRequest : function(serviceUrl, paramsObject, preInvoiceStore) {
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
@@ -1293,6 +1297,83 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var exportReportWindow = Ext.create('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportWindow');
 		var exportReportController = exportReportWindow.getController();
 		exportReportController.parentViewController = me;
-	}
+	},
+	
+	onUploadCBEABtnClick : function(btn) {
+		var me = this;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		Helper.showProgressWin('Uploading...', 'Please wait...');
+		var paramsObject = {
+			invoiceGroupId : selectedRecord.invoiceGroupId,
+			eorId          : eorId
+		};
+		me.uploadClientBEA('gtnController/uploadClientBEA', paramsObject);
+	},
 
+	uploadClientBEA : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					Ext.MessageBox.hide();
+		   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	
+	onUploadPreInvoiceBtnClick : function(btn) {
+		var me = this;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		Helper.showProgressWin('Uploading...', 'Please wait...');
+		var paramsObject = {
+			invoiceGroupId : selectedRecord.invoiceGroupId,
+			eorId          : eorId
+		};
+		me.uploadClientBEA('gtnController/uploadPreInvoice', paramsObject);
+	},
+
+	uploadPreInvoice : function(serviceUrl, paramsObject) {
+		var me = this;
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					Ext.MessageBox.hide();
+		   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},	
 });

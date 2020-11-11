@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
@@ -137,6 +138,56 @@ public class CreateOrgService {
 					LOGGER.info("Organization Id is null");
 				}
 				fileDataVO.setProjectOrganizationId(projectOrgId);
+			}
+		}
+		
+		if (StringUtils.isNotBlank(fileDataVO.getFileName())) {
+			if(fileDataVO.getFileName().contains("CLIENTAUDIT") || fileDataVO.getFileName().contains("PREINVOICE")) {
+
+				if(fileDataVO.getProjectOrganizationEditsId() == null || fileDataVO.getProjectOrganizationEditsId() == 0) {
+					LOGGER.info("Creating Org for projectedits");
+
+					Integer projectOrgEditsId =
+							projectDao.getProjectOrgEditsIdById(fileDataVO.getProjectId());
+					fileDataVO.setProjectOrganizationEditsId(projectOrgEditsId);
+
+					if( fileDataVO.getClientOrganizationId() != null && fileDataVO.getProjectOrganizationId() != null && (projectOrgEditsId == null || projectOrgEditsId == 0)) {
+						//Create Project Organization
+						projectOrgEditsId = createOrganization(fileDataVO.getProjectOrganizationId(),  "Edits", token, fileDataVO.getProjectId());
+						if(projectOrgEditsId != null) {
+							projectDao.updateProjectOrgEditsDetails(fileDataVO.getProjectId(), projectOrgEditsId);
+							addUserInOrganization(projectOrgEditsId, userId, token);
+						} else {
+							LOGGER.info("Organization Id is null");
+						}
+						fileDataVO.setProjectOrganizationEditsId(projectOrgEditsId);
+					}
+				}
+			}
+		}
+		
+		if (StringUtils.isNotBlank(fileDataVO.getFileName())) {
+			if(fileDataVO.getFileName().contains("INVOICE")) {
+
+				if(fileDataVO.getProjectOrganizationInvoicesId() == null || fileDataVO.getProjectOrganizationInvoicesId() == 0) {
+					LOGGER.info("Creating Org for projectinvoices");
+
+					Integer projectOrgInvoicesId =
+							projectDao.getProjectOrgInvoicesIdById(fileDataVO.getProjectId());
+
+					if( fileDataVO.getClientOrganizationId() != null && fileDataVO.getProjectOrganizationId() != null && (projectOrgInvoicesId == null || projectOrgInvoicesId == 0)) {
+						//Create Project Organization
+						projectOrgInvoicesId = createOrganization(fileDataVO.getProjectOrganizationId(),  "Invoices", token, fileDataVO.getProjectId());
+						if(projectOrgInvoicesId != null) {
+							projectDao.updateProjectOrgInvoicesDetails(fileDataVO.getProjectId(), projectOrgInvoicesId);
+							addUserInOrganization(projectOrgInvoicesId, userId, token);
+						} else {
+							LOGGER.info("Organization Id is null");
+						}
+					}
+					fileDataVO.setProjectOrganizationInvoicesId(projectOrgInvoicesId);
+				}
+				
 			}
 		}
 		return fileDataVO;

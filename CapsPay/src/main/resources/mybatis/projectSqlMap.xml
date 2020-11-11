@@ -82,7 +82,34 @@
 		WHERE   is_deleted = 0
 		        AND project_id = #{projectId};
     </select>
-     
+    <select id="getProjectOrgEditsIdById" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT  Project_Org_Edits_Id AS projectOrgEditsId
+		FROM    CapsPay.Cl_Project 
+		WHERE   is_deleted = 0
+		        AND project_id = #{projectId};
+    </select>
+     <update id="updateProjectOrgEditsDetails" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     Project_Org_Edits_Id=#{projectOrgEditsId},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+	 <select id="getProjectOrgInvoicesIdById" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT  Project_Org_Invoices_Id AS projectOrgInvoicesId
+		FROM    CapsPay.Cl_Project 
+		WHERE   is_deleted = 0
+		        AND project_id = #{projectId};
+    </select>
+     <update id="updateProjectOrgInvoicesDetails" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     Project_Org_Invoices_Id=#{projectOrgInvoicesId},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
     
 </mapper>
 

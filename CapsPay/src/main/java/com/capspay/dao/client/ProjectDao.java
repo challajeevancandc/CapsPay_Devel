@@ -37,4 +37,12 @@ public interface ProjectDao {
 	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId);
 
 	Integer getProjectOrgIdById(Integer projectId);
+
+	Integer getProjectOrgEditsIdById(Integer projectId);
+
+	void updateProjectOrgEditsDetails(Integer projectId, Integer projectOrgEditsId);
+
+	Integer getProjectOrgInvoicesIdById(Integer projectId);
+	
+	void updateProjectOrgInvoicesDetails(Integer projectId, Integer projectOrgInvoicesId);
 }

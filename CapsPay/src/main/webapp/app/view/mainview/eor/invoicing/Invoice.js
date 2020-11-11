@@ -623,6 +623,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				handler : 'onExportReportsBtnClick'
 			}, {
 				xtype : 'button',
+				text : 'Upload Invoice',
+				reference : 'btnUploadInvoice',
+				handler : 'onUploadInvoiceBtnClick'
+			},{
+				xtype : 'button',
 				text : 'Notes',
 				reference : 'btnNotes',
 				iconCls : 'note-icon',

@@ -403,11 +403,18 @@ public class UploadAPIService {
 				headers.put("Authorization", "Bearer " + token);
 				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 				String batchEntryAuditFileId = null;
+				String costCodeAuditFileId = null;
 				try {
 					fileDataVO.setBatchEntryAuditMetadata(meta);
 					batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
 				}catch (Exception e) {
 					LOGGER.error("Error occurred while uploading Batch entry audit report");
+				}
+				try {
+					fileDataVO.setCostCodeMetadata(meta);
+					costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+				}catch (Exception e) {
+					LOGGER.error("Error occurred while uploading Cost Code report");
 				}
 				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
@@ -415,7 +422,7 @@ public class UploadAPIService {
 					String refId = String.valueOf(responseVO.getResult());
 					LOGGER.info("File Ref Id: " + refId);
 					// Call save file reference id in invoiceGroup table table
-					invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), refId, batchEntryAuditFileId);
+					invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), refId, batchEntryAuditFileId, costCodeAuditFileId);
 					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
 					return refId;
 				}
@@ -427,6 +434,7 @@ public class UploadAPIService {
 		}
 		return null;
 	}
+
 	public  String uploadInvoiceTabfile(String token, FileDataVO fileDataVO, String meta) throws Exception {
 		LOGGER.info("Inside uplod method ");
 		ResponseVO responseVO = null;
@@ -529,4 +537,350 @@ public class UploadAPIService {
 		
 		return null;
 	}
+	
+	public  Map<String , FMSDataVO> uploadClientBEACall(FileDataVO fileDetails, Map<String, Object> map, Map<String , FMSDataVO> responseMap)throws Exception {
+		MetadataResponseVO metadataResponseVO = null;
+		FMSDataVO fmsDataVo = null;
+		if(!responseMap.containsKey("FMS-DATA")) {
+			ResponseVO responseVO = checkTenantExist();
+			if(responseVO == null) {
+				throw new AuthenticationException();
+			}
+			LOGGER.info("Tenant exist in FMS ");
+			AuthResponse authResponse = authenticate();
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				throw new AuthenticationException();
+			}
+			String templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
+			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
+			fmsDataVo = new FMSDataVO();
+			fmsDataVo.setToken(authResponse.getAccessToken());
+			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
+			responseMap.put("FMS-DATA", fmsDataVo);
+		} else {
+			fmsDataVo = responseMap.get("FMS-DATA");
+		}
+		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
+		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
+		fileDetails.setClientBatchEntryAuditMetadata(metadataStr);
+		String fileRefId = invoiceDao.getCBEAFileRefIdByInvoiceGroupID(fileDetails.getInvoiceGroupId());
+		if(fileRefId != null && !(fileRefId.isEmpty())) {
+			fileDetails.setFileRefId(fileRefId);
+			this.replaceFileInFMSForCBEAPreInvoice(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		} else {
+			this.uploadClientBatchEntryAuditFile(fmsDataVo.getToken(), fileDetails, map);
+		}
+		return responseMap;
+	}
+	
+	public  String uploadClientBatchEntryAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
+		LOGGER.info("Inside uploadClientBatchEntryAuditFile method ");
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		File file =  null;
+		try {
+			if(fileDataVO.getFileName() != null) {
+				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+
+				HttpResponse httpResponse = null;
+				Map<String, String> headers = new HashMap<String,String>();
+				LOGGER.info(file.getName());
+				ContentType contentType = ContentType.create("application/pdf");
+
+				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+				builder.setCharset(Consts.UTF_8);
+				builder.addBinaryBody("file", file, contentType, file.getName());
+				HttpEntity multipart = builder.build();
+				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+				.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+				.setParameter("fileState",environment.getProperty("FILE_STATE") )
+				.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
+				//parentBinaryObjectId value null
+				.addParameter("fileMetadata", fileDataVO.getClientBatchEntryAuditMetadata());
+				headers.put("Authorization", "Bearer " + token);
+				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+				
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					LOGGER.info("File Ref Id: " + refId);
+					// Call save file reference id in invoiceGroup table table
+					invoiceDao.updateClientBEAUploadRefId(fileDataVO.getInvoiceGroupId(), refId);
+					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+					return refId;
+				}
+			
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+		
+		return null;
+	}
+	
+	public  Map<String , FMSDataVO> uploadPreInvoiceCall(FileDataVO fileDetails, Map<String, Object> map, Map<String , FMSDataVO> responseMap)throws Exception {
+		MetadataResponseVO metadataResponseVO = null;
+		FMSDataVO fmsDataVo = null;
+		if(!responseMap.containsKey("FMS-DATA")) {
+			ResponseVO responseVO = checkTenantExist();
+			if(responseVO == null) {
+				throw new AuthenticationException();
+			}
+			LOGGER.info("Tenant exist in FMS ");
+			AuthResponse authResponse = authenticate();
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				throw new AuthenticationException();
+			}
+			String templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
+			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
+			fmsDataVo = new FMSDataVO();
+			fmsDataVo.setToken(authResponse.getAccessToken());
+			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
+			responseMap.put("FMS-DATA", fmsDataVo);
+		} else {
+			fmsDataVo = responseMap.get("FMS-DATA");
+		}
+		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
+		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
+		fileDetails.setPreInvoiceAuditMetadata(metadataStr);
+		String fileRefId = invoiceDao.getFileRefIdByInvoiceGroupID(fileDetails.getInvoiceGroupId().intValue());
+		if(fileRefId != null && !(fileRefId.isEmpty())) {
+			this.replaceFileInFMSForCBEAPreInvoice(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		} else {
+			this.uploadPreInvoiceAuditFile(fmsDataVo.getToken(), fileDetails, map);
+		}
+		return responseMap;
+	}
+	
+	public  String uploadPreInvoiceAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
+		LOGGER.info("Inside uploadPreInvoiceAuditFile method ");
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		File file =  null;
+		try {
+			if(fileDataVO.getFileName() != null) {
+				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+
+				HttpResponse httpResponse = null;
+				Map<String, String> headers = new HashMap<String,String>();
+				LOGGER.info(file.getName());
+				ContentType contentType = ContentType.create("application/pdf");
+
+				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+				builder.setCharset(Consts.UTF_8);
+				builder.addBinaryBody("file", file, contentType, file.getName());
+				HttpEntity multipart = builder.build();
+				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+				.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+				.setParameter("fileState",environment.getProperty("FILE_STATE") )
+				.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
+				//parentBinaryObjectId value null
+				.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata());
+				headers.put("Authorization", "Bearer " + token);
+				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String preInvoiceAuditFileId = String.valueOf(responseVO.getResult());
+					LOGGER.info("File Ref Id: " + preInvoiceAuditFileId);
+					// Call save file reference id in invoiceGroup table table
+					invoiceDao.updatePreInvoiceUploadRefId(fileDataVO.getInvoiceGroupId(), preInvoiceAuditFileId);
+					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+					return preInvoiceAuditFileId;
+				}
+			
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+		
+		return null;
+	}
+	
+	public  String uploadCostCodeAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
+		LOGGER.info("Inside uploadCostCodeAuditFile method ");
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		File file =  null;
+		try {
+			if(fileDataVO.getCostCodeAuditFileName() != null) {
+				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getCostCodeAuditFileName() + ".pdf");
+
+				HttpResponse httpResponse = null;
+				Map<String, String> headers = new HashMap<String,String>();
+				LOGGER.info(file.getName());
+				ContentType contentType = ContentType.create("application/pdf");
+
+				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+				builder.setCharset(Consts.UTF_8);
+				builder.addBinaryBody("file", file, contentType, file.getName());
+				HttpEntity multipart = builder.build();
+				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+				uriBuilder.setParameter("displayName", fileDataVO.getCostCodeAuditFileName())
+				.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+				.setParameter("fileState",environment.getProperty("FILE_STATE") )
+				.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
+				//parentBinaryObjectId value null
+				.addParameter("fileMetadata", fileDataVO.getCostCodeMetadata());
+				headers.put("Authorization", "Bearer " + token);
+				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					LOGGER.info("File Ref Id of cost code audit : " + refId);
+					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+					return refId;
+				}
+			
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+		
+		return null;
+	}
+	
+	private String replaceFileInFMSForCBEAPreInvoice(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws ClientProtocolException, IOException, URISyntaxException {
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		//for (FileDataVO fileDataVO : fileDetails) {
+		File file =  null;
+		file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+		HttpResponse httpResponse = null;
+		Map<String, String> headers = new HashMap<String,String>();
+		LOGGER.info(file.getName());
+		ContentType contentType = ContentType.create("application/pdf");
+
+		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+		builder.setCharset(Consts.UTF_8);
+		builder.addBinaryBody("file", file, contentType, file.getName());
+		HttpEntity multipart = builder.build();
+		System.out.println("meta : " +  meta);
+		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.REPLACE_FILE_URL);
+
+		uriBuilder.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+		.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
+		.addParameter("fileKey", fileDataVO.getFileRefId());
+		headers.put("Authorization", "Bearer " + token);
+		httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+
+		LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+			// Call save IS_OVERRIDE flag to 0
+			//gtnCalculationDao.updatePaySheetForFMSIsOverride(fileDataVO.getPaySheetId());
+			String versionId = String.valueOf(responseVO.getResult());
+			LOGGER.info("verion Id of CBEA audit : " + versionId);
+			LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+			return null;
+		}
+		return null;
+	}
+
+	public  Map<String , FMSDataVO> uploadInvoiceCall(FileDataVO fileDetails, Map<String, Object> map, Map<String , FMSDataVO> responseMap)throws Exception {
+		MetadataResponseVO metadataResponseVO = null;
+		FMSDataVO fmsDataVo = null;
+		if(!responseMap.containsKey("FMS-DATA")) {
+			ResponseVO responseVO = checkTenantExist();
+			if(responseVO == null) {
+				throw new AuthenticationException();
+			}
+			LOGGER.info("Tenant exist in FMS ");
+			AuthResponse authResponse = authenticate();
+			if(authResponse == null || authResponse.getAccessToken() == null) {
+				throw new AuthenticationException();
+			}
+			String templateId = environment.getProperty("TEMPLATE_ID");
+			if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+				templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
+			}
+			 metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
+			fmsDataVo = new FMSDataVO();
+			fmsDataVo.setToken(authResponse.getAccessToken());
+			fmsDataVo.setMetadataResponseVO(metadataResponseVO);
+			responseMap.put("FMS-DATA", fmsDataVo);
+		} else {
+			fmsDataVo = responseMap.get("FMS-DATA");
+		}
+		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
+		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
+		if(fileDetails.getIsInvoiceReport() != null && fileDetails.getIsInvoiceReport() == true) {
+			this.uploadInvoice(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+		} else {
+			if(fileDetails.getIsOverride() != null && fileDetails.getIsOverride() == true) {
+				this.replaceFileInFMS(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+			} else {
+				this.upload(fmsDataVo.getToken(), fileDetails, metadataStr, map);
+			}
+		}
+		
+		return responseMap;
+	}
+	
+	public  String uploadInvoice(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
+		LOGGER.info("Inside uplod method ");
+		ResponseVO responseVO = null;
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		File file =  null;
+		if(fileDataVO.getFileName() != null) {
+			file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+			if(fileDataVO.getFileRefId() == null && fileDataVO.getFileName() != null) {
+				HttpResponse httpResponse = null;
+				Map<String, String> headers = new HashMap<String,String>();
+				LOGGER.info(file.getName());
+				ContentType contentType = ContentType.create("application/pdf");
+
+				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+				builder.setCharset(Consts.UTF_8);
+				builder.addBinaryBody("file", file, contentType, file.getName());
+				HttpEntity multipart = builder.build();
+				//System.out.println("meta : " +  meta);
+				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+				uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+				.setParameter("organizationId", fileDataVO.getProjectOrganizationInvoicesId() != null?String.valueOf(fileDataVO.getProjectOrganizationInvoicesId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+				.setParameter("fileState",environment.getProperty("FILE_STATE") )
+				.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
+				//.addParameter("isScanFile", "true")
+				//parentBinaryObjectId vvalue null
+				.addParameter("fileMetadata", meta);
+				headers.put("Authorization", "Bearer " + token);
+				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
+				LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
+				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
+					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
+					String refId = String.valueOf(responseVO.getResult());
+					LOGGER.info("File Ref Id: " + refId);
+					// Call save file reference id in invoiceGroup table table
+					invoiceDao.updateInvoiceGroupForUploadInvoice(fileDataVO.getInvoiceGroupId(), refId);
+					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+					return refId;
+				}
+			} else {
+				if(fileDataVO.getFileRefId() != null) 
+					LOGGER.info("File saved already");
+				LOGGER.info("File saved already ");
+			}
+		}
+		return null;
+	}
+
 }
