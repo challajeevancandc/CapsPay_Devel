@@ -64,7 +64,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-	}
+	} 
 
     /**
      * get all Eor employee search list
@@ -77,6 +77,11 @@ public class EorEmployeeController extends ErrorHandlingController {
 		logger.info("EorEmployeeController -> getEorEmployeeSearchByParams");
 		Integer totalRecords = 0;
 		try {
+			searchType = escapeHtml(searchType);
+			searchBy = escapeHtml(searchBy);
+			searchBy = escapeSQL(searchBy);
+			sortDirection = escapeHtml(sortDirection);
+			sortColumn = escapeHtml(sortColumn);
 			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
 			EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
 			employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);

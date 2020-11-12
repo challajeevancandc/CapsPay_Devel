@@ -31,8 +31,20 @@ public class ErrorHandlingController {
 	}
 	
 	
+	/**
+	 * Removing all symbols from sql strings
+	 * @param str
+	 * @return
+	 */
+	public String escapeSQL(String str) {
+		str = str.replaceAll("[^a-zA-Z0-9]", " ");
+		return str;
+	}
 	
-	
+	public String unescapeHtml(String str) {
+		return StringEscapeUtils.unescapeHtml(str);
+	}
+
 	/*******  Below changes for encoding post body in CapsPay *************/
 	public static <T> T encodeClass(Class<T> clazz, T t) {
 		ObjectMapper mapper = new  ObjectMapper();
