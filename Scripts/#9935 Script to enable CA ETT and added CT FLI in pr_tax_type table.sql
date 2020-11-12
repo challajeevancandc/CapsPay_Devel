@@ -65,7 +65,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type='39-000-0000-JEDD-130')
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
+DECLARE @symmetry_id INT=(SELECT MAX(symmetry_id)
         FROM   CapsPay.Pr_Tax_Type)
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
@@ -95,7 +95,7 @@ INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Updated_By )
 VALUES ( '39-000-0000-JEDD-130',        -- Tax_Type - varchar(50)
          'North Baltimore-Henry Township JEDD (NorthPoint)',        -- Description - varchar(255)
-         @max_symmetry_id+2,         -- Symmetry_Id - bigint
+         @symmetry_id+2,         -- Symmetry_Id - bigint
          NULL,        -- Overhead_Type - varchar(10)
          NULL,        -- Overhead_Type_Cc - varchar(10)
          NULL,        -- Overhead_Type_Uf - varchar(10)
