@@ -101,7 +101,7 @@ AS
                                                       AND Pb.Is_deleted = 0
 		  WHERE Ig.Is_deleted = 0
 		  AND ISNULL(pb.Batch_Status,'')!='Sent to GL'
-		  AND Ig.file_reference_id IS NULL  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
+		    AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
 		 END;
 		END;
 	ELSE
