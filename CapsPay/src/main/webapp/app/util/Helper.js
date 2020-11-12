@@ -23,7 +23,6 @@ Ext.define('CapsPay.util.Helper', {
 	DELETING_MSG : "Deleting...",
 	CURRENT_YEAR: '',
 	SHOW_LOGGERS: false,
-	pwd : null,
 	/* end */
 
 	config : {

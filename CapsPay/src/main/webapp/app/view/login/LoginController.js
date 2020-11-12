@@ -16,7 +16,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]').getValue();
 		var pass = formPanel.down('textfield[name=password]').getValue();
-		Helper.pwd = pass;
 		var encrypted = this.encryptData(pass);
 		if (formPanel.isValid()) {
 			var me = this;
@@ -193,7 +192,6 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var pass = formPanel.down('textfield[name=password]').getValue();
 
 		if (formPanel.isValid()) {
-			Helper.pwd = pass;
 			var encrypted = this.encryptData(pass);
 			var me = this;
 			Ext.Ajax.request({
