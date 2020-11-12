@@ -35,6 +35,16 @@ public class ErrorHandlingController {
 		return StringEscapeUtils.escapeHtml(str);
 	}
 	
+	/**
+	 * Removing all symbols from sql strings
+	 * @param str
+	 * @return
+	 */
+	public String escapeSQL(String str) {
+		str = str.replaceAll("[^a-zA-Z0-9]", " ");
+		return str;
+	}
+	
 	public String unescapeHtml(String str) {
 		return StringEscapeUtils.unescapeHtml(str);
 	}
@@ -79,5 +89,4 @@ public class ErrorHandlingController {
 		return null;
 	}
 	/******* Changes for encoding post body in CapsPay end here*************/
-	
 }

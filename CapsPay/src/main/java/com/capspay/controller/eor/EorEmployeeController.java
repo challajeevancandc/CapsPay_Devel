@@ -74,7 +74,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		} catch (Exception e) {
 			throw e;
 		}
-	}
+	} 
 
     /**
      * get all Eor employee search list
@@ -89,6 +89,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 		try {
 			searchType = escapeHtml(searchType);
 			searchBy = escapeHtml(searchBy);
+			searchBy = escapeSQL(searchBy);
 			sortDirection = escapeHtml(sortDirection);
 			sortColumn = escapeHtml(sortColumn);
 			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
