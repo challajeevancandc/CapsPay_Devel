@@ -608,14 +608,14 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("Invalid request");
 		}	
 		try {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, null, null);
+				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, "", "");
 				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 					clientBEAPacketService.processClientBEAPacket(preInvoiceAuditDtos.get(0), null, null);
 				}
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}
-		return "{'success': true, 'msg': 'File uploded successfully'}";
+		return "{'success': true, 'msg': 'File uploaded successfully'}";
 	}
 	
 	@RequestMapping(value = "/gtnController/uploadPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -626,14 +626,14 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("Invalid request");
 		}	
 		try {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, null, null);
+				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, "", "");
 				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 					preInvoicePacketService.processPreInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
 				}
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}
-		return "{'success': true, 'msg': 'File uploded successfully'}";
+		return "{'success': true, 'msg': 'File uploaded successfully'}";
 	}
 	
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
