@@ -36,8 +36,8 @@ public class ErrorHandlingController {
 	 * @param str
 	 * @return
 	 */
-	public  String escapeSQL(String str) {
-		str = str.replaceAll("[^a-zA-Z0-9]", "");
+	public static String escapeSQL(String str) {
+		str = str.replaceAll("[^a-zA-Z0-9#]", "");
 		return str;
 	}
 	
