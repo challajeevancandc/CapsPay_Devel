@@ -323,7 +323,8 @@ AS
 							   ELSE 
 							    0
 								END) as nonTaxableSDIGrossValue,
-                          tcg.is_worked_hours AS isWorkedHours
+                          tcg.is_worked_hours AS isWorkedHours,
+						  SUM(case when proj_loc.Country='CA' and tcg.isCfwtExempt=1 then tcg.pay_amount else 0 end) AS sumCanadaTaxableAmount
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON Ig.client_id = Cl.client_id
                                                   AND ig.invoice_group_id = @P_Invoice_Group_Id

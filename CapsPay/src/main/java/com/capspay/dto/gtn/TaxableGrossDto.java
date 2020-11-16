@@ -22,7 +22,7 @@ public class TaxableGrossDto implements Serializable {
 	private String employeeType;
 	private Integer employeeTypeId;
 	private String wcCode;
-	private int isCfwExempt;
+	private int isCfwtExempt;
 	private Integer eorLoanOutCorpId;
 	private String fedId;
 	private String citizenStatus;
@@ -77,9 +77,7 @@ public class TaxableGrossDto implements Serializable {
 	private Integer isWorkedHours;
 	private BigDecimal nonTaxableFicaAndMediGrossValue = BigDecimal.ZERO;
 	private BigDecimal nonTaxableSDIGrossValue = BigDecimal.ZERO;
-	
-	
-	
+	private BigDecimal sumCanadaTaxableAmount = BigDecimal.ZERO;
 
 	public Integer getIsWorkedHours() {
 		return isWorkedHours;
@@ -209,12 +207,12 @@ public class TaxableGrossDto implements Serializable {
 		this.wcCode = wcCode;
 	}
 
-	public int getIsCfwExempt() {
-		return isCfwExempt;
+	public int getIsCfwtExempt() {
+		return isCfwtExempt;
 	}
 
-	public void setIsCfwExempt(int isCfwExempt) {
-		this.isCfwExempt = isCfwExempt;
+	public void setIsCfwtExempt(int isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
 	}
 
 	public Integer getEorLoanOutCorpId() {
@@ -609,4 +607,12 @@ public class TaxableGrossDto implements Serializable {
 	public void setNonTaxableSDIGrossValue(BigDecimal nonTaxableSDIGrossValue) {
 		this.nonTaxableSDIGrossValue = nonTaxableSDIGrossValue;
 	}
+
+	public BigDecimal getSumCanadaTaxableAmount() {
+		return sumCanadaTaxableAmount;
+	}
+
+	public void setSumCanadaTaxableAmount(BigDecimal sumCanadaTaxableAmount) {
+		this.sumCanadaTaxableAmount = sumCanadaTaxableAmount;
+	}	
 }

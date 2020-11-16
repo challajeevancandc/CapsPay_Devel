@@ -74,7 +74,12 @@ public class GtnServiceHelper {
 							grossDetail.setNonTaxableSDISuppValue(grossDetail.getNonTaxableSDISuppValue().add(grossRow.getNonTaxableSDIGrossValue()));
 						}
 						if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
-							gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
+							if (grossRow.getIsCfwtExempt() == 1) {
+								grossDetail.setWages(grossDetail.getWages().add(grossRow.getSumCanadaTaxableAmount()));
+								gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumCanadaTaxableAmount()));
+							} else {
+								gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
+							}
 						}
 						return;
 					}
@@ -86,7 +91,11 @@ public class GtnServiceHelper {
 		GtnGrossDataDetail grossDetail = new GtnGrossDataDetail();
 		
 		if ("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) {
-			gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
+			if (grossRow.getIsCfwtExempt() == 1) {
+				gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumCanadaTaxableAmount()));
+			} else {
+				gtnData.setCanadaFedWages(gtnData.getCanadaFedWages().add(grossRow.getSumTaxableAmount()));
+			}
 		}
 		
 		grossDetail.setJeddId(jeddId);
@@ -102,8 +111,11 @@ public class GtnServiceHelper {
 		if (grossRow.getWorkState().equals("NY") && gtnData.getEorId() == 1) {
 			gtnData.setIsFLIwages(1);
 		}
-		
-		grossDetail.setWages(grossRow.getSumTaxableAmount());
+		if (("CA".equalsIgnoreCase(grossRow.getWorkCountry()) || "CAN".equalsIgnoreCase(grossRow.getWorkCountry())) && grossRow.getIsCfwtExempt() == 1) {
+			grossDetail.setWages(grossRow.getSumCanadaTaxableAmount());
+		} else {
+			grossDetail.setWages(grossRow.getSumTaxableAmount());
+		}
 		if(grossRow.getIsSupplementalPay() == 0) {
 			grossDetail.setNonTaxableSDIValue(grossDetail.getNonTaxableSDIValue().add(grossRow.getNonTaxableSDIGrossValue()));
 		} else {
@@ -868,7 +880,7 @@ public class GtnServiceHelper {
 						}
 					}
 					
-					if (nonSymmetryTax.getTaxType().equals(GtnConstants.TAX_CODE_CA_FIT) && gtnData.getIsCfwExempt() == 1) {
+					if (nonSymmetryTax.getTaxType().equals(GtnConstants.TAX_CODE_CA_FIT) && gtnData.getIsCfwtExempt() == 1) {
 						
 						//Employee has Waiver for CFWT
 						hours = BigDecimal.ZERO;
