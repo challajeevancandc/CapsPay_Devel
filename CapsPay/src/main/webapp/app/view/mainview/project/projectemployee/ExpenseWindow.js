@@ -230,14 +230,14 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 			},
 			items : [{
 				xtype : 'customtextfield',
-				maxWidth : 100,
+				width : 100,
 				fieldLabel : 'Tk1 Val',
 				reference : 'expWinTk1Value',
 				hidden : true,
 				name : 'tk1Value'
 			}, {
 				xtype : 'customtextfield',
-				maxWidth : 100,
+				width : 100,
 				margin : '0 0 0 10',
 				fieldLabel : 'Tk2 Val',
 				reference : 'expWinTk2Value',
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				name : 'tk2Value'
 			}, {
 				xtype : 'customtextfield',
-				maxWidth : 100,
+				width : 100,
 				margin : '0 0 0 10',
 				fieldLabel : 'Tk3 Val',
 				reference : 'expWinTk3Value',
@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				name : 'tk3Value'
 			}, {
 				xtype : 'customtextfield',
-				maxWidth : 100,
+				width : 100,
 				margin : '0 0 0 10',
 				fieldLabel : 'Tk4 Val',
 				reference : 'expWinTk4Value',
@@ -261,7 +261,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ExpenseWindow', {
 				name : 'tk4Value'
 			}, {
 				xtype : 'customtextfield',
-				maxWidth : 100,
+				width : 100,
 				margin : '0 0 0 10',
 				fieldLabel : 'Tk5 Val',
 				reference : 'expWinTk5Value',

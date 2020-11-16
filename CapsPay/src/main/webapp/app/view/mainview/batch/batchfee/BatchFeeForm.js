@@ -55,8 +55,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					bind : {
 						store : '{feeTypeComboList}'
 					},
-					maxWidth : 450,
-					width : '70%',
+					width : 450,
 					allowBlank : false,
 					forceSelection : true,
 					valueField : 'feeTypeId',
@@ -68,7 +67,7 @@ Ext.define('CapsPay.view.mainview.batch.batchfee.BatchFeeForm', {
 					fieldLabel : 'Rate',
 					margin : '0 0 0 10',
 					labelWidth : 50,
-					maxWidth : 150,
+					width : 150,
 					value : '',
 					hideTrigger : true,
 					keyNavEnabled : false,

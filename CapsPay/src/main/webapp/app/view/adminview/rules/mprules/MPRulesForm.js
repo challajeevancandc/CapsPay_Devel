@@ -166,13 +166,13 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 					xtype : 'fieldcontainer',
 					labelWidth : 160,
 					margin : '0 0 0 10',
-					width : '50%',
+					//width : '50%',
 					fieldLabel : 'Only 1 Meal Within(Hours)',
 					layout : 'hbox',
 					items : [{
 						xtype : 'combo',
 						selectOnFocus : true,
-						maxWidth : 55,
+						width : 55,
 						valueField : 'code',
 						displayField : 'value',
 						queryMode : 'local',
@@ -180,13 +180,10 @@ Ext.define('CapsPay.view.adminview.rules.mprules.MPRulesForm', {
 							store : '{only1MealComboList}'
 						},
 						maxLength : 5,
-						// listConfig : {
-						// minWidth : 200
-						// },
 						name : 'only1MealWithinCode'
 					}, {
 						xtype : 'customnumberfield',
-						maxWidth : 80,
+						width : 80,
 						padding : '0 0 0 5',
 						hideTrigger : true,
 						decimalPrecision : 4,

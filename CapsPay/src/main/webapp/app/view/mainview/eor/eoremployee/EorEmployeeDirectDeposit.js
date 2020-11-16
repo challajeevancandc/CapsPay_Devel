@@ -195,7 +195,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					xtype : 'numberfield',
 					fieldLabel : 'Order of Payment',
 					labelWidth : 120,
-					minWidth : 290,
+					width : 300,
 					minValue : 1,
 					maxValue : 3,
 					hideTrigger: true,
@@ -208,7 +208,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					xtype : 'customtextfield',
 					fieldLabel : 'Bank Name',
 					labelWidth : 120,
-					minWidth : 290,
+					width : 300,
 					maxLength : 45,
 					allowBlank : false,
 					reference : 'bankNameDD',
@@ -217,24 +217,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					xtype : 'customtextfield',
 					fieldLabel : 'Bank Route',
 					labelWidth : 120,
-					minWidth : 290,
+					width : 300,
 					maxLength : 45,
 					allowBlank : false,
 					reference : 'bankRouteDD',
 					name : 'bankRoute'
-				},
-				{
+				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Bank Account',
-					minWidth : 295,
+					width : 300,
 					maxLength : 20,
 					allowBlank : false,
 					name : 'bankAccount',
 					reference : 'bankAccountDD',
 					maskType : 'allowNumeric',
 					maskRe : /[0-9]/
-				}, 
-				{
+				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Account Type',
@@ -244,7 +242,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					forceSelection : true,
 					reference : 'accType',
 					// anchor : '25%',
-					maxWidth : 300,
+					width : 300,
 					bind : {
 						store : '{accountTypeList}'
 					},
@@ -291,7 +289,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 								pack : 'start'
 							},
 							defaults : {
-								maxWidth : 100,
+								width : 100,
 								margin : '-1 0 0 10'
 							},
 							items :[{
@@ -337,7 +335,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Prenote Status',
-						maxWidth : 220,
+						width : 220,
 						margin : '10 0 0 10',
 						name : 'preNoteStatus',
 						reference : 'preNoteStatus'	
@@ -345,7 +343,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						xtype : 'displayfield',
 						fieldLabel : 'Prenote Status Date',
 						labelWidth : 130,
-						minWidth : 300,
+						width : 300,
 						margin : '10 0 0 10',
 						name : 'preNoteStatusDate',
 						reference : 'preNoteStatusDate'	
@@ -472,6 +470,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					name : 'updateDatetime'
 				}]
 			}]
-	}] 
-}]
+		}]
+	}]
 });

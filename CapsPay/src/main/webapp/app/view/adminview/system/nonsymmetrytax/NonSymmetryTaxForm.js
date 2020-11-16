@@ -149,7 +149,7 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						}
 					}, {
 						xtype : 'customnumberfield',
-						maxWidth : 180,
+						width : 180,
 						decimalPrecision : 6,
 						labelWidth : 100,
 						maxValue : 100,

@@ -265,7 +265,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 						disabled : '{cbWorkStartDate.checked}'
 					},
 					disabled : true,
-					maxWidth : 100,
+					width : 100,
 					padding : '0 0 0 5',
 					fieldLabel : 'From',
 					labelSeparator : '',
@@ -281,7 +281,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					bind : {
 						disabled : '{cbWorkStartDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					fieldLabel : 'To',
 					labelAlign : 'top',
 					labelSeparator : '',
@@ -317,7 +317,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					bind : {
 						disabled : '{cbCheckDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					padding : '0 0 0 5',
@@ -328,7 +328,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 					bind : {
 						disabled : '{cbCheckDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					padding : '0 0 0 10',

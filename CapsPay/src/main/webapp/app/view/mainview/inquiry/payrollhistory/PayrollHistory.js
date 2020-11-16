@@ -114,8 +114,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 				},
 				items : [{
 					xtype : 'customtextfield',
-					maxWidth : 200,
-					width : '50%',
+					width : 200,
+					//width : '50%',
 					labelWidth : 80,
 					fieldLabel : 'Check #',
 					reference : 'checkNum',
@@ -161,11 +161,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					xtype : 'datefield',
 					fieldLabel : 'From',
 					value : new Date(),
-					/*
-					 * format : Helper .getDefaultDateFormat(),
-					 */
 					margin : '0 0 0 10',
-					maxWidth : 100,
+					width : 100,
 					name : 'checkDateFrom',
 					bind : {
 						disabled : '{chkAll.checked}'
@@ -177,11 +174,8 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					xtype : 'datefield',
 					fieldLabel : 'To',
 					value : new Date(),
-					/*
-					 * format : Helper .getDefaultDateFormat(),
-					 */
 					margin : '0 0 0 10',
-					maxWidth : 100,
+					width : 100,
 					name : 'checkDateTo',
 					bind : {
 						disabled : '{chkAll.checked}'
@@ -228,7 +222,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 				margin : '0 0 0 -3',
 				width : '100%',
 				defaults : {
-					maxWidth : 40,
+					width : 40,
 					margin : '0 0 0 10'
 				},
 				layout : 'hbox',
@@ -238,7 +232,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					fieldLabel : 'Tax Year',
 					reference : 'cmbTaxYear',
 					queryMode : 'local',
-					maxWidth : 200,
+					width : 200,
 					margin : '0 0 0 0',
 					valueField : 'yearId',
 					displayField : 'yearValue',

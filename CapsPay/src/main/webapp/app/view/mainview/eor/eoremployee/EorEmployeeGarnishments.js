@@ -193,7 +193,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
-						maxWidth : 200,
+						width : 200,
 						decimalPrecision : 0,
 						minValue : 1,
 						maxValue : 100,
@@ -203,20 +203,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Active',
 						inputValue : 1,
 						uncheckedValue : 0,
-						maxWidth : 300,
+						width : 300,
 						checked : true,
 						reference : 'rfIRSActive',
 						name : 'isActive'
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Identifier',
-						maxWidth : 400,
+						width : 350,
 						allowBlank : false,
 						name : 'identifier'
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Effective Date',
-						maxWidth : 250,
+						width : 250,
 						format : Helper.getDefaultDateFormat(),
 						value : new Date(),
 						allowBlank : false,
@@ -224,7 +224,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Exempt Amount',
-						maxWidth : 250,
+						width : 250,
 						name : 'amountDue'
 					}, {
 						xtype : 'combo',
@@ -234,7 +234,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						displayField : 'payFrequencyValue',
 						queryMode : 'local',
 						forceSelection : true,
-						maxWidth : 250,
+						width : 250,
 						bind : {
 							store : '{garnishmentPayCycleList}'
 						},
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Additional Standard Deduction',
 						hideTrigger : true,
-						maxWidth : 250,
+						width : 250,
 						decimalPrecision : 0,
 						name : 'addlStandardDeduction'
 					}, {
@@ -257,7 +257,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
-						maxWidth : 400,
+						width : 350,
 						value : '1',
 						bind : {
 							store : '{filingStatusList}'
@@ -267,7 +267,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'datefield',
 						fieldLabel : '668-D Received',
 						format : Helper.getDefaultDateFormat(),
-						maxWidth : 250,
+						width : 250,
 						reference : 'irsReceived668D',
 						name : 'received668D'
 					}, {
@@ -284,7 +284,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Id',
 							labelWidth : 130,
-							maxWidth : 220,
+							width : 220,
 							hidden : true,
 							reference : 'irsVendorId',
 							name : 'vendorId'
@@ -292,7 +292,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Number',
 							labelWidth : 130,
-							maxWidth : 230,
+							width : 230,
 							reference : 'irsVendorNumber',
 							name : 'vendorNumber',
 							listeners : {
@@ -310,12 +310,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update User',
-						maxWidth : 300,
+						width : 300,
 						name : 'userId'
 					}, {
 						xtype : 'textareafield',
 						fieldLabel : 'Description',
-						maxWidth : 350,
+						width : 350,
 						name : 'employeeGanishmentDescription'
 					}]
 				}, {
@@ -333,7 +333,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Outstanding Credit',
 						margin : '0 0 0 10',
-						maxWidth : 300,
+						width : 300,
 						value : '$0',
 						reference : 'rfIRSOutstandingCredit',
 						name : 'outstandingCredit'
@@ -344,7 +344,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'inactive',
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
-						maxWidth : 300,
+						width : 300,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -365,7 +365,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Expiry Date',
 						margin : '10 0 0 10',
 						format : Helper.getDefaultDateFormat(),
-						maxWidth : 250,
+						width : 250,
 						name : 'expiryDate'
 					}, {
 						xtype : 'displayfield',
@@ -396,20 +396,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Final Amount',
 						margin : '20 0 0 10',
-						maxWidth : 250,
+						width : 250,
 						reference : 'irsFinalAmount',
 						name : 'finalAmount'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
-						maxWidth : 300,
+						width : 300,
 						margin : '5 0 0 10',
 						reference : 'irsVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
-						maxWidth : 300,
+						width : 300,
 						margin : '5 0 0 10',
 						name : 'updateDatetime'
 					}]
@@ -466,7 +466,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
-						maxWidth : 200,
+						width : 200,
 						decimalPrecision : 0,
 						minValue : 1,
 						maxValue : 100,
@@ -476,14 +476,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Active',
 						inputValue : 1,
 						uncheckedValue : 0,
-						maxWidth : 250,
+						width : 250,
 						checked : true,
 						reference : 'rfChildSupportActive',
 						name : 'isActive'
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Effective Date',
-						maxWidth : 270,
+						width : 270,
 						format : Helper.getDefaultDateFormat(),
 						value : new Date(),
 						allowBlank : false,
@@ -497,7 +497,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
-						maxWidth : 270,
+						width : 270,
 						bind : {
 							store : '{eorGarnishmentStateList}'
 						},
@@ -508,13 +508,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Case Identifier',
-						maxWidth : 300,
+						width : 300,
 						reference : 'childSupportCaseIdentifier',
 						name : 'caseIdentifier'
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'FIPS Code',
-						maxWidth : 300,
+						width : 300,
 						maxLength : 10,
 						reference : 'childSupportFIPSCode',
 						vtype : 'onlyAlphaNumericChar',
@@ -522,7 +522,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Doc Tracking Id',
-						maxWidth : 300,
+						width : 300,
 						name : 'docId'
 					}, {
 						xtype : 'combo',
@@ -533,7 +533,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
-						maxWidth : 270,
+						width : 270,
 						bind : {
 							store : '{garnishmentPayCycleList}'
 						},
@@ -543,7 +543,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'CCPA Max %',
 						decimalPrecision : 4,
-						maxWidth : 270,
+						width : 270,
 						allowBlank : false,
 						name : 'ccpaMax'
 					}, {
@@ -581,7 +581,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Id',
 							labelWidth : 130,
-							maxWidth : 220,
+							width : 220,
 							hidden : true,
 							reference : 'childVendorId',
 							name : 'vendorId'
@@ -589,7 +589,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Number',
 							labelWidth : 150,
-							maxWidth : 250,
+							width : 250,
 							reference : 'childVendorNumber',
 							name : 'vendorNumber',
 							listeners : {
@@ -607,12 +607,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update User',
-						maxWidth : 300,
+						width : 300,
 						name : 'userId'
 					}, {
 						xtype : 'textareafield',
 						fieldLabel : 'Description',
-						maxWidth : 350,
+						width : 330,
 						name : 'employeeGanishmentDescription'
 					}]
 				}, {
@@ -630,7 +630,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Outstanding Credit',
 						margin : '0 0 0 10',
-						maxWidth : 300,
+						width : 300,
 						value : '$0',
 						reference : 'rfChildSupportOutstandingCredit',
 						name : 'outstandingCredit'
@@ -642,7 +642,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -658,7 +658,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Expiry Date',
 						format : Helper.getDefaultDateFormat(),
 						margin : '5 0 0 10',
-						maxWidth : 250,
+						width : 250,
 						name : 'expiryDate'
 					}, {
 						xtype : 'displayfield',
@@ -669,7 +669,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customtextfield',
 						fieldLabel : 'Order Identifier',
 						margin : '12 0 0 10',
-						maxWidth : 300,
+						width : 300,
 						reference : 'childSupportOrderIdentifier',
 						name : 'orderIdentifier'
 					}, {
@@ -686,7 +686,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Amount',
 						margin : '12 0 0 10',
-						maxWidth : 250,
+						width : 250,
 						allowBlank : false,
 						name : 'payPeriodAmount'
 					}, {
@@ -702,14 +702,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
-						maxWidth : 300,
+						width : 300,
 						margin : '15 0 0 10',
 						reference : 'childVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
-						maxWidth : 300,
+						width : 300,
 						margin : '6 0 0 10',
 						name : 'updateDatetime'
 					}]
@@ -766,7 +766,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
-						maxWidth : 200,
+						width : 200,
 						decimalPrecision : 0,
 						minValue : 1,
 						maxValue : 100,
@@ -776,14 +776,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Active',
 						inputValue : 1,
 						uncheckedValue : 0,
-						maxWidth : 300,
+						width : 300,
 						checked : true,
 						reference : 'rfBankruptcyActive',
 						name : 'isActive'
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Effective Date',
-						maxWidth : 250,
+						width : 250,
 						format : Helper.getDefaultDateFormat(),
 						value : new Date(),
 						allowBlank : false,
@@ -791,13 +791,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Amount',
-						maxWidth : 250,
+						width : 250,
 						name : 'payPeriodAmount'
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Identifier',
 						hideTrigger : true,
-						maxWidth : 400,
+						width : 350,
 						allowBlank : false,
 						name : 'identifier'
 					}, {
@@ -814,7 +814,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Id',
 							labelWidth : 130,
-							maxWidth : 220,
+							width : 220,
 							hidden : true,
 							reference : 'bankruptcyVendorId',
 							name : 'vendorId'
@@ -824,7 +824,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							labelWidth : 130,
 							hideTrigger : true,
 							anchor : '25%',
-							maxWidth : 230,
+							width : 230,
 							allowBlank : false,
 							reference : 'bankruptcyVendorNumber',
 							name : 'vendorNumber',
@@ -844,12 +844,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Update User',
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						name : 'userId'
 					}, {
 						xtype : 'textareafield',
 						fieldLabel : 'Description',
-						maxWidth : 350,
+						width : 350,
 						name : 'employeeGanishmentDescription'
 					}]
 				}, {
@@ -867,7 +867,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Outstanding Credit',
 						margin : '0 0 0 10',
-						maxWidth : 300,
+						width : 300,
 						value : '$0',
 						reference : 'bankruptcyOutstandingCredit',
 						name : 'outstandingCredit'
@@ -879,7 +879,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -894,13 +894,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'datefield',
 						fieldLabel : 'Expiry Date',
 						margin : '5 0 0 10',
-						maxWidth : 250,
+						width : 250,
 						name : 'expiryDate'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Exempt Amount',
 						margin : '5 0 0 10',
-						maxWidth : 250,
+						width : 250,
 						name : 'finalAmount'
 					}, {
 						xtype : 'displayfield',
@@ -910,14 +910,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
-						maxWidth : 300,
+						width : 300,
 						margin : '5 0 0 10',
 						reference : 'bankruptcyVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
-						maxWidth : 300,
+						width : 300,
 						margin : '0 0 0 10',
 						name : 'updateDatetime'
 					}]
@@ -974,7 +974,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
-						maxWidth : 200,
+						width : 200,
 						decimalPrecision : 0,
 						minValue : 1,
 						maxValue : 100,
@@ -982,7 +982,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Outstanding Credit',
-						maxWidth : 300,
+						width : 300,
 						value : '$0',
 						reference : 'rfStateOutstandingCredit',
 						name : 'outstandingCredit'
@@ -991,14 +991,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Active',
 						inputValue : 1,
 						uncheckedValue : 0,
-						maxWidth : 300,
+						width : 300,
 						checked : true,
 						reference : 'rfStateActive',
 						name : 'isActive'
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Effective Date',
-						maxWidth : 260,
+						width : 260,
 						format : Helper.getDefaultDateFormat(),
 						value : new Date(),
 						allowBlank : false,
@@ -1006,7 +1006,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Amount Due',
-						maxWidth : 260,
+						width : 260,
 						allowBlank : false,
 						name : 'amountDue'
 					}, {
@@ -1018,7 +1018,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
-						maxWidth : 260,
+						width : 260,
 						bind : {
 							store : '{garnishmentPayCycleList}'
 						},
@@ -1028,14 +1028,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Maximum Period %',
 						decimalPrecision : 4,
-						maxWidth : 260,
+						width : 260,
 						allowBlank : false,
 						name : 'maxPeriodPercent'
 					}, {
 						xtype : 'numberfield',
 						fieldLabel : 'Minimum Wage Multiplier',
 						hideTrigger : true,
-						maxWidth : 260,
+						width : 260,
 						name : 'minimumWageMultiplier'
 					}, {
 						xtype : 'fieldcontainer',
@@ -1051,7 +1051,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Id',
 							labelWidth : 130,
-							maxWidth : 220,
+							width : 220,
 							hidden : true,
 							reference : 'stateVendorId',
 							name : 'vendorId'
@@ -1059,7 +1059,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Number',
 							labelWidth : 150,
-							maxWidth : 240,
+							width : 240,
 							reference : 'stateVendorNumber',
 							name : 'vendorNumber',
 							listeners : {
@@ -1077,12 +1077,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update User',
-						maxWidth : 300,
+						width : 300,
 						name : 'userId'
 					}, {
 						xtype : 'textareafield',
 						fieldLabel : 'Description',
-						maxWidth : 350,
+						width : 350,
 						name : 'employeeGanishmentDescription'
 					}]
 				}, {
@@ -1105,7 +1105,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
-						maxWidth : 220,
+						width : 220,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{eorGarnishmentStateList}'
@@ -1118,7 +1118,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customtextfield',
 						fieldLabel : 'Identifier',
 						margin : '5 0 0 10',
-						maxWidth : 300,
+						width : 300,
 						allowBlank : false,
 						name : 'identifier'
 					}, {
@@ -1128,7 +1128,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'inactive',
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
-						maxWidth : 300,
+						width : 300,
 						margin : '5 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -1144,19 +1144,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Expiry Date',
 						format : Helper.getDefaultDateFormat(),
 						margin : '5 0 0 10',
-						maxWidth : 260,
+						width : 260,
 						name : 'expiryDate'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Exempt Amount',
 						margin : '5 0 0 10',
-						maxWidth : 260,
+						width : 260,
 						name : 'payPeriodExemptAmount'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Amount',
 						margin : '5 0 0 10',
-						maxWidth : 260,
+						width : 260,
 						allowBlank : false,
 						name : 'payPeriodAmount'
 					}, {
@@ -1172,14 +1172,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
-						maxWidth : 300,
+						width : 300,
 						margin : '15 0 0 10',
 						reference : 'stateVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
-						maxWidth : 300,
+						width : 300,
 						margin : '5 0 0 10',
 						name : 'updateDatetime'
 					}]
@@ -1236,7 +1236,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Priority',
 						hideTrigger : true,
-						maxWidth : 200,
+						width : 200,
 						decimalPrecision : 0,
 						minValue : 1,
 						maxValue : 100,
@@ -1246,20 +1246,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Active',
 						inputValue : 1,
 						uncheckedValue : 0,
-						maxWidth : 300,
+						width : 300,
 						checked : true,
 						reference : 'rfOtherActive',
 						name : 'isActive'
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Identifier',
-						maxWidth : 300,
+						width : 300,
 						allowBlank : false,
 						name : 'identifier'
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Effective Date',
-						maxWidth : 260,
+						width : 260,
 						format : Helper.getDefaultDateFormat(),
 						value : new Date(),
 						allowBlank : false,
@@ -1267,7 +1267,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Amount Due',
-						maxWidth : 260,
+						width : 260,
 						allowBlank : false,
 						name : 'amountDue'
 					}, {
@@ -1279,7 +1279,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						queryMode : 'local',
 						forceSelection : true,
 						allowBlank : false,
-						maxWidth : 260,
+						width : 260,
 						bind : {
 							store : '{garnishmentPayCycleList}'
 						},
@@ -1289,14 +1289,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Maximum Period %',
 						decimalPrecision : 4,
-						maxWidth : 260,
+						width : 260,
 						allowBlank : false,
 						name : 'maxPeriodPercent'
 					}, {
 						xtype : 'numberfield',
 						fieldLabel : 'Minimum Wage Multiplier',
 						hideTrigger : true,
-						maxWidth : 260,
+						width : 260,
 						name : 'minimumWageMultiplier'
 					}, {
 						xtype : 'fieldcontainer',
@@ -1312,7 +1312,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Id',
 							labelWidth : 130,
-							maxWidth : 220,
+							width : 220,
 							hidden : true,
 							reference : 'otherVendorId',
 							name : 'vendorId'
@@ -1320,7 +1320,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Number',
 							labelWidth : 150,
-							maxWidth : 240,
+							width : 240,
 							reference : 'otherVendorNumber',
 							name : 'vendorNumber',
 							listeners : {
@@ -1338,12 +1338,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update User',
-						maxWidth : 300,
+						width : 300,
 						name : 'userId'
 					}, {
 						xtype : 'textareafield',
 						fieldLabel : 'Description',
-						maxWidth : 350,
+						width : 350,
 						name : 'employeeGanishmentDescription'
 					}]
 				}, {
@@ -1361,7 +1361,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						xtype : 'displayfield',
 						fieldLabel : 'Outstanding Credit',
 						margin : '0 0 0 10',
-						maxWidth : 300,
+						width : 300,
 						value : '$0',
 						reference : 'rfOtherOutstandingCredit',
 						name : 'outstandingCredit'
@@ -1372,7 +1372,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						valueField : 'inactive',
 						displayField : 'inactiveDescription',
 						queryMode : 'local',
-						maxWidth : 300,
+						width : 300,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{garnishmentInactiveReasonList}',
@@ -1393,19 +1393,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 						fieldLabel : 'Expiry Date',
 						format : Helper.getDefaultDateFormat(),
 						margin : '10 0 0 10',
-						maxWidth : 260,
+						width : 260,
 						name : 'expiryDate'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Exempt Amount',
 						margin : '5 0 0 10',
-						maxWidth : 260,
+						width : 260,
 						name : 'payPeriodExemptAmount'
 					}, {
 						xtype : 'customnumberfield',
 						fieldLabel : 'Period Amount',
 						margin : '5 0 0 10',
-						maxWidth : 260,
+						width : 260,
 						allowBlank : false,
 						name : 'payPeriodAmount'
 					}, {
@@ -1421,14 +1421,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeGarnishments', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
-						maxWidth : 300,
+						width : 300,
 						margin : '20 0 0 10',
 						reference : 'otherVendorName',
 						name : 'vendorName'
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
-						maxWidth : 300,
+						width : 300,
 						margin : '5 0 0 10',
 						name : 'updateDatetime'
 					}]

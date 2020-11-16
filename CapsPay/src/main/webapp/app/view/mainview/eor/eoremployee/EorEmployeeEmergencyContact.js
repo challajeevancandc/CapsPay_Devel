@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Name',
-					maxWidth : 320,
+					width : 300,
 					maxLength : 30,
 					name : 'name',
 				   reference : 'emergencyName',
@@ -72,7 +72,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Address 1',
-					maxWidth : 320,
+					width : 300,
 					name : 'address1',
 					reference : 'emergencyAddress1',
 					maxLength : 30,
@@ -80,7 +80,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'City',
-					maxWidth : 320,
+					width : 300,
 					name : 'city',
 					reference : 'emergencyCity',
 					maxLength : 20,
@@ -88,7 +88,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Zip',
-					maxWidth : 320,
+					width : 300,
 					name : 'zip',
 					reference : 'emergencyZip',
 					tabIndex : 4,
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Home Phone',
-					maxWidth : 210,
+					width : 210,
 					maskType : 'phone',
 					maskRe : /[+0-9]/,
 					name : 'homephone',
@@ -106,7 +106,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				},{
 					xtype : 'textfield',
 					fieldLabel : 'Mobile Phone',
-					maxWidth : 210,
+					width : 210,
 					maskType : 'phone',
 					maskRe : /[+0-9]/,
 					name : 'mobilephone',
@@ -116,7 +116,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Update UserId',
-					maxWidth : 300,
+					width : 300,
 					name : 'userId'
 				}]
 			}, {
@@ -128,21 +128,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					labelSeparator : ''
 				},
 				items : [{
-					xtype : 'fieldcontainer',
-					layout : 'hbox',
-					defaults : {
-						labelWidth : 90,
-						labelSeparator : ''
-					},
-					items : [{
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						style : 'visibility : hidden'
-					}]
+					xtype : 'displayfield',
+					fieldLabel : 'Blank',
+					style : 'visibility : hidden'
 				}, {
 					xtype : 'customtextfield',
 					fieldLabel : 'Address 2',
-					maxWidth : 320,
+					width : 280,
 					name : 'address2',
 					reference : 'emergencyAddress2',
 					maxLength : 30,
@@ -167,7 +159,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 										'{state} - {name}',
 										'</div>',
 										'</tpl>'),
-						maxWidth : 150,
+						width : 150,
 						maxLength : 2,
 						bind : {
 							store : '{EmergencyContactstateComboList}'
@@ -190,7 +182,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 						displayField : 'name',
 						queryMode : 'local',
 						reference : 'cmbEorEmergencyCountry',
-						maxWidth : 175,
+						width : 175,
 						margin : '0 0 0 5',
 						bind : {
 							store : '{countryList}'
@@ -211,7 +203,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Day Phone',
-					maxWidth : 210,
+					width : 210,
 					maskType : 'phone',
 					maskRe : /[+0-9]/,
 					name : 'dayphone',
@@ -225,7 +217,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 					valueField : 'relationId',
 					displayField : 'relationName',
 					queryMode : 'local',
-					maxWidth : 300,
+					width : 300,
 					maxLength : 20,
 					bind : {
 						store : '{employeeRelationList}'
@@ -236,7 +228,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeEmergencyContact',
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Update Date',
-					maxWidth : 300,
+					width : 300,
 					name : 'updateDatetime'
 				}]
 			}]

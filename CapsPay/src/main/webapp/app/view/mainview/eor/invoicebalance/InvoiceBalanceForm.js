@@ -34,14 +34,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 			xtype : 'customnumberfield',
 			fieldLabel : 'Invoice Balance',
 			labelWidth : 120,
-			maxWidth : 250,
+			width : 250,
 			allowBlank : false,
 			name : 'invoiceBalance'
 		}, {
 			xtype : 'checkbox',
 			fieldLabel : 'Payment on Hold',
 			labelWidth : 120,
-			maxWidth : 250,
+			width : 250,
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isPaymentOnHold'
@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 			xtype : 'datefield',
 			fieldLabel : 'Payment Due Date',
 			labelWidth : 120,
-			maxWidth : 250,
+			width : 250,
 			format : Helper.getDefaultDateFormat(),
 			name : 'paymentDueOn'
 		}, {
@@ -69,12 +69,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 				minWidth : 500
 			},
 			labelWidth : 120,
-			maxWidth : 300
+			width : 300
 		}, {
 			xtype : 'customnumberfield',
 			fieldLabel : 'Create Payment Record in this Amount',
 			labelWidth : 210,
-			maxWidth : 295,
+			width : 300,
 			labelAlign : 'right',
 			anchor : '50%',
 			name : 'paymentRecordAmount'
@@ -82,7 +82,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalanceForm', {
 			xtype : 'customtextfield',
 			fieldLabel : 'Payment Record Notes',
 			labelWidth : 210,
-			maxWidth : 400,
+			width : 400,
 			labelAlign : 'right',
 			anchor : '70%',
 			name : 'paymentRecordNotes'

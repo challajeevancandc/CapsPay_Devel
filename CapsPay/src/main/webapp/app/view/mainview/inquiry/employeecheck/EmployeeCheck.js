@@ -246,7 +246,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					bind : {
 						disabled : '{cbCheckDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					fieldLabel : 'From',
@@ -262,7 +262,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					bind : {
 						disabled : '{cbCheckDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					fieldLabel : 'To',
@@ -280,7 +280,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 				cls : 'empCheckRadio',
 				margin : '0 0 0 -3',
 				defaults : {
-					maxWidth : 40,
+					width : 40,
 					labelSeparator : ''
 				},
 				layout : 'hbox',
@@ -289,7 +289,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheck', {
 					selectOnFocus : true,
 					labelWidth : 115,
 					fieldLabel : 'Tax Year',
-					maxWidth : 200,
+					width : 200,
 					labelWidth : 120,
 					valueField : 'yearId',
 					displayField : 'yearValue',

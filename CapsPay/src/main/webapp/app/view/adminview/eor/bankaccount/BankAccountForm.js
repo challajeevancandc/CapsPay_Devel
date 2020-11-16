@@ -51,13 +51,12 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			fieldLabel : 'Bank #',
 			name : 'bankNumber',
 			maxLength : 20,
-			maxWidth : 280
-		// flex : 1
+			width : 280
 		}, {
 			fieldLabel : 'Bank Name',
 			name : 'bankName',
 			labelWidth : 80,
-			maxWidth : 240,
+			width : 200,
 			margin : '0 0 0 10',
 			maxLength : 45,
 			flex : 1
@@ -65,8 +64,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'This Account is used for  ',
 			name : 'disbursementType',
-			margin : '0 0 0 10'// ,
-		// flex : 1
+			margin : '0 0 0 10'
 		}]
 	}, {
 		xtype : 'fieldcontainer',
@@ -83,8 +81,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			fieldLabel : 'Account Description',
 			name : 'accountDescription',
 			maxLength : 35,
-			maxWidth : 530,
-			flex : 1
+			width : 530
 		}, {
 			xtype : 'combo',
 			selectOnFocus : true,
@@ -98,7 +95,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'accountType',
 			margin : '0 0 0 10',
 			labelWidth : 100,
-			maxWidth : 200,
+			width : 200,
 			forceSelection : true
 		}]
 	}, {
@@ -110,7 +107,6 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
-			// align : 'stretch',
 			pack : 'start'
 		},
 		defaults : {
@@ -120,15 +116,14 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		items : [{
 			fieldLabel : 'Bank Routing #',
 			name : 'bankRouteNumber',
-			maxWidth : 280,
+			width : 280,
 			maxLength : 9
-		// flex : 1
 		}, {
 			fieldLabel : 'Branch #',
 			name : 'branchNumber',
 			margin : '0 0 0 10',
 			labelWidth : 80,
-			maxWidth : 240,
+			width : 240,
 			maxLength : 4,
 			flex : 1
 		}]
@@ -136,26 +131,23 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
-			// align : 'stretch',
 			pack : 'start'
 		},
 		defaults : {
 			xtype : 'customtextfield',
 			labelWidth : 200
-		// ,
-		// width : '25%'
 		},
 		items : [{
 			fieldLabel : 'Direct Deposit Routing #',
 			name : 'directDepositingRouteNumber',
 			maxLength : 9,
-			maxWidth : 280
+			width : 280
 		}, {
 			fieldLabel : 'Bank City',
 			name : 'city',
 			margin : '0 0 0 10',
 			labelWidth : 80,
-			maxWidth : 240,
+			width : 240,
 			maxLength : 20,
 			flex : 1
 		}, {
@@ -165,7 +157,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			displayField : 'name',
 			queryMode : 'local',
 			labelWidth : 100,
-			maxWidth : 200,
+			width : 200,
 			bind : {
 				store : '{stateComboList}'
 			},
@@ -183,7 +175,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			reference : 'txtZip',
 			name : 'zip',
 			margin : '0 0 0 10',
-			maxWidth : 100,
+			width : 100,
 			labelWidth : 20,
 			maxLength : 10
 		}, {
@@ -192,7 +184,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'country',
 			hidden : true,
 			margin : '0 0 0 10',
-			maxWidth : 100,
+			width : 100,
 			labelWidth : 20,
 			value : 'US',
 			maxLength : 10
@@ -231,7 +223,6 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		xtype : 'fieldcontainer',
 		layout : {
 			type : 'hbox',
-			// align : 'stretch',
 			pack : 'start'
 		},
 		defaults : {
@@ -248,21 +239,17 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			fieldLabel : 'Next Positive Pay Batch',
 			name : 'nextPositivePayBatch',
 			maxLength : 9,
-			maxWidth : 300
-		// ,
-		// flex : 1
+			width : 300
 		}, {
 			xtype : 'checkbox',
 			boxLabel : 'Include Offset Debit in Direct Deposit File',
 			name : 'includeOffsetDebitInDirectDepositFile',
-			margin : '0 0 0 10'// ,
-		// flex : 1
+			margin : '0 0 0 10'
 		}, {
 			xtype : 'checkbox',
 			boxLabel : 'Use Zero Debit in Direct Deposit File',
 			name : 'isUseZeroDebitInDirectDeposit',
-			margin : '0 0 0 10'// ,
-		// flex : 1
+			margin : '0 0 0 10'
 		}]
 	}, {
 		fieldLabel : 'Direct Deposit Directory',
@@ -275,7 +262,6 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		layout : {
 			type : 'column'
 		},
-
 		items : [{
 			columnWidth : 0.5,
 			maxWidth : 300,
@@ -291,9 +277,7 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isUseSystemGeneratedDepositNumber'
-			},
-
-			{
+			}, {
 				xtype : 'label',
 				text : 'blank',
 				style : 'visibility:hidden;'
@@ -415,5 +399,4 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			name : 'updateDatetime'
 		}]
 	}]
-
 });

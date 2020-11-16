@@ -310,8 +310,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				fieldLabel : 'Pay Premium Overtime',
 				labelWidth : 160,
 				margin : '0 0 0 10',
-				// width : '35%',
-				// maxWidth : 200,
 				inputValue : 1,
 				uncheckedValue : 0,
 				reference : 'payPremiumOvertimeCb',
@@ -322,8 +320,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'dspNote',
 				labelWidth : 300,
 				margin : '0 0 0 30'
-			// width : '25%',
-			// maxWidth : 170
 			}]
 		}]
 	},
@@ -354,7 +350,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 						canceledit : 'onGridEditorCancelEdit',
 						edit : 'onGridEditorEdit'
 					}
-
 				}],
 				bind : {
 					store : '{batchDefaultListStore}'
@@ -375,11 +370,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					flex : 1,
 					hidden : true
 				}, {
-					// xtype: 'datecolumn',
 					text : 'Shoot Date',
 					dataIndex : 'shootDate',
 					reference : 'shootDateCol',
-					// renderer: Ext.util.Format.dateRenderer('m/d/Y - D'),
 					flex : 1,
 					editor : {
 						xtype : 'datefield',
@@ -429,45 +422,30 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					reference : 'isNdbFlagCol',
 					dataIndex : 'isNdbFlag',
 					flex : 1
-				/*
-				 * editor : { xtype : 'checkbox', name : 'isNdbFlag', reference : 'isNdbFlagCb', cls : 'x-grid-checkheader-editor' }
-				 */
 				}, {
 					xtype : 'checkcolumn',
 					text : 'Walking Meal',
 					reference : 'isWalkingMealCol',
 					dataIndex : 'isWalkingMeal',
 					flex : 1
-				/*
-				 * editor : { xtype : 'checkbox', name : 'isWalkingMeal', reference : 'isWalkingMealCb', cls : 'x-grid-checkheader-editor' }
-				 */
 				}, {
 					xtype : 'checkcolumn',
 					text : 'Grace Meal1',
 					reference : 'isGraceMeal1Col',
 					dataIndex : 'isGraceMeal1',
 					flex : 1
-				/*
-				 * editor : { xtype : 'checkbox', name : 'isGraceMeal1', reference : 'isGraceMeal1Cb', cls : 'x-grid-checkheader-editor' }
-				 */
 				}, {
 					xtype : 'checkcolumn',
 					text : 'Grace Meal2',
 					reference : 'isGraceMeal2Col',
 					dataIndex : 'isGraceMeal2',
 					flex : 1
-				/*
-				 * editor : { xtype : 'checkbox', name : 'isGraceMeal2', reference : 'isGraceMeal2Cb', cls : 'x-grid-checkheader-editor' }
-				 */
 				}, {
 					xtype : 'checkcolumn',
 					text : 'Grace Wrap',
 					reference : 'isGraceWrapCol',
 					dataIndex : 'isGraceWrap',
 					flex : 1
-				/*
-				 * editor : { xtype : 'checkbox', name : 'isGraceWrap', reference : 'isGraceWrapCb', cls : 'x-grid-checkheader-editor' }
-				 */
 				}, {
 					text : 'Time In',
 					reference : 'timeInCol',
@@ -641,9 +619,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				}]
 			}]
 		}]
-	},
-
-	{
+	}, {
 		xtype : 'box',
 		hidden : false,
 		reference : 'horizontalLine',
@@ -669,8 +645,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					selectOnFocus : true,
 					fieldLabel : 'Location',
 					labelWidth : 120,
-					width : '35%',
-					maxWidth : 290,
+					width : 290,
 					valueField : 'projectLocationId',
 					displayField : 'locationCode',
 					queryMode : 'local',
@@ -689,8 +664,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Processing Office',
 					labelWidth : 120,
 					margin : '0 0 0 10',
-					width : '35%',
-					maxWidth : 290,
+					width : 290,
 					valueField : 'officeId',
 					displayField : 'processCenterName',
 					queryMode : 'local',
@@ -709,8 +683,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Office for Invoice',
 					labelWidth : 120,
 					margin : '0 0 0 10',
-					width : '35%',
-					maxWidth : 290,
+					width : 290,
 					valueField : 'officeId',
 					displayField : 'processCenterName',
 					queryMode : 'local',
@@ -733,8 +706,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					selectOnFocus : true,
 					fieldLabel : 'Batch Type',
 					labelWidth : 120,
-					width : '35%',
-					maxWidth : 290,
+					width : 290,
 					valueField : 'batchType',
 					displayField : 'batchTypeDesc',
 					queryMode : 'local',
@@ -757,8 +729,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Project Special Rule',
 					labelWidth : 120,
 					margin : '0 0 0 10',
-					width : '35%',
-					maxWidth : 290,
+					width : 290,
 					valueField : 'lookupId',
 					displayField : 'value',
 					queryMode : 'local',
@@ -784,17 +755,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				items : [{
 					fieldLabel : 'Waive MP',
 					labelWidth : 120,
-					width : '35%',
-					maxWidth : 230,
+					width : 230,
 					hidden : true,
 					reference : 'isWaiveMpCb',
 					name : 'isWaiveMp'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'blank',
-					width : '35%',
 					labelWidth : 120,
-					maxWidth : 230,
+					width : 230,
 					cls : 'displayfieldCls',
 					reference : 'isWaiveDisplayField',
 					labelStyle : 'visibility:hidden;'
@@ -802,16 +771,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Ignore Premium OT',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					reference : 'isIgnorePremiumOTCb',
 					name : 'isIgnorePremiumOT'
 				}, {
 					fieldLabel : "Ignore Producer's Week",
 					labelWidth : 150,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					reference : 'isIgnoreProducersWeekCb',
 					name : 'isIgnoreProducersWeek'
 				}, {
@@ -820,8 +787,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Work Zone',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					valueField : 'workZone',
 					displayField : 'workZoneDescription',
 					queryMode : 'local',
@@ -847,8 +813,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				items : [{
 					fieldLabel : 'Use French Hours',
 					labelWidth : 120,
-					width : '35%',
-					maxWidth : 230,
+					width : 230,
 					reference : 'isUseFrenchHoursCb',
 					name : 'isUseFrenchHours',
 					listeners : {
@@ -858,16 +823,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Allow Walking Meals',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					reference : 'isAllowWalkingMealsCb',
 					name : 'isAllowWalkingMeals'
 				}, {
 					fieldLabel : 'Travel at OT Prem Rate',
 					labelWidth : 150,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					disabled : true,
 					reference : 'isTravelAtOTPremRateCb',
 					name : 'isTravelAtOTPremRate'
@@ -875,8 +838,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Default On-Prod',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					reference : 'isDefaultOnProdCb',
 					name : 'isDefaultOnProd'
 				}]
@@ -888,8 +850,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					xtype : 'datefield',
 					fieldLabel : 'Fr. Hours Day 1',
 					labelWidth : 120,
-					width : '35%',
-					maxWidth : 230,
+					width : 230,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'txtFrenchHoursDay1',
 					name : 'frenchHoursDay1'
@@ -898,8 +859,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Fr. Hours Day 2',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'txtFrenchHoursDay2',
 					name : 'frenchHoursDay2'
@@ -908,8 +868,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Fr. Hours Day 3',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'txtFrenchHoursDay3',
 					name : 'frenchHoursDay3'
@@ -918,8 +877,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Fr. Hours Day 4',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'txtFrenchHoursDay4',
 					name : 'frenchHoursDay4'
@@ -932,8 +890,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					xtype : 'datefield',
 					fieldLabel : 'Fr. Hours Day 5',
 					labelWidth : 120,
-					width : '35%',
-					maxWidth : 230,
+					width : 230,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'txtFrenchHoursDay5',
 					name : 'frenchHoursDay5'
@@ -942,8 +899,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Fr. Hours Day 6',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'txtFrenchHoursDay6',
 					name : 'frenchHoursDay6'
@@ -952,8 +908,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Fr. Hours Day 7',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					format : Helper.getDefaultDateFormat(),
 					reference : 'txtFrenchHoursDay7',
 					name : 'frenchHoursDay7'
@@ -962,8 +917,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'CFWT Exempt',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					inputValue : 1,
 					uncheckedValue : 0,
 					reference : 'cbIsCfwtExempt',
@@ -981,16 +935,14 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				items : [{
 					fieldLabel : 'Suppress Regular Pay',
 					labelWidth : 120,
-					width : '35%',
-					maxWidth : 230,
+					width : 230,
 					reference : 'isSuppressRegPayCb',
 					name : 'isSuppressRegPay'
 				}, {
 					fieldLabel : 'Internal Use Only',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					reference : 'isInternalUseCb',
 					name : 'isInternalUse'
 				}, {
@@ -998,8 +950,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Check Memo',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '43%',
-					maxWidth : 430,
+					width : 430,
 					reference : 'txtcheckMemo',
 					name : 'checkMemo'
 				}]
@@ -1012,8 +963,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					selectOnFocus : true,
 					fieldLabel : 'Client/Production Job Number',
 					labelWidth : 120,
-					width : '40%',
-					maxWidth : 410,
+					width : 410,
 					valueField : 'clientProductionJobNumberId',
 					displayField : 'productionJobNumberDescription',
 					queryMode : 'local',
@@ -1031,8 +981,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Signatory Number',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '25%',
-					maxWidth : 190,
+					width : 190,
 					reference : 'txtSignatoryNumber',
 					name : 'signatoryNumber'
 				}, {
@@ -1048,8 +997,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					fieldLabel : 'Check Period Text (optional)',
 					labelWidth : 100,
 					margin : '0 0 0 10',
-					width : '30%',
-					maxWidth : 210,
+					width : 210,
 					name : 'checkPayPeriodOverride'
 				}]
 			}]

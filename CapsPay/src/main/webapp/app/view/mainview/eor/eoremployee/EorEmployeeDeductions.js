@@ -182,7 +182,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					labelWidth : 150,
 					forceSelection : true,
 					anchor : '30%',
-					maxWidth : 300,
+					width : 300,
 					margin : '5 0 0 0',
 					allowBlank : false,
 					bind : {
@@ -202,7 +202,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					labelWidth : 100,
 					margin : '5 0 0 10',
 					anchor : '40%',
-					maxWidth : 300,
+					width : 280,
 					reference : 'deductionDescriptionDsp',
 					name : 'description'
 				}]
@@ -221,7 +221,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					fieldLabel : 'Effective Date',
 					labelWidth : 150,
 					anchor : '30%',
-					maxWidth : 300,
+					width : 300,
 					format : Helper.getDefaultDateFormat(),
 					value : new Date(),
 					// margin : '0 0 0 10',
@@ -233,7 +233,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hideTrigger : true,
 					margin : '0 0 0 10',
 					anchor : '25%',
-					maxWidth : 200,
+					width : 200,
 					minValue : 1,
 					value : 1,
 					reference : 'deductionPriority',
@@ -255,7 +255,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					labelWidth : 120,
 					margin : '0 0 0 10',
 					anchor : '20%',
-					maxWidth : 150,
+					width : 150,
 					reference : 'rfRestrictToClient',
 					name : 'isRestrictToClient',
 					listeners : {
@@ -290,7 +290,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					forceSelection : true,
 					hidden : true,
 					width : '30%',
-					maxWidth : 300,
+					width : 300,
 					// margin : '5 0 0 0',
 					bind : {
 						store : '{clientTKComboList}'
@@ -308,7 +308,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					reference : 'tk1',
 					labelAlign : 'top',
 					margin : '0 0 0 10',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 20,
 					name : 'tk1Value'
 				}, {
@@ -317,7 +317,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk2',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk2Value'
@@ -327,7 +327,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk3',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk3Value'
@@ -337,7 +337,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk4',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk4Value'
@@ -347,7 +347,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk5',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk5Value'
@@ -357,7 +357,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk6',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk6Value'
@@ -367,7 +367,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk7',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk7Value'
@@ -377,7 +377,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk8',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk8Value'
@@ -387,7 +387,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk9',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk9Value'
@@ -397,7 +397,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hidden : true,
 					reference : 'tk10',
 					labelAlign : 'top',
-					maxWidth : 100,
+					width : 100,
 					maxLength : 15,
 					margin : '0 0 0 5',
 					name : 'tk10Value'
@@ -426,7 +426,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						checked : true,
 						reference : 'rfDeductionActive',
 						// margin : '0 0 0 10',
@@ -444,7 +444,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						forceSelection : true,
 						allowBlank : false,
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						// margin : '0 0 0 20',
 						bind : {
 							store : '{deductionCalcOnList}'
@@ -463,7 +463,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						queryMode : 'local',
 						forceSelection : true,
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						// margin : '0 0 0 20',
 						bind : {
 							store : '{deductionWhentoDeductList}'
@@ -476,7 +476,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						// margin : '0 0 0 10',
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						allowBlank : false,
 						reference : 'nfCapLifetimeAmount',
 						name : 'capLifetimeAmount'
@@ -486,7 +486,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						// margin : '0 0 0 10',
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						allowBlank : false,
 						reference : 'nfCapMonthAmount',
 						name : 'capMonthAmount'
@@ -496,7 +496,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						// margin : '0 0 0 10',
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						name : 'employeeMatchAmount'
 					}, {
 						xtype : 'customtextfield',
@@ -504,7 +504,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						// margin : '0 0 0 10',
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						maxLength : 20,
 						reference : 'bankAccount',
 						name : 'bankAccount'
@@ -530,7 +530,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						forceSelection : true,
 						disabled : true,
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						margin : '0 0 0 10',
 						bind : {
 							store : '{deductionInactiveReasonList}'
@@ -546,7 +546,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						queryMode : 'local',
 						forceSelection : true,
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						margin : '5 0 0 10',
 						bind : {
 							store : '{deductionCalcByList}'
@@ -560,7 +560,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						margin : '5 0 0 10',
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						allowBlank : false,
 						reference : 'nfNetCheckMinimum',
 						name : 'netCheckMinimum'
@@ -571,7 +571,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						margin : '5 0 0 10',
 						allowBlank : false,
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						reference : 'nfCapYtdAmount',
 						name : 'capYtdAmount'
 					}, {
@@ -581,7 +581,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						margin : '5 0 0 10',
 						allowBlank : false,
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						reference : 'nfCapCheckAmount',
 						name : 'capCheckAmount'
 					}, {
@@ -590,7 +590,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						margin : '5 0 0 10',
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						name : 'employeeMatchPercent'
 					}, {
 						xtype : 'customtextfield',
@@ -598,7 +598,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						margin : '5 0 0 10',
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						maxLength : 9,
 						minLength : 9,
 						reference : 'bankRoute',
@@ -626,7 +626,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						margin : '0 0 0 10',
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						reference : 'nfCalculateRate',
 						name : 'calculateRate'
 					}, {
@@ -635,7 +635,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						anchor : '30%',
-						maxWidth : 300,
+						width : 300,
 						reference : 'rfZeroNetCheck',
 						margin : '5 0 0 10',
 						name : 'isZeroNet'
@@ -645,7 +645,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						hideTrigger : true,
 						margin : '5 0 0 10',
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						name : 'capYtdCatchupAmount'
 					}, {
 						xtype : 'customnumberfield',
@@ -654,7 +654,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 						margin : '5 0 0 10',
 						allowBlank : false,
 						anchor : '25%',
-						maxWidth : 250,
+						width : 250,
 						reference : 'nfCapWorkPeriodAmount',
 						name : 'capWorkPeriodAmount'
 					}]
@@ -669,8 +669,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				queryMode : 'local',
 				labelWidth : 150,
 				// forceSelection : true,
-				anchor : '40%',
-				maxWidth : 400,
+				anchor : '25%',
+				width : 250,
 				bind : {
 					store : '{unionList}'
 				},
@@ -688,7 +688,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				labelWidth : 150,
 				// margin : '0 0 0 10',
 				anchor : '20%',
-				maxWidth : 300,
+				width : 300,
 				reference : 'restrictToParent',
 				// margin : '0 0 0 10',
 				name : 'isRestrictToClientParent'
@@ -716,7 +716,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					hideTrigger : true,
 					// margin : '0 0 0 10',
 					anchor : '25%',
-					maxWidth : 250,
+					width : 250,
 					reference : 'txtVendorNumber',
 					name : 'vendorNumber',
 					listeners : {
@@ -738,7 +738,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 					fieldLabel : 'Vendor Name',
 					labelWidth : 150,
 					anchor : '30%',
-					maxWidth : 300,
+					width : 300,
 					margin : '0 0 0 10',
 					reference : 'txtVendorName',
 					name : 'vendorName'
@@ -866,8 +866,5 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDeductions', {
 				}]
 			}]
 		}]
-	}
-
-	]
-
+	}]
 });

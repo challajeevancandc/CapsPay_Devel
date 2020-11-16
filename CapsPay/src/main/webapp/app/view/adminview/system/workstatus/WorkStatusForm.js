@@ -58,8 +58,6 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			xtype : 'checkbox',
 			fieldLabel : 'Hide From External Users',
 			margin : '0 0 0 10',
-			width : '50%',
-			maxWidth : 170,
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isHideFromExternalUsers'
@@ -67,9 +65,8 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 		{
 			xtype : 'checkbox',
 			fieldLabel : 'Show Pension Gross',
-			margin : '0 0 0 11',
-			width : '50%',
-			maxWidth : 150,
+			margin : '0 0 0 20',
+			width : 150,
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isShowPensionGross'
@@ -103,17 +100,13 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			xtype : 'checkbox',
 			fieldLabel : 'Hide From Internal Users',
 			margin : '0 0 0 10',
-			width : '50%',
-			maxWidth : 170,
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isHideFromInternalUsers'
 		},{
 			xtype : 'checkbox',
 			fieldLabel : 'Show Pension Units',
-			margin : '0 0 0 11',
-			width : '50%',
-			maxWidth : 150,
+			margin : '0 0 0 20',
 			maxLength : 100,
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -135,7 +128,7 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			allowBlank : false,
-			maxWidth : 200,
+			width : 200,
 			maxLength : 4,
 			name : 'workStatusOrder'
 		}, {
@@ -147,13 +140,11 @@ Ext.define('CapsPay.view.adminview.system.workstatus.WorkStatusForm', {
 			xtype : 'displayfield',
 			fieldLabel : 'Blank',
 			maxWidth : 300,
-			margin : '0 0 0 10',
 			labelStyle : 'visibility : hidden ;'
 		}, {	
 			xtype : 'checkbox',
 			fieldLabel : 'Disallow In/Out Times',
-			margin : '0 0 0 20',
-			maxWidth : 200,
+			margin : '0 0 0 25',
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isDisallowInOutTimes'
