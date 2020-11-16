@@ -214,87 +214,107 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeForm', 
 				hidden : true,
 				reference : 'contractUnoinScheduleCmbDspField'
 			}]
-		}, {
+		},
+		{
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',
 			items : [{
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Hire Location',
-				labelWidth : 130,
-				// margin : '0 0 0 10',
-				width : '35%',
-				maxWidth : 200,
-				bind : {
-					store : '{hireLocationComboList}'
-				},
-				listConfig : {
-					minWidth : 300
-				},
-				queryMode : 'local',
-				valueField : 'hireLocationId',
-				displayField : 'hireLocationName',
-				reference : 'hireLocationNameCmb',
-				name : 'hireLocationId'/*
-										 * , listeners : { change : 'onHireLocationSelect' }
-										 */
-			},
-			/*
-			 * { xtype : 'combo', selectOnFocus : true, allowBlank : false, fieldLabel : 'AM Dept', labelWidth : 130, margin : '0 0 0 10', width : '35%', maxWidth : 130, valueField : 'lookupId', displayField : 'value', queryMode : 'local', bind : { store : '{amDepartmentList}' }, reference :
-			 * 'amDepartmentCmb', name : 'departmentId' },
-			 */
-			{
-				xtype : 'customtextfield',
-				fieldLabel : 'Card Number',
-				labelWidth : 130,
-				margin : '0 0 0 10',
-				width : '35%',
-				maxWidth : 170,
-				maxLength : 45,
-				hidden : true,
-				reference : 'txtCardNumber',
-				name : 'cardNumber'
-			}]
-		}, {
-			xtype : 'fieldcontainer',
-			anchor : '100%',
-			layout : 'hbox',
-			cls : 'projEmpCb',
-			margin : '0 0 3 0',
-			defaults : {
-				xtype : 'checkbox',
-				inputValue : 1,
-				uncheckedValue : 0
-			},
-			items : [{
+				xtype : 'fieldcontainer',
+				layout : 'vbox',
+				items : [{
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : 'hbox',
+					items : [{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Hire Location',
+						labelWidth : 130,
+						// margin : '0 0 0 10',
+						width : '35%',
+						maxWidth : 200,
+						bind : {
+							store : '{hireLocationComboList}'
+						},
+						listConfig : {
+							minWidth : 300
+						},
+						queryMode : 'local',
+						valueField : 'hireLocationId',
+						displayField : 'hireLocationName',
+						reference : 'hireLocationNameCmb',
+						name : 'hireLocationId'/*
+						 * , listeners : { change : 'onHireLocationSelect' }
+						 */
+					},
+					/*
+					 * { xtype : 'combo', selectOnFocus : true, allowBlank : false, fieldLabel : 'AM Dept', labelWidth : 130, margin : '0 0 0 10', width : '35%', maxWidth : 130, valueField : 'lookupId', displayField : 'value', queryMode : 'local', bind : { store : '{amDepartmentList}' }, reference :
+					 * 'amDepartmentCmb', name : 'departmentId' },
+					 */
+					{
+						xtype : 'customtextfield',
+						fieldLabel : 'Card Number',
+						labelWidth : 130,
+						margin : '0 0 0 10',
+						width : '35%',
+						maxWidth : 170,
+						maxLength : 45,
+						hidden : true,
+						reference : 'txtCardNumber',
+						name : 'cardNumber'
+					}]
+				}, {
+					xtype : 'fieldcontainer',
+					anchor : '100%',
+					layout : 'hbox',
+					cls : 'projEmpCb',
+					margin : '0 0 3 0',
+					defaults : {
+						xtype : 'checkbox',
+						inputValue : 1,
+						uncheckedValue : 0
+					},
+					items : [{
 
-				fieldLabel : 'On Producer Week',
-				labelWidth : 100,
-				reference : 'cbOnProducerWeek',
-				name : 'isOnProducerWeek'
+						fieldLabel : 'On Producer Week',
+						labelWidth : 100,
+						reference : 'cbOnProducerWeek',
+						name : 'isOnProducerWeek'
+					}, {
+						fieldLabel : 'Overtime Exempt',
+						labelWidth : 100,
+						margin : '0 0 0 10',
+						reference : 'cbOvertimeExempt',
+						name : 'isOvertimeExempt'
+					}, {
+						fieldLabel : 'Allow Pay Below Scale',
+						labelWidth : 130,
+						margin : '0 0 0 10',
+						reference : 'cbAllowPayBelowScale',
+						name : 'isAllowPayBelowScale'
+					}, {
+						fieldLabel : 'Pay Exp. on Sep. Check',
+						labelWidth : 130,
+						margin : '0 0 0 10',
+						name : 'isPayExpenseSepCheck'
+					}, {
+						fieldLabel : 'Active',
+						margin : '0 0 0 10',
+						checked : true,
+						name : 'isActive'
+					}]
+				} 
+				]
 			}, {
-				fieldLabel : 'Overtime Exempt',
-				labelWidth : 100,
-				margin : '0 0 0 10',
-				reference : 'cbOvertimeExempt',
-				name : 'isOvertimeExempt'
-			}, {
-				fieldLabel : 'Allow Pay Below Scale',
-				labelWidth : 130,
-				margin : '0 0 0 10',
-				reference : 'cbAllowPayBelowScale',
-				name : 'isAllowPayBelowScale'
-			}, {
-				fieldLabel : 'Pay Exp. on Sep. Check',
-				labelWidth : 130,
-				margin : '0 0 0 10',
-				name : 'isPayExpenseSepCheck'
-			}, {
-				fieldLabel : 'Active',
-				margin : '0 0 0 10',
-				checked : true,
-				name : 'isActive'
+				xtype : 'textareafield',
+				fieldLabel: 'Notes',
+				width : 350,
+				maxLength : 500,
+				margin : '0 0 0 15',
+				vtype : 'alphaNemericWithSpecialChar',
+				name : 'notes',
+				reference : 'projectEmployeeNotes'
 			}]
 		}]
 	}, {

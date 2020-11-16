@@ -101,8 +101,8 @@ public class ProjectEmployeeDto implements Serializable {
 	private Integer isContractActive = 0;
 	private Integer isApplyProducersWeek;
 	private int eorId;
-	
 	private List<ProjectEmployeeOccupationDto> projectEmployeeOccupationDtoList;
+	private String notes;
 	
 	public Integer getProjectEmployeeId() {
 		return projectEmployeeId;
@@ -822,6 +822,14 @@ public class ProjectEmployeeDto implements Serializable {
 
 	public void setIsApplyProducersWeek(Integer isApplyProducersWeek) {
 		this.isApplyProducersWeek = isApplyProducersWeek;
+	}
+
+	public String getNotes() {
+		return notes;
+	}
+
+	public void setNotes(String notes) {
+		this.notes = notes;
 	}
 
 }
