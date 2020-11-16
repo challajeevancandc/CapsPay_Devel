@@ -21,9 +21,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 	},
 	defaults : {
 		labelWidth : 130,
-		anchor : '100%'/*
-						 * , maxWidth : 700
-						 */
+		anchor : '100%'
 	},
 	items : [{
 		xtype : 'form',
@@ -31,9 +29,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 		reference : 'changeOfDayInfoForm',
 		defaults : {
 			labelWidth : 130,
-			anchor : '100%'/*
-							 * , maxWidth : 700
-							 */
+			anchor : '100%'
 		},
 		items : [
 		/* hidden field is used to save the form */
@@ -68,10 +64,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			uncheckedValue : 0,
 			name : 'isActive'
 		}]
-
-	}
-
-	, {
+	}, {
 		xtype : 'form',
 		border : false,
 		reference : 'detailForm',
@@ -92,8 +85,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			items : [{
 				xtype : 'datefield',
 				allowBlank : false,
-				/* width : '15%', */
-				maxWidth : 100,
+				width : 100,
 				padding : '0 0 0 0',
 				// value : new Date(),
 				format : Helper.getDefaultDateFormat(),
@@ -102,8 +94,7 @@ Ext.define('CapsPay.view.adminview.rules.changeofday.ChangeOfDayForm', {
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
-				/* width : '15%', */
-				maxWidth : 100,
+				width : 100,
 				valueField : 'effectiveDate',
 				displayField : 'effectiveDate',
 				reference : 'effectiveDateList',

@@ -638,7 +638,6 @@ Ext.define('CapsPay.view.adminview.setup.contractunionschedules.ContractUnionSch
 			width : '20%',
 			margin : '0 0 0 10',
 			fieldLabel : 'Show Daily Rate',
-			width : '20%',
 			name : 'isShowDailyRate'
 		}]
 	}, {

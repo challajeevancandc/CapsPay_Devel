@@ -33,31 +33,26 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 		},
 		bodyPadding : '5 0 0 5',
 		items : [{
-			columnWidth : 0.60,
-			maxWidth : 650,
 			layout : {
-				type : 'vbox',
+				type : 'hbox',
 				align : 'stretch'
 			},
 			xtype : 'container',
-			layout : 'column',
 			items : [{
-				columnWidth : 0.60,
 				xtype : 'container',
 				layout : {
-					type : 'vbox',
-					align : 'stretch'
+					type : 'vbox'
 				},
 				items : [{
 					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Client',
-					width : '100%',
 					valueField : 'clientId',
 					displayField : 'clientName',
 					queryMode : 'local',
 					itemId : 'clientCombo',
 					reference : 'clientCombo',
+					width : 350,
 					listConfig : {
 						minWidth : 200
 					},
@@ -73,11 +68,11 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				}, {
 					xtype : 'combo',
 					fieldLabel : 'Project',
-					width : '100%',
 					valueField : 'projectId',
 					displayField : 'projectName',
 					queryMode : 'local',
 					reference : 'projectCombo',
+					width : 350,
 					listConfig : {
 						minWidth : 200
 					},
@@ -96,8 +91,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					mouseWheelEnabled : false,
 					vtype : 'number',
 					reference : 'invoiceNumber',
-					width : '100%',
-					maxWidth : 220,
+					width : 220,
 					name : 'invoiceNumber',
 					listeners : {
 						specialkey : 'onEnterClick'
@@ -105,36 +99,31 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				}, {
 					xtype : 'numberfield',
 					fieldLabel : 'Batch #',
-					width : '100%',
 					hideTrigger : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
 					reference : 'batch',
 					vtype : 'number',
-					maxWidth : 220,
+					width : 220,
 					name : 'batchId',
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
 				}]
-
 			}, {
-				columnWidth : 0.40,
 				xtype : 'container',
 				margin : '0 0 0 10',
 				layout : {
-					type : 'vbox',
-					align : 'stretch'
+					type : 'vbox'
 				},
 				items : [{
 					xtype : 'combo',
 					fieldLabel : 'Office',
-					width : '100%',
 					valueField : 'officeId',
 					displayField : 'processCenterName',
 					queryMode : 'local',
 					reference : 'batchInquiryOfficeCombo',
-					maxWidth : 250,
+					width : 250,
 					listConfig : {
 						minWidth : 200
 					},
@@ -148,8 +137,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				}, {
 					xtype : 'combo',
 					fieldLabel : 'Job Status',
-					width : '100%',
-					maxWidth : 250,
+					width : 250,
 					valueField : 'batchStatus',
 					displayField : 'batchStatusDescription',
 					reference : 'batchStatusCmb',
@@ -168,13 +156,12 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 
 			}]
 		}, {
-			columnWidth : 0.40,
+			xtype : 'container',
 			margin : '0 0 0 10',
 			layout : {
 				type : 'vbox',
 				align : 'stretch'
-			},
-			xtype : 'container',
+			},			
 			items : [{
 				xtype : 'fieldcontainer',
 				fieldLabel : 'Invoice',
@@ -203,7 +190,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 						disabled : '{cbInvoice.checked}'
 					},
 					disabled : true,
-					maxWidth : 100,
+					width : 100,
 					padding : '0 0 0 5',
 					fieldLabel : 'From',
 					labelSeparator : '',
@@ -220,7 +207,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 						disabled : '{cbInvoice.checked}'
 					},
 					disabled : true,
-					maxWidth : 100,
+					width : 100,
 					fieldLabel : 'To',
 					labelAlign : 'top',
 					labelSeparator : '',
@@ -259,7 +246,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 						disabled : '{cbBatchCreated.checked}'
 					},
 					disabled : true,
-					maxWidth : 100,
+					width : 100,
 					padding : '0 0 0 5',
 					labelSeparator : '',
 					labelAlign : 'top',
@@ -274,7 +261,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					bind : {
 						disabled : '{cbBatchCreated.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					labelAlign : 'top',
 					labelSeparator : '',
 					disabled : true,
@@ -309,7 +296,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					bind : {
 						disabled : '{cbDue.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					padding : '0 0 0 5',
@@ -323,7 +310,7 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 					bind : {
 						disabled : '{cbDue.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					padding : '0 0 0 10',
@@ -335,7 +322,6 @@ Ext.define('CapsPay.view.mainview.inquiry.batch.Batch', {
 				}]
 			}]
 		}]
-
 	}, {
 		xtype : 'customgrid',
 		enableGridFilter : false,

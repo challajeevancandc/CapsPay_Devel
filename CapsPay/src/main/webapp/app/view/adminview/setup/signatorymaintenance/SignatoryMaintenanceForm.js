@@ -70,19 +70,19 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		},
 		items : [{
 			fieldLabel : 'City',
-			maxWidth : 250,
+			width : 250,
 			labelWidth : 100,
 			name : 'city'
 		}, {
 			fieldLabel : 'State',
-			maxWidth : 120,
+			width : 120,
 			labelWidth : 35,
 			margin : '0 0 0 20',
 			reference : 'txtState',
 			name : 'state'
 		}, {
 			fieldLabel : 'Zip',
-			maxWidth : 130,
+			width : 130,
 			labelWidth : 30,
 			margin : '0 0 0 20',
 			maxLength : 10,
@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		items : [{
 			xtype : 'numberfield',
 			fieldLabel : 'Phone',
-			maxWidth : 210,
+			width : 210,
 			labelWidth : 100,
 			hideTrigger : true,
 			keyNavEnabled : false,
@@ -120,7 +120,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Phone 2',
-			maxWidth : 160,
+			width : 160,
 			margin : '0 0 0 20',
 			labelWidth : 55,
 			hideTrigger : true,
@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.adminview.setup.signatorymaintenance.SignatoryMaintenan
 		}, {
 			xtype : 'numberfield',
 			fieldLabel : 'Fax',
-			maxWidth : 130,
+			width : 130,
 			labelWidth : 30,
 			margin : '0 0 0 20',
 			hideTrigger : true,

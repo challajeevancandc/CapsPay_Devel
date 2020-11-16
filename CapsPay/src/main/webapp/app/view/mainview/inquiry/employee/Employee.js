@@ -297,7 +297,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 				items : [ {
 					xtype : 'customtextfield',
 					fieldLabel : 'Check #',
-					maxWidth : 250,
+					width : 250,
 					labelWidth : 120,
 					reference : 'checkNum',
 					name : 'checkNumber'/*,
@@ -308,7 +308,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					xtype : 'combo',
 					fieldLabel : 'Consolidated By',
 					margin : '0 0 0 10',
-					maxWidth : 200,
+					width : 200,
 					valueField : 'consolidateBy',
 					displayField : 'consolidateByDescription',
 					reference : 'consolidateByCmb',
@@ -350,7 +350,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 						disabled : '{cbWorkStartDate.checked}'
 					},
 					disabled : true,
-					maxWidth : 100,
+					width : 100,
 					padding : '0 0 0 5',
 					fieldLabel : 'From',
 					labelSeparator : '',
@@ -363,7 +363,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					bind : {
 						disabled : '{cbWorkStartDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					fieldLabel : 'To',
 					labelAlign : 'top',
 					labelSeparator : '',
@@ -396,7 +396,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					bind : {
 						disabled : '{cbCheckDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					padding : '0 0 0 5',
@@ -407,7 +407,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					bind : {
 						disabled : '{cbCheckDate.checked}'
 					},
-					maxWidth : 100,
+					width : 100,
 					disabled : true,
 					format : Helper.getDefaultDateFormat(),
 					padding : '0 0 0 10',

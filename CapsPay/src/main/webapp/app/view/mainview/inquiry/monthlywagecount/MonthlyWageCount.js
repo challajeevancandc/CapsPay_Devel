@@ -65,7 +65,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 							disabled : '{cbWorkDate.checked}'
 						},
 						disabled : true,
-						maxWidth : 110,
+						width : 110,
 						padding : '0 0 0 10',
 						fieldLabel : 'From',
 						cls : 'tbLblCls',
@@ -79,7 +79,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 						bind : {
 							disabled : '{cbWorkDate.checked}'
 						},
-						maxWidth : 110,
+						width : 110,
 						fieldLabel : 'To',
 						labelAlign : 'top',
 						cls : 'tbLblCls',
@@ -113,7 +113,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 						bind : {
 							disabled : '{cbCheckDate.checked}'
 						},
-						maxWidth : 110,
+						width : 110,
 						disabled : true,
 						format : Helper.getDefaultDateFormat(),
 						padding : '0 0 0 10',
@@ -124,7 +124,7 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 						bind : {
 							disabled : '{cbCheckDate.checked}'
 						},
-						maxWidth : 110,
+						width : 110,
 						disabled : true,
 						format : Helper.getDefaultDateFormat(),
 						padding : '0 0 0 10',
@@ -197,7 +197,4 @@ Ext.define('CapsPay.view.mainview.inquiry.monthlywagecount.MonthlyWageCount', {
 		flex : 1,
 		split : true
 	}]
-/*
- * , listeners : { afterrender : 'fetchMonthlyWageCountList' }
- */
 });

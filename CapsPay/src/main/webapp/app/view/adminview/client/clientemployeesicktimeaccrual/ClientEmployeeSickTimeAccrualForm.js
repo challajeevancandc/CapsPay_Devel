@@ -36,7 +36,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 	{
 		xtype : 'container',
 		layout : 'column',
-		items : [ {
+		items : [{
 			xtype : 'hiddenfield',
 			fieldLabel : 'EorEmployee Id',
 			name : 'eorEmployeeId',
@@ -45,7 +45,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 		}, {
 			xtype : 'customtextfield',
 			fieldLabel : 'SSN',
-			maxWidth : 224,
+			width : 224,
 			labelWidth : 120,
 			allowBlank : false,
 			name : 'ssn',
@@ -68,7 +68,7 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			xtype : 'displayfield',
 			fieldLabel : 'Employee Name',
 			fieldCls : 'displayfield-crew',
-			maxWidth : 500,
+			width : 500,
 			labelWidth : 120,
 			margin : '0 0 0 10',
 			reference : 'txtEmployeeName'
@@ -92,17 +92,17 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			fieldLabel : 'Corp Name',
 			reference : 'txtCorpName',
 			name : 'corporationName'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		margin : '5 0 0 0',
-		items : [ {
+		items : [{
 			xtype : 'combo',
 			selectOnFocus : true,
 			fieldLabel : 'Sick Time Accrual',
 			labelWidth : 120,
-			maxWidth : 250,
+			width : 250,
 			name : 'sickTimeAccrualRuleId',
 			bind : {
 				store : '{sickTimeAccrualRulesComboList}'
@@ -123,23 +123,23 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			keyNavEnabled : false,
 			mouseWheelEnabled : false,
 			allowDecimals : false,
-			maxWidth : 250,
+			width : 250,
 			labelWidth : 120,
 			maxLength : 4,
 			margin : '0 0 0 10',
 			name : 'frontLoadHours'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		margin : '5 0 0 0',
-		items : [ {
+		items : [{
 			xtype : 'customnumberfield',
 			fieldLabel : 'Max Accrual Per Year',
 			labelWidth : 120,
 			maxLength : 4,
 			minValue : 0, // prevents negative numbers
-			maxWidth : 250,
+			width : 250,
 			allowBlank : false,
 			decimalPrecision : 0,
 			name : 'maximumAccrualPerYear'
@@ -149,20 +149,20 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			margin : '0 0 0 10',
 			minValue : 0,
 			decimalPrecision : 0,
-			maxWidth : 250,
+			width : 250,
 			labelWidth : 120,
 			maxLength : 4,
 			name : 'availableBalanceCap'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		margin : '5 0 0 0',
-		items : [ {
+		items : [{
 			xtype : 'checkbox',
 			fieldLabel : 'Apply Sick Time',
 			labelWidth : 120,
-			minWidth : 250,
+			width : 250,
 			checked : true,
 			inputValue : 1,
 			uncheckedValue : 0,
@@ -172,16 +172,16 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			margin : '0 0 0 10',
 			fieldLabel : 'Force Eligibility',
 			labelWidth : 120,
-			minWidth : 250,
+			width : 250,
 			inputValue : 1,
 			uncheckedValue : 0,
 			name : 'isForceEligibility'
-		} ]
+		}]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',
 		padding : '5 5 0 0',
-		items : [ {
+		items : [{
 			xtype : 'displayfield',
 			labelWidth : 120,
 			fieldLabel : 'Last updated By'
@@ -198,6 +198,6 @@ Ext.define('CapsPay.view.adminview.client.clientemployeesicktimeaccrual.ClientEm
 			xtype : 'displayfield',
 			margin : '0 0 0 10',
 			name : 'updateDatetime'
-		} ]
-	} ]
+		}]
+	}]
 });

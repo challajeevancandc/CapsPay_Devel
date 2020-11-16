@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.adminview.client.clientbillingsui.ClientBillingSui', {
 			width : '60%',
 			labelSeparator : '',
 			labelWidth : 50,
-			maxWidth : 200,
+			width : 200,
 			editable : true,
 			minLength : 4,
 			maxLength : 4,

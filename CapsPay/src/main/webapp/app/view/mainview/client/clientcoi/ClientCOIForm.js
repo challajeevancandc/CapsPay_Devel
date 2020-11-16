@@ -63,14 +63,14 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 					fieldLabel : 'Start Date',
 					labelAlign : 'top',
 					reference : 'glExpirationStartDateField',
-					maxWidth : 100,
+					width : 100,
 					format : Helper.getDefaultDateFormat(),
 					name : 'glExpirationStartDate'
 				}, {
 					fieldLabel : 'End Date',
 					labelAlign : 'top',
 					reference : 'glExpirationEndDateField',
-					maxWidth : 100,
+					width : 100,
 					format : Helper.getDefaultDateFormat(),
 					name : 'glExpirationEndDate'
 				}]
@@ -90,12 +90,12 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 					fieldLabel : 'Auto Expiration Date'
 				}, {
 					reference : 'autoExpirationStartDateField',
-					maxWidth : 100,
+					width : 100,
 					format : Helper.getDefaultDateFormat(),
 					name : 'autoExpirationStartDate'
 				}, {
 					reference : 'autoExpirationEndDateField',
-					maxWidth : 100,
+					width : 100,
 					format : Helper.getDefaultDateFormat(),
 					name : 'autoExpirationEndDate'
 				}]
@@ -115,12 +115,12 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 					fieldLabel : 'Umbrella Expiration Date'
 				}, {
 					reference : 'umbrellaExpirationStartDateField',
-					maxWidth : 100,
+					width : 100,
 					format : Helper.getDefaultDateFormat(),
 					name : 'umbrellaExpirationStartDate'
 				}, {
 					reference : 'umbrellaExpirationEndDateField',
-					maxWidth : 100,
+					width : 100,
 					format : Helper.getDefaultDateFormat(),
 					name : 'umbrellaExpirationEndDate'
 				}]

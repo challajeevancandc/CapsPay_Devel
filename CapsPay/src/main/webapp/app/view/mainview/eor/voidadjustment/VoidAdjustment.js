@@ -298,7 +298,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					format : Helper.getDefaultDateFormat(),
 					margin : '0 0 0 10',
 					name : 'payDateTo',
-					maxWidth : 120
+					width : 120
 				}]
 			}]
 		}]
@@ -668,7 +668,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					items : [{
 						xtype : 'textfield',
 						fieldLabel : '',
-						maxWidth : 100,
+						width : 100,
 						name : 'targetssn',
 						reference : 'txtTargetssn',
 						maskType : 'ssn',
@@ -680,8 +680,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 						xtype : 'hiddenfield',
 						margin : '0 0 0 10',
 						reference : 'txtTargetEorEmployeeId',
-						width : '100%',
-						maxWidth : 100,
+						width : 100,
 						name : 'targetEorEmployeeId'
 					}, {
 						xtype : 'button',

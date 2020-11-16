@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicebalance.InvoiceBalance', {
 				reference : 'invoiceNumber',
 				minValue : 0,
 				labelWidth : 80,
-				maxWidth : 200,
+				width : 200,
 				hideTrigger : true,
 				keyNavEnabled : false,
 				mouseWheelEnabled : false,

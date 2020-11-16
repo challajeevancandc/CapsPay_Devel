@@ -98,7 +98,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			items : [{
 				xtype : 'textfield',
 				fieldLabel : 'Bank Account',
-				minWidth : 295,
+				width : 295,
 				maxLength : 20,
 				allowBlank : false,
 				name : 'bankAccount',
@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Limit Amount',
-				maxWidth : 300,
+				width : 295,
 				reference : 'limitAmount',
 				name : 'limitAmount'
 			}]
@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				displayField : 'accTypeDesc',
 				queryMode : 'local',
 				forceSelection : true,
-				maxWidth : 220,
+				width : 220,
 				margin : '0 0 0 10',
 				bind : {
 					store : '{accountTypeList}'
@@ -159,12 +159,12 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				style : 'visibility : hidden',
 				submitValue : false,
 				margin : '0 0 0 10',
-				minWidth : 300
+				width : 300
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Prenote Status Date',
 				labelWidth : 130,
-				minWidth : 300,
+				width : 300,
 				margin : '5 0 0 10',
 				name : 'preNoteStatusDate'
 			}]

@@ -188,7 +188,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.AdjustBillingForm', {
 						xtype : 'textfield',
 						name : 'clientProductionJobNumber',
 						reference : 'txtclientProductionJobNumber',
-						maxWidth : 130,
+						width : 130,
 						listeners : {
 							change : 'onclientProductionJobNumberChange',
 							specialkey : 'onclientProductionJobNumberEnterClick'
