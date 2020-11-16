@@ -5174,6 +5174,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'OTHER_INCOME':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
+				case 'ANNUAL_WAGES':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
 
 				case 'EXEMPT':
 					fields = me.createRadioField(paramsList[i], i);

@@ -121,3 +121,43 @@ VALUES ( '39-000-0000-JEDD-130',        -- Tax_Type - varchar(50)
          15201          -- Updated_By - int
     )
 END;
+
+
+IF NOT EXISTS (SELECT 1
+               FROM   CapsPay.Symmetry_Taxes_State_Parms
+               WHERE  stateabbrev = 'GA'
+                      AND stateno = '13'
+                      AND internalparmname = 'ANNUAL_WAGES')
+  BEGIN
+      INSERT [CapsPay].[Symmetry_Taxes_State_Parms]
+             ([stateabbrev],
+              [stateno],
+              [description],
+              [internalparmname],
+              [regex],
+              [regextype],
+              [internaluseonly],
+              [regexdescription],
+              [certificatelineno],
+              [taxactivationdate],
+              [taxterminationdate],
+              [listvalues],
+              [defaultvalue],
+              [sortorder],
+              [helptext])
+      VALUES (N'GA',
+              N'13',
+              N'Total annual wages',
+              N'ANNUAL_WAGES',
+              N'^([0-9]+([.][0-9]{0,2})?)$',
+              1,
+              0,
+              N'The total annual wages',
+              N'',
+              CAST(N'2020-01-01' AS DATE),
+              CAST(N'9999-12-31' AS DATE),
+              NULL,
+              N'0',
+              99,
+              N'The total annual wage amount paid to employee. It is used to calculate supplemental rate')
+  END;
