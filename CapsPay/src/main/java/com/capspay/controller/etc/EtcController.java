@@ -16,6 +16,8 @@ import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.codec.binary.Base64;
+import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -463,11 +465,9 @@ public class EtcController extends ErrorHandlingController {
 	
 	// generates byte array for the file.
 	private byte[] getBytesFromFile(File reportFile) throws Exception {
-		byte[] b = new byte[(int) reportFile.length()];
 		try {
-			FileInputStream fileInputStream = new FileInputStream(reportFile);
-			fileInputStream.read(b);
-			fileInputStream.close();
+			byte[] b = FileUtils.readFileToByteArray(reportFile);
+			return b;
 		} catch (FileNotFoundException e) {
 			e.printStackTrace();
 			throw e;
@@ -475,7 +475,7 @@ public class EtcController extends ErrorHandlingController {
 			e1.printStackTrace();
 			throw e1;
 		}
-		return b;
+		
 	}
 	
 }
