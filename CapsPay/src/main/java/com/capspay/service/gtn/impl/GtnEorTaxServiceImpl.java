@@ -129,7 +129,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData.setEmployeeType(grossRow.getEmployeeType());
 					gtnData.setEmployeeTypeId(grossRow.getEmployeeTypeId());
 					
-					gtnData.setIsCfwExempt(grossRow.getIsCfwExempt());
+					gtnData.setIsCfwtExempt(grossRow.getIsCfwtExempt());
 					
 					gtnData.setIsExemptFwt(grossRow.getIsExemptFwt());
 					gtnData.setIsExemptFica(grossRow.getIsExemptFica());

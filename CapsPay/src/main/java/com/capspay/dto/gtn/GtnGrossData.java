@@ -35,7 +35,7 @@ public class GtnGrossData implements Serializable {
 	// Employee Federal Withholding Certificate Info
 	private Long eorEmployeeW4FedId = null;
 	private int isExemptW4Fwt;
-	private int isCfwExempt;
+	private int isCfwtExempt;
 	private int isExemptW4FwtExpired;
 	private String exemptW4FwtExpiry;
 	private FederalFilingStatus filingStatus = FederalFilingStatus.MARRIED;
@@ -438,12 +438,12 @@ public class GtnGrossData implements Serializable {
 		this.isExemptW4Fwt = isExemptW4Fwt;
 	}
 
-	public int getIsCfwExempt() {
-		return isCfwExempt;
+	public int getIsCfwtExempt() {
+		return isCfwtExempt;
 	}
 
-	public void setIsCfwExempt(int isCfwExempt) {
-		this.isCfwExempt = isCfwExempt;
+	public void setIsCfwtExempt(int isCfwtExempt) {
+		this.isCfwtExempt = isCfwtExempt;
 	}
 
 	public int getIsExemptW4FwtExpired() {

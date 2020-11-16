@@ -115,7 +115,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setSsn(grossRow.getSsn());
 					gtnData.setEmployeeType(grossRow.getEmployeeType());
 					gtnData.setEmployeeTypeId(grossRow.getEmployeeTypeId());
-					gtnData.setIsCfwExempt(grossRow.getIsCfwExempt());
+					gtnData.setIsCfwtExempt(grossRow.getIsCfwtExempt());
 					gtnData.setIsExemptFwt(grossRow.getIsExemptFwt());
 					gtnData.setIsExemptFica(grossRow.getIsExemptFica());
 					gtnData.setIsExemptFicaEmployer(grossRow.getIsExemptFica());
