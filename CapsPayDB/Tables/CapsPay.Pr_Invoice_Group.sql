@@ -58,7 +58,12 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [First_CBEA_Uploaded_On] [datetime] NULL,
 [Client_Batch_Entry_File_Reference_Id] VARCHAR(200) DEFAULT NULL,
 [First_Pre_Invoice_Uploaded_On] [datetime] NULL,
-[Cost_Code_File_Reference_Id] VARCHAR(200) DEFAULT NULL
+[Cost_Code_File_Reference_Id] VARCHAR(200) DEFAULT NULL,
+[Pre_Invoice_File_Reference_Id] VARCHAR(200) DEFAULT NULL,
+[Pre_Invoice_File_Version_Id] VARCHAR(200) DEFAULT NULL,
+[Invoice_File_Version_Id] VARCHAR(200) DEFAULT NULL,
+[Cl_Batch_Entry_File_Version_Id] VARCHAR(200) DEFAULT NULL,
+[Cost_Code_File_Version_Id] VARCHAR(200) DEFAULT NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON

@@ -1299,19 +1299,28 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		exportReportController.parentViewController = me;
 	},
 	
-	onUploadCBEABtnClick : function(btn) {
+	onUploadReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var type = btn.reference;
+		if(type == 'btnUploadPreInvoice'){
+			type = 'PreInvoice';
+		}else if(type == 'btnUploadInvoice'){
+			type = 'Invoice';
+		}else{
+			type = 'ClientBEA'
+		}
 		Helper.showProgressWin('Uploading...', 'Please wait...');
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
-			eorId          : eorId
+			eorId          : eorId,
+			type		   : type
 		};
-		me.uploadClientBEA('gtnController/uploadClientBEA', paramsObject);
+		me.uploadFile('gtnController/uploadFile', paramsObject);
 	},
 
-	uploadClientBEA : function(serviceUrl, paramsObject) {
+	uploadFile : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({
 			url : serviceUrl,
@@ -1337,43 +1346,4 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			}
 		});
 	},
-	
-	onUploadPreInvoiceBtnClick : function(btn) {
-		var me = this;
-		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		Helper.showProgressWin('Uploading...', 'Please wait...');
-		var paramsObject = {
-			invoiceGroupId : selectedRecord.invoiceGroupId,
-			eorId          : eorId
-		};
-		me.uploadClientBEA('gtnController/uploadPreInvoice', paramsObject);
-	},
-
-	uploadPreInvoice : function(serviceUrl, paramsObject) {
-		var me = this;
-		Ext.Ajax.request({
-			url : serviceUrl,
-			timeout : 6000000,
-			method : 'POST',
-			params : paramsObject,
-			success : function(response) {
-				try {
-					Ext.MessageBox.hide();
-		   			Ext.Msg.alert('Message', 'File uploaded successfuly');
-				} catch (ex) {
-					// Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					if (ex.Message) {
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-					}
-				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
-	},	
 });

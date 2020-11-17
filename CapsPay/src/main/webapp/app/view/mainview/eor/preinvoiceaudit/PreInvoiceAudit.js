@@ -444,7 +444,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				xtype : 'button',
 				text : 'Upload Pre-Invoice',
 				reference : 'btnUploadPreInvoice',
-				handler : 'onUploadPreInvoiceBtnClick'
+				handler : 'onUploadReportBtnClick'
 			}, {
 				xtype : 'button',
 				text : 'Batch Entry Audit',
@@ -461,7 +461,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				xtype : 'button',
 				text : 'Upload CBEA',
 				reference : 'btnUploadCBEA',
-				handler : 'onUploadCBEABtnClick'
+				handler : 'onUploadReportBtnClick'
 			},{
 				xtype : 'button',
 				text : 'Finalize',

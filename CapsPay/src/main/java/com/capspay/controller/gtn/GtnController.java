@@ -26,7 +26,6 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,11 +36,9 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.quartz.schedule.UploadAPIService;
-import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.batch.TimecardService;
-import com.capspay.service.eor.ClientBEAPacketService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -84,9 +81,6 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	InvoicePacketService invoicePacketService;
-	
-	@Autowired
-	ClientBEAPacketService clientBEAPacketService;
 	
 	@Autowired
 	PreInvoicePacketService preInvoicePacketService;
@@ -600,36 +594,26 @@ public class GtnController  extends ErrorHandlingController {
 		return preInvoice;
 	}
 	
-	@RequestMapping(value = "/gtnController/uploadClientBEA", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/gtnController/uploadFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object uploadClientBEA(Integer invoiceGroupId,Integer eorId) throws Exception {
-		logger.info("InvoiceController -> uploadClientBEA");
+	String uploadFile(Integer invoiceGroupId,Integer eorId,String type) throws Exception {
+		logger.info("InvoiceController -> uploadFile");
 		if(invoiceGroupId == null) {
 			throw new Exception("Invalid request");
 		}	
-		try {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, "", "");
-				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					clientBEAPacketService.processClientBEAPacket(preInvoiceAuditDtos.get(0), null, null);
-				}
-		} catch (Exception e) {
-			throw new Exception("Error while uploading file");
-		}
-		return "{'success': true, 'msg': 'File uploaded successfully'}";
-	}
-	
-	@RequestMapping(value = "/gtnController/uploadPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Object uploadPreInvoice(Integer invoiceGroupId,Integer eorId) throws Exception {
-		logger.info("InvoiceController -> uploadPreInvoice");
-		if(invoiceGroupId == null) {
-			throw new Exception("Invalid request");
-		}	
-		try {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, "", "");
-				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					preInvoicePacketService.processPreInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
-				}
+		try { 
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
+			if(type.equalsIgnoreCase("Invoice")) {
+				 preInvoiceAuditDtos = invoiceService.getInvoicePacketList(null, invoiceGroupId.longValue(), 
+						null, null,null, null, null, null, null, null, null, null, null, 0, 400, 1);
+			}else {
+				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
+						null, null, null, null, null, null, null, null, 0, 200, "", "");
+			}	 
+			if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
+				preInvoiceAuditDtos.get(0).setType(type);
+				preInvoicePacketService.processPreInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
+			}
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}

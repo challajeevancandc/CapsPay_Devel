@@ -235,24 +235,4 @@ public class InvoiceController extends ErrorHandlingController {
 		return invoiceGroupDto;
 	}
 	
-	@RequestMapping(value = "/invoiceController/uploadInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Object uploadInvoice(Integer invoiceGroupId) throws Exception {
-		logger.info("InvoiceController -> uploadInvoice");
-		if(invoiceGroupId == null) {
-			throw new Exception("Invalid request");
-		}	
-		try {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoicePacketList(null, invoiceGroupId.longValue(), 
-						null, null,null, null, null, null,
-						null, null, null, null, null, 0, 400, 1);
-				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					invoicePacketService.processInvoiceUpload(preInvoiceAuditDtos.get(0), null, null);
-				}
-		} catch (Exception e) {
-			throw new Exception("Error while uploading file");
-		}
-		return "{'success': true, 'msg': 'File uploded successfully'}";
-	}
-	
 }

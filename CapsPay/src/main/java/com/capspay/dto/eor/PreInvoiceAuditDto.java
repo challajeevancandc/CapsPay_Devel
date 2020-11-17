@@ -100,7 +100,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private int processState;
 	private boolean isPensionAdjustment;
 	private String costCodeRpName;
-	
+	private String type;
 	
 	
 	public Integer getOfficeId() {
@@ -740,5 +740,13 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setCostCodeRpName(String costCodeRpName) {
 		this.costCodeRpName = costCodeRpName;
+	}
+
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
 	}
 }

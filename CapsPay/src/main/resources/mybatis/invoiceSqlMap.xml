@@ -293,30 +293,42 @@
 	<update id="updateClientBEAUploadRefId" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
 		SET client_batch_entry_file_reference_id = #{clientBatchEntryAuditFileId},
-            First_CBEA_Uploaded_On = CASE WHEN First_CBEA_Uploaded_On IS NULL THEN GETDATE() ELSE First_CBEA_Uploaded_On END
+            First_CBEA_Uploaded_On = CASE WHEN First_CBEA_Uploaded_On IS NULL THEN GETDATE() ELSE First_CBEA_Uploaded_On END,
+            Cl_Batch_Entry_File_version_Id = #{versionId}
    		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 	
 	<update id="updatePreInvoiceUploadRefId" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
-		SET file_reference_id = #{preInvoiceAuditFileId}, 
-		First_Pre_Invoice_Uploaded_On = CASE WHEN First_Pre_Invoice_Uploaded_On IS NULL THEN GETDATE() ELSE First_Pre_Invoice_Uploaded_On END
+		SET Pre_Invoice_File_Reference_Id = #{preInvoiceAuditFileId}, 
+		First_Pre_Invoice_Uploaded_On = CASE WHEN First_Pre_Invoice_Uploaded_On IS NULL THEN GETDATE() ELSE First_Pre_Invoice_Uploaded_On END,
+		Pre_Invoice_File_Version_Id = #{versionId}
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 	
 	<select id="getInvoicePacketList" resultType ="com.capspay.dto.eor.PreInvoiceAuditDto" parameterType = "java.util.Map">
 		EXEC capspay.usp_invoice_packet_list  #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{showActive}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit}, #{isFMSRequest};
 	</select>
-	<select id="getCBEAFileRefIdByInvoiceGroupID"  parameterType="java.util.Map" resultType="java.lang.String">
-		SELECT Client_Batch_Entry_File_Reference_Id
-		FROM   CapsPay.Pr_Invoice_Group
-		WHERE  invoice_group_id = #{invoiceGroupId}
-	</select>
 	<update id="updateInvoiceGroupForUploadInvoice" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
 		SET file_reference_id = #{fileRefId} , 
 		is_ready_to_push_fms = #{isReadyToPushFMS},
-		Fms_File_Uploaded_On= GETDATE()
+		Fms_File_Uploaded_On= GETDATE(),
+		invoice_version_id = #{versionId}
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	<select id="getPreInvoiceFileRefIdByInvoiceGroupID"  parameterType="java.util.Map" resultType="java.lang.String">
+		SELECT CASE WHEN #{type}='PreInvoice' THEN Pre_Invoice_File_Reference_Id
+		       WHEN #{type}='ClientBEA' THEN Client_Batch_Entry_File_Reference_Id
+		       ELSE File_Reference_Id END AS File_Reference_Id
+		FROM   CapsPay.Pr_Invoice_Group
+		WHERE  invoice_group_id = #{invoiceGroupId}
+	</select>
+	<update id="updatePreInvoiceUploadVersionId" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		Pre_Invoice_File_Version_Id = CASE WHEN  #{type}='PreInvoice' THEN Pre_Invoice_File_Version_Id = #{versionId} ELSE Pre_Invoice_File_Version_Id END,
+		Cl_Batch_Entry_File_Version_Id = CASE WHEN  #{type}='ClientBEA' THEN Cl_Batch_Entry_File_version_Id = #{versionId} ELSE Cl_Batch_Entry_File_version_Id END,
+		Invoice_File_Version_Id = CASE WHEN  #{type}='Invoice' THEN Invoice_File_Version_Id = #{versionId} ELSE Invoice_File_Version_Id END,
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 </mapper>

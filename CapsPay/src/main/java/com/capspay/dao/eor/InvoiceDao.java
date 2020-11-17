@@ -66,14 +66,16 @@ public interface InvoiceDao {
 
 	public String getReportNameByInvoiceGrpId(Long invoiceGroupId, String type);
 
-	public Integer updatePreInvoiceUploadRefId(Long invoiceGroupId, String refId);
+	public Integer updatePreInvoiceUploadRefId(Long invoiceGroupId, String refId, String versionId);
 
-	public Integer updateClientBEAUploadRefId(Long invoiceGroupId, String refId);
+	public Integer updateClientBEAUploadRefId(Long invoiceGroupId, String refId, String versionId);
 
 	public List<PreInvoiceAuditDto> getInvoicePacketList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest);
 
-	public String getCBEAFileRefIdByInvoiceGroupID(Long invoiceGroupId);
-
-	Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId);
+	Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId, String versionId);
+	
+	public String getPreInvoiceFileRefIdByInvoiceGroupID(Long invoiceGroupId, String type);
+	
+	public Integer updatePreInvoiceUploadVersionId(Long invoiceGroupId,  String versionId, String type);
 	
 }

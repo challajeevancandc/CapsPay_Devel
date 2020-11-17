@@ -1994,7 +1994,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
 		var invoiceGroupStatus = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
-		if (invoiceGroupStatus == 'ERRORED') {
+		if (invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL') {
             Ext.Msg.alert('Error', "Invalid Status");
             return;
         }
