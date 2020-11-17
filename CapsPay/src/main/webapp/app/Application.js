@@ -334,6 +334,7 @@ Ext.define('CapsPay.Application', {
             	Ext.Ajax.request({
         			url : 'loginController/checkSession',
         			timeout : 360000,
+        			async : false,
         			method : 'GET',
         			success : function(response) {
         				if(Ext.isEmpty(response.responseText)){
@@ -412,6 +413,7 @@ Ext.define('CapsPay.Application', {
             	Ext.Ajax.request({
         			url : 'loginController/checkSession',
         			timeout : 360000,
+        			async : false,
         			method : 'GET',
         			success : function(response) {
         				var result = Ext.decode(response.responseText);
@@ -427,6 +429,7 @@ Ext.define('CapsPay.Application', {
         	            	Ext.Ajax.request({
         	            		url : 'loginController/oktaValidate',
         						timeout : 360000,
+        						async : false,
         						method : 'POST',
         						headers : {
         							"Accept" : "application/json"
@@ -573,6 +576,12 @@ Ext.define('CapsPay.Application', {
     							});
     						}
         				}
+        				Ext.Ajax.on('beforerequest', function(conn, response, options, e) {
+        		    		Ext.Ajax.setDefaultHeaders({
+        						'securedToken' : window.myvar,
+        						'X-Frame-Option': 'SAMEORIGIN'
+        					});
+        		    	});   
         				
         				
         			},

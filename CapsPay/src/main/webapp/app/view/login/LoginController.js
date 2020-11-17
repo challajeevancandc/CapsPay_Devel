@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var user = formPanel.down('textfield[name=userId]').getValue();
 		var pass = formPanel.down('textfield[name=password]').getValue();
 		var encrypted = this.encryptData(pass);
+		Helper.showProgressWin('Loading...', 'Please wait...');
 		if (formPanel.isValid()) {
 			var me = this;
 			Ext.Ajax.request({
@@ -24,6 +25,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 				jsonData : {'userId':user,'password':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
+					Ext.MessageBox.hide();
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
 					if (!result) {
 						result = {};
@@ -110,7 +112,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 					}
 				},
 				failure : function(conn, response, options, eOpts) {
-
+					Ext.MessageBox.hide();
 					Ext.Msg.show({
 						title : 'Error',
 						msg : 'Invalid username or password',
