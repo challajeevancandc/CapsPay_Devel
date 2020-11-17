@@ -89,6 +89,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			gtnData.setTotalPaWages(BigDecimal.ZERO);
 			gtnData.setTotalNjWages(BigDecimal.ZERO);
 			
+			//reseting CA SDI Wages
+			gtnData.setCaSDIExemptWages(BigDecimal.ZERO);
+			
 			Date convertedPayDate = null;
 			
 			if (gtnData.getIsFLIwages() == 1) {
