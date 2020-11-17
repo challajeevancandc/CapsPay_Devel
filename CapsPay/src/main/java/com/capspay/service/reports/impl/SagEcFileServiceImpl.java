@@ -39,6 +39,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 		String prevPaymentType = STR_NONE;
 		String prevProductCode = STR_NONE;
 		String prevSignatory = STR_NONE;
+		String prevUnion = STR_NONE;
 		int i = 0;
 		
 		try {
@@ -55,7 +56,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 			Element paymentInfo = doc.createElement("Payment_Information");
 			
 			while (rs.next()) {
-				if (i == 0) {
+				if (!prevUnion.equals(rs.getString("union") == null ? EMPTY_STRING : rs.getString("union"))) {
 					// union element
 					Element union = doc.createElement("Union");
 					union.appendChild(doc.createTextNode(rs.getString("union") == null ? EMPTY_STRING : rs.getString("union")));
@@ -76,6 +77,7 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 					payorId.appendChild(doc.createTextNode(rs.getString("payorId") == null ? EMPTY_STRING : rs.getString("payorId")));
 					rootElement.appendChild(payorId);
 				}
+				prevUnion = rs.getString("union") == null ? EMPTY_STRING : rs.getString("union");
 				
 				
 				if (!prevSignatory.equals(rs.getString("signatoryName") == null ? EMPTY_STRING : rs.getString("signatoryName"))) {

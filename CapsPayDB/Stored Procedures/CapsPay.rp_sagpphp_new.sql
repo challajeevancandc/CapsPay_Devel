@@ -19,7 +19,7 @@ CREATE PROCEDURE [CapsPay].[rp_sagpphp_new] @P_Office_Id              TINYINT,
 AS
 BEGIN
     SET NOCOUNT ON;
-    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+    SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED; 
 
     DECLARE @Sql NVARCHAR(MAX);
     DECLARE @Totalsignatories BIGINT;
@@ -154,9 +154,13 @@ BEGIN
     EXEC sp_executesql @Sql;
 
     SELECT NULL AS contributionReport ,
-           CASE WHEN un.Union_Id = 'SAG-AFTRA' THEN 'SAGPH'
-                WHEN un.Union_Id = 'AFTRA' THEN 'AFTRHR'
-                ELSE un.Union_Id
+           --CASE WHEN un.Union_Id = 'SAG-AFTRA' THEN 'SAGPH'
+           --     WHEN un.Union_Id = 'AFTRA' THEN 'AFTRHR'
+           --     ELSE un.Union_Id
+           --END AS [union] ,
+		   CASE WHEN cbg.Benefit_Group_Id = 3 THEN 'SAG-EX'
+		        WHEN cbg.Benefit_Group_Id = 8 THEN 'AFTRA'
+				ELSE un.Union_Id
            END AS [union] ,
            CONVERT(DATE, GETDATE()) AS fileDate ,
            'CAPS' AS payorName ,
