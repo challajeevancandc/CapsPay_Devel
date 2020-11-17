@@ -1565,11 +1565,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 					if (timecardDay.getIsRateLessThanStateMinWage() == 0) {
 						if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (dailyPayRate.compareTo(minimumFederalHourlyRate) < 0)) {
-							originalTch.setIsCalcError(1);
 							timecardDay.setIsRateLessThanStateMinWage(1);
+							originalTch.setIsMinWageError(1);
 							originalTch.getMessageList().add(new MessageDto(1, "Hourly Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
 						} else if (dailyPayRate.compareTo(minimumStateRate) < 0) {
-							originalTch.setIsCalcError(1);
 							timecardDay.setIsRateLessThanStateMinWage(1);
 							originalTch.setIsMinWageError(1);
 							if (locationId > 0) {
@@ -1581,12 +1580,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 						//Checking Minimum Wage with Scale OT Rate field also
 						if (originalTch.getIsScaleOT() == 1) {
 							if ((minimumStateRate.compareTo(minimumFederalHourlyRate) < 0) && (timecardDay.getHourlyOtRate().compareTo(minimumFederalHourlyRate) < 0)) {
-								originalTch.setIsCalcError(1);
 								timecardDay.setIsRateLessThanStateMinWage(1);
 								originalTch.setIsMinWageError(1);
 								originalTch.getMessageList().add(new MessageDto(1, "Scale Rate is less than Federal Minimum Wage of " + minimumFederalHourlyRate));
 							} else if (timecardDay.getHourlyOtRate().compareTo(minimumStateRate) < 0) {
-								originalTch.setIsCalcError(1);
 								timecardDay.setIsRateLessThanStateMinWage(1);
 								originalTch.setIsMinWageError(1);
 								if (locationId > 0) {
