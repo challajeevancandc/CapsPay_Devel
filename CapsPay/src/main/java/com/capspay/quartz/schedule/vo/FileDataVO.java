@@ -59,6 +59,7 @@ public class FileDataVO {
 	private String preInvoiceAuditMetadata;
 	private String costCodeMetadata;
 	private String costCodeAuditFileName;
+	private String type;
 	
 	public String getFileName() {
 		return fileName;
@@ -354,5 +355,11 @@ public class FileDataVO {
 	}
 	public void setPreInvoiceAuditMetadata(String preInvoiceAuditMetadata) {
 		this.preInvoiceAuditMetadata = preInvoiceAuditMetadata;
+	}
+	public String getType() {
+		return type;
+	}
+	public void setType(String type) {
+		this.type = type;
 	}
 }

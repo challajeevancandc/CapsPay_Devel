@@ -118,6 +118,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isReadyToPrint;
 	private Integer bankId;
 	private String costCodeRpName;
+	private String type;
 	
 	
 	public Integer getOfficeId() {
@@ -850,5 +851,13 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setCostCodeRpName(String costCodeRpName) {
 		this.costCodeRpName = costCodeRpName;
+	}
+
+	public String getType() {
+		return type;
+	}
+
+	public void setType(String type) {
+		this.type = type;
 	}
 }

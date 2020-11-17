@@ -431,21 +431,23 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		result = sessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupPreGtnErrorMessage", params);
 		return result;
 	}
-	public Integer updatePreInvoiceUploadRefId(Long invoiceGroupId, String preInvoiceAuditFileId) {
+	public Integer updatePreInvoiceUploadRefId(Long invoiceGroupId, String preInvoiceAuditFileId, String versionId) {
 		Integer result;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("preInvoiceAuditFileId", preInvoiceAuditFileId);
+		parameters.put("versionId", versionId);
 		result = sessionTemplate.update("invoiceSqlMap.updatePreInvoiceUploadRefId", parameters);
 		return result;
 	}
 
 	@Override
-	public Integer updateClientBEAUploadRefId(Long invoiceGroupId, String clientBatchEntryAuditFileId) {
+	public Integer updateClientBEAUploadRefId(Long invoiceGroupId, String clientBatchEntryAuditFileId, String versionId) {
 		Integer result;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroupId);
 		parameters.put("clientBatchEntryAuditFileId", clientBatchEntryAuditFileId);
+		parameters.put("versionId", versionId);
 		result = sessionTemplate.update("invoiceSqlMap.updateClientBEAUploadRefId", parameters);
 		return result;
 	}
@@ -502,13 +504,34 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 	@Override
-	public Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId) {
+	public Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId, String versionId) {
 		Integer result;
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("invoiceGroupId", invoiceGroup);
 		parameters.put("fileRefId", fileReferenceId);
 		parameters.put("isReadyToPushFMS", 0);
+		parameters.put("versionId", versionId);
 		result = sessionTemplate.update("invoiceSqlMap.updateInvoiceGroupForUploadInvoice", parameters);
+		return result;
+	}
+	
+	@Override
+	public String getPreInvoiceFileRefIdByInvoiceGroupID(Long invoiceGroupId, String type) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("type", type);
+		String result = sessionTemplate.selectOne("invoiceSqlMap.getPreInvoiceFileRefIdByInvoiceGroupID", params);
+		return result;
+	}
+	
+	@Override
+	public Integer updatePreInvoiceUploadVersionId(Long invoiceGroupId, String versionId, String type) {
+		Integer result;
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("versionId", versionId);
+		parameters.put("type", type);
+		result = sessionTemplate.update("invoiceSqlMap.updatePreInvoiceUploadVersionId", parameters);
 		return result;
 	}
 	

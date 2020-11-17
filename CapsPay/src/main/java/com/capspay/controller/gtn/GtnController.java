@@ -42,7 +42,6 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -688,6 +687,31 @@ public class GtnController  extends ErrorHandlingController {
 	
 	}
 	
+	@RequestMapping(value = "/gtnController/uploadFile", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String uploadFile(Integer invoiceGroupId,Integer eorId,String type) throws Exception {
+		logger.info("InvoiceController -> uploadFile");
+		if(invoiceGroupId == null) {
+			throw new Exception("Invalid request");
+		}	
+		try { 
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
+			if(type.equalsIgnoreCase("Invoice")) {
+				 preInvoiceAuditDtos = invoiceService.getInvoicePacketList(null, invoiceGroupId.longValue(), 
+						null, null,null, null, null, null, null, null, null, null, null, 0, 400, 1);
+			}else {
+				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
+						null, null, null, null, null, null, null, null, 0, 200, "", "");
+			}	 
+			if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
+				preInvoiceAuditDtos.get(0).setType(type);
+				preInvoicePacketService.processPreInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
+			}
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+		return "{'success': true, 'msg': 'File uploaded successfully'}";
+	}
 	@RequestMapping(value = "/gtnController/uploadClientBEA", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	Object uploadClientBEA(Integer invoiceGroupId,Integer eorId) throws Exception {

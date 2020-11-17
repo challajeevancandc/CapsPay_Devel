@@ -90,8 +90,13 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	public Map<String, FMSDataVO> processPreInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
 		try {
-			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
+			String reportNameFromDB = null;
 			String fileName = null;
+			if(preInvoiceAuditDto.getType().equalsIgnoreCase("PreInvoice") || preInvoiceAuditDto.getType().equalsIgnoreCase("Invoice")) {
+				reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
+			}else {
+				reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.CLIENT_BATCH_ENTRY);
+			}
 			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
 				fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
 			} else {
@@ -99,23 +104,20 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
-			
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
-			
 			String projectName = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			fileDetailsVo.setProjectName(projectName);
-			
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setProjectOrganizationId(preInvoiceAuditDto.getProjectOrgId());
+			fileDetailsVo.setType(preInvoiceAuditDto.getType());
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgService.createOrg(fileDetailsVo,authResponse);
 			}
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				logger.info("Invalid Project org id");
 			}
-			
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					fileName + ".pdf");
 			// If report not found in directory generating again
@@ -124,7 +126,6 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 				submitReportService.generateReports(preAuditDtoForReports, false);
 			}
-			
 			fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 			if(responseMap == null) {
 				responseMap = new HashMap<String, FMSDataVO>();
@@ -136,7 +137,6 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			// TODO Need to handle failure reports
 			throw new Exception("Error while PROCESS " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}
-
 	}
 
 	private PreInvoiceAuditDto preparePreAuditDtoForReports(PreInvoiceAuditDto preInvoiceAuditDto) {
