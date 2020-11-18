@@ -14,6 +14,6 @@ import com.capspay.quartz.schedule.vo.FMSDataVO;
  */
 public interface PreInvoicePacketService {
 	
-	public Map<String, FMSDataVO> processPreInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> map)throws Exception;
+	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> map)throws Exception;
 
 }

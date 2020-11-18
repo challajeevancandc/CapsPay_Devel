@@ -4,6 +4,8 @@ import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
 
+import com.capspay.utils.UploadTypeEnum;
+
 public class FileDataVO {
 	
 	private String fileName;
@@ -59,7 +61,7 @@ public class FileDataVO {
 	private String preInvoiceAuditMetadata;
 	private String costCodeMetadata;
 	private String costCodeAuditFileName;
-	private String type;
+	private UploadTypeEnum type;
 	
 	public String getFileName() {
 		return fileName;
@@ -356,10 +358,10 @@ public class FileDataVO {
 	public void setPreInvoiceAuditMetadata(String preInvoiceAuditMetadata) {
 		this.preInvoiceAuditMetadata = preInvoiceAuditMetadata;
 	}
-	public String getType() {
+	public UploadTypeEnum getType() {
 		return type;
 	}
-	public void setType(String type) {
+	public void setType(UploadTypeEnum type) {
 		this.type = type;
 	}
 }

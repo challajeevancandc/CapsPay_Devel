@@ -10,6 +10,7 @@ import com.capspay.utils.ApplicationConstants;
 import javax.persistence.Column;
 
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.UploadTypeEnum;
 
 /**
  * @author apuppala
@@ -118,7 +119,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isReadyToPrint;
 	private Integer bankId;
 	private String costCodeRpName;
-	private String type;
+	private UploadTypeEnum type;
 	
 	
 	public Integer getOfficeId() {
@@ -853,11 +854,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.costCodeRpName = costCodeRpName;
 	}
 
-	public String getType() {
+	public UploadTypeEnum getType() {
 		return type;
 	}
 
-	public void setType(String type) {
+	public void setType(UploadTypeEnum type) {
 		this.type = type;
 	}
 }
