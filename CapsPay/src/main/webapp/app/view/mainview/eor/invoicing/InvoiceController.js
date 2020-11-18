@@ -1994,15 +1994,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
 		var invoiceGroupStatus = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if (invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL') {
             Ext.Msg.alert('Error', "Invalid Status");
             return;
         }
     	Helper.showProgressWin('Uploading...', 'Please wait...');
 		var paramsObject = {
-			invoiceGroupId : invoiceGroupId
+			invoiceGroupId : invoiceGroupId,
+			type : 'INVOICE',
+			eorId : eorId
 		};
-		me.uploadInvoice('invoiceController/uploadInvoice', paramsObject);
+		me.uploadInvoice('gtnController/uploadFile', paramsObject);
 	},
 
 	uploadInvoice : function(serviceUrl, paramsObject) {

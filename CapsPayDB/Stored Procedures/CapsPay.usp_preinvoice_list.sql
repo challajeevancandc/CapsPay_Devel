@@ -204,6 +204,27 @@ AS
             ON #tmp_ig_warnings(invoice_group_id)
             INCLUDE(Num_of_warnings)
 
+        
+		--Report group ID
+        SELECT     Tig.invoice_group_id,
+                   isnull(proj.report_group_id, cli.report_group_id) AS reportGroupId
+        INTO       #tmp_report_grp_id
+        FROM       #tmp_ig_list tig
+        INNER JOIN Capspay.Pr_Invoice inv ON inv.invoice_group_id = tig.invoice_group_id
+                                             AND inv.is_deleted = 0
+        INNER JOIN CapsPay.Pa_Batch ba ON ba.invoice_id = inv.invoice_id
+                                          AND ba.is_deleted = 0
+        INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = ba.project_id
+                                              AND proj.is_deleted = 0
+        INNER JOIN CapsPay.Cl_Client cli ON cli.client_id = proj.client_id
+                                            AND cli.is_deleted = 0
+      
+        
+        CREATE INDEX Ix_tmp_report_grp_id
+          ON #tmp_report_grp_id(invoice_group_id)
+          INCLUDE(reportGroupId) 
+        
+
           --Batch and invoice List By Invoice Group
           SELECT Tig.invoice_group_id,
                  Stuff((SELECT DISTINCT
@@ -313,7 +334,8 @@ AS
 					 ach_user.User_Id AS achDebitApprovedByUser,
 					 Isnull(client_ach.isCodAchClient, 0) AS isCodAchClient,
 					 Iif(igachnotes.Num_of_notes>0,1,0) AS achDebitNotes,
-					 ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit
+					 ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit,
+					 rgi.reportGroupId AS reportGroupId
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0
@@ -349,6 +371,7 @@ AS
           LEFT OUTER JOIN #tmp_ig_warnings tiw ON Tiw.invoice_group_id = Ig.invoice_group_id
           LEFT OUTER JOIN #tmp_ig_batch_invoice igbi ON Igbi.invoice_group_id = Tig.invoice_group_id
 		LEFT OUTER JOIN #tmp_ACH_ig_notes igachnotes ON igachnotes.invoice_group_id = ig.Invoice_Group_Id
+		LEFT OUTER JOIN #tmp_report_grp_id rgi ON rgi.invoice_group_id = ig.Invoice_Group_Id
           WHERE           Ig.is_deleted = 0
           ORDER           BY
             Cl.client_name,
@@ -374,6 +397,9 @@ AS
 
           IF Object_id('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
             DROP TABLE #tmp_ig_batch_invoice
+
+		  IF Object_id('tempdb..##tmp_report_grp_id') IS NOT NULL
+            DROP TABLE #tmp_report_grp_id
       --------------------------------------------------
       END TRY
 

@@ -254,12 +254,8 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	@Override
 	public List<PreInvoiceAuditDto> getInvoicePacketList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
 		logger.info("InvoiceServiceImpl -> getInvoicePacketList");
-		try {
-			List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoicePacketList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, isFMSRequest);
-			return invoiceList;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
+		List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoicePacketList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, isFMSRequest);
+		return invoiceList;
+
 	}
 }

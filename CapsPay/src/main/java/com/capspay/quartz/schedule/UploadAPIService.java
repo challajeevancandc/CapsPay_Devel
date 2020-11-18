@@ -38,6 +38,7 @@ import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
+import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -528,7 +529,6 @@ public class UploadAPIService {
 					LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
 					return refId;
 				}
-			
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -537,6 +537,12 @@ public class UploadAPIService {
 		
 		return null;
 	}
+	
+	
+	
+	/*****************************************************#9929 - Automatic File Uploads from CAPSPay changes ********************/
+	
+	
 	
 	public  Map<String , FMSDataVO> uploadPreInvoiceCall(FileDataVO fileDetails, Map<String, Object> map, Map<String , FMSDataVO> responseMap)throws Exception {
 		MetadataResponseVO metadataResponseVO = null;
@@ -551,6 +557,8 @@ public class UploadAPIService {
 			if(authResponse == null || authResponse.getAccessToken() == null) {
 				throw new AuthenticationException();
 			}
+			
+			// We are using invoice template id for uploadPreInvoiceCall
 			String templateId = environment.getProperty("INVOICE_TEMPLATE_ID");
 			metadataResponseVO = getTenantMetadata(authResponse.getAccessToken(), templateId);
 			fmsDataVo = new FMSDataVO();
@@ -563,8 +571,9 @@ public class UploadAPIService {
 		metadataResponseVO = fmsDataVo.getMetadataResponseVO();
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
 		fileDetails.setPreInvoiceAuditMetadata(metadataStr);
-		String fileRefId = invoiceDao.getPreInvoiceFileRefIdByInvoiceGroupID(fileDetails.getInvoiceGroupId(),fileDetails.getType());
+		String fileRefId = invoiceDao.getPreInvoiceFileRefIdByInvoiceGroupID(fileDetails.getInvoiceGroupId(),fileDetails.getType().name());
 		if(fileRefId != null && !(fileRefId.isEmpty())) {
+			fileDetails.setFileRefId(fileRefId);
 			this.replaceFileInFMSForCBEAPreInvoice(fmsDataVo.getToken(), fileDetails, metadataStr, map);
 		} else {
 			this.uploadPreInvoiceAuditFile(fmsDataVo.getToken(), fileDetails, map);
@@ -592,13 +601,13 @@ public class UploadAPIService {
 				builder.addBinaryBody("file", file, contentType, file.getName());
 				HttpEntity multipart = builder.build();
 				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
-				if(fileDataVO.getType().equalsIgnoreCase("Invoice")) {
+				if (fileDataVO.getType() == UploadTypeEnum.INVOICE) {
 					uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 					.setParameter("organizationId", fileDataVO.getProjectOrganizationInvoicesId() != null?String.valueOf(fileDataVO.getProjectOrganizationInvoicesId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 					.setParameter("fileState",environment.getProperty("FILE_STATE") )
 					.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 					.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata());
-				}else {
+				} else {
 					uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 					.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 					.setParameter("fileState",environment.getProperty("FILE_STATE") )
@@ -613,11 +622,13 @@ public class UploadAPIService {
 				if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 					responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 					String refId = String.valueOf(responseVO.getResult());
+					//TODO need to edit for version id
 					String versionId = String.valueOf(responseVO.getResult());
+					
 					LOGGER.info("File Ref Id: " + refId);
-					if(fileDataVO.getType().equalsIgnoreCase("PreInvoice")) {
+					if (fileDataVO.getType() == UploadTypeEnum.PREINVOICE) {
 						invoiceDao.updatePreInvoiceUploadRefId(fileDataVO.getInvoiceGroupId(), refId, versionId);
-					}else if(fileDataVO.getType().equalsIgnoreCase("Invoice")) {
+					} else 	if(fileDataVO.getType() == UploadTypeEnum.INVOICE) {
 						invoiceDao.updateInvoiceGroupForUploadInvoice(fileDataVO.getInvoiceGroupId(), refId, versionId);
 					}else {
 						invoiceDao.updateClientBEAUploadRefId(fileDataVO.getInvoiceGroupId(), refId, versionId);
@@ -701,7 +712,7 @@ public class UploadAPIService {
 		HttpEntity multipart = builder.build();
 		System.out.println("meta : " +  meta);
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.REPLACE_FILE_URL);
-
+		
 		uriBuilder.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 		.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 		.addParameter("fileKey", fileDataVO.getFileRefId());
@@ -712,7 +723,7 @@ public class UploadAPIService {
 		if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 			responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 			String versionId = String.valueOf(responseVO.getResult());
-			invoiceDao.updatePreInvoiceUploadVersionId(fileDataVO.getInvoiceGroupId(), versionId, fileDataVO.getType());
+			invoiceDao.updatePreInvoiceUploadVersionId(fileDataVO.getInvoiceGroupId(), versionId, fileDataVO.getType().name());
 			LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
 			return null;
 		}

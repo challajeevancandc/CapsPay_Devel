@@ -54,6 +54,7 @@ import com.capspay.utils.GtnConstants;
 import com.capspay.utils.InvoiceGroupStatusEnum;
 import com.capspay.utils.PrintType;
 import com.capspay.utils.ProcessTypeEnum;
+import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
@@ -603,16 +604,22 @@ public class GtnController  extends ErrorHandlingController {
 		}	
 		try { 
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
-			if(type.equalsIgnoreCase("Invoice")) {
+		
+			if(type == null) {
+				throw new Exception("Invalid request");
+			}
+			
+			if(type.equalsIgnoreCase(UploadTypeEnum.INVOICE.name())) {
 				 preInvoiceAuditDtos = invoiceService.getInvoicePacketList(null, invoiceGroupId.longValue(), 
 						null, null,null, null, null, null, null, null, null, null, null, 0, 400, 1);
-			}else {
+			
+			} else {
 				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
 						null, null, null, null, null, null, null, null, 0, 200, "", "");
 			}	 
 			if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-				preInvoiceAuditDtos.get(0).setType(type);
-				preInvoicePacketService.processPreInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
+				preInvoiceAuditDtos.get(0).setType(UploadTypeEnum.valueOf(type));
+				preInvoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
 			}
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");

@@ -95,13 +95,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditServiceImpl -> getPreInvoiceAuditList");
-		try {
-			List<PreInvoiceAuditDto> preInvoiceList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchType, status);
-			return preInvoiceList;
-		} catch (Exception e) {
-			e.printStackTrace();
-			throw e;
-		}
+		List<PreInvoiceAuditDto> preInvoiceList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, batchType, status);
+		return preInvoiceList;
 	}
 
 	@Override
@@ -287,7 +282,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				preInvoiceBatchDataVO.setUpdatedUser(updateUser);
 				String queueStatus = environment.getProperty("QUEUE_ENABLED");
 				if (queueStatus != null && queueStatus.equals("true")) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL);
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL, invoiceGroupId);
 					if (!status) {
 						this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
 					} else {
@@ -583,7 +578,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				queueDto.setPayDate(payDate);
 				String queueStatus = environment.getProperty("QUEUE_ENABLED");
 				if (queueStatus != null && queueStatus.equals("true")) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL);
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, invoiceGroupId);
 					if (!status) {
 						this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate);
 					}

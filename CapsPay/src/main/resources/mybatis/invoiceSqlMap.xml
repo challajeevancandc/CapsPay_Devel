@@ -314,21 +314,21 @@
 		SET file_reference_id = #{fileRefId} , 
 		is_ready_to_push_fms = #{isReadyToPushFMS},
 		Fms_File_Uploaded_On= GETDATE(),
-		invoice_version_id = #{versionId}
+		Invoice_File_Version_Id = #{versionId}
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 	<select id="getPreInvoiceFileRefIdByInvoiceGroupID"  parameterType="java.util.Map" resultType="java.lang.String">
-		SELECT CASE WHEN #{type}='PreInvoice' THEN Pre_Invoice_File_Reference_Id
-		       WHEN #{type}='ClientBEA' THEN Client_Batch_Entry_File_Reference_Id
+		SELECT CASE WHEN #{type}='PREINVOICE' THEN Pre_Invoice_File_Reference_Id
+		       WHEN #{type}='CLIENTBEA' THEN Client_Batch_Entry_File_Reference_Id
 		       ELSE File_Reference_Id END AS File_Reference_Id
 		FROM   CapsPay.Pr_Invoice_Group
 		WHERE  invoice_group_id = #{invoiceGroupId}
 	</select>
 	<update id="updatePreInvoiceUploadVersionId" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
-		Pre_Invoice_File_Version_Id = CASE WHEN  #{type}='PreInvoice' THEN Pre_Invoice_File_Version_Id = #{versionId} ELSE Pre_Invoice_File_Version_Id END,
-		Cl_Batch_Entry_File_Version_Id = CASE WHEN  #{type}='ClientBEA' THEN Cl_Batch_Entry_File_version_Id = #{versionId} ELSE Cl_Batch_Entry_File_version_Id END,
-		Invoice_File_Version_Id = CASE WHEN  #{type}='Invoice' THEN Invoice_File_Version_Id = #{versionId} ELSE Invoice_File_Version_Id END,
+		SET Pre_Invoice_File_Version_Id = CASE WHEN  #{type}='PREINVOICE' THEN  #{versionId} ELSE Pre_Invoice_File_Version_Id END,
+		Cl_Batch_Entry_File_Version_Id = CASE WHEN  #{type}='CLIENTBEA' THEN #{versionId} ELSE Cl_Batch_Entry_File_version_Id END,
+		Invoice_File_Version_Id = CASE WHEN  #{type}='INVOICE' THEN  #{versionId} ELSE Invoice_File_Version_Id END
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 </mapper>

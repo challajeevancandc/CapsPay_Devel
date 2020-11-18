@@ -1305,11 +1305,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var type = btn.reference;
 		if(type == 'btnUploadPreInvoice'){
-			type = 'PreInvoice';
-		}else if(type == 'btnUploadInvoice'){
-			type = 'Invoice';
-		}else{
-			type = 'ClientBEA'
+			type = 'PREINVOICE';
+		} else if(type == 'btnUploadInvoice'){
+			type = 'INVOICE';
+		} else{
+			type = 'CLIENTBEA'
 		}
 		Helper.showProgressWin('Uploading...', 'Please wait...');
 		var paramsObject = {
