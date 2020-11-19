@@ -87,6 +87,9 @@ public class ClientFees implements Serializable {
 	
 	@Column(name = "Not_Before_Pay_Date")
 	private String notBeforePayDate;
+	
+	@Column(name = "Rebate_Rate", precision = 16, scale = 4)
+	private BigDecimal rebateRate;
 
 	public Integer getClientFeeId() {
 		return clientFeeId;
@@ -271,6 +274,14 @@ public class ClientFees implements Serializable {
 
 	public void setNotBeforePayDate(String notBeforePayDate) {
 		this.notBeforePayDate = notBeforePayDate;
+	}
+
+	public BigDecimal getRebateRate() {
+		return rebateRate;
+	}
+
+	public void setRebateRate(BigDecimal rebateRate) {
+		this.rebateRate = rebateRate;
 	}
 
 }
