@@ -181,7 +181,8 @@ AS
                           Proj_emp.updated_on AS Updatedatetime,
                           con.is_apply_producers_week AS isApplyProducersWeek,
                           NULL AS Totalcount,
-                          '01-details' AS Detailtype
+                          '01-details' AS Detailtype,
+						   proj_emp.notes AS notes
           FROM            Capspay.Em_Project_Employee proj_emp
           INNER JOIN      CapsPay.Hg_Contract con ON con.contract_id = proj_emp.contract_id
                                                      AND con.is_deleted = 0
