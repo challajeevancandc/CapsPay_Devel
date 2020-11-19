@@ -218,10 +218,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					fieldLabel : 'Bank Route',
 					labelWidth : 120,
 					width : 300,
-					maxLength : 45,
+					maxLength : 9,
 					allowBlank : false,
 					reference : 'bankRouteDD',
-					name : 'bankRoute'
+					name : 'bankRoute',
+					maskType : 'allowNumeric',
+					maskRe : /[0-9]/
 				}, {
 					xtype : 'textfield',
 					fieldLabel : 'Bank Account',
