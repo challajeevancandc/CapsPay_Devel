@@ -32,7 +32,8 @@
           t1.is_deleted AS deleted,
           t1.client_id AS clientId,
           t2.rate as defaultRate,
-          t2.description as description
+          t2.description as description,
+          t1.rebate_rate AS rebateRate
       FROM 
           capspay.cl_client_fee t1 
           INNER JOIN capspay.cf_fee_type t2 ON t1.fee_type_id = t2.fee_type_id AND t2.is_deleted = 0

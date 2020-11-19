@@ -49,6 +49,13 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			dataIndex : 'rate',
 			renderer : Ext.util.Format.numberRenderer('0.000000')
 		}, {
+			text : 'Rebate Rate',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'rebateRate',
+			renderer : Ext.util.Format.numberRenderer('0.000000')
+		}, {
 			text : 'Is Default',
 			minWidth : 300,
 			hidden : true,

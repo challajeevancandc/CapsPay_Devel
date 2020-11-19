@@ -34,7 +34,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Fee]
 [Updated_By] [int] NULL CONSTRAINT [DF_Cl_Client_Fee_Updated_By] DEFAULT ((0)),
 [Min_Amt] [decimal] (16, 2) NULL,
 [Limit] [decimal] (16, 2) NULL,
-[Am_Customer_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Am_Customer_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Rebate_Rate] [decimal] (16, 4) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Fee] ADD CONSTRAINT [PK_Cl_Client_Fee] PRIMARY KEY CLUSTERED  ([Client_Fee_Id]) ON [PRIMARY]

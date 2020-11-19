@@ -39,6 +39,7 @@ public class ClientFeesDto implements Serializable {
 	private String feeType;
 	private BigDecimal defaultRate;
 	private String description;
+	private BigDecimal rebateRate;
 
 	public Integer getClientFeeId() {
 		return clientFeeId;
@@ -254,6 +255,14 @@ public class ClientFeesDto implements Serializable {
 
 	public void setDescription(String description) {
 		this.description = description;
+	}
+
+	public BigDecimal getRebateRate() {
+		return rebateRate;
+	}
+
+	public void setRebateRate(BigDecimal rebateRate) {
+		this.rebateRate = rebateRate;
 	}
 
 }

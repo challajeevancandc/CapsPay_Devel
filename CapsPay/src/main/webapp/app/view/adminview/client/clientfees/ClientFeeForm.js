@@ -101,6 +101,23 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				maxWidth : 250,
 				name : 'defaultRate',
 				renderer : Ext.util.Format.numberRenderer('0.000000')
+			}, {
+				xtype : 'numberfield',
+				fieldLabel : 'Rebate Rate',
+				width : '90%',
+				maxWidth : 250,
+				name : 'rebateRate',
+				reference : 'txtRebateRate',
+				value : '',
+				hideTrigger : true,
+				keyNavEnabled : false,
+				mouseWheelEnabled : false,
+				allowNegative : false,
+				allowDecimals : true,
+				decimalSeparator : '.',
+				decimalPrecision : 4,
+				maxValue : 9999999,
+				maxLength : 16
 			}]
 		}, {
 			columnWidth : 0.5,
