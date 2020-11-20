@@ -20,7 +20,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.VendorSearchWindowController',
 			refVendorName = 'txtVendorName';
 			refVendorId = 'txtVendorId';
 			refVendorNumber = 'txtVendorNumber';
-		} else if (tab.getActiveTab().getReference() == 'eorEmployeeTrustFund') {
+		} else if (tab.getActiveTab().getReference() == 'eorEmployeeTrustFundTab') {
 			if (me.lookupReference('txtVendor2').getValue() == 2) {
 				refVendorName = 'vendor2NameMTF';
 				refVendorId = 'vendor2IdMTF';
