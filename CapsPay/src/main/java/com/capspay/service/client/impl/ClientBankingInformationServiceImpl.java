@@ -15,6 +15,7 @@ import com.capspay.dto.client.ClientBankingInformationDto;
 import com.capspay.model.client.ClientBankingInformation;
 import com.capspay.service.client.ClientBankingInformationService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
+import com.capspay.utils.CommonUtil;
 
 /**
  * This service class performs CRUD operation for the
@@ -50,6 +51,14 @@ public class ClientBankingInformationServiceImpl extends ConcurrencyControllServ
 		logger.info("ClientBankingInformationServiceImpl -> saveOrUpdateClientBankingInformation");
 		try {
 			ClientBankingInformation clientBankingInformation = new ClientBankingInformation();
+			clientBankingInformationDto.setBankAccount(clientBankingInformationDto.getBankAccount().trim());
+			if(clientBankingInformationDto.getBankRoute() != null) {
+				boolean validation = CommonUtil.validateBankRoutingNumber(clientBankingInformationDto.getBankRoute().trim());
+				if(!validation) {
+					throw new Exception("Invalid bank routing number. Please verify.");
+				}
+			}
+			
 			//Concurrency Control
 			if (clientBankingInformationDto.getClientBankingInformationId() != null && clientBankingInformationDto.getClientBankingInformationId() > 0) {
 				clientBankingInformation = getEntityById(ClientBankingInformation.class, clientBankingInformationDto.getClientBankingInformationId());
