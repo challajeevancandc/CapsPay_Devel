@@ -3029,7 +3029,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				displayField : 'name',
 				queryMode : 'local',
 				forceSelection : true,
-				maxWidth : 150,
+				width : 150,
 				margin : '0 0 0 10',
 				bind : {
 					store : '{stateList}'
@@ -3042,7 +3042,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}, {
 				xtype : 'customtextfield',
 				margin : '0 0 0 15',
-				maxWidth : 200,
+				width : 200,
 				reference : 'corpStateRegistrationTxt' + i,
 				name : 'stateRegistrationId'
 			}, {
@@ -3053,7 +3053,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				emptyText : 'Pick from List',
 				queryMode : 'local',
 				forceSelection : true,
-				maxWidth : 150,
+				width : 150,
 				margin : '0 0 0 5',
 				bind : {
 					store : '{employeeCorpStateStatusList}'
@@ -6137,6 +6137,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 				}
 			});
+		} else {
+			if (vendor2 == 2) {
+				vendorSearchViewController.lookupReference('txtVendor2').setValue(2);
+			}
 		}
 		// pass parent controller to pop up window
 		vendorSearchViewController.parentViewController = me;
