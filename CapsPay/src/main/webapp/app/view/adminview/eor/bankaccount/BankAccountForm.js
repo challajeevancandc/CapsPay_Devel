@@ -100,9 +100,10 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 		}]
 	}, {
 		fieldLabel : 'Account #',
-		maxLength : 40,
+		maxLength : 20,
 		maxWidth : 530,
-		name : 'bankAccountNumber'
+		name : 'bankAccountNumber',
+		maskRe: /^-?[0-9- ]\d*(\.\d+)?$/
 	}, {
 		xtype : 'fieldcontainer',
 		layout : {
@@ -117,7 +118,10 @@ Ext.define('CapsPay.view.adminview.eor.bankaccount.BankAccountForm', {
 			fieldLabel : 'Bank Routing #',
 			name : 'bankRouteNumber',
 			width : 280,
-			maxLength : 9
+			maxLength : 9,
+			minLength : 8,
+			maskType : 'allowNumeric',
+			maskRe : /[0-9]/
 		}, {
 			fieldLabel : 'Branch #',
 			name : 'branchNumber',

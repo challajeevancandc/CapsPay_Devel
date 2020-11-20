@@ -219,6 +219,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					labelWidth : 120,
 					width : 300,
 					maxLength : 9,
+					minLength : 8,
 					allowBlank : false,
 					reference : 'bankRouteDD',
 					name : 'bankRoute',
@@ -232,8 +233,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					allowBlank : false,
 					name : 'bankAccount',
 					reference : 'bankAccountDD',
-					maskType : 'allowNumeric',
-					maskRe : /[0-9]/
+					maskRe: /^-?[0-9- ]\d*(\.\d+)?$/
 				}, {
 					xtype : 'combo',
 					selectOnFocus : true,
