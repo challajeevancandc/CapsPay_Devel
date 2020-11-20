@@ -49,8 +49,9 @@ public class ErrorHandlingController {
 		return StringEscapeUtils.unescapeHtml(str);
 	}
 
-	/*******  Below changes for encoding post body in CapsPay *************/
-	public static <T> T encodeClass(Class<T> clazz, T t) {
+	/*******  Below changes for encoding post body in CapsPay 
+	 * @throws Exception *************/
+	public static <T> T encodeClass(Class<T> clazz, T t) throws RuntimeException {
 		ObjectMapper mapper = new  ObjectMapper();
 		try {
 			String str = mapper.writeValueAsString(t);
@@ -58,9 +59,8 @@ public class ErrorHandlingController {
 			T result = mapper.readValue(str, clazz);
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw new RuntimeException(e.getMessage());
 		} 
-		return null;
 	}
 	
 	public  <T> T encodeClassList(TypeReference<T> clazz, T t) {

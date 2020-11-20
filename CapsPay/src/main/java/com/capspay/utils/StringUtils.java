@@ -5,9 +5,7 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.Map.Entry;
 
-import org.apache.commons.lang.StringEscapeUtils;
 
-import com.capspay.controller.ErrorHandlingController;
 
 public class StringUtils
 {
@@ -38,11 +36,14 @@ public class StringUtils
 		return s;
 	}
 
-	public static String htmlspecialcharsEncode(String s) {
+	public static String htmlspecialcharsEncode(String s) throws Exception {
 		Iterator<Entry<String,String>> en = encode_specialchars_table.entrySet().iterator();
 		while(en.hasNext()){
 			Entry<String,String> entry = en.next();
 			String key = entry.getKey();
+			if(s.contains("＞") || s.contains("＜")) {
+				throw new Exception("System does not allow these special characters: ＜＞");
+			}
 			String val = encode_specialchars_table.get(key);
 			s = s.replaceAll(key, val);
 		}

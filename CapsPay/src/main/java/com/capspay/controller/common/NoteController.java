@@ -36,12 +36,7 @@ public class NoteController extends ErrorHandlingController {
 		logger.info("NoteController -> getNoteList");
 		parentTable = escapeHtml(parentTable);
 		List<NoteDto> notesList =  noteService.getNoteList(parentTable, parentKey);
-		List<NoteDto> decodeNotesList  = new ArrayList<>();
-		for (NoteDto noteDto : notesList) {
-			noteDto.setNote(StringEscapeUtils.unescapeHtml(noteDto.getNote()));
-			decodeNotesList.add(noteDto);
-		}
-		return decodeNotesList;
+		return notesList;
 	}
 
 	@RequestMapping(value = "/noteController/saveOrUpdateNote", method = RequestMethod.POST, headers = "Accept=application/json")
