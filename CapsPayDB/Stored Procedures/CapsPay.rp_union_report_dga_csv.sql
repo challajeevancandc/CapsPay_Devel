@@ -325,7 +325,7 @@ BEGIN
             "Qual-List"                        DECIMAL(16, 2),
             "Q-L City"                         VARCHAR(50),
              Health                            DECIMAL(16, 2),     
-            "Agree Code"                       VARCHAR(10),
+            "Agree Code"                       VARCHAR(128),
             "Loan Out Name"                    VARCHAR(45),
             "Loan Out Tax ID"                  VARCHAR(11),
             "Health Rate"                      DECIMAL(16, 2),
@@ -558,7 +558,7 @@ BEGIN
 		employee_first_name    VARCHAR(50),
 		employee_mid_name      VARCHAR(2),
 		occ_code               VARCHAR(20),
-		dga_agree_code         VARCHAR(20),
+		dga_agree_code         VARCHAR(128),
         row_num                INT              
     );
 
@@ -617,7 +617,7 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							sched_occ.EEO1_Code			AS 			occ_code,           
-							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
+							ISNULL(cont.DGA_Agreement_Code,cont.Contract_Name) AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -754,7 +754,7 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							sched_occ.EEO1_Code			AS 			occ_code,           
-							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
+							ISNULL(cont.DGA_Agreement_Code,cont.Contract_Name) AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -881,7 +881,7 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							sched_occ.EEO1_Code			AS 			occ_code,           
-							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
+							ISNULL(cont.DGA_Agreement_Code,cont.Contract_Name) AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                     AND inv.is_deleted = 0
@@ -1008,7 +1008,7 @@ BEGIN
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
 							sched_occ.EEO1_Code			AS 			occ_code,           
-							ISNULL(cont.DGA_Agreement_Code,'') AS   dga_agree_code      
+							ISNULL(cont.DGA_Agreement_Code,cont.Contract_Name) AS   dga_agree_code      
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
                                                         AND inv.is_deleted = 0
