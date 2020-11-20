@@ -74,9 +74,12 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 			labelWidth : 120,
 			minWidth : 290,
 			maxLength : 9,
+			minLength : 8,
 			allowBlank : false,
 			reference : 'bankRouteField',
-			name : 'bankRoute'
+			name : 'bankRoute',
+			maskType : 'allowNumeric',
+			maskRe : /[0-9]/
 		}]
 	}, {
 		xtype : 'container',
@@ -102,8 +105,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				maxLength : 20,
 				allowBlank : false,
 				name : 'bankAccount',
-				maskType : 'allowNumeric',
-				maskRe : /[0-9]/
+				maskRe: /^-?[0-9- ]\d*(\.\d+)?$/
 			}, {
 				xtype : 'customnumberfield',
 				fieldLabel : 'Limit Amount',
