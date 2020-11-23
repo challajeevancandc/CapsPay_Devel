@@ -1887,7 +1887,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					Ext.Msg.show({
 						title : 'Printing',
 						msg : msg,
-						buttons : Ext.Msg.OK,
+						buttons : Ext.Msg.OK
 					});
 				}
 				
