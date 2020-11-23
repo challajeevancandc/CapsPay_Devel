@@ -46,6 +46,7 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport', {
 	}, {
 		xtype : 'fieldset',
 		maxWidth : 700,
+		cls: 'custom-fieldset',
 		title : 'Report Parameters',
 		anchor : '100%',
 		autoHeight : true,
@@ -58,7 +59,6 @@ Ext.define('CapsPay.view.mainview.reports.submitreports.SubmitReport', {
 			style : 'background:#F6F6F6;',
 			reference : 'submitReportForm'
 		}]
-
 	}],
 	listeners : {
 		afterrender : 'onSubmitReportDataRender'
