@@ -52,9 +52,6 @@ public class ContractController extends ErrorHandlingController {
 			contractDto = encodeClass(ContractDto.class, contractDto);
 			contractDto = this.contractService.saveOrUpdateContract(contractDto);
 			contractDto.setDescription(StringUtils.htmlspecialcharsDecode(contractDto.getDescription()));
-			contractDto.setScaleNotes(StringUtils.htmlspecialcharsDecode(contractDto.getScaleNotes()));
-			contractDto.setRuleNotes(StringUtils.htmlspecialcharsDecode(contractDto.getRuleNotes()));
-			contractDto.setFringeNotes(StringUtils.htmlspecialcharsDecode(contractDto.getFringeNotes()));
 			if (contractDto.getUpdateCount() == -1) {
 				contractDto.setMessage("The contract already exists in the contract list - can not add.");
 			} else if (contractDto.getUpdateCount() == -2) {

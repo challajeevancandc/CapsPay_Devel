@@ -2,6 +2,7 @@ package com.capspay.controller;
 
 import java.sql.SQLException;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -40,6 +41,11 @@ public class ErrorHandlingController {
 		str = str.replaceAll("[^a-zA-Z0-9#]", "");
 		return str;
 	}
+	
+	public String escapeHtml(String str) {
+		return StringEscapeUtils.escapeHtml(str);
+	}
+	
 	
 	public String unescapeHtml(String str) {
 		return StringEscapeUtils.unescapeHtml(str);
