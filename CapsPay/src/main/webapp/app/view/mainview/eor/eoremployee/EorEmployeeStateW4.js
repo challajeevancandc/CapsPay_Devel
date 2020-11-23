@@ -79,7 +79,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 			xtype : 'fieldset',
 			maxWidth : 700,
 			title : 'State W4 Parameters',
-			cls : 'garnishmentTab',
+			cls : 'custom-fieldset',
 			anchor : '100%',
 			autoHeight : true,
 			autoDestroy : true,
@@ -87,6 +87,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeStateW4', {
 		}, {
 			xtype : 'fieldset',
 			title : 'Head Tax Opt Out',
+			cls : 'custom-fieldset',
 			maxWidth : 700,
 			margin : '0 5 0 5',
 			padding : '0 10',
