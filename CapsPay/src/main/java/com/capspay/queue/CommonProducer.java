@@ -3,7 +3,6 @@
  */
 package com.capspay.queue;
 
-import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Component;
 
 /**
@@ -13,6 +12,6 @@ import org.springframework.stereotype.Component;
 @Component
 public abstract class CommonProducer {
 
-	public abstract boolean sendToQueue(String obj, String type, Priority priority)throws Exception ;
+	public abstract boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId)throws Exception ;
 
 }
