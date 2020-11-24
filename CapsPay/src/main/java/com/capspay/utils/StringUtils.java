@@ -42,7 +42,7 @@ public class StringUtils
 			Entry<String,String> entry = en.next();
 			String key = entry.getKey();
 			if(s.contains("＞") || s.contains("＜")) {
-				throw new Exception("System does not allow these unicode special characters: &#65310;   &#65308;");
+				throw new Exception("System does not allow these unicode special characters: &#65308; &#65310;");
 			}
 			String val = encode_specialchars_table.get(key);
 			s = s.replaceAll(key, val);
