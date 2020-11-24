@@ -261,7 +261,7 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 			defaults : {
 				labelWidth : 100,
 				width : 400,
-				maxLength : 250,
+				maxLength : 250
 			},
 			items : [{
 				xtype : 'customtextarea',
