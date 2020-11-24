@@ -15,7 +15,7 @@
 	<bean id="ClientBuilder"
 		class="com.amazonaws.services.sqs.AmazonSQSClientBuilder"
 		factory-method="standard">
-		<property name="region" value="us-east-2" />
+		<property name="region" value="${AWS_REGION}" />
 		<property name="credentials" ref="basicCredentials" />
 	</bean>
 
