@@ -21,3 +21,5 @@ GO
 
 SET ANSI_PADDING OFF
 GO
+CREATE INDEX IX_Queue_Log_Unique_Id_Status ON CapsPay.Queue_Log(Unique_Id,Status) INCLUDE(Is_Delete_From_Queue,Audit_Id,Queue_Name,Message,Invoice_Group_Id)
+GO
