@@ -102,7 +102,7 @@ Ext.define('CapsPay.view.adminview.client.clientbankinginformation.ClientBanking
 				xtype : 'textfield',
 				fieldLabel : 'Bank Account',
 				width : 295,
-				maxLength : 20,
+				maxLength : 17,
 				allowBlank : false,
 				name : 'bankAccount',
 				maskRe: /^-?[0-9- ]\d*(\.\d+)?$/

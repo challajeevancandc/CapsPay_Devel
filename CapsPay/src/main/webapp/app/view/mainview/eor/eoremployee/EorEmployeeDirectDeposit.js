@@ -229,7 +229,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					xtype : 'textfield',
 					fieldLabel : 'Bank Account',
 					width : 300,
-					maxLength : 20,
+					maxLength : 17,
 					allowBlank : false,
 					name : 'bankAccount',
 					reference : 'bankAccountDD',
