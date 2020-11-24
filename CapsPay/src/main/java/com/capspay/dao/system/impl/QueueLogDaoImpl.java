@@ -18,6 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.system.QueueLogDao;
 import com.capspay.dto.eor.QueueLogVO;
+import com.capspay.utils.ApplicationConstants;
+import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 /**
  * @author vyella
@@ -38,11 +40,13 @@ public class QueueLogDaoImpl implements QueueLogDao {
 	@Override
 	public void saveQueueLog(QueueLogVO queueLogVO) {
 		System.out.println("Entry into saveQueueLog ");
-		Map<String, String> params = new HashMap<String, String>();
+		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("queueName", queueLogVO.getQueueName());
 		params.put("message", queueLogVO.getMessage());
 		params.put("uniqueId", queueLogVO.getUniqueId());
 		params.put("status", queueLogVO.getStatus());
+		params.put("invoiceGroupId", queueLogVO.getInvoiceGroupId());
+		params.put("isDeleteFromQueue", 0);
 		sessionTemplate.insert("reportSqlMap.saveQueueLog", params);
 	}
 	
@@ -55,15 +59,19 @@ public class QueueLogDaoImpl implements QueueLogDao {
 	}
 
 	@Override
-	public boolean checkMessageExistByMessageId(String messageId, String status) {
+	public String checkMessageExistByMessageId(String messageId, String status) {
 		Map<String, String> params = new HashMap<>();
 		params.put("messageId", messageId);
 		params.put("status", status);
-		String messageIdfromDB = sessionTemplate.selectOne("reportSqlMap.getQueueLogDataByMessageId", params);
+		com.capspay.dto.reports.MessageQueueLogVO messageIdfromDB = sessionTemplate.selectOne("reportSqlMap.getQueueLogDataByMessageId", params);
 		if(messageIdfromDB == null) {
-			return true;
+			return ApplicationConstants.QUEUE_LOG_STATUS_NEW;
+		} 
+		if(messageIdfromDB.getIsRemoveFromQueue() != null && messageIdfromDB.getIsRemoveFromQueue().intValue() == 1) {
+			return ApplicationConstants.QUEUE_LOG_STATUS_DELETE;
 		}
-		return false;
+		
+		return ApplicationConstants.QUEUE_LOG_STATUS_DUPLICATE;
 	}
 
 }

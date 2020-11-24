@@ -113,5 +113,9 @@ public class ApplicationConstants {
 	public static final String QUEUE_TYPE_RERUNGTN="RERUNGTN";
 	public static final String QUEUE_TYPE_RPT="RPT";
 	public static final String QUEUE_MESSAGE_ATTRIBUTE="queue_type";
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_INVGRP="inv_grp";
+	public static final String QUEUE_LOG_STATUS_NEW="NEW";
+	public static final String QUEUE_LOG_STATUS_DELETE="DELETE";
+	public static final String QUEUE_LOG_STATUS_DUPLICATE="DUPLICATE";
 	
 }

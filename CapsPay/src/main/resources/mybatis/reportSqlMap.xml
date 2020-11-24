@@ -314,16 +314,21 @@
 	             is_deleted,
 	             updated_on,
 	             Unique_Id,
-	             Status)
+	             Status,
+	             Invoice_Group_Id,
+	             Is_Delete_From_Queue)
 		VALUES      (#{queueName},
 	             	 #{message},
 	             	 0,
 	             	 GETDATE(),
 	             	#{uniqueId},
-	             	#{status}); 
+	             	#{status},
+	             	#{invoiceGroupId},
+	             	#{isDeleteFromQueue}); 
     </insert>
-    <select id="getQueueLogDataByMessageId" parameterType="java.util.Map" resultType="java.lang.String">
-		select Unique_Id 
+    <select id="getQueueLogDataByMessageId" parameterType="java.util.Map" resultType="com.capspay.dto.reports.MessageQueueLogVO">
+		select Unique_Id AS messageId,
+		Is_Delete_From_Queue AS isRemoveFromQueue
 		From CapsPay.Queue_Log
 		Where Unique_Id=#{messageId}
 		AND Status = #{status}
