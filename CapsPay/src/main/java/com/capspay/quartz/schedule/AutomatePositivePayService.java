@@ -52,8 +52,10 @@ public class AutomatePositivePayService {
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
 			List<EorDto> eorList = eorDao.getEorList();
+			logger.info("Entry into processPositivePayDataAutomation  scheduleStatus : " + scheduleStatus);
 			for (EorDto eorDto : eorList) {
 				if(scheduleStatus != null && scheduleStatus.equals("true")) {
+					logger.info("Started process for automate POS " + new Date().toString());
 					List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorDto.getEorId(), ApplicationConstants.EMPTY_STRING);
 					logger.info("Bank account list size  : " + bankAccountList.size());
 					if(bankAccountList != null && !bankAccountList.isEmpty()) {
@@ -79,6 +81,7 @@ public class AutomatePositivePayService {
 				
 			}
 		} catch (Exception e) {
+			logger.error("Error occurred processPositivePayDataAutomation");
 			e.printStackTrace();
 		}
 
