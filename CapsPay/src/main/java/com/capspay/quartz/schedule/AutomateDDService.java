@@ -53,7 +53,9 @@ public class AutomateDDService {
 			String scheduleStatus = environment.getProperty("DD_POS_SCHEDULE_JOB");
 			String email = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_EMAIL");
 			String ccEmail = environment.getProperty("DD_POS_SCHEDULE_NOTIFICATION_CC_EMAIL");
+			logger.info("Entry into processDirectDepositGeneration scheduleStatus " + scheduleStatus);
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
+				logger.info("Started process for automate DD " + new Date().toString());
 				
 				List<EorDto> eorList = eorDao.getEorList();
 				for (EorDto eorDto : eorList) {
@@ -89,6 +91,7 @@ public class AutomateDDService {
 			}
 			
 		} catch (Exception e) {
+			logger.error("Error occurred processDirectDepositGeneration");
 			e.printStackTrace();
 		}
 
