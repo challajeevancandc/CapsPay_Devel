@@ -63,28 +63,17 @@ public class CommonUtil {
 	}
 	
 	public static boolean validateBankRoutingNumber(String strBankRoute) {
-		Integer bankRouting2Digit = Integer.parseInt(strBankRoute.substring(0, 2));
 		if(strBankRoute.length() > 9) {
-			return false;
-		}
-		if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
 			return false;
 		}
 		Integer bankRouteCheckSum = 3 * (Integer.parseInt("" + strBankRoute.charAt(0)) + Integer.parseInt("" + strBankRoute.charAt(3)) + Integer.parseInt("" + strBankRoute.charAt(6))) + 7 * (Integer.parseInt("" + strBankRoute.charAt(1)) + Integer.parseInt("" + strBankRoute.charAt(4)) + Integer.parseInt("" + strBankRoute.charAt(7)))
 				+ ((Integer.parseInt("" + strBankRoute.charAt(2)) + Integer.parseInt("" + strBankRoute.charAt(5)) + Integer.parseInt("" + strBankRoute.charAt(8))));
 
-		if (bankRouteCheckSum % 10 != 0 
-				|| !((bankRouting2Digit >= 0 && bankRouting2Digit <= 12) 
-				|| (bankRouting2Digit >= 21 && bankRouting2Digit <= 32) 
-				|| (bankRouting2Digit >= 61 && bankRouting2Digit <= 72) 
-				|| bankRouting2Digit == 80)) {
+		if (bankRouteCheckSum != 0 && bankRouteCheckSum % 10 == 0) {
+			return true;
+		} else {
 			return false;
 		}
-		return true;
 	}
 	
-	public static void main(String[] args) {
-		System.out.println(validateBankRoutingNumber("121000358"));
-	}
-
 }
