@@ -1104,6 +1104,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if (timecardView != undefined) {
 			var timecardController = timecardView.getController();
 			timecardController.getTimecardList();
+			Ext.MessageBox.hide();
 			timecardController.setButtonsDisabled();
 			var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 			if(batchId && batchId.includes(",")) {
