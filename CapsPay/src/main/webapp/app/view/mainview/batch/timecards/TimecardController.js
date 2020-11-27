@@ -837,7 +837,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {
 						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-							msg = "Batch(es) " + batchId + " - Preinvoice process with invoice group " + result.invoiceGroupId + " is in progress";
+								msg = "Batch(es) " + batchId + " - Preinvoice process with invoice group " + result.invoiceGroupId + " is in progress";
 						} else {
 							msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
 						}
@@ -851,6 +851,30 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						icon : null,
 						fn : function(btn) {
 							if (btn === 'ok') {
+								if(result.processState && result.processState == 1){
+									msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+									Ext.Msg.show({
+										title : 'Info',
+										msg : msg,
+										buttons : Ext.Msg.OK,
+										icon : null,
+										fn : function(btn) {
+											if (btn === 'ok') {
+												me.updatePreInvoiceBatchDetail();
+												me.setButtonsDisabled();
+												var batchesView = Ext.ComponentQuery.query('project-batches')[0];
+												if (batchesView != undefined) {
+													var batchesController = batchesView.getController();
+													Ext.MessageBox.hide();
+													batchesController.refreshGrid();
+												}
+											} else {
+												return;
+											}
+										}
+									});
+									return;
+								}
 								me.updatePreInvoiceBatchDetail();
 								me.setButtonsDisabled();
 								var batchesView = Ext.ComponentQuery.query('project-batches')[0];
