@@ -6,6 +6,6 @@ public interface QueueLogDao {
 
 	void saveQueueLog(QueueLogVO params);
 
-	String checkMessageExistByMessageId(String messageId, String status);
+	boolean checkMessageExistByMessageId(String messageId, String status);
 
 }

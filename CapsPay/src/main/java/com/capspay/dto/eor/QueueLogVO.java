@@ -9,8 +9,6 @@ public class QueueLogVO {
 	private String uniqueId;
 	
 	private String status;
-	
-	private String invoiceGroupId;
 
 	public String getQueueName() {
 		return queueName;
@@ -44,11 +42,4 @@ public class QueueLogVO {
 		this.status = status;
 	}
 
-	public String getInvoiceGroupId() {
-		return invoiceGroupId;
-	}
-
-	public void setInvoiceGroupId(String invoiceGroupId) {
-		this.invoiceGroupId = invoiceGroupId;
-	}
 }

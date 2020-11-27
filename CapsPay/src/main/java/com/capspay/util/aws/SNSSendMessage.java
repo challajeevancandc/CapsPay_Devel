@@ -32,19 +32,13 @@ public class SNSSendMessage extends CommonProducer {
 	}
 
 	@Override
-	public boolean sendToQueue(String obj, String type, Priority priority, String invoiceGroupId) throws Exception {
+	public boolean sendToQueue(String obj, String type, Priority priority) throws Exception {
 		try {
 			Map<String, MessageAttributeValue> messageAttributes = new HashMap<>();
 			MessageAttributeValue messageAttributeValue = new MessageAttributeValue();
 			messageAttributeValue.setDataType(String.class.getSimpleName());
 			messageAttributeValue.setStringValue(type);
-			
-			MessageAttributeValue messageAttributeValueInvGrp = new MessageAttributeValue();
-			messageAttributeValueInvGrp.setDataType(String.class.getSimpleName());
-			messageAttributeValueInvGrp.setStringValue(invoiceGroupId);
-			
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
-			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP, messageAttributeValueInvGrp);
 
 			Regions regions = Regions.fromName(region);
 			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())

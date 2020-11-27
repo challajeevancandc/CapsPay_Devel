@@ -117,7 +117,7 @@ public class ConsumerProcessService {
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
-				e.printStackTrace();
+				throw e;
 			}
 		}
 		

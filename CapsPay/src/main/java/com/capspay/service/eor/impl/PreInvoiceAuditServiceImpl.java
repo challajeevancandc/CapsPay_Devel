@@ -289,7 +289,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				preInvoiceBatchDataVO.setUpdatedUser(updateUser);
 				String queueStatus = environment.getProperty("QUEUE_ENABLED");
 				if (queueStatus != null && queueStatus.equals("true")) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL, String.valueOf(preInvoiceBatchDataVO.getBatchInfo().getInvoiceGroupId()));
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL);
 					if (!status) {
 						this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
 					} else {
@@ -585,7 +585,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				queueDto.setPayDate(payDate);
 				String queueStatus = environment.getProperty("QUEUE_ENABLED");
 				if (queueStatus != null && queueStatus.equals("true")) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL);
 					if (!status) {
 						this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate);
 					}

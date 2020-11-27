@@ -46,7 +46,7 @@ public class JMSMessageListener implements MessageListener {
 	}
 	
 	
-	private void saveQueueLog(String message, String queueName, String status, String messageId, String invoiceGroupId) {
+	private void saveQueueLog(String message, String queueName, String status, String messageId) {
 		QueueLogVO vo = new QueueLogVO();
 		if(message != null) {
 			message = message.length() > 100 ?message.substring(0, 100) : message;
@@ -55,36 +55,27 @@ public class JMSMessageListener implements MessageListener {
 		vo.setQueueName(queueName);
 		vo.setStatus(status);
 		vo.setUniqueId(messageId);
-		if(invoiceGroupId != null) {
-			vo.setInvoiceGroupId(invoiceGroupId);
-		}
 		queueLogDao.saveQueueLog(vo);
 	}
 
 	private void processOnMessage(Message message, MessageVO messageVO) throws JMSException {
 		String queueAttribute = null;
-		String invoiceGroupId = null;
 		try {
-			String queueLogStatus = this.getQueueLogDataByMessageId(message.getJMSMessageID());
-			if(queueLogStatus.equals(ApplicationConstants.QUEUE_LOG_STATUS_NEW) && messageVO != null && messageVO.getMessageAttributes() != null && messageVO.getMessageAttributes().containsKey(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE)) {
+			boolean duplicateMessageCheck = this.getQueueLogDataByMessageId(message.getJMSMessageID());
+			if(duplicateMessageCheck && messageVO != null && messageVO.getMessageAttributes() != null && messageVO.getMessageAttributes().containsKey(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE)) {
 				queueAttribute = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue();
-				invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
-				
-				this.saveQueueLog(START_MESSAGE, queueAttribute, START_STATUS, message.getJMSMessageID(), invoiceGroupId);
+				this.saveQueueLog(START_MESSAGE, queueAttribute, START_STATUS, message.getJMSMessageID());
 				consumerProcessService.processConsumerByType(queueAttribute, messageVO.getMessage());
 				message.acknowledge();
-			}
-			if(queueLogStatus.equals(ApplicationConstants.QUEUE_LOG_STATUS_DELETE)) {
-				message.acknowledge();
-			}
+			}	
 		} catch (Exception e) {
-			this.saveQueueLog(e.getLocalizedMessage(), messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue(), FAILED_STATUS, message.getJMSMessageID(), messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue());
+			this.saveQueueLog(e.getLocalizedMessage(), messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue(), FAILED_STATUS, message.getJMSMessageID());
 			message.acknowledge();
 		}
 		
 	}
 	
-	private String getQueueLogDataByMessageId(String messageId) {
+	private boolean getQueueLogDataByMessageId(String messageId) {
 		return queueLogDao.checkMessageExistByMessageId(messageId, START_STATUS);
 	}
 }

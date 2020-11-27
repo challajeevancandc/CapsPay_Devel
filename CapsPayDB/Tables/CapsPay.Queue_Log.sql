@@ -9,8 +9,6 @@ CREATE TABLE [CapsPay].[Queue_Log](
 	[Status] [VARCHAR](10) NULL,
 	[Is_Deleted] [BIT] NULL,
 	[Updated_On] [DATETIME] NULL,
-	[Invoice_Group_Id] [VARCHAR](4000) NULL,
-	[Is_Delete_From_Queue] [bit] NOT NULL CONSTRAINT [DF_Queue_Log_Is_Delete_From_Queue] DEFAULT ((0)),
  CONSTRAINT [PK_Queue_Log_Audit_Audit_Id] PRIMARY KEY CLUSTERED 
 (
 	[Audit_Id] ASC
