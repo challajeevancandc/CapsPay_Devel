@@ -2736,7 +2736,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				Ext.MessageBox.hide();
 			}
 		} else {
-			me.triggerStatus = false
+			me.triggerStatus == false
 		}
 	},
 
@@ -3565,19 +3565,18 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								}
 							}
 						}
-						me.triggerStatus = false;
 						if (processState && processState==1) {
 								Ext.Msg.show({
 									title : 'Info',
 									msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
 									icon : null,
 									buttons : Ext.Msg.OK
-								});		
-								me.triggerStatus = true;
+								});			
+							
 						}
+						
+						me.triggerStatus = true;
 						return;
-						
-						
 					}
 				}
 			}
