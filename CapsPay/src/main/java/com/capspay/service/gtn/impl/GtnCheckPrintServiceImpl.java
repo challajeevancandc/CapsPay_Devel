@@ -35,7 +35,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.eor.PaySheetDto;
-import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.PrintJobDto;
@@ -46,7 +45,6 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.printer.PrinterService;
-import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
@@ -83,9 +81,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	GtnService gtnService;
 	
 	@Autowired PrinterService printerService;
-	
-	@Autowired
-	SubmitReportService submitReportService;
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
@@ -282,10 +277,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				
 				if (StringUtils.isNotBlank(job.getErrorMessage())) {
 					gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
-				} else {
-					if(job.getIsReprintChecks() != 1) {
-						submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
-					}
 				}
 			} catch (Exception e) {
 				e.printStackTrace();
@@ -590,50 +581,5 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	
 	public void updateChecksPrintedDate(List<Long> invoiceGroupIds) {
 		checkPrintDao.updateChecksPrintedDate(invoiceGroupIds);
-	}
-	
-	@Override
-	public void printChecksFromQueue(List<PrintJobDto> printJobs) throws Exception {
-		List<Long> invoiceGroupIds = new ArrayList<Long>();
-		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
-		
-		for (PrintJobDto printJobDto : printJobs) {
-			printJobDto.setPrintType(PrintType.CHECK);
-			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
-		}
-		this.updateChecksPrintedDate(invoiceGroupIds);
-		printJobs = this.printChecks(printJobs);
-		logger.info("Re-generating Reports after checks printed");
-		for (PrintJobDto job : printJobs) {
-			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
-				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
-				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
-				invoiceData.setReportGroupId((int) job.getReportGroupId());
-				invoiceData.setProjectId(job.getProjectId());
-				invoiceData.setIsCheckReissue(job.getCheckReissue());
-				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
-				invoiceData.setEorId((int) job.getEorId());
-				try {
-					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
-					submitReportService.generateReports(invoiceData, true);
-					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-			else {
-				if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
-					if (duplicateCheckNumberErrorMessage.length() > 0) {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
-					} else {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
-					}
-				}
-			}
-		}
-		if(duplicateCheckNumberErrorMessage.length() > 0) {
-			throw new Exception(duplicateCheckNumberErrorMessage.toString());
-		}
 	}
 }

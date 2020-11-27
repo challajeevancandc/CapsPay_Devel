@@ -70,6 +70,6 @@ public interface SubmitReportService {
 	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
 
 	void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob);
+
 	int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit);
-	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser) throws Exception;
 }

@@ -66,7 +66,6 @@ import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
-import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.timecard.DeductionDto;
 import com.capspay.model.eor.BillingTax;
 import com.capspay.model.eor.EorTax;
@@ -1269,10 +1268,5 @@ import com.symmetry.ste.FederalFilingStatus;
 		return invoiceDao.getBatchLiveChecksOnlyStatus(invoiceGroupId);
 	}
 
-	
-	@Override
-	public List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceIds) throws Exception {
-		return invoiceDao.getInvoiceDataByInvoiceNumber(invoiceIds);
-	}
 }
 

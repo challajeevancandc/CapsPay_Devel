@@ -17,9 +17,6 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,7 +28,6 @@ import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
-import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
@@ -39,8 +35,6 @@ import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.model.gtn.InvoiceMessage;
-import com.capspay.queue.CommonProducer;
-import com.capspay.queue.Priority;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnGarnishmentService;
@@ -48,7 +42,6 @@ import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 
 
@@ -78,16 +71,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
-	
-
-	@Autowired
-	@Lazy
-	@Qualifier("snsSendMessage")
-	CommonProducer gtnProducer;
-	
-
-	@Autowired
-	Environment environment;
 
 	@Autowired
 	InvoiceDao invoiceDao;
@@ -265,128 +248,6 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	public PreInvoiceAuditDto performGtnProcessToQueue(Long batchId, Integer updateUser, int isPensionAdjustment) throws Exception {
-		
-		// Check whether invoice group is already assigned. If not create invoice group, invoice #, invoice
-		GtnBatchInfoDto batchInfo = gtnService.getBatchInfo(batchId);
-		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
-		if (batchInfo.getBatchStatus().equalsIgnoreCase("Approved")) {
-			batchInfo = gtnService.createInvoiceGroup(batchId, updateUser, DateUtil.getCurrentDate());
-			Long invoiceGroupId = batchInfo.getInvoiceGroupId();
-			
-			final String payDate = DateUtil.getCurrentDate();		
-			
-			result.setInvoiceGroupId(invoiceGroupId);
-			result.setClientId(batchInfo.getClientId());
-			result.setEorId(batchInfo.getEorId());
-			result.setPayDate(payDate);
-			
-			if (isPensionAdjustment != 1) {
-				PreInvoiceBatchDataVO preInvoiceBatchDataVO = new PreInvoiceBatchDataVO();
-				preInvoiceBatchDataVO.setBatchInfo(batchInfo);
-				preInvoiceBatchDataVO.setResult(result);
-				preInvoiceBatchDataVO.setIsPensionAdjustment(isPensionAdjustment);
-				preInvoiceBatchDataVO.setUpdatedUser(updateUser);
-				String queueStatus = environment.getProperty("QUEUE_ENABLED");
-				if (queueStatus != null && queueStatus.equals("true")) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL);
-					if (!status) {
-						this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
-					} else {
-						result.setStatus(RUNNING);
-						result.setInvoiceGroupStatus(RUNNING);
-					}
-				} else {
-					this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
-				}
-			}
-		} else if (batchInfo.getBatchStatus().equalsIgnoreCase(INVOICED)) {
-			result.setInvoiceGroupId(batchInfo.getInvoiceGroupId());
-			if (batchInfo.getProcessStatus().equalsIgnoreCase(RUNNING)) {
-				result.setStatus(RUNNING);
-			} else {
-				result.setStatus(INVOICED);
-			}
-		} else {
-			result.setStatus("Open");
-		}
-		return result;
-	}
-	
-	@Override
-	@Transactional(propagation = Propagation.REQUIRED, timeout = 2400)
-	public void runAfterGtnProcessFromConsumer(GtnBatchInfoDto batchInfo,
-			PreInvoiceAuditDto result, Integer updateUser)throws Exception {
-		int isFinalized = 0;
-		String payDate = result.getPayDate();
-		Long invoiceGroupId = result.getInvoiceGroupId();
-		Long batchId = batchInfo.getBatchId();
-		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
-			String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
-			if (PROCESSED.equalsIgnoreCase(status)) {
-				if (!paymentService.processReissuePayments(invoiceGroupId, updateUser, 0)) {
-					status = ERRORED;
-				}
-			}
-			result.setStatus(status);
-			isFinalized = 1;
-		} else {
-			gtnService.createPaySheetsByInvoiceGroup(invoiceGroupId, updateUser, payDate);
-			gtnService.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
-			if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
-				try {
-					gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
-					
-					if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-						gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
-					}
-				} catch (Exception e) {
-					e.printStackTrace();
-					result.setStatus(ERRORED);
-					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
-				}
-			}
-			
-			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
-			} else {
-				if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-					// Create offsetting deduction and recoup
-					gtnService.processVoidAdjustments(invoiceGroupId, updateUser, batchInfo.getVoidType(), batchInfo.getIsNetReturned());
-				}
-				result.setStatus(PROCESSED);
-			}
-		}
-		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-			runReports(batchInfo.getClientId(), batchInfo.getInvoiceGroupId(), batchInfo.getEorId(), updateUser, payDate, isFinalized);
-		}
-		
-		if(batchInfo.getAdjustmentType() != null && batchInfo.getAdjustmentType().equalsIgnoreCase("REISSUE_CHECK_PRIOR")) {
-			String previousInvoceDate = gtnService.getPreviousInvoicePayDate(batchId);
-			String str[] = previousInvoceDate.split("-");
-	        String year = str[0];
-	        String currentYear = String.valueOf(DateUtil.getYear(DateUtil.getCurrentDate()));
-	        final String reissuePayDate;
-	        if(!(year != null && year.equals(currentYear))) {
-	        	 reissuePayDate = year+"-12-31";
-	        }else {
-	        	reissuePayDate = DateUtil.getCurrentDate();
-	        }		
-			gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, reissuePayDate, result.getStatus(), isFinalized);
-			result.setPayDate(reissuePayDate);
-			gtnService.updateInvoiceGroupPayDate(batchInfo.getInvoiceGroupId(), reissuePayDate, updateUser);
-		}
-		else {
-			gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
-		}
-		
-		if (result.getStatus().equals(PROCESSED))
-		gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
-	
-
-	}
-	
-	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto performConsolidateGtnProcess(String batchIds, String invoiceDate, Integer isOneInvoicePerBatch, Integer updateUser) throws Exception {
 		List<Long> batchIdList = new ArrayList<Long>();
@@ -501,58 +362,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
-	public PreInvoiceAuditDto performRerunGtnProcessFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception {
-		if (StringUtils.isBlank(payDate)) {
-			payDate = DateUtil.getCurrentDate();
-		}
-		
-		if (DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
-			payDate = DateUtil.getCurrentDate();
-		}
-		
-		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
-		
-		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
-		
-		result.setInvoiceGroupId(invoiceGroupId);
-		result.setClientId(clientId);
-		result.setEorId(eorId);
-		result.setPayDate(payDate);
-		result.setBatchList(batchList);
-		result.setInvoiceList(invoiceList);
-		
-		PreInvoiceAuditDto auditDto = preInvoiceAuditDao.checkFinalizedOrNot(invoiceGroupId);
-		if (auditDto == null) {
-			result.setStatus("Unconsolidate");
-		} else if (auditDto.getIsFinalized() == 1) {
-			result.setStatus("Finalized");
-		} else {
-			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
-			
-			if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-				result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
-			} else {
-				result.setStatus(PROCESSED);
-			}
-			
-			if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-				runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 0);
-			}
-			
-			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), 0);
-			if (result.getStatus().equals(PROCESSED)) {
-				gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(invoiceGroupId);
-			}
-		}
-		return result;
-	}
-	
-	
-	
-	@Override
-	@Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
 	public PreInvoiceAuditDto finalizeInvoiceGroup(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
-
+		
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
 		if (adjustmentType == null) {
 			adjustmentType = "";
@@ -560,13 +371,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (StringUtils.isBlank(payDate) || DateUtil.parseDate(payDate).before(DateUtil.getFullDate())) {
 			payDate = DateUtil.getCurrentDate();
 		}
-
+		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();				
 		result.setInvoiceGroupId(invoiceGroupId);
 		result.setClientId(clientId);
 		result.setEorId(eorId);
 		result.setPayDate(payDate);
-
+		
 		PreInvoiceAuditDto auditDto = preInvoiceAuditDao.checkFinalizedOrNot(invoiceGroupId);
 		if (auditDto == null) {
 			result.setStatus("Unconsolidate");
@@ -577,47 +388,25 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				result.setStatus(RUNNING);
 			} else {
 				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 1);
-				PreInvoiceAuditDto queueDto = new PreInvoiceAuditDto();
-				queueDto.setClientId(clientId);
-				queueDto.setUpdateUser(updateUser);
-				queueDto.setInvoiceGroupId(invoiceGroupId);
-				queueDto.setEorId(eorId);
-				queueDto.setPayDate(payDate);
-				String queueStatus = environment.getProperty("QUEUE_ENABLED");
-				if (queueStatus != null && queueStatus.equals("true")) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL);
-					if (!status) {
-						this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate);
-					}
+				
+				if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+					result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
 				} else {
-					//Running invoice process directly skipping Queue flow
-					this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate);
+					// undelete recoup Deductions
+					if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+						preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
+					}
+					result.setStatus(PROCESSED);
 				}
+				
+				if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
+					runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
+				}
+				
+				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 			}
 		}
 		return result;
-	}
-	
-	@Override
-	public void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate) throws Exception {
-		
-		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
-		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
-		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
-		} else {
-			// undelete recoup Deductions
-			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-				preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
-			}
-			result.setStatus(PROCESSED);
-		}
-		
-		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
-			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
-		}
-		
-		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 	}
 	
 	public void runReports(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, int isFinalized) throws Exception {

@@ -2146,20 +2146,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		this.updateInvoiceReportName(preInvoiceAudit);
 		return preInvoiceAudit;
 	}
-	
-	@Override
-	public void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser) throws Exception {
-		gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, "StartInvoiceReports");
-		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
-		if(invoiceGroup.getStatus().equals(GtnConstants.QUEUE) || invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
-			throw new Exception("Invoice is in running State in Queue");
-		}
-		// update invoice group status if it is generate report from the application
-		if (!isAutomated) {
-			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);
-		}
-	}
-	
 
 	private String prepareProjectName(List<PreInvoiceAuditDto> dataFromDbForReports) {
 		List<Integer> projectIds  = new ArrayList<Integer>();

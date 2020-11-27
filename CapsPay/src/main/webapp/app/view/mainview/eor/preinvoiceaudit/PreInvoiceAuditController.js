@@ -13,9 +13,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	alias : 'controller.main-eor-preinvoiceaudit-viewctrl',
 	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage','CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportWindow'],
 
-
-	
-	
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
 		// priviledge
@@ -51,9 +48,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		});
 		// disable the buttons
 		me.enableDisablebuttons(null);
-		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-			me.checkInvoicesProcessed();
-		}
 	},
 	onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
 		var me = this;
@@ -64,87 +58,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.enableDisablebuttons(me.lookupReference('preInvoiceAuditListGrid').getSelection()[0]);
 		} else {
 			me.enableDisablebuttons(null);
-		}
-		
-		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
-		var achDebitBtn = me.lookupReference('achDebitBtn');
-		var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
-		var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
-		var achDebitNoteBtn = me.lookupReference('achDebitNoteBtn');
-		var approvedUserId = me.lookupReference('approvedUserId');
-		var approvedDate = me.lookupReference('approvedDate');
-		var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit",null);
-		var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval",null);
-		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit != 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
-			achDebitBtn.enable();
-		} else {
-			achDebitBtn.disable();
-		}
-		
-		if(Permission.getIsMasterAdmin() 
-				&& selectedRecord.isAchDebit == 1 
-				&& selectedRecord.invoiceGroupStatus != 'Sent to GL'
-				&& selectedRecord.isInvoiceLockedForACHDebit == 0
-				&& Helper.checkTimeBefore430(selectedRecord.achDebitDate) == true ) {
-			achDebitBtnUnclick.enable();
-		} else {
-			if(!Permission.getIsMasterAdmin()){
-				achDebitBtnUnclick.hide();
-			} else {
-				achDebitBtnUnclick.disable();
-			}
-		}
-		
-		
-		
-		if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.isAchDebitApproved != 1) {
-			achDebitApprovedBtn.enable();
-		} else {
-			achDebitApprovedBtn.disable();
-		}
-		
-		if (isAchDebitAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED') {
-			achDebitNoteBtn.enable();
-		} else if (isAchDebitApprovedAuth && selectedRecord.isCodAchClient == 1 && selectedRecord.isAchDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED'){
-			achDebitNoteBtn.enable();
-		} else {
-			achDebitNoteBtn.disable();
-		}
-		
-		if (selectedRecord.isAchDebitApproved == 1) {
-			approvedUserId.setValue(selectedRecord.achDebitApprovedByUser);
-			approvedDate.setValue(Ext.util.Format.date(new Date(selectedRecord.achDebitApprovedDate), Helper.getDefaultDateTimeFormat()));
-			approvedUserId.show();
-			approvedDate.show();
-		} else {
-			approvedUserId.setValue('');
-			approvedDate.setValue('');
-			approvedUserId.hide();
-			approvedDate.hide();
-		}
-		
-		if (!Permission.getIsMasterAdmin() && selectedRecord.isInvoiceLockedForACHDebit == 1 && selectedRecord.invoiceGroupStatus.toUpperCase() == 'PROCESSED') {
-			me.lookupReference('btnUnConsolidate').disable();
-		} else {
-			me.lookupReference('btnUnConsolidate').enable();
-		}
-		var selectedData = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
-		if(selectedData && selectedData.length > 1) {
-			me.enableDisablebuttons(null);
-			me.lookupReference('btnExportReports').enable();
-		}
-	},
-	
-	enableButtonsAfterTriggerFinish : function(){
-		var me = this;
-		me.lookupReference('invoiceDate').setValue(new Date());
-		// to enable buttons on record selection
-		var count = me.lookupReference('preInvoiceAuditListGrid').getSelection().length;
-		if(count >= 1) {
-			me.enableDisablebuttons(me.lookupReference('preInvoiceAuditListGrid').getSelection()[0]);
-		} else {
-			me.enableDisablebuttons(null);
-			return;
 		}
 		
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
@@ -514,7 +427,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 								fn : function(btn) {
 									if (btn === 'ok') {
 										me.onRefreshBtnClick();
-										me.finalizePreInvoiceComplete(paramsObject.invoiceGroupId, null);
+										me.finalizePreInvoiceComplete();
 									} else {
 										return;
 									}
@@ -678,7 +591,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 									fn : function(btn) {
 										if (btn === 'ok') {
 											me.onRefreshBtnClick();
-											me.finalizePreInvoiceComplete(result.invoiceGroupId, null);
+											me.finalizePreInvoiceComplete();
 										} else {
 											return;
 										}
@@ -753,7 +666,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
 			me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
 			var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-			Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
+			Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has beed submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
 			me.enableDisablebuttons(null);
 			paramsObject.clientName=preInvoiceStore.data.clientName;
 			paramsObject.invoiceList=preInvoiceStore.data.invoiceList;
@@ -779,11 +692,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				try {
 					var result = Ext.decode(response.responseText);
 					if (result) {
-						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
-							me.onRefreshBtnClick();
-						}
-						preInvoiceStore.set("invoiceGroupStatus", result.invoiceGroupStatus);
-						preInvoiceStore.commit();
+						me.onRefreshBtnClick();
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -832,7 +741,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						preInvoiceStore.set("invoiceGroupStatus", status);
 						preInvoiceStore.commit();
 					}
-					
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -1043,7 +951,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							fn : function(btn) {
 								if (btn === 'ok') {
 									me.onRefreshBtnClick();
-									me.finalizePreInvoiceComplete(result.invoiceGroupId, selectedInvoiceGrp.batchList);
+									me.finalizePreInvoiceComplete();
 								} else {
 									return;
 								}
@@ -1065,14 +973,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 							fn : function(btn) {
 								if (btn === 'ok') {
 									me.onRefreshBtnClick();
-									me.finalizePreInvoiceComplete(result.invoiceGroupId, selectedInvoiceGrp.batchList);
+									me.finalizePreInvoiceComplete();
 								} else {
 									return;
 								}
 							}
 						});
 					} else {
-						me.finalizePreInvoiceComplete(result.invoiceGroupId, selectedInvoiceGrp.batchList);
+						me.finalizePreInvoiceComplete();
 					}					
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -1081,7 +989,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
 					}
 				}
-				
 			},
 			failure : function(response) {
 				if (response.responseText) {
@@ -1093,7 +1000,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		});
 	},
 	
-	finalizePreInvoiceComplete : function(invoiceGroupId, batchId) {
+	finalizePreInvoiceComplete : function() {
 		var me = this;
 		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
 		if (invoiceView != undefined) {
@@ -1106,21 +1013,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			timecardController.getTimecardList();
 			Ext.MessageBox.hide();
 			timecardController.setButtonsDisabled();
-			var batchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-			if(batchId && batchId.includes(",")) {
-				var batchArray = batchId.split(",");
-				for(var i=0; i < batchArray.length;i++ ){
-					batchId = batchArray[i];
-					if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
-						timecardController.checkBatchProcessed(invoiceGroupId);
-					}
-				}
-
-			} else {
-				if(batchId && batchCombo &&  batchId == batchCombo.getValue()){
-					timecardController.checkBatchProcessed(invoiceGroupId);
-				}
-			}
 		}
 		var batchesView = Ext.ComponentQuery.query('project-batches')[0];
 		if (batchesView != undefined) {
@@ -1128,7 +1020,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			Ext.MessageBox.hide();
 			batchesController.refreshGrid();
 		}
-		
 	},
 
 	onPreInvoiceSearchBtnClick : function(btn) {
@@ -1225,27 +1116,24 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			}
 		}
 	},
+	
 	checkInvoicesProcessed : function(){
 		var me = this;
 		var preInvoiceStore = me.getStore('preInvoiceGroupList');
 		var preInvoiceAuditList ="";
-		if(preInvoiceStore) {
-			for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
-				var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-				if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
-					if(preInvoiceAuditList == ""){
-						preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-					} else {
-						preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-					}
+		for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
+			var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
+			if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
+				if(preInvoiceAuditList == ""){
+					preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+				} else {
+					preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
 				}
 			}
 		}
-		
 		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
 			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
 			var store = me.getStore('preInvoiceGroupList');
-			var processedInvoices = "";
 			for(var j=0; j < data.length; j++) {
 				var invoiceStatus = data[j].status;
 				var invoiceGrpId = data[j].invoiceGroupId;
@@ -1254,35 +1142,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 					var selectRecord = store.getAt(index);
 					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
 					store.getAt(index).commit();
-					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
-							invoiceStatus.toUpperCase() == 'ERRORED' ) {
-						if(processedInvoices == ""){
-							processedInvoices = processedInvoices + invoiceGrpId;
-						} else {
-							processedInvoices = processedInvoices + "," + invoiceGrpId;
-						}
-						me.enableButtonsAfterTriggerFinish();
-					}
 				}
 			}
-			
-			
-			if(processedInvoices != ""){
-				Ext.Msg.show({
-					title : 'Info',
-					msg : 'Process completed for invoice(es) : '+ processedInvoices,
-					icon : Ext.Msg.INFO,
-					buttons : Ext.Msg.OK
-				});
-			}
-			
 		}
 		setTimeout(function() {
 			me.checkInvoicesProcessed();
 		}, 10000);
 
 	},
-
 	onSelectPreInvoiceGridRow : function(model, record, index, eOpts) {
 		/* Ext.Msg.alert('', "You've clicked " + index.toString()); */
 	},
@@ -1310,5 +1177,4 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var exportReportController = exportReportWindow.getController();
 		exportReportController.parentViewController = me;
 	}
-
 });

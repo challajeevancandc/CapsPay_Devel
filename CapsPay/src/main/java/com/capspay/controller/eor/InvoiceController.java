@@ -11,7 +11,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
-import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
@@ -30,7 +29,6 @@ import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
-import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoiceBalanceService;
@@ -220,12 +218,4 @@ public class InvoiceController extends ErrorHandlingController {
         cal.set(Calendar.MILLISECOND, 0);  
         return cal.getTime(); 
     }
-	
-	@RequestMapping(value = "/invoiceController/getInvoiceDataByIds", method = RequestMethod.GET, headers = "Accept=application/json")
-	@ResponseBody
-	public List<InvoiceDataVO> getInvoiceDataById(String invoiceGroupIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
-		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
-		return invoiceGroupDto;
-	}
-	
 }

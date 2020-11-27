@@ -15,7 +15,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	cloneSSNTimecardList : [],
 	isPensionAdjustment : 0,
 	timecardData : null,
-	triggerStatus : false,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -529,42 +528,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			batchId : batchId,
 			updateUser : Helper.getLoginUserId()
 		};
-		me.sendAjaxRequest(me, 'gtnController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
-		
-	},
-	
-	sendAjaxRequest : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message) {
-		Ext.Ajax.setTimeout(6000000);
-		Ext.Ajax.request({
-			url : serviceUrl,
-			timeout : 6000000, // 120 seconds
-			method : 'POST',
-			params : paramsObject,
-			// jsonData : formValues,
-			success : function(response) {
-				try {
-					if (isReloadGrid)
-						viewController.reloadGrid(currentGrid, currentForm);
-					if (message != '' && message != null) {
-						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
-					}
-				} catch (ex) {
-					// Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					if (ex.Message) {
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
-					}
-
-				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
-				}
-			}
-		});
+		Helper.sendAjaxRequest(me, 'gtnController/performPreInvoice', paramsObject, me.lookupReference('timecardForm'), me.lookupReference('timecardGrid'), false, '');
 	},
 
 	onDisplayReportBtnClick : function() {
@@ -775,9 +739,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					Helper.showMessage("Error", "This batch has no Due Date.  You must update this before running billing.", btn, Ext.MessageBox.ERROR);
 					return;
 				}
-				if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
-					Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
-				}
+				Helper.showMessage(" ", "Pre-invoice run submitted - when processing is completed the batch will appear in the Pre-Invoice screen.", btn, Ext.MessageBox.ALERT);
 				var textTitle = me.lookupReference('titleInfo').html;
 				me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
 				var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord().get('batchId');
@@ -787,7 +749,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				};
 				me.lookupReference('bottomToolbar').setDisabled(true);
 				me.preInvoiceAjaxRequest(paramsObject, "gtnController/performPreInvoice");
-				
 			}
 		}
 	},
@@ -828,22 +789,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} else if (result.status == "Invoiced") {
 						msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
 					} else if (result.status == "Running") {
-						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-							msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
-						} else {
-							msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
-						}
+						msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
 					} else if (result.status == "Open") {
 						msg = "Batch(es) " + batchId + " is not Approved";
 					} else {
-						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-							msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
-						} else {
-							msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-						}
-						
+						msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
 					}
-					
 					Ext.Msg.show({
 						title : 'Info',
 						msg : msg,
@@ -864,9 +815,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							}
 						}
 					});
-					if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-						me.checkBatchProcessed(result.invoiceGroupId);
-					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -885,7 +833,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		});
 	},
-	
+
 	updatePreInvoiceBatchDetail : function() {
 		var me = this;
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
@@ -2328,11 +2276,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	},
 	getTimecardList : function() {
-		if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
-			Helper.showProgressWin('Loading, please wait...', 'Loading..');
-		} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
-			Helper.showProgressWin('Loading, please wait...', 'Loading..');
-		}
+		Helper.showProgressWin('Loading, please wait...', 'Loading..');
 		var me = this;
 		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var isShowFlagged = me.lookupReference('cbFlagged').getValue();
@@ -2579,15 +2523,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					me.lookupReference('lookupEmployeeBtn').disable();
 				}
 				// hide the progress window
-				if(me.triggerStatus == false) {
-					if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
-						Ext.MessageBox.hide();
-					} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
-						Ext.MessageBox.hide();
-					}
-				} else {
-					me.triggerStatus = false;
-				}
+				Ext.MessageBox.hide();
 				return;
 			}
 
@@ -2727,17 +2663,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 
-		
 		// hide the progress window
-		if(me.triggerStatus == false) {
-			if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined && Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype == 'batch-timecard') {
-				Ext.MessageBox.hide();
-			} else if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() == undefined) {
-				Ext.MessageBox.hide();
-			}
-		} else {
-			me.triggerStatus == false
-		}
+		Ext.MessageBox.hide();
 	},
 
 	isHasPermissionForBatchApproval : function() {
@@ -3215,7 +3142,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			action : process,
 			userId : Helper.getLoginUserId()
 		};
-
 		
 		var batchType = Helper.getCurrentBatchData().batchType;
 		var process = "Approve";
@@ -3248,7 +3174,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		var textTitle = me.lookupReference('titleInfo').html;
 		me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
 		me.lookupReference('bottomToolbar').setDisabled(true);
-
 		Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : 'gtnController/approveOrPreinvoice',
@@ -3329,20 +3254,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							} else if (result.status == "Invoiced") {
 								msg = "Batch(es) " + batchId + " is already Pre-Invoiced";
 							} else if (result.status == "Running") {
-								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-									msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
-								} else {
-									msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
-								}
-								msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+								msg = "Batch(es) " + batchId + " is already in Pre-Invoice process";
+								//msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
 							} else if (result.status == "Open") {
 								msg = "Batch(es) " + batchId + " is not Approved";
 							} else {
-								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-									msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
-								} else {
-									msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
-								}
+								msg = "Batch(es) " + batchId + " are now Invoice Group " + result.invoiceGroupId;
+								//msg = "Batch(es) " + batchId + " - Preinvoice processed with the invoice group " + result.invoiceGroupId + " is in progress ";
+								
 							}
 							
 							Ext.Msg.show({
@@ -3365,9 +3284,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 									}
 								}
 							});
-							if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-								me.checkBatchProcessed(result.invoiceGroupId);
-							}
 						} catch (ex) {
 							// Hide the progress bar upon success of operation
 							Ext.MessageBox.hide();
@@ -3535,57 +3451,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 		
 	},
-	
-	checkBatchProcessed : function(invoiceGroupId){
-		var me = this;
-		var data =Helper.getInvoicesStatus(invoiceGroupId);
-	
-		if(invoiceGroupId){
-			for(var j=0; j < data.length; j++) {
-				var invoiceStatus = data[j].status;
-				var invoiceGrpId = data[j].invoiceGroupId;
-				if(invoiceStatus.toUpperCase().indexOf('PROCESSED') != -1 || 
-						invoiceStatus.toUpperCase().indexOf('ERRORED') != -1){
-					var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
-					if (timecardView != undefined) {
-						var timecardController = timecardView.getController();
-						timecardController.getTimecardList();
-						// Ext.MessageBox.hide();
-						timecardController.setButtonsDisabled();
-					}
-					//Refreshing worklist data
-					var workListView = Ext.ComponentQuery.query('eor-worklist')[0];
-					if (workListView != undefined) {
-						var workListController = workListView.getController();
-						if (workListController.getStore('workListDetails').getCount() > 0) {
-							var wlIndex = workListController.getStore('workListDetails').findExact('batchId', Helper.getBatchId());
-							if (wlIndex >= 0) {
-								workListController.onRefreshBtnClick();
-							}
-						}
-					}
-					if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined) {
-						if( Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype != 'main-eor-preinvoiceaudit')
-						 Ext.Msg.show({
-								title : 'Info',
-								msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
-								icon : Ext.Msg.INFO,
-								buttons : Ext.Msg.OK
-							});
-						    me.triggerStatus = true;
-					}
-				   
-					return;
-				}
-			}
-		}
-		setTimeout(function() {
-			me.checkBatchProcessed(invoiceGroupId);
-		}, 10000);
 
-	},
-
-	
 	reloadGrid : function(grid, form) {
 		grid.getStore().load();
 	}

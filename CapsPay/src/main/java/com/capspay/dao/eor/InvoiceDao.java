@@ -65,6 +65,4 @@ public interface InvoiceDao {
 
 	public String getReportNameByInvoiceGrpId(Long invoiceGroupId, String type);
 	
-	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception;
-
 }

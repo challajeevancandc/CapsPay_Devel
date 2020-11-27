@@ -4,11 +4,7 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 public class CommonUtil {
-	static final ObjectMapper mapper = new ObjectMapper();
 
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
@@ -56,10 +52,6 @@ public class CommonUtil {
 	            cookie.setMaxAge(0);
 	            resp.addCookie(cookie);
 	        }
-	}
-	
-	public static String convertObjectToStr(Object obj) throws JsonProcessingException {
-		return mapper.writeValueAsString(obj);
 	}
 
 }

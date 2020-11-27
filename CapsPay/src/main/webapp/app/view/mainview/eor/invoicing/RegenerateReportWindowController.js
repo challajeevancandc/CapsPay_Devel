@@ -159,9 +159,7 @@ sendAjaxRequest : function(preInvoiceAuditList,selectedId) {
 //				var result = Ext.decode(response.responseText);
 				if (response.responseText == 'success') {
 					//As per the discussion with team and as part of message queue changes commented fetchInvoiceList 
-					if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
-						me.parentViewController.fetchInvoiceList();
-					}
+					//me.parentViewController.fetchInvoiceList();
 				}
 			} catch (ex) {
 				// Hide the progress bar upon success of operation
@@ -180,5 +178,4 @@ sendAjaxRequest : function(preInvoiceAuditList,selectedId) {
 		}
 	});
 }
-
 });

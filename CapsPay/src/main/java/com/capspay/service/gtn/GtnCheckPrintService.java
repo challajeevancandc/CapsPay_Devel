@@ -12,7 +12,5 @@ public interface GtnCheckPrintService {
 	void printInvoiceReprots(PrintJobDto job, File reportFile) throws Exception;
 	
 	void updateChecksPrintedDate(List<Long> invoiceGroupIds);
-
-	void printChecksFromQueue(List<PrintJobDto> printJobs) throws Exception;
 	
 }

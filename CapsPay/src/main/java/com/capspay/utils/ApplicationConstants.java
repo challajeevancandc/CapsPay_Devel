@@ -107,11 +107,4 @@ public class ApplicationConstants {
 	public static final String CONSOLIDATE_LIVE_CHECKS_VALIDATION="Both batches should have same check option when consolidating";
 	public static final String SOH_VALIDATION_IF_MIN_WAGE_NOTAVAILABLE="The selected location does not have a Minimum wage setup, it can use state minimum wage if state minimum wage not available it will use Federal minimum wage";
 
-	public static final String QUEUE_TYPE_GTN="GTN";
-	public static final String QUEUE_TYPE_CHKPRINT="CHKPRINT";
-	public static final String QUEUE_TYPE_INVOICE="INVOICE";
-	public static final String QUEUE_TYPE_RERUNGTN="RERUNGTN";
-	public static final String QUEUE_TYPE_RPT="RPT";
-	public static final String QUEUE_MESSAGE_ATTRIBUTE="queue_type";
-	
 }
