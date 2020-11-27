@@ -103,8 +103,6 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String invoiceRpName;
 	private String clientBatchEntryRpName;
 	private boolean isAutomated;
-  private int processState;
-
 	
 	
 	
@@ -725,14 +723,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setAutomated(boolean isAutomated) {
 		this.isAutomated = isAutomated;
 	}
-
-
-	public int getProcessState() {
-		return processState;
-	}
-
-	public void setProcessState(int processState) {
-		this.processState = processState;
-	}
 }
+
+
 
