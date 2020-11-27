@@ -103,8 +103,8 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String invoiceRpName;
 	private String clientBatchEntryRpName;
 	private boolean isAutomated;
-	private int processState;
-	private boolean isPensionAdjustment;
+  private int processState;
+
 	
 	
 	
@@ -734,15 +734,5 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setProcessState(int processState) {
 		this.processState = processState;
 	}
-
-
-	public boolean isPensionAdjustment() {
-		return isPensionAdjustment;
-	}
-
-	public void setPensionAdjustment(boolean isPensionAdjustment) {
-		this.isPensionAdjustment = isPensionAdjustment;
-	}
-	
-	
 }
+

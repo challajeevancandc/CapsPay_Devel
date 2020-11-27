@@ -3369,14 +3369,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								}
 							});
 							if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-								if(result.pensionAdjustment && result.pensionAdjustment == 1) {
-									if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined 
-											&& Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype != 'main-eor-invoice') {
-										me.checkBatchProcessed(result.invoiceGroupId);
-									}
-								} else {
-									me.checkBatchProcessed(result.invoiceGroupId);
-								}
+								me.checkBatchProcessed(result.invoiceGroupId);
 							}
 						} catch (ex) {
 							// Hide the progress bar upon success of operation

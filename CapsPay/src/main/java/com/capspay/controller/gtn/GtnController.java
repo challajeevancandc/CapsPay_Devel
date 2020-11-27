@@ -581,30 +581,13 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		PreInvoiceAuditDto preInvoice = null;
 		if(errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
-			int isPensionAdjustment = 0;
-			isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
-			
-			String queueStatus = environment.getProperty("QUEUE_ENABLED");
-			if (queueStatus != null && queueStatus.equals("true")) {
-				try {
-					 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, userId, isPensionAdjustment);
-					 if(isPensionAdjustment == 1) {
-						 preInvoice.setPensionAdjustment(true);
-						 this.doPreInvoiceForAdjustments(preInvoice, userId, queueStatus);
-					 }
-				} catch(Exception e) {
-					preInvoice = this.preInvoice(batchId, userId, isPensionAdjustment, queueStatus);
-				}
-			} else {
-				preInvoice = this.preInvoice(batchId, userId, isPensionAdjustment, queueStatus);
-			}
+			preInvoice = this.performPreInvoice(batchId, userId);
 		} else {
 			preInvoice = new PreInvoiceAuditDto();
 			preInvoice.setErrorList(errors);
 		}
 		
 		return preInvoice;
-	
 	}
 	
 	
