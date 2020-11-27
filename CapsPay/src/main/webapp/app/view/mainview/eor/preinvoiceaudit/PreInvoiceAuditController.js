@@ -1227,44 +1227,56 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	},
 	checkInvoicesProcessed : function(){
 		var me = this;
-		try {
-			var preInvoiceStore = me.getStore('preInvoiceGroupList');
-			var preInvoiceAuditList ="";
-			if(preInvoiceStore) {
-				for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
-					var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-					if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
-						if(preInvoiceAuditList == ""){
-							preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+		var preInvoiceStore = me.getStore('preInvoiceGroupList');
+		var preInvoiceAuditList ="";
+		if(preInvoiceStore) {
+			for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
+				var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
+				if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 ||invoiceStatus.toUpperCase() == 'RUNNING' || invoiceStatus.toUpperCase() == 'QUEUE'){
+					if(preInvoiceAuditList == ""){
+						preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+					} else {
+						preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+					}
+				}
+			}
+		}
+		
+		if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
+			var data =Helper.getInvoicesStatus(preInvoiceAuditList);
+			var store = me.getStore('preInvoiceGroupList');
+			var processedInvoices = "";
+			for(var j=0; j < data.length; j++) {
+				var invoiceStatus = data[j].status;
+				var invoiceGrpId = data[j].invoiceGroupId;
+				var index = store.findExact('invoiceGroupId', invoiceGrpId);
+				if(index >= 0) {
+					var selectRecord = store.getAt(index);
+					store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+					store.getAt(index).commit();
+					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
+							invoiceStatus.toUpperCase() == 'ERRORED' ) {
+						if(processedInvoices == ""){
+							processedInvoices = processedInvoices + invoiceGrpId;
 						} else {
-							preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
+							processedInvoices = processedInvoices + "," + invoiceGrpId;
 						}
+						me.enableButtonsAfterTriggerFinish();
 					}
 				}
 			}
 			
-			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
-				var data =Helper.getInvoicesStatus(preInvoiceAuditList);
-				var store = me.getStore('preInvoiceGroupList');
-				for(var j=0; j < data.length; j++) {
-					var invoiceStatus = data[j].status;
-					var invoiceGrpId = data[j].invoiceGroupId;
-					var index = store.findExact('invoiceGroupId', invoiceGrpId);
-					if(index >= 0) {
-						var selectRecord = store.getAt(index);
-						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
-						store.getAt(index).commit();
-						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
-								invoiceStatus.toUpperCase() == 'ERRORED' ) {
-							me.enableButtonsAfterTriggerFinish();
-						}
-					}
-				}
+			
+			if(processedInvoices != ""){
+				Ext.Msg.show({
+					title : 'Info',
+					msg : 'Process completed for invoice(es) : '+ processedInvoices,
+					icon : Ext.Msg.INFO,
+					buttons : Ext.Msg.OK
+				});
 			}
-		} catch (e) {
-			console.log("Error occurred while running preinv trigger");
+			
 		}
-		
 		setTimeout(function() {
 			me.checkInvoicesProcessed();
 		}, 10000);
