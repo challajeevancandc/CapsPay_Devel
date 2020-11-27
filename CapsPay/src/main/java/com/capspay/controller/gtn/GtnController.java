@@ -368,6 +368,21 @@ public class GtnController  extends ErrorHandlingController {
 		
 		return printJobs;
 	}
+	private void saveQueueLog(String message, String queueName, String status, String messageId, Long invoiceGroupId) {
+		QueueLogVO vo = new QueueLogVO();
+		if(message != null) {
+			message = message.length() > 100 ?message.substring(0, 100) : message;
+		}
+		vo.setMessage(message);
+		vo.setQueueName(queueName);
+		vo.setStatus(status);
+		vo.setUniqueId(messageId);
+		if(invoiceGroupId != null) {
+			vo.setInvoiceGroupId(invoiceGroupId);
+		}
+		queueLogDao.saveQueueLog(vo);
+	}
+
 	
 	private List<PrintJobDto> printChecksWhenQueueFail(List<PrintJobDto> printJobs, String queueStatus) throws Exception{
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
