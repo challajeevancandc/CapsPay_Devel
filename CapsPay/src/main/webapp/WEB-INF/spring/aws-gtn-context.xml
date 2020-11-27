@@ -7,22 +7,6 @@
 
 	<!-- AWS configuration -->
 
-	<bean id="ProviderConfigurationGTN"
-		class="com.amazon.sqs.javamessaging.ProviderConfiguration">
-		<property name="numberOfMessagesToPrefetch" value="${QUEUE_PREFETCH_COUNT_GTN}" />
-	</bean>
-	
-	<bean id="ConnectionFactoryGTN"
-		class="com.amazon.sqs.javamessaging.SQSConnectionFactory">
-		<constructor-arg ref="ProviderConfigurationGTN" />
-		<constructor-arg ref="ClientBuilder" />
-	</bean>
-	
-	<bean id="gtnConnection" class="javax.jms.Connection"
-				factory-bean="ConnectionFactoryGTN" factory-method="createConnection"
-				init-method="start" destroy-method="close" />
-				
-
 	<bean id="gtnSQSConsumer"
 		class="com.capspay.util.aws.GTNSQSConsumer"
 		init-method="processConsumer" >

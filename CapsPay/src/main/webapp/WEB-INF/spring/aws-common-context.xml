@@ -20,6 +20,27 @@
 	</bean>
 
 	<!-- JMS setup for backup -->
+	<bean id="ProviderConfiguration"
+		class="com.amazon.sqs.javamessaging.ProviderConfiguration">
+		<property name="numberOfMessagesToPrefetch" value="${QUEUE_PREFETCH_COUNT}" />
+	</bean>
+	<bean id="ConnectionFactory"
+		class="com.amazon.sqs.javamessaging.SQSConnectionFactory">
+		<constructor-arg ref="ProviderConfiguration" />
+		<constructor-arg ref="ClientBuilder" />
+	</bean>
+	<bean id="chkPrintConnection" class="javax.jms.Connection"
+		factory-bean="ConnectionFactory" factory-method="createConnection"
+		init-method="start" destroy-method="close" />
+			
+	<bean id="gtnConnection" class="javax.jms.Connection"
+			factory-bean="ConnectionFactory" factory-method="createConnection"
+			init-method="start" destroy-method="close" />
+	<bean id="reportConnection" class="javax.jms.Connection"
+			factory-bean="ConnectionFactory"  factory-method="createConnection"
+			init-method="start" destroy-method="close" />
+			
+			
 			
 	<bean id="snsSendMessage"
 		class="com.capspay.util.aws.SNSSendMessage">
