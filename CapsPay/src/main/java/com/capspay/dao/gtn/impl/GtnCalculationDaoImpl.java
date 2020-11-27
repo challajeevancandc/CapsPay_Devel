@@ -796,13 +796,4 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		sessionTemplate.update("gtnCalculationSqlMap.updateEorEmployeeCheckAmount", params);
 		
 	}
-	
-	@Override
-	public void updateInvoiceProcesStatus(final Long invoiceGroupId,  int status) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("status", status);
-		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceProcesStatus", params);
-	}
 }

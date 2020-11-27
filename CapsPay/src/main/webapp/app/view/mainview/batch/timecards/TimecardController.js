@@ -3544,7 +3544,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				for(var j=0; j < data.length; j++) {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
-					var processState = data[j].processState;
 					if(invoiceStatus.toUpperCase().indexOf('PROCESSED') != -1 || 
 							invoiceStatus.toUpperCase().indexOf('ERRORED') != -1){
 						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
@@ -3565,14 +3564,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								}
 							}
 						}
-						if (processState && processState==1) {
+						if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined) {
+							if( Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype != 'main-eor-invoice')
+							{
 								Ext.Msg.show({
 									title : 'Info',
 									msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
 									icon : null,
 									buttons : Ext.Msg.OK
 								});			
-							
+							}
 						}
 						
 						me.triggerStatus = true;
