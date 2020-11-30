@@ -28,6 +28,5 @@
 		<property name="queueName" value="${CHECK_QUEUE_NAME}" />
 		<property name="consumerProcessService"
 			ref="consumerProcessService" />
-		<property name="queueLogDao" ref="queueLogDao" />
 	</bean>
 </beans>
