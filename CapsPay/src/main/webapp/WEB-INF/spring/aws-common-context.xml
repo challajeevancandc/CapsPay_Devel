@@ -28,8 +28,6 @@
 		<constructor-arg name="region" value="${AWS_REGION}" />
 	</bean>
 
-	<bean id="queueLogDao"
-		class="com.capspay.dao.system.impl.QueueLogDaoImpl" />
 	<bean id="consumerProcessService"
 		class="com.capspay.queue.rabbit.ConsumerProcessService" />
 

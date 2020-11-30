@@ -33,10 +33,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.security.UserDao;
-import com.capspay.dto.eor.InvoiceGroupDto;
-import com.capspay.dao.system.QueueLogDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
-import com.capspay.dto.eor.QueueLogVO;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.setup.InvoiceDataVO;
@@ -117,9 +114,6 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	GtnCalculationService gtnCalculationService;
 	
-	
-	@Autowired
-	QueueLogDao queueLogDao;
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
