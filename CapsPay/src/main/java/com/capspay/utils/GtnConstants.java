@@ -83,6 +83,7 @@ public class GtnConstants {
 	public static final String RUNNING = "Running";
 	public static final String ERRORED = "Errored";
 	public static final String INVOICED = "Invoiced";
+	public static final String QUEUE = "QUEUE";
 
 	public static final String STR_ZERO_ZERO = "00";
 	public static final String STR_NINTY_NINE = "99";

@@ -307,4 +307,30 @@
 	                     AND is_deleted = 0)); 
     </insert>
     
+    <insert id="saveQueueLog" parameterType="java.util.Map">
+	    INSERT INTO CapsPay.Queue_Log
+	            (Queue_Name,
+	             Message,
+	             is_deleted,
+	             updated_on,
+	             Unique_Id,
+	             Status,
+	             Invoice_Group_Id,
+	             Is_Delete_From_Queue)
+		VALUES      (#{queueName},
+	             	 #{message},
+	             	 0,
+	             	 GETDATE(),
+	             	#{uniqueId},
+	             	#{status},
+	             	#{invoiceGroupId},
+	             	#{isDeleteFromQueue}); 
+    </insert>
+    <select id="getQueueLogDataByMessageId" parameterType="java.util.Map" resultType="com.capspay.dto.reports.MessageQueueLogVO">
+		select Unique_Id AS messageId,
+		Is_Delete_From_Queue AS isRemoveFromQueue
+		From CapsPay.Queue_Log
+		Where Unique_Id=#{messageId}
+		AND Status = #{status}
+</select>
 </mapper>

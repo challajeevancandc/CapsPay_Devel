@@ -70,7 +70,8 @@ public class UserDto implements Serializable {
 	List<Integer> securables;
 	private Integer isForgotPwdLinkExpired;
 	private boolean isInvPushToFMS;
-	
+	private boolean isQueueEnabled;
+
 	
 	
 	private String securedToken;
@@ -505,6 +506,14 @@ public class UserDto implements Serializable {
 
 	public void setInvPushToFMS(boolean isInvPushToFMS) {
 		this.isInvPushToFMS = isInvPushToFMS;
+	}
+
+	public boolean isQueueEnabled() {
+		return isQueueEnabled;
+	}
+
+	public void setQueueEnabled(boolean isQueueEnabled) {
+		this.isQueueEnabled = isQueueEnabled;
 	}
 	
 }

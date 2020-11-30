@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.gtn.GtnBatchInfoDto;
 
 public interface PreInvoiceAuditService {
 	
@@ -31,4 +32,18 @@ public interface PreInvoiceAuditService {
 			String payDate) throws Exception;
 	
 	int getPositiveTimecardsByBatch(Long batchId) throws Exception;
+
+
+	PreInvoiceAuditDto performGtnProcessToQueue(Long batchId, Integer updateUser, 
+			int isPensionAdjustment)
+			throws Exception;
+
+	void runAfterGtnProcessFromConsumer(GtnBatchInfoDto batchInfo, PreInvoiceAuditDto result, Integer updateUser)
+			throws Exception;
+
+	void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate)
+			throws Exception;
+
+	PreInvoiceAuditDto performRerunGtnProcessFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId,
+			Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception;
 }

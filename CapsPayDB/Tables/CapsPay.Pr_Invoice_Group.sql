@@ -53,7 +53,8 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Batch_Entry_File_Reference_Id] VARCHAR(200) DEFAULT NULL,
 [Invoice_Rpt_Name] VARCHAR(300) DEFAULT NULL,
 [Cl_Batch_Entry_Rpt_Name] VARCHAR(300) DEFAULT NULL,
-[Batch_Entry_Rpt_Name] VARCHAR(300) DEFAULT NULL
+[Batch_Entry_Rpt_Name] VARCHAR(300) DEFAULT NULL,
+[Process_Status] [int] NULL CONSTRAINT [DF_Pr_Invoice_Group_Process_Status] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON

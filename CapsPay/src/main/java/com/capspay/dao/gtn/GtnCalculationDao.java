@@ -210,4 +210,6 @@ public interface GtnCalculationDao {
 	BigDecimal getEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId);
 
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
+
+	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
 }

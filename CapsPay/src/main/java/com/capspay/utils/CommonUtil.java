@@ -6,7 +6,9 @@ import javax.servlet.http.HttpServletResponse;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
+
+public class CommonUtil {
+	static final ObjectMapper mapper = new ObjectMapper();
 
 public class CommonUtil {
     static final ObjectMapper mapper = new ObjectMapper();

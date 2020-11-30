@@ -817,4 +817,10 @@
 		                                   pay.Payment_Number) 
 	</update>
 	
+	<update id="updateInvoiceProcesStatus" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Process_Status = #{status}
+		WHERE Invoice_Group_Id = #{invoiceGroupId};
+	</update>
+	
 </mapper>
