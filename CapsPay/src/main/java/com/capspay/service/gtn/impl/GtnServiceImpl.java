@@ -100,7 +100,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		Long invoiceGroupId;
 		
 		if (StringUtils.isBlank(payDate)) {
-			payDate = "2021-01-01";
+			payDate = DateUtil.getCurrentDate();
 		}
 		
 		if (batchInfo.getInvoiceGroupId() != null && batchInfo.getInvoiceGroupId() > 0) {
