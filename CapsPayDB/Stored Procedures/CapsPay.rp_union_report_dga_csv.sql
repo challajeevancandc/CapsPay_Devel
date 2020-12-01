@@ -51,7 +51,11 @@ BEGIN
     DECLARE @Sql NVARCHAR(MAX);
     DECLARE @V_Fring_Count INT;
 	IF @P_Rptfmt = 'CSV'
-	    SET @P_Union_Id = (SELECT Union_Local_Id FROM CapsPay.Ax_Union_Local WHERE Union_Id = 'DGA' AND Is_Deleted = 0)
+	    SET @P_Union_Id = (SELECT Stuff((SELECT Concat(',', Union_Local_Id)
+                                        FROM   CapsPay.Ax_Union_Local
+                                        WHERE  Union_Id IN ( 'DGA', 'DIR', 'DIRN', '817-DGA' )
+                                               AND Is_Deleted = 0
+                                        FOR XML PATH('')), 1, 1, '') AS Union_Local_Id) 
     --Disabled running report only with rate groups
     IF (@P_Office_Id IS NULL
         AND @P_Client_Id IS NULL
