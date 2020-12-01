@@ -1139,8 +1139,6 @@ AS
           INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
           WHERE      Proj_emp_exp_new.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
-					 AND ISNULL(tch.Timecard_Type_Id,0)!=5
-                     AND @V_Copy_To_Diff_Project = 0;
 
           -- Copy timecard expenses when copying to a different project
           INSERT INTO Capspay.Tc_Expense
@@ -1192,9 +1190,14 @@ AS
                      tce.project_employee_expense_id
           FROM       Capspay.Tc_Expense tce
           INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
-          WHERE      Tce.is_deleted = 0
+		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tce.Timecard_Header_Id AND tch.Is_Deleted=0
+		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = Tce.expense_definition_id
+                                                AND aed.is_deleted = 0 
+												AND aed.is_active = 1
+          LEFT JOIN CapsPay.Em_Project_Employee_Expense projexp ON projexp.Project_Employee_Id = tch.Project_Employee_Id
+		  AND (projexp.Occupation_Id IS NULL OR projexp.Occupation_Id=tch.Occupation_Id)
+		  WHERE      Tce.is_deleted = 0 AND projexp.Project_Employee_Expense_Id IS NULL
                      AND @V_Is_Allow_Employee_Punches = 0
-                     --AND @V_Copy_To_Diff_Project = 1;
 
           -- pay-card-gross just for hour-cards
           INSERT INTO Capspay.Tc_Timecard_Gross
