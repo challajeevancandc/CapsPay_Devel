@@ -5140,6 +5140,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'PERSONALALLOWANCES':
 					fields = me.createNumberField(paramsList[i], i);
 					break;
+				case 'NUM_EMPLOYEES':
+					fields = me.createNumberField(paramsList[i], i);
+					break;
 
 				case 'ADDITIONALWITHHOLDING':
 					fields = me.createCustomNumberField(paramsList[i], i);
@@ -5175,6 +5178,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 				case 'ANNUAL_WAGES':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
+				case 'HOURLY_RATE':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
+				case 'COMPANY_WAGES_YTD':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
 

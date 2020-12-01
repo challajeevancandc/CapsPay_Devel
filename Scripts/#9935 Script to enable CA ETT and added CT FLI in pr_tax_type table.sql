@@ -247,3 +247,75 @@ VALUES ( '41-000-1120527-CSPT-000',        -- Tax_Type - varchar(50)
          15201          -- Updated_By - int
     )
 END;
+
+
+IF NOT EXISTS (SELECT 1
+               FROM   CapsPay.Symmetry_Taxes_State_Parms
+               WHERE  stateabbrev = 'OR'
+                      AND stateno = '41'
+                      AND internalparmname IN ('COMPANY_WAGES_YTD',
+												'HOURLY_RATE',
+												'NUM_EMPLOYEES'))
+  BEGIN
+      INSERT [CapsPay].[Symmetry_Taxes_State_Parms]
+             ([stateabbrev],
+              [stateno],
+              [description],
+              [internalparmname],
+              [regex],
+              [regextype],
+              [internaluseonly],
+              [regexdescription],
+              [certificatelineno],
+              [taxactivationdate],
+              [taxterminationdate],
+              [listvalues],
+              [defaultvalue],
+              [sortorder],
+              [helptext])
+      VALUES (N'OR',
+              N'41',
+              N'The number of employees',
+              N'NUM_EMPLOYEES',
+              N'^([0-9]+)$',
+              1,
+              0,
+              N'The number of employees',
+              N'',
+              CAST(N'2021-01-01' AS DATE),
+              CAST(N'9999-12-31' AS DATE),
+              NULL,
+              N'0',
+              99,
+              N'The number of employees'),
+			 (N'OR',
+              N'41',
+              N'The hourly rate',
+              N'HOURLY_RATE',
+              N'^([0-9]+([.][0-9]{0,2})?)$',
+              1,
+              0,
+              N'The hourly rate',
+              N'',
+              CAST(N'2021-01-01' AS DATE),
+              CAST(N'9999-12-31' AS DATE),
+              NULL,
+              N'0',
+              99,
+              N'The employee hourly rate'),
+			 (N'OR',
+              N'41',
+              N'The company wages YTD',
+              N'COMPANY_WAGES_YTD',
+              N'^([0-9]+([.][0-9]{0,2})?)$',
+              1,
+              0,
+              N'The company wages YTD',
+              N'',
+              CAST(N'2021-01-01' AS DATE),
+              CAST(N'9999-12-31' AS DATE),
+              NULL,
+              N'0',
+              99,
+              N'The company wages YTD')
+  END;
