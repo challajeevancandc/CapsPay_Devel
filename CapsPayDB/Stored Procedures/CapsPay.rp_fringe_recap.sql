@@ -1429,7 +1429,7 @@ AS
                    ELSE
                      cli.client_name
                  END AS Client_Name,
-                 COALESCE(inv_cli.am_customer_num, cli.am_customer_num) AS am_customer_num,
+                 ISNULL(cli.am_customer_num, '') AS am_customer_num,
                  STUFF((SELECT     DISTINCT
                                    ',' + hType.contract_type
                         FROM       Capspay.Cl_Project proj2
@@ -1483,8 +1483,6 @@ AS
                                            AND inv.is_deleted = 0
       LEFT JOIN  Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
-      LEFT JOIN  Capspay.Cl_Project inv_proj ON inv_grp.project_id = inv_proj.project_id
-      LEFT JOIN  Capspay.Cl_Client inv_cli ON inv_grp.client_id = inv_cli.client_id
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
       INNER JOIN Capspay.Cl_Client cli ON proj.client_id = cli.client_id
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON cli.client_id = clAddr.client_id
@@ -1500,7 +1498,7 @@ AS
           ELSE
             cli.client_name
         END,
-        COALESCE(inv_cli.am_customer_num, cli.am_customer_num),
+        ISNULL(cli.am_customer_num, ''),
         CASE
           WHEN @P_Aggregate_By = 'Invoice' THEN
             CAST(inv.invoice_num AS VARCHAR(20))
