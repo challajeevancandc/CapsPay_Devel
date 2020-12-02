@@ -48,6 +48,7 @@ import com.symmetry.ste.CountyTax;
 import com.symmetry.ste.FederalFilingStatus;
 import com.symmetry.ste.Hours;
 import com.symmetry.ste.JurisdictionCalculation;
+import com.symmetry.ste.JurisdictionRounding;
 import com.symmetry.ste.Money;
 import com.symmetry.ste.PercentOfPayrollTax;
 import com.symmetry.ste.Rate;
@@ -1863,6 +1864,26 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),  // Most Recent Withholding
 						nonResCertificate); //Has Non Res Certificate
 				
+				if (stateGrossDto.getStateCode().equals("41") && stateGrossDto.getStateGeoCode().contains("1120527")) {
+					//To calculate Oregon - Eugene Community Safety Payroll Tax
+					ste.setJurisdictionData("41-000-1120527-CSPT-000", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}
+
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
 				
@@ -1931,6 +1952,26 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						getYtdStateTaxable(gtnData, stateGrossDto.getStateCode() + DEFAULT_TAX_CODE),  // YTD
 						Money.zero(),  // Most Recent Withholding
 						nonResCertificate); //Has Non Res Certificate
+				
+				if (stateGrossDto.getStateCode().equals("41") && stateGrossDto.getStateGeoCode().contains("1120527")) {
+					//To calculate Oregon - Eugene Community Safety Payroll Tax
+					ste.setJurisdictionData("41-000-1120527-CSPT-000", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}
 				
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 				
@@ -2001,7 +2042,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			for (GtnStateW4Dto stateParam : stateParmsList) {
 				System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
-					ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
+					if (stateParam.getuTaxId() == null) {
+						ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
+					} else {
+						ste.setJurisdictionMiscellaneousParms(stateParam.getuTaxId(), stateParam.getInternalParmName(), stateParam.getParmValue());
+					}
 				} catch (Exception e) {
 					ste.getErrorNo();
 					logger.error(e.getMessage()); 

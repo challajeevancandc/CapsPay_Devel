@@ -34,12 +34,13 @@ AS
           IF OBJECT_ID('tempdb..#tmp_state_parms') IS NOT NULL
             DROP TABLE #tmp_state_parms;
 
-		  SELECT     W4_state.[state] AS [state],
+		  SELECT     DISTINCT W4_state.[state] AS [state],
                      Tax_states.state_num AS Statenum,
                      W4_state.internal_param_name AS Internalparmname,
                      W4_state.value AS Parmvalue,
                      W4_state.effective_date AS Statew4effectivedate,
-                     'EOR STATE' AS W4source
+                     'EOR STATE' AS W4source,
+					 sym.uTaxID AS uTaxId
           INTO       #tmp_state_parms
           FROM       Capspay.Eo_Eor_Employee eor_emp
           INNER JOIN Capspay.Eo_Eor_Employee_W4_State w4_state ON Eor_emp.eor_employee_id = W4_state.eor_employee_id
@@ -47,6 +48,8 @@ AS
                                                                   AND CAST(W4_state.effective_date AS DATE) <= @P_Effective_Date
                                                                   AND W4_state.is_deleted = 0
           INNER JOIN Capspay.Pr_Tax_States tax_states ON W4_state.[state] = Tax_states.state_code
+		  INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.internalparmname = w4_state.Internal_Param_Name
+																AND sym.stateabbrev = @P_State
           WHERE      Eor_emp.eor_employee_id = @P_Eor_Employee_Id
                      AND (W4_state.eor_employee_w4_state_id IS NULL
                            OR W4_state.eor_employee_w4_state_id = (SELECT W4_state2.eor_employee_w4_state_id
@@ -116,7 +119,8 @@ AS
                                concat('0', W4_fed.num_allowances)
                            END AS Parmvalue,
                            W4_fed.effective_date AS Statew4effectivedate,
-                           'EOR FEDERAL' AS W4source
+                           'EOR FEDERAL' AS W4source,
+						   sym.uTaxID AS uTaxId
                 INTO       #tmp_state_parms1
                 FROM       Capspay.Eo_Eor_Employee eor_emp
                 INNER JOIN Capspay.Pr_Tax_States tax_states ON Tax_states.state_code = @P_State
@@ -153,7 +157,8 @@ AS
                                    ELSE
                                      W4_state.taxactivationdate
                                  END AS Statew4effectivedate,
-                                 'SYMMETRY STATE' AS W4source
+                                 'SYMMETRY STATE' AS W4source,
+								 w4_state.uTaxID AS uTaxId
                       INTO       #tmp_state_parms2
                       FROM       Capspay.Eo_Eor_Employee eor_emp
                       INNER JOIN Capspay.Pr_Tax_States tax_states ON Tax_states.state_code = @P_State
