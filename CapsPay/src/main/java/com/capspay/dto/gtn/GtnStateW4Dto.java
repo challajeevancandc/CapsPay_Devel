@@ -13,6 +13,7 @@ public class GtnStateW4Dto implements Serializable {
 	private String parmValue;
 	private String stateW4EffectiveDate;
 	private String w4Source;
+	private String uTaxId;
 
 	public String getState() {
 		return state;
@@ -60,6 +61,14 @@ public class GtnStateW4Dto implements Serializable {
 
 	public void setW4Source(String w4Source) {
 		this.w4Source = w4Source;
+	}
+
+	public String getuTaxId() {
+		return uTaxId;
+	}
+
+	public void setuTaxId(String uTaxId) {
+		this.uTaxId = uTaxId;
 	}
 
 }

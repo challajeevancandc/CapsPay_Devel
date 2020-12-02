@@ -179,6 +179,7 @@ public class GtnServiceHelper {
 		stateGross.setStateWages(grossDetail.getWages());
 		stateGross.setStateHours(grossDetail.getHours());
 		stateGross.setNonTaxableSDIValue(grossDetail.getNonTaxableSDIValue());
+		stateGross.setStateGeoCode(grossDetail.getLocationCode());
 		stateGrossDetails.add(stateGross);
 	}
 	
@@ -211,6 +212,7 @@ public class GtnServiceHelper {
 			stateSuppGross.setStateCalculationMethod(CalcMethod.CURRENTAGGREGATION);
 		}
 		stateSuppGross.setNonTaxableSDIValue(grossDetail.getNonTaxableSDISuppValue());
+		stateSuppGross.setStateGeoCode(grossDetail.getLocationCode());
 		stateSuppGrossDetails.add(stateSuppGross);
 	}
 	

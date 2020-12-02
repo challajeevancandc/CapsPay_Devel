@@ -16,7 +16,7 @@ public class GtnStateGrossDataDetails implements Serializable {
 	private Integer isWorkedHours;
 	private BigDecimal nonWorkedHours;
 	private BigDecimal nonTaxableSDIValue = BigDecimal.ZERO;
-	
+	private String stateGeoCode;
 
 	public CalcMethod getStateCalculationMethod() {
 		return stateCalculationMethod;
@@ -72,5 +72,13 @@ public class GtnStateGrossDataDetails implements Serializable {
 
 	public void setNonTaxableSDIValue(BigDecimal nonTaxableSDIValue) {
 		this.nonTaxableSDIValue = nonTaxableSDIValue;
+	}
+
+	public String getStateGeoCode() {
+		return stateGeoCode;
+	}
+
+	public void setStateGeoCode(String stateGeoCode) {
+		this.stateGeoCode = stateGeoCode;
 	}
 }

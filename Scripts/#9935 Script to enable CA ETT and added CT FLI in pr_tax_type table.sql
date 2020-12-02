@@ -144,7 +144,8 @@ IF NOT EXISTS (SELECT 1
               [listvalues],
               [defaultvalue],
               [sortorder],
-              [helptext])
+              [helptext],
+			  [uTaxID])
       VALUES (N'GA',
               N'13',
               N'Total annual wages',
@@ -159,7 +160,8 @@ IF NOT EXISTS (SELECT 1
               NULL,
               N'0',
               99,
-              N'The total annual wage amount paid to employee. It is used to calculate supplemental rate')
+              N'The total annual wage amount paid to employee. It is used to calculate supplemental rate',
+			  NULL)
   END;
   
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('41-000-1120527-CSPT-000','41-000-1120527-ER_CSPT-000') )
@@ -272,7 +274,8 @@ IF NOT EXISTS (SELECT 1
               [listvalues],
               [defaultvalue],
               [sortorder],
-              [helptext])
+              [helptext],
+			  [uTaxID])
       VALUES (N'OR',
               N'41',
               N'The number of employees',
@@ -287,7 +290,8 @@ IF NOT EXISTS (SELECT 1
               NULL,
               N'0',
               99,
-              N'The number of employees'),
+              N'The number of employees',
+			  '41-000-1120527-ER_CSPT-000'),
 			 (N'OR',
               N'41',
               N'The hourly rate',
@@ -302,7 +306,8 @@ IF NOT EXISTS (SELECT 1
               NULL,
               N'0',
               99,
-              N'The employee hourly rate'),
+              N'The employee hourly rate',
+			  '41-000-1120527-CSPT-000'),
 			 (N'OR',
               N'41',
               N'The company wages YTD',
@@ -317,5 +322,6 @@ IF NOT EXISTS (SELECT 1
               NULL,
               N'0',
               99,
-              N'The company wages YTD')
+              N'The company wages YTD',
+			  '41-000-1120527-ER_CSPT-000')
   END;
