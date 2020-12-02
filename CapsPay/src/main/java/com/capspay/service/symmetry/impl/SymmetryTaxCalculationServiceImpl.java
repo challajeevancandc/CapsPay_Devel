@@ -1865,7 +1865,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),  // Most Recent Withholding
 						nonResCertificate); //Has Non Res Certificate
 				
-				if (stateGrossDto.getStateCode().equals("41") && stateGrossDto.getStateGeoCode().contains("1120527")) {
+				if (stateGrossDto.getStateCode().equals("41") && stateGrossDto.getStateGeoCode().contains("1120527") && year >= 2021) {
 					//To calculate Oregon - Eugene Community Safety Payroll Tax
 					ste.setJurisdictionData("41-000-1120527-CSPT-000", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
@@ -1954,7 +1954,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						Money.zero(),  // Most Recent Withholding
 						nonResCertificate); //Has Non Res Certificate
 				
-				if (stateGrossDto.getStateCode().equals("41") && stateGrossDto.getStateGeoCode().contains("1120527")) {
+				if (stateGrossDto.getStateCode().equals("41") && stateGrossDto.getStateGeoCode().contains("1120527") && year >= 2021) {
 					//To calculate Oregon - Eugene Community Safety Payroll Tax
 					ste.setJurisdictionData("41-000-1120527-CSPT-000", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
