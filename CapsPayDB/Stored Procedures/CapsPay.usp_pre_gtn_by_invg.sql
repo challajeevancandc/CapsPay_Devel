@@ -1,3 +1,7 @@
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
 CREATE PROCEDURE [CapsPay].[usp_pre_gtn_by_invg] @P_Invoice_Group_Id BIGINT,
                                                  @P_Is_Finalizing    BIT,
                                                  @P_User_Id          INT,
@@ -2595,7 +2599,7 @@ AS
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                              'GTN' AS Message_type,
-                             'Client COI is expired, please contact CAPS Setups at CAPSSetups@capspayroll.com' AS [Message],
+                             'Client COI is expired, please contact Client Services – CSAM Team at csteam@CastandCrew.com' AS [Message],
                              0 AS Deleted,
                              GETDATE() AS Created_on,
                              @P_User_Id AS Created_by,
@@ -2630,7 +2634,7 @@ AS
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                              'GTN' AS Message_type,
-                             'Client COI is expired, please contact CAPS Setups at CAPSSetups@capspayroll.com' AS [Message],
+                             'Client COI is expired, please contact Client Services – CSAM Team at csteam@CastandCrew.com' AS [Message],
                              0 AS Deleted,
                              GETDATE() AS Created_on,
                              @P_User_Id AS Created_by,
@@ -2665,7 +2669,7 @@ AS
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                              'GTN' AS Message_type,
-                             'Client COI is expired, please contact CAPS Setups at CAPSSetups@capspayroll.com' AS [Message],
+                             'Client COI is expired, please contact Client Services – CSAM Team at csteam@CastandCrew.com' AS [Message],
                              0 AS Deleted,
                              GETDATE() AS Created_on,
                              @P_User_Id AS Created_by,
