@@ -429,7 +429,8 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				if (timecardDayDto.getTimecardGrossList() != null) {
 					for (TimecardGrossDto tcgDto : timecardDayDto.getTimecardGrossList()) {
 
-						if (tcgDto.getGross().compareTo(BigDecimal.ZERO) == 0 && tcgDto.getPensionHours().compareTo(BigDecimal.ZERO) == 0) {
+						if (tcgDto.getGross().compareTo(BigDecimal.ZERO) == 0 && tcgDto.getPensionHours().compareTo(BigDecimal.ZERO) == 0
+								&& (!timecardDayDto.getWorkStatus().equalsIgnoreCase("IDLE"))) {
 							continue;
 						}
 						TimecardGross tcg = new TimecardGross();
