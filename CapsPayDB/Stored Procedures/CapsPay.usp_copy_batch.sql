@@ -1198,7 +1198,8 @@ AS
                                                 AND aed.is_deleted = 0 
 												AND aed.is_active = 1
           LEFT JOIN CapsPay.Em_Project_Employee_Expense projexp ON projexp.Project_Employee_Id = tch.Project_Employee_Id
-		  AND (projexp.Occupation_Id IS NULL OR projexp.Occupation_Id=tch.Occupation_Id)
+		  AND (projexp.Occupation_Id IS NULL OR projexp.Occupation_Id=tch.Occupation_Id) 
+		  and projexp.expense_definition_id=tce.expense_definition_id and projexp.is_deleted=0
 		  WHERE      Tce.is_deleted = 0 AND projexp.Project_Employee_Expense_Id IS NULL
                      AND @V_Is_Allow_Employee_Punches = 0
 
