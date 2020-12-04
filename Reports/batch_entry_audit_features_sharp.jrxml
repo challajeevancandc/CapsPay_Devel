@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="226"/>
-	<property name="ireport.y" value="370"/>
+	<property name="ireport.x" value="395"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1235,7 +1235,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Work Start]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="798ae6ed-f1fc-4232-bfc4-7a4a3794e169" key="staticText-45" stretchType="RelativeToTallestObject" mode="Opaque" x="643" y="0" width="42" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="798ae6ed-f1fc-4232-bfc4-7a4a3794e169" key="staticText-45" stretchType="RelativeToTallestObject" mode="Opaque" x="643" y="0" width="53" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1264,7 +1264,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[W/C]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="f6b3ce46-1902-4dcc-91da-5183e154266a" key="staticText-46" stretchType="RelativeToTallestObject" mode="Opaque" x="685" y="0" width="32" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="f6b3ce46-1902-4dcc-91da-5183e154266a" key="staticText-46" stretchType="RelativeToTallestObject" mode="Opaque" x="696" y="0" width="21" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1417,7 +1417,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Pay Type]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="b55f2975-b187-46e5-808a-d58b3bc79e5a" key="staticText-45" stretchType="RelativeToTallestObject" mode="Opaque" x="643" y="0" width="42" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="b55f2975-b187-46e5-808a-d58b3bc79e5a" key="staticText-45" stretchType="RelativeToTallestObject" mode="Opaque" x="643" y="0" width="53" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1432,7 +1432,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<text><![CDATA[Total]]></text>
 				</staticText>
 				<staticText>
-					<reportElement uuid="16b3bc10-0439-4948-adbb-db25fccb9bde" key="staticText-46" stretchType="RelativeToTallestObject" mode="Opaque" x="685" y="0" width="32" height="11" backcolor="#FFFF99"/>
+					<reportElement uuid="16b3bc10-0439-4948-adbb-db25fccb9bde" key="staticText-46" stretchType="RelativeToTallestObject" mode="Opaque" x="696" y="0" width="21" height="11" backcolor="#FFFF99"/>
 					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
 						<pen lineWidth="0.25" lineColor="#999900"/>
 						<topPen lineWidth="0.25" lineColor="#999900"/>
@@ -1901,7 +1901,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{wcomp_type_code}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="f6e966bf-0785-485b-b8f7-bf66236966e5" key="textField-13" x="685" y="0" width="32" height="10"/>
+				<reportElement uuid="f6e966bf-0785-485b-b8f7-bf66236966e5" key="textField-13" x="696" y="0" width="21" height="10"/>
 				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
@@ -1970,7 +1970,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{union_id}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="c590f52f-d6bb-4dd0-a4e9-31c8125abd16" key="textField-12" x="643" y="0" width="42" height="10"/>
+				<reportElement uuid="c590f52f-d6bb-4dd0-a4e9-31c8125abd16" key="textField-12" x="643" y="0" width="53" height="10"/>
 				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
@@ -2170,7 +2170,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{contract_name}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="940e8561-af75-4402-ba5a-ec0083f8f787" key="textField-13" x="685" y="0" width="32" height="10"/>
+				<reportElement uuid="940e8561-af75-4402-ba5a-ec0083f8f787" key="textField-13" x="696" y="0" width="21" height="10"/>
 				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
@@ -2192,7 +2192,7 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "\n" +
 				<textFieldExpression><![CDATA[$F{work_start_date}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="614f04e5-49df-42ae-b6eb-cf5b8351365a" key="textField-12" x="643" y="0" width="42" height="10"/>
+				<reportElement uuid="614f04e5-49df-42ae-b6eb-cf5b8351365a" key="textField-12" x="643" y="0" width="53" height="10"/>
 				<box rightPadding="2"/>
 				<textElement textAlignment="Right" verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" pdfFontName="Helvetica"/>
