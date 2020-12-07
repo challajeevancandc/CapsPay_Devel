@@ -270,6 +270,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (messageList != null && !messageList.isEmpty()) {
 				oneDaySagHeaderDto.setMessageList(messageList);
 				oneDaySagHeaderDto.setIsCalcError(1);
+				oneDaySagHeaderDto.setIsMinWageError(crewTimecardDto.getIsMinWageError());
 			}
 			oneDaySagHeaderDto.setUpdateDatetime(new Date());
 			oneDaySagHeaderDto.setContractId(crewTimecardDto.getContractId());
