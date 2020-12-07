@@ -385,6 +385,8 @@ public class OneDaySagHeaderDto implements Serializable {
     private Integer isPensionAdjustment = 0;
     
     private int isHomePlan;
+    
+    private int isMinWageError = 0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -1673,6 +1675,14 @@ public class OneDaySagHeaderDto implements Serializable {
 
 	public void setIsHomePlan(int isHomePlan) {
 		this.isHomePlan = isHomePlan;
+	}
+
+	public int getIsMinWageError() {
+		return isMinWageError;
+	}
+
+	public void setIsMinWageError(int isMinWageError) {
+		this.isMinWageError = isMinWageError;
 	}
 	
 }

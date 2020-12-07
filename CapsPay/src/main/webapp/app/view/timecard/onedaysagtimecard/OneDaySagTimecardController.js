@@ -272,11 +272,16 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardController'
 					me.requestType = null;
 					me.errorList = null;
 					var isMsgBoxHidden = false;
+					var minWageMessage = 'MINIMUM WAGE RATES MAY NOT MEET GUIDELINES (SUCH RATES DIFFER BASED ON EMPLOYER SIZE AND SPECIFIC WORK LOCATION). IT IS THE COMMON LAW EMPLOYERS RESPONSIBILITY TO ENSURE APPROPRIATE MINIMUM WAGE RATES ARE PAID.' 
+						+ '\n' + 'PLEASE CONTACT CAPS DIRECTLY SHOULD YOU NEED ANY MODIFICATIONS. PROCEEDING WITH THE DEFAULT RATE ASSUMES THE COMMON LAW EMPLOYERS ACKNOWLEDGEMENT AND LIABILITY.';
 					if (responseObj.messageList != "" && responseObj.messageList != null) {
 						Ext.MessageBox.hide();
 						isMsgBoxHidden = true;
 						for (var i = 0; i < responseObj.messageList.length; i++ ) {
 							errorList.push(responseObj.messageList[i].message);
+						}
+						if (responseObj.isMinWageError == 1) {
+							errorList.push(minWageMessage);
 						}
 						if (me.isForeignLocation != null) {
 							errorList.push(me.isForeignLocation);
