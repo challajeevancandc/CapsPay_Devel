@@ -332,7 +332,7 @@ BEGIN
             "CIAF"                             DECIMAL(16, 2),
             "Invoice Date"                     VARCHAR(50),
              Invoice                            VARCHAR(10),
-             Batch                              VARCHAR(8000)
+             Batch                              VARCHAR(Max)
     );
 
     SET @Sql = 'INSERT INTO #tmp_client_id Select '
