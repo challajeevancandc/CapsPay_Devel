@@ -152,6 +152,7 @@ public class ProjectDto implements Serializable {
 	private String prevContractType;
 	private Integer prevContractTypeId;
 	private Boolean isAdmin;
+	private Integer isTaxIncentiveProject;
 
 	public Integer getProjectId() {
 		return projectId;
@@ -1199,6 +1200,14 @@ public class ProjectDto implements Serializable {
 
 	public void setIsAdmin(Boolean isAdmin) {
 		this.isAdmin = isAdmin;
+	}
+
+	public Integer getIsTaxIncentiveProject() {
+		return isTaxIncentiveProject;
+	}
+
+	public void setIsTaxIncentiveProject(Integer isTaxIncentiveProject) {
+		this.isTaxIncentiveProject = isTaxIncentiveProject;
 	}
 	
 }
