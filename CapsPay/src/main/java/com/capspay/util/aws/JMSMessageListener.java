@@ -58,10 +58,12 @@ public class JMSMessageListener implements MessageListener {
 		try {
 			queueAttribute = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue();
 			//invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
-			if(message != null) {
-				message.acknowledge();
+			if(message != null && message.getJMSRedelivered() == false) {
 				consumerProcessService.processConsumerByType(queueAttribute, messageVO.getMessage());	
-			} 
+				message.acknowledge();
+			} else {
+				message.acknowledge();
+			}
 			
 		} catch (Exception e) {
 			message.acknowledge();
