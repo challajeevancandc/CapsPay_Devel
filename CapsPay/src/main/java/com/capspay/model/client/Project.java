@@ -247,6 +247,8 @@ public class Project implements Serializable {
 	@Column(name = "project_org_id")
 	private Integer projectOrgId;
 	
+	@Column(name = "Is_Tax_Incentive_Project")
+	private Integer isTaxIncentiveProject;
 	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -856,5 +858,12 @@ public class Project implements Serializable {
 	public void setProjectOrgId(Integer projectOrgId) {
 		this.projectOrgId = projectOrgId;
 	}
-	
+
+	public Integer getIsTaxIncentiveProject() {
+		return isTaxIncentiveProject;
+	}
+
+	public void setIsTaxIncentiveProject(Integer isTaxIncentiveProject) {
+		this.isTaxIncentiveProject = isTaxIncentiveProject;
+	}
 }

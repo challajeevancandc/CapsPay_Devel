@@ -176,7 +176,8 @@
 		        COALESCE(t1.report_group_id, '0') AS reportGroupId,
 				rg.Description AS reportGroupName,
 				t1.is_allow_special_character_tk_values AS isAllowSpecialCharacterTKValues,
-				t1.Extras_Project_Type_Id AS extrasProjectTypeId
+				t1.Extras_Project_Type_Id AS extrasProjectTypeId,
+				t1.Is_Tax_Incentive_Project AS isTaxIncentiveProject
 		FROM    capspay.cl_project t1 WITH (NOLOCK) 
 				LEFT JOIN capspay.cl_project_special_rule psr  WITH (NOLOCK) ON t1.project_special_rule_id = psr.project_special_rule_id AND psr.is_deleted = 0
 				LEFT JOIN capspay.cl_project_category pc  WITH (NOLOCK) ON t1.project_category_id = pc.project_category_id AND pc.is_deleted = 0

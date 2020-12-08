@@ -100,6 +100,7 @@ public class ProjectHeaderComboDto implements Serializable {
 	private String reportGroupName;
 	private Integer isAllowSpecialCharacterTKValues;
 	private Integer extrasProjectTypeId;
+	private Integer isTaxIncentiveProject;
 	
 	public String getDescription() {
 		return description;
@@ -845,4 +846,11 @@ public class ProjectHeaderComboDto implements Serializable {
 		this.extrasProjectTypeId = extrasProjectTypeId;
 	}
 
+	public Integer getIsTaxIncentiveProject() {
+		return isTaxIncentiveProject;
+	}
+
+	public void setIsTaxIncentiveProject(Integer isTaxIncentiveProject) {
+		this.isTaxIncentiveProject = isTaxIncentiveProject;
+	}
 }

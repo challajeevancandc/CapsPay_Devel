@@ -593,6 +593,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				margin : '0 0 0 30',
 				reference : 'isUseCostcodeMappingCb',
 				name : 'isUseCostCodeMapping'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Tax Incentive Project',
+				labelWidth : 130,
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 110,
+				width : '10%',
+				margin : '0 0 0 50',
+				name : 'isTaxIncentiveProject'
 			}]
 		}, {
 			xtype : 'container',
