@@ -1131,16 +1131,140 @@ AS
                      @P_User_Id AS Updated_by,
                      Tch.project_location_id AS Project_location_id,
                      project_employee_expense_id
-          FROM       Capspay.Em_Project_Employee_Expense proj_emp_exp_new
-          INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.project_employee_id = Proj_emp_exp_new.project_employee_id
-                                                       AND Tch.is_deleted = 0
+          FROM       #tmp_copy_batch zz
+		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = zz.timecard_header_id_new AND tch.Is_Deleted=0
+		  INNER JOIN Capspay.Em_Project_Employee_Expense proj_emp_exp_new ON tch.Project_Employee_Id=proj_emp_exp_new.Project_Employee_Id
                                                        AND (proj_emp_exp_new.occupation_id IS NULL
                                                              OR tch.occupation_id = proj_emp_exp_new.occupation_id)
-          INNER JOIN #tmp_copy_batch zz ON Tch.timecard_header_id = Zz.timecard_header_id_new
+		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = proj_emp_exp_new.expense_definition_id
+                                                AND aed.is_deleted = 0 
+												AND aed.is_active = 1
           WHERE      Proj_emp_exp_new.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
+					 AND @V_Copy_To_Diff_Project=0
 
-          -- Copy timecard expenses when copying to a different project
+          -- Insert project-employee expenses when copying into the same project
+          INSERT INTO Capspay.Tc_Expense
+                      (expense_definition_id,
+                       timecard_header_id,
+                       tk1_val,
+                       tk2_val,
+                       tk3_val,
+                       tk4_val,
+                       tk5_val,
+                       tk6_val,
+                       tk7_val,
+                       tk8_val,
+                       tk9_val,
+                       tk10_val,
+                       expense_date,
+                       expense_rate,
+                       location_id,
+                       expense_quantity,
+                       expense_amount,
+                       is_deleted,
+                       update_count,
+                       updated_on,
+                       updated_by,
+                       project_location_id,
+                       project_employee_expense_id)
+          SELECT     Proj_emp_exp_new.expense_definition_id,
+                     Zz.timecard_header_id_new AS Idtimecard_header,
+                     Proj_emp_exp_new.tk1_val,
+                     Proj_emp_exp_new.tk2_val,
+                     Proj_emp_exp_new.tk3_val,
+                     Proj_emp_exp_new.tk4_val,
+                     Proj_emp_exp_new.tk5_val,
+                     Proj_emp_exp_new.tk6_val,
+                     Proj_emp_exp_new.tk7_val,
+                     Proj_emp_exp_new.tk8_val,
+                     Proj_emp_exp_new.tk9_val,
+                     Proj_emp_exp_new.tk10_val,
+                     Tch.start_of_week AS Expense_date,
+                     Proj_emp_exp_new.expense_rate,
+                     Tch.location_id AS Idlocation,
+                     Proj_emp_exp_new.expense_quantity,
+                     Proj_emp_exp_new.expense_taxable AS Expense_amount,
+                     0 AS Deleted,
+                     0 AS Update_count,
+                     GETDATE() AS Updated_on,
+                     @P_User_Id AS Updated_by,
+                     Tch.project_location_id AS Project_location_id,
+                     project_employee_expense_id
+          FROM       #tmp_copy_batch zz
+		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = zz.timecard_header_id AND tch.Is_Deleted=0
+		  INNER JOIN Capspay.Em_Project_Employee_Expense proj_emp_exp_new ON tch.Project_Employee_Id=proj_emp_exp_new.Project_Employee_Id
+                                                       AND (proj_emp_exp_new.occupation_id IS NULL
+                                                             OR tch.occupation_id = proj_emp_exp_new.occupation_id)
+		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = proj_emp_exp_new.expense_definition_id
+                                                AND aed.is_deleted = 0 
+												AND aed.is_active = 1
+          WHERE      Proj_emp_exp_new.is_deleted = 0
+                     AND @V_Is_Allow_Employee_Punches = 0
+					 AND @V_Copy_To_Diff_Project=1
+
+          -- Copy timecard expenses when copying to a same project from timecard
+          INSERT INTO Capspay.Tc_Expense
+                      (expense_definition_id,
+                       timecard_header_id,
+                       tk1_val,
+                       tk2_val,
+                       tk3_val,
+                       tk4_val,
+                       tk5_val,
+                       tk6_val,
+                       tk7_val,
+                       tk8_val,
+                       tk9_val,
+                       tk10_val,
+                       expense_date,
+                       expense_rate,
+                       location_id,
+                       expense_quantity,
+                       expense_amount,
+                       is_deleted,
+                       update_count,
+                       updated_on,
+                       updated_by,
+                       project_location_id,
+                       project_employee_expense_id)
+          SELECT     Tce.expense_definition_id,
+                     Zz.timecard_header_id_new AS Idtimecard_header,
+                     Tce.tk1_val,
+                     Tce.tk2_val,
+                     Tce.tk3_val,
+                     Tce.tk4_val,
+                     Tce.tk5_val,
+                     Tce.tk6_val,
+                     Tce.tk7_val,
+                     Tce.tk8_val,
+                     Tce.tk9_val,
+                     Tce.tk10_val,
+                     Tce.expense_date,
+                     Tce.expense_rate,
+                     Tce.location_id,
+                     Tce.expense_quantity,
+                     Tce.expense_amount,
+                     0 AS Deleted,
+                     0 AS Update_count,
+                     GETDATE() AS Updated_on,
+                     @P_User_Id AS Updated_by,
+                     Tce.project_location_id AS Project_location_id,
+                     tce.project_employee_expense_id
+          FROM       Capspay.Tc_Expense tce
+          INNER JOIN #tmp_copy_batch zz ON Zz.timecard_header_id = Tce.timecard_header_id
+		  INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = zz.timecard_header_id_new AND tch.Is_Deleted=0
+		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = Tce.expense_definition_id
+                                                AND aed.is_deleted = 0 
+												AND aed.is_active = 1
+          LEFT JOIN CapsPay.Em_Project_Employee_Expense projexp ON projexp.Project_Employee_Id = zz.project_employee_id_new
+		  AND (projexp.Occupation_Id IS NULL OR projexp.Occupation_Id=tch.Occupation_Id) 
+		  and projexp.expense_definition_id=tce.expense_definition_id and projexp.is_deleted=0
+		  WHERE      Tce.is_deleted = 0 AND projexp.Project_Employee_Expense_Id IS NULL
+                     AND @V_Is_Allow_Employee_Punches = 0
+					 AND @V_Copy_To_Diff_Project=0
+
+          -- Copy timecard expenses when copying to a same project from timecard
           INSERT INTO Capspay.Tc_Expense
                       (expense_definition_id,
                        timecard_header_id,
@@ -1194,11 +1318,12 @@ AS
 		  INNER JOIN CapsPay.As_Expense_Definition aed ON aed.expense_definition_id = Tce.expense_definition_id
                                                 AND aed.is_deleted = 0 
 												AND aed.is_active = 1
-          LEFT JOIN CapsPay.Em_Project_Employee_Expense projexp ON projexp.Project_Employee_Id = tch.Project_Employee_Id
+          LEFT JOIN CapsPay.Em_Project_Employee_Expense projexp ON projexp.Project_Employee_Id = zz.project_employee_id
 		  AND (projexp.Occupation_Id IS NULL OR projexp.Occupation_Id=tch.Occupation_Id) 
 		  and projexp.expense_definition_id=tce.expense_definition_id and projexp.is_deleted=0
 		  WHERE      Tce.is_deleted = 0 AND projexp.Project_Employee_Expense_Id IS NULL
                      AND @V_Is_Allow_Employee_Punches = 0
+					 AND @V_Copy_To_Diff_Project=1
 
           -- pay-card-gross just for hour-cards
           INSERT INTO Capspay.Tc_Timecard_Gross
