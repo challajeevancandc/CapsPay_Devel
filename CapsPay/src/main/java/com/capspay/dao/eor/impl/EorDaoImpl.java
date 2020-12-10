@@ -131,4 +131,10 @@ public class EorDaoImpl implements EorDao {
 			return  0;
 		}
 	}
+	
+	@Override
+	public void updateW2PeriodLastWorkDate(EorDto eorDto) {
+		logger.info("EorDaoImpl -> updateW2PeriodLastWorkDate");
+		sessionTemplate.update("eorSqlMap.updateW2PeriodLastWorkDate", eorDto);
+	}
 }

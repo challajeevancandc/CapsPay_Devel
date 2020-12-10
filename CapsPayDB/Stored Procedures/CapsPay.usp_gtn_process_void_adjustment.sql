@@ -388,6 +388,7 @@ AS
 				DECLARE @V_Previous_Year INT
 				DECLARE @V_Eor_Status VARCHAR(100)
 				DECLARE @V_Total_Net_Amount DECIMAL(18,2)
+				DECLARE @V_Eor_W2_Last_Work_Date DATE
                 SET @V_Previous_Year = 0;
 
                 SELECT     @V_Previous_Year = MIN(CONVERT(INT, (LEFT(CONVERT(CHAR, Pt.orig_pay_year_month), 4))))
@@ -416,7 +417,16 @@ AS
                                  AND ps1.is_deleted = 0
                   END
 
-                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status)
+				IF EXISTS (   SELECT 1
+							  FROM   CapsPay.Aa_Eor_Status
+							  WHERE  eor_status IN ( 'Pre-Close', 'PreClose' )
+									 AND Eor_Year = @V_Previous_Year
+									 AND W2_Period_Last_Work_Date IS NULL )
+				BEGIN
+					RETURN;
+				END;
+                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status),
+						   @V_Eor_W2_Last_Work_Date = st.W2_Period_Last_Work_Date
                 FROM       Capspay.Aa_Eor_Status st
                 INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
                 WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
@@ -454,7 +464,7 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
                              pay_year_month = concat(@V_Previous_Year, '12'),
                              pay_year = @V_Previous_Year,
                              pay_period_d = concat(@V_Previous_Year, '365'),
@@ -467,8 +477,8 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                             finalized_date = concat(@V_Previous_Year, '-12-31')
+                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
+                             finalized_date = @V_Eor_W2_Last_Work_Date
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Eor_Tax
