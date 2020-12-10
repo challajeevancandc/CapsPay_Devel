@@ -23,6 +23,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 			// buttons like save/delete/duplicate
 			me.enableButtonsOnRecordSelection(me.currentForm);
 
+			me.lookupReference('txtW2PeriodLastWorkDate').disable();
+			me.lookupReference('txtW2PeriodLastWorkDate').reset();
 			// Load effective dated rows combo store
 			var eorStatusList = me.getStore('eorStatusList');
 			eorStatusList.getProxy().setExtraParams({
@@ -109,7 +111,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 	
 	onEORStatusSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
-		if (selectedRecord != undefined && selectedRecord.get('w2PeriodLastWorkDate') != null) {
+		if (selectedRecord != undefined && (selectedRecord.get('status') == 'Open' || selectedRecord.get('status') == 'PreClose' || selectedRecord.get('status') == 'Pre-Close')) {
 			me.lookupReference('txtW2PeriodLastWorkDate').enable();
 			me.lookupReference('txtW2PeriodLastWorkDate').setValue(selectedRecord.get('w2PeriodLastWorkDate'));
 		} else {
