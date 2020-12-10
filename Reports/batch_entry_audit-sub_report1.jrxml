@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="162"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -158,8 +158,8 @@ $P{pIsGTNProcess}
 		<groupFooter>
 			<band height="18">
 				<textField pattern="#,##0.00;-#,##0.00" isBlankWhenNull="true">
-					<reportElement uuid="018b82e7-60f7-4d66-9656-048199504447" mode="Opaque" x="572" y="4" width="52" height="11" forecolor="#FFFFFF" backcolor="#000000"/>
-					<box rightPadding="2"/>
+					<reportElement uuid="018b82e7-60f7-4d66-9656-048199504447" mode="Opaque" x="566" y="4" width="58" height="11" forecolor="#FFFFFF" backcolor="#000000"/>
+					<box leftPadding="0" rightPadding="2"/>
 					<textElement textAlignment="Right" verticalAlignment="Middle">
 						<font fontName="Arial" size="8" isBold="true"/>
 					</textElement>
