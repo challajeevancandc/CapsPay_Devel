@@ -1129,10 +1129,14 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 		logger.info("CrewTimecardServiceImpl -> checkExistingProjectEmployeeExpenses");
 		List<ProjectEmployeeExpenseDto> projEmpExpenseList = expenseDao.getExpenseListByProjEmp(crewTimecardDto.getProjectEmployeeId(), crewTimecardDto.getOccupationId(), crewTimecardDto.getTimecardHeaderId());
 		
+		List<Integer> expenseDefId = expenseDao.getExpenseDefIds(crewTimecardDto.getTimecardHeaderId());
 		List<ExpenseDto> expenseList = new ArrayList<ExpenseDto>();
 		String date = expenseDao.gettimecardWorkendDateDetails(crewTimecardDto.getTimecardHeaderId());
 		if (!projEmpExpenseList.isEmpty() && projEmpExpenseList != null) {
 			for (ProjectEmployeeExpenseDto projectEmployeeExpenseDto : projEmpExpenseList) {
+				if(expenseDefId.contains(projectEmployeeExpenseDto.getExpenseDefinitionId().intValue())) {
+					continue;
+				}
 				ExpenseDto expenseDto = new ExpenseDto();
 				expenseDto.setExpenseDefinitionId(projectEmployeeExpenseDto.getExpenseDefinitionId());
 				expenseDto.setTk1Value(projectEmployeeExpenseDto.getTk1Value());

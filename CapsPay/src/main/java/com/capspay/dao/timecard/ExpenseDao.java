@@ -35,4 +35,6 @@ public interface ExpenseDao {
 	List<ProjectEmployeeExpenseDto> getExpenseListByProjEmp (Integer projectEmployeeId, Integer occupationId, Long timecardHeaderId);
 
 	String gettimecardWorkendDateDetails(Long timecardHeaderId);
+
+	public List<Integer> getExpenseDefIds(Long timecardHeaderId);
 }
