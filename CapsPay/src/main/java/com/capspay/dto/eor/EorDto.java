@@ -34,6 +34,9 @@ public class EorDto implements Serializable {
 	private Date updateDatetime = new Date();
 	private Integer updateUser;
 	private String userId;
+	private Integer eorStatusId;
+	private String eorYear;
+	private String w2PeriodLastWorkDate;
 
 	public Integer getEorId() {
 		return eorId;
@@ -243,4 +246,27 @@ public class EorDto implements Serializable {
 		this.userId = userId;
 	}
 
+	public Integer getEorStatusId() {
+		return eorStatusId;
+	}
+
+	public void setEorStatusId(Integer eorStatusId) {
+		this.eorStatusId = eorStatusId;
+	}
+
+	public String getEorYear() {
+		return eorYear;
+	}
+
+	public void setEorYear(String eorYear) {
+		this.eorYear = eorYear;
+	}
+
+	public String getW2PeriodLastWorkDate() {
+		return w2PeriodLastWorkDate;
+	}
+
+	public void setW2PeriodLastWorkDate(String w2PeriodLastWorkDate) {
+		this.w2PeriodLastWorkDate = w2PeriodLastWorkDate;
+	}
 }

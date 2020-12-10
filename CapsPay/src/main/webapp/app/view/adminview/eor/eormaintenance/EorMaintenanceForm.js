@@ -222,12 +222,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 		columnWidth : 0.50,
 		maxWidth : 220,
 		xtype : 'container',
-		/*
-		 * layout : { type : 'vbox', },
-		 */
 		border : false,
 		bodyPadding : 10,
-		// margin:'20 0 20 50',
 		height : 300,
 		items : [{
 			xtype : 'label',
@@ -238,7 +234,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 			flex : 1,
 			maxHeight : 100,
 			border : true,
-			// reference : 'eorStatusGrid',
+			reference : 'eorStatusGrid',
 			bind : {
 				store : '{eorStatusList}'
 			},
@@ -261,18 +257,26 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceForm', {
 				minWidth : 100,
 				dataIndex : 'status',
 				flex : 1
-			}]
+			}],
+			listeners : {
+				itemclick : 'onEORStatusSelect'
+			}
+		}, {
+			xtype : 'datefield',
+			width : 140,
+			fieldLabel : 'W2 Period Last Work Date',
+			labelAlign : 'top',
+			format : Helper.getDefaultDateFormat(),
+			reference : 'txtW2PeriodLastWorkDate',
+			name : 'w2PeriodLastWorkDate'
 		}, {
 			xtype : 'textarea',
 			width : 250,
-			// width : '60%',
 			fieldLabel : 'System Message',
 			emptyText : 'Enter system message here..',
 			labelAlign : 'top',
 			vtype : 'spaceNotAllowed',
 			name : 'systemMessage'
 		}]
-
 	}]
-
 });

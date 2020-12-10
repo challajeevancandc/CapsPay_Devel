@@ -73,7 +73,8 @@
 		SELECT w2_eor_status_id AS eorStatusId,
 		       eor_id AS eorId,
 		       eor_year AS eorYear,
-		       eor_status AS status
+		       eor_status AS status,
+		       W2_Period_Last_Work_Date AS w2PeriodLastWorkDate
 		FROM   Capspay.Aa_Eor_Status WITH (NOLOCK) 
 		WHERE  eor_id = #{eorId}
     </select>
@@ -150,6 +151,12 @@
 		                        WHEN DATEPART(WEEKDAY,GETDATE())=6 THEN 'FRI'
 		                        WHEN DATEPART(WEEKDAY,GETDATE())=7 THEN 'SAT' ELSE 'SUN' END	       
   	  </select>
-    
+  	  
+  	<update id="updateW2PeriodLastWorkDate" parameterType="com.capspay.dto.eor.EorDto">
+    	UPDATE CapsPay.Aa_Eor_Status
+		SET    W2_Period_Last_Work_Date = #{w2PeriodLastWorkDate}
+		WHERE  W2_Eor_Status_Id = #{eorStatusId}
+		       AND Eor_Year = #{eorYear}
+		       AND Eor_Id = #{eorId};
+    </update>
 </mapper>
-

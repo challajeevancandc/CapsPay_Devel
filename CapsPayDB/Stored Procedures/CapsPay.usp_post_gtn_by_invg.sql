@@ -26,6 +26,7 @@ AS
       DECLARE @V_Corp_Employees_With_401k_Deductions INT= 0;
       DECLARE @V_Previous_Year INT= 0;
       DECLARE @V_Eor_Status VARCHAR(20)= 'Open';
+	  DECLARE @V_Eor_W2_Last_Work_Date DATE;
       DECLARE @V_Total_Net_Amount DECIMAL(18, 2)= 0;
       DECLARE @V_Missing_Canada_Deductions INT= 0;
       DECLARE @V_Show_Id_Xxxxx INT= 0;
@@ -1086,7 +1087,19 @@ END*/
                                  AND ps1.is_deleted = 0;
                   END;
 
-                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status)
+				IF EXISTS (   SELECT 1
+							  FROM   CapsPay.Aa_Eor_Status
+							  WHERE  eor_status IN ( 'Pre-Close', 'PreClose' )
+									 AND Eor_Year = @V_Previous_Year
+									 AND W2_Period_Last_Work_Date IS NULL )
+				BEGIN
+					SET @P_Return_Code = -1;
+					SET @P_Error_Message = 'Post GTN Validation Error: W2 Last Work Date is not setup for '
+										   + CONVERT(VARCHAR(10), @V_Previous_Year);
+					RETURN;
+				END
+                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status),
+						   @V_Eor_W2_Last_Work_Date = st.W2_Period_Last_Work_Date
                 FROM       Capspay.Aa_Eor_Status st
                 INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
                 WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
@@ -1121,7 +1134,7 @@ END*/
                       WHERE  invoice_group_id = @P_Invoice_Group_Id;
 
                       UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
+                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
                              pay_year_month = concat(@V_Previous_Year, '12'),
                              pay_year = @V_Previous_Year,
                              pay_period_d = concat(@V_Previous_Year, '365'),
@@ -1134,8 +1147,8 @@ END*/
                       WHERE  invoice_group_id = @P_Invoice_Group_Id;
 
                       UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                             finalized_date = concat(@V_Previous_Year, '-12-31')
+                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
+                             finalized_date = @V_Eor_W2_Last_Work_Date
                       WHERE  invoice_group_id = @P_Invoice_Group_Id;
 
                       UPDATE Capspay.Ps_Eor_Tax

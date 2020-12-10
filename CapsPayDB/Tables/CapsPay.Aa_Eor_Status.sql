@@ -6,7 +6,8 @@ CREATE TABLE [CapsPay].[Aa_Eor_Status]
 [Eor_Status] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[W2_Period_Last_Work_Date] [date] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Aa_Eor_Status] ADD CONSTRAINT [PK_Aa_Eor_Status] PRIMARY KEY CLUSTERED  ([W2_Eor_Status_Id]) ON [PRIMARY]
