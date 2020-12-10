@@ -126,16 +126,26 @@
     
     
     <select id="getClientDetailByClientId" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ClientHeaderComboDto">
-	   
-	    	SELECT  t1.client_id AS clientId,
-	    	CONCAT(COALESCE(t1.client_name, ''), ' - ',
-		               COALESCE(t1.am_customer_num, '')) AS clientName,
-	        COALESCE(t1.client_Parent_id, '') AS clientParentId,
-		    t1.client_org_id AS clientOrgId,
-		    t1.parent_client_org_id AS parentClientOrgId
-	FROM    capspay.cl_client t1 WHERE   t1.is_deleted = 0
-	        AND t1.client_id = #{clientId};
+		SELECT t1.client_id                                                                  AS clientId,
+		       Concat(COALESCE(t1.client_name, ''), ' - ', COALESCE(t1.am_customer_num, '')) AS clientName,
+		       parentCl.client_id                                             AS clientParentId,
+		       t1.client_org_id                                                              AS clientOrgId,
+		       t1.parent_client_org_id                                                       AS parentClientOrgId
+		FROM   capspay.cl_client t1
+		       LEFT JOIN capspay.cl_client parentCl
+		              ON parentCl.client_id = t1.client_parent_id
+		                 AND t1.client_parent_id IS NOT NULL and parentCl.is_deleted=0
+		WHERE  t1.is_deleted = 0
+		       AND t1.client_id = #{clientId}; 
 	        
     </select>
+    
+    
+     <select id="checkClientHasChilds" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	    	SELECT TOP 1 1
+			FROM   CapsPay.Cl_Client
+			WHERE  client_parent_id =#{clientId};
+    </select>
+    
 </mapper>
 

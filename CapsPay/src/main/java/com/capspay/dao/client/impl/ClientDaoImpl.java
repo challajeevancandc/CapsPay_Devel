@@ -172,6 +172,16 @@ public class ClientDaoImpl implements ClientDao {
 		return sessionTemplate.selectList("clientHeaderComboSqlMap.getClientDetailByClientId", clientId);
 	}
 	
+	@Override
+	public boolean checkClientHasChilds(Integer clientId) {
+		logger.info("ClientDaoImpl -> checkClientHasChilds");
+		Integer result = sessionTemplate.selectOne("clientHeaderComboSqlMap.checkClientHasChilds", clientId);
+		if(result == null) {
+			return false;
+		}
+		return true;
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
