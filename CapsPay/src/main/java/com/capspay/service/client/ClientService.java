@@ -27,4 +27,6 @@ public interface ClientService {
 	List<ClientTKComboDto> getClientTkComboList(Integer eorId, Integer clientId, String clientName) throws Exception;
 	
 	List<ClientProdCoHierarchyDto> getProdCoNumbers(final Integer clientId, final Long ccProdCo) throws Exception;
+
+	boolean checkClientHasChilds(ClientDto client)throws Exception;
 }

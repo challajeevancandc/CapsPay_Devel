@@ -74,6 +74,10 @@ public class ClientController extends ErrorHandlingController {
 	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto)  throws Exception {
 		logger.info("clientController -> saveOrUpdateClients");
 		clientDto = encodeClass(ClientDto.class, clientDto);
+		boolean status = clientService.checkClientHasChilds(clientDto);
+		if(status) {
+			throw new Exception("You can not delete this client, because it is having child clients");
+		}
 		return this.clientService.saveOrUpdateClient(clientDto);
 	}
 	
