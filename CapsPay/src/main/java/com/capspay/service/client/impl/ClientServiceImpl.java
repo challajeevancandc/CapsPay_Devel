@@ -146,6 +146,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientDto, client);
+			
 			//Save/Update
 			if (client.getClientId() == null || client.getClientId() <= 0) {
 				client.setClientId(null);
@@ -328,6 +329,11 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	public void setClientDao(ClientDao clientDao) {
 		this.clientDao = clientDao;
+	}
+	
+	@Override
+	public boolean checkClientHasChilds(ClientDto client)throws Exception {
+		return clientDao.checkClientHasChilds(client.getClientId());
 	}
 
 }
