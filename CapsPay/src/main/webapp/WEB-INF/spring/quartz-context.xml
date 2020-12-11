@@ -52,32 +52,44 @@
     <bean id="cronTrigger10AM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
         <property name="cronExpression" value="0 0 10 ? * MON-FRI *" />
+        <property name="misfireInstruction"
+        value="#{T(org.quartz.CronTrigger).MISFIRE_INSTRUCTION_FIRE_ONCE_NOW}"/>
     </bean>
       <!-- Run the job every day 4PM -->
     <bean id="cronTrigger4PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
         <property name="cronExpression" value="0 0 16 ? * MON-FRI *" />
+         <property name="misfireInstruction"
+        value="#{T(org.quartz.CronTrigger).MISFIRE_INSTRUCTION_FIRE_ONCE_NOW}"/>
        <!-- <property name="cronExpression" value="0/5 * * ? * SAT-SUN" /> --> 
     </bean>
       <!-- Run the job every day 6PM -->
     <bean id="cronTrigger6PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
         <property name="cronExpression" value="0 0 18 ? * MON-FRI *" />
+        <property name="misfireInstruction"
+        value="#{T(org.quartz.CronTrigger).MISFIRE_INSTRUCTION_FIRE_ONCE_NOW}"/>
     </bean>
       <!-- Run the job every day 7PM -->
     <bean id="cronTrigger7PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
         <property name="cronExpression" value="0 0 19 ? * MON-FRI *" />
+        <property name="misfireInstruction"
+        value="#{T(org.quartz.CronTrigger).MISFIRE_INSTRUCTION_FIRE_ONCE_NOW}"/>
     </bean>
     <!-- Run the job every day 8PM  -->
     <bean id="cronTrigger8PM"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="ddJobDetails" />
         <property name="cronExpression" value="0 0 20 ? * MON-FRI *" />
+        <property name="misfireInstruction"
+        value="#{T(org.quartz.CronTrigger).MISFIRE_INSTRUCTION_FIRE_ONCE_NOW}"/>
     </bean>
       <!-- Run the job every 1 hour -->
     <bean id="cronTriggerHourly"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="positivePayJobDetails" />
         <property name="cronExpression" value="0 0 0/1 1/1 * ? *" />
+        <property name="misfireInstruction"
+        value="#{T(org.quartz.CronTrigger).MISFIRE_INSTRUCTION_FIRE_ONCE_NOW}"/>
     </bean>
    
  <bean id="cronTriggerEvery4hours"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
@@ -112,6 +124,12 @@
                 <ref bean="cronTriggerInvoiceUpload" />
             </list>
         </property>
+        <property name="quartzProperties">
+    	<props>
+    		<prop key="org.quartz.threadPool.class">org.quartz.simpl.SimpleThreadPool</prop>
+        	<prop key="org.quartz.threadPool.threadCount">50</prop>
+    	</props>
+    </property>
     </bean>
     
 </beans>
