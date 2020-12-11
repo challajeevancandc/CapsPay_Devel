@@ -12,6 +12,7 @@
 	    <foreach collection="list" item="checkNumbers" separator=";">
 			UPDATE  CapsPay.ps_payment
 			SET     is_sent_to_bank = 1,
+			        Sent_To_Bank_On = getdate(),
 			        dd_batch_num = IIF(#{checkNumbers.batchNumber} = 0, NULL, #{checkNumbers.batchNumber})
 			WHERE   Ps_Payment_Id = #{checkNumbers.psPaymentId};	    
 	    </foreach>
