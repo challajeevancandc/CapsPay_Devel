@@ -5186,6 +5186,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'COMPANY_WAGES_YTD':
 					fields = me.createCustomNumberField(paramsList[i], i);
 					break;
+				case 'QUARTERLY_GROSS_PAYROLL_AMT':
+					fields = me.createCustomNumberField(paramsList[i], i);
+					break;
 
 				case 'EXEMPT':
 					fields = me.createRadioField(paramsList[i], i);
