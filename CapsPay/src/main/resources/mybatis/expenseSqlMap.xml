@@ -341,4 +341,10 @@
 		GROUP  BY
 		  timecard_header_id 
     </select>
+    <select id="getExpenseDefIds" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT DISTINCT Expense_Definition_Id
+		FROM   CapsPay.Tc_Expense 
+		WHERE  Timecard_Header_Id = #{timecardHeaderId}
+		       AND Is_Deleted = 0 
+	</select>
 </mapper>

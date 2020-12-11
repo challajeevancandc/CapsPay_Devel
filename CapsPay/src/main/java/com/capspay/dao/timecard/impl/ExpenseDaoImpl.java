@@ -180,5 +180,11 @@ public class ExpenseDaoImpl implements ExpenseDao {
 		}
 		return null;
 	}
-
+	@Override
+	public List<Integer> getExpenseDefIds(Long timecardHeaderId) {
+		logger.info("ExpenseDaoImpl -> getExpenseDefIds");
+		Map<String, Object> params  = new HashMap<String, Object>();
+		params.put("timecardHeaderId", timecardHeaderId);
+		return sessionTemplate.selectList("expenseSqlMap.getExpenseDefIds", params);
+	}
 }

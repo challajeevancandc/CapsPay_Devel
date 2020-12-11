@@ -14,6 +14,7 @@ public class EorStatusDto implements Serializable {
 	private Integer updateCount = 0;
 	private Date updateDatetime;
 	private Integer updateUser;
+	private String w2PeriodLastWorkDate;
 
 	public Integer getEorStatusId() {
 		return eorStatusId;
@@ -71,4 +72,11 @@ public class EorStatusDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getW2PeriodLastWorkDate() {
+		return w2PeriodLastWorkDate;
+	}
+
+	public void setW2PeriodLastWorkDate(String w2PeriodLastWorkDate) {
+		this.w2PeriodLastWorkDate = w2PeriodLastWorkDate;
+	}
 }

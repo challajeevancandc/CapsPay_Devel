@@ -1056,6 +1056,7 @@ AS
 				DECLARE @V_Previous_Year INT
 				DECLARE @V_Eor_Status VARCHAR(100)
 				DECLARE @V_Total_Net_Amount DECIMAL(18,2)
+				DECLARE @V_Eor_W2_Last_Work_Date DATE
                 SET @V_Previous_Year = 0;
 				DECLARE @V_Is_Reissue_PY BIT=0;
 				SET @V_Is_Reissue_PY=ISNULL((SELECT TOP 1 1
@@ -1103,14 +1104,24 @@ AS
                                  AND ps1.is_deleted = 0
                   END
 
-                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status)
+				IF EXISTS (   SELECT 1
+							  FROM   CapsPay.Aa_Eor_Status
+							  WHERE  eor_status IN ( 'Pre-Close', 'PreClose' )
+									 AND Eor_Year = @V_Previous_Year
+									 AND W2_Period_Last_Work_Date IS NULL )
+				BEGIN
+					RETURN;
+				END;
+
+                SELECT     @V_Eor_Status = CONVERT(VARCHAR, eor_status),
+							@V_Eor_W2_Last_Work_Date = st.W2_Period_Last_Work_Date
                 FROM       Capspay.Aa_Eor_Status st
                 INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.eor_id = St.eor_id
                 WHERE      Ig.invoice_group_id = @P_Invoice_Group_Id
                            AND St.eor_year = @V_Previous_Year
 
                 IF iif(@V_Previous_Year != 0
-                       AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
+                       AND @V_Previous_Year != YEAR('2021-01-01'), 1, 0) = 1
 					   
                    AND (@V_Eor_Status = 'Pre-Close'
                          OR @V_Eor_Status = 'PreClose')
@@ -1128,25 +1139,25 @@ AS
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Pay_Sheet
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                             pay_year_month = concat(@V_Previous_Year, '12'),
+                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
+                             pay_year_month = concat(@V_Previous_Year, MONTH(@V_Eor_W2_Last_Work_Date)),
                              pay_year = @V_Previous_Year,
                              pay_period_d = concat(@V_Previous_Year, '365'),
                              pay_period_w = concat(@V_Previous_Year, '52'),
                              pay_period_bw = concat(@V_Previous_Year, '26'),
                              pay_period_sm = concat(@V_Previous_Year, '24'),
-                             pay_period_m = concat(@V_Previous_Year, '12'),
+                             pay_period_m = concat(@V_Previous_Year, MONTH(@V_Eor_W2_Last_Work_Date)),
                              pay_period_q = concat(@V_Previous_Year, '04'),
                              pay_period_sa = concat(@V_Previous_Year, '02')
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Pr_Invoice_Group
-                      SET    pay_date = concat(@V_Previous_Year, '-12-31'),
-                             finalized_date = concat(@V_Previous_Year, '-12-31')
+                      SET    pay_date = @V_Eor_W2_Last_Work_Date,
+                             finalized_date = @V_Eor_W2_Last_Work_Date
                       WHERE  invoice_group_id = @P_Invoice_Group_Id
 
                       UPDATE Capspay.Ps_Eor_Tax
-                      SET    pay_year_month = concat(@V_Previous_Year, '12') --Every year for W2 adjustment this has to be updated.
+                      SET    pay_year_month = concat(@V_Previous_Year, MONTH(@V_Eor_W2_Last_Work_Date)) --Every year for W2 adjustment this has to be updated.
                       FROM   Capspay.Ps_Eor_Tax tax
                              INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                                           AND tch.is_deleted = 0

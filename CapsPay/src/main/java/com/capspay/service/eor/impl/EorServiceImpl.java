@@ -84,6 +84,9 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 					this.eorDao.saveSystemStatus(systemStatus);
 				}
 			}
+			if (eorDto.getEorStatusId() != null) {
+				eorDao.updateW2PeriodLastWorkDate(eorDto);
+			}
 			BeanUtils.copyProperties(eor, eorDto);
 			return eorDto;
 		} catch (Exception e) {
