@@ -79,6 +79,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		var me = this;
 		me.getStore('eorStatusList').removeAll();
 		me.lookupReference('txtW2PeriodLastWorkDate').disable();
+		me.lookupReference('txtW2PeriodLastWorkDate').setMaxValue();
+		me.lookupReference('txtW2PeriodLastWorkDate').setMinValue();
 		me.resetFormFields(me.lookupReference('eorMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
@@ -93,6 +95,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		var me = this;
 		me.getStore('eorStatusList').removeAll();
 		me.lookupReference('txtW2PeriodLastWorkDate').disable();
+		me.lookupReference('txtW2PeriodLastWorkDate').setMaxValue();
+		me.lookupReference('txtW2PeriodLastWorkDate').setMinValue();
 		me.reloadGrid(me.lookupReference('eorMaintenanceGrid'), me.lookupReference('eorMaintenanceForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
 		var saveBtn = Ext.ComponentQuery.query('button[text="Save"]', me.getView())[0];
@@ -111,7 +115,11 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 	
 	onEORStatusSelect : function(view, selectedRecord, item, index, event) {
 		var me = this;
+		me.lookupReference('txtW2PeriodLastWorkDate').setMaxValue();
+		me.lookupReference('txtW2PeriodLastWorkDate').setMinValue();
 		if (selectedRecord != undefined && (selectedRecord.get('status') == 'Open' || selectedRecord.get('status') == 'PreClose' || selectedRecord.get('status') == 'Pre-Close')) {
+			me.lookupReference('txtW2PeriodLastWorkDate').setMaxValue(selectedRecord.get('eorYear')+'-12-31');
+			me.lookupReference('txtW2PeriodLastWorkDate').setMinValue(selectedRecord.get('eorYear')+'-01-01');
 			me.lookupReference('txtW2PeriodLastWorkDate').enable();
 			me.lookupReference('txtW2PeriodLastWorkDate').setValue(selectedRecord.get('w2PeriodLastWorkDate'));
 		} else {
@@ -154,6 +162,8 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 								}
 								me.getStore('eorStatusList').removeAll();
 								me.lookupReference('txtW2PeriodLastWorkDate').disable();
+								me.lookupReference('txtW2PeriodLastWorkDate').setMaxValue();
+								me.lookupReference('txtW2PeriodLastWorkDate').setMinValue();
 							} else {
 								// Hide the progress bar upon success of operation
 								Ext.MessageBox.hide();
