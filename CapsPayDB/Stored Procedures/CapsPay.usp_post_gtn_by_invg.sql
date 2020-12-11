@@ -1118,7 +1118,7 @@ END*/
 				WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' AND invg.Invoice_Group_Id = @P_Invoice_Group_Id
 
                 IF iif(@V_Previous_Year != 0
-                       AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
+                       AND @V_Previous_Year != YEAR('2021-01-01'), 1, 0) = 1
                    AND (@V_Eor_Status = 'Pre-Close'
                          OR @V_Eor_Status = 'PreClose')
                   BEGIN
