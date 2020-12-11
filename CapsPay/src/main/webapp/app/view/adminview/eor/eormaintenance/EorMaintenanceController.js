@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		me.currentGrid = me.lookupReference('eorMaintenanceGrid');
 		var formFieldValues = me.currentForm.getValues();
 		var eorStatusGrid = me.lookupReference('eorStatusGrid').getSelection()[0];
-		if (eorStatusGrid != undefined && (eorStatusGrid.get('status') == 'Open' || eorStatusGrid.get('status') == 'PreClose' || eorStatusGrid.get('status') == 'Pre-Close')) {
+		if (eorStatusGrid != undefined && (eorStatusGrid.get('status') == 'Open' || eorStatusGrid.get('status') == 'PreClose' || eorStatusGrid.get('status') == 'Pre-Close') && Permission.getIsMasterAdmin()) {
 			formFieldValues.eorStatusId = eorStatusGrid.get('eorStatusId');
 			formFieldValues.eorYear = eorStatusGrid.get('eorYear');
 		}
@@ -120,7 +120,9 @@ Ext.define('CapsPay.view.adminview.eor.eormaintenance.EorMaintenanceController',
 		if (selectedRecord != undefined && (selectedRecord.get('status') == 'Open' || selectedRecord.get('status') == 'PreClose' || selectedRecord.get('status') == 'Pre-Close')) {
 			me.lookupReference('txtW2PeriodLastWorkDate').setMaxValue(selectedRecord.get('eorYear')+'-12-31');
 			me.lookupReference('txtW2PeriodLastWorkDate').setMinValue(selectedRecord.get('eorYear')+'-01-01');
-			me.lookupReference('txtW2PeriodLastWorkDate').enable();
+			if (Permission.getIsMasterAdmin()) {
+				me.lookupReference('txtW2PeriodLastWorkDate').enable();
+			}
 			me.lookupReference('txtW2PeriodLastWorkDate').setValue(selectedRecord.get('w2PeriodLastWorkDate'));
 		} else {
 			me.lookupReference('txtW2PeriodLastWorkDate').reset();
