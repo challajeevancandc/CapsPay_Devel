@@ -37,7 +37,7 @@ AS
                                                     AND ig.is_adjusted_pre_close_w2 = 0
                                                     AND ig.is_prior_year_w2 = 0
           WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
-                     AND YEAR(ps.pay_date) != YEAR(GETDATE())
+                     AND YEAR(ps.pay_date) < YEAR(GETDATE())
                      AND ps.is_deleted = 0
 
           INSERT INTO #pay_sheet_errors_temp
