@@ -430,7 +430,7 @@ AS
                          tcHed.project_employee_id AS idproject_employee,
                          sheet.eor_employee_id AS ideor_employee,
                          sheet.ssn AS SSN,
-                         CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''), IIF(sheet.is_paper_less = 1, '*', '')) AS payee,
+                         CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,
                          sheet.eor_loan_out_corp_id AS ideor_loan_out_corp
               FROM       Capspay.Pr_Invoice_Group inv_grp
               INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
@@ -503,7 +503,7 @@ AS
                 tcHed.project_employee_id,
                 sheet.eor_employee_id,
                 sheet.ssn,
-                CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''), IIF(sheet.is_paper_less = 1, '*', '')),
+                CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
                 sheet.eor_loan_out_corp_id
               UNION ALL
               --Expenses
@@ -519,7 +519,7 @@ AS
                          tcHed.project_employee_id AS idproject_employee,
                          sheet.eor_employee_id AS ideor_employee,
                          sheet.ssn AS SSN,
-                         CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''), IIF(sheet.is_paper_less = 1, '*', '')) AS payee,
+                         CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,
                          sheet.eor_loan_out_corp_id AS ideor_loan_out_corp
               FROM       Capspay.Pr_Invoice_Group inv_grp
               INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
@@ -592,7 +592,7 @@ AS
                 tcHed.project_employee_id,
                 sheet.eor_employee_id,
                 sheet.ssn,
-                CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''), IIF(sheet.is_paper_less = 1, '*', '')),
+                CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
                 sheet.eor_loan_out_corp_id
               UNION ALL
               --Other Pay
@@ -608,7 +608,7 @@ AS
                          tcHed.project_employee_id AS idproject_employee,
                          sheet.eor_employee_id AS ideor_employee,
                          sheet.ssn AS SSN,
-                         CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''), IIF(sheet.is_paper_less = 1, '*', '')) AS payee,
+                         CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')) AS payee,
                          sheet.eor_loan_out_corp_id AS ideor_loan_out_corp
               FROM       Capspay.Pr_Invoice_Group inv_grp
               INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
@@ -678,7 +678,7 @@ AS
                 tcHed.project_employee_id,
                 sheet.eor_employee_id,
                 sheet.ssn,
-                CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), ''), IIF(sheet.is_paper_less = 1, '*', '')),
+                CONCAT(ISNULL(CONCAT(sheet.last_name, ', '), ''), ISNULL(sheet.first_name, ''), ISNULL(CONCAT(' ', sheet.middle_initial), '')),
                 sheet.eor_loan_out_corp_id)zz
       GROUP  BY
         idclient,
@@ -754,6 +754,18 @@ AS
                        AND @P_Work_State IS NULL
                        AND @P_Res_State IS NULL)
                   AND inv_grp.is_deleted = 0)
+
+				UPDATE tk
+				SET    tk.payee = Concat(tk.payee, '*', '')
+				FROM   #tmpkeys tk
+					   JOIN CapsPay.Eo_Eor_Employee emp
+						 ON tk.ideor_employee = emp.Eor_Employee_Id
+							AND emp.Is_Deleted = 0
+					   JOIN CapsPay.Eo_Eor_Employee_Payment pay
+						 ON pay.Eor_Employee_Id = emp.Eor_Employee_Id
+							AND pay.Is_Deleted = 0
+				WHERE  Isnull(emp.Is_Direct_Deposit, 0) = 1
+					   AND Isnull(pay.Is_Paperless_Check_Stub, 0) = 1 
 
       --
       -- Earnings
