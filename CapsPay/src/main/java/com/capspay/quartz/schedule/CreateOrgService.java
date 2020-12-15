@@ -133,7 +133,7 @@ public class CreateOrgService {
 				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId());
 				if(projectOrgId != null) {
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
-					addUserInOrganization(projectOrgId, userId, token);
+					//addUserInOrganization(projectOrgId, userId, token);
 				} else {
 					LOGGER.info("Organization Id is null");
 				}
@@ -141,7 +141,7 @@ public class CreateOrgService {
 			}
 		}
 		
-		if (StringUtils.isNotBlank(fileDataVO.getFileName())) {
+		if (StringUtils.isNotBlank(fileDataVO.getFileName()) && fileDataVO.isStudioPlusRequest()) {
 			if(fileDataVO.getFileName().contains("CLIENTAUDIT") || fileDataVO.getFileName().contains("PREINVOICE")) {
 
 				if(fileDataVO.getProjectOrganizationEditsId() == null || fileDataVO.getProjectOrganizationEditsId() == 0) {
@@ -166,7 +166,7 @@ public class CreateOrgService {
 			}
 		}
 		
-		if (StringUtils.isNotBlank(fileDataVO.getFileName())) {
+		if (StringUtils.isNotBlank(fileDataVO.getFileName()) && fileDataVO.isStudioPlusRequest()) {
 			if(fileDataVO.getFileName().contains("INVOICE")) {
 
 				if(fileDataVO.getProjectOrganizationInvoicesId() == null || fileDataVO.getProjectOrganizationInvoicesId() == 0) {

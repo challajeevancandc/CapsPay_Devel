@@ -1,0 +1,61 @@
+package com.capspay.upload.fms;
+
+import java.io.File;
+import java.net.URISyntaxException;
+import java.util.HashMap;
+import java.util.Map;
+
+import org.apache.http.Consts;
+import org.apache.http.HttpEntity;
+import org.apache.http.client.utils.URIBuilder;
+import org.apache.http.entity.ContentType;
+import org.apache.http.entity.mime.MultipartEntityBuilder;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Service;
+
+import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.utils.URLConstants;
+
+@Service
+public class FMSAPIRequestUtil {
+
+	@Autowired
+	Environment environment;
+
+
+
+	/**
+	 * Thie method is used to prepare checkstub file upload process
+	 * @param file
+	 * @param fileDataVO
+	 * @return
+	 * @throws URISyntaxException
+	 */
+	public  FMSUploadUtilVO prepareCheckUploadRequest(File file, FileDataVO fileDataVO) throws URISyntaxException {
+		Map<String, String> headers = new HashMap<String,String>();
+		ContentType contentType = ContentType.create("application/pdf");
+
+		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+		builder.setCharset(Consts.UTF_8);
+		builder.addBinaryBody("file", file, contentType, file.getName());
+		HttpEntity multipart = builder.build();
+		//System.out.println("meta : " +  meta);
+		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+
+		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+		.setParameter("organizationId", fileDataVO.getDefaultOrganizationId())
+		.setParameter("fileState",environment.getProperty("FILE_STATE") )
+		.addParameter("templateId", fileDataVO.getTemplateId())
+		.addParameter("filekey", fileDataVO.getFileRefId())
+		.addParameter("fileMetadata", fileDataVO.getMetadata());
+		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
+		fMSUploadUtilVO.setBody(multipart);
+		fMSUploadUtilVO.setHeaders(headers);
+		fMSUploadUtilVO.setURL(uriBuilder.build());
+		return fMSUploadUtilVO;
+	}
+
+}

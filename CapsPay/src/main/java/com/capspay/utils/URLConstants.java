@@ -24,4 +24,6 @@ public interface URLConstants {
 	
 	String REPLACE_FILE_URL = "/api/services/app/FileAppServices/ReplaceFile";
 	
+	String GET_NEWFILE_PRE_SIGNED_URL = "/api/services/app/FileAppServices/GetPresignedURLToUploadFiles";
+	
 }

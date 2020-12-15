@@ -8,6 +8,7 @@ import java.util.Map.Entry;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.ClientProtocolException;
+import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
@@ -85,4 +86,16 @@ public class HttpClientUtil {
 
 		return httpResponse;
 	}
+	
+	public static HttpResponse postAPIBasiAuth(String URL, HttpEntity body, Map<String, String> headers, CredentialsProvider provider) throws ClientProtocolException, IOException {
+		HttpPost request = new HttpPost(URL);
+		request.setEntity(body);
+		if(headers != null && !headers.isEmpty()) {
+			request = prepareHeaders(headers, request);
+		}
+		HttpClient client = HttpClientBuilder.create().setDefaultCredentialsProvider(provider).build();
+		HttpResponse httpResponse = client.execute(request);
+		return httpResponse;
+	}
+
 }
