@@ -1,0 +1,1 @@
+UPDATE CapsPay.As_Expense_Definition SET is_active=1 WHERE is_deleted=0
