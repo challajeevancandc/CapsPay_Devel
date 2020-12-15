@@ -132,7 +132,7 @@ public class CreateOrgService {
 				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId());
 				if(projectOrgId != null) {
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
-					addUserInOrganization(projectOrgId, userId, token);
+					//addUserInOrganization(projectOrgId, userId, token);
 				} else {
 					LOGGER.info("Organization Id is null");
 				}

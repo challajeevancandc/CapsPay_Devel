@@ -1,6 +1,5 @@
 package com.capspay.quartz.schedule.vo;
 
-import java.io.File;
 import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -49,7 +48,9 @@ public class FileDataVO {
 	
 	private Map<String, Object> invoiceAuditMetadataMap;
 	private String batchEntryAuditMetadata;
-	
+	private String metadata;
+	private String templateId;
+	private String defaultOrganizationId;
 	
 	public String getFileName() {
 		return fileName;
@@ -278,5 +279,24 @@ public class FileDataVO {
 	}
 	public void setBatchEntryAuditMetadata(String batchEntryAuditMetadata) {
 		this.batchEntryAuditMetadata = batchEntryAuditMetadata;
+	}
+	
+	public String getMetadata() {
+		return metadata;
+	}
+	public void setMetadata(String metadata) {
+		this.metadata = metadata;
+	}
+	public String getTemplateId() {
+		return templateId;
+	}
+	public void setTemplateId(String templateId) {
+		this.templateId = templateId;
+	}
+	public String getDefaultOrganizationId() {
+		return defaultOrganizationId;
+	}
+	public void setDefaultOrganizationId(String defaultOrganizationId) {
+		this.defaultOrganizationId = defaultOrganizationId;
 	}
 }
