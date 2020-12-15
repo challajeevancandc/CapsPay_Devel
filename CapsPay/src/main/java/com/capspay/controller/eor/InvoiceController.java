@@ -225,12 +225,4 @@ public class InvoiceController extends ErrorHandlingController {
         return cal.getTime(); 
     }
 	
-	@RequestMapping(value = "/invoiceController/getInvoiceDataByIds", method = RequestMethod.GET, headers = "Accept=application/json")
-	@ResponseBody
-	public List<InvoiceDataVO> getInvoiceDataById(String invoiceGroupIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
-		invoiceGroupIds = escapeHtml(invoiceGroupIds);
-		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
-		return invoiceGroupDto;
-	}
-	
 }
