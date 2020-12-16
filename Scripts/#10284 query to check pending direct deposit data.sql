@@ -1,4 +1,3 @@
-
 DECLARE @body NVARCHAR(MAX);
 DECLARE @tableHTML VARCHAR(5);
 DECLARE	@TableHead NVARCHAR(1000);
@@ -6,7 +5,7 @@ DECLARE	@TableTail NVARCHAR(1000);
 DECLARE @Hour INT = DATEPART(HOUR,GETDATE());
 DECLARE @Minutes INT = DATEPART(MINUTE,GETDATE());
 DECLARE @PendingDDs TABLE(Check_Number BIGINT,Pay_Date DATE);
-DECLARE @subject VARCHAR(100) = concat('Pending DD Info ', CONVERT(varchar(50), getdate()));
+DECLARE @subject VARCHAR(100) = concat('Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt')));
 IF (@Hour IN (10,16,18,19,20) AND @Minutes >= 30)
 BEGIN
 INSERT INTO @PendingDDs
@@ -40,16 +39,18 @@ WHERE ig.Is_Sent_To_Accounting = 1
       AND pp.Cleared_Datetime IS NULL
       AND pp.Check_Number IS NOT NULL
       AND pp.Payment_Type = 'D'
+	  AND ig.Hold_Release_On<DATETIME2FROMPARTS(YEAR(GETDATE()),MONTH(GETDATE()),DAY(GETDATE()),DATEPART(HOUR,GETDATE()),0,0,0,0)
       AND ps.Pay_Date >= CONVERT(DATE, GETDATE() - 14)
 GROUP BY pp.Check_Number,
          ig.Pay_Date
 HAVING SUM(pp.Amount) > 0;
-SET @TableTail = '</table></body></html>' ;
+SET @TableTail = '</table><br>Thank You <br> Your CAPS Team</body></html>' ;
 SET @TableHead = '<html><head>' + '<style>'
     + 'td {border: solid black;border-width: 1px;padding-left:35px;padding-right:35px;padding-top:1px;padding-bottom:1px;font: 11px arial} '
-    + '</style>' + '</head>' + '<body>' + 'Pending DD Details as of : '
-    + CONVERT(VARCHAR, GETDATE(), 100) 
-    + ' <br> <table cellpadding=0 cellspacing=0 border=0>' 
+    + '</style>' + '</head>' + '<body>' + 'Hi,
+	<br><br>
+    This is to notify that below direct deposits are pending/not generated in '+ FORMAT(GETDATE(),'hhtt')+' schedule.'
+    + ' <br><br> <table cellpadding=0 cellspacing=0 border=0>' 
     + '<tr> <td bgcolor=#E6E6FA><b>Check_Number</b></td>'
     + '<td bgcolor=#E6E6FA><b>Pay_Date</b></td>';
 
