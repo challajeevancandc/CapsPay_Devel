@@ -1787,7 +1787,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    		  params : {'invoiceGroupId' : invoiceGroupId},
    		success : function(form, action) {
    			Ext.MessageBox.hide();
-   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+   			Ext.Msg.alert('Message', 'File uploaded successfully');
    		  },
    		  failure : function(form, action) {
    			Ext.MessageBox.hide();
@@ -2018,7 +2018,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			success : function(response) {
 				try {
 					Ext.MessageBox.hide();
-		   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+		   			Ext.Msg.alert('Message', 'File uploaded successfully');
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
