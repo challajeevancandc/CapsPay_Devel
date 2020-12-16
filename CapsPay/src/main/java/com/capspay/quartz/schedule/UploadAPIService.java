@@ -259,7 +259,8 @@ public class UploadAPIService {
 	public  String upload(String token, FileDataVO fileDataVO, String meta, Map<String, Object> map) throws Exception {
 		LOGGER.info("Inside uplod method ");
 		if(fileDataVO.getFileName() != null) {
-			fileDataVO.setDefaultOrganizationId(environment.getProperty("ORGANIZATION_ID"));
+			String orgId = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"" : environment.getProperty("ORGANIZATION_ID");
+			fileDataVO.setDefaultOrganizationId(orgId);
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
