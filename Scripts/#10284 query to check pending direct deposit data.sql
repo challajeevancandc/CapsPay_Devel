@@ -5,7 +5,17 @@ DECLARE	@TableTail NVARCHAR(1000);
 DECLARE @Hour INT = DATEPART(HOUR,GETDATE());
 DECLARE @Minutes INT = DATEPART(MINUTE,GETDATE());
 DECLARE @PendingDDs TABLE(Check_Number BIGINT,Pay_Date DATE);
-DECLARE @subject VARCHAR(100) = concat('Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt')));
+DECLARE @recipients VARCHAR(100) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_Test' THEN 'Capspay.tech@CastandCrew.com'
+										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_STAGE' THEN 'Capspay.tech@CastandCrew.com;SystemTesters@capspayroll.com'
+										ELSE '' END ;
+DECLARE @environment VARCHAR(10) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' THEN 'DEV'
+										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Test' THEN 'TEST'
+										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' THEN 'UAT'
+										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_STAGE' THEN 'STAGE'
+										ELSE '' END ; 
+DECLARE @subject VARCHAR(100) = CASE WHEN  @environment IS NOT NULL AND @environment != '' THEN concat(@environment+ ' : Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt')))
+									ELSE concat('Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt'))) END ;
+
 IF (@Hour IN (10,16,18,19,20) AND @Minutes >= 30)
 BEGIN
 INSERT INTO @PendingDDs
@@ -49,7 +59,7 @@ SET @TableHead = '<html><head>' + '<style>'
     + 'td {border: solid black;border-width: 1px;padding-left:35px;padding-right:35px;padding-top:1px;padding-bottom:1px;font: 11px arial} '
     + '</style>' + '</head>' + '<body>' + 'Hi,
 	<br><br>
-    This is to notify that below direct deposits are pending/not generated in '+ FORMAT(GETDATE(),'hhtt')+' schedule.'
+    This is to notify that below direct deposits are pending in '+ FORMAT(GETDATE(),'hhtt')+' schedule.'
     + ' <br><br> <table cellpadding=0 cellspacing=0 border=0>' 
     + '<tr> <td bgcolor=#E6E6FA><b>Check_Number</b></td>'
     + '<td bgcolor=#E6E6FA><b>Pay_Date</b></td>';
@@ -69,7 +79,7 @@ BEGIN
 
 EXEC msdb.dbo.sp_send_dbmail 
 @profile_name = 'CapsPay Test',
-@recipients = 'sasealu@capspayroll.com;ktonduru@capspayroll.com',
+@recipients = @recipients,
 @subject = @subject,
 @body = @Body,
 @body_format = 'HTML' ;
