@@ -1687,7 +1687,7 @@ onSaveAutoClick : function() {
 			success : function(response) {
 				try {
 					Ext.MessageBox.hide();
-		   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+		   			Ext.Msg.alert('Message', 'File uploaded successfully');
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
