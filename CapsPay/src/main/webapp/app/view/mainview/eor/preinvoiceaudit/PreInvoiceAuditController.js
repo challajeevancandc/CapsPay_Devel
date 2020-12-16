@@ -1330,7 +1330,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			success : function(response) {
 				try {
 					Ext.MessageBox.hide();
-		   			Ext.Msg.alert('Message', 'File uploaded successfuly');
+		   			Ext.Msg.alert('Message', 'File uploaded successfully');
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
