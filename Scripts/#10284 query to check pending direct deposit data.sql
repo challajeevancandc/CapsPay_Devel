@@ -59,7 +59,7 @@ SET @TableHead = '<html><head>' + '<style>'
     + 'td {border: solid black;border-width: 1px;padding-left:35px;padding-right:35px;padding-top:1px;padding-bottom:1px;font: 11px arial} '
     + '</style>' + '</head>' + '<body>' + 'Hi,
 	<br><br>
-    This is to notify that below direct deposits are pending in '+ FORMAT(GETDATE(),'hhtt')+' schedule.'
+    This is to notify that below check numbers are pending in '+ FORMAT(GETDATE(),'hh:00 tt')+' direct deposit schedule.'
     + ' <br><br> <table cellpadding=0 cellspacing=0 border=0>' 
     + '<tr> <td bgcolor=#E6E6FA><b>Check_Number</b></td>'
     + '<td bgcolor=#E6E6FA><b>Pay_Date</b></td>';
