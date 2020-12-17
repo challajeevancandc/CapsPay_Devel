@@ -198,16 +198,16 @@ public class CreateOrgService {
 	
 	private Integer createSuperParentClients(ClientHeaderComboDto clientHeaderComboDto, String token, Integer userId) throws ClientProtocolException, IOException {
 		List<ClientHeaderComboDto> clientHeaderComboDtos = new ArrayList<ClientHeaderComboDto>();
-		
+		clientHeaderComboDtos.add(clientHeaderComboDto);
 		while(clientHeaderComboDto.getClientParentId() != null 
 				&& clientHeaderComboDto.getClientId().intValue() != clientHeaderComboDto.getClientParentId().intValue()) {
-			clientHeaderComboDtos.add(clientHeaderComboDto);
 			List<ClientHeaderComboDto> parentclientDetails = clientDao.getClientDetailByClientId(clientHeaderComboDto.getClientParentId());
 			if(parentclientDetails != null && parentclientDetails.size() > 0) {
 				clientHeaderComboDto = parentclientDetails.get(0);
 			} else {
 				break;
 			}
+			clientHeaderComboDtos.add(clientHeaderComboDto);
 		}
 		
 		
