@@ -2314,7 +2314,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		boolean isNewarkPayrollTax = false; 
 		boolean isPittsBurghPayrollExpenseTax = false; 
 		boolean isNyMcmt = false; 
-		boolean isNjWaterFrontPayrollTax = false; 
+		boolean isNjWaterFrontPayrollTax = false;
+		boolean isWASeattlePayrollExpenseTax = false;
 		int year = 0;
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
@@ -2513,7 +2514,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						// Pop taxes will be calculated on total employer payroll. So hard coding big amount and later we will be recalculating based on state taxable wages.
 						if (stateCode.equals("32")) {
 							popWages = popWages.add(new BigDecimal(62500));
-						} else {
+						} else if (!stateCode.equals("53")) {
 							popWages = popWages.add(new BigDecimal(1000000));
 						}
 						
@@ -2571,7 +2572,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);
 								isPittsBurghPayrollExpenseTax = true;
 							}
-						} 
+						} else if (stateCode.equals("53")) {
+							if (!isWASeattlePayrollExpenseTax) {
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SEATTLE_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								isWASeattlePayrollExpenseTax = true;
+							}
+						}
 						
 					} else if (localTaxCode.contains("CITY")) {
 						// City Taxes
