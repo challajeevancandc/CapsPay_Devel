@@ -6,8 +6,8 @@
     
     <select id="getVenueInterfaceEmployeeById" parameterType ="java.lang.Long" resultType="com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto">
     
-		SELECT    t1.idinterface_employee AS idinterfaceEmployee,
-		          t1.idinterface_batch AS idinterfaceBatch,
+		SELECT    t1.interface_employee_id AS idinterfaceEmployee,
+		          t1.interface_batch_id AS idinterfaceBatch,
 		          t1.ssn AS ssn,
 		          t1.first_name AS firstName,
 		          t1.last_name AS lastName,
@@ -16,8 +16,8 @@
 		          t1.fed_id AS fedId,
 		          t1.corp_name AS corpName,
 		          t1.birth_date AS birthDate,
-		          t1.address_1 AS address1,
-		          t1.address_2 AS address2,
+		          t1.addr_line_1 AS address1,
+		          t1.addr_line_2 AS address2,
 		          t1.city AS city,
 		          t1.state AS state,
 		          t1.zip AS zip,
@@ -34,21 +34,20 @@
 		          t1.eligible_for_rehire AS eligibleForRehire,
 		          t1.marital_status AS maritalStatus,
 		          t1.num_allowances AS numAllowances,
-		          t1.ideor_employee AS eorEmployeeId,
-		          t1.idemployee AS employeeId,
+		          t1.eor_employee_id AS eorEmployeeId,
+		          t1.employee_id AS employeeId,
 		          t1.status AS status,
 		          t1.msg AS msg,
-		          t1.deleted AS deleted,
+		          t1.is_deleted AS deleted,
 		          t1.update_count AS updateCount,
-		          t1.create_datetime AS createDatetime,
-		          t1.update_datetime AS updateDatetime,
-		          t1.update_user AS updateUser,
+		          t1.created_on AS createDatetime,
+		          t1.updated_on AS updateDatetime,
+		          t1.updated_by AS updateUser,
 		          t2.user_id AS updateUserid
-		FROM      Dbo.Vi_Interface_Employee t1
-		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.update_user
-		WHERE     t1.deleted = 0
-		          AND t1.idinterface_batch = #{interfaceBatchId}
-		        
+		FROM      CapsPay.Vi_Interface_Employee t1
+		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
+		WHERE     t1.is_deleted = 0
+		          AND t1.interface_batch_id = #{interfaceBatchId}
     </select>
     
    	<update id="updateVenueInterfaceBatchStatus" parameterType = "java.util.Map">
@@ -85,7 +84,7 @@
 		INNER JOIN CapsPay.Cl_Client cl ON cl.Eor_Id = eo.Eor_Id AND cl.Client_Id = #{clientId}
 		LEFT JOIN Capspay.Em_Employee t1 ON t1.Eor_Employee_Id = eo.Eor_Employee_Id AND t1.Is_Deleted = 0 AND t1.client_id = #{clientId}
 		LEFT JOIN Capspay.Sys_Security_User t2 ON t2.security_user_id = t1.updated_by
-		WHERE     eo.is_deleted = 0 AND em.Is_Deleted = 0				  
+		WHERE     eo.is_deleted = 0 AND em.Is_Deleted = 0 AND eo.Status = 'A'
 		          AND em.ssn IN ${ssns}
     </select>
     
