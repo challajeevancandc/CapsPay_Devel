@@ -160,6 +160,7 @@ public class UploadFileToS3Service {
 				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
 				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
 						"application/pdf"));
+				
 				putreq.setEntity(new FileEntity(file));
 				CloseableHttpClient httpclient = HttpClients.createDefault();
 				CloseableHttpResponse response = httpclient.execute(putreq);
@@ -218,6 +219,7 @@ public class UploadFileToS3Service {
 				LOGGER.error("File upload failed from S3");
 				return null;
 			}
+			fileDataVO.setFileName(file.getName());
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			fileDataVO.setToken(token);
 			FMSUploadUtilVO fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
