@@ -1202,6 +1202,7 @@ public class ProjectDto implements Serializable {
 
 	public void setProjectOrgId(Integer projectOrgId) {
 		this.projectOrgId = projectOrgId;
+	}
 
 	public Integer getIsTaxIncentiveProject() {
 		return isTaxIncentiveProject;
