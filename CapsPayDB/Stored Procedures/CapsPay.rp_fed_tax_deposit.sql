@@ -1,3 +1,4 @@
+
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
@@ -198,33 +199,37 @@ AS
       DECLARE @Reporttitle VARCHAR(200);
       DECLARE @Sql NVARCHAR(Max);
 
-      IF OBJECT_ID('tempdb..#treport') IS NOT NULL
-        DROP TABLE #treport
+/* Dropping the Temp Tables If Exists  */
 
-      IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
-        DROP TABLE #tmpkeys
-
-      IF OBJECT_ID('tempdb..#tmpKeysPS') IS NOT NULL
-        DROP TABLE #tmpkeysps
-
-      IF OBJECT_ID('tempdb..#tmpChk') IS NOT NULL
-        DROP TABLE #tmpchk
-
-      IF OBJECT_ID('tempdb..#tmpTax') IS NOT NULL
-        DROP TABLE #tmptax
-
-      IF OBJECT_ID('tempdb..#tmpKeys2') IS NOT NULL
-        DROP TABLE #tmpkeys2
-
-      IF OBJECT_ID('tempdb..#tmpPSTax') IS NOT NULL
-        DROP TABLE #tmppstax
-
-      IF OBJECT_ID('tempdb..#tmpTaxAgg') IS NOT NULL
-        DROP TABLE #tmptaxagg
-
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
-
+	  DROP TABLE IF EXISTS #treport;
+	  DROP TABLE IF EXISTS #tmpkeys;
+	  DROP TABLE IF EXISTS #tmpkeysps;
+	  DROP TABLE IF EXISTS #tmpchk;
+	  DROP TABLE IF EXISTS #tmptax;
+	  DROP TABLE IF EXISTS #tmpkeys2;
+	  DROP TABLE IF EXISTS #tmppstax;
+	  DROP TABLE IF EXISTS #tmptaxagg;
+	  DROP TABLE IF EXISTS #tmp_client_id;
+	  DROP TABLE IF EXISTS #tmp_project_id;
+	  DROP TABLE IF EXISTS #Zzz_Tmpkeys;
+	  DROP TABLE IF EXISTS #Zzz_Tmpkeysps;
+	  DROP TABLE IF EXISTS #Zzz_Tmpchk;
+	  DROP TABLE IF EXISTS #Zzz_Tmppstax;
+	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error;
+	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys;
+	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax;
+	  DROP TABLE IF EXISTS #Zzz_Tmptax;
+	  DROP TABLE IF EXISTS #Zzz_Tmptaxagg;
+	  DROP TABLE IF EXISTS #Zzz_Treport0;
+	  DROP TABLE IF EXISTS #Zzz_Tmpqtr;
+	  DROP TABLE IF EXISTS #tmpsum;
+	  DROP TABLE IF EXISTS #Zzz_02_Paydtl;
+	  DROP TABLE IF EXISTS #Zzz_Tmpsum;
+	  DROP TABLE IF EXISTS #tmpdtl;
+	  DROP TABLE IF EXISTS #tmp_liabilities;
+	  DROP TABLE IF EXISTS #Zzz_rp_fed_tax_deposit;
+	  DROP TABLE IF EXISTS #Zzz_Treport77;
+	  DROP TABLE IF EXISTS #tmpqtr;
 
         CREATE TABLE #tmp_client_id
         (
@@ -237,10 +242,6 @@ AS
       EXEC sp_executesql
         @Sql
 
-
-
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
       CREATE TABLE #tmp_project_id
         (
            project_id INT
@@ -738,13 +739,8 @@ AS
         sheet.pay_sheet_reprint_id,-- eor_tax.pay_year_month, 
         emp_type.employee_type;
 
-      IF EXISTS(SELECT *
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpKeys')
-        DROP TABLE Zzz_Tmpkeys;
-
       SELECT *
-      INTO   Zzz_Tmpkeys
+      INTO   #Zzz_Tmpkeys
       FROM   #tmpkeys;
 
       --
@@ -767,13 +763,8 @@ AS
       -- ORDER BY NULL
       ;
 
-      IF EXISTS(SELECT *
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpKeysPS')
-        DROP TABLE Zzz_Tmpkeysps;
-
       SELECT *
-      INTO   Zzz_Tmpkeysps
+      INTO   #Zzz_Tmpkeysps
       FROM   #tmpkeysps;
 
       --
@@ -803,13 +794,8 @@ AS
       -- ORDER BY NULL
       ;
 
-      IF EXISTS(SELECT *
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpChk')
-        DROP TABLE Zzz_Tmpchk;
-
       SELECT *
-      INTO   Zzz_Tmpchk
+      INTO   #Zzz_Tmpchk
       FROM   #tmpchk;
 
       --  -----------------------------------
@@ -943,14 +929,8 @@ AS
       -- ORDER BY NULL
       ;
 
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpPSTax'
-                       AND table_type = 'BASE TABLE')
-        DROP TABLE Zzz_Tmppstax;
-
       SELECT *
-      INTO   Zzz_Tmppstax
+      INTO   #Zzz_Tmppstax
       FROM   #tmppstax;
 
       --
@@ -1020,34 +1000,15 @@ AS
 
           PRINT error_message();
 
-          IF EXISTS(SELECT 1
-                    FROM   Information_schema.Tables
-                    WHERE  table_name = 'zzz_federal_tax_deposit_tmpTax_Error'
-                           AND table_type = 'BASE TABLE')
-            DROP TABLE Zzz_Federal_Tax_Deposit_Tmptax_Error;
-
-          -- select * from zzz_federal_tax_deposit_tmpTax_Error
-          IF EXISTS(SELECT 1
-                    FROM   Information_schema.Tables
-                    WHERE  table_name = 'zzz_federal_tax_deposit_tmpTax_Error_tmpKeys'
-                           AND table_type = 'BASE TABLE')
-            DROP TABLE Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys;
 
           -- select * from zzz_federal_tax_deposit_tmpTax_Error
           SELECT *
-          INTO   Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys
+          INTO   #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys
           FROM   #tmpkeys
 
-          -- select * from zzz_federal_tax_deposit_tmpTax_Error_tmpKeys
-          IF EXISTS(SELECT 1
-                    FROM   Information_schema.Tables
-                    WHERE  table_name = 'zzz_federal_tax_deposit_tmpTax_Error_tmpPSTax'
-                           AND table_type = 'BASE TABLE')
-            DROP TABLE Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax;
-
           -- select * from zzz_federal_tax_deposit_tmpTax_Error
           SELECT *
-          INTO   Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax
+          INTO   #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax
           FROM   #tmppstax
 
           -- select * from zzz_federal_tax_deposit_tmpTax_Error_tmpPSTax
@@ -1126,7 +1087,7 @@ AS
           taxes.pay_year_month),
           '01'))) * 3)), 2)
           )) AS pay_year_quarter
-          INTO       Zzz_Federal_Tax_Deposit_Tmptax_Error
+          INTO       #Zzz_Federal_Tax_Deposit_Tmptax_Error
           FROM       #tmpkeys
           INNER JOIN #tmppstax taxes ON #tmpkeys.idpay_sheet = taxes.idpay_sheet
                                         AND #tmpkeys.is_negative = taxes.is_negative;
@@ -1141,14 +1102,8 @@ AS
           FROM   #tmppstax;
       END Catch
 
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpTax'
-                       AND table_type = 'BASE TABLE')
-        DROP TABLE Zzz_Tmptax;
-
       SELECT *
-      INTO   Zzz_Tmptax
+      INTO   #Zzz_Tmptax
       FROM   #tmptax;
 
       --
@@ -1301,14 +1256,9 @@ AS
         tax_code_heading
 
       -- ORDER BY NULL;
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpTaxAgg'
-                       AND table_type = 'BASE TABLE')
-        DROP TABLE Zzz_Tmptaxagg;
 
       SELECT *
-      INTO   Zzz_Tmptaxagg
+      INTO   #Zzz_Tmptaxagg
       FROM   #tmptaxagg;
 
       -- ALTER TABLE tmpTaxAgg
@@ -1537,7 +1487,7 @@ AS
                                  ELSE
                                    ''
                                END AS parameters
-                    INTO       Zzz_Treport77
+                    INTO       #Zzz_Treport77
                     FROM       #tmpkeys
                     INNER JOIN [CapsPay].Ps_Pay_Sheet sheet ON #tmpkeys.idpay_sheet = sheet.pay_sheet_id
                                                                AND sheet.is_deleted = 0
@@ -2164,14 +2114,10 @@ AS
       -- ORDER BY NULL;
       -- 2015-05-15 : need to insert mssql aggregation functions instead of relying on mysql default
       -- select * from eo_eor_employee where ssn = '549810985';
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tReport0'
-                       AND table_type = 'BASE TABLE')
-        DROP TABLE Zzz_Treport0;
+
 
       SELECT *
-      INTO   Zzz_Treport0
+      INTO   #Zzz_Treport0
       FROM   #treport;
 
       --  -----------------------------------
@@ -2237,14 +2183,8 @@ AS
       UPDATE #tmpqtr
       SET    pmt_year_month = CONVERT(INT, concat(CONVERT(CHAR(4), payment_year), RIGHT(concat('00', CONVERT(VARCHAR(2), payment_quarter)), 2)));
 
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpQtr'
-                       AND table_type = 'BASE TABLE')
-        DROP TABLE Zzz_Tmpqtr;
-
       SELECT *
-      INTO   Zzz_Tmpqtr
+      INTO   #Zzz_Tmpqtr
       FROM   #tmpqtr;
 
       -- select * from zzz_tmpQtr;
@@ -2413,18 +2353,9 @@ AS
         taxPaid.pmt_year_month,
         taxPaid.liability_date;
 
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_02_paydtl')
-        DROP TABLE Zzz_02_Paydtl;
-
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_tmpSum')
-        DROP TABLE Zzz_Tmpsum;
 
       SELECT *
-      INTO   Zzz_Tmpsum
+      INTO   #Zzz_Tmpsum
       FROM   #tmpsum;
 
       SELECT     #tmpsum.ideor,
@@ -2506,7 +2437,7 @@ AS
                    ELSE
                      SPACE(255)
                  END AS parameters
-      INTO       Zzz_02_Paydtl
+      INTO       #Zzz_02_Paydtl
       FROM       #tmpsum
       INNER JOIN [CapsPay].Aa_Eor eor ON #tmpsum.ideor = eor.eor_id
                                          AND eor.is_deleted = 0
@@ -2733,14 +2664,8 @@ AS
       UPDATE #treport
       SET    aggregate_by = @pAggregateBy;
 
-      IF EXISTS(SELECT 1
-                FROM   Information_schema.Tables
-                WHERE  table_name = 'zzz_rp_fed_tax_deposit'
-                       AND table_type = 'BASE TABLE')
-        DROP TABLE Zzz_rp_fed_tax_deposit;
-
       SELECT *
-      INTO   Zzz_rp_fed_tax_deposit
+      INTO   #Zzz_rp_fed_tax_deposit
       FROM   #treport;
 
       SELECT *
@@ -2782,38 +2707,39 @@ AS
         is_negative DESC,
         nfwtgross;
 
-      IF OBJECT_ID('tempdb..#treport') IS NOT NULL
-        DROP TABLE #treport
-
-      IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
-        DROP TABLE #tmpkeys
-
-      IF OBJECT_ID('tempdb..#tmpKeysPS') IS NOT NULL
-        DROP TABLE #tmpkeysps
-
-      IF OBJECT_ID('tempdb..#tmpChk') IS NOT NULL
-        DROP TABLE #tmpchk
-
-      IF OBJECT_ID('tempdb..#tmpTax') IS NOT NULL
-        DROP TABLE #tmptax
-
-      IF OBJECT_ID('tempdb..#tmpKeys2') IS NOT NULL
-        DROP TABLE #tmpkeys2
-
-      IF OBJECT_ID('tempdb..#tmpPSTax') IS NOT NULL
-        DROP TABLE #tmppstax
-
-      IF OBJECT_ID('tempdb..#tmpTaxAgg') IS NOT NULL
-        DROP TABLE #tmptaxagg
-
-      IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
-        DROP TABLE #tmp_client_id
-
-      IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
-        DROP TABLE #tmp_project_id
+	  DROP TABLE IF EXISTS #treport;
+	  DROP TABLE IF EXISTS #tmpkeys;
+	  DROP TABLE IF EXISTS #tmpkeysps;
+	  DROP TABLE IF EXISTS #tmpchk;
+	  DROP TABLE IF EXISTS #tmptax;
+	  DROP TABLE IF EXISTS #tmpkeys2;
+	  DROP TABLE IF EXISTS #tmppstax;
+	  DROP TABLE IF EXISTS #tmptaxagg;
+	  DROP TABLE IF EXISTS #tmp_client_id;
+	  DROP TABLE IF EXISTS #tmp_project_id;
+	  DROP TABLE IF EXISTS #Zzz_Tmpkeys;
+	  DROP TABLE IF EXISTS #Zzz_Tmpkeysps;
+	  DROP TABLE IF EXISTS #Zzz_Tmpchk;
+	  DROP TABLE IF EXISTS #Zzz_Tmppstax;
+	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error;
+	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys;
+	  DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax;
+	  DROP TABLE IF EXISTS #Zzz_Tmptax;
+	  DROP TABLE IF EXISTS #Zzz_Tmptaxagg;
+	  DROP TABLE IF EXISTS #Zzz_Treport0;
+	  DROP TABLE IF EXISTS #Zzz_Tmpqtr;
+	  DROP TABLE IF EXISTS #tmpsum;
+	  DROP TABLE IF EXISTS #Zzz_02_Paydtl;
+	  DROP TABLE IF EXISTS #Zzz_Tmpsum;
+	  DROP TABLE IF EXISTS #tmpdtl;
+	  DROP TABLE IF EXISTS #tmp_liabilities;
+	  DROP TABLE IF EXISTS #Zzz_rp_fed_tax_deposit;
+	  DROP TABLE IF EXISTS #Zzz_Treport77;
+	  DROP TABLE IF EXISTS #tmpqtr;
 
   END 
 
-GRANT EXECUTE ON [CapsPay].[rp_fed_tax_deposit] TO [db_executor]
 
 GO
+
+
