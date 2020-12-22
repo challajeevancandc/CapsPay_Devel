@@ -21,7 +21,8 @@ AS
 
         DECLARE @V_Recoup_Deduction_Count INT = 0;
         DECLARE @V_Offset_Deduction_Count INT = 0;
-        DECLARE @V_Warning_Message VARCHAR(255) = '';
+        DECLARE @V_Warning_Message TABLE (
+		Warn_Message VARCHAR(255)) ;
       -- Get all invoice sheets
         SELECT  sheet.pay_sheet_id,
                 origSheet.pay_sheet_id AS orig_pay_sheet_id,
@@ -204,21 +205,25 @@ AS
                 IF @V_Offset_Deduction_Count >= 1
                     BEGIN
                         IF @P_Net_Returned = 1
-                            SET @V_Warning_Message = ( SELECT CONCAT('Employee -  ',
+						    INSERT INTO @V_Warning_Message
+						            ( Warn_Message )
+						    
+                              SELECT CONCAT('Employee -  ',
                                                               ded.employeeName,
                                                               ' SSN ', ded.ssn,
                                                               '- System Generated 1-Time Offsetting Deduction for previously Cashed amount for Invoice Group ',
                                                               @P_Invoice_Group_Id)
-                                                       FROM   #tmp_ded_detais ded
-                                                     );
+                                                       FROM   #tmp_ded_detais ded ;
+                                                     
                         ELSE
-                            SET @V_Warning_Message = ( SELECT CONCAT('Employee -  ',
+						 INSERT INTO @V_Warning_Message
+						            ( Warn_Message )
+                            SELECT CONCAT('Employee -  ',
                                                               ded.employeeName,
                                                               ' SSN ', ded.ssn,
                                                               ' - System Generated Net Recoup and 1-Time Offsetting Deduction for Invoice Group ',
                                                               @P_Invoice_Group_Id)
-                                                       FROM   #tmp_ded_detais ded
-                                                     );
+                                                       FROM   #tmp_ded_detais ded ;
 
                         INSERT  INTO CapsPay.Pr_Invoice_Messages
                                 ( Invoice_Id,
@@ -235,13 +240,14 @@ AS
                                         NULL,
                                         NULL,
                                         'GTN-PAYMNT',
-                                        @V_Warning_Message,
+                                        Warn_Message,
                                         0,
                                         GETDATE(),
                                         @P_User_Id,
                                         @P_Invoice_Group_Id,
                                         'W'
-                                FROM    #tmp_ded_detais ded;
+                                FROM    #tmp_ded_detais ded
+								JOIN @V_Warning_Message ON 1 = 1 
                     END; 
 
 		-- Insert Net Recoup Deduction
