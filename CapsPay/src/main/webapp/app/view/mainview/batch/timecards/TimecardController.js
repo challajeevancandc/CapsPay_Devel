@@ -3574,9 +3574,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 						me.triggerStatus = false;
 						if (processState && processState==1) {
+							var timecardMsg = "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId;
+							if(invoiceStatus.toUpperCase().indexOf('ERRORED') != -1){
+								 timecardMsg = "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId + '.<br/>' + '<br/>' + " GTN has failed for Invoice Group " + invoiceGrpId + ". Click Show Errors to display failures.";
+							}
 								Ext.Msg.show({
 									title : 'Info',
-									msg : "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId,
+									msg : timecardMsg,
 									icon : null,
 									buttons : Ext.Msg.OK
 								});		
