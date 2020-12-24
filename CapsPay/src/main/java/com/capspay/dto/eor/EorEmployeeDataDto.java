@@ -4,6 +4,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
 
+import com.capspay.utils.ApplicationConstants;
+
 public class EorEmployeeDataDto implements Serializable {
 
 	private static final long serialVersionUID = 7566433583258245470L;
@@ -13,7 +15,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer eorId;
 	private String ssn;
 	private String alternateEmployeeID;
-	private String employeeStatus = "";
+	private String employeeStatus = ApplicationConstants.EMPTY_STRING;
 	private String termDate;
 	private String lastName;
 	private String firstName;
@@ -21,7 +23,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String gender;
 	private String citizenStatus;
 	private Integer employeeTypeId;
-	private String employeeType ="";
+	private String employeeType = ApplicationConstants.EMPTY_STRING;
 	private Integer eorEmployeeCorporationId;
 	private Integer isAllowFedW4Override;
 	private String nraExpiryDate;
