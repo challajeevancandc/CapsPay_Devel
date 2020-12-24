@@ -27,8 +27,8 @@ public class ProjectAccruedDaoImpl implements ProjectAccruedDao {
 		logger.info("ProjectAccruedDaoImpl -> getProjectProjectAccruedList");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("projectId", projectId);
-		parameterMap.put("startOfWeekFrom", startOfWeekFrom.equals(ApplicationConstants.EMPTY_STRING) ? null : startOfWeekFrom);
-		parameterMap.put("startOfWeekTo", startOfWeekTo.equals(ApplicationConstants.EMPTY_STRING) ? null : startOfWeekTo);
+		parameterMap.put("startOfWeekFrom", (startOfWeekFrom == null || startOfWeekFrom.equals(ApplicationConstants.EMPTY_STRING)) ? null : startOfWeekFrom);
+		parameterMap.put("startOfWeekTo", (startOfWeekTo == null || startOfWeekTo.equals(ApplicationConstants.EMPTY_STRING)) ? null : startOfWeekTo);
 		parameterMap.put("fringeTypeId", fringeTypeId);
 		parameterMap.put("showPendingBatches", showPendingBatches);
 		parameterMap.put("filter", filter);
@@ -45,8 +45,8 @@ public class ProjectAccruedDaoImpl implements ProjectAccruedDao {
 		parameterMap.put("batchId", batchId);
 		parameterMap.put("userId", userId);
 		parameterMap.put("projectId", projectId);
-		parameterMap.put("fromDate", fromDate.equals(ApplicationConstants.EMPTY_STRING) ? null : fromDate);
-		parameterMap.put("toDate", toDate.equals(ApplicationConstants.EMPTY_STRING) ? null : toDate);
+		parameterMap.put("fromDate", fromDate == null || fromDate.equals(ApplicationConstants.EMPTY_STRING) ? null : fromDate);
+		parameterMap.put("toDate", toDate == null || toDate.equals(ApplicationConstants.EMPTY_STRING) ? null : toDate);
 		parameterMap.put("fringeTypeId", fringeTypeId == 0 ? null : fringeTypeId);
 		return sessionTemplate.selectOne("projectAccruedSqlMap.payOutBatch", parameterMap);	
 		}

@@ -182,10 +182,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if (client.getWaiveMp() == null) {
 				client.setWaiveMp(0);
 			}
-			if (client.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
+			if (client.getStartOfProducersWeek() == null || client.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
 				client.setStartOfProducersWeek(null);
 			}
-			if (client.getStartOfWorkPeriod().equals(ApplicationConstants.EMPTY_STRING)) {
+			if (client.getStartOfWorkPeriod() == null || client.getStartOfWorkPeriod().equals(ApplicationConstants.EMPTY_STRING)) {
 				client.setStartOfWorkPeriod(null);
 			}
 			if (client.getClientParentId() == null || client.getClientParentId() == 0) {

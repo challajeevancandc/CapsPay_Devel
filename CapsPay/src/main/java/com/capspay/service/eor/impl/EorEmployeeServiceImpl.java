@@ -249,7 +249,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				if (!eorEmployeeDataDto.getEmployeeStatus().equals("A")) {
 					alternateIDExists = false;
-				} else if (!eorEmployeeDataDto.getAlternateEmployeeID().isEmpty()) {
+				} else if (eorEmployeeDataDto.getAlternateEmployeeID() !=null && !eorEmployeeDataDto.getAlternateEmployeeID().isEmpty()) {
 					alternateIDExists = (Integer) this.eorEmployeeDao.selectAlternateIDExists(eorEmployeeDataDto.getAlternateEmployeeID(), eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getSsn()) == 0 ? false : true;
 				}
 				
@@ -363,16 +363,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				// CRUD operation for Client Rehire Eor Employee
 				if (eorEmployeeDataDto.getClientId() != null) {
 					EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
-					if (eorEmployeeDataDto.getClientHireDate().equals(EMPTY_STRING)) {
+					if (eorEmployeeDataDto.getClientHireDate() == null || eorEmployeeDataDto.getClientHireDate().equals(EMPTY_STRING)) {
 						eorEmployeeDataDto.setClientHireDate(null);
 					}
-					if (eorEmployeeDataDto.getRehireDate().equals(EMPTY_STRING)) {
+					if (eorEmployeeDataDto.getRehireDate() == null || eorEmployeeDataDto.getRehireDate().equals(EMPTY_STRING)) {
 						eorEmployeeDataDto.setRehireDate(null);
 					}
-					if (eorEmployeeDataDto.getClientTermDate1().equals(EMPTY_STRING)) {
+					if (eorEmployeeDataDto.getClientTermDate1() == null || eorEmployeeDataDto.getClientTermDate1().equals(EMPTY_STRING)) {
 						eorEmployeeDataDto.setClientTermDate1(null);
 					}
-					if (eorEmployeeDataDto.getClientTermDate2().equals(EMPTY_STRING)) {
+					if (eorEmployeeDataDto.getClientTermDate2() == null || eorEmployeeDataDto.getClientTermDate2().equals(EMPTY_STRING)) {
 						eorEmployeeDataDto.setClientTermDate2(null);
 					}
 					int eorEmployeeClientRehireId = this.eorEmployeeDao.getEorEmployeeClientRehireExisting(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
@@ -853,7 +853,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						//eorEmployeeEmergencyContact = this.eorEmployeeDao.saveOrUpdateeorEmployeeEmergencyContact(eorEmployeeEmergencyContact);
 						this.eorEmployeeDao.deleteEorEmployeeEmergencyContact(eorEmployeeEmergencyContact.getEorEmployeeId(), eorEmployeeEmergencyContact.getUpdateUser());
 						BeanUtils.copyProperties(eorEmployeeEmergencyContact, eorEmployeeDataDto.getEorEmployeeEmergencyContactDto());
-					} else if (!(eorEmployeeEmergecyContactInfo.getName().isEmpty())) {
+					} else if ((eorEmployeeEmergecyContactInfo.getName() != null) || !(eorEmployeeEmergecyContactInfo.getName().isEmpty())) {
 						
 						EorEmployeeEmergencyContact eorEmployeeEmergencyContact = new EorEmployeeEmergencyContact();
 						BeanUtils.copyProperties(eorEmployeeEmergecyContactInfo, eorEmployeeEmergencyContact);
@@ -1110,13 +1110,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeGarnishment = getEntityById(EorEmployeeGarnishment.class, eorEmployeeGarnishmentDto.getEorEmployeeGarnishmentId());
 				checkConcurrencyControl(eorEmployeeGarnishment.getUpdateCount(), eorEmployeeGarnishmentDto.getUpdateCount());
 			}
-			if (eorEmployeeGarnishmentDto.getEffectiveDate().equals(EMPTY_STRING)) {
+			if (eorEmployeeGarnishmentDto.getEffectiveDate() == null || eorEmployeeGarnishmentDto.getEffectiveDate().equals(EMPTY_STRING)) {
 				eorEmployeeGarnishmentDto.setEffectiveDate(null);
 			}
-			if (eorEmployeeGarnishmentDto.getExpiryDate().equals(EMPTY_STRING)) {
+			if (eorEmployeeGarnishmentDto.getExpiryDate() == null || eorEmployeeGarnishmentDto.getExpiryDate().equals(EMPTY_STRING)) {
 				eorEmployeeGarnishmentDto.setExpiryDate(null);
 			}
-			if (eorEmployeeGarnishmentDto.getReceived668D().equals(EMPTY_STRING)) {
+			if (eorEmployeeGarnishmentDto.getReceived668D() == null || eorEmployeeGarnishmentDto.getReceived668D().equals(EMPTY_STRING)) {
 				eorEmployeeGarnishment.setReceived668D(null);
 			}
 			if (eorEmployeeGarnishmentDto.getVendorId() == null || eorEmployeeGarnishmentDto.getVendorId() == 0) {

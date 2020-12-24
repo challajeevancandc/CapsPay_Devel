@@ -13,7 +13,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer eorId;
 	private String ssn;
 	private String alternateEmployeeID;
-	private String employeeStatus;
+	private String employeeStatus = "";
 	private String termDate;
 	private String lastName;
 	private String firstName;
@@ -21,7 +21,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String gender;
 	private String citizenStatus;
 	private Integer employeeTypeId;
-	private String employeeType;
+	private String employeeType ="";
 	private Integer eorEmployeeCorporationId;
 	private Integer isAllowFedW4Override;
 	private String nraExpiryDate;
