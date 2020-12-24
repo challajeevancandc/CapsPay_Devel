@@ -30,13 +30,13 @@ public class EmployeeCheckDaoImpl implements EmployeeCheckDao {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("eorId", eorId);
 		parameters.put("eorEmployeeId", eorEmployeeId);
-		parameters.put("checkNumber", checkNumber.equals(ApplicationConstants.EMPTY_STRING) ? null : checkNumber);
+		parameters.put("checkNumber", (checkNumber == null || checkNumber.equals(ApplicationConstants.EMPTY_STRING)) ? null : checkNumber);
 		parameters.put("allCheckDates", allCheckDates);
-		parameters.put("checkDateFrom", checkDateFrom.equals(ApplicationConstants.EMPTY_STRING) ? null : checkDateFrom);
-		parameters.put("checkDateTo", checkDateTo.equals(ApplicationConstants.EMPTY_STRING) ? null : checkDateTo);
+		parameters.put("checkDateFrom", (checkDateFrom == null || checkDateFrom.equals(ApplicationConstants.EMPTY_STRING)) ? null : checkDateFrom);
+		parameters.put("checkDateTo", (checkDateTo == null || checkDateTo.equals(ApplicationConstants.EMPTY_STRING)) ? null : checkDateTo);
 		parameters.put("taxYear", taxYear);
 		parameters.put("quarter", quarter);
-		parameters.put("checks", checks.equals(ApplicationConstants.EMPTY_STRING) ? null : checks);
+		parameters.put("checks", (checks == null || checks.equals(ApplicationConstants.EMPTY_STRING)) ? null : checks);
 		parameters.put("sortCol", sortColumn +" "+sortOrder);
 		parameters.put("pageOffset", pageOffset);
 		parameters.put("pageLimit", pageLimit);

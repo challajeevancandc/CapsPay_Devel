@@ -37,7 +37,7 @@ public class AdjustBillingServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("AdjustBillingServiceImpl -> getAdjustBillingList");
 		try {
 			List<BillingDto> timecardBillingTaxList = new ArrayList<BillingDto>();
-			if (billingType.equals(ApplicationConstants.EMPTY_STRING)) {
+			if (billingType == null || billingType.equals(ApplicationConstants.EMPTY_STRING)) {
 				billingType = null;
 			}
 			timecardBillingTaxList = this.adjustBillingDao.getAdjustBillingList(invoiceGroupId, eorEmployeeId, billingType, billingTypeId);

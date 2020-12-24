@@ -71,8 +71,8 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("batchIdTo", batchIdTo);
 		params.put("checkNumberFrom", checkNumberFrom);
 		params.put("checkNumberTo", checkNumberTo);
-		params.put("payDateFrom", payDateFrom == null || payDateFrom.equals(EMPTY_STRING) ? null : payDateFrom);
-		params.put("payDateTo", payDateTo == null || payDateTo.equals(EMPTY_STRING) ? null : payDateTo);
+		params.put("payDateFrom", (payDateFrom == null || payDateFrom.equals(EMPTY_STRING)) ? null : payDateFrom);
+		params.put("payDateTo", (payDateTo == null || payDateTo.equals(EMPTY_STRING)) ? null : payDateTo);
 		params.put("isReIssuechecks", isReIssuechecks);
 		params.put("startIndex", null);
 		params.put("pageSize", null);

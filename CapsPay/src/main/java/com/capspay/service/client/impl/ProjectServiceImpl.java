@@ -143,10 +143,10 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				project = getEntityById(Project.class, projectDto.getProjectId());
 				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
 			}
-			if (projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
+			if (projectDto.getStartOfProducersWeek() == null || projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setStartOfProducersWeek(null);
 			}
-			if (projectDto.getPrincipalPhotoStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
+			if (projectDto.getPrincipalPhotoStartDate() == null || projectDto.getPrincipalPhotoStartDate().equals(ApplicationConstants.EMPTY_STRING)) {
 				projectDto.setPrincipalPhotoStartDate(null);
 			}
 			if (projectDto.getBudgetTypeId() == null || projectDto.getBudgetTypeId() == 0) {

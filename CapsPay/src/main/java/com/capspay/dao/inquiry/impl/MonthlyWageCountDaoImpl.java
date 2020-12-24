@@ -35,11 +35,11 @@ public class MonthlyWageCountDaoImpl implements MonthlyWageCountDao {
 		Map<String, Object> parameter = new HashMap<String, Object>();
 		
 		parameter.put("eorId", eorId);
-		parameter.put("workStartDate", workStartDate.equals(EMPTY_STRING) ? null : workStartDate);
-		parameter.put("workEndDate", workEndDate.equals(EMPTY_STRING) ? null : workEndDate);
+		parameter.put("workStartDate", (workStartDate == null || workStartDate.equals(EMPTY_STRING)) ? null : workStartDate);
+		parameter.put("workEndDate", (workEndDate == null || workEndDate.equals(EMPTY_STRING)) ? null : workEndDate);
 		parameter.put("isAllWorkDates", isAllWorkDates);
-		parameter.put("checkDateFrom", checkDateFrom.equals(EMPTY_STRING)  ? null : checkDateFrom);
-		parameter.put("checkDateTo", checkDateTo.equals(EMPTY_STRING) ? null : checkDateTo);
+		parameter.put("checkDateFrom", (checkDateFrom == null || checkDateFrom.equals(EMPTY_STRING))  ? null : checkDateFrom);
+		parameter.put("checkDateTo", (checkDateTo == null || checkDateTo.equals(EMPTY_STRING)) ? null : checkDateTo);
 		parameter.put("isAllCheckDates", isAllCheckDates);
 		
 		List<MonthlyWageCountDto> monthlyWageCountList = rptSessionTemplate.selectList("monthlyWageCountSqlMap.getMonthlyWageCountList", parameter);

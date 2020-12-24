@@ -403,8 +403,8 @@ public class EorEmployeeController extends ErrorHandlingController {
 				int eorEmployeeId = 0;
 				String state = ApplicationConstants.EMPTY_STRING;
 				for (EorEmployeeW4StateParamDto stateW4Dto : eorEmployeeW4StateList) {
-					if (stateW4Dto.getInternalParamName().equals("2020_W4")) {
-						if (stateW4Dto.getParamValue().equals("true")) {
+					if ((stateW4Dto.getInternalParamName() != null && stateW4Dto.getInternalParamName().equals("2020_W4"))) {
+						if ((stateW4Dto.getParamValue() != null && stateW4Dto.getParamValue().equals("true"))) {
 							currentW4 = true;
 						}
 						state = stateW4Dto.getState();

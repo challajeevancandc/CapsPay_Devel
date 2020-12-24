@@ -99,7 +99,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 				feeType = getEntityById(FeeType.class, feeTypeDto.getFeeTypeId());
 				checkConcurrencyControl(feeType.getUpdateCount(), feeTypeDto.getUpdateCount());
 			}
-			if (feeTypeDto.getNotBeforePayDate().equals(ApplicationConstants.EMPTY_STRING)) {
+			if (feeTypeDto.getNotBeforePayDate() == null || feeTypeDto.getNotBeforePayDate().equals(ApplicationConstants.EMPTY_STRING)) {
 				feeTypeDto.setNotBeforePayDate(null);
 			}
 			//Save/Update/Delete Fee type

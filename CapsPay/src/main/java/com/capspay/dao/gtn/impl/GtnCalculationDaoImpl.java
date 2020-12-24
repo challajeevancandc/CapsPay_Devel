@@ -700,7 +700,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("taxTypeId", taxTypeId);
 		
-		if (type.equals(GtnConstants.EOR)) {
+		if (type != null && type.equals(GtnConstants.EOR)) {
 			params.put("isEor", 1);
 		} else {
 			params.put("isEor", 0);
