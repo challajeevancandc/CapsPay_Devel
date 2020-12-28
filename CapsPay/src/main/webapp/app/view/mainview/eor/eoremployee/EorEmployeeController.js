@@ -5238,6 +5238,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				case 'YOUTH_EXEMPTION':
 					fields = me.createRadioField(paramsList[i], i);
 					break;
+				case 'NJ_2020_ORIGINAL_RATE':
+					fields = me.createRadioField(paramsList[i], i);
+					break;
 				//Params for Detroit Income Tax
 				case 'SELFEXEMPTION':
 					fields = me.createNumberFieldForDetriot(paramsList[i], i);
