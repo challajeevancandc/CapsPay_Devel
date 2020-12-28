@@ -19,7 +19,8 @@ import com.jcraft.jsch.SftpException;
 
 public class CommonUtil {
 	private static final Logger logger = LoggerFactory.getLogger(CommonUtil.class);
-    static final ObjectMapper mapper = new ObjectMapper();
+	public static final ObjectMapper mapper = new ObjectMapper();
+
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
 		str = (str == "undefined" || str == "null") ? "" : str;
