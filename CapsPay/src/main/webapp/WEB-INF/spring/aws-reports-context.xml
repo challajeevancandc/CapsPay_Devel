@@ -24,7 +24,7 @@
 			
 	<bean id="reportsSQSConsumer"
 		class="com.capspay.util.aws.ReportsSQSConsumer"
-		init-method="processConsumer">
+		init-method="processConsumer"  destroy-method="close" >
 		<property name="connection" ref="reportConnection" />
 		<property name="queueName" value="${REPORT_QUEUE_NAME}" />
 		<property name="consumerProcessService"
