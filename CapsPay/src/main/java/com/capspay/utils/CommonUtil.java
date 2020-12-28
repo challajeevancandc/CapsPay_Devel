@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.itextpdf.text.pdf.PdfStructTreeController.returnType;
 
 public class CommonUtil {
-	static final ObjectMapper mapper = new ObjectMapper();
+	public static final ObjectMapper mapper = new ObjectMapper();
 
 	public static String Decrypt(String str) {
 		if (str == null) str = "";

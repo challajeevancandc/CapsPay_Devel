@@ -38,6 +38,9 @@ import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
 import com.capspay.service.security.UserService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.StudioPlusUserService;
+import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.utils.AES;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Base64Util;
@@ -295,5 +298,31 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			dto.setSecurityQuestionId(SystemSecurityQuestionDto.getSecurityQuestionId());
 			dto.setUserId(userId);
 			return dto;
+	}
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
+	
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
+	
+	
+	@RequestMapping(value = "/loginController/createOrg", method = RequestMethod.POST)
+	public void testApp(@RequestBody Input Input, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> addUserInfo");
+		studioPlusOrganizationService.createOrgProcess(null, Input);
+		
+	}
+	@RequestMapping(value = "/loginController/addMemberToOrg", method = RequestMethod.POST)
+	public void addMemberToOrg(@RequestBody Input Input, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> addUserInfo");
+		studioPlusUserService.addUserToOrgProcess(null, Input);
+		
+	}
+	@RequestMapping(value = "/loginController/removeMemberToOrg", method = RequestMethod.POST)
+	public void removeMemberToOrg(@RequestBody Input Input, HttpServletRequest request, HttpServletResponse response) throws Exception {
+		logger.info("LoginController -> addUserInfo");
+		studioPlusUserService.removeUserToOrgProcess(null ,Input);
+		
 	}
 }
