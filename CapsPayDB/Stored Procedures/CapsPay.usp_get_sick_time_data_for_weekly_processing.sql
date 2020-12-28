@@ -70,10 +70,11 @@ AS
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
+							   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
                                WHERE  sickRule.state = tcg.work_state
                                       AND sickRule.is_deleted = 0
                                       AND sickrule.is_active = 1
-                                      AND sickRule.city = COALESCE(map.city, '')
+                                      AND (sickzip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR sickRule.city = COALESCE(map.city, ''))
                                       AND ((sheet.client_id = sickrule.clientid
                                             AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
                                             OR (sheet.eor_employee_id = sickRule.eoremployeeid
@@ -186,10 +187,11 @@ AS
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
+							   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
                                WHERE  sickRule.state = tcg.work_state
                                       AND sickRule.is_deleted = 0
                                       AND sickrule.is_active = 1
-                                      AND sickRule.city = COALESCE(map.city, '')
+                                      AND (sickzip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR sickRule.city = COALESCE(map.city, ''))
                                       AND ((sheet.client_id = sickrule.clientid
                                             AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
                                             OR (sheet.eor_employee_id = sickRule.eoremployeeid
@@ -304,10 +306,11 @@ AS
                  CASE
                    WHEN EXISTS(SELECT 1
                                FROM   #tmp_sick_accrual_rule sickRule
+							   LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping sickzip ON sickzip.sick_rule_id=sickRule.rule_id AND sickzip.is_deleted=0
                                WHERE  sickRule.state = tcg.work_state
                                       AND sickRule.is_deleted = 0
                                       AND sickrule.is_active = 1
-                                      AND sickRule.city = COALESCE(map.city, '')
+                                      AND (sickzip.Sick_Time_City_Zip_Code_Mapping_Id IS NULL OR sickRule.city = COALESCE(map.city, ''))
                                       AND ((sheet.client_id = sickrule.clientid
                                             AND sickrule.pool_sick_time_accrual_rule_id IS NOT NULL)
                                             OR (sheet.eor_employee_id = sickRule.eoremployeeid
