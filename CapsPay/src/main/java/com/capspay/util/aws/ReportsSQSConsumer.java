@@ -4,6 +4,8 @@
 package com.capspay.util.aws;
 
 
+import java.util.concurrent.Executors;
+
 import javax.jms.Connection;
 import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
@@ -27,6 +29,21 @@ public class ReportsSQSConsumer {
 		messageConsumer.setMessageListener(new JMSMessageListener(consumerProcessService));
 		connection.start();
 		Thread.sleep(2000);
+	}
+	
+	public void close() {
+		 Executors.newSingleThreadExecutor().execute(new Runnable() {
+		        public void run() {
+		        	try {
+						connection.stop();
+						connection.close();
+					} catch (JMSException e) {
+						// TODO Auto-generated catch block
+						e.printStackTrace();
+					}
+		        }
+		    });
+		 System.exit(0);
 	}
 	
 	public void setQueueName(String queueName) {

@@ -22,7 +22,7 @@
 				init-method="start" destroy-method="close" />
 	<bean id="gtnSQSConsumer"
 		class="com.capspay.util.aws.GTNSQSConsumer"
-		init-method="processConsumer" >
+		init-method="processConsumer" destroy-method="close"  >
 		<property name="connection" ref="gtnConnection" />
 		<property name="queueName" value="${GTN_QUEUE_NAME}" />
 		<property name="consumerProcessService"
