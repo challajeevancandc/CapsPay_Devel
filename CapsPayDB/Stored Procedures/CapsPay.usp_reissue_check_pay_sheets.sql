@@ -1121,7 +1121,7 @@ AS
                            AND St.eor_year = @V_Previous_Year
 
                 IF iif(@V_Previous_Year != 0
-                       AND @V_Previous_Year != YEAR(GETDATE()), 1, 0) = 1
+                       AND @V_Previous_Year != YEAR('2021-01-01'), 1, 0) = 1
 					   
                    AND (@V_Eor_Status = 'Pre-Close'
                          OR @V_Eor_Status = 'PreClose')
