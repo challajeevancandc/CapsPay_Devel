@@ -1802,6 +1802,7 @@ AS
           FROM   #tmp_tch_id tc
           JOIN   #employee_work_days empd ON tc.timecard_header_id = empd.timecard_header_id
           WHERE  empd.work_start_date >= '01/01/2014'
+		  AND YEAR(empd.work_end_date)<=YEAR(@P_End_Date)
 		  AND empd.Pay_Date>=@P_Rerun_Start_Date AND empd.Pay_Date<=@P_Rerun_End_Date
                  AND EXISTS(SELECT 1                            FROM   #tmp_sick_accrual_rule sr
                             WHERE  sr.state = empd.work_state)
@@ -1813,6 +1814,8 @@ AS
                  @maxworkeddate = maxworkeddate
           FROM   #tmp_igpaydates;
 
+		  PRINT @minworkeddate
+		  PRINT @maxworkeddate
           DECLARE @i INT = 1;
           DECLARE @prevyearscount INT=DATEDIFF(YEAR, @minworkeddate, @maxworkeddate)
           DECLARE @p INT=1;
