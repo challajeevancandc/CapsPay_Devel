@@ -2518,6 +2518,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							popWages = popWages.add(new BigDecimal(1000000));
 						}
 						
+						GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
+						BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
+						if (ytdStateGrossDto != null) {
+							ytdStateTaxAmount = ytdStateGrossDto.getCalculatedOn();
+						}
+						
 						if (fullLocation.substring(0, 2).equals("36")) { 
 							// NY
 							
@@ -2525,7 +2531,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								if (!isNyMcmt) {
 									String mcmtLocation = GtnServiceHelper.getErPopMcMtLocation(gtnData, stateCode, fullLocation);
 									if (StringUtils.isNotBlank(mcmtLocation)) {
-										ste.setPercentTotalPayrollTax(mcmtLocation, PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false);
+										ste.setPercentTotalPayrollTax(mcmtLocation, PercentOfPayrollTax.NEW_YORK_MCTMT, new Money(popWages), false, Money.zero());
 										isNyMcmt = true;	
 									}
 									
@@ -2535,25 +2541,25 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							// NJ
 							if (tax.getUniqueTaxID().equals("34-000-878762-ER_POP-007")) {
 								if (!isNewarkPayrollTax) {
-									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false);
+									ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.NEWARK_PAYROLL_TAX, new Money(popWages), false, Money.zero());
 									isNewarkPayrollTax = true;
 								}
 							} else if (tax.getUniqueTaxID().equals("34-000-0000-ER_POP-001")) {
 								if (!isNjWaterFrontPayrollTax) {
-									ste.setPercentTotalPayrollTax(gtnData.getResLocationCode(), PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false);
+									ste.setPercentTotalPayrollTax(gtnData.getResLocationCode(), PercentOfPayrollTax.NJ_NY_WATERFRONT_TAX, new Money(popWages), false, Money.zero());
 									isNjWaterFrontPayrollTax = true;
 								}
 							}
 						} else if (stateCode.equals("06")) {
 							// CA
 							if (!isSfoPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SAN_FRANCISCO_PAYROLL_EXPENSE_TAX, new Money(popWages), false, Money.zero());
 								isSfoPayrollExpenseTax = true;
 							}
 						} else if (stateCode.equals("29")) {
 							// St Louis
 							if (!isStLouisPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(GtnServiceHelper.getErPopLocation(gtnData, stateCode, fullLocation, false), PercentOfPayrollTax.ST_LOUIS_PAYROLL_EXPENSE_TAX, new Money(popWages), false, Money.zero());
 								isStLouisPayrollExpenseTax = true;
 							}
 						} else if (stateCode.equals("32")) {
@@ -2564,17 +2570,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 									popWages = gtnData.getFedWages();
 								}
 								popWages = gtnData.getFedWages();
-								ste.setPercentTotalPayrollTax("32-000-0000", PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax("32-000-0000", PercentOfPayrollTax.NEVADA_MBT_GENERAL_BUSINESS_TAX, new Money(popWages), false, Money.zero());
 								isNvMbtGeneralBusinessTax = true;
 							}
 						} else if (stateCode.equals("42")) {
 							if (!isPittsBurghPayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false, Money.zero());
 								isPittsBurghPayrollExpenseTax = true;
 							}
 						} else if (stateCode.equals("53")) {
 							if (!isWASeattlePayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SEATTLE_PAYROLL_EXPENSE_TAX, new Money(popWages), false);
+								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SEATTLE_PAYROLL_EXPENSE_TAX, new Money(popWages), false, new Money(ytdStateTaxAmount));
 								isWASeattlePayrollExpenseTax = true;
 							}
 						}
