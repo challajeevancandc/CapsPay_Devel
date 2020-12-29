@@ -99,7 +99,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 	}
 	
 	@Override
-	public String performWrongEmployee(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn, Integer isPensionAdjustment) {
+	public String performWrongEmployee(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn, Integer isPensionAdjustment, String adjustmentReason) {
 		logger.info("VoidAdjustmentDaoImpl -> performWrongEmployee");
 		
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -125,6 +125,7 @@ public class VoidAdjustmentDaoImpl implements VoidAdjustmentDao {
 		params.put("targetEorEmployeeId", targetEorEmployeeId);
 		params.put("targetSsn", targetSsn);
 		params.put("isPensionAdjustment", isPensionAdjustment);
+		params.put("adjustmentReason", adjustmentReason);
 		message = sessionTemplate.selectOne("voidAdjustmentSqlMap.performWrongEmployee", params);
 		return message;
 	}

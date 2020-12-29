@@ -26,7 +26,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header_Adjustment]
 [Is_Do_Not_ReCalculate_Employee_Taxes] [bit] NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Is_Do_Not_ReCalculate_Employee_Taxes] DEFAULT ((0)),
 [Is_Do_Not_ReCalculate_Workers_Comp] [bit] NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Is_Do_Not_ReCalculate_Workers_Comp] DEFAULT ((0)),
 [Is_Do_Not_ReCalculate_Handling_Fees] [bit] NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Is_Do_Not_ReCalculate_Handling_Fees] DEFAULT ((0)),
-[Adjustment_Reason] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Adjustment_Reason] DEFAULT ('')
+[Adjustment_Reason] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF__Tc_Timecard_Header_Adjustment__Adjustment_Reason] DEFAULT (NULL)
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header_Adjustment] ADD CONSTRAINT [PK_Tc_Timecard_Header_Adjustment] PRIMARY KEY CLUSTERED  ([Timecard_Header_Adjustment_Id]) ON [PRIMARY]

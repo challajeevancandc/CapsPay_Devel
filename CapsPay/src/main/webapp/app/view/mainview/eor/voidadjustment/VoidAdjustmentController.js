@@ -199,7 +199,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 					} else if (me.lookupReference('txtBatchNotes').getValue() == "") {
 						Helper.showMessage('Error', "Please enter a note for the Batch.", null, Ext.MessageBox.INFO);
 					} else if (me.lookupReference('adjustmentReasonCmb').getValue() == "" || me.lookupReference('adjustmentReasonCmb').getValue() == null) {
-						Helper.showMessage('Error', "Please select an adjustment reason.", null, Ext.MessageBox.INFO);
+						Helper.showMessage('Error', "Please select an Adjustment Reason.", null, Ext.MessageBox.INFO);
 					} else {
 						me.performVoidAdjustment(me);
 					}
@@ -232,7 +232,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 							}
 							
 							if (adjustmentReason == "" || adjustmentReason == null) {
-								Helper.showMessage('Error', "Please select an adjustment reason.", null, Ext.MessageBox.INFO);
+								Helper.showMessage('Error', "Please select an Adjustment Reason.", null, Ext.MessageBox.INFO);
 								return;
 							}
 						}
@@ -332,7 +332,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				customerNotes : customerNotes,
 				targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
 				targetSsn : me.lookupReference('txtTargetssn').getValue(),
-				isPensionAdjustment : isPensionAdjustment
+				isPensionAdjustment : isPensionAdjustment,
+				adjustmentReason : adjustmentReason
 			};
 			me.sendAjaxRequestforWrongEmployee('voidAdjustmentController/performWrongEmployee', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true, newBatchId);
 
@@ -390,7 +391,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			return false;
 		}
 		if (me.lookupReference('adjustmentReasonCmb').getValue() == "" || me.lookupReference('adjustmentReasonCmb').getValue() == null) {
-			Helper.showMessage('Error', "Please select an adjustment reason.", null, Ext.MessageBox.INFO);
+			Helper.showMessage('Error', "Please select an Adjustment Reason.", null, Ext.MessageBox.INFO);
 			return false;
 		}
 		return true;
