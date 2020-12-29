@@ -58,7 +58,7 @@ AS
                                                                    AND coordinator.Is_Deleted = 0
 			  WHERE pb.Batch_Id=@P_Batch_Id)
         SELECT DISTINCT pb.Batch_Id AS batchId,
-                         FORMAT(pb.Work_Start_Date, 'dd-MM-yyyy') AS workStartDate,
+                         FORMAT(pb.Work_Start_Date, 'MM/dd/yyyy') AS workStartDate,
                         cl.Am_Customer_Num AS amCustomerNum,
                         coordinator.clientCoordinatorName,
                         COALESCE(NULLIF(proj.Credit_Terms,''), cl.Credit_Terms, '') AS creditTerms,
@@ -70,9 +70,9 @@ AS
                           DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Date_Time))
                         ELSE
                           pb.Arrival_Date_Time
-                      END,'dd/MM/yy HH:mm') AS arrivalDate,
+                      END,'MM/dd/yyyy HH:mm') AS arrivalDate,
                         proj.job_number AS jobNumber,
-                        FORMAT(pb.Due_Date, 'dd/MM/yy 00:00') AS dueDate,
+                        FORMAT(pb.Due_Date, 'MM/dd/yyyy 00:00') AS dueDate,
                         ofc.Process_Center_Name AS officeName,
                         ISNULL(pb.Runner,'') AS runner,
                         CASE 
@@ -117,7 +117,7 @@ AS
                         cp.Duplicate_Checking_For_All AS duplicateCheckingForAll,
                         cp.Notes_Processing AS notesProcessing,
                         ISNULL(pb.Is_Questions_Sent, 0) AS isQuestionsSent,
-                        FORMAT(pb.Audit_Sent, 'dd/MM/yy HH:mm') AS auditSentUpdatedOn,
+                        FORMAT(pb.Audit_Sent, 'MM/dd/yyyy HH:mm') AS auditSentUpdatedOn,
 						FORMAT(Pb.Invoice_Sent, 'yyyy-MM-dd HH:mm:ss') AS invoiceSent,
                         pb.Cover_Sheet_Notes AS coverSheetNotes,
                         rg.Invoice_Copies AS invoiceCopies,
