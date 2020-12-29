@@ -478,7 +478,6 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					displayField : 'valueAdjustmentReason',
 					queryMode : 'local',
 					forceSelection : true,
-					allowBlank : false,
 					width : '100%',
 					maxWidth : 350,
 					reference : 'adjustmentReasonCmb',
