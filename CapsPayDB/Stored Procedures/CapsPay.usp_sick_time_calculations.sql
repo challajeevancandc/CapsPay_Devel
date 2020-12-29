@@ -103,6 +103,7 @@ AS
                             LEFT JOIN  #tmp_sick_accrual_rule sickRule ON sickRule.state = tcg.work_state
                                                                           AND sickRule.is_deleted = 0
                                                                           AND sickrule.is_active = 1
+																		  AND sickrule.effective_date<=tcg.Work_Start_Date
 																		  AND sickRule.record_type='Standard'
                             WHERE      ps.is_deleted = 0
                                        AND ig.is_sent_to_accounting = 1
