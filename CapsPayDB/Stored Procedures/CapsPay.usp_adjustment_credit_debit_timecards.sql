@@ -29,7 +29,8 @@ CREATE PROCEDURE [CapsPay].[usp_adjustment_credit_debit_timecards] (@P_Cred_Debt
 																	@P_Is_Do_Not_ReCalculate_Employer_Taxes	BIT,
 																	@P_Is_Do_Not_ReCalculate_Employee_Taxes	BIT,
 																	@P_Is_Do_Not_ReCalculate_Workers_Comp	BIT,
-																	@P_Is_Do_Not_ReCalculate_Handling_Fees	BIT)
+																	@P_Is_Do_Not_ReCalculate_Handling_Fees	BIT,
+																	@P_Adj_Reason                           VARCHAR(20))
 AS
     SET NOCOUNT ON;
 
@@ -300,7 +301,8 @@ AS
 				   is_do_not_recalculate_employer_taxes,
 				   is_do_not_recalculate_employee_taxes,
 				   is_do_not_recalculate_workers_comp,
-				   is_do_not_recalculate_handling_fees)
+				   is_do_not_recalculate_handling_fees,
+				   Adjustment_Reason)
       SELECT     DISTINCT
                  tch.timecard_header_id AS Timecard_Header_Id,
                  0 AS Is_Negative_Adjustment,
@@ -326,7 +328,8 @@ AS
 				 @P_Is_Do_Not_ReCalculate_Employer_Taxes,
 				 @P_Is_Do_Not_ReCalculate_Employee_Taxes,
 				 @P_Is_Do_Not_ReCalculate_Workers_Comp,
-				 @P_Is_Do_Not_ReCalculate_Handling_Fees
+				 @P_Is_Do_Not_ReCalculate_Handling_Fees,
+				 @P_Adj_Reason
       FROM       Capspay.Tc_Timecard_Header tch
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                AND tcha.is_deleted = 0
@@ -1449,7 +1452,8 @@ AS
 				   is_do_not_recalculate_employer_taxes,
 				   is_do_not_recalculate_employee_taxes,
 				   is_do_not_recalculate_workers_comp,
-				   is_do_not_recalculate_handling_fees)
+				   is_do_not_recalculate_handling_fees,
+				   Adjustment_Reason)
       SELECT     DISTINCT
                  tch.timecard_header_id AS Timecard_Header_Id,
                  @P_Is_Neg_Only AS Is_Negative_Adjustment,
@@ -1475,7 +1479,8 @@ AS
 				 @P_Is_Do_Not_ReCalculate_Employer_Taxes,
 				 @P_Is_Do_Not_ReCalculate_Employee_Taxes,
 				 @P_Is_Do_Not_ReCalculate_Workers_Comp,
-				 @P_Is_Do_Not_ReCalculate_Handling_Fees
+				 @P_Is_Do_Not_ReCalculate_Handling_Fees,
+				 @P_Adj_Reason
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id

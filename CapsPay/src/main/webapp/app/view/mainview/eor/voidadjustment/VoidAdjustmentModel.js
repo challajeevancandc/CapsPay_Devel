@@ -86,6 +86,24 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentModel', {
 				"valueAdjustment" : "Wage Move/Merge employee records - No Adjustment - move all pay from one eor-employee to another"
 			}]
 		},
+		
+		// For Adjustment Reason Combo List
+		adjustmentReasonComboList : {
+			fields : ['adjustmentReasonId', 'valueAdjustmentReason'],
+			data : [{
+				"adjustmentReasonId" : "CLIENT_ERROR",
+				"valueAdjustmentReason" : "Client Error"
+			}, {
+				"adjustmentReasonId" : "CAPS_ERROR",
+				"valueAdjustmentReason" : "CAPS Error"
+			}, {
+				"adjustmentReasonId" : "RETRO",
+				"valueAdjustmentReason" : "Retro"
+			}, {
+				"adjustmentReasonId" : "OTHER",
+				"valueAdjustmentReason" : "Other"
+			}]
+		},
 
 		// for Employee Search Combo
 		eorEmployeeSearchComboList : {

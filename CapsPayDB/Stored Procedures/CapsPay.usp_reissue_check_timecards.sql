@@ -11,7 +11,8 @@ CREATE PROCEDURE [CapsPay].[usp_reissue_check_timecards] (@P_Reissue_Batch_Id   
                                                           @P_User_Id               INT,
                                                           @P_Batch_Notes           VARCHAR(255),
                                                           @P_Customer_Notes        VARCHAR(255),
-                                                          @P_Is_Pension_Adjustment BIT)
+                                                          @P_Is_Pension_Adjustment BIT,
+														  @P_Adj_Reason            VARCHAR(20))
 AS
     SET NOCOUNT ON;
 
@@ -273,7 +274,8 @@ AS
                    created_on,
                    updated_by,
                    updated_on,
-                   is_pension_adjustment)
+                   is_pension_adjustment,
+				   Adjustment_Reason)
       SELECT     DISTINCT
                  tch_new.timecard_header_id AS Timecard_Header_Id,
                  0 AS Is_Negative_Adjustment,
@@ -294,7 +296,8 @@ AS
                  GETDATE() AS Created_On,
                  @P_User_Id AS Updated_By,
                  GETDATE() AS Updated_On,
-                 @P_Is_Pension_Adjustment
+                 @P_Is_Pension_Adjustment,
+				 @P_Adj_Reason
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       INNER JOIN Capspay.Tc_Timecard_Header tch_new ON tch_new.temp_id = tch.timecard_header_id
@@ -1374,7 +1377,8 @@ AS
                    created_on,
                    updated_by,
                    updated_on,
-                   is_pension_adjustment)
+                   is_pension_adjustment,
+				   Adjustment_Reason)
       SELECT     DISTINCT
                  timecard_header_id AS Timecard_Header_Id,
                  1 AS Is_Negative_Adjustment,
@@ -1395,7 +1399,8 @@ AS
                  GETDATE() AS Created_On,
                  @P_User_Id AS Updated_By,
                  GETDATE() AS Updated_On,
-                 @P_Is_Pension_Adjustment
+                 @P_Is_Pension_Adjustment,
+				 @P_Adj_Reason
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       WHERE      batch_id = @P_Reissue_Batch_Id
