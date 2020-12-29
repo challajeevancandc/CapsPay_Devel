@@ -17,6 +17,7 @@ public class Input {
 	private String projectMlId;
 	private String clientId;
 	private String productionCompanyName;
+	private String productionCompanyMlId;
 	private String projectName;
 	private List<Location> location;
 	
@@ -103,5 +104,13 @@ public class Input {
 
 	public void setLocation(List<Location> location) {
 		this.location = location;
+	}
+
+	public String getProductionCompanyMlId() {
+		return productionCompanyMlId;
+	}
+
+	public void setProductionCompanyMlId(String productionCompanyMlId) {
+		this.productionCompanyMlId = productionCompanyMlId;
 	}
 }

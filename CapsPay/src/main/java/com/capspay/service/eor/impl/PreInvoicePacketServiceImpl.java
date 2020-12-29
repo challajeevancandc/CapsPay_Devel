@@ -34,6 +34,7 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.UploadTypeEnum;
 import com.capspay.utils.reports.ReportUtil;
@@ -88,6 +89,9 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
 
 
 	@Override
@@ -122,7 +126,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setProjectOrganizationId(preInvoiceAuditDto.getProjectOrgId());
 			fileDetailsVo.setType(preInvoiceAuditDto.getType());
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
-				fileDetailsVo = createOrgService.createOrg(fileDetailsVo,authResponse);
+				//fileDetailsVo = createOrgService.createOrg(fileDetailsVo,authResponse);
+				studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 			}
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				logger.info("Invalid Project org id");

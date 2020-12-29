@@ -26,13 +26,13 @@ public class StudioPlusOrganizationService {
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
 
 
-	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO, Input input) {
+	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) {
 		try {
 			//Call authentication API
 			String token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 
 			//Prepare add user request
-			Request addUserRequest = this.prepareCreateOrgRequest(fileDataVO, input);
+			Request addUserRequest = this.prepareCreateOrgRequest(fileDataVO);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
 			System.out.println(varString);
 			//Call create organization API
@@ -54,27 +54,28 @@ public class StudioPlusOrganizationService {
 	}
 
 
-	private Request prepareCreateOrgRequest(FileDataVO  fileDataVO, Input Input) {
+	private Request prepareCreateOrgRequest(FileDataVO  fileDataVO) {
+		//Currently PAY20 is the client prefix we are using we need to do dynamic 
+		
+		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
+		String prefix = clientId.split("|")[0]+"|";
 		Request request  = new Request();
 		Input input = new Input();
-		input.setAPICode("caps");
-		input.setClientId("PAY20|55");
-		input.setProductionCompanyName("This is from Capspay");
-		input.setProjectMlId("450");
-		input.setProjectName("WHO CALL ME KAT 2020 PILOT");
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setClientId(clientId);
+		input.setProductionCompanyName(fileDataVO.getClientName());
+		input.setProductionCompanyMlId(prefix+fileDataVO.getClientId());
+		input.setProjectMlId(input.getProductionCompanyMlId()+"|"+fileDataVO.getProjectId());
+		input.setProjectName(fileDataVO.getProjectName());
 		Location location = new Location();
-		location.setLocationId("1");
-		location.setName("EDIT");
-		input.setLocation(Arrays.asList(location));
-		if(Input == null) {
-			request.setInput(input);
-		} else {
-			request.setInput(Input);
-		}
+		location.setLocationId(input.getProjectMlId()+"|1");
+		location.setName("Edits");
+		Location locationA = new Location();
+		locationA.setLocationId(input.getProjectMlId()+"|2");
+		locationA.setName("Invoices");
+		input.setLocation(Arrays.asList(location, locationA));
+		request.setInput(input);
 		return request;
 	}
-
-
-
 
 }

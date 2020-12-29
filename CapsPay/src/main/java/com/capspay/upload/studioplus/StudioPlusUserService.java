@@ -13,11 +13,14 @@ import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX;
+
 
 @Service
 public class StudioPlusUserService {
 	
 	
+
 	@Autowired
 	Environment environment;
 
@@ -25,7 +28,7 @@ public class StudioPlusUserService {
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
 
 
-	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, Input Input) {
+	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO) {
 		try {
 			String token = null;
 			if(fileDataVO != null) {
@@ -37,7 +40,7 @@ public class StudioPlusUserService {
 			}
 
 			//Prepare add user request
-			Request addUserRequest = this.prepareAddUserRequest(fileDataVO, Input);
+			Request addUserRequest = this.prepareAddUserRequest(fileDataVO);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
 			System.out.println(varString);
 			//Call create organization API
@@ -60,7 +63,7 @@ public class StudioPlusUserService {
 	
 	
 	
-	public RemoveMemberToOrgResponse removeUserToOrgProcess(FileDataVO fileDataVO, Input Input) {
+	public RemoveMemberToOrgResponse removeUserToOrgProcess(FileDataVO fileDataVO) {
 		try {
 			String token = null;
 			if(fileDataVO != null) {
@@ -72,7 +75,7 @@ public class StudioPlusUserService {
 			}
 
 			//Prepare add user request
-			Request addUserRequest = this.prepareRemoveUserRequest(fileDataVO, Input);
+			Request addUserRequest = this.prepareRemoveUserRequest(fileDataVO);
 			
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
 			System.out.println(varString);
@@ -95,33 +98,31 @@ public class StudioPlusUserService {
 	}
 
 
-	private Request prepareAddUserRequest(FileDataVO  fileDataVO, Input Input) {
+	private Request prepareAddUserRequest(FileDataVO  fileDataVO) {
+		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
+		StringBuilder str  = new StringBuilder(clientId.split(STUDIO_PLUS_CLIENT_PREFIX)[0]).append(STUDIO_PLUS_CLIENT_PREFIX);
 		Request request  = new Request();
 		Input input = new Input();
-		input.setAPICode("caps");
-		input.setProjectMlId("PAY20|661|447");
-		input.setPermissionPreset("PAYROLL_COORDINATOR");
-		input.setFirstName("venkat");
-		input.setLastName("y");
-		input.setEmail("vyella@capspayroll.com");
-		if(Input == null) {
-			request.setInput(input);
-		} else {
-			request.setInput(Input);
-		}
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setProjectMlId(str.append(fileDataVO.getClientId()).append(STUDIO_PLUS_CLIENT_PREFIX).append(fileDataVO.getProjectId()).toString());
+		input.setPermissionPreset(environment.getProperty("STUDIO_PLUS_USER_PERMISSION"));
+		input.setFirstName(environment.getProperty("STUDIO_PLUS_USER_FNAME"));
+		input.setLastName(environment.getProperty("STUDIO_PLUS_USER_LNAME"));
+		input.setEmail(environment.getProperty("STUDIO_PLUS_USER_EMAIL"));
+		request.setInput(input);
 		return request;
 	}
-	private Request prepareRemoveUserRequest(FileDataVO  fileDataVO, Input Input) {
+	
+	private Request prepareRemoveUserRequest(FileDataVO  fileDataVO) {
+		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
+		StringBuilder str  = new StringBuilder(clientId.split(STUDIO_PLUS_CLIENT_PREFIX)[0]).append(STUDIO_PLUS_CLIENT_PREFIX);
+		
 		Request request  = new Request();
 		Input input = new Input();
-		input.setAPICode("caps");
-		input.setProjectMlId("PAY20|661|447");
-		input.setEmail("vyella@capspayroll.com");
-		if(Input == null) {
-			request.setInput(input);
-		} else {
-			request.setInput(Input);
-		}
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setProjectMlId(str.append(fileDataVO.getClientId()).append(STUDIO_PLUS_CLIENT_PREFIX).append(fileDataVO.getProjectId()).toString());
+		input.setEmail(environment.getProperty("STUDIO_PLUS_USER_EMAIL"));
+		request.setInput(input);
 		return request;
 	}
 }
