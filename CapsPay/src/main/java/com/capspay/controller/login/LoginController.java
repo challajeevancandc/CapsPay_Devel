@@ -300,29 +300,4 @@ public class LoginController extends ErrorHandlingController implements Serializ
 			return dto;
 	}
 	
-	@Autowired
-	StudioPlusUserService studioPlusUserService;
-	
-	@Autowired
-	StudioPlusOrganizationService studioPlusOrganizationService;
-	
-	
-	@RequestMapping(value = "/loginController/createOrg", method = RequestMethod.POST)
-	public void testApp(@RequestBody Input Input, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		logger.info("LoginController -> addUserInfo");
-		studioPlusOrganizationService.createOrgProcess(null, Input);
-		
-	}
-	@RequestMapping(value = "/loginController/addMemberToOrg", method = RequestMethod.POST)
-	public void addMemberToOrg(@RequestBody Input Input, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		logger.info("LoginController -> addUserInfo");
-		studioPlusUserService.addUserToOrgProcess(null, Input);
-		
-	}
-	@RequestMapping(value = "/loginController/removeMemberToOrg", method = RequestMethod.POST)
-	public void removeMemberToOrg(@RequestBody Input Input, HttpServletRequest request, HttpServletResponse response) throws Exception {
-		logger.info("LoginController -> addUserInfo");
-		studioPlusUserService.removeUserToOrgProcess(null ,Input);
-		
-	}
 }
