@@ -466,6 +466,7 @@ AS
                                                     AND sickRule.is_deleted = 0
                                                     AND sickrule.is_active = 1
                                                     AND sickRule.city = COALESCE(tcg.city, '')
+													AND sickRule.effective_date<=tcg.Work_Start_Date
 													AND sickRule.Record_type='standard'
 		LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 															AND sickpool.city = COALESCE(tcg.city, '')
@@ -505,6 +506,7 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') != ''
+															   AND sickRule.effective_date<=tcg.Work_Start_Date
 															   AND sickRule.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 																	 AND sickpool.city = COALESCE(tcg.city, '')
@@ -542,6 +544,7 @@ AS
                                                                AND sickrule.is_active = 1
                                                                AND sickRule.city = COALESCE(tcg.city, '')
                                                                AND isnull(tcg.city, '') = ''
+															   AND sickRule.effective_date<=tcg.Work_Start_Date
 															   AND sickRule.record_type='Standard'
 				 LEFT JOIN #tmp_sick_accrual_rule sickpool ON  (tcg.client_sick_time_pool_id = sickpool.client_sick_time_pool_id AND sickpool.State=tcg.work_state
 																	 AND sickpool.city = COALESCE(tcg.city, '')
