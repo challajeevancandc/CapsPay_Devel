@@ -148,6 +148,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 			var rdCheckCashedCorrect = me.lookupReference('rdCheckCashedCorrect');
 			var newBatchId = me.lookupReference('cmbAdjustmentBatch').getValue();
 			var processingYear = selectedRecord.payDate.substring(0, 4);
+			var adjustmentReason = me.lookupReference('adjustmentReasonCmb').getValue();
 
 			if (selectedRecord != undefined) {
 				if (adjustmentType == 'WAGE_MOVE') {
@@ -197,6 +198,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 						Helper.showMessage('Error', "Please select an adjustment type.", null, Ext.MessageBox.INFO);
 					} else if (me.lookupReference('txtBatchNotes').getValue() == "") {
 						Helper.showMessage('Error', "Please enter a note for the Batch.", null, Ext.MessageBox.INFO);
+					} else if (me.lookupReference('adjustmentReasonCmb').getValue() == "" || me.lookupReference('adjustmentReasonCmb').getValue() == null) {
+						Helper.showMessage('Error', "Please select an adjustment reason.", null, Ext.MessageBox.INFO);
 					} else {
 						me.performVoidAdjustment(me);
 					}
@@ -225,6 +228,11 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 
 							if (processingYear != payDateYear) {
 								Ext.Msg.alert("Error", "Cannot perform void/adjustment for multiple years.");
+								return;
+							}
+							
+							if (adjustmentReason == "" || adjustmentReason == null) {
+								Helper.showMessage('Error', "Please select an adjustment reason.", null, Ext.MessageBox.INFO);
 								return;
 							}
 						}
@@ -279,6 +287,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		var isDoNotReCalculateHandlingFees = me.lookupReference('cbDoNotReCalculateHandlingFees').getValue() == true ? 1 : 0;
 		var isCheckReissue = 0;
 		var voidType = null;
+		var adjustmentReason = me.lookupReference('adjustmentReasonCmb').getValue();
 		if (voidCheckRd == 1) {
 			voidType = 'Void';
 		} else if (rdCheckCashedCorrect == 1) {
@@ -353,7 +362,8 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				isDoNotReCalculateEmployerTaxes : isDoNotReCalculateEmployerTaxes,
 				isDoNotReCalculateEmployeeTaxes : isDoNotReCalculateEmployeeTaxes,
 				isDoNotReCalculateWorkersComp : isDoNotReCalculateWorkersComp,
-				isDoNotReCalculateHandlingFees : isDoNotReCalculateHandlingFees
+				isDoNotReCalculateHandlingFees : isDoNotReCalculateHandlingFees,
+				adjustmentReason : adjustmentReason
 			};
 			me.sendPerformVoidAdjustAjaxRequest('voidAdjustmentController/performVoidAdjustment', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), newBatchId);
 		}
@@ -377,6 +387,10 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 		}
 		if (me.lookupReference('txtBatchNotes').getValue() == "") {
 			Helper.showMessage('Error', "Please enter a note for the Batch.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		if (me.lookupReference('adjustmentReasonCmb').getValue() == "" || me.lookupReference('adjustmentReasonCmb').getValue() == null) {
+			Helper.showMessage('Error', "Please select an adjustment reason.", null, Ext.MessageBox.INFO);
 			return false;
 		}
 		return true;

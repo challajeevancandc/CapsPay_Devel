@@ -25,7 +25,8 @@ CREATE PROCEDURE [CapsPay].[usp_void_check_timecards] (@P_Void_Batch_Id         
                                                        @P_Void_Type                  VARCHAR(20),
                                                        @P_Batch_Notes                VARCHAR(255),
                                                        @P_Customer_Notes             VARCHAR(255),
-                                                       @P_Is_Pension_Adjustment      BIT)
+                                                       @P_Is_Pension_Adjustment      BIT,
+													   @P_Adj_Reason                 VARCHAR(20))
 AS
     SET NOCOUNT ON;
 
@@ -291,7 +292,8 @@ AS
                    created_on,
                    updated_by,
                    updated_on,
-                   is_pension_adjustment)
+                   is_pension_adjustment,
+				   Adjustment_Reason)
       SELECT     DISTINCT
                  tch.timecard_header_id AS Timecard_Header_Id,
                  @P_Is_Neg_Only AS Is_Negative_Adjustment,
@@ -313,7 +315,8 @@ AS
                  GETDATE() AS Created_On,
                  @P_User_Id AS Updated_By,
                  GETDATE() AS Updated_On,
-                 @P_Is_Pension_Adjustment
+                 @P_Is_Pension_Adjustment,
+				 @P_Adj_Reason
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN #tmp_pay_sheet_id ON #tmp_Pay_Sheet_Id.pay_sheet_id = tch.pay_sheet_id
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id

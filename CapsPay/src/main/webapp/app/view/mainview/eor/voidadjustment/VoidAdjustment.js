@@ -468,6 +468,23 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustment', {
 					labelWidth : 110,
 					inputValue : 1,
 					uncheckedValue : 0
+				}, {
+					columnWidth : .03,
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Adjustment Reason',
+					labelWidth : 110,
+					valueField : 'adjustmentReasonId',
+					displayField : 'valueAdjustmentReason',
+					queryMode : 'local',
+					forceSelection : true,
+					allowBlank : false,
+					width : '100%',
+					maxWidth : 350,
+					reference : 'adjustmentReasonCmb',
+					bind : {
+						store : '{adjustmentReasonComboList}'
+					}
 				}]
 			}, {
 				columnWidth : 0.7,

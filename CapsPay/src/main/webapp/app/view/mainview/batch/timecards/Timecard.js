@@ -428,6 +428,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			align : 'center',
 			hidden : true,
 			dataIndex : 'isForceGarnRefund'
+		}, {
+			text : 'Adjustment Reason',
+			minWidth : 100,
+			hidden : true,
+			dataIndex : 'adjustmentReason'
 		}],
 		bind : {
 			store : '{timecardList}'

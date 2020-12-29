@@ -17,17 +17,17 @@
 	</select>
 	
 	<select id="performReissueCheck" parameterType="java.util.Map" resultType="java.lang.String">
-	    EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
+	    EXEC CAPSPAY.usp_reissue_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment}, #{adjustmentReason};
 	</select>
 	
 	<select id="performReissueCheckForPriorYear" parameterType="java.util.Map" resultType="java.lang.String">
-	    EXEC CAPSPAY.usp_reissue_check_prior_year_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
+	    EXEC CAPSPAY.usp_reissue_check_prior_year_timecards #{batchId}, #{paySheetIds}, #{userId}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment}, #{adjustmentReason};
 	</select>
 	
 	<select id="performVoidAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
 		EXEC CAPSPAY.usp_void_check_timecards #{batchId}, #{paySheetIds}, #{userId}, #{isNegativeOnly}, 
 				#{negativeType}, #{adjustmentType}, 1, 1, #{isUseOriginalResidentGeoCode}, #{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, 
-				#{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment};
+				#{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, #{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment}, #{adjustmentReason};
 	</select>
 	
 	<select id="performCreditDebitAdjustment" parameterType="java.util.Map" resultType="java.lang.String">
@@ -35,7 +35,7 @@
 				#{negativeType}, #{adjustmentType}, 1, 1, #{isUseOriginalResidentGeoCode}, 
 				#{isUseOriginalFederalStateW4}, #{isRefundOriginalFees}, #{isForceMtfRefund}, #{isForceGarnishmentsRefund}, #{isReduceFwtToAvoidRecoup}, 
 				#{isReduceSwtToAvoidRecoup}, #{isNetReturned}, #{voidType}, #{batchNotes}, #{customerNotes}, #{isPensionAdjustment},
-				#{isDoNotReCalculateEmployerTaxes}, #{isDoNotReCalculateEmployeeTaxes}, #{isDoNotReCalculateWorkersComp}, #{isDoNotReCalculateHandlingFees};
+				#{isDoNotReCalculateEmployerTaxes}, #{isDoNotReCalculateEmployeeTaxes}, #{isDoNotReCalculateWorkersComp}, #{isDoNotReCalculateHandlingFees}, #{adjustmentReason};
 	</select>
 	
 	

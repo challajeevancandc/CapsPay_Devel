@@ -97,7 +97,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 			Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund,
 			Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue,
 			Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment,
-			Integer isDoNotReCalculateEmployerTaxes, Integer isDoNotReCalculateEmployeeTaxes, Integer isDoNotReCalculateWorkersComp, Integer isDoNotReCalculateHandlingFees) throws Exception {
+			Integer isDoNotReCalculateEmployerTaxes, Integer isDoNotReCalculateEmployeeTaxes, Integer isDoNotReCalculateWorkersComp, Integer isDoNotReCalculateHandlingFees, String adjustmentReason) throws Exception {
 		if (customerNotes.equals(ApplicationConstants.EMPTY_STRING)) {
 			customerNotes = null;
 		}
@@ -105,18 +105,18 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 			return voidAdjustmentDao.performReissueCheck(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment);
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment, adjustmentReason);
 		} else if ("CUSTOMER_VOID".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment);
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment, adjustmentReason);
 		} else if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType) || "CUSTOM_CREDIT_DEBIT".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performCreditDebitAdjustment(paySheetIds, batchId, userId, 1,
 					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
 					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment,
-					isDoNotReCalculateEmployerTaxes, isDoNotReCalculateEmployeeTaxes, isDoNotReCalculateWorkersComp, isDoNotReCalculateHandlingFees);
+					isDoNotReCalculateEmployerTaxes, isDoNotReCalculateEmployeeTaxes, isDoNotReCalculateWorkersComp, isDoNotReCalculateHandlingFees, adjustmentReason);
 		} else if ("WRONG_EMPLOYEE".equalsIgnoreCase(adjustmentType)) {
 			return "Success";			
 		} else if ("WAGE_MOVE".equalsIgnoreCase(adjustmentType)) {
