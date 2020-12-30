@@ -2,6 +2,7 @@ package com.capspay.upload.studioplus;
 
 import java.util.Arrays;
 
+import org.apache.http.HttpEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -14,6 +15,7 @@ import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX;
 
 @Service("StudioPlusOrganizationService")
 public class StudioPlusOrganizationService {
@@ -36,14 +38,14 @@ public class StudioPlusOrganizationService {
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
 			System.out.println(varString);
 			//Call create organization API
-			String response = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
-			if(response != null && !response.isEmpty()) {
+			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				CreateOrgResponse createOrgResponse   = objectMapper.readValue(response, CreateOrgResponse.class);
-				System.out.println(response);
+				CreateOrgResponse createOrgResponse   = objectMapper.readValue(entity.getContent(), CreateOrgResponse.class);
+				//System.out.println(response);
 				return createOrgResponse;
 			}
 		} catch (Exception e) {
@@ -54,11 +56,15 @@ public class StudioPlusOrganizationService {
 	}
 
 
+	/**
+	 * @param fileDataVO
+	 * @return
+	 */
 	private Request prepareCreateOrgRequest(FileDataVO  fileDataVO) {
 		//Currently PAY20 is the client prefix we are using we need to do dynamic 
 		
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
-		String prefix = clientId.split("|")[0]+"|";
+		String prefix = clientId.split(STUDIO_PLUS_CLIENT_PREFIX)[0]+"|";
 		Request request  = new Request();
 		Input input = new Input();
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));

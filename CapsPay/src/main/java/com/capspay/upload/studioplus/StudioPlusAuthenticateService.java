@@ -18,6 +18,8 @@ import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.impl.client.BasicCredentialsProvider;
 import org.apache.http.message.BasicNameValuePair;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.upload.studioplus.vo.StudioPlusAuthenticationResponseVO;
@@ -32,6 +34,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 @Service("StudioPlusAuthenticateService")
 public class StudioPlusAuthenticateService {
+	
+	@Autowired
+	Environment environment;
 
 	/**
 	 * 
@@ -55,7 +60,7 @@ public class StudioPlusAuthenticateService {
 			headers.put("Accept", "*/*");
 			String encoding = Base64Util.encode(clientId + ":" + secret);
 			headers.put(HttpHeaders.AUTHORIZATION, "Basic " + encoding);
-			HttpResponse httpResponse = HttpClientUtil.postAPIBasiAuth("https://castandcrew-dev.okta.com/oauth2/ausea1xrqmSe9UK4d356/v1/token", new UrlEncodedFormEntity(urlParameters), headers, provider);
+			HttpResponse httpResponse = HttpClientUtil.postAPIBasiAuth(environment.getProperty("STUDIO_PLUS_AUTH_API"), new UrlEncodedFormEntity(urlParameters), headers, provider);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			if(responseEntity != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				//String result = EntityUtils.toString(responseEntity);

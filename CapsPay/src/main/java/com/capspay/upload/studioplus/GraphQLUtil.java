@@ -7,6 +7,7 @@ import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.http.HttpEntity;
 import org.apache.http.NameValuePair;
 import org.apache.http.client.entity.UrlEncodedFormEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -14,7 +15,6 @@ import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.CloseableHttpClient;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicNameValuePair;
-import org.apache.http.util.EntityUtils;
 
 /**
  * @author vyella
@@ -22,7 +22,7 @@ import org.apache.http.util.EntityUtils;
  */
 public class GraphQLUtil {
 	
-	public static String callPostAPI(String schema, String variables, String token, String url) throws Exception {
+	public static HttpEntity callPostAPI(String schema, String variables, String token, String url) throws Exception {
 		CloseableHttpClient client = HttpClients.createDefault();
 		HttpPost httpPost = new HttpPost(url);
 		List<NameValuePair> postParameters =new  ArrayList<NameValuePair>();
@@ -32,8 +32,12 @@ public class GraphQLUtil {
 		UrlEncodedFormEntity entity  = new UrlEncodedFormEntity(postParameters, Charset.defaultCharset());
 		httpPost.setEntity(entity);
 		CloseableHttpResponse response = client.execute(httpPost);
-		String responseq =  EntityUtils.toString(response.getEntity());
-		return responseq;
+		//String responseq =  EntityUtils.toString();
+		if(response.getStatusLine().getStatusCode() == 200) {
+			return response.getEntity();
+		} else {
+			return null;
+		}
 	}
 	
 }
