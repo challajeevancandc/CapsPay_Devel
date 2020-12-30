@@ -115,6 +115,6 @@ public class ApplicationConstants {
 	public static final String QUEUE_LOG_STATUS_NEW="NEW";
 	public static final String QUEUE_LOG_STATUS_DELETE="DELETE";
 	public static final String QUEUE_LOG_STATUS_DUPLICATE="DUPLICATE";
-	public static final String FMS_DUPLICATE_OR_ERROR="Two units with same name can not be created in same level";
-	public static final String STUDIO_PLUS_CLIENT_PREFIX="|";
+	public static final String STUDIO_PLUS_CLIENT_PREFIX="\\|";
+	public static final String STUDIO_PLUS_CLIENT_PREFIX_RAW="|";
 }
