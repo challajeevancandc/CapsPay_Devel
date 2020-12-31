@@ -14,7 +14,7 @@ DECLARE @environment VARCHAR(10) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payro
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' THEN 'UAT'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_STAGE' THEN 'STAGE'
 										ELSE '' END ; 
-DECLARE @subject VARCHAR(100) = CASE WHEN  @environment IS NOT NULL AND @environment != '' THEN concat(@environment+ ' : Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt')))
+DECLARE @subject VARCHAR(100) = CASE WHEN  ISNULL(@environment,'')!= '' THEN concat(@environment+ ' : Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt')))
 									ELSE concat('Pending DD Info ', CONVERT(varchar(50), FORMAT (getdate(), 'MM/dd/yyyy hh:mm:ss tt'))) END ;
 
 IF (@Hour IN (10,16,18,19,20) AND @Minutes >= 30)
@@ -79,7 +79,7 @@ IF EXISTS( SELECT 1 FROM @PendingDDs)
 BEGIN
 
 EXEC msdb.dbo.sp_send_dbmail 
-@profile_name = 'CapsPay Test',
+@profile_name = 'CapsPay Prod DB Notifications',
 @recipients = @recipients,
 @subject = @subject,
 @body = @Body,
