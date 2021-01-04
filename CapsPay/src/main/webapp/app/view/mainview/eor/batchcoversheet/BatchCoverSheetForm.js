@@ -654,7 +654,7 @@ Ext.define('CapsPay.view.mainview.eor.batchcoversheet.BatchCoverSheetForm',{
 					xtype : 'datefield',
 					fieldLabel: 'INVOICE SENT',
 					width : 300,
-					format : 'Y-m-d H:i:s',
+					format : 'm/d/Y H:i:s',
 					name : 'invoiceSent',
 					reference : 'invoiceSent'
 				}]

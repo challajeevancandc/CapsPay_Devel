@@ -118,7 +118,7 @@ AS
                         cp.Notes_Processing AS notesProcessing,
                         ISNULL(pb.Is_Questions_Sent, 0) AS isQuestionsSent,
                         FORMAT(pb.Audit_Sent, 'MM/dd/yyyy HH:mm') AS auditSentUpdatedOn,
-						FORMAT(Pb.Invoice_Sent, 'yyyy-MM-dd HH:mm:ss') AS invoiceSent,
+						FORMAT(Pb.Invoice_Sent, 'MM/dd/yyyy HH:mm:ss') AS invoiceSent,
                         pb.Cover_Sheet_Notes AS coverSheetNotes,
                         rg.Invoice_Copies AS invoiceCopies,
                         CASE 
