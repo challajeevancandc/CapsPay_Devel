@@ -77,7 +77,7 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 				ste.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
 	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, environment.getProperty("SYMMETRY_ADDR_LOGS"));
 			}
-			ste.setWebService (WebServiceType.STE_LOC_CODE, "https://lcs2.symmetry.com", null,  "capspr" , "582QTZ", null);
+			ste.setWebService (WebServiceType.STE_LOC_CODE, environment.getProperty("STE_ADDR_URL"), null,  environment.getProperty("STE_ADDR_USER") , environment.getProperty("STE_ADDR_PWD"), null);
 			System.out.println("Address -- " + addressVerificationData.getOriginalAddress1() + " , " +
 					addressVerificationData.getOriginalAddress2() + " , " +
 					addressVerificationData.getOriginalCity() + " , " +
@@ -167,7 +167,7 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 	public AddressVerificationData psdCode(AddressVerificationData addressVerificationData) throws STEException {
 		
 			STEPayrollCalculator ste = steObjectPool.checkOut();
-			ste.setWebService (WebServiceType.STE_LOC_CODE, "https://lcs2.symmetry.com", null,  "capspr" , "582QTZ", null);
+			ste.setWebService (WebServiceType.STE_LOC_CODE, environment.getProperty("STE_ADDR_URL"), null,  environment.getProperty("STE_ADDR_USER") , environment.getProperty("STE_ADDR_PWD"), null);
 			
 			WebServiceLocationCodeV2 serviceLocationCodeV2 = ste.webServiceLocationCodeV2(
 					addressVerificationData.getOriginalAddress1(),
