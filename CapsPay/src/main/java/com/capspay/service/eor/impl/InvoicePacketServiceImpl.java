@@ -104,7 +104,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			} else {
 				fileName = reportNameFromDB;
 			}
-			String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList());
+			String batchEntryAuditFileName = this.getBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList(), preInvoiceAuditDto.getInvoiceGroupId());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
@@ -223,8 +223,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	}
 
 
-	private String getBatchEntryAuditFileName(String fileName, String batchId) {
+	private String getBatchEntryAuditFileName(String fileName, String batchId, Long invoiceGrpId) {
 		String batchEntryFileName = "batch_entry_audit_edit_"+batchId;
+		if(batchId.contains("*")) {
+			batchEntryFileName = "batch_entry_audit_edit_"+ invoiceGrpId;
+		}
 		if(fileName != null && fileName.contains("_INVOICE_")) {
 			batchEntryFileName = fileName.replace("_INVOICE_", "_BATCHAUDIT_");
 		}

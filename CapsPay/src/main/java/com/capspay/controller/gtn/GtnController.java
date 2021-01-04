@@ -477,16 +477,8 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
-		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
-		if(isConsolidatedAdjustment) {
-			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
-			Map<String, Object> map = new HashMap<String, Object>();
-			map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
-			map.put("REPORT_NAME", "");
-			return map;
-		}
-		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
 		boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
+		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
 		Map<String, Object> result = null;
 		if(invoiceStatus && isSent.intValue() == 1) {
 			result = getFMSUploadURL(invoiceGroupId);
@@ -494,6 +486,14 @@ public class GtnController  extends ErrorHandlingController {
 		if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
 			return result;
 		} else {
+			boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
+			if(isConsolidatedAdjustment) {
+				ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
+				Map<String, Object> map = new HashMap<String, Object>();
+				map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
+				map.put("REPORT_NAME", "");
+				return map;
+			}
 			if (isFinalized == 0) {
 				return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber,
 						invoiceGroupId);
@@ -503,6 +503,8 @@ public class GtnController  extends ErrorHandlingController {
 			}
 		}
 	}
+	
+	
 	
 	private Map<String, Object> getFMSUploadURL(Integer invoiceGroupId) {
 		try {
@@ -539,6 +541,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 	}
 
+	
 	@RequestMapping(value = "/gtnController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
