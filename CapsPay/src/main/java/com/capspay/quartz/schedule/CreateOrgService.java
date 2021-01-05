@@ -70,7 +70,7 @@ public class CreateOrgService {
 			if(clientDetails.get(0).getClientParentId() != null && clientDetails.get(0).getClientParentId().intValue() != fileDataVO.getClientId().intValue()) {
 				fileDataVO.setClientParentId(clientDetails.get(0).getClientParentId());
 			}
-			if(clientDetails.get(0).getParentClientOrgId() != null && clientDetails.get(0).getClientParentId().intValue() != fileDataVO.getClientId().intValue()) {
+			if(clientDetails.get(0).getParentClientOrgId() != null && clientDetails.get(0).getClientParentId() != null && clientDetails.get(0).getClientParentId().intValue() != fileDataVO.getClientId().intValue()) {
 				fileDataVO.setClientParentOrgId(clientDetails.get(0).getParentClientOrgId());
 			}
 			
