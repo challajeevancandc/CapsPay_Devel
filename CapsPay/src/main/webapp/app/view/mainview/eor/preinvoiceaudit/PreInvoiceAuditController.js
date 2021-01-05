@@ -1256,6 +1256,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 								invoiceStatus.toUpperCase() == 'ERRORED' ) {
 							me.enableButtonsAfterTriggerFinish();
+							if(Helper.getBatchType() == 'Reissue-Checks' || Helper.getBatchType() == 'Adjustment' ){
+								me.onRefreshBtnClick();
+							}
 						}
 					}
 				}
