@@ -3,6 +3,7 @@
  */
 package com.capspay.quartz.schedule;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Date;
@@ -23,13 +24,11 @@ import org.springframework.stereotype.Component;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dto.eor.CheckstubFmsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
-import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.EmailService;
@@ -120,6 +119,14 @@ public class AutomateInvoicePacketsService {
 				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
 						subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
 			}
+			try {
+				String status = environment.getProperty("PROD_JOB_SERVER");
+				if(status != null && status.equals("Y")) {
+					this.purgeDirectoryFiles();
+				}
+			} catch (Exception e) {
+				logger.error("Error while delete files");
+			}
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -137,6 +144,17 @@ public class AutomateInvoicePacketsService {
 					"Schedule job failed due to Error : " + e.getLocalizedMessage());
 		}
 		return null;
+	}
+	
+	/**
+	 * Deleting all files after invoice schedule completed
+	 */
+	private void purgeDirectoryFiles() {
+		File dir = new File(environment.getProperty("FILESERVER_OUTPATH"));
+	    for (File file: dir.listFiles()) {
+	        if (!file.isDirectory())
+	            file.delete();
+	    }
 	}
 
 	/**
