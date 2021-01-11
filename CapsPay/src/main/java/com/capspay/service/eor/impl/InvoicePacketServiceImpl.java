@@ -26,6 +26,7 @@ import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgService;
+import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
@@ -64,6 +65,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 	@Autowired
 	CreateOrgService createOrgService;
+	
+
+	@Autowired
+	CreateOrgService createOrgServiceV2;
 	
 	@Autowired
 	ClientDao clientDao;
@@ -117,7 +122,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setProjectOrganizationId(preInvoiceAuditDto.getProjectOrgId());
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
-				fileDetailsVo = createOrgService.createOrg(fileDetailsVo,authResponse);
+				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			}
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				logger.info("Invalid Project org id");
