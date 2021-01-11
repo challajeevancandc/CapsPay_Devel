@@ -77,7 +77,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Project_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Project_Org_Id] DEFAULT (NULL),
 [Project_Org_Edits_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Project_Org_Edits_Id] DEFAULT (NULL),
 [Project_Org_Invoices_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Project_Org_Invoices_Id] DEFAULT (NULL),
-[Is_Tax_Incentive_Project] [bit] NULL CONSTRAINT [DF_Cl_Project_Is_Tax_Incentive_Project] DEFAULT ((0))
+[Is_Tax_Incentive_Project] [bit] NULL CONSTRAINT [DF_Cl_Project_Is_Tax_Incentive_Project] DEFAULT ((0)),
+[Is_Studio_Plus_Folder_Created] [bit] NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON

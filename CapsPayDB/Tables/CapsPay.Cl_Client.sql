@@ -67,7 +67,8 @@ CREATE TABLE [CapsPay].[Cl_Client]
 AKA_Name VARCHAR(100) NULL,
 [Is_Allow_Special_Character_TK_Values] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Is_Allow_Special_Character_TK_Values] DEFAULT ((0)),
 [Client_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Client_Client_Org_Id] DEFAULT (NULL),
-[Parent_Client_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Client_Parent_Client_Org_Id] DEFAULT (NULL)
+[Parent_Client_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Client_Parent_Client_Org_Id] DEFAULT (NULL),
+[Is_Studio_Plus_Folder_Created] [bit] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
