@@ -2316,7 +2316,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		boolean isPittsBurghPayrollExpenseTax = false; 
 		boolean isNyMcmt = false; 
 		boolean isNjWaterFrontPayrollTax = false;
-		boolean isWASeattlePayrollExpenseTax = false;
 		int year = 0;
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
@@ -2519,12 +2518,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							popWages = popWages.add(new BigDecimal(1000000));
 						}
 						
-						GtnGrossYtdData ytdStateGrossDto = gtnData.getYtdStateTaxGross().get(stateCode + localTaxCode);
-						BigDecimal ytdStateTaxAmount = BigDecimal.ZERO;
-						if (ytdStateGrossDto != null) {
-							ytdStateTaxAmount = ytdStateGrossDto.getCalculatedOn();
-						}
-						
 						if (fullLocation.substring(0, 2).equals("36")) { 
 							// NY
 							
@@ -2578,11 +2571,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							if (!isPittsBurghPayrollExpenseTax) {
 								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.PITTSBURGH_PAYROLL_TAX, new Money(popWages), false, Money.zero());
 								isPittsBurghPayrollExpenseTax = true;
-							}
-						} else if (stateCode.equals("53")) {
-							if (!isWASeattlePayrollExpenseTax) {
-								ste.setPercentTotalPayrollTax(fullLocation, PercentOfPayrollTax.SEATTLE_PAYROLL_EXPENSE_TAX, new Money(popWages), false, new Money(ytdStateTaxAmount));
-								isWASeattlePayrollExpenseTax = true;
 							}
 						}
 						

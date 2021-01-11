@@ -2742,7 +2742,8 @@ IF ( @P_Rptfmt = 'CSV' )
         EXEC sp_executesql @Sql;
              
         SELECT output_record AS output_record
-        FROM   #tmpExport;
+        FROM   #tmpExport
+		ORDER BY record_order;
     END;
     IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines;
