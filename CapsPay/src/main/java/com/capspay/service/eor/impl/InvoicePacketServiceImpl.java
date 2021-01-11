@@ -108,6 +108,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
 		try {
+			
 			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
 			String fileName = null;
 			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
@@ -154,6 +155,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					fileName + ".pdf");
+
 			// If report not found in directory generating again
 			if (!resultFile.exists()) {
 				PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
@@ -165,7 +167,6 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
-			
 			//If file not available in Generate reports it will go to submit reports process
 			if(!batchEntryResultFile.exists()) {
 				this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
@@ -177,6 +178,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 			
+			if(batchEntryResultFile.exists()) {
+				batchEntryResultFile.delete();
+			}
+			if(resultFile.exists()) {
+				resultFile.delete();
+			}
 			
 			return responseMap;
 		} catch (Exception e) {
