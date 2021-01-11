@@ -1,0 +1,51 @@
+package com.capspay.quartz.schedule.vo;
+
+import java.io.Serializable;
+
+public class ProjectInfoVO implements Serializable {
+	
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+
+	private String projectName;
+	
+	private Integer isStudioPlusFolderCreated;
+	
+	private Integer projectOrgId;
+	
+	private Integer IsStudioPlusClientFolderCreated;
+
+	public String getProjectName() {
+		return projectName;
+	}
+
+	public void setProjectName(String projectName) {
+		this.projectName = projectName;
+	}
+
+	public Integer getIsStudioPlusFolderCreated() {
+		return isStudioPlusFolderCreated;
+	}
+
+	public void setIsStudioPlusFolderCreated(Integer isStudioPlusFolderCreated) {
+		this.isStudioPlusFolderCreated = isStudioPlusFolderCreated;
+	}
+
+	public Integer getProjectOrgId() {
+		return projectOrgId;
+	}
+
+	public void setProjectOrgId(Integer projectOrgId) {
+		this.projectOrgId = projectOrgId;
+	}
+
+	public Integer getIsStudioPlusClientFolderCreated() {
+		return IsStudioPlusClientFolderCreated;
+	}
+
+	public void setIsStudioPlusClientFolderCreated(Integer isStudioPlusClientFolderCreated) {
+		IsStudioPlusClientFolderCreated = isStudioPlusClientFolderCreated;
+	}
+}

@@ -69,11 +69,16 @@
 		WHERE   Project_Id = #{projectId}
 				AND is_deleted = 0;
 	</update>
-	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="java.lang.String">
-    	SELECT  proj_name AS projectName
-		FROM    CapsPay.Cl_Project 
-		WHERE   is_deleted = 0
-		        AND project_id = #{projectId};
+	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="com.capspay.quartz.schedule.vo.ProjectInfoVO">
+     	SELECT proj.proj_name                     AS projectName,
+		       proj.Project_Org_Id                AS projectOrgId,
+		       proj.Is_Studio_Plus_Folder_Created AS isStudioPlusFolderCreated,
+		       cl.Is_Studio_Plus_Folder_Created   AS IsStudioPlusClientFolderCreated
+		FROM   CapsPay.Cl_Project proj
+		       JOIN CapsPay.Cl_Client cl
+		         ON cl.Client_Id = proj.Client_Id
+		WHERE  proj.is_deleted = 0
+		       AND proj.project_id = #{projectId};			
     </select>
     
      <select id="getProjectOrgIdById" parameterType="java.util.Map" resultType="java.lang.Integer">
@@ -108,6 +113,24 @@
 		        update_count = update_count + 1,
 		        updated_on = GETDATE()
 		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+	
+	<update id="updateStudioPlusOrgStatus" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     Is_Studio_Plus_Folder_Created = 1,
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
+	
+	<update id="updateStudioPlusOrgStatusForClient" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Client
+		SET     Is_Studio_Plus_Folder_Created = 1,
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Client_Id = #{clientId}
 				AND is_deleted = 0;
 	</update>
     

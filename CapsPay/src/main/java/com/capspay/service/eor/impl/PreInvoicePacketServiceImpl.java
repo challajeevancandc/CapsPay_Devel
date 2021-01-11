@@ -31,10 +31,12 @@ import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.UploadTypeEnum;
 import com.capspay.utils.reports.ReportUtil;
@@ -118,8 +120,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
-			String projectName = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
-			fileDetailsVo.setProjectName(projectName);
+			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
+			fileDetailsVo.setProjectName(projectInfoVO.getProjectName());
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
@@ -127,7 +129,16 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setType(preInvoiceAuditDto.getType());
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgService.createOrg(fileDetailsVo,authResponse);
-				studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+			}
+			
+			if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
+				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+				if(createOrgResponse != null) {
+					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId());
+					if(projectInfoVO.getIsStudioPlusFolderCreated() == null) {
+						projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId());
+					}
+				}
 			}
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				logger.info("Invalid Project org id");

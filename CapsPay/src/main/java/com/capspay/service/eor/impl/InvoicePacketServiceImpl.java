@@ -33,9 +33,12 @@ import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.reports.ReportUtil;
@@ -95,6 +98,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
 
 
 	@Override
@@ -113,30 +120,35 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			FileDataVO fileDetailsVo = new FileDataVO();
 			fileDetailsVo.setFileName(fileName);
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
-			String costCodeFileName = null;
 			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
-			for (ReportGroupAutomationDetailDto report : automationDetail) {
-				if (StringUtils.isNotBlank(report.getFileName())) {
-					if(report.getFileName().contains("cost_code")) {
-						costCodeFileName = report.getFileName();
-					}
-				}
-			}
-			costCodeFileName = this.getGroupFilename(costCodeFileName, preInvoiceAuditDto.getInvoiceGroupId());
+			
+			
+			String costCodeFileName = this.getGroupFilename(automationDetail, preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 			
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 			
-			String projectName = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
+			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
+			String projectName = projectInfoVO.getProjectName();
 			fileDetailsVo.setProjectName(projectName);
 			
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
-			fileDetailsVo.setProjectOrganizationId(preInvoiceAuditDto.getProjectOrgId());
+			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			}
+			if(projectInfoVO.getIsStudioPlusFolderCreated() != null && projectInfoVO.getIsStudioPlusFolderCreated() == 1) {
+				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+				if(createOrgResponse != null) {
+					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId());
+					if(projectInfoVO.getIsStudioPlusFolderCreated() == null) {
+						projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId());
+					}
+				}
+			}
+			
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				logger.info("Invalid Project org id");
 			}
@@ -194,12 +206,23 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		} catch (Exception e) {
 			e.printStackTrace();
 			// TODO Need to handle failure reports
-			throw new Exception("Error while PROCESS " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
+			throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}
 
 	}
 
-	private String getGroupFilename(String fileName, long invoiceGroupId) {
+	private String getGroupFilename(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceGroupId) {
+		String fileName = null;
+		for (ReportGroupAutomationDetailDto report : automationDetail) {
+			if (StringUtils.isNotBlank(report.getFileName())) {
+				if(report.getFileName().contains("cost_code")) {
+					fileName = report.getFileName();
+				}
+			}
+		}
+		if(fileName == null) {
+			return null;
+		}
 		String grpFilename = FilenameUtils.getBaseName(fileName);
 		grpFilename += "_" + ("edit_" + invoiceGroupId);
 		return grpFilename;
@@ -334,6 +357,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(obj.get("PROJ_ID") != null) {
 				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectId());
 			}
+			if(obj.get("CATEGORY_NAME") != null) {
+				map.put(obj.get("CATEGORY_NAME").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
+			}
+			
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
 		return fileDataVO;
