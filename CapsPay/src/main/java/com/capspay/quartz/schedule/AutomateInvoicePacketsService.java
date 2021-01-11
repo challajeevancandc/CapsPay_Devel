@@ -3,6 +3,7 @@
  */
 package com.capspay.quartz.schedule;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -127,6 +128,14 @@ public class AutomateInvoicePacketsService {
 				emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
 						subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
 			}
+			try {
+				String status = environment.getProperty("PROD_JOB_SERVER");
+				if(status != null && status.equals("Y")) {
+					this.purgeDirectoryFiles();
+				}
+			} catch (Exception e) {
+				logger.error("Error while delete files");
+			}
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -144,6 +153,17 @@ public class AutomateInvoicePacketsService {
 					"Schedule job failed due to Error : " + e.getLocalizedMessage());
 		}
 		return null;
+	}
+	
+	/**
+	 * Deleting all files after invoice schedule completed
+	 */
+	private void purgeDirectoryFiles() {
+		File dir = new File(environment.getProperty("FILESERVER_OUTPATH"));
+	    for (File file: dir.listFiles()) {
+	        if (!file.isDirectory())
+	            file.delete();
+	    }
 	}
 
 	/**
