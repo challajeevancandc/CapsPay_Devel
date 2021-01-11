@@ -20,6 +20,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
 /**
  * DB layer for cl_project(Projects) table
@@ -177,10 +178,10 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
-	public String getProjectNameByIdFromXml(Integer projectId) {
+	public ProjectInfoVO getProjectNameByIdFromXml(Integer projectId) {
 		Map<String, Object> param = new HashMap<String, Object>();
 		param.put("projectId", projectId);
-		String projectName = sessionTemplate.selectOne("projectSqlMap.getProjectNameByIdFromXml", param);
+		ProjectInfoVO projectName = sessionTemplate.selectOne("projectSqlMap.getProjectNameByIdFromXml", param);
 		return projectName;
 	}
 	
@@ -243,5 +244,22 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("projectOrgInvoicesId", projectOrgInvoicesId);
 		sessionTemplate.update("projectSqlMap.updateProjectOrgInvoicesDetails",param);
 	}
+	
+	@Override
+	public void updateStudioPlusOrgStatus(Integer projectId) {
+		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatus");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectId", projectId);
+		sessionTemplate.update("projectSqlMap.updateStudioPlusOrgStatus",param);
+	}
+	
+	@Override
+	public void updateStudioPlusOrgStatusForClient(Integer clientId) {
+		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatusForClient");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("clientId", clientId);
+		sessionTemplate.update("projectSqlMap.updateStudioPlusOrgStatusForClient",param);
+	}
+	
 
 }

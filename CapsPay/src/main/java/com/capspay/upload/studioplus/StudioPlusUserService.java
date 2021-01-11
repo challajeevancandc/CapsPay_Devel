@@ -1,6 +1,8 @@
 package com.capspay.upload.studioplus;
 
 
+import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
+
 import org.apache.http.HttpEntity;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
@@ -14,8 +16,6 @@ import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX;
-import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
 
 @Service
@@ -100,7 +100,7 @@ public class StudioPlusUserService {
 
 	private Request prepareAddUserRequest(FileDataVO  fileDataVO) {
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
-		StringBuilder str  = new StringBuilder(clientId.split(STUDIO_PLUS_CLIENT_PREFIX)[0]).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
+		StringBuilder str  = new StringBuilder(clientId).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
 		Request request  = new Request();
 		Input input = new Input();
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
@@ -115,8 +115,7 @@ public class StudioPlusUserService {
 
 	private Request prepareRemoveUserRequest(FileDataVO  fileDataVO) {
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
-		StringBuilder str  = new StringBuilder(clientId.split(STUDIO_PLUS_CLIENT_PREFIX)[0]).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
-
+		StringBuilder str  = new StringBuilder(clientId).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
 		Request request  = new Request();
 		Input input = new Input();
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
@@ -124,10 +123,5 @@ public class StudioPlusUserService {
 		input.setEmail(environment.getProperty("STUDIO_PLUS_USER_EMAIL"));
 		request.setInput(input);
 		return request;
-	}
-	public static void main(String[] args) {
-		String clientId="PAY20|234";
-		StringBuilder str  = new StringBuilder(clientId.split(STUDIO_PLUS_CLIENT_PREFIX)[0]).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
-		System.out.println(str.toString());
 	}
 }

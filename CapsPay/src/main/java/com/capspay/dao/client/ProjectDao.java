@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.model.client.Project;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 
 public interface ProjectDao {
  
@@ -32,7 +33,7 @@ public interface ProjectDao {
 
 	void updateProjectOrgDetails(Integer projectId, Integer projectOrgId);
 
-	String getProjectNameByIdFromXml(Integer projectId);
+	ProjectInfoVO getProjectNameByIdFromXml(Integer projectId);
 
 	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId);
 
@@ -45,4 +46,8 @@ public interface ProjectDao {
 	Integer getProjectOrgInvoicesIdById(Integer projectId);
 	
 	void updateProjectOrgInvoicesDetails(Integer projectId, Integer projectOrgInvoicesId);
+
+	void updateStudioPlusOrgStatus(Integer projectId);
+
+	void updateStudioPlusOrgStatusForClient(Integer clientId);
 }

@@ -1,6 +1,6 @@
 package com.capspay.upload.studioplus;
 
-import java.util.Arrays;
+import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
 import org.apache.http.HttpEntity;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,12 +10,10 @@ import org.springframework.stereotype.Service;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.Input;
-import com.capspay.upload.studioplus.vo.Location;
 import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX;
 
 @Service("StudioPlusOrganizationService")
 public class StudioPlusOrganizationService {
@@ -62,25 +60,23 @@ public class StudioPlusOrganizationService {
 	 */
 	private Request prepareCreateOrgRequest(FileDataVO  fileDataVO) {
 		//Currently PAY20 is the client prefix we are using we need to do dynamic 
-		
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
-		String prefix = clientId.split(STUDIO_PLUS_CLIENT_PREFIX)[0]+"|";
 		Request request  = new Request();
 		Input input = new Input();
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
 		input.setClientId(clientId);
 		input.setProductionCompanyName(fileDataVO.getClientName());
-		input.setProductionCompanyMlId(prefix+fileDataVO.getClientId());
-		input.setProjectMlId(input.getProductionCompanyMlId()+"|"+fileDataVO.getProjectId());
+		input.setProductionCompanyMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId());
+		input.setProjectMlId(input.getProductionCompanyMlId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
 		input.setProjectName(fileDataVO.getProjectName());
-		Location location = new Location();
+		/*Location location = new Location();
 		location.setLocationId(input.getProjectMlId()+"|1");
 		location.setName("Edits");
 		Location locationA = new Location();
 		locationA.setLocationId(input.getProjectMlId()+"|2");
 		locationA.setName("Invoices");
 		input.setLocation(Arrays.asList(location, locationA));
-		request.setInput(input);
+		request.setInput(input);*/
 		return request;
 	}
 
