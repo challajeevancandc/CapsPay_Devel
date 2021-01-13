@@ -8,9 +8,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class CommonUtil {
-	static final ObjectMapper mapper = new ObjectMapper();
-
-public class CommonUtil {
     static final ObjectMapper mapper = new ObjectMapper();
 	public static String Decrypt(String str) {
 		if (str == null) str = "";
