@@ -62,6 +62,9 @@ public class FileDataVO {
 	private String costCodeMetadata;
 	private String costCodeAuditFileName;
 	private UploadTypeEnum type;
+	private boolean isStudioPlusRequest;
+	private String studioPlusToken;
+	private Integer destinationSourceId;
 	
 	public String getFileName() {
 		return fileName;
@@ -363,5 +366,23 @@ public class FileDataVO {
 	}
 	public void setType(UploadTypeEnum type) {
 		this.type = type;
+	}
+	public boolean isStudioPlusRequest() {
+		return isStudioPlusRequest;
+	}
+	public void setStudioPlusRequest(boolean isStudioPlusRequest) {
+		this.isStudioPlusRequest = isStudioPlusRequest;
+	}
+	public String getStudioPlusToken() {
+		return studioPlusToken;
+	}
+	public void setStudioPlusToken(String studioPlusToken) {
+		this.studioPlusToken = studioPlusToken;
+	}
+	public Integer getDestinationSourceId() {
+		return destinationSourceId;
+	}
+	public void setDestinationSourceId(Integer destinationSourceId) {
+		this.destinationSourceId = destinationSourceId;
 	}
 }
