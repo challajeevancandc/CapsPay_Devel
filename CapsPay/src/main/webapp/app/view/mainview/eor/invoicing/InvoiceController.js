@@ -205,7 +205,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL')) {
 					me.lookupReference('btnAddDDEffectiveDate').disable();
 				}
+				
+				if (selectedRecord[i].get('invoiceGroupStatus') == 'Errored'
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL') {
+					me.lookupReference('btnUploadInvoice').disable();
+				}
 			}
+			
+			
 		}
 	},
 	

@@ -41,6 +41,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.reports.ReportUtil;
 
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -72,7 +73,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 
 	@Autowired
-	CreateOrgService createOrgServiceV2;
+	CreateOrgServiceV2 createOrgServiceV2;
 	
 	@Autowired
 	ClientDao clientDao;
@@ -137,7 +138,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			}
-			if(projectInfoVO.getIsStudioPlusFolderCreated() != null && projectInfoVO.getIsStudioPlusFolderCreated() == 1) {
+			if(projectInfoVO.getIsStudioPlusFolderCreated() == null  || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 				if(createOrgResponse != null) {
 					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId());
@@ -161,7 +162,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
-			
+			fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
 			

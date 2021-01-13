@@ -39,6 +39,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.capspay.utils.reports.ReportUtil;
 
@@ -145,7 +146,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				logger.info("Invalid Project org id");
 			}
-			
+			fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			// If file not available in capspay then below process will generate file again
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					fileName + ".pdf");

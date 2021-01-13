@@ -130,6 +130,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.enableDisablebuttons(null);
 			me.lookupReference('btnExportReports').enable();
 		}
+		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
+			me.lookupReference('btnUploadCBEA').disable();
+			me.lookupReference('btnUploadPreInvoice').disable();
+		} 
 	},
 	
 	enableButtonsAfterTriggerFinish : function(){
@@ -210,6 +214,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if(selectedData && selectedData.length > 1) {
 			me.enableDisablebuttons(null);
 			me.lookupReference('btnExportReports').enable();
+		}
+		
+		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
+			me.lookupReference('btnUploadCBEA').disable();
+			me.lookupReference('btnUploadPreInvoice').disable();
 		}
 	},
 	
@@ -1348,5 +1357,5 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 				}
 			}
 		});
-	},
+	}
 });
