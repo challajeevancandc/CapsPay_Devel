@@ -1,6 +1,5 @@
 package com.capspay.quartz.schedule.vo;
 
-import java.io.File;
 import java.util.Map;
 
 import org.springframework.web.multipart.MultipartFile;
@@ -64,6 +63,9 @@ public class FileDataVO {
 	private String metadata;
 	private String templateId;
 	private String defaultOrganizationId;
+	private String studioPlusToken;
+	private Integer destinationSourceId;
+	
 	
 	public String getFileName() {
 		return fileName;
@@ -370,5 +372,17 @@ public class FileDataVO {
 	}
 	public void setDefaultOrganizationId(String defaultOrganizationId) {
 		this.defaultOrganizationId = defaultOrganizationId;
+	}
+	public String getStudioPlusToken() {
+		return studioPlusToken;
+	}
+	public void setStudioPlusToken(String studioPlusToken) {
+		this.studioPlusToken = studioPlusToken;
+	}
+	public Integer getDestinationSourceId() {
+		return destinationSourceId;
+	}
+	public void setDestinationSourceId(Integer destinationSourceId) {
+		this.destinationSourceId = destinationSourceId;
 	}
 }
