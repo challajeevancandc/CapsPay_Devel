@@ -29,12 +29,16 @@ public class StudioPlusOrganizationService {
 	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) {
 		try {
 			//Call authentication API
-			String token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+			String token   = fileDataVO.getStudioPlusToken();
+			
+			if(fileDataVO.getStudioPlusToken() == null) {
+				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+			}
 
 			//Prepare add user request
 			Request addUserRequest = this.prepareCreateOrgRequest(fileDataVO);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
-			System.out.println(varString);
+			//System.out.println(varString);
 			//Call create organization API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
@@ -75,8 +79,8 @@ public class StudioPlusOrganizationService {
 		Location locationA = new Location();
 		locationA.setLocationId(input.getProjectMlId()+"|2");
 		locationA.setName("Invoices");
-		input.setLocation(Arrays.asList(location, locationA));
-		request.setInput(input);*/
+		input.setLocation(Arrays.asList(location, locationA));*/
+		request.setInput(input);
 		return request;
 	}
 
