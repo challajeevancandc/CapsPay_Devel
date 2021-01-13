@@ -477,11 +477,6 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
-		File file = new File("//prodfile01.capsop.local/CAPSpayExport/test/gtn/tmp/ LARGE PRODUCTIONS INC_ADSA 2017_INVOICE_1000965908_1144466.pdf");
-        System.out.println(file);
-		if(file.exists()) {
-			System.out.println("File Exist in shared path");
-		}
 		boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
 		Map<String, Object> result = null;

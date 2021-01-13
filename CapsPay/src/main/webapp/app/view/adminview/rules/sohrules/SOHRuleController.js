@@ -309,6 +309,6 @@ Ext.define('CapsPay.view.adminview.rules.sohrules.SOHRuleController', {
 
 		});
 		
-	},
+	}
 	
 });
