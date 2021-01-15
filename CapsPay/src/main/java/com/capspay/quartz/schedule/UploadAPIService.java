@@ -415,7 +415,8 @@ public class UploadAPIService {
 			//System.out.println("meta : " +  meta);
 			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
-			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId());	
+			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId())
+			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));	
 			headers.put("Authorization", "Bearer " + token);
 			httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
@@ -522,7 +523,7 @@ public class UploadAPIService {
 				Map<String, String> headers = new HashMap<String,String>();
 				LOGGER.info(file.getName());
 				ContentType contentType = ContentType.create("application/pdf");
-
+				fileDataVO.setFileName(file.getName());
 				MultipartEntityBuilder builder = MultipartEntityBuilder.create();
 				builder.setCharset(Consts.UTF_8);
 				builder.addBinaryBody("file", file, contentType, file.getName());
@@ -533,14 +534,17 @@ public class UploadAPIService {
 					.setParameter("organizationId", fileDataVO.getProjectOrganizationInvoicesId() != null?String.valueOf(fileDataVO.getProjectOrganizationInvoicesId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 					.setParameter("fileState",environment.getProperty("FILE_STATE") )
 					.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
-					.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata());
+					.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata())
+					.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));	
+					;
 				} else {
 					uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 					.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 					.setParameter("fileState",environment.getProperty("FILE_STATE") )
 					.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 					//parentBinaryObjectId value null
-					.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata());
+					.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata())
+					.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 				}
 				headers.put("Authorization", "Bearer " + token);
 				httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
