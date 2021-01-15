@@ -254,6 +254,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 	private String getBatchEntryAuditFileName(String fileName, String batchId, Long invoiceGrpId) {
 		String batchEntryFileName = "batch_entry_audit_edit_"+ invoiceGrpId;
+		
 		if(fileName != null && fileName.contains("_INVOICE_")) {
 			batchEntryFileName = fileName.replace("_INVOICE_", "_BATCHAUDIT_");
 		}
