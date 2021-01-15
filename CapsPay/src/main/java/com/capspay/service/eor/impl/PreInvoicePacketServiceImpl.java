@@ -126,7 +126,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
 			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
-			fileDetailsVo.setProjectOrganizationId(preInvoiceAuditDto.getProjectOrgId());
+			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setType(preInvoiceAuditDto.getType());
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgService.createOrg(fileDetailsVo,authResponse);

@@ -49,7 +49,8 @@ public class FMSAPIRequestUtil {
 		.setParameter("fileState",environment.getProperty("FILE_STATE") )
 		.addParameter("templateId", fileDataVO.getTemplateId())
 		.addParameter("filekey", fileDataVO.getFileRefId())
-		.addParameter("fileMetadata", fileDataVO.getMetadata());
+		.addParameter("fileMetadata", fileDataVO.getMetadata())
+		.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 		fMSUploadUtilVO.setBody(multipart);
