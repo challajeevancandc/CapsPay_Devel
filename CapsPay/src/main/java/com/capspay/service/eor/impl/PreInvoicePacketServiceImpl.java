@@ -270,6 +270,9 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			if(obj.get("PROJ_ID") != null) {
 				map.put(obj.get("PROJ_ID").toString(), preInvoiceAuditDto.getProjectId());
 			}
+			if(obj.get("CATEGORY_NAME") != null) {
+				map.put(obj.get("CATEGORY_NAME").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
+			}
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
 		return fileDataVO;
