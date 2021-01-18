@@ -31,11 +31,14 @@ import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jcraft.jsch.ChannelSftp;
+import com.jcraft.jsch.Session;
 
 /**
  * @author vyella
@@ -70,6 +73,13 @@ public class AutomateInvoicePacketsService {
 		logger.info("Entry into processInvoiceReporstsAutomation , Process Started At : " + new Date().toString());
 
 		StringBuilder errorMessagesList = new StringBuilder();
+		ChannelSftp sftpChannel = null;
+		Session session = null;
+		String prodJobServer = environment.getProperty("PROD_JOB_SERVER");
+		String hostName = environment.getProperty("SSH_HOST_NAME"),
+				sshPort = environment.getProperty("SSH_PORT"),
+				sshUserName = environment.getProperty("SSH_USER_NAME"),
+				sshPassword = environment.getProperty("SSH_PASSWORD");
 		try {
 			int isCheckIntervalEnabled = 0;
 			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
@@ -90,9 +100,23 @@ public class AutomateInvoicePacketsService {
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
 					null, null, null, null, null, null, null, null, null, 0, 10000, 1);
+			
+			//Create SSH Host Connection
+			if (prodJobServer != null && prodJobServer.equals("Y") && hostName != null && sshUserName != null & sshPassword != null && sshPort != null) {
+				try {
+					session = CommonUtil.createSSHSession(hostName, Integer.getInteger(sshPort), sshUserName, sshPassword, 0);
+			    	if (session != null && session.isConnected()) {
+						sftpChannel = CommonUtil.createSFTPChannel(session);
+				    	sftpChannel.cd(environment.getProperty("FILESERVER_OUTPATH"));
+			    	}
+				} catch(Exception e) {
+					logger.info(e.getLocalizedMessage());
+				}
+			}
+	    	
 			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
-					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
+					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map, sftpChannel);
 				} catch (Exception e) {
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 						errorMessagesList.append(e.getMessage()).append(" \n");
@@ -107,6 +131,12 @@ public class AutomateInvoicePacketsService {
 					}
 				}
 			}
+			
+			//Closing SSH Host Connection
+			if ((prodJobServer != null && prodJobServer.equals("Y")) && sftpChannel != null && session != null & session.isConnected()) {
+				CommonUtil.closeSSHConnection(session, sftpChannel);
+			}
+			
 			logger.info("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
 			if (errorMessagesList.length() > 0) {
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");

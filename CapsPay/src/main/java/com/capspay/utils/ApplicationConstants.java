@@ -118,4 +118,5 @@ public class ApplicationConstants {
 	public static final String QUEUE_LOG_STATUS_DELETE="DELETE";
 	public static final String QUEUE_LOG_STATUS_DUPLICATE="DUPLICATE";
 	
+	public static final String SFTP_HOST_KEY="StrictHostKeyChecking";
 }

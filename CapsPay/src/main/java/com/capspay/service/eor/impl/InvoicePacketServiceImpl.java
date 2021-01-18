@@ -1,7 +1,5 @@
 package com.capspay.service.eor.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -9,7 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.apache.commons.lang.StringUtils;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
@@ -23,7 +20,6 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
-import com.capspay.dao.reports.ReportGroupDao;
 import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
@@ -38,7 +34,9 @@ import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.reports.ReportUtil;
+import com.jcraft.jsch.ChannelSftp;
 
 import net.sf.jasperreports.engine.JasperExportManager;
 
@@ -94,9 +92,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
-			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
+			AuthResponse authResponse, Map<String, FMSDataVO> responseMap, ChannelSftp sftpChannel) throws Exception{
 		try {
-			
+			String prodJobServer = environment.getProperty("PROD_JOB_SERVER");
 			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
 			String fileName = null;
 			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
@@ -125,6 +123,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				logger.info("Invalid Project org id");
 			}
 			
+			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
+				CommonUtil.checkFileExist(sftpChannel, fileName, environment.getProperty("FILESERVER_OUTPATH"));
+			}
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					fileName + ".pdf");
 
@@ -136,7 +137,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			
-			
+			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
+				CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName(), environment.getProperty("FILESERVER_OUTPATH"));
+			}
 			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
 			//If file not available in Generate reports it will go to submit reports process
