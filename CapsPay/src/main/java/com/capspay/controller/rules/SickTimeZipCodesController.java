@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -90,10 +92,12 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 			rowhead.createCell(0).setCellValue("Sick Rule Name");
 			rowhead.createCell(1).setCellValue("Zip Code From");
 			rowhead.createCell(2).setCellValue("Zip Code To");
+			filename = sanitizePathTraversal(filename);
 			File file= new File(filename);
+			
 			try {
 				if(!file.exists() && !file.isDirectory()) {
-					FileOutputStream fileOut = new FileOutputStream(file);
+					FileOutputStream fileOut = new FileOutputStream(file.getCanonicalPath());
 					workbook.write(fileOut);
 					fileOut.close();
 				} 
@@ -102,7 +106,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 				logger.info("File does not exist");
 				e.printStackTrace();
 			}
-			InputStream inputStream = new FileInputStream(file);
+			InputStream inputStream = new FileInputStream(file.getCanonicalPath());
 			response.setContentType("APPLICATION/OCTET-STREAM");   
 			response.setHeader("Content-Disposition", "attachment; filename="+"SickTimeZipCode_Sample.xls" ); 
 			IOUtils.copy(inputStream, response.getOutputStream());

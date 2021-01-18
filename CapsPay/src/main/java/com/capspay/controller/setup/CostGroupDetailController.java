@@ -235,7 +235,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			rowhead.setRowStyle(style);
 
-
+			tk1Value = escapeHtml(tk1Value);
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeExportData(eorId, costGroupId, tk1Value, categoryTypeId);
 
 			logger.info("costGroupDetailDtoList    :    " + costGroupDetailDtoList.size());

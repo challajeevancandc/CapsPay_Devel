@@ -5,6 +5,7 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
+import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -322,6 +323,9 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GtnController -> displayReport " + reportName);
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
+		reportName = sanitizePathTraversal(reportName);
+		String auditReportIdTemp = sanitizePathTraversal(auditReportId.toString());
+		auditReportId =  Integer.parseInt(auditReportIdTemp);
 		File report = null;
 		if(reportName != null && !reportName.isEmpty()) {
 			 report = submitReportService.displayReportNew(null, auditReportId, userId, reportName, response);
@@ -549,6 +553,8 @@ public class GtnController  extends ErrorHandlingController {
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
 		invoiceNumber = escapeHtml(invoiceNumber);
+		String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
+		invoiceGroupId =  Long.parseLong(invGroupId);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
@@ -650,10 +656,10 @@ public class GtnController  extends ErrorHandlingController {
 		this.eraseCookie(request, response);
 		
 	}
-	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
+	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) throws UnsupportedEncodingException {
 	    Cookie[] cookies = req.getCookies();
 	    if (cookies != null)
-	        for (Cookie cookie : cookies) {
+	        for (Cookie cookie : cookies) {	
 	            cookie.setValue("");
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);

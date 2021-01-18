@@ -28,7 +28,7 @@ public class SecurityUserHistory implements Serializable {
 	private String salt;
 
 	@Column(name = "Password")
-	private String password;
+	private String pwrd;
 
 	@Column(name = "Created_On")
 	private Date createdDateTime;
@@ -57,12 +57,12 @@ public class SecurityUserHistory implements Serializable {
 		this.salt = salt;
 	}
 
-	public String getPassword() {
-		return password;
+	public String getPwrd() {
+		return pwrd;
 	}
 
-	public void setPassword(String password) {
-		this.password = password;
+	public void setPwrd(String pwrd) {
+		this.pwrd = pwrd;
 	}
 
 	public Date getCreatedDateTime() {
