@@ -3,10 +3,11 @@ package com.capspay.quartz.schedule;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
-import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.auth.AuthenticationException;
@@ -25,8 +26,10 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.CreateOrgResponse;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
+import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -74,7 +77,7 @@ public class CreateOrgServiceV2 {
 			LOGGER.info("Creating Org for client");
 			Integer clientOrgId  = null;
 			//Create Client Organization
-			clientOrgId = createOrganization(null,  fileDataVO.getClientName(), token, fileDataVO.getClientId());
+			clientOrgId = createOrganization(null,  fileDataVO.getClientName(), token, fileDataVO.getClientId(), true);
 			if(clientOrgId != null) {
 				clientDao.updateClientOrgDetails(fileDataVO.getClientId(), clientOrgId, null);
 				addUserInOrganization(clientOrgId, userId, token);
@@ -89,7 +92,7 @@ public class CreateOrgServiceV2 {
 			Integer projectOrgId = fileDataVO.getProjectOrganizationId();
 			if( fileDataVO.getClientOrganizationId() != null && (projectOrgId == null || projectOrgId == 0)) {
 				//Create Project Organization
-				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId());
+				projectOrgId = createOrganization(fileDataVO.getClientOrganizationId(),  fileDataVO.getProjectName(), token, fileDataVO.getProjectId(), false);
 				if(projectOrgId != null) {
 					projectDao.updateProjectOrgDetails(fileDataVO.getProjectId(), projectOrgId);
 					//addUserInOrganization(projectOrgId, userId, token);
@@ -112,7 +115,7 @@ public class CreateOrgServiceV2 {
 	 * @throws ClientProtocolException
 	 * @throws IOException
 	 */
-	private  Integer createOrganization(Integer parentId,  String displayName, String token, Integer externalId) throws ClientProtocolException, IOException {
+	private  Integer createOrganization(Integer parentId,  String displayName, String token, Integer externalId, Boolean isClient) throws ClientProtocolException, IOException {
 		Map<String, String> headers = new HashMap<String,String>();
 		StringEntity input = null;
 		ResponseVO responseVO = null;
@@ -142,6 +145,14 @@ public class CreateOrgServiceV2 {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
 			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
 			return createOrgResponse.getId();
+		} else {
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			if(responseVO != null && responseVO.getError() != null 
+					&& responseVO.getError().getMessage() != null
+					&& responseVO.getError().getMessage().contains(ApplicationConstants.FMS_DUPLICATE_OR_ERROR)) {
+				return this.updateMissingOrganizationInfoInCapsPay(externalId, isClient, token, displayName);
+			}
+			
 		}
 		return null;
 	}
@@ -195,6 +206,57 @@ public class CreateOrgServiceV2 {
 			throw e;
 		}
 		return authResponse;
+	}
+	
+	
+	private Integer updateMissingOrganizationInfoInCapsPay(Integer externalId, Boolean isClient, String token, String displayName)throws IOException {
+		List<GetOrganizationsVO> responseVO = this.getOrganizationsByExternalId(token, externalId);
+		List<GetOrganizationsVO> matchingResponseVO = responseVO.stream().filter(c -> c.getExternalId() != null 
+				&& c.getExternalId().equals(String.valueOf(externalId)) 
+				&& c.getDisplayName().equals(displayName)
+				).collect(Collectors.toList());
+		
+		
+		if(matchingResponseVO != null && !matchingResponseVO.isEmpty()) {
+			GetOrganizationsVO vo = matchingResponseVO.get(0);
+			
+			if(isClient != null) {
+				if(isClient == true) {
+					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), null);
+				} else {
+					projectDao.updateProjectOrgInvoicesDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
+				}
+			}
+			return vo.getId();
+		}
+		return null;
+	}
+	private  List<GetOrganizationsVO> getOrganizationsByExternalId(String token, Integer externalId) throws IOException {
+		Map<String, String> headers = new HashMap<String,String>();
+		List<GetOrganizationsVO> getOrganizationsVOs = null;
+		ResponseVO responseVO = null;
+		try {
+			headers.put("Authorization", "Bearer " + token);
+			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.GET_ORG_LIST_BY_EXTERNAL_ID + "?ExternalId="+externalId, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			
+			
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			if(httpResponse.getStatusLine().getStatusCode() ==200 ) {
+				LinkedHashMap<String, List<GetOrganizationsVO>> dataMap = (LinkedHashMap<String, List<GetOrganizationsVO>>)responseVO.getResult();
+				getOrganizationsVOs = objectMapper.convertValue(
+						dataMap.get("items"),
+						new TypeReference<List<GetOrganizationsVO>>() { });
+			} 
+			
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return getOrganizationsVOs;
 	}
 
 }
