@@ -42,7 +42,6 @@ public class InvoiceSQSConsumer {
 					}
 		        }
 		    });
-		 System.exit(0);
 	}
 	
 	public void setQueueName(String queueName) {

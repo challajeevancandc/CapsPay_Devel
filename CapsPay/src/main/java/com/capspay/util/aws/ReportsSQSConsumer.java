@@ -43,7 +43,6 @@ public class ReportsSQSConsumer {
 					}
 		        }
 		    });
-		 System.exit(0);
 	}
 	
 	public void setQueueName(String queueName) {

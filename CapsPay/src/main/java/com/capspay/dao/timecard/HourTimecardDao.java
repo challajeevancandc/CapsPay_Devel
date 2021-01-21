@@ -22,7 +22,7 @@ import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 
 public interface HourTimecardDao {
 	
-	public List<HourTimecardDto> getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId);
+	public List<HourTimecardDto> getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sns, Integer eorEmployeeId, Long timecardHeaderId);
 	
 	public BatchDefaultsDto getBatchDefaultsByBatchId(Long batchId);
 	

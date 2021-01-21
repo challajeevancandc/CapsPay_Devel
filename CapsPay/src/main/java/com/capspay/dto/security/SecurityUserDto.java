@@ -1,21 +1,8 @@
 package com.capspay.dto.security;
 
-import java.io.IOException;
 import java.io.Serializable;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-
-import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.KeyGenerator;
-import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SealedObject;
-import javax.crypto.SecretKey;
-
-import com.capspay.utils.ApplicationConstants;
 
 public class SecurityUserDto implements Serializable {
 
@@ -43,10 +30,10 @@ public class SecurityUserDto implements Serializable {
 	private Integer numOfFailedAttempts;
 	private Date passwordExpiryDate;
 	private Integer lastPwdChangedDays;
-	private SealedObject passwordResetTime;
-	private SealedObject passwordLockedTime;
+	private Integer pwrdResetTime;
+	private Integer pwrdLockedTime;
 	private String salt;
-	private SealedObject passwordHash;
+	private String pwrdHash;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
@@ -248,44 +235,20 @@ public class SecurityUserDto implements Serializable {
 		this.lastPwdChangedDays = lastPwdChangedDays;
 	}
 
-	public SealedObject getPasswordResetTime() {
-		return passwordResetTime;
-	}
-	
-	public void setPasswordResetTime(Character[] input) {
-		Cipher c;
-		List<Character> characterList = Arrays.asList(input);
-		try {
-			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			kgen.init(128);
-			SecretKey key = kgen.generateKey();
-			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			c.init(Cipher.ENCRYPT_MODE, key);
-			passwordResetTime = new SealedObject((Serializable) characterList, c);
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
-			e.printStackTrace();
-		}
-		Arrays.fill(input, '\0'); 
+	public Integer getPwrdResetTime() {
+		return pwrdResetTime;
 	}
 
-	public SealedObject getPasswordLockedTime() {
-		return passwordLockedTime;
+	public void setPwrdResetTime(Integer pwrdResetTime) {
+		this.pwrdResetTime = pwrdResetTime;
 	}
-	
-	public void setPasswordLockedTime(Character[] input) {
-		Cipher c;
-		List<Character> characterList = Arrays.asList(input);
-		try {
-			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			kgen.init(128);
-			SecretKey key = kgen.generateKey();
-			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			c.init(Cipher.ENCRYPT_MODE, key);
-			passwordLockedTime = new SealedObject((Serializable) characterList, c);
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
-			e.printStackTrace();
-		}
-		Arrays.fill(input, '\0'); 
+
+	public Integer getPwrdLockedTime() {
+		return pwrdLockedTime;
+	}
+
+	public void setPwrdLockedTime(Integer pwrdLockedTime) {
+		this.pwrdLockedTime = pwrdLockedTime;
 	}
 
 	public String getSalt() {
@@ -295,25 +258,13 @@ public class SecurityUserDto implements Serializable {
 	public void setSalt(String salt) {
 		this.salt = salt;
 	}
-    
-	public SealedObject getPasswordHash() {
-		return passwordHash;
+
+	public String getPwrdHash() {
+		return pwrdHash;
 	}
 
-	public void setPasswordHash(Character[] input) {
-		Cipher c;
-		List<Character> characterList = Arrays.asList(input);
-		try {
-			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			kgen.init(128);
-			SecretKey key = kgen.generateKey();
-			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			c.init(Cipher.ENCRYPT_MODE, key);
-			passwordHash = new SealedObject((Serializable) characterList, c);
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
-			e.printStackTrace();
-		}
-		Arrays.fill(input, '\0'); 
+	public void setPwrdHash(String pwrdHash) {
+		this.pwrdHash = pwrdHash;
 	}
 
 	public Integer getDeleted() {
