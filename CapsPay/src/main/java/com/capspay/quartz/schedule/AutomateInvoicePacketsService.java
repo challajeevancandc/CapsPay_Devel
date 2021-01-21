@@ -4,6 +4,7 @@
 package com.capspay.quartz.schedule;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -23,13 +24,11 @@ import org.springframework.stereotype.Component;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dto.eor.CheckstubFmsDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
-import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.EmailService;
@@ -73,6 +72,7 @@ public class AutomateInvoicePacketsService {
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int isCheckIntervalEnabled = 0;
+			ArrayList<Integer> duplicateInvoices = new ArrayList<Integer>();
 			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
@@ -93,6 +93,13 @@ public class AutomateInvoicePacketsService {
 					null, null, null, null, null, null, null, null, null, 0, 10000, 1);
 			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
+					if(preInvoiceAuditDto.getInvoiceGroupId() != null) {
+						if(duplicateInvoices.contains(preInvoiceAuditDto.getInvoiceGroupId().intValue())) {
+							continue;
+						} else {
+							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
+						}
+					}
 					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map);
 				} catch (Exception e) {
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
