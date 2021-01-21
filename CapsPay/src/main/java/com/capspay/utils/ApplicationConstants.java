@@ -118,4 +118,5 @@ public class ApplicationConstants {
 	public static final String STUDIO_PLUS_CLIENT_PREFIX="\\|";
 	public static final String STUDIO_PLUS_CLIENT_PREFIX_RAW="|";
 	public static final String STUDIO_PLUS_CATEGORY="CapsPay Payroll File";
+	public static final String FMS_DUPLICATE_OR_ERROR="Two units with same name can not be created in same level";
 }

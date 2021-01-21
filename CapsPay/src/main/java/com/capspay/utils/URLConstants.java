@@ -26,4 +26,6 @@ public interface URLConstants {
 	
 	String GET_NEWFILE_PRE_SIGNED_URL = "/api/services/app/FileAppServices/GetPresignedURLToUploadFiles";
 	
+	String GET_ORG_LIST_BY_EXTERNAL_ID="/api/services/app/OrganizationUnit/GetOrganizationUnitsByExternalId";
+	
 }
