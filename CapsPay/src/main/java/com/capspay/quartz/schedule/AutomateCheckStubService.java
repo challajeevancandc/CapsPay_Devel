@@ -7,6 +7,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -71,6 +72,7 @@ public class AutomateCheckStubService {
 		StringBuilder errorMessagesList = new StringBuilder();
 		try {
 			int isCheckIntervalEnabled = 0;
+			ArrayList<Integer> duplicateChecks = new ArrayList<Integer>();
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("CHECKSTUB_SCHEDULE_JOB");
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
@@ -91,6 +93,13 @@ public class AutomateCheckStubService {
 					}
 					for (CheckstubFmsDto checkstubFmsDto : checkstubList) {
 						try {
+							if(checkstubFmsDto.getCheckNumber() != null) {
+								if(duplicateChecks.contains(checkstubFmsDto.getCheckNumber().intValue())) {
+									continue;
+								} else {
+									duplicateChecks.add(checkstubFmsDto.getCheckNumber().intValue());
+								}
+							}
 							Map reportMap = this.checkStubReport(1, "SCHEDULE_USER", checkstubFmsDto);
 							if (reportMap.containsKey("ERROR")) {
 								throw new Exception(reportMap.get("ERROR").toString());

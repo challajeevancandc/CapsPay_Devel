@@ -5,6 +5,7 @@ package com.capspay.quartz.schedule;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -82,6 +83,7 @@ public class AutomateInvoicePacketsService {
 				sshPassword = environment.getProperty("SSH_PASSWORD");
 		try {
 			int isCheckIntervalEnabled = 0;
+			ArrayList<Integer> duplicateInvoices = new ArrayList<Integer>();
 			String scheduleJob = ScheduleErrorLog.INVOICE_REPORTS_CATEGORY_TYPE;
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
@@ -118,6 +120,13 @@ public class AutomateInvoicePacketsService {
 	    	
 			for (PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtos) {
 				try {
+					if(preInvoiceAuditDto.getInvoiceGroupId() != null) {
+						if(duplicateInvoices.contains(preInvoiceAuditDto.getInvoiceGroupId().intValue())) {
+							continue;
+						} else {
+							duplicateInvoices.add(preInvoiceAuditDto.getInvoiceGroupId().intValue());
+						}
+					}
 					map = invoicePacketService.processInvoicePacket(preInvoiceAuditDto, authResponse, map, sftpChannel);
 				} catch (Exception e) {
 					if (e.getMessage() != null && !e.getMessage().isEmpty()) {
