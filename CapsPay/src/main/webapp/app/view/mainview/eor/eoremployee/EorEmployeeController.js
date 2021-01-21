@@ -4077,7 +4077,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					Ext.MessageBox.hide();
 					if (!Ext.isEmpty(result)) {
 						Helper.showMessage('Payment Alert', result, null, Ext.MessageBox.INFO);
-						return false;
+						if (Permission.getIsMasterAdmin()) {
+							me.addOrUpdateRecordToDDStore(formFieldValues);
+						} else {
+							return false;
+						}
 					} else {
 						me.addOrUpdateRecordToDDStore(formFieldValues);
 					}
