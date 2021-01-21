@@ -184,7 +184,7 @@ AS
 						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
 						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)
                         OR pb.Due_Date <= @P_To_Due_Date )
-                   AND ((@P_Batch_Status) IS NULL
+                   AND ((@P_Batch_Status) IS NULL OR @P_Batch_Status='All'
                         OR (CASE WHEN ig.Is_Finalized IS NULL THEN
                                  pb.Batch_Status
                             WHEN ig.Is_Finalized = 0 THEN
@@ -193,6 +193,8 @@ AS
                                 'Invoiced-cp'
                             WHEN ig.Is_Finalized = 1 THEN
                                 'Invoiced'
+							WHEN ig.Is_Sent_To_Accounting=1 THEN
+								 'Sent to GL'
                             ELSE ig.Status
                             END ) IN (SELECT * FROM batchStatus))),
             worklisttimecards
