@@ -10,7 +10,7 @@ public class ResponseVO implements Serializable {
 	private Object result;
 	private String targetUrl;
 	private Boolean success;
-	private String error;
+	private Error error;
 	private Boolean unAuthorizedRequest;
 	private Boolean abp;
 	
@@ -34,10 +34,11 @@ public class ResponseVO implements Serializable {
 	public void setSuccess(Boolean success) {
 		this.success = success;
 	}
-	public String getError() {
+	
+	public Error getError() {
 		return error;
 	}
-	public void setError(String error) {
+	public void setError(Error error) {
 		this.error = error;
 	}
 	public Boolean getUnAuthorizedRequest() {
