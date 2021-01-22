@@ -92,8 +92,8 @@ AS
                              AND pb.Batch_Status = 'Open' THEN 'Submitted'
                         WHEN ig.Is_Finalized IS NULL THEN pb.Batch_Status
                         WHEN ig.Is_Finalized = 0 THEN 'Pre-Invoiced'
-                        WHEN ig.Is_Check_Numbers_Assigned = 1 THEN
-                            'Invoiced-cp'
+						WHEN ig.Is_Sent_To_Accounting=1 THEN 'Sent to GL'
+                        WHEN ig.Is_Check_Numbers_Assigned = 1 THEN 'Invoiced-cp'
                         WHEN ig.Is_Finalized = 1 THEN 'Invoiced'
                         ELSE ig.Status
                    END AS batchStatus,
@@ -144,7 +144,6 @@ AS
 															   AND usr.Office_Id = pb.Office_Id
             WHERE  pb.Is_Deleted = 0
                    AND cl.Eor_Id = @P_Eor_Id
-                   AND ISNULL(ig.Is_Sent_To_Accounting, 0) = 0
 				   AND (@P_Updated_By IS NULL
                         OR pb.Updated_By = @P_Updated_By )
                    AND ((@P_Client_Parent_Id IS NULL)
@@ -184,17 +183,17 @@ AS
 						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
 						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)
                         OR pb.Due_Date <= @P_To_Due_Date )
-                   AND ((@P_Batch_Status) IS NULL OR @P_Batch_Status='All'
+                   AND ((@P_Batch_Status IS NULL AND (ig.Is_Sent_To_Accounting=0 OR ig.Invoice_Group_Id IS NULL)) OR @P_Batch_Status='All'
                         OR (CASE WHEN ig.Is_Finalized IS NULL THEN
                                  pb.Batch_Status
                             WHEN ig.Is_Finalized = 0 THEN
                                 'Pre-Invoiced'
+							WHEN ig.Is_Sent_To_Accounting=1 THEN
+								 'Sent to GL'
                             WHEN ig.Is_Check_Numbers_Assigned = 1 THEN
                                 'Invoiced-cp'
                             WHEN ig.Is_Finalized = 1 THEN
                                 'Invoiced'
-							WHEN ig.Is_Sent_To_Accounting=1 THEN
-								 'Sent to GL'
                             ELSE ig.Status
                             END ) IN (SELECT * FROM batchStatus))),
             worklisttimecards
