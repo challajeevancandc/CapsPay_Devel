@@ -59,6 +59,8 @@ public class HtgTimecardHeaderDto implements Serializable {
 
 	private List<MessageDto> messageList = new ArrayList<MessageDto>();
 	private List<String> timecardDayIdsForSohRule = new ArrayList<String>();
+	
+	private Integer isClientUser = 0;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -259,5 +261,14 @@ public class HtgTimecardHeaderDto implements Serializable {
 	public void setTimecardDayIdsForSohRule(List<String> timecardDayIdsForSohRule) {
 		this.timecardDayIdsForSohRule = timecardDayIdsForSohRule;
 	}
+
+	public Integer getIsClientUser() {
+		return isClientUser;
+	}
+
+	public void setIsClientUser(Integer isClientUser) {
+		this.isClientUser = isClientUser;
+	}
+	
 
 }

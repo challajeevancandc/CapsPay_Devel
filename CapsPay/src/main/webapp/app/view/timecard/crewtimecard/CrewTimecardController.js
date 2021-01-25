@@ -522,7 +522,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		me.lookupReference('ndbColumn').setHidden(!isCommercial);
 
 		// hide columns
-		if (Helper.getClientType() == "COMMERCIAL" && !Helper.isInternalUser()) {
+		if (Helper.getClientType() == "COMMERCIAL" && !Helper.isInternalUser() && Helper.getTimecardType() != "CREW") {
 			me.lookupReference('ndbTimeOutColumn').setHidden(true);
 			me.lookupReference('ndbTimeInColumn').setHidden(true);
 		} else {
