@@ -823,6 +823,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			tch.setPayRate(originalTch.getPayRate());
 			tch.setNegotiationRate(originalTch.getNegotiationRate());
 			tch.setScaleRateUnit(originalTch.getScaleRateUnit());
+			tch.setIsClientUser(originalTch.getIsClientUser());
 			
 			for (CrewTimecardDayDto crewTimecardDayDto : originalTch.getTimecardDayList()) {
 				HtgTimecardDayDto htgTcd = new HtgTimecardDayDto();
@@ -961,7 +962,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 							
 							// Set Hourly Pay Rate for Week based on Days 1 - 5 Grid
 							calculateHourlyPayRateForWeek(originalTch, tch, htgDetails, tcd, tempOtRule, cdRule, i);
-						}
+						}					
 						//calculateHourlyPayRateForDay(tch, htgDetails, tcd, otRule, cdRule, i);
 						htgService.applyHtgRules(tch, tcd, htgDetails, otRule, htgDetails.getMpRules().get(gridDate), htgDetails.getNpRules().get(gridDate), htgDetails.getCodRules().get(gridDate), i);
 						
