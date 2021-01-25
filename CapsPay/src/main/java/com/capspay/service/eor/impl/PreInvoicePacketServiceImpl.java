@@ -125,7 +125,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			fileDetailsVo.setProjectName(projectInfoVO.getProjectName());
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
-			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
+			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			fileDetailsVo.setType(preInvoiceAuditDto.getType());
@@ -138,7 +138,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 				if(createOrgResponse != null) {
 					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId());
-					if(projectInfoVO.getIsStudioPlusFolderCreated() == null) {
+					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
 						projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId());
 					}
 				}
