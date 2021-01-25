@@ -72,8 +72,9 @@
 	<select id="getProjectNameByIdFromXml" parameterType="java.util.Map" resultType="com.capspay.quartz.schedule.vo.ProjectInfoVO">
      	SELECT proj.proj_name                     AS projectName,
 		       proj.Project_Org_Id                AS projectOrgId,
-		       proj.Is_Studio_Plus_Folder_Created AS isStudioPlusFolderCreated,
-		       cl.Is_Studio_Plus_Folder_Created   AS IsStudioPlusClientFolderCreated
+		       ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
+		       ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
+		       Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName
 		FROM   CapsPay.Cl_Project proj
 		       JOIN CapsPay.Cl_Client cl
 		         ON cl.Client_Id = proj.Client_Id

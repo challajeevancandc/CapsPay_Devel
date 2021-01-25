@@ -134,7 +134,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setProjectName(projectName);
 			
 			fileDetailsVo.setClientId(preInvoiceAuditDto.getClientId());
-			fileDetailsVo.setClientName(preInvoiceAuditDto.getClientName());
+			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
@@ -144,7 +144,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 				if(createOrgResponse != null) {
 					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId());
-					if(projectInfoVO.getIsStudioPlusFolderCreated() == null) {
+					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
 						projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId());
 					}
 				}
@@ -284,6 +284,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		if(fileName != null && fileName.contains("_INVOICE_")) {
 			batchEntryFileName = fileName.replace("_INVOICE_", "_BATCHAUDIT_");
 		}
+		
 		return batchEntryFileName;
 	}
 
