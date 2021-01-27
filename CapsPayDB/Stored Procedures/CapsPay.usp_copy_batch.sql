@@ -1142,6 +1142,7 @@ AS
           WHERE      Proj_emp_exp_new.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
 					 AND @V_Copy_To_Diff_Project=0
+					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- Insert project-employee expenses when copying into the same project
           INSERT INTO Capspay.Tc_Expense
@@ -1202,6 +1203,7 @@ AS
           WHERE      Proj_emp_exp_new.is_deleted = 0
                      AND @V_Is_Allow_Employee_Punches = 0
 					 AND @V_Copy_To_Diff_Project=1
+					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- Copy timecard expenses when copying to a same project from timecard
           INSERT INTO Capspay.Tc_Expense
@@ -1263,6 +1265,7 @@ AS
 		  WHERE      Tce.is_deleted = 0 AND projexp.Project_Employee_Expense_Id IS NULL
                      AND @V_Is_Allow_Employee_Punches = 0
 					 AND @V_Copy_To_Diff_Project=0
+					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- Copy timecard expenses when copying to a same project from timecard
           INSERT INTO Capspay.Tc_Expense
@@ -1324,6 +1327,7 @@ AS
 		  WHERE      Tce.is_deleted = 0 AND projexp.Project_Employee_Expense_Id IS NULL
                      AND @V_Is_Allow_Employee_Punches = 0
 					 AND @V_Copy_To_Diff_Project=1
+					 and ISNULL(tch.timecard_type_id,0)!=5
 
           -- pay-card-gross just for hour-cards
           INSERT INTO Capspay.Tc_Timecard_Gross
