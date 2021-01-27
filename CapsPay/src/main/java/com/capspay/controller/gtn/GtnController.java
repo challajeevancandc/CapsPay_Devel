@@ -483,6 +483,8 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
+		String invoiceGroupIdTemp = sanitizePathTraversal(invoiceGroupId.toString());
+		invoiceGroupId =  Integer.parseInt(invoiceGroupIdTemp);
 		boolean invoiceStatus = environment.getProperty("INVOICE_SEND_TO_FMS") == null ? false: Boolean.parseBoolean(environment.getProperty("INVOICE_SEND_TO_FMS"));
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
 		Map<String, Object> result = null;
