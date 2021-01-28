@@ -283,50 +283,69 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	fetchWorkListDetails : function() {
 		var me = this;
 		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
-		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
-			//future 2 weeks from current date
-			var date = new Date();
-			date.setDate(date.getDate() + 4 * 7);
-			currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
-			//past 6 months from current date
-			var d = new Date();
-			d.setMonth(d.getMonth() - 6);
-			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
-			me.lookupReference('dspSearchMessage').setValue("<span><b> (Search result data displays information from 6 months prior to 1 month in the future of the current date)</span>");
-		} else {
-			me.lookupReference('dspSearchMessage').setValue();
-		}
-		var workListStore = me.getStore('workListDetails');
-		workListStore.getProxy().setExtraParams({
-			'eorId' : Helper.getEorId(),
-			'clientId' : currentForm.clientId,
-			'projectId' : currentForm.projectId,
-			'batchId' : currentForm.batchId,
-			'clientTypeId' : currentForm.clientTypeId,
-			'projectTypeId' : currentForm.contractTypeId,
-			'officeId' : currentForm.officeId,
-			'coordinatorUserId' : currentForm.securityUserId,
-			'batchStatus' : currentForm.batchStatus,
-			'fromDueDate' : currentForm.fromDueDate,
-			'toDueDate' : currentForm.toDueDate,
-			'updatedBy' : currentForm.updateUser,
-			'clientParentId' : currentForm.clientParentId
-		});
-		workListStore.load(function(records, operation, success) {
-			if (success) {
-				if (workListStore.getCount() < 1) {
-					me.lookupReference('dspTotalTimecards').setValue(0);
-					me.lookupReference('dspTotalBatches').setValue(0);
-					me.lookupReference('dspTotalGross').setValue(0.00);
-					Helper.showMessage("Search completed", "No Work List Data found for these parameters.", null, Ext.MessageBox.ERROR);
-				} else {
-					var result = Ext.decode(operation._response.responseText);
-					me.lookupReference('dspTotalTimecards').setValue(result.totalsData.numberOfTimecards);
-					me.lookupReference('dspTotalBatches').setValue(result.totalsData.totalBatches);
-					me.lookupReference('dspTotalGross').setValue(result.totalsData.batchTotalGross);
-				}
+		if (me.isValidWorkList(currentForm)) {
+			if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
+				//future 2 weeks from current date
+				var date = new Date();
+				date.setDate(date.getDate() + 4 * 7);
+				currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
+				//past 6 months from current date
+				var d = new Date();
+				d.setMonth(d.getMonth() - 6);
+				currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
+				me.lookupReference('dspSearchMessage').setValue("<span><b> (Search result data displays information from 6 months prior to 1 month in the future of the current date)</span>");
+			} else {
+				me.lookupReference('dspSearchMessage').setValue();
 			}
-		});
+		
+			var workListStore = me.getStore('workListDetails');
+			workListStore.getProxy().setExtraParams({
+				'eorId' : Helper.getEorId(),
+				'clientId' : currentForm.clientId,
+				'projectId' : currentForm.projectId,
+				'batchId' : currentForm.batchId,
+				'clientTypeId' : currentForm.clientTypeId,
+				'projectTypeId' : currentForm.contractTypeId,
+				'officeId' : currentForm.officeId,
+				'coordinatorUserId' : currentForm.securityUserId,
+				'batchStatus' : currentForm.batchStatus,
+				'fromDueDate' : currentForm.fromDueDate,
+				'toDueDate' : currentForm.toDueDate,
+				'updatedBy' : currentForm.updateUser,
+				'clientParentId' : currentForm.clientParentId
+			});
+			workListStore.load(function(records, operation, success) {
+				if (success) {
+					if (workListStore.getCount() < 1) {
+						me.lookupReference('dspTotalTimecards').setValue(0);
+						me.lookupReference('dspTotalBatches').setValue(0);
+						me.lookupReference('dspTotalGross').setValue(0.00);
+						Helper.showMessage("Search completed", "No Work List Data found for these parameters.", null, Ext.MessageBox.ERROR);
+					} else {
+						var result = Ext.decode(operation._response.responseText);
+						me.lookupReference('dspTotalTimecards').setValue(result.totalsData.numberOfTimecards);
+						me.lookupReference('dspTotalBatches').setValue(result.totalsData.totalBatches);
+						me.lookupReference('dspTotalGross').setValue(result.totalsData.batchTotalGross);
+					}
+				}
+			});
+		} else {
+			Helper.showMessage("Error", "Please select Client or Project or Batch or From and To Due Date in order to search work list data when Batch status is selected as Sent to GL or All", null, Ext.MessageBox.ERROR);
+		}
+	},
+	
+	isValidWorkList : function(currentForm) {
+		var me = this;
+		if (!Ext.isEmpty(currentForm.clientId) || !Ext.isEmpty(currentForm.projectId) || !Ext.isEmpty(currentForm.batchId) || (!Ext.isEmpty(currentForm.fromDueDate) && !Ext.isEmpty(currentForm.toDueDate))) {
+			return true;
+		} else {
+			if (currentForm.batchStatus.length == 1 && currentForm.batchStatus.includes("Sent to GL")) {
+				return false;
+			} else if (currentForm.batchStatus.includes("All")) {
+				return false;
+			}
+		}
+		return true;
 	},
 	
 	onClearBtnClick : function() {
@@ -469,36 +488,40 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	onExportExcelBtnClick : function() {
 		var me = this;
 		var currentForm = me.lookupReference('panelWorkListSearch').getValues();
-		if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
-			//future 2 weeks from current date
-			var date = new Date();
-			date.setDate(date.getDate() + 4 * 7);
-			currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
-			//past 6 months from current date
-			var d = new Date();
-			d.setMonth(d.getMonth() - 6);
-			currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
-		}
-		var workListStore = me.getStore('workListDetails');
-		if (workListStore.getCount() > 0) {
-			var paramsObject = {
-					'eorId' : Helper.getEorId(),
-					'clientId' : currentForm.clientId,
-					'projectId' : currentForm.projectId,
-					'batchId' : currentForm.batchId,
-					'clientTypeId' : currentForm.clientTypeId,
-					'projectTypeId' : currentForm.contractTypeId,
-					'officeId' : currentForm.officeId,
-					'coordinatorUserId' : currentForm.securityUserId,
-					'batchStatus' : currentForm.batchStatus,
-					'fromDueDate' : currentForm.fromDueDate,
-					'toDueDate' : currentForm.toDueDate,
-					'updatedBy' : currentForm.updateUser,
-					'clientParentId' : currentForm.clientParentId
-			};
-			me.sendAjaxRequestforWorkListExport('workListController/getWorkListExportExcel', paramsObject);
+		if (me.isValidWorkList(currentForm)) {
+			if (currentForm.fromDueDate == '' && currentForm.toDueDate == '') {
+				//future 2 weeks from current date
+				var date = new Date();
+				date.setDate(date.getDate() + 4 * 7);
+				currentForm.toDueDate = Ext.util.Format.date(new Date(date), Helper.getDefaultDateFormat());
+				//past 6 months from current date
+				var d = new Date();
+				d.setMonth(d.getMonth() - 6);
+				currentForm.fromDueDate = Ext.util.Format.date(new Date(d), Helper.getDefaultDateFormat());
+			}
+			var workListStore = me.getStore('workListDetails');
+			if (workListStore.getCount() > 0) {
+				var paramsObject = {
+						'eorId' : Helper.getEorId(),
+						'clientId' : currentForm.clientId,
+						'projectId' : currentForm.projectId,
+						'batchId' : currentForm.batchId,
+						'clientTypeId' : currentForm.clientTypeId,
+						'projectTypeId' : currentForm.contractTypeId,
+						'officeId' : currentForm.officeId,
+						'coordinatorUserId' : currentForm.securityUserId,
+						'batchStatus' : currentForm.batchStatus,
+						'fromDueDate' : currentForm.fromDueDate,
+						'toDueDate' : currentForm.toDueDate,
+						'updatedBy' : currentForm.updateUser,
+						'clientParentId' : currentForm.clientParentId
+				};
+				me.sendAjaxRequestforWorkListExport('workListController/getWorkListExportExcel', paramsObject);
+			} else {
+				Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+			}
 		} else {
-			Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
+			Helper.showMessage("Error", "Please select Client or Project or Batch or From and To Due Date in order to export work list data when Batch status is selected as Sent to GL or All", null, Ext.MessageBox.ERROR);
 		}
 	},
 	
