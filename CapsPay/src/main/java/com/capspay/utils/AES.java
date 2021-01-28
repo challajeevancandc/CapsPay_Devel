@@ -24,7 +24,7 @@ public class AES {
             key = myKey.getBytes(StandardCharsets.UTF_8);
             sha = MessageDigest.getInstance(HashAlgorithm.sha1.jceId);
             key = sha.digest(key);
-            key = Arrays.copyOf(key, 16); 
+            key = Arrays.copyOf(key, StandardCharsets.class.getSimpleName().length()); 
             secretKey = new SecretKeySpec(key, AES.class.getSimpleName());
         } 
         catch (NoSuchAlgorithmException e) {
@@ -66,7 +66,7 @@ public class AES {
     }
     
     public static SecretKey generateKey(int n) throws NoSuchAlgorithmException {
-        KeyGenerator keyGenerator = KeyGenerator.getInstance("AES");
+        KeyGenerator keyGenerator = KeyGenerator.getInstance(AES.class.getSimpleName());
         keyGenerator.init(n);
         SecretKey key = keyGenerator.generateKey();
         return key;

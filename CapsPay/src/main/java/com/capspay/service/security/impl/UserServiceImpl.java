@@ -1,6 +1,8 @@
 package com.capspay.service.security.impl;
 
+import java.net.URLDecoder;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -21,6 +23,7 @@ import com.capspay.dao.security.RedisDAO;
 import com.capspay.dao.security.SysSecurityRoleSecurableAPIURLDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.security.ClientUserEmailDto;
+import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.URLInfoDTO;
@@ -249,11 +252,13 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	public void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception {
 		logger.info("UserServiceImpl -> sendMailForForgotPassword");
 		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
-		str = AES.encrypt(str, String.valueOf(AES.generateKey(128)));
+		String secret = String.valueOf(AES.generateKey(128).getEncoded());
+		str = AES.encrypt(str, secret);
 		//str = AES.encrypt(str, AES.generateKey(128).getEncoded().toString());
 		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
 		String subject = "Reset Password Link for CapsPay";
-		String encodeURL = URLEncoder.encode(str, "UTF-8");
+		String encodeURL = URLEncoder.encode(str, StandardCharsets.UTF_8.displayName());
+		String encryptedStr = encodeURL;
 		encodeURL = url+ "?"+encodeURL;
 		String userName = userDto.getFirstName();
 		if( userName == null || userName.isEmpty()) {
@@ -266,6 +271,10 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		emailService.sendEmail(email, null, subject, message);
 
 		userDao.updateForgotPwdLinkExpired(0, userId);
+		CryptoAESDetailsVO cryptoAESDetailsVO = new CryptoAESDetailsVO();
+		cryptoAESDetailsVO.setKeyValue(URLDecoder.decode(encryptedStr, "UTF-8"));
+		cryptoAESDetailsVO.setKeySalt(secret);
+		userDao.savePasswordDetails(cryptoAESDetailsVO);
 	}
 	
 	@Override
@@ -465,6 +474,11 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			List<URLInfoDTO> urlInfoDTOs = sysSecurityRoleSecurableAPIURLDao.getUserURLInfo();
 			redisDao.insertBulk(urlInfoDTOs);
 		} 
+	}
+	
+	@Override
+	public CryptoAESDetailsVO getPwdDetils(String keyValue) {
+		return userDao.getPwdDetils(keyValue);
 	}
 	
 }
