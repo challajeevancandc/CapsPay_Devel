@@ -330,7 +330,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				}
 			});
 		} else {
-			Helper.showMessage("Error", "Please select Client or Project or Batch or From and To Due Date in order to search work list data when Batch status is selected as Sent to GL or All", null, Ext.MessageBox.ERROR);
+			Helper.showMessage("Error", 'Select Client/Project/Batch or From and To Due Date parameters when Status is selected as "Sent to GL" or "Select All"', null, Ext.MessageBox.ERROR);
 		}
 	},
 	
@@ -521,7 +521,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 			}
 		} else {
-			Helper.showMessage("Error", "Please select Client or Project or Batch or From and To Due Date in order to export work list data when Batch status is selected as Sent to GL or All", null, Ext.MessageBox.ERROR);
+			Helper.showMessage("Error", 'Select Client/Project/Batch or From and To Due Date parameters when Status is selected as "Sent to GL" or "Select All"', null, Ext.MessageBox.ERROR);
 		}
 	},
 	
