@@ -4587,7 +4587,7 @@ AS
              employee_zip,
              social_security,
              employee_type,
-             IIF(ISNULL(employee_fed_id,'')!='',CONCAT('xx-xxxx',RIGHT(employee_fed_id,4)),employer_fed_id) AS employee_fedid,
+             IIF(ISNULL(employee_fed_id,'')!='',CONCAT('xx-xxx',RIGHT(employee_fed_id,4)),employer_fed_id) AS employee_fedid,
              employee_corp_name,
              employee_corp_address1,
              employee_corp_address2,
