@@ -330,7 +330,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				}
 			});
 		} else {
-			Helper.showMessage("Error", 'Select Client/Project/Batch or From and To Due Date parameters when Status is selected as "Sent to GL" or "Select All"', null, Ext.MessageBox.ERROR);
+			Helper.showMessage("Error", 'Please use any of the below parameters when the batch status is selected as "Sent to GL" or "Select All"<br><br>"Client"/"Project"/"Batch" or "From Due Date and To Due Date"', null, Ext.MessageBox.ERROR);
 		}
 	},
 	
@@ -339,9 +339,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		if (!Ext.isEmpty(currentForm.clientId) || !Ext.isEmpty(currentForm.projectId) || !Ext.isEmpty(currentForm.batchId) || (!Ext.isEmpty(currentForm.fromDueDate) && !Ext.isEmpty(currentForm.toDueDate))) {
 			return true;
 		} else {
-			if (currentForm.batchStatus.length == 1 && currentForm.batchStatus.includes("Sent to GL")) {
-				return false;
-			} else if (currentForm.batchStatus.includes("All")) {
+			if ((currentForm.batchStatus.length == 1 && currentForm.batchStatus.includes("Sent to GL")) || currentForm.batchStatus.includes("All")) {
 				return false;
 			}
 		}
@@ -521,7 +519,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				Helper.showMessage('Error', 'There are no rows to export.', null, Ext.MessageBox.ERROR);
 			}
 		} else {
-			Helper.showMessage("Error", 'Select Client/Project/Batch or From and To Due Date parameters when Status is selected as "Sent to GL" or "Select All"', null, Ext.MessageBox.ERROR);
+			Helper.showMessage("Error", 'Please use any of the below parameters when the batch status is selected as "Sent to GL" or "Select All"<br><br>"Client"/"Project"/"Batch" or "From Due Date and To Due Date"', null, Ext.MessageBox.ERROR);
 		}
 	},
 	
