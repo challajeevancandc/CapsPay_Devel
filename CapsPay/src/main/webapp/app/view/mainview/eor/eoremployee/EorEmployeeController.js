@@ -5268,6 +5268,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (fields != null)
 				stateParamsFieldSet.add(fields);
+				if (me.lookupReference("stateW4Cmb").getValue() == 'MD'
+						&& paramsList[i].get('internalParamName') == 'PA_RESIDENT_EXEMPTION'
+						&& me.lookupReference("stateCombo").getValue() != 'PA') {
+					me.lookupReference('rd' + paramsList[i].get('internalParamName') + i).setReadOnly(true);
+				}
 		}
 		stateParamsFieldSet.add(me.createUpdateUser(paramsList[0], 0));
 		// perform sizing of child items
