@@ -753,14 +753,16 @@ AS
            invoice_id       BIGINT,
            item_description VARCHAR(50),
            sort_order       BIGINT,
-           amount           DECIMAL(18, 2)
+           amount           DECIMAL(18, 2),
+		   is_adjustment	bit
         )
 
       INSERT #tmpinvcr
       SELECT     batch.invoice_id,
                  CAST(isnull(dedType.description, '') AS CHAR(50)) AS item_description,
                  billing.deduction_type_id AS sort_order,
-                 SUM(isnull(billing.amount, 0)) AS amount
+                 SUM(isnull(billing.amount, 0)) AS amount,
+				 0
       FROM       Capspay.Pa_Batch batch
       INNER JOIN #tmpresult ON batch.invoice_id = #tmpresult.idinvoice
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON batch.batch_id = tcHeader.batch_id
@@ -782,11 +784,13 @@ AS
              (invoice_id,
               item_description,
               sort_order,
-              amount)
+              amount,
+			  is_adjustment)
       SELECT     batch.invoice_id,
                  payType.description AS item_description,
                  MAX(payType.sort_order),
-                 SUM(isnull(pcGross.pay_amount, 0)) AS amount
+                 SUM(isnull(pcGross.pay_amount, 0)) AS amount,
+				 0
       FROM       Capspay.Pa_Batch batch
       INNER JOIN #tmpresult ON batch.invoice_id = #tmpresult.idinvoice
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON batch.batch_id = tcHeader.batch_id
@@ -803,6 +807,12 @@ AS
         payType.description,
         pcGross.work_state
 
+		UPDATE inv
+		SET is_adjustment=1
+		FROM #tmpinvcr inv
+		JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.invoice_id AND pb.Is_Deleted=0
+		WHERE pb.Batch_Type='Adjustment'
+
       SELECT     #tmpinvcr.invoice_id,
                  SUM(CASE
                        WHEN isnull(amount, 0) > 0 THEN
@@ -811,12 +821,9 @@ AS
                          0
                      END) AS amount
       INTO       #tmpinvcramt
-      FROM       #tmpinvcr
-      INNER JOIN Pa_Batch pb ON pb.invoice_id = #tmpinvcr.invoice_id
-                                AND pb.is_deleted = 0
-      WHERE      amount != 0
-                 AND pb.batch_type != 'Adjustment'
-      GROUP      BY
+      FROM       #tmpinvcr	  
+      WHERE      amount != 0 AND is_adjustment=0
+GROUP      BY
         #tmpinvcr.invoice_id
 
       SELECT    *
