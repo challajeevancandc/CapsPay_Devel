@@ -79,6 +79,23 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecardModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		
+		taxFrequencyComboList : {
+			fields : ['type', 'value'],
+			data : [{
+				'type' : 'W',
+				'value' : 'Weekly'
+			}, {
+				'type' : 'BW',
+				'value' : 'Bi-Weekly'
+			}, {
+				'type' : 'SM',
+				'value' : 'Semi-Monthly'
+			}, {
+				'type' : 'M',
+				'value' : 'Monthly'
+			}]
 		}
 	}
 });
