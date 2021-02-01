@@ -19,6 +19,7 @@ CREATE PROCEDURE [CapsPay].[usp_get_work_list]
 		@P_Updated_By INT,
 		@P_Client_Parent_Id INT
     )
+WITH RECOMPILE
 AS
     BEGIN
         SET NOCOUNT ON;
