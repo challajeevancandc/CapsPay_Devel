@@ -206,6 +206,19 @@ Ext.define('CapsPay.view.timecard.onedaysagtimecard.OneDaySagTimecard', {
 						fieldLabel : '/ Hours'/*
 												 * , hideTrigger: true, keyNavEnabled: false, mouseWheelEnabled: false, allowNegative: false, allowDecimals : true, decimalSeparator : '.', decimalPrecision : 2, renderer : Ext.util.Format.numberRenderer('0.00')
 												 */
+					}, {
+						xtype : 'combo',
+						width : 100,
+						selectOnFocus : true,
+						valueField : 'type',
+						displayField : 'value',
+						queryMode : 'local',
+						fieldLabel : 'Tax Frequency',
+						reference : 'taxFrequencyCombo',
+						name : 'taxFrequency',
+						bind : {
+							store : '{taxFrequencyComboList}'
+						}
 					}]
 				}]
 			}]

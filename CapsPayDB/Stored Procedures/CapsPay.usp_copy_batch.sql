@@ -632,7 +632,7 @@ AS
                           0 AS Total_expenses,
                           0 AS Total_otherpay,
                           Tch.estimated_gross,
-                          IIF(@V_Is_Extras_Batch = 1, 'D', Tch.pay_freq),
+                          Tch.pay_freq,
                           Tch.voucher_number,
                           --tch.wcomp_type_code,
                           --tch.union_id,
