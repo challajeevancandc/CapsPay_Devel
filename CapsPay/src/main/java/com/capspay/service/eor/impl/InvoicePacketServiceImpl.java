@@ -68,7 +68,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	
 
 	@Autowired
-	CreateOrgService createOrgServiceV2;
+	CreateOrgServiceV2 createOrgServiceV2;
 	
 	@Autowired
 	ClientDao clientDao;
