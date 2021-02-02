@@ -811,6 +811,9 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			if (timecardHeader.getTimecardTypeId() == null || timecardHeader.getTimecardTypeId() == 0) {
 				timecardHeader.setTimecardTypeId(null);
 			}
+			if (oneDaySagHeaderDto.getTaxFrequency() != null && !oneDaySagHeaderDto.getTaxFrequency().equals(ApplicationConstants.EMPTY_STRING)) {
+				timecardHeader.setPayFrequency(oneDaySagHeaderDto.getTaxFrequency());
+			}
 			timecardHeader.setIsAuto(oneDaySagHeaderDto.getIsAuto());
 			timecardHeader.setCreateDatetime(new Date());
 			timecardHeader = timecardDao.saveOrUpdateTimecardHeader(timecardHeader);
