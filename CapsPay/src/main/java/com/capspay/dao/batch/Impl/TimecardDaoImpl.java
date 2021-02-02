@@ -268,7 +268,7 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<LookupEmployeeData> getLookupEmployeeSearchList(final String sns, final String lastName, final String firstName, final Integer projectId, final int isVenue) {
+	public List<LookupEmployeeData> getLookupEmployeeSearchList(final String sscn, final String lastName, final String firstName, final Integer projectId, final int isVenue) {
 		logger.info("TimecardDaoImpl -> getLookupEmployeeSearchList");
 		List<LookupEmployeeData> employeeSearchList = new ArrayList<LookupEmployeeData>();
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -277,10 +277,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		params.put("projectId", projectId);
 		
 		if (isVenue == 1) {
-			params.put("ssn", sns + ApplicationConstants.PERCENT);
+			params.put("ssn", sscn + ApplicationConstants.PERCENT);
 			employeeSearchList = sessionTemplate.selectList("timecardSqlMap.getLookupEmployeeSearchListForVenue", params);
 		} else {
-			params.put("ssn", sns);
+			params.put("ssn", sscn);
 			employeeSearchList = sessionTemplate.selectList("timecardSqlMap.getLookupEmployeeSearchList", params);
 		}
 		return employeeSearchList;
@@ -457,11 +457,11 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 
 	@Override
-	public List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String sns, Integer eorId) {
+	public List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String sscn, Integer eorId) {
 		logger.info("TimecardDaoImpl -> getSSNListForCloneTimecards");
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("ssn", sns);
+		params.put("ssn", sscn);
 		params.put("eorId", eorId);
 		eorEmployeeCloneSSNList = sessionTemplate.selectList("timecardSqlMap.getSSNListForCloneTimecards", params);
 		return eorEmployeeCloneSSNList;

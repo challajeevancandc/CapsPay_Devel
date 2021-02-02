@@ -228,13 +228,13 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer projectId, Integer isCheckStub, Integer userId, Integer eorId, String userName, String sns) throws Exception {
+	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer projectId, Integer isCheckStub, Integer userId, Integer eorId, String userName, String sscn) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		checkNumber = escapeHtml(checkNumber);
-		sns = escapeHtml(sns);
+		sscn = escapeHtml(sscn);
 		userName = escapeHtml(userName);
 		checkNumber = sanitizePathTraversal(checkNumber);
-		 sns = sanitizePathTraversal(sns);
+		sscn = sanitizePathTraversal(sscn);
 		userName = sanitizePathTraversal(userName);
 		Integer reportId = 0;
 
@@ -246,8 +246,8 @@ public class SubmitReportController extends ErrorHandlingController {
 		params.put("pCheckNumber_from", checkNumber.toString());
 		params.put("pCheckNumber_to", checkNumber.toString());
 		params.put("pUserId", userId + EMPTY_STRING);
-		params.put("pSSN_from", sns);
-		params.put("pSSN_to", sns);
+		params.put("pSSN_from", sscn);
+		params.put("pSSN_to", sscn);
 		params.put("peor", eorId + EMPTY_STRING);
 		params.put("pCheckStub", isCheckStub + EMPTY_STRING);
 		params.put("reportId", reportId + EMPTY_STRING);
