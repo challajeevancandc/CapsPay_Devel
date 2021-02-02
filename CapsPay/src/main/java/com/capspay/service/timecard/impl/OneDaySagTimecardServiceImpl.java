@@ -1465,6 +1465,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 		oneDaySagHeaderDto.setEstimatedGross(crewTimecardDto.getEstimatedGross());
 		oneDaySagHeaderDto.setIsFlagged(crewTimecardDto.getIsFlagged());
 		oneDaySagHeaderDto.setVoucherNumber(crewTimecardDto.getVoucherNumber());
+		oneDaySagHeaderDto.setTaxFrequency(crewTimecardDto.getTaxFrequency());
 		
 		oneDaySagHeaderDto.setMeal2Wrap(timecardDay.getIsApplyWrapPeriod());
 		oneDaySagHeaderDto = saveOrUpdateOneDaySagTimecard(oneDaySagHeaderDto);
