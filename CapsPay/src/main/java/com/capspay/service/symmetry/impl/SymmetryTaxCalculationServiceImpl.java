@@ -417,7 +417,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if((gtnData.getNonTaxableFicaAndMediGrossSupplementalValue() != null && gtnData.getNonTaxableFicaAndMediGrossSupplementalValue().intValue() > 0)
 						|| (gtnData.getNonTaxableFicaAndMediGrossValue() != null && gtnData.getNonTaxableFicaAndMediGrossValue().intValue() > 0)) {
 					//Exempting FICA and MED / MED2
-					if (gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) > 0) {
+					if (gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0) {
 						//MEDI
 						WageType medi = ste.setCustomWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
 						ste.setWages(TAX_CODE_FEDERAL,
@@ -438,7 +438,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								getMoney(splitYTDWages(false, gtnData.getYtdFitWages(), gtnData.getYtdErMediWages()))); // YTD
 
 					} 
-					if(gtnData.getFedWages().compareTo(BigDecimal.ZERO) > 0){
+					if(gtnData.getFedSupplementalWages().compareTo(BigDecimal.ZERO) > 0){
 							//MEDI
 							WageType medi = ste.setCustomSupplementalWageType(new WageType ("ExcludeFICAandMEDI",100), "00-000-0000-MEDI%");
 							ste.setWages(TAX_CODE_FEDERAL,
