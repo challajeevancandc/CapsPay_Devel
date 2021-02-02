@@ -1,0 +1,2 @@
+DELETE FROM CapsPay.Cl_Project_Show WHERE Cl_Project_Show_Id=168
+DELETE FROM CapsPay.Cl_Project_Show WHERE Cl_Project_Show_Id=502
