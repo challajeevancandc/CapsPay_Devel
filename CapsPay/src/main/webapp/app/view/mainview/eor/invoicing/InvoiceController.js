@@ -1713,7 +1713,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	
 	setDefaultPayDateSearch : function() {
 		var me = this;
-		if (me.lookupReference('cbInvoiceAllClients').getValue() && me.lookupReference('cbInvoiceAllProjects').getValue()
+		var clientHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
+		if ((me.lookupReference('cbInvoiceAllClients').getValue() || clientHeaderId != null) && me.lookupReference('cbInvoiceAllProjects').getValue()
 				&& me.lookupReference('invoiceAllUsers').getValue() && !me.lookupReference('cbActive').getValue()
 				&& me.lookupReference('batch').getValue() == null && me.lookupReference('batchType').getValue() == null
 				&& me.lookupReference('invoiceNumber').getValue() == null && me.lookupReference('statusCombo').getValue() == null
