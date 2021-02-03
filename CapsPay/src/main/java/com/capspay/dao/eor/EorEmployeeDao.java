@@ -51,7 +51,7 @@ public interface EorEmployeeDao {
 			String searchType, String searchBy, Integer startIndex,
 			Integer pageSize, String sortParams, Integer isClone);
 	
-	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SNS);
+	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN);
 	
 	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId);
 	
@@ -61,7 +61,7 @@ public interface EorEmployeeDao {
 	
 	Integer selectNonCorpSSNExists(String sscn, Integer eorId, Integer eorEmployeeId);
 	
-	Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SNS);
+	Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SSCN);
 	
 	EorEmployeeMaster saveOrUpdateEorEmployeeMaster(EorEmployeeMaster eorEmployeeMaster);
 	
@@ -173,9 +173,9 @@ public interface EorEmployeeDao {
 	
 	Integer getEorId(Integer projectId);
 	
-	Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SNS);
+	Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SSCN);
 	
-	void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SNS);
+	void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SSCN);
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4);
 	
