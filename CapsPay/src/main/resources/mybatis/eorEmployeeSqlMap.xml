@@ -1028,5 +1028,16 @@
 		       AND ISNULL(emp.Employee_Type_Id, 0) != 2
 		       AND emp.Status IN ('A','D');
     </update>
+    
+    <update id="updateMaryandStateW4Param" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee_W4_State
+		SET    Value = 'false',
+		       Updated_On = GETDATE(),
+		       Updated_By = #{updateUser}
+		WHERE  Eor_Employee_Id = #{eorEmployeeId}
+		       AND State = 'MD'
+		       AND Internal_Param_Name = 'PA_RESIDENT_EXEMPTION'
+		       AND Is_Deleted = 0;
+    </update>
 </mapper>
 

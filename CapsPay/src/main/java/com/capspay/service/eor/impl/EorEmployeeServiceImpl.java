@@ -519,7 +519,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					} else {
 						eorEmployeePermanentAddress.setpEorEmployeeAddressId(null);
 						eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
-					}					
+					}
+					
+					//Update PA_RESIDENT_EXEMPTION param value default to false for MD State w4 when Res state is not PA
+					if (!eorEmployeePermanentAddress.getpState().equals("PA")) {
+						this.eorEmployeeDao.updateMaryandStateW4Param(eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getUpdateUser());
+					}
+					
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
 
 				}

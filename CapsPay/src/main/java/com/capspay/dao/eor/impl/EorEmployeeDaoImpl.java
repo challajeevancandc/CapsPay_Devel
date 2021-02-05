@@ -693,4 +693,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		logger.info("EorEmployeeDaoImpl -> updateEorEmployeeDirectDepositFlag");
 		sessionTemplate.update("eorEmployeeSqlMap.updateEorEmployeeDirectDepositFlagForFMS", eorEmployeeDirectDepositDto);
 	}
+	
+	@Override
+    public void updateMaryandStateW4Param(Integer eorEmployeeId, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> updateMaryandStateW4Param");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("eorEmployeeSqlMap.updateMaryandStateW4Param", params);
+	}
 }
