@@ -182,4 +182,6 @@ public interface EorEmployeeDao {
 	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String ssn);
 	
 	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
+	
+	void updateMaryandStateW4Param(Integer eorEmployeeId, Integer updateUser);
 }
