@@ -224,7 +224,7 @@ public class CreateOrgServiceV2 {
 				if(isClient == true) {
 					clientDao.updateClientOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId(), null);
 				} else {
-					projectDao.updateProjectOrgInvoicesDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
+					projectDao.updateProjectOrgDetails(Integer.parseInt(vo.getExternalId()), vo.getId());
 				}
 			}
 			return vo.getId();
