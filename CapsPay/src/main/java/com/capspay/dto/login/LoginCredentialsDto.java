@@ -7,7 +7,7 @@ public class LoginCredentialsDto implements Serializable {
 	private static final long serialVersionUID = 650186238810607302L;
 
 	private String userId;
-	private String password;
+	private String pwrd;
 	private String generatedToken;
 
 	public String getUserId() {
@@ -18,12 +18,12 @@ public class LoginCredentialsDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public String getPassword() {
-		return password;
+	public String getPwrd() {
+		return pwrd;
 	}
 
-	public void setPassword(String password) {
-		this.password = password;
+	public void setPwrd(String pwrd) {
+		this.pwrd = pwrd;
 	}
 
 	public String getGeneratedToken() {

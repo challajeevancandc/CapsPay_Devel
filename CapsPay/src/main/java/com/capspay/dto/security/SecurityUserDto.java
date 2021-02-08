@@ -30,15 +30,15 @@ public class SecurityUserDto implements Serializable {
 	private Integer numOfFailedAttempts;
 	private Date passwordExpiryDate;
 	private Integer lastPwdChangedDays;
-	private Integer passwordResetTime;
-	private Integer passwordLockedTime;
+	private Integer pwrdResetTime;
+	private Integer pwrdLockedTime;
 	private String salt;
-	private String passwordHash;
+	private String pwrdHash;
 	private Integer deleted;
 	private Integer updateCount;
 	private Date updateDatetime;
 	private Integer updateUser;
-	private Integer isResetPassword;
+	private Integer isResetPwrd;
 	
 	private String securityAnswerSalt;
 	private Integer securityQuestionId1;
@@ -235,20 +235,20 @@ public class SecurityUserDto implements Serializable {
 		this.lastPwdChangedDays = lastPwdChangedDays;
 	}
 
-	public Integer getPasswordResetTime() {
-		return passwordResetTime;
+	public Integer getPwrdResetTime() {
+		return pwrdResetTime;
 	}
 
-	public void setPasswordResetTime(Integer passwordResetTime) {
-		this.passwordResetTime = passwordResetTime;
+	public void setPwrdResetTime(Integer pwrdResetTime) {
+		this.pwrdResetTime = pwrdResetTime;
 	}
 
-	public Integer getPasswordLockedTime() {
-		return passwordLockedTime;
+	public Integer getPwrdLockedTime() {
+		return pwrdLockedTime;
 	}
 
-	public void setPasswordLockedTime(Integer passwordLockedTime) {
-		this.passwordLockedTime = passwordLockedTime;
+	public void setPwrdLockedTime(Integer pwrdLockedTime) {
+		this.pwrdLockedTime = pwrdLockedTime;
 	}
 
 	public String getSalt() {
@@ -259,12 +259,12 @@ public class SecurityUserDto implements Serializable {
 		this.salt = salt;
 	}
 
-	public String getPasswordHash() {
-		return passwordHash;
+	public String getPwrdHash() {
+		return pwrdHash;
 	}
 
-	public void setPasswordHash(String passwordHash) {
-		this.passwordHash = passwordHash;
+	public void setPwrdHash(String pwrdHash) {
+		this.pwrdHash = pwrdHash;
 	}
 
 	public Integer getDeleted() {
@@ -330,13 +330,13 @@ public class SecurityUserDto implements Serializable {
 	public void setProjectName(String projectName) {
 		this.projectName = projectName;
 	}
-
-	public Integer getIsResetPassword() {
-		return isResetPassword;
+	
+	public Integer getIsResetPwrd() {
+		return isResetPwrd;
 	}
 
-	public void setIsResetPassword(Integer isResetPassword) {
-		this.isResetPassword = isResetPassword;
+	public void setIsResetPwrd(Integer isResetPwrd) {
+		this.isResetPwrd = isResetPwrd;
 	}
 
 	public String getSecurityAnswerSalt() {

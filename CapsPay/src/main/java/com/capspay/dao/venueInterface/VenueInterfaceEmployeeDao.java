@@ -10,6 +10,6 @@ public interface VenueInterfaceEmployeeDao {
 
 	List<VenueInterfaceEmployeeDto> getVenueInterfaceEmployee(Long interfaceBatchId);
 	void updateEmployeeStatus(List<Integer> employeeIds, VenueInterfaceStatusEnum status, String message, Integer updateUser);
-	List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId,List<String> ssns);
-	List<String> getExistingEorSsnList(List<String> ssns);
+	List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId,List<String> sscns);
+	List<String> getExistingEorSsnList(List<String> sscns);
 }

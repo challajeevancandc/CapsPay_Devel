@@ -32,7 +32,7 @@ public class Base64Util {
 		SimpleDateFormat formatter =new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");  
 		String date = formatter.format(d);
 		StringBuilder builder = new StringBuilder(user);
-		builder.append(COLON).append(pwd).append(ApplicationConstants.PWD_ENCRYPT_KEY).append(date);
+		builder.append(COLON).append(pwd).append(ApplicationConstants.TK_SEPERATOR).append(date);
 		return BASIC+ encode(builder.toString());
 	}
 }

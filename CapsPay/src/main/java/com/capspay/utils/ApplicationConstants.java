@@ -1,6 +1,7 @@
 package com.capspay.utils;
 
 import java.math.BigDecimal;
+import java.nio.charset.Charset;
 
 /**
  * This class is used to get Application Constants
@@ -86,7 +87,7 @@ public class ApplicationConstants {
 	public static final String CLEMP = "CL_EMP";
 	public static final String US_ZIP_REGEX = "^[0-9]{5}(?:-[0-9]{4})?$";
 	public static final String TOKEN_TIME = "TOKEN_TIME";
-	public static final String PWD_ENCRYPT_KEY="#PWD#";
+	public static final String TK_SEPERATOR="#PWD#";
 	public static final String INVALID_USER = "User not found";
 	public static final String USER_INFO = "USER_INFO";
 	public static final String SECURITY_ROLE = "Security";
@@ -119,4 +120,5 @@ public class ApplicationConstants {
 	public static final String STUDIO_PLUS_CLIENT_PREFIX_RAW="|";
 	public static final String STUDIO_PLUS_CATEGORY="CapsPay Payroll File";
 	public static final String FMS_DUPLICATE_OR_ERROR="Two units with same name can not be created in same level";
+	public static final String CRYPTO_ALGORITHM_AES = "AES";
 }

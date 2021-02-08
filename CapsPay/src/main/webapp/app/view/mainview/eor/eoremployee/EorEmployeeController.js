@@ -4064,7 +4064,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var paramsObject = {
 			eorEmployeePaymentId : formFieldValues.eorEmployeePaymentId,
 			bankAccount : formFieldValues.bankAccount,
-			ssnNumber         : formFieldValues.ssn
+			sscnNumber         : formFieldValues.ssn
 		}		
 		Ext.Ajax.request({
 			url : 'eorEmployeeController/checkDirectDepositBankAccountExistOrNot',
@@ -5268,11 +5268,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if (fields != null)
 				stateParamsFieldSet.add(fields);
-				if (me.lookupReference("stateW4Cmb").getValue() == 'MD'
-						&& paramsList[i].get('internalParamName') == 'PA_RESIDENT_EXEMPTION'
-						&& me.lookupReference("stateCombo").getValue() != 'PA') {
-					me.lookupReference('rd' + paramsList[i].get('internalParamName') + i).setReadOnly(true);
-				}
 		}
 		stateParamsFieldSet.add(me.createUpdateUser(paramsList[0], 0));
 		// perform sizing of child items
@@ -5927,6 +5922,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		for (var i = 0; i < formCount; i++ ) {
 			if (!Ext.isEmpty(me.lookupReference('eorEmployeeW4StateForm' + i))) {
 				var eorEmployeeW4StateForm = me.lookupReference('eorEmployeeW4StateForm' + i).getValues();
+				if (state == 'MD' && me.lookupReference("stateCombo").getValue() != 'PA' && eorEmployeeW4StateForm.internalParamName == 'PA_RESIDENT_EXEMPTION') {
+					eorEmployeeW4StateForm.paramValue = false;
+				}
 				eorEmployeeW4StateForm.state = state;
 				eorEmployeeW4StateForm.eorEmployeeId = eorEmployeeId;
 				eorEmployeeW4StateForm.deleted = deleted;

@@ -3,6 +3,12 @@ package com.capspay.controller.reports;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
+import java.io.UnsupportedEncodingException;
+import java.net.HttpCookie;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -158,6 +164,10 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> timeSheetReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
+		batchId = sanitizePathTraversal(batchId);
+		updateUser = sanitizePathTraversal(updateUser);
+		String str = sanitizePathTraversal(eorId.toString());
+	  	eorId =  Integer.parseInt(str);
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 
@@ -189,10 +199,11 @@ public class SubmitReportController extends ErrorHandlingController {
 	@RequestMapping(value = "/submitReportController/notesReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public Map<String, String> notesReport(String batchId, String updateUser) throws Exception {
-
 		logger.info("SubmitReportController -> notesReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
+		batchId = sanitizePathTraversal(batchId);
+		updateUser = sanitizePathTraversal(updateUser);
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 		reportId = submitReportService.getReportId("TJ_NOTES");
@@ -217,11 +228,14 @@ public class SubmitReportController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/submitReportController/checkStubReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer projectId, Integer isCheckStub, Integer userId, Integer eorId, String userName, String ssn) throws Exception {
+	public Map<String, String> checkStubReport(String checkNumber, Integer clientId, Integer projectId, Integer isCheckStub, Integer userId, Integer eorId, String userName, String sscn) throws Exception {
 		logger.info("SubmitReportController -> generateReports");
 		checkNumber = escapeHtml(checkNumber);
-		ssn = escapeHtml(ssn);
+		sscn = escapeHtml(sscn);
 		userName = escapeHtml(userName);
+		checkNumber = sanitizePathTraversal(checkNumber);
+		sscn = sanitizePathTraversal(sscn);
+		userName = sanitizePathTraversal(userName);
 		Integer reportId = 0;
 
 		reportId = submitReportService.getCheckStubReportId(projectId);
@@ -232,8 +246,8 @@ public class SubmitReportController extends ErrorHandlingController {
 		params.put("pCheckNumber_from", checkNumber.toString());
 		params.put("pCheckNumber_to", checkNumber.toString());
 		params.put("pUserId", userId + EMPTY_STRING);
-		params.put("pSSN_from", ssn);
-		params.put("pSSN_to", ssn);
+		params.put("pSSN_from", sscn);
+		params.put("pSSN_to", sscn);
 		params.put("peor", eorId + EMPTY_STRING);
 		params.put("pCheckStub", isCheckStub + EMPTY_STRING);
 		params.put("reportId", reportId + EMPTY_STRING);
@@ -254,6 +268,8 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
+		String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
+		invoiceGroupId =  Integer.parseInt(invGroupId);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
@@ -275,6 +291,8 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
 		reportName = escapeHtml(reportName);
 		invoiceNumber = escapeHtml(invoiceNumber);
+		String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
+		invoiceGroupId =  Long.parseLong(invGroupId);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
@@ -1489,6 +1507,7 @@ public class SubmitReportController extends ErrorHandlingController {
 	public @ResponseBody Map<String, String> fetchFileFromFMS(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, Integer eorEmployeeId, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> fetchFileFromFMS");
 		checkNumber = escapeHtml(checkNumber);
+		checkNumber = sanitizePathTraversal(checkNumber);
 		Map<String, String> result = new HashMap<String, String>();
 		result.put("isFMSFile", "true");
 		try {
@@ -1541,14 +1560,15 @@ public class SubmitReportController extends ErrorHandlingController {
 		this.eraseCookie(request, response);
 	}
 	
-	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
+	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) throws UnsupportedEncodingException {
 	    Cookie[] cookies = req.getCookies();
 	    if (cookies != null)
 	        for (Cookie cookie : cookies) {
 	            cookie.setValue("");
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);
-	            resp.addCookie(cookie);
+	            cookie.setSecure(true);
+	            resp.addCookie(new Cookie(URLEncoder.encode(cookie.getName(), StandardCharsets.UTF_8.toString()), URLEncoder.encode(cookie.getValue(), StandardCharsets.UTF_8.toString())));
 	        }
 	}
 	
@@ -1558,6 +1578,8 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> batchCoverSheetReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
+		batchId = sanitizePathTraversal(batchId);
+		updateUser = sanitizePathTraversal(updateUser);
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 		reportId = submitReportService.getReportId("BATCH_COVER_SHEET");

@@ -12,7 +12,11 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.sql.CallableStatement;
 import java.sql.Connection;
@@ -48,6 +52,7 @@ import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
 import org.joda.time.DateTime;
@@ -307,6 +312,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (exportDirectory == null || exportDirectory.isEmpty()) {
 			exportDirectory = environment.getProperty("FILESERVER_OUTPATH"); // "/var/tmp";
 		}
+		Path p = Paths.get(exportDirectory);
+		exportDirectory =  p.getFileName().toString();
 		File eorExportDirectory = new File(exportDirectory);
 		parameters.remove("eorExportDir");
 
@@ -338,13 +345,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			boolean useOutPath = false;
 			if (report.isChild()) {
 				if (StringUtils.isNotBlank(report.getExportDirectory())) {
-					baseDir = new File(eorExportDirectory, report.getExportDirectory());
+					baseDir = new File(eorExportDirectory.getCanonicalPath(), report.getExportDirectory());
 				}
 				else {
-					baseDir = new File(eorExportDirectory, parametersCopy.get("userName"));
+					baseDir = new File(eorExportDirectory.getCanonicalPath(), parametersCopy.get("userName"));
 				}
 			} else if (StringUtils.isNotBlank(report.getExportDirectory())) {
-				baseDir = new File(eorExportDirectory, report.getExportDirectory());
+				baseDir = new File(eorExportDirectory.getCanonicalPath(), report.getExportDirectory());
 			} else {
 				baseDir = new File(environment.getProperty("FILESERVER_OUTPATH"));
 				useOutPath = true;
@@ -1127,7 +1134,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			ReportEvent outputPdf = new ReportEvent("'" + reportName + "' output image to file");
 			reportEvents.add(outputPdf);
-			fos = new FileOutputStream(new File(baseDir, printFile));
+			fos = new FileOutputStream(new File(baseDir.getCanonicalPath(), printFile));
 			byte[] bytes = new byte[1024];
 			int bytesRead;
 			while ((bytesRead = bis.read(bytes)) != -1) {
@@ -1453,8 +1460,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
 				auditRow.setFileExt("jprint");
 			}
-			
 			inputFilename = auditRow.getFileName() + ApplicationConstants.STR_PERIOD + auditRow.getFileExt();
+			
 			logger.info("inputFilename ::  " + inputFilename);
 			// Streams the export directly to the client.
 
@@ -1519,12 +1526,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,  HttpServletResponse response) {
+		reportName = StringEscapeUtils.escapeHtml(reportName);
 		logger.info("Entry into displayReportNew " , reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
 		String inputFilename = null;
-		
 		try {
 			if (auditReportId != null) {
 				auditRow = submitReportDao.getAuditRowById(auditReportId);
@@ -1533,8 +1540,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
 				auditRow.setFileExt("jprint");
 			}
-			
 			inputFilename = auditRow.getFileName() + ApplicationConstants.STR_PERIOD + auditRow.getFileExt();
+			
 			logger.info("inputFilename ::  " + inputFilename);
 			// Streams the export directly to the client.
 
@@ -1545,7 +1552,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
 					response.setContentType("application/pdf");
-					response.setHeader("Content-Disposition", "inline; filename=\"" + reportName + ".pdf\"");
+					
+					response.setHeader("Content-Disposition", "inline; filename=\"" + URLEncoder.encode(reportName, StandardCharsets.UTF_8.toString()) + ".pdf\"");
 				} else {
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
@@ -1569,7 +1577,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						contentDisposition = "attachment";
 						response.setContentType("text/plain");
 					}
-					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + reportName + ApplicationConstants.STR_PERIOD + fileExt + "\"");
+					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + URLEncoder.encode(reportName, StandardCharsets.UTF_8.toString()) + ApplicationConstants.STR_PERIOD + fileExt + "\"");
 				} else {
 					// File not found
 					response.setContentType("application/text");
@@ -2537,7 +2545,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			pointZeroFile = new File(filePath, fileName);
 			List<PointZeroDto> pointZeroDtoList = submitReportDao.getPointZeroData(batchId);
 			if (pointZeroDtoList != null) {
-				FileOutputStream outputStream = new FileOutputStream(pointZeroFile);
+				FileOutputStream outputStream = new FileOutputStream(pointZeroFile.getCanonicalPath());
 				for (PointZeroDto pointZeroDto : pointZeroDtoList) {
 					String line = "\"" + pointZeroDto.getAicpCode() + "\",\"" + pointZeroDto.getEmployeeName() + "\",\"" + pointZeroDto.getPo() + "\",\"" + pointZeroDto.getPAndW() + "\"," + pointZeroDto.getOtBasedOnHrs() + "," + pointZeroDto.getNumDays() + "," + pointZeroDto.getDailyRate() + "," + pointZeroDto.getOt150Hrs() + "," + pointZeroDto.getOt200Hrs() + "," + pointZeroDto.getOt300Hrs() + "," + pointZeroDto.getMiscTax() + "," + pointZeroDto.getMiscNonTax() + "\n";
 					outputStream.write(line.getBytes());
@@ -2909,8 +2917,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
 					try {
 						File dir = null;
+						userName =  sanitizePathTraversal(userName);
+						String invoice = sanitizePathTraversal(invoiceList.get(0));
+						String clientAuditReportFileName = sanitizePathTraversal(clientAuditReportFile.getName());
+						String clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
 						if (job.getEorId() == 1) {
-							dir = new File("/mnt/capswin/caps/" + userName);
+							dir = new File("/mnt/capswin/caps/" + userName);	
 						} else {
 							dir = new File("/mnt/capswin/pai/" + userName);
 						}
@@ -2919,17 +2931,17 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						
 						if(isPreInvoice != null && isPreInvoice) {
-							Files.copy(reportFile.toPath(),  (new File(dir.toPath() + "/" + reportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(reportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + reportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						} else {
-							Files.copy(reportFile.toPath(),  (new File(dir.toPath() + "/" + invoiceList.get(0) + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(reportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + invoice + ".pdf")).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
 						
 						if (clientAuditReportFile != null && clientAuditReportFile.canRead()) {
-							Files.copy(clientAuditReportFile.toPath(),  (new File(dir.toPath() + "/" + clientAuditReportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(clientAuditReportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + clientAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
 						
 						if (clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
-							Files.copy(clientBatchEntryAuditReportFile.toPath(),  (new File(dir.toPath() + "/" + clientBatchEntryAuditReportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
+							Files.copy(clientBatchEntryAuditReportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + clientBatchEntryAuditReportFileName)).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						}
 						
 					} catch (IOException e) {
@@ -3264,6 +3276,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					preInvoiceAudit.getClientBatchEntryRpName(),preInvoiceAudit.getUserId());
 		}
 		
+	}
+	
+	public String sanitizePathTraversal(String filename) {
+	  	Path p = Paths.get(filename);
+	  	return p.getFileName().toString();
 	}
 	
 }

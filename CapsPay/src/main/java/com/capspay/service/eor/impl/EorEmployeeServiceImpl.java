@@ -90,13 +90,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	EmailService emailService;
 
 	@Override
-	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String ssn, String lastName,
+	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
 			Integer employeeId, String phone, String corporation, String corporationFedId, String firstName,
 			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter)
 			throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmpolyeeSearchList");
 		try {
-			return eorEmployeeDao.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone,
+			return eorEmployeeDao.getEorEmpolyeeSearchList(eorId, searchType, sscn, lastName, employeeId, phone,
 					corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection,
 					filter);
 		} catch (Exception e) {
@@ -134,10 +134,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception {
+	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeExternalSearch");
 		try {
-			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SSN);
+			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SSCN);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -519,7 +519,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					} else {
 						eorEmployeePermanentAddress.setpEorEmployeeAddressId(null);
 						eorEmployeePermanentAddress = this.eorEmployeeDao.saveOrUpdateEorEmployeePermanentAddress(eorEmployeePermanentAddress);
-					}					
+					}
+					
+					//Update PA_RESIDENT_EXEMPTION param value default to false for MD State w4 when Res state is not PA
+					if (eorEmployeePermanentAddress.getpState() != null && !eorEmployeePermanentAddress.getpState().equals("PA")) {
+						this.eorEmployeeDao.updateMaryandStateW4Param(eorEmployeeDataDto.getEorEmployeeId(), eorEmployeeDataDto.getUpdateUser());
+					}
+					
 					BeanUtils.copyProperties(eorEmployeePermanentAddress, eorEmployeeDataDto);
 
 				}
@@ -1064,12 +1070,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	@Override
 	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount,
-			String ssnNumber) throws Exception {
+			String sscnNumber) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeGarnishmentListByEorEmployeeId");
 		try {
-			String ssn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, ssnNumber);
-			if (!StringUtils.isEmpty(ssn)) {
-				return "Bank Account is already used with another SSN " + ssn ;
+			String sscn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, sscnNumber);
+			if (!StringUtils.isEmpty(sscn)) {
+				return "Bank Account is already used with another SSN " + sscn ;
 			}
 			return null;
 		} catch (Exception e) {
@@ -1344,13 +1350,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) {
 		logger.info("EorEmployeeServiceImpl -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = firstName != null ? firstName + "%" : "%";
 			lastName = lastName != null ? lastName + "%" : "%";
-			ssn = ssn != null ? ssn + "%" : "%";
-			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, ssn, eorId);
+			sscn = sscn != null ? sscn + "%" : "%";
+			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

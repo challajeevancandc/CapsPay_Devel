@@ -66,16 +66,16 @@ public class OneDaySagTimecardController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/oneDaySagTimecardController/getTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
 	public @ResponseBody
-	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
+	OneDaySagHeaderDto getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType, Integer isInternalUser) throws Exception {
 		logger.info("OneDaySagTimecardController -> getTimecardDefaultsSettingBySsn");
-		ssn = escapeHtml(ssn);
+		sscn = escapeHtml(sscn);
 		timecardType = escapeHtml(timecardType);
 		OneDaySagHeaderDto oneDaySagHeaderDto = new OneDaySagHeaderDto();
 		List<TCWorkStatusComboDto> workStatusComboDtoList = new ArrayList<TCWorkStatusComboDto>();
 		List<UnionComboDto> unionComboDtoList = new ArrayList<UnionComboDto>();
 		List<TimecardOccupationComboDto> occupationList = new ArrayList<TimecardOccupationComboDto>();
 		try {
-			oneDaySagHeaderDto = this.oneDaySagTimecardService.getTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId, timecardType);
+			oneDaySagHeaderDto = this.oneDaySagTimecardService.getTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, sscn, eorEmployeeId, timecardHeaderId, timecardType);
 			workStatusComboDtoList = workStatusService.getWorkStatusComboListByUnionId(oneDaySagHeaderDto.getContractType(), EMPTY_STRING, isInternalUser);
 			oneDaySagHeaderDto.setWorkStatusList(workStatusComboDtoList);
 			unionComboDtoList = this.unionService.getUnionLocalComboListForTimecard(clientId, projectId, oneDaySagHeaderDto.getLocationId(), oneDaySagHeaderDto.getContractType(), 0);

@@ -15,7 +15,7 @@ import com.capspay.model.timecard.TimecardOtherPay;
 
 public interface OneDaySagTimecardDao {
 	
-	List<OneDaySagHeaderDto> getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId);
+	List<OneDaySagHeaderDto> getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId);
 
 	OneDaySagHeaderDto getTimecardHeaderDetail(Long timecardHeaderId);
 	

@@ -19,7 +19,7 @@ Ext.define('CapsPay.model.client.EorClientEmployee', {
 		name : 'firstName',
 		type : 'string'
 	}, {
-		name : 'ssn',
+		name : 'sscn',
 		type : 'string'
 	}, {
 		name : 'employeeType',
