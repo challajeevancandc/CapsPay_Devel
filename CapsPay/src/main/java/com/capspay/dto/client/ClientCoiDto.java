@@ -24,6 +24,9 @@ public class ClientCoiDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private String wCompExpirationStartDate;
+	private String wCompExpirationEndDate;
+	private Integer isWCompExpiration;
 
 	public Integer getClientCoiId() {
 		return clientCoiId;
@@ -159,6 +162,30 @@ public class ClientCoiDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getwCompExpirationStartDate() {
+		return wCompExpirationStartDate;
+	}
+
+	public void setwCompExpirationStartDate(String wCompExpirationStartDate) {
+		this.wCompExpirationStartDate = wCompExpirationStartDate;
+	}
+
+	public String getwCompExpirationEndDate() {
+		return wCompExpirationEndDate;
+	}
+
+	public void setwCompExpirationEndDate(String wCompExpirationEndDate) {
+		this.wCompExpirationEndDate = wCompExpirationEndDate;
+	}
+
+	public Integer getIsWCompExpiration() {
+		return isWCompExpiration;
+	}
+
+	public void setIsWCompExpiration(Integer isWCompExpiration) {
+		this.isWCompExpiration = isWCompExpiration;
 	}
 
 }

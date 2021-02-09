@@ -62,5 +62,14 @@ Ext.define('CapsPay.model.client.ClientCOI', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'wCompExpirationStartDate',
+		type : 'string'
+	}, {
+		name : 'wCompExpirationEndDate',
+		type : 'string'
+	}, {
+		name : 'isWCompExpiration',
+		type : 'int'
 	}]
 });
