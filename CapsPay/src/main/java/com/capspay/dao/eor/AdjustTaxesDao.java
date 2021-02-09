@@ -28,7 +28,7 @@ public interface AdjustTaxesDao {
     
     public Integer updateRecoupOffsettingDeduction(EorNetRecoupDto eorNetRecoupDto);
     
-    public boolean insertRecoupAndOffsettingDeductions(Long invoiceGroupId, Integer updateUser, Long eorEmployeeId, String ssn, String payee, Long timecardHeaderId, Long paySheetId, String recoupAmount);
+    public boolean insertRecoupAndOffsettingDeductions(Long invoiceGroupId, Integer updateUser, Long eorEmployeeId, String sscn, String payee, Long timecardHeaderId, Long paySheetId, String recoupAmount);
     
     public List<PaymentDto> getPaymentForPaySheet(Long paySheetId);
     

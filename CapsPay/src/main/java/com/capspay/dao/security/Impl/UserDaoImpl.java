@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.login.PasswordHistoryDto;
 import com.capspay.dto.security.ClientUserEmailDto;
+import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
@@ -159,4 +160,26 @@ public class UserDaoImpl implements UserDao {
 		logger.info("UserDaoImpl -> checkUserAdmin");
 		return sessionTemplate.selectOne("userSqlMap.checkUserAdmin", userId);
 	}
+	
+	@Override
+	public void savePasswordDetails(CryptoAESDetailsVO cryptoAESDetailsVO) throws Exception {
+		logger.info("UserDaoImpl -> savePasswordDetails");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("keyValue", cryptoAESDetailsVO.getKeyValue());
+		params.put("keySalt", cryptoAESDetailsVO.getKeySalt());
+		params.put("userId", cryptoAESDetailsVO.getSysSecurityuserId());
+		sessionTemplate.insert("userSqlMap.savePasswordDetails", params);
+	}
+	
+	@Override
+	public CryptoAESDetailsVO getPwdDetils(String keyValue) {
+		return sessionTemplate.selectOne("userSqlMap.getPwdDetils", keyValue);
+	}
+
+	@Override
+	public void deleteSysUserCryptoDetils(Integer userId) {
+		sessionTemplate.update("userSqlMap.deleteSysUserCryptoDetils", userId);
+	}
+	
+	
 }

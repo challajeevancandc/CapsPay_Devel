@@ -36,7 +36,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<CrewTimecardHeaderDto> getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) {
+	public List<CrewTimecardHeaderDto> getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId) {
 		logger.info("CrewTimecardDaoImpl -> getCrewTimecardDefaultsSettingBySsn");
 		List<CrewTimecardHeaderDto> crewTimecardList = new ArrayList<CrewTimecardHeaderDto>();
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -44,7 +44,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("batchId", batchId);
-		params.put("ssn", ssn);
+		params.put("ssn", sscn);
 		if (eorEmployeeId == null) {
 			params.put("eorEmployeeId", 0);
 		} else {

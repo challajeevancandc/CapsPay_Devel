@@ -25,7 +25,7 @@ public class ARACHDebitDaoImpl implements ARACHDebitDao {
 	@Override
 	public List<ARACHDebitsDto> getARACHDebitInvoiceList(Integer clientId, Integer projectId, String invoiceGroupFrom,
 			String invoiceGroupTo, String invoiceNumberFrom, String invoiceNumberTo, String invoiceDateFrom,
-			String invoiceDateTo, String paymentDueDateFrom, String paymentDueDateTo, String creditTerms,
+			String invoiceDateTo, String paymentDueDateFrom, String paymentDueDateTo, String crTerms,
 			Integer isPaymentOnHold, Integer isACHDebitSpecialRequirements, Integer eorId, Long userId) {
 		logger.info("AdjustTaxesDaoImpl -> getAdjustEorTaxList");
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -60,7 +60,7 @@ public class ARACHDebitDaoImpl implements ARACHDebitDao {
 			params.put("paymentDueDateTo", paymentDueDateTo);
 		}
 		
-		params.put("creditTerms", creditTerms);
+		params.put("creditTerms", crTerms);
 		params.put("isPaymentOnHold", isPaymentOnHold);
 		params.put("isACHDebitSpecialRequirements", isACHDebitSpecialRequirements);
 		params.put("eorId", eorId);

@@ -8,13 +8,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.security.InvalidParameterException;
+import java.security.SecureRandom;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Random;
 
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
@@ -105,7 +105,7 @@ public class ReportUtil {
 	public static DateTimeFormatter uniqueTime = DateTimeFormat.forPattern("yyyy-MM-dd_HH-mm-ss");
 
 	public static String getUniqueFilename(String name) {
-		name = FilenameUtils.getBaseName(name) + "_" + uniqueTime.print(new DateTime()) + "_" + new Random().nextInt(1000);
+		name = FilenameUtils.getBaseName(name) + "_" + uniqueTime.print(new DateTime()) + "_" + new SecureRandom().nextInt(1000);
 		return name;
 	}
 

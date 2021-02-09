@@ -594,7 +594,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'isTaxIncentiveProject',
 			minWidth : 100,
 			hidden : true
-		},],
+		}],
 		bind : {
 			store : '{projectsList}'
 		},

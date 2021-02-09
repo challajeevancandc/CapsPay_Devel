@@ -64,16 +64,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecardCon
     		Helper.showMessage('Error', "You cannot enter clone the timecard without SSN", null, Ext.MessageBox.ALERT);
     	} else {
 	    	var ssnList = [];
-	    	var ssn = "";
+	    	var sscn = "";
 	    	for (var i = 0; i < cloneTimecardStore.getCount(); i++) {
 	    		ssnList[i] = cloneTimecardStore.getData().getAt(i).get('ssn');
-	    		if (ssn.length > 0)
-	    			ssn += ', ';
-	    		ssn += cloneTimecardStore.getData().getAt(i).get('ssn');
+	    		if (sscn.length > 0)
+	    			sscn += ', ';
+	    		sscn += cloneTimecardStore.getData().getAt(i).get('ssn');
 	    	}
 	    	var paramsObject = {
 	    			eorId : Helper.getEorId(),
-	    			ssn : ssn
+	    			sscn : sscn
 			};
 	    	Helper.showProgressWin("Validating the SSNs, please wait...", "Loading..");
 	    	me.sendAjaxRequestForSSNCloneTimecardSearch('timecardController/ssnCloneTimecardSearch', paramsObject);

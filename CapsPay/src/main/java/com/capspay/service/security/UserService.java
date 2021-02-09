@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.dto.eor.SaveSecurableaAPIDTO;
+import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
 
 public interface UserService {
@@ -42,6 +43,8 @@ public interface UserService {
 	void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception;
 
 	UserDto getUserByUserName(String userId);
+
+	CryptoAESDetailsVO getPwdDetils(String keyValue);
 
 	
 }

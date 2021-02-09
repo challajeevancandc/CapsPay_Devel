@@ -1741,7 +1741,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				'clientId' : Helper.getCurrentClientData().clientId,
 				'projectId' : Helper.getCurrentProjectData().projectId,
 				'batchId' : Helper.getBatchId(),
-				'ssn' : selectedRecord.get('ssn'),
+				'sscn' : selectedRecord.get('ssn'),
 				'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
 				'timecardHeaderId' : null,
 				'timecardType' : Helper.getTimecardType(),
