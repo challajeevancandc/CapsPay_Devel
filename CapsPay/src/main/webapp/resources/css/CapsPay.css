@@ -1075,6 +1075,9 @@ input[role=combobox] + div.saki-gms-clear {
 .bw-grid-worklist-cp .x-grid-cell {
 	color:red;
 }
+.bw-grid-worklist-purple-cp .x-grid-cell {
+	color:purple;
+}
 
 .custom-fieldset .x-component, .x-container {
     position: static;

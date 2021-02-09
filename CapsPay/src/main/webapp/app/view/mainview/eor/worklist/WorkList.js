@@ -547,6 +547,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 		viewConfig : {
 			// based upon Due date change the row color of grid row
 			getRowClass : function(record, rowIndex, rowParams, store) {
+				
+				if(record.get('batchStatus') != null && record.get('batchStatus') == "Submitted"){
+                	return 'bw-grid-worklist-purple-cp';
+                }
 				if (record.get('dueDate') != null
 						&& record.get('dueDate') < Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat())) {
 					return 'bw-grid-worklist-cp';
