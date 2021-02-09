@@ -730,13 +730,21 @@ Ext.define('CapsPay.Application', {
         	if (response.status == 440) {
         		message = 'Your session is expired/timeout. Please login again.';
    			} else if (response.status == 0) {
-   				message = 'Server is not available. Please login after sometime.';
+   				if(response.timedout && response.timedout == true){
+   					response.status = 408;
+   					message = 'Request Timeout';
+   				} else {
+   					message = 'Server is not available. Please login after sometime.';
+   				}
    			} else if (response.status == 401) {
    				message = 'Unauthorized access.';
    			} else if (response.status == 400) {
    				message = "Invalid operation. Please contact capspay system support.";
    			} else if (response.status == 500) {
    				message = "Internal server error";
+   			} else if (response.status == 503 || response.status == 504 || response.status == 408) {
+   				response.status = 408;
+   				message = "Request Timeout";
    			}
         	
         	// show message if any thing happend wrong
@@ -748,7 +756,8 @@ Ext.define('CapsPay.Application', {
 	    			icon : Ext.Msg.Error,
 	    			fn : function(btn) {
 	    				console.log(response.status);
-	    				if (response.status != 400 && response.status != 500 && response.status != 401) {
+	    				if (response.status != 400 && response.status != 500 && response.status != 401
+	    						&& response.status != 408) {
 		    				var mainView = Ext.ComponentQuery.query('app-main')[0];
 		    				if (mainView) {
 		    					mainView.destroy();
