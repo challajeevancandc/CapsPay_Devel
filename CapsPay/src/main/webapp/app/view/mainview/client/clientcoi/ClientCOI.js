@@ -75,6 +75,16 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOI', {
 			minWidth : 200,
 			dataIndex : 'umbrellaExpirationEndDate',
 			filterField : true
+		}, {
+			text : 'WComp Expiration Start Date',
+			minWidth : 200,
+			dataIndex : 'wCompExpirationStartDate',
+			filterField : true
+		}, {
+			text : 'WComp Expiration End Date',
+			minWidth : 200,
+			dataIndex : 'wCompExpirationEndDate',
+			filterField : true
 		}],
 		region : 'center',
 		flex : 1,

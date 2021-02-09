@@ -52,6 +52,8 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIController', {
 		var autoExpirationEndDateField = me.lookupReference('autoExpirationEndDateField').getValue();
 		var umbrellaExpirationStartDateField = me.lookupReference('umbrellaExpirationStartDateField').getValue();
 		var umbrellaExpirationEndDateField = me.lookupReference('umbrellaExpirationEndDateField').getValue();
+		var wCompExpirationStartDateField = me.lookupReference('wCompExpirationStartDateField').getValue();
+		var wCompExpirationEndDateField = me.lookupReference('wCompExpirationEndDateField').getValue();
 		
 		if (!Ext.isEmpty(glExpirationStartDateField) && !Ext.isEmpty(glExpirationEndDateField)) {
 			if (glExpirationStartDateField > glExpirationEndDateField) {
@@ -69,6 +71,13 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIController', {
 		if (!Ext.isEmpty(umbrellaExpirationStartDateField) && !Ext.isEmpty(umbrellaExpirationEndDateField)) {
 			if (umbrellaExpirationStartDateField > umbrellaExpirationEndDateField) {
 				Helper.showMessage('Error', 'Umbrella Expiration Start Date should be before End Date', null, Ext.MessageBox.ERROR);
+				return false;
+			}
+		}
+		
+		if (!Ext.isEmpty(wCompExpirationStartDateField) && !Ext.isEmpty(wCompExpirationEndDateField)) {
+			if (wCompExpirationStartDateField > wCompExpirationEndDateField) {
+				Helper.showMessage('Error', 'WComp Expiration Start Date should be before End Date', null, Ext.MessageBox.ERROR);
 				return false;
 			}
 		}

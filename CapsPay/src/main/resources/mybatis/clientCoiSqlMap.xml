@@ -19,7 +19,10 @@
 		        cc.updated_on AS updateDatetime,
 		        cc.update_count AS updateCount,
 		        cc.updated_by AS updateUser,
-		        sys.user_id AS userId
+		        sys.user_id AS userId,
+		        cc.wcomp_expiration_start_date AS wCompExpirationStartDate,
+		        cc.wcomp_expiration_end_date AS wCompExpirationEndDate,
+		        cc.is_wcomp_expiration AS isWCompExpiration
 		FROM    capspay.Cl_Client_Coi cc
 		        INNER JOIN CapsPay.Sys_Security_User sys ON sys.security_user_id = cc.updated_by
 		                                                    AND sys.is_deleted = 0

@@ -15,7 +15,10 @@ CREATE TABLE [CapsPay].[Cl_Client_Coi]
 [Umbrella_Expiration_Start_Date] [date] NULL,
 [Is_GL_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_GL_Expiration] DEFAULT ((0)),
 [Is_Auto_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_Auto_Expiration] DEFAULT ((0)),
-[Is_Umbrella_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_Umbrella_Expiration] DEFAULT ((0))
+[Is_Umbrella_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_Umbrella_Expiration] DEFAULT ((0)),
+[WComp_Expiration_Start_Date] [date] NULL,
+[WComp_Expiration_End_Date] [date] NULL,
+[Is_WComp_Expiration] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Coi_Is_WComp_Expiration] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coi] ADD CONSTRAINT [PK_Cl_Client_Coi] PRIMARY KEY CLUSTERED  ([Client_Coi_Id]) ON [PRIMARY]

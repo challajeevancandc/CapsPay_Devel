@@ -65,6 +65,15 @@ public class ClientCoi implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "WComp_Expiration_Start_Date")
+	private String wCompExpirationStartDate;
+	
+	@Column(name = "WComp_Expiration_End_Date")
+	private String wCompExpirationEndDate;
+	
+	@Column(name = "Is_WComp_Expiration")
+	private Integer isWCompExpiration;
 
 	public Integer getClientCoiId() {
 		return clientCoiId;
@@ -192,6 +201,30 @@ public class ClientCoi implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getwCompExpirationStartDate() {
+		return wCompExpirationStartDate;
+	}
+
+	public void setwCompExpirationStartDate(String wCompExpirationStartDate) {
+		this.wCompExpirationStartDate = wCompExpirationStartDate;
+	}
+
+	public String getwCompExpirationEndDate() {
+		return wCompExpirationEndDate;
+	}
+
+	public void setwCompExpirationEndDate(String wCompExpirationEndDate) {
+		this.wCompExpirationEndDate = wCompExpirationEndDate;
+	}
+
+	public Integer getIsWCompExpiration() {
+		return isWCompExpiration;
+	}
+
+	public void setIsWCompExpiration(Integer isWCompExpiration) {
+		this.isWCompExpiration = isWCompExpiration;
 	}
 
 }

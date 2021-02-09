@@ -124,6 +124,31 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 					format : Helper.getDefaultDateFormat(),
 					name : 'umbrellaExpirationEndDate'
 				}]
+			}, {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox'
+				},
+				defaults : {
+					xtype : 'datefield',
+					labelSeparator : '',
+					margin : '0 0 0 10'
+				},
+				items : [{
+					xtype : 'displayfield',
+					labelWidth : 140,
+					fieldLabel : 'WComp Expiration Date'
+				}, {
+					reference : 'wCompExpirationStartDateField',
+					width : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'wCompExpirationStartDate'
+				}, {
+					reference : 'wCompExpirationEndDateField',
+					width : 100,
+					format : Helper.getDefaultDateFormat(),
+					name : 'wCompExpirationEndDate'
+				}]
 			}]
 		}, {
 			xtype : 'fieldcontainer',
@@ -153,6 +178,11 @@ Ext.define('CapsPay.view.mainview.client.clientcoi.ClientCOIForm',{
 				margin : '5 0 0 0',
 				width : 200,
 				name : 'isUmbrellaExpiration'
+			}, {
+				fieldLabel : 'Validate WComp Expiration',
+				margin : '10 0 0 0',
+				width : 200,
+				name : 'isWCompExpiration'
 			}]
 		}]
 	}, {
