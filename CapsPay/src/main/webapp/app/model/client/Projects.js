@@ -340,5 +340,8 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'ccProjectNumber',
 		type : 'string'
+	}, {
+		name : 'isExcludeFromWCompValidation',
+		type : 'int'
 	}]
 });

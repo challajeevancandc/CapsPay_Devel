@@ -153,6 +153,7 @@ public class ProjectDto implements Serializable {
 	private Integer prevContractTypeId;
 	private Boolean isAdmin;
 	private Integer isTaxIncentiveProject;
+	private Integer isExcludeFromWCompValidation;
 
 	private Integer projectOrgId;
 
@@ -1210,6 +1211,14 @@ public class ProjectDto implements Serializable {
 
 	public void setIsTaxIncentiveProject(Integer isTaxIncentiveProject) {
 		this.isTaxIncentiveProject = isTaxIncentiveProject;
+	}
+
+	public Integer getIsExcludeFromWCompValidation() {
+		return isExcludeFromWCompValidation;
+	}
+
+	public void setIsExcludeFromWCompValidation(Integer isExcludeFromWCompValidation) {
+		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
 	
 }

@@ -75,7 +75,8 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Pay_Frequency] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Extras_Project_Type_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Extras_Project_Type_Id] DEFAULT (NULL),
 [Project_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Project_Org_Id] DEFAULT (NULL),
-[Is_Tax_Incentive_Project] [bit] NULL CONSTRAINT [DF_Cl_Project_Is_Tax_Incentive_Project] DEFAULT ((0))
+[Is_Tax_Incentive_Project] [bit] NULL CONSTRAINT [DF_Cl_Project_Is_Tax_Incentive_Project] DEFAULT ((0)),
+[Is_Exclude_From_WComp_Validation] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Exclude_From_WComp_Validation] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON

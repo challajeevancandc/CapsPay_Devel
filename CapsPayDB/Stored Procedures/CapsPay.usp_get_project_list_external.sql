@@ -178,6 +178,7 @@ AS
                       Proj.garnishment_work_week AS Garnishmentworkweek,
 					  Proj.is_allow_special_character_tk_values AS isAllowSpecialCharacterTKValues,
 					  proj.CC_Project AS ccProjectNumber,
+					  proj.Is_Exclude_From_WComp_Validation AS isExcludeFromWCompValidation,
                       NULL AS Offsetrecordcount,
                       '01-details' AS Detail_type
       INTO            #project_list
@@ -556,6 +557,7 @@ SELECT DISTINCT projectLocationId1
              0 AS Garnishmentworkweek,
 			 0 AS isAllowSpecialCharacterTKValues,
 			 '' AS ccProjectNumber,
+			 0 AS isExcludeFromWCompValidation,
              COUNT(DISTINCT projectid) AS Offsetrecordcount,
              '02-Totals' AS Detail_type,
 		   0 AS isPL1InUse,

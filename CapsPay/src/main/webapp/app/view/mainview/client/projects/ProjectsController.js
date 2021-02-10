@@ -59,6 +59,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				turnOffPMLogonBtn.show();
 				turnOffPMLogonBtn.disable();
 			}
+			me.lookupReference('isExcludeFromWCompValidation').hide();
 		} else {
 			me.lookupReference('cmbGarnishmentWorkWeek').show();
 			me.lookupReference('txtCreditTerms').show();
@@ -71,6 +72,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			if (turnOffPMLogonBtn != undefined) {
 				turnOffPMLogonBtn.hide();
 			}
+			me.lookupReference('isExcludeFromWCompValidation').show();
 		}
 		if (!Permission.isUserAuthorized('ClProject_ProductLine', null)) {
 			me.lookupReference('productLineCmb').disable();
