@@ -190,7 +190,8 @@ AS
                                   tcg.pay_type_id,
                                   tcg.is_taxable,
                                   tcg.is_compable,
-                                  tcg.is_feesable
+                                  tcg.is_feesable,
+								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ( NOLOCK ) ON tcd.timecard_header_id = tch.timecard_header_id
                                                                             AND tcd.is_deleted = 0
@@ -199,7 +200,9 @@ AS
                                                                               AND tcg.is_deleted = 0
                        INNER JOIN Capspay.Pa_Batch pb ( NOLOCK ) ON pb.batch_id = tch.batch_id
                                                                     AND pb.is_deleted = 0
-                       INNER JOIN Capspay.Pr_Invoice inv ( NOLOCK ) ON inv.invoice_id = pb.invoice_id
+                       INNER JOIN CapsPay.Cl_Project proj ( NOLOCK ) ON proj.Project_Id = pb.Project_Id
+															AND proj.Is_Deleted = 0
+					   INNER JOIN Capspay.Pr_Invoice inv ( NOLOCK ) ON inv.invoice_id = pb.invoice_id
                                                                        AND inv.is_deleted = 0
                        WHERE      tch.is_deleted = 0
                                   AND inv.invoice_group_id = @P_Invoice_Group_Id
@@ -218,7 +221,8 @@ AS
                                   tcg.pay_type_id,
                                   tcg.is_taxable,
                                   tcg.is_compable,
-                                  tcg.is_feesable
+                                  tcg.is_feesable,
+								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                               AND tcg.is_deleted = 0
@@ -248,13 +252,16 @@ AS
                                   tce.pay_type_id,
                                   tce.is_taxable,
                                   tce.is_compable AS is_compable,
-                                  tce.is_feesable AS is_feesable
+                                  tce.is_feesable AS is_feesable,
+								  ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                        FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                        INNER JOIN Capspay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                        AND tce.is_deleted = 0
                        INNER JOIN Capspay.Pa_Batch pb ( NOLOCK ) ON pb.batch_id = tch.batch_id
                                                                     AND pb.is_deleted = 0
-                       INNER JOIN Capspay.Pr_Invoice inv ( NOLOCK ) ON inv.invoice_id = pb.invoice_id
+                       INNER JOIN CapsPay.Cl_Project proj ( NOLOCK ) ON proj.Project_Id = pb.Project_Id
+															AND proj.Is_Deleted = 0
+					   INNER JOIN Capspay.Pr_Invoice inv ( NOLOCK ) ON inv.invoice_id = pb.invoice_id
                                                                        AND inv.is_deleted = 0
                        WHERE      tch.is_deleted = 0
                                   AND isnull(tch.timecard_type_id, 0) != 5
@@ -274,7 +281,8 @@ AS
                                    tco.pay_type_id,
                                    is_taxable AS is_taxable,
                                    is_compable AS is_compable,
-                                   is_feesable AS is_feesable
+                                   is_feesable AS is_feesable,
+								   ISNULL(proj.Is_Exclude_From_WComp_Validation, 0) AS isExcludeFromWCompValidation
                         FROM       Capspay.Tc_Timecard_Header tch ( NOLOCK )
                         INNER JOIN Capspay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                           AND tco.is_deleted = 0
@@ -348,7 +356,8 @@ AS
                                COALESCE(Emp_addr.state, sui_state.sui_state, tcg.work_state)
                            END AS Work_state,
                            Tch.timecard_header_id,
-                           SUM(Tcg.pay_amount) AS Gross_amount
+                           SUM(Tcg.pay_amount) AS Gross_amount,
+						   tcg.isExcludeFromWCompValidation
                 INTO       #tmp_employee_gross
                 FROM       Capspay.Ps_Pay_Sheet ps
                 INNER JOIN Capspay.Tc_Timecard_Header tch ON Tch.pay_sheet_id = Ps.pay_sheet_id
@@ -389,6 +398,7 @@ AS
                 GROUP      BY
                   Ps.eor_employee_id,
                   Tch.timecard_header_id,
+				  tcg.isExcludeFromWCompValidation,
                   CASE
                     WHEN Ig.eor_id = 1
                          AND Loc.country = 'US' THEN
@@ -459,7 +469,8 @@ AS
                                                          AND T2.work_state = T1.work_state
                 WHERE      Emp.is_deleted = 0
                            AND T2.work_state IS NULL
-                           AND @V_Reissue_Batch = 0;
+                           AND @V_Reissue_Batch = 0
+						   AND t1.isExcludeFromWCompValidation = 0;
 
                 SELECT @V_Missing_Workers_Comp_Tc_Count = @@ROWCOUNT;
 

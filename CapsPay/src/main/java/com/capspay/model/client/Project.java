@@ -250,6 +250,9 @@ public class Project implements Serializable {
 	@Column(name = "Is_Tax_Incentive_Project")
 	private Integer isTaxIncentiveProject;
 	
+	@Column(name = "Is_Exclude_From_WComp_Validation")
+	private Integer isExcludeFromWCompValidation;
+	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
 	}
@@ -865,5 +868,13 @@ public class Project implements Serializable {
 
 	public void setIsTaxIncentiveProject(Integer isTaxIncentiveProject) {
 		this.isTaxIncentiveProject = isTaxIncentiveProject;
+	}
+
+	public Integer getIsExcludeFromWCompValidation() {
+		return isExcludeFromWCompValidation;
+	}
+
+	public void setIsExcludeFromWCompValidation(Integer isExcludeFromWCompValidation) {
+		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
 }

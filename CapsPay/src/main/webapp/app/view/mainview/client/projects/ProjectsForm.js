@@ -1043,7 +1043,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				name : 'isActive'
 			}]
 		}, {
-
 			xtype : 'fieldcontainer',
 			anchor : '100%',
 			layout : 'hbox',
@@ -1095,19 +1094,43 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				name : 'isAllowSpecialCharacterTKValues'
 			}]
 		}, {
-			xtype : 'combo',
-			selectOnFocus : true,
-			fieldLabel : 'Pay Frequency',
-			labelWidth : 140,
-			maxWidth : 250,
-			valueField : 'payFrequencyId',
-			displayField : 'payFrequencyValue',
-			queryMode : 'local',
-			allowBlank : true,
-			bind : {
-				store : '{payFrequencyList}'
-			},
-			name : 'payFrequency'
+			xtype : 'fieldcontainer',
+			anchor : '100%',
+			layout : 'hbox',
+			items : [{
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Pay Frequency',
+				labelWidth : 140,
+				maxWidth : 250,
+				valueField : 'payFrequencyId',
+				displayField : 'payFrequencyValue',
+				queryMode : 'local',
+				allowBlank : true,
+				bind : {
+					store : '{payFrequencyList}'
+				},
+				name : 'payFrequency'
+			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'blank',
+				width : '20%',
+				maxWidth : 300,
+				margin : '0 0 0 10',
+				cls : 'displayfieldCls',
+				labelStyle : 'visibility:hidden;'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Exclude from WComp Validation',
+				labelWidth : 280,
+				maxWidth : 220,
+				inputValue : 1,
+				uncheckedValue : 0,
+				width : '20%',
+				margin : '0 0 0 10',
+				reference : 'isExcludeFromWCompValidation',
+				name : 'isExcludeFromWCompValidation'
+			}]
 		}, {
 			xtype : 'container',
 			layout : 'hbox',
