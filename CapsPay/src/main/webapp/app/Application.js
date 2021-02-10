@@ -742,8 +742,7 @@ Ext.define('CapsPay.Application', {
    				message = "Invalid operation. Please contact capspay system support.";
    			} else if (response.status == 500) {
    				message = "Internal server error";
-   			} else if (response.status == 503 || response.status == 504 || response.status == 408) {
-   				response.status = 408;
+   			} else if (response.status == 408) {
    				message = "Request Timeout";
    			}
         	
