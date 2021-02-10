@@ -1018,7 +1018,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var formFieldValues = me.prepareRequestObject();
 		var selectedRecord = me.currentGrid.getSelection()[0];
-
+		var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
+		
 		if (formFieldValues.batchId && selectedRecord != null && selectedRecord != undefined) {
 			formFieldValues.isEtcBatch = selectedRecord.getData().isEtcBatch;
 			formFieldValues.source = selectedRecord.getData().source;
@@ -1028,7 +1029,24 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if (formFieldValues.batchId != null && formFieldValues.batchId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, true, false);
 			} else { // new record saving
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);
+				if(isExternalUser == 1){
+					Ext.Msg.show({
+						title : 'Info',
+						msg :  'Please click submit to CAPS once you are completed with the timecard entries. In order for CAPS to begin the review process of this payroll you MUST provide the original timecards to CAPS and notify your CAPS Coordinator',
+						buttons : Ext.Msg.OK,
+						icon : Ext.Msg.INFO,
+						fn : function(btn) {
+							if (btn === 'ok') {
+								me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);} else {
+								return;
+							}
+						}
+
+					});
+				
+				} else {
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false, false, true);
+				}
 			}
 		}
 	},
