@@ -129,7 +129,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
-				CommonUtil.checkFileExist(sftpChannel, fileName + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
+				CommonUtil.checkFileExist(sftpChannel, fileName, environment.getProperty("FILESERVER_OUTPATH"));
 			}
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					fileName + ".pdf");
@@ -143,7 +143,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
-				CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName() + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
+				CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName(), environment.getProperty("FILESERVER_OUTPATH"));
 			}
 			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");

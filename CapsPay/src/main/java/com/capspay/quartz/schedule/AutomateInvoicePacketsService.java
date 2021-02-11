@@ -109,9 +109,7 @@ public class AutomateInvoicePacketsService {
 					session = CommonUtil.createSSHSession(hostName, Integer.getInteger(sshPort), sshUserName, sshPassword, 0);
 			    	if (session != null && session.isConnected()) {
 						sftpChannel = CommonUtil.createSFTPChannel(session);
-						if (sftpChannel != null) {
-							sftpChannel.cd(environment.getProperty("FILESERVER_OUTPATH"));
-						}						
+				    	sftpChannel.cd(environment.getProperty("FILESERVER_OUTPATH"));
 			    	}
 				} catch(Exception e) {
 					logger.info(e.getLocalizedMessage());
