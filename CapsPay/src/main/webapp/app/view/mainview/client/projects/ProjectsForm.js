@@ -1114,7 +1114,7 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'blank',
-				width : '20%',
+				width : '30%',
 				maxWidth : 300,
 				margin : '0 0 0 10',
 				cls : 'displayfieldCls',
