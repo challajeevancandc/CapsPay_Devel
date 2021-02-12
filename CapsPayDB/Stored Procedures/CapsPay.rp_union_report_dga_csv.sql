@@ -751,7 +751,7 @@ BEGIN
                             emp_m.Last_Name  AS						employee_last_name, 
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
-							sched_occ.union_occ_code			AS 			occ_code,           
+							ISNULL(sched_occ.union_occ_code,'')			AS 			occ_code,           
 							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
@@ -878,7 +878,7 @@ BEGIN
                             emp_m.Last_Name  AS						employee_last_name, 
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
-							sched_occ.union_occ_code			AS 			occ_code,           
+							ISNULL(sched_occ.union_occ_code,'')			AS 			occ_code,           
 							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
@@ -1005,7 +1005,7 @@ BEGIN
 							emp_m.Last_Name  AS						employee_last_name, 
 							emp_m.First_Name AS   					employee_first_name,
 							ISNULL(emp_m.Middle_Initial,'') AS		employee_mid_name,  
-							sched_occ.union_occ_code			AS 			occ_code,           
+							ISNULL(sched_occ.union_occ_code,'')			AS 			occ_code,           
 							ISNULL(CONVERT(VARCHAR(200),iif(ISNULL(cont.DGA_Agreement_Code,'') = '', NULL, cont.DGA_Agreement_Code)),cont.Contract_Name) AS   dga_agree_code
                 FROM       CapsPay.Pr_Invoice_Group ig
                 INNER JOIN CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
