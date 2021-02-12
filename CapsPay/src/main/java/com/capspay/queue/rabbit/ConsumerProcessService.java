@@ -65,7 +65,7 @@ public class ConsumerProcessService {
 	
 
 
-	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
+	public void processConsumer(String type, String messageStr)throws Exception  {
 		CompletableFuture.runAsync(() -> {
 			try {
 				this.processConsumerByType(type, messageStr);
