@@ -928,6 +928,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				me.lookupReference('payrollSourceCmb').enable();
 			}
 			
+			if ((!Ext.isEmpty(selectedRecord.get('batchStatus')) && selectedRecord.get('batchStatus') == 'Submitted')
+					&& (Ext.isEmpty(selectedRecord.get('payrollSourceId')) || selectedRecord.get('payrollSourceId') == 0)) {
+				if (!Ext.isEmpty(selectedRecord.get('source')) && selectedRecord.get('source') == 'ETC') {
+					me.lookupReference('payrollSourceCmb').setValue(6);
+				} else if (selectedRecord.get('isInternalUse') == 0) {
+					me.lookupReference('payrollSourceCmb').setValue(1);
+				}
+			}
+			
 			if (selectedRecord.get('notes') > 0) {
 				me.lookupReference('txtNoteMessage').setText('** Notes have been entered');
 			} else {

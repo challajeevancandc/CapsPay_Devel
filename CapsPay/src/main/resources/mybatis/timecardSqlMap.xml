@@ -212,7 +212,8 @@
 		SET     batch_status = 'Submitted',
 		        is_rxd_from_client = 1,
 		        updated_on = GETDATE(),
-		        updated_by = #{updateUser}
+		        updated_by = #{updateUser},
+		        payroll_soruce_id = 1
 		WHERE   batch_id = #{batchId}; 
 		     
      </update>
@@ -704,6 +705,13 @@
 		       AND ba.batch_id = #{batchId} 
      </select>
      
-    
+    <update id="updatePayrollSourceForETCBatch" parameterType = "java.lang.Long">
+    	UPDATE CapsPay.Pa_Batch
+		SET    Payroll_Soruce_Id = 6
+		WHERE  Batch_Id = #{batchId}
+		       AND Is_Deleted = 0
+		       AND ISNULL(Payroll_Soruce_Id, 0) = 0
+		       AND Source = 'ETC';
+	</update>
     
 </mapper>
