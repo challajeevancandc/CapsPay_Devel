@@ -825,6 +825,8 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public List<String> approveBatch(Long batchId, Integer userId) {
 		logger.info("TimecardServiceImpl -> approveBatch");
+		//#10647 To update Payroll source for only ETC batches
+		timecardDao.updatePayrollSourceForETCBatch(batchId);
 		List<String> errors = timecardDao.getBatchErrors(batchId);
 		
 		if (errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
