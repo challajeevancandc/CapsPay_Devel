@@ -27,7 +27,12 @@
 			value="${SNS_TOPIC_ARN}" />
 		<constructor-arg name="region" value="${AWS_REGION}" />
 	</bean>
-
+	
+	 
+	<bean id="customExecuterService" class="java.util.concurrent.Executors"
+			factory-method="newFixedThreadPool" destroy-method="shutdown">
+			<constructor-arg value="10" />
+		</bean>
 	<bean id="consumerProcessService"
 		class="com.capspay.queue.rabbit.ConsumerProcessService" />
 

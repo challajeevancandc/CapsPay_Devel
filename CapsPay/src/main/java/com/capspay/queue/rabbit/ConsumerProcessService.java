@@ -7,6 +7,7 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
 
 import javax.jms.Message;
 
@@ -63,17 +64,24 @@ public class ConsumerProcessService {
 	@Autowired
 	GtnCalculationService gtnCalculationService;
 	
+	@Autowired
+	ExecutorService customExecuterService;
 
 
 	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
-		CompletableFuture.runAsync(() -> {
-			try {
-				this.processConsumerByType(type, messageStr,message);
-			} catch (Exception e) {
-				e.printStackTrace();
+		customExecuterService.execute(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					processConsumerByType(type, messageStr,message);
+				} catch (Exception e) {
+					logger.error("process failed", e);
+				}
+
 			}
 		});
 	}
+	
 	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
@@ -113,9 +121,13 @@ public class ConsumerProcessService {
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} 
-			
-			message.acknowledge();
+			if(message != null) {
+				message.acknowledge();
+			}
 		} catch (Exception e) {
+			if(message != null) {
+				message.acknowledge();
+			}
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
