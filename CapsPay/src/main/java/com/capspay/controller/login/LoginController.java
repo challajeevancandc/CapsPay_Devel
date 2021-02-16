@@ -71,8 +71,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto login(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> login");
 		UserDto userDto = new UserDto();
-		loginDetails.setPassword(CommonUtil.Decrypt(loginDetails.getPassword()));
-		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+		loginDetails.setPwrd(CommonUtil.Decrypt(loginDetails.getPwrd()));
+		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPwrd());
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -230,10 +230,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		logger.info("LoginController -> auth");
 		loginDetails = encodeClass(LoginCredentialsDto.class, loginDetails);
 		AuthDto dto = new AuthDto();
-		UserDto userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+		UserDto userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPwrd());
 		String token = null;
 		if(userDto.isLoginSuccess() == true) {
-			token = Base64Util.generateToken(loginDetails.getUserId(), loginDetails.getPassword());
+			token = Base64Util.generateToken(loginDetails.getUserId(), loginDetails.getPwrd());
 			dto.setToken(token);
 		} else {
 			dto.setError(ApplicationConstants.INVALID_USER);
