@@ -48,7 +48,9 @@ CREATE TABLE [CapsPay].[Cf_Fee_Type]
 [Debit_Glacct_Id] [int] NULL,
 [Credit_Glacct_Id] [int] NULL,
 [Caps_sw_rate] [decimal] (16, 6) NULL,
-[Pai_sw_rate] [decimal] (16, 6) NULL
+[Pai_sw_rate] [decimal] (16, 6) NULL,
+[Rebate_Debit_Glacct_Id] [int] NULL,
+[Rebate_Credit_Glacct_Id] [int] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cf_Fee_Type] ADD CONSTRAINT [PK_Cf_Fee_Type] PRIMARY KEY CLUSTERED  ([Fee_Type_Id]) ON [PRIMARY]

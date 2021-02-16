@@ -162,6 +162,12 @@ public class FeeType implements Serializable {
 	
 	@Column(name = "Pai_sw_rate")
 	private BigDecimal paiSWRate;
+	
+	@Column(name = "Rebate_Debit_Glacct_Id")
+	private Integer rebateDebitGLAccountId;
+	
+	@Column(name = "Rebate_Credit_Glacct_Id")
+	private Integer rebateCreditGLAccountId;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -557,6 +563,22 @@ public class FeeType implements Serializable {
 
 	public void setPaiSWRate(BigDecimal paiSWRate) {
 		this.paiSWRate = paiSWRate;
+	}
+
+	public Integer getRebateDebitGLAccountId() {
+		return rebateDebitGLAccountId;
+	}
+
+	public void setRebateDebitGLAccountId(Integer rebateDebitGLAccountId) {
+		this.rebateDebitGLAccountId = rebateDebitGLAccountId;
+	}
+
+	public Integer getRebateCreditGLAccountId() {
+		return rebateCreditGLAccountId;
+	}
+
+	public void setRebateCreditGLAccountId(Integer rebateCreditGLAccountId) {
+		this.rebateCreditGLAccountId = rebateCreditGLAccountId;
 	}
 
 }

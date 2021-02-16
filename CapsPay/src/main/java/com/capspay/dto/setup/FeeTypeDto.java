@@ -65,6 +65,8 @@ public class FeeTypeDto implements Serializable {
 	private Integer creditGLAccountId;
 	private BigDecimal capsSWRate;
 	private BigDecimal paiSWRate;
+	private Integer rebateDebitGLAccountId;
+	private Integer rebateCreditGLAccountId;
 
 	public Integer getFeeTypeId() {
 		return feeTypeId;
@@ -506,6 +508,22 @@ public class FeeTypeDto implements Serializable {
 
 	public void setPaiSWRate(BigDecimal paiSWRate) {
 		this.paiSWRate = paiSWRate;
+	}
+
+	public Integer getRebateDebitGLAccountId() {
+		return rebateDebitGLAccountId;
+	}
+
+	public void setRebateDebitGLAccountId(Integer rebateDebitGLAccountId) {
+		this.rebateDebitGLAccountId = rebateDebitGLAccountId;
+	}
+
+	public Integer getRebateCreditGLAccountId() {
+		return rebateCreditGLAccountId;
+	}
+
+	public void setRebateCreditGLAccountId(Integer rebateCreditGLAccountId) {
+		this.rebateCreditGLAccountId = rebateCreditGLAccountId;
 	}
 
 }

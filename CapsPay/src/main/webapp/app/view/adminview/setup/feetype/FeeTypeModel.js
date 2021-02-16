@@ -220,6 +220,33 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		
+		rebateDebitGlAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		rebateCreditGlAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	/* declaration end */
 	}

@@ -169,6 +169,11 @@ Ext.define('CapsPay.model.setup.FeeType', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'rebateDebitGLAccountId',
+		type : 'int'
+	}, {
+		name : 'rebateCreditGLAccountId',
+		type : 'int'
 	}]
-
 });
