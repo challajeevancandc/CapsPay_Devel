@@ -78,7 +78,9 @@
 				t1.credit_glacct_id as creditGLAccountId,
 				COALESCE(t1.caps_sw_rate, 0) AS capsSWRate,
 				COALESCE(t1.pai_sw_rate, 0) AS paiSWRate,
-				t1.updated_by AS updateUser
+				t1.updated_by AS updateUser,
+				t1.rebate_debit_glacct_id AS rebateDebitGLAccountId,
+				t1.rebate_credit_glacct_id AS rebateCreditGLAccountId
 		FROM 	capspay.cf_fee_type t1
 				LEFT OUTER JOIN capspay.sys_security_user t2 ON t1.updated_by = t2.security_user_id
 				LEFT OUTER JOIN capspay.Pr_Gl_Acct gl ON t1.Glacct_Id = gl.Glacct_Id

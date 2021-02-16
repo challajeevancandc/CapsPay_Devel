@@ -224,6 +224,30 @@ Ext.define('CapsPay.view.adminview.setup.feetype.FeeTypeForm', {
 						change : 'isBasedOnWorkersCompensationTypeChecked'
 					}
 				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Debit Acct (Rebate)',
+					maxWidth : 435,
+					bind : {
+						store : '{rebateDebitGlAccountList}'
+					},
+					valueField : 'glAccountId',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'rebateDebitGLAccountId'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Credit Acct (Rebate)',
+					maxWidth : 435,
+					bind : {
+						store : '{rebateCreditGlAccountList}'
+					},
+					valueField : 'glAccountId',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'rebateCreditGLAccountId'
+				}, {
 					xtype : 'checkbox',
 					inputValue : 1,
 					uncheckedValue : 0,
