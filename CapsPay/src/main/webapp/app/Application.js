@@ -732,7 +732,7 @@ Ext.define('CapsPay.Application', {
    			} else if (response.status == 0) {
    				if(response.timedout && response.timedout == true){
    					response.status = 408;
-   					message = 'Request Timeout';
+   					message = 'Request Timedout';
    				} else {
    					message = 'Server is not available. Please login after sometime.';
    				}
@@ -743,7 +743,7 @@ Ext.define('CapsPay.Application', {
    			} else if (response.status == 500) {
    				message = "Internal server error";
    			} else if (response.status == 408) {
-   				message = "Request Timeout";
+   				message = "Request Timedout";
    			}
         	
         	// show message if any thing happend wrong
