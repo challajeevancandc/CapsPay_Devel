@@ -27,7 +27,8 @@
 			value="${SNS_TOPIC_ARN}" />
 		<constructor-arg name="region" value="${AWS_REGION}" />
 	</bean>
-
+	
+	 
 	<bean id="consumerProcessService"
 		class="com.capspay.queue.rabbit.ConsumerProcessService" />
 
