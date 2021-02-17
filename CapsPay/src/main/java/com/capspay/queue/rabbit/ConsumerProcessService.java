@@ -6,8 +6,7 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.CompletableFuture;
 
 import javax.jms.Message;
 
@@ -15,7 +14,6 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.security.UserDao;
@@ -65,36 +63,18 @@ public class ConsumerProcessService {
 	@Autowired
 	GtnCalculationService gtnCalculationService;
 	
-	@Autowired
-	ExecutorService customExecuterService;
-	
+
 
 	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
-		try {
-			ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor) this.customExecuterService;
-			int activeCount = threadPoolExecutor.getActiveCount();
-			int poolSize = threadPoolExecutor.getCorePoolSize();
-			if(activeCount < poolSize) {
-				customExecuterService.execute(new Runnable() {
-					@Override
-					public void run() {
-						try {
-							processConsumerByType(type, messageStr,message);
-						} catch (Exception e) {
-							logger.error("process failed", e);
-						}
-
-					}
-				});
-			} else {
-				processConsumerByType(type, messageStr,message);
+		CompletableFuture.runAsync(() -> {
+			try {
+				this.processConsumerByType(type, messageStr);
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
-		} catch (Exception e) {
-			processConsumerByType(type, messageStr,message);
-		}
+		});
 	}
-	
-	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
+	public void processConsumerByType(String type, String messageData)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
 		
@@ -133,13 +113,7 @@ public class ConsumerProcessService {
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} 
-			if(message != null) {
-				message.acknowledge();
-			}
 		} catch (Exception e) {
-			if(message != null) {
-				message.acknowledge();
-			}
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
