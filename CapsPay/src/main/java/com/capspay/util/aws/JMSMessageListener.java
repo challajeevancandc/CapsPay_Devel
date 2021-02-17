@@ -61,7 +61,7 @@ public class JMSMessageListener implements MessageListener {
 			System.out.println("******************************Invoice started consuming **************************************************" + invoiceGroupId);
 			//if(message != null && message.getJMSRedelivered() == false) {
 				message.acknowledge();
-				consumerProcessService.processConsumerByType(queueAttribute, messageVO.getMessage());	
+				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage());	
 //			} else {
 //				message.acknowledge();
 //			}
