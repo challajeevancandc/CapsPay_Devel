@@ -171,4 +171,21 @@
       <bean class="com.capspay.config.AuthenticationTokenProcessingInterceptor" />
     </mvc:interceptors> 
     
+     <bean id="customExecuterServiceGtn" class="java.util.concurrent.Executors"
+			factory-method="newFixedThreadPool" destroy-method="shutdown">
+			<constructor-arg value="${SQS_CONCURRENCY_COUNT_GTN}" />
+	</bean>
+	 <bean id="customExecuterServiceReport" class="java.util.concurrent.Executors"
+			factory-method="newFixedThreadPool" destroy-method="shutdown">
+			<constructor-arg value="${SQS_CONCURRENCY_COUNT_RPT}" />
+	</bean>
+	 <bean id="customExecuterServiceCHK" class="java.util.concurrent.Executors"
+			factory-method="newFixedThreadPool" destroy-method="shutdown">
+			<constructor-arg value="${SQS_CONCURRENCY_COUNT_CHK}" />
+	</bean>
+	 <bean id="customExecuterServiceInvoice" class="java.util.concurrent.Executors"
+			factory-method="newFixedThreadPool" destroy-method="shutdown">
+			<constructor-arg value="${SQS_CONCURRENCY_COUNT_INV}" />
+	</bean>
+    
 </beans>
