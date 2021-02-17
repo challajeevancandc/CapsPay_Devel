@@ -83,7 +83,7 @@ public class InvoiceGroup implements Serializable {
 	@Column(name = "Update_Count")
 	private Integer updateCount = 0;
 
-	@Column(name = "Created_On")
+	@Column(name = "Created_On", updatable = false)
 	private Date createdOn;
 
 	@Column(name = "Finalized_Date")
