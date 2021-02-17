@@ -4,13 +4,14 @@
 package com.capspay.util.aws;
 
 import java.io.IOException;
-import java.text.SimpleDateFormat;
 
 import javax.jms.JMSException;
 import javax.jms.Message;
 import javax.jms.MessageListener;
 import javax.jms.TextMessage;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.utils.ApplicationConstants;
@@ -20,6 +21,7 @@ import com.capspay.utils.ApplicationConstants;
  *
  */
 public class JMSMessageListener implements MessageListener {
+	private static final Logger logger = LoggerFactory.getLogger(JMSMessageListener.class);
 
 	private ConsumerProcessService consumerProcessService;
 	
@@ -44,13 +46,12 @@ public class JMSMessageListener implements MessageListener {
 	
 	private void processOnMessage(Message message, MessageVO messageVO) throws JMSException {
 		String queueAttribute = null;
-		//String invoiceGroupId = null;
 		try {
 			queueAttribute = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue();
-			//invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
+			String invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
+			logger.info("******************************Invoice started consuming **************************************************" + invoiceGroupId);
 			if(message != null && message.getJMSRedelivered() == false) {
-				consumerProcessService.processConsumerByType(queueAttribute, messageVO.getMessage());	
-				message.acknowledge();
+				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage(), message);	
 			} else {
 				message.acknowledge();
 			}

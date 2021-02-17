@@ -63,18 +63,66 @@ public class ConsumerProcessService {
 	@Autowired
 	GtnCalculationService gtnCalculationService;
 	
+	
+	/***
+	 * Custom thread pool for parallel message process
+	 */
+	@Autowired
+	ExecutorService customExecuterServiceGtn;
+	
+	@Autowired
+	ExecutorService customExecuterServiceReport;
+	
+	@Autowired
+	ExecutorService customExecuterServiceCHK;
+	
+	@Autowired
+	ExecutorService customExecuterServiceInvoice;
+	
+	
 
 
 	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
-		CompletableFuture.runAsync(() -> {
-			try {
-				this.processConsumerByType(type, messageStr);
-			} catch (Exception e) {
-				e.printStackTrace();
+
+		try {
+			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);
+			int activeCount = threadPoolExecutor.getActiveCount();
+			int poolSize = threadPoolExecutor.getCorePoolSize();
+			if(activeCount < poolSize) {
+				threadPoolExecutor.execute(new Runnable() {
+					@Override
+					public void run() {
+						try {
+							processConsumerByType(type, messageStr,message);
+						} catch (Exception e) {
+							logger.error("process failed", e);
+						}
+
+					}
+				});
+			} else {
+				processConsumerByType(type, messageStr,message);
 			}
-		});
+		} catch(Exception e) {
+			processConsumerByType(type, messageStr,message);
+		}
 	}
-	public void processConsumerByType(String type, String messageData)throws Exception {
+	
+	private ThreadPoolExecutor getThreadPoolExecutor(String type) {
+		ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
+		if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceInvoice;
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceReport;
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceCHK;
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
+		} 
+		return threadPoolExecutor;
+	}
+
+	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
 		
