@@ -926,17 +926,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 			if (selectedRecord.get('batchStatus') == 'Completed' || selectedRecord.get('batchStatus') == 'Submitted' || selectedRecord.get('batchStatus') == 'InReview') {
 				me.lookupReference('payrollSourceCmb').enable();
-				if ((Ext.isEmpty(selectedRecord.get('payrollSourceId')) || selectedRecord.get('payrollSourceId') == 0)
-						&& (!Ext.isEmpty(selectedRecord.get('source')) && selectedRecord.get('source') == 'ETC')) {			
-					me.lookupReference('payrollSourceCmb').setValue(6);
-				}
 			}
 			
-			if ((!Ext.isEmpty(selectedRecord.get('batchStatus')) && selectedRecord.get('batchStatus') == 'Submitted')
-					&& (Ext.isEmpty(selectedRecord.get('payrollSourceId')) || selectedRecord.get('payrollSourceId') == 0)) {
-				if (!Ext.isEmpty(selectedRecord.get('source')) && selectedRecord.get('source') == 'ETC') {
-					me.lookupReference('payrollSourceCmb').setValue(6);
-				}
+			if ((!Ext.isEmpty(selectedRecord.get('batchStatus'))
+					&& (selectedRecord.get('batchStatus') == 'Submitted' || selectedRecord.get('batchStatus') == 'InReview' || selectedRecord.get('batchStatus') == 'Rejected'))
+					&& (Ext.isEmpty(selectedRecord.get('payrollSourceId')) || selectedRecord.get('payrollSourceId') == 0)
+					&& (!Ext.isEmpty(selectedRecord.get('source')) && selectedRecord.get('source') == 'ETC')) {
+				me.lookupReference('payrollSourceCmb').setValue(6);
 			}
 			
 			if (selectedRecord.get('notes') > 0) {
