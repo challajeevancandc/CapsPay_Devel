@@ -24,7 +24,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'
 		reference : 'exportReportWindowForm',
 		bodyPadding : 5,
 		defaults : {
-			labelWidth : 120,
+			labelWidth : 150,
 			labelSeparator : '',
 			margin : '10 0 10 0'
 		},
@@ -43,6 +43,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'
 				text : 'Export to Email',
 				margin : '0 0 0 15',
 				handler : 'onExportToEmailBtnClick'
+			},{
+				xtype : 'button',
+				text : 'Export to Disk',
+				margin : '0 0 0 15',
+				handler : 'onExportToDiskBtnClick'
 			}]
 		}]
 	}
