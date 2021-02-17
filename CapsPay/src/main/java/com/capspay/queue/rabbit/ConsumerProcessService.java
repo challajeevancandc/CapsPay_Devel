@@ -65,16 +65,16 @@ public class ConsumerProcessService {
 	
 
 
-	public void processConsumer(String type, String messageStr)throws Exception  {
+	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
 		CompletableFuture.runAsync(() -> {
 			try {
-				this.processConsumerByType(type, messageStr);
+				this.processConsumerByType(type, messageStr,message);
 			} catch (Exception e) {
 				e.printStackTrace();
 			}
 		});
 	}
-	public void processConsumerByType(String type, String messageData)throws Exception {
+	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
 		
@@ -113,6 +113,8 @@ public class ConsumerProcessService {
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} 
+			
+			message.acknowledge();
 		} catch (Exception e) {
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
