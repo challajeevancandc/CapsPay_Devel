@@ -5,6 +5,11 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
+import java.io.FileInputStream;
+import java.io.InputStream;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -16,6 +21,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
 import org.apache.commons.lang.StringUtils;
+import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -626,6 +632,45 @@ public class GtnController  extends ErrorHandlingController {
 	}
 	
 	
+	@RequestMapping(value = "/gtnController/generateFiles", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	List<String> generateFiles(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+		logger.info("Inside  downloadFileInDisk ");
+		if(printJobs == null || printJobs.isEmpty()) {
+			throw new Exception("Invalid request");
+		}	
+		try { 
+			List<String> files = submitReportService.getFilesByInvoiceIds(printJobs);
+			return files;
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+	}
+	
+
+	@RequestMapping(value = "/gtnController/exportReportToDisk", method = RequestMethod.GET, headers = "Accept=application/json")
+	public @ResponseBody
+	void downloadFileInDisk(String fileName, HttpServletResponse response) throws Exception {
+		logger.info("Inside  downloadFileInDisk ");
+		if(fileName == null || fileName.isEmpty()) {
+			throw new Exception("Invalid request");
+		}	
+		try { 
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"),
+					fileName );
+				InputStream inputStream = new FileInputStream(file);
+				response.setContentType("APPLICATION/PDF");   
+				response.setHeader("Content-Disposition", "attachment; filename="+fileName); 
+				IOUtils.copy(inputStream, response.getOutputStream());
+				response.flushBuffer();
+				inputStream.close();
+				logger.info("Your file has been generated!");
+			
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+		//return "{'success': true, 'msg': 'File uploaded successfully'}";
+	}
 	
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody

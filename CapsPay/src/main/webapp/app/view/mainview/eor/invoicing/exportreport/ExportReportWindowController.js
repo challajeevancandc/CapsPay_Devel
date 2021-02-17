@@ -154,6 +154,84 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 				}
 			}
 		});
+	},
+	
+	onExportToDiskBtnClick : function() {
+		var me = this;
+
+		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var officeId = me.parentViewController.lookupReference('cmbInvoiceOffice').getValue();
+		var printJobs = [];
+		
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+			var currentForm = me.parentViewController.lookupReference('invoiceGroupForm').getValues();
+			currentForm.userId = Helper.getLoginUserId();
+			currentForm.officeId = officeId;
+			var printer = {
+				printerId : currentForm.printerId,
+				printerName : me.parentViewController.lookupReference('cmbCheckPrinter').getRawValue()
+			};
+			delete currentForm.reportPrinterId;
+			delete currentForm.printerId;
+
+			currentForm.printer = printer;
+
+			var jobs = {};
+			jobs = currentForm;
+			jobs.eorId = Helper.getEorId();
+			jobs.clientId = selectedRecord[i].get('clientId');
+			jobs.projectId = selectedRecord[i].get('projectId');
+			jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+			jobs.batchType = selectedRecord[i].get('batchType');
+			jobs.userName = Helper.getLoginData().email;
+			jobs.batchList = selectedRecord[i].get('batchList');
+			jobs.invoiceList = selectedRecord[i].get('invoiceList');
+			printJobs.push(jobs);
+		}
+		me.getView().destroy();
+		me.sendAjaxRequestExportToDisk('gtnController/generateFiles', printJobs);
+	},
+	
+	
+	
+	sendAjaxRequestExportToDisk : function(serviceUrl, printJobs) {
+		var me = this;
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json",
+				"isPreInvoice" : false
+			},
+			jsonData : printJobs,
+			success : function(response) {
+				try {
+					var files = Ext.util.JSON.decode(response.responseText);
+					if(files && files.length > 0) {
+						for(var i=0; i< files.length; i++){
+							window.open("gtnController/exportReportToDisk" + "?fileName=" + files[i]);
+						}
+					}
+					return;
+					
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	}
 
 });

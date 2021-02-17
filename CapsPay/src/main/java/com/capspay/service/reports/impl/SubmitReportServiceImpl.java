@@ -3268,4 +3268,30 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 	}
 	
+	@Override
+	public List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs) {
+		
+		List<String> files = new ArrayList<String>();
+		for (PrintJobDto printJobDto : printJobs) {
+			try {
+				String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(printJobDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
+				
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+						reportNameFromDB + ".pdf");
+				// If report not found in directory generating again
+				if (!resultFile.exists()) {
+					Map<String, Object> map = this.getReportAuditIdByFuzzyNameForInvoice(printJobDto.getInvoiceList(), printJobDto.getBatchList(), (int)printJobDto.getInvoiceGroupId());
+					
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
+							reportNameFromDB + ".pdf");
+				}
+				files.add(resultFile.getName());
+			} catch (Exception e) {
+				logger.error("Error while generating/fetching file");
+			}
+			
+			
+		}
+		return files;
+	}
 }
