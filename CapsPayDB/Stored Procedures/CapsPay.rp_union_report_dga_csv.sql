@@ -2052,7 +2052,7 @@ SELECT                              tcf.timecard_header_id,
 				emp_m.last_name AS  employee_last_name,
 				emp_m.first_name AS employee_first_name,
 				ISNULL(emp_m.Middle_Initial,'') AS middleName,
-				sched_occ.Occ_Code AS occ_code,
+				ISNULL(sched_occ.Union_Occ_Code,'') AS occ_code,
 				ISNULL(cont.DGA_Agreement_Code,'') AS dga_agree_code
     INTO       #tmp_fringe_results 
     FROM       #tmp_tch_keys tchk
@@ -2170,7 +2170,7 @@ SELECT                              tcf.timecard_header_id,
 	emp_m.first_name,
 	ISNULL(emp_m.Middle_Initial,''),
 	CONVERT(VARCHAR(20), emp_m.ssn),
-	sched_occ.Occ_Code,
+	ISNULL(sched_occ.Union_Occ_Code,''),
 	ISNULL(cont.DGA_Agreement_Code,'')
 
     UPDATE frngeresults SET frngeresults.signatory_number = ISNULL(cbgrp.Benefit_Grp_Id,'')
