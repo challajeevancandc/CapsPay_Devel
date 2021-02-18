@@ -288,12 +288,6 @@ public class LoginServiceImpl implements LoginService {
 				
 				// send one time password to user's email
 				userService.sendResetPassword(user.getEmail(), ApplicationConstants.EMPTY_STRING, user.getUserId(), otp, user.getClientId(), forgotPasswordDto.getIsOktaExternal());
-				// Deleting the crypto details by user
-				try {
-					userDao.deleteSysUserCryptoDetils(userData.getSecurityUserId());
-				} catch (Exception e) {
-					logger.error("delete crypto details failed");
-				}
 				return true;
 			}
 		}

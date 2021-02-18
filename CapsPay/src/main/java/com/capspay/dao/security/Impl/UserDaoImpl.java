@@ -167,18 +167,12 @@ public class UserDaoImpl implements UserDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("keyValue", cryptoAESDetailsVO.getKeyValue());
 		params.put("keySalt", cryptoAESDetailsVO.getKeySalt());
-		params.put("userId", cryptoAESDetailsVO.getSysSecurityuserId());
 		sessionTemplate.insert("userSqlMap.savePasswordDetails", params);
 	}
 	
 	@Override
 	public CryptoAESDetailsVO getPwdDetils(String keyValue) {
 		return sessionTemplate.selectOne("userSqlMap.getPwdDetils", keyValue);
-	}
-
-	@Override
-	public void deleteSysUserCryptoDetils(Integer userId) {
-		sessionTemplate.update("userSqlMap.deleteSysUserCryptoDetils", userId);
 	}
 	
 	

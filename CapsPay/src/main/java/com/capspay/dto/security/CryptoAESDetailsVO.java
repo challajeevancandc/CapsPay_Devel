@@ -16,8 +16,6 @@ public class CryptoAESDetailsVO implements Serializable {
 	private String keySalt;
 	
 	private Integer keyLength;
-	
-	private Integer sysSecurityuserId;
 
 	public String getKeyValue() {
 		return keyValue;
@@ -42,12 +40,8 @@ public class CryptoAESDetailsVO implements Serializable {
 	public void setKeyLength(Integer keyLength) {
 		this.keyLength = keyLength;
 	}
-
-	public Integer getSysSecurityuserId() {
-		return sysSecurityuserId;
+	public static void main(String[] args) {
+		System.out.println(StandardCharsets.UTF_8.displayName());
 	}
 
-	public void setSysSecurityuserId(Integer sysSecurityuserId) {
-		this.sysSecurityuserId = sysSecurityuserId;
-	}
 }

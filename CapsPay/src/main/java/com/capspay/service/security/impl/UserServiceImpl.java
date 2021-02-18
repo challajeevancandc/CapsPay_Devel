@@ -274,7 +274,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		CryptoAESDetailsVO cryptoAESDetailsVO = new CryptoAESDetailsVO();
 		cryptoAESDetailsVO.setKeyValue(URLDecoder.decode(encryptedStr, "UTF-8"));
 		cryptoAESDetailsVO.setKeySalt(secret);
-		cryptoAESDetailsVO.setSysSecurityuserId(userDto.getSecurityUserId());
 		userDao.savePasswordDetails(cryptoAESDetailsVO);
 	}
 	
@@ -481,6 +480,5 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	public CryptoAESDetailsVO getPwdDetils(String keyValue) {
 		return userDao.getPwdDetils(keyValue);
 	}
-	
 	
 }

@@ -49,8 +49,5 @@ public interface UserDao {
 
 	void savePasswordDetails(CryptoAESDetailsVO cryptoAESDetailsVO) throws Exception;
 
-	CryptoAESDetailsVO getPwdDetils(String keyValue);
-
-	void deleteSysUserCryptoDetils(Integer userId);
-
+	CryptoAESDetailsVO getPwdDetils(String keyValue);	
 }
