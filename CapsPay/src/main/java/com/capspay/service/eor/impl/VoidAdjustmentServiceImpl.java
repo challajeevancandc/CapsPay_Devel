@@ -55,10 +55,10 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 	}
 
 	@Override
-	public String performWageMove(String paySheetId, Integer userId, String adjustmentType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSns) throws Exception {
+	public String performWageMove(String paySheetId, Integer userId, String adjustmentType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn) throws Exception {
 		logger.info("VoidAdjustmentServiceImpl -> performWageMove");
 		try {
-			return this.voidAdjustmentDao.performWageMove(paySheetId, userId, adjustmentType, batchNotes, customerNotes, targetEorEmployeeId, targetSns);
+			return this.voidAdjustmentDao.performWageMove(paySheetId, userId, adjustmentType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -96,7 +96,7 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 			String negativeType, String adjustmentType, Integer isForceGarnishmentsRefund, Integer isUseOriginalResidentGeoCode,
 			Integer isUseOriginalFederalStateW4, Integer isRefundOriginalFees, Integer isForceMtfRefund,
 			Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isCheckReissue,
-			Integer isNetReturned, Integer targetEorEmployeeId, String targetSns, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment,
+			Integer isNetReturned, Integer targetEorEmployeeId, String targetSsn, String voidType, String batchNotes, String customerNotes, Integer isPensionAdjustment,
 			Integer isDoNotReCalculateEmployerTaxes, Integer isDoNotReCalculateEmployeeTaxes, Integer isDoNotReCalculateWorkersComp, Integer isDoNotReCalculateHandlingFees, String adjustmentReason) throws Exception {
 		if (customerNotes.equals(ApplicationConstants.EMPTY_STRING)) {
 			customerNotes = null;
@@ -105,17 +105,17 @@ public class VoidAdjustmentServiceImpl implements VoidAdjustmentService {
 			return voidAdjustmentDao.performReissueCheck(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSns, voidType, batchNotes, customerNotes, isPensionAdjustment, adjustmentReason);
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment, adjustmentReason);
 		} else if ("CUSTOMER_VOID".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performVoidAdjustment(paySheetIds, batchId, userId, isNegativeOnly,
 					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSns, voidType, batchNotes, customerNotes, isPensionAdjustment, adjustmentReason);
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment, adjustmentReason);
 		} else if ("CREDIT_DEBIT".equalsIgnoreCase(adjustmentType) || "CUSTOM_CREDIT_DEBIT".equalsIgnoreCase(adjustmentType)) {
 			return voidAdjustmentDao.performCreditDebitAdjustment(paySheetIds, batchId, userId, 1,
 					negativeType, adjustmentType, isForceGarnishmentsRefund, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4,
 					isRefundOriginalFees, isForceMtfRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup,
-					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSns, voidType, batchNotes, customerNotes, isPensionAdjustment,
+					isCheckReissue, isNetReturned, targetEorEmployeeId, targetSsn, voidType, batchNotes, customerNotes, isPensionAdjustment,
 					isDoNotReCalculateEmployerTaxes, isDoNotReCalculateEmployeeTaxes, isDoNotReCalculateWorkersComp, isDoNotReCalculateHandlingFees, adjustmentReason);
 		} else if ("WRONG_EMPLOYEE".equalsIgnoreCase(adjustmentType)) {
 			return "Success";			

@@ -122,7 +122,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			String uniqueFileName = (positivePayData.getEorId() == 1 ? "CAPS_POS_" : "PAI_POS_") + positivePayData.getEmployerBankAccountNumber() + UNDER_SCORE + positivePayData.getBankName().replace(EMPTY_SPACE, UNDER_SCORE) + UNDER_SCORE + sdf.format(new Date()) + ".txt";
 			try {
 				sourceFileName = new File(directoryName, uniqueFileName);
-				bfw = new BufferedWriter(new FileWriter(sourceFileName.getCanonicalPath()));
+				bfw = new BufferedWriter(new FileWriter(sourceFileName));
 				
 				// Header Record 
 				positivePayHeaderRecord = "DRS"

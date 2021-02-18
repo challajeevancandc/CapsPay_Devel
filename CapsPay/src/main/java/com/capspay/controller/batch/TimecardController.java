@@ -137,15 +137,15 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sns, int eorId) throws Exception {
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = escapeHtml(firstName);
 			lastName = escapeHtml(lastName);
-			sns = escapeHtml(sns);
+			ssn = escapeHtml(ssn);
 			firstName = unescapeHtml(firstName);
 			lastName = unescapeHtml(lastName);
-			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sns, eorId);
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, ssn, eorId);
 		} catch (Exception e){
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
@@ -210,9 +210,7 @@ public class TimecardController extends ErrorHandlingController {
 			batchStatus = escapeHtml(batchStatus);
 			action = escapeHtml(action);
 			text = escapeHtml(text);
-			List<Long> batchIdList =  new ArrayList<Long>();
-			batchIdList.add(batchId);
-			return timecardService.updateBatch(batchIdList.get(0), updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
+			return timecardService.updateBatch(batchId, updateUser, batchStatus, isFlagged, isErrored, isContainTimecards, isZeroGross, action, text);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -258,12 +256,6 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("timecardController -> batchEntryAuditReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
-		batchId = sanitizePathTraversal(batchId);
-		updateUser = sanitizePathTraversal(updateUser);
-		String streorid = sanitizePathTraversal(eorId.toString());
-	  	eorId =  Integer.parseInt(streorid);
-	  	String strprojectid = sanitizePathTraversal(projectId.toString());
-	  	projectId =  Integer.parseInt(strprojectid);
 		String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("pBatch_from", batchId);
@@ -381,12 +373,12 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LookupEmployeeData> getLookupEmployeeSearchList(String sns, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
+	List<LookupEmployeeData> getLookupEmployeeSearchList(String ssn, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		firstName = escapeHtml(firstName);
 		lastName = escapeHtml(lastName);
-		sns = escapeHtml(sns);
-		return timecardService.getLookupEmployeeSearchList(sns, lastName, firstName, projectId, isVenue);
+		ssn = escapeHtml(ssn);
+		return timecardService.getLookupEmployeeSearchList(ssn, lastName, firstName, projectId, isVenue);
 	}
 	
 	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -577,11 +569,11 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sns) throws Exception {
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn) throws Exception {
 		logger.info("TimecardController -> ssnCloneTimecardSearch");
-		sns = escapeHtml(sns);
+		ssn = escapeHtml(ssn);
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = null;
-		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sns);
+		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, ssn);
 		return eorEmployeeCloneSSNList;
 	}
 	

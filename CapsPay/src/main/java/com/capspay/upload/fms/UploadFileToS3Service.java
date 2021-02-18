@@ -13,7 +13,6 @@ import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -109,8 +108,7 @@ public class UploadFileToS3Service {
 				byte[] buf = new byte[(int)space];
 				InputStream is = new FileInputStream(file);
 				DataOutputStream out = new DataOutputStream(connection.getOutputStream());
-                String bufstr = buf.toString().replaceAll("[^\\w\\s]", "");
-                buf = bufstr.getBytes();
+
 				int c = 0;
 				while ((c = is.read(buf, 0, buf.length)) > 0) {
 					out.write(buf, 0, c);
@@ -123,17 +121,16 @@ public class UploadFileToS3Service {
 				int status  = connection.getResponseCode();
 				
 				BufferedReader br = null;
-				String strCurrentLine;
 				if (connection.getResponseCode() == 200) {
 				    br = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-				    strCurrentLine = StringEscapeUtils.escapeHtml(br.readLine());
-				        while (strCurrentLine  != null) {
+				    String strCurrentLine;
+				        while ((strCurrentLine = br.readLine()) != null) {
 				               System.out.println(strCurrentLine);
 				        }
 				} else {
 				    br = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
-				    strCurrentLine = StringEscapeUtils.escapeHtml(br.readLine());
-				        while (strCurrentLine  != null) {
+				    String strCurrentLine;
+				        while ((strCurrentLine = br.readLine()) != null) {
 				               System.out.println(strCurrentLine);
 				        }
 				}

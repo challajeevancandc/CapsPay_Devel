@@ -1,7 +1,5 @@
 package com.capspay.utils;
 
-import java.io.UnsupportedEncodingException;
-
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -57,7 +55,7 @@ public class CommonUtil {
 		return builder.toString();
 	}
 	
-	public static void eraseCookie(HttpServletRequest req, HttpServletResponse resp) throws UnsupportedEncodingException {
+	public static void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
 	    Cookie[] cookies = req.getCookies();
 	    if (cookies != null)
 	        for (Cookie cookie : cookies) {

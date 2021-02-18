@@ -1,7 +1,5 @@
 package com.capspay.controller;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.sql.SQLException;
 
 import org.apache.commons.lang.StringEscapeUtils;
@@ -35,11 +33,6 @@ public class ErrorHandlingController {
 	
 	public String escapeHtml(String str) {
 		return StringEscapeUtils.escapeHtml(str);
-	}
-	
-	public String sanitizePathTraversal(String filename) {
-	  	Path p = Paths.get(filename);
-	  	return p.getFileName().toString();
 	}
 	
 	/**

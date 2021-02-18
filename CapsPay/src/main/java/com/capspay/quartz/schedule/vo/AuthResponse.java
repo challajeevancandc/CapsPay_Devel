@@ -1,27 +1,11 @@
 package com.capspay.quartz.schedule.vo;
 
-import java.io.IOException;
-import java.io.Serializable;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
-import java.util.List;
-
-import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.KeyGenerator;
-import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SealedObject;
-import javax.crypto.SecretKey;
-
-import com.capspay.utils.ApplicationConstants;
-
 public class AuthResponse {
 	private String accessToken;
 	private String encryptedAccessToken;
 	private Integer expireInSeconds;
 	private Boolean shouldResetPassword;
-	private SealedObject passwordResetCode;
+	private String passwordResetCode;
 	private Integer userId;
 	private Boolean requiresTwoFactorVerification;
 	private String twoFactorAuthProviders;
@@ -53,23 +37,11 @@ public class AuthResponse {
 	public void setShouldResetPassword(Boolean shouldResetPassword) {
 		this.shouldResetPassword = shouldResetPassword;
 	}
-	public SealedObject getPasswordResetCode() {
+	public String getPasswordResetCode() {
 		return passwordResetCode;
 	}
-	public void setPasswordResetCode(Character[] input) {
-		Cipher c;
-		List<Character> characterList = Arrays.asList(input);
-		try {
-			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			kgen.init(128);
-			SecretKey key = kgen.generateKey();
-			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			c.init(Cipher.ENCRYPT_MODE, key);
-			passwordResetCode = new SealedObject((Serializable) characterList, c);
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
-			e.printStackTrace();
-		}
-		Arrays.fill(input, '\0'); 
+	public void setPasswordResetCode(String passwordResetCode) {
+		this.passwordResetCode = passwordResetCode;
 	}
 	public Integer getUserId() {
 		return userId;

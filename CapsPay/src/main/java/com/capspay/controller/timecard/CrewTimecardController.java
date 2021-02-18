@@ -211,13 +211,13 @@ public class CrewTimecardController extends ErrorHandlingController  {
 	
 	@RequestMapping(value = "/crewTimecardController/getCrewTimecardDefaultsSettingBySsn", method = RequestMethod.GET)
 	public @ResponseBody
-	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sns, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
+	CrewTimecardHeaderDto getCrewTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId, String timecardType) throws Exception {
 		logger.info("CrewTimecardController -> getCrewTimecardDefaultsSettingBySsn");
-		sns = escapeHtml(sns);
+		ssn = escapeHtml(ssn);
 		timecardType = escapeHtml(timecardType);
 		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
 		try {
-			crewTimecardHeaderDto = this.crewTimecardService.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, sns, eorEmployeeId, timecardHeaderId, timecardType);
+			crewTimecardHeaderDto = this.crewTimecardService.getCrewTimecardDefaultsSettingBySsn(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId, timecardType);
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
 			throw e;

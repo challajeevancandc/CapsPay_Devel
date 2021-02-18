@@ -89,9 +89,6 @@ public class ContractUnionController extends ErrorHandlingController {
 	public @ResponseBody
 	ContractUnionDto copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser) throws Exception {
 		logger.info("ContractUnionController -> copyUnion");
-		if(contractId == null || unionLocalId == null) {
-			return null;
-		}
 		ContractUnionDto contractUnionDto = new ContractUnionDto();
 		contractUnionDto = contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
 		return contractUnionDto;

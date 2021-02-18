@@ -70,12 +70,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     private SqlSessionTemplate sessionTemplate;
 
     @Override
-    public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sns, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
+    public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String ssn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmpolyeeSearchList");
 	
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("ssn", sns);
+		params.put("ssn", ssn);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeMatchSSN", params);
     }
 
@@ -553,7 +553,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount, String snsNumber) {
+	public String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount, String ssnNumber) {
 		logger.info("EorEmployeeDaoImpl -> checkBankAccountExistOrNot");
 		if (eorEmployeePaymentId == null ||  eorEmployeePaymentId <= 0) {
 			eorEmployeePaymentId = 0;
@@ -561,7 +561,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorEmployeePaymentId", eorEmployeePaymentId);
 		params.put("bankAccount", bankAccount);
-		params.put("ssn", snsNumber);
+		params.put("ssn", ssnNumber);
 	    return sessionTemplate.selectOne("eorEmployeeSqlMap.checkBankAccountExistOrNot", params);
 	}
 	

@@ -1,21 +1,9 @@
 package com.capspay.dto.security;
 
-import java.io.IOException;
 import java.io.Serializable;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
-import javax.crypto.Cipher;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.KeyGenerator;
-import javax.crypto.NoSuchPaddingException;
-import javax.crypto.SealedObject;
-import javax.crypto.SecretKey;
-
-import com.capspay.utils.ApplicationConstants;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public class UserDto implements Serializable {
@@ -43,8 +31,8 @@ public class UserDto implements Serializable {
 	private Integer numOfFailedAttempts;
 	private Date passwordExpiryDate;
 	private Integer lastPwdChangedDays;
-	private SealedObject passwordResetTime;
-	private SealedObject passwordLockedTime;
+	private Integer passwordResetTime;
+	private Integer passwordLockedTime;
 	private String salt;
 	private String passwordHash;
 	private Integer deleted;
@@ -255,45 +243,21 @@ public class UserDto implements Serializable {
 	public void setLastPwdChangedDays(Integer lastPwdChangedDays) {
 		this.lastPwdChangedDays = lastPwdChangedDays;
 	}
-	
-	public SealedObject getPasswordResetTime() {
+
+	public Integer getPasswordResetTime() {
 		return passwordResetTime;
 	}
-	
-	public void setPasswordResetTime(Character[] input) {
-		Cipher c;
-		List<Character> characterList = Arrays.asList(input);
-		try {
-			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			kgen.init(128);
-			SecretKey key = kgen.generateKey();
-			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			c.init(Cipher.ENCRYPT_MODE, key);
-			passwordResetTime = new SealedObject((Serializable) characterList, c);
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
-			e.printStackTrace();
-		}
-		Arrays.fill(input, '\0'); 
+
+	public void setPasswordResetTime(Integer passwordResetTime) {
+		this.passwordResetTime = passwordResetTime;
 	}
 
-	public SealedObject getPasswordLockedTime() {
+	public Integer getPasswordLockedTime() {
 		return passwordLockedTime;
 	}
-	
-	public void setPasswordLockedTime(Character[] input) {
-		Cipher c;
-		List<Character> characterList = Arrays.asList(input);
-		try {
-			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			kgen.init(128);
-			SecretKey key = kgen.generateKey();
-			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
-			c.init(Cipher.ENCRYPT_MODE, key);
-			passwordLockedTime = new SealedObject((Serializable) characterList, c);
-		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
-			e.printStackTrace();
-		}
-		Arrays.fill(input, '\0'); 
+
+	public void setPasswordLockedTime(Integer passwordLockedTime) {
+		this.passwordLockedTime = passwordLockedTime;
 	}
 
 	public String getSalt() {

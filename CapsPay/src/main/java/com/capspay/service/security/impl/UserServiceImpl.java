@@ -7,7 +7,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,8 +47,6 @@ import com.capspay.utils.PasswordEncryptionService;
 public class UserServiceImpl extends ConcurrencyControllServiceUtility implements UserService {
 
 	private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
-
-	private static final String SECRET_STRING = "test";
 	
 	@Autowired
 	UserDao userDao;
@@ -125,7 +122,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 				securityUserDto.setSalt(user.getSalt());
-				securityUserDto.setPasswordHash(ArrayUtils.toObject(user.getPasswordHash().toCharArray()));
+				securityUserDto.setPasswordHash(user.getPasswordHash());
 				securityUserDto.setLastPasswordUpdatedDate(user.getLastPasswordUpdatedDate());
 				
 				securityUserDto.setSecurityQuestionId1(user.getSecurityQuestionId1());
@@ -137,14 +134,14 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				securityUserDto.setSecurityAnswer2(user.getSecurityAnswer2());
 				securityUserDto.setSecurityAnswer3(user.getSecurityAnswer3());
 			}
-			if (securityUserDto.getIsResetPwrd() == null) {
-				securityUserDto.setIsResetPwrd(0);
+			if (securityUserDto.getIsResetPassword() == null) {
+				securityUserDto.setIsResetPassword(0);
 			}
-			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() == 0 || securityUserDto.getIsResetPwrd() == 1) {
+			if (securityUserDto.getSecurityUserId() == null || securityUserDto.getSecurityUserId() == 0 || securityUserDto.getIsResetPassword() == 1) {
 				otp = RandomStringUtils.random(10, true, true);
 			}
 			
-			if (securityUserDto.getIsResetPwrd() == 0) {
+			if (securityUserDto.getIsResetPassword() == 0) {
 				BeanUtils.copyProperties(securityUserDto, user);
 			}
 			
@@ -165,7 +162,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user.setOfficeId(null);
 			}
 			// reset password
-			if (securityUserDto.getIsResetPwrd() == 1) {
+			if (securityUserDto.getIsResetPassword() == 1) {
 				user.setSecurityUserId(securityUserDto.getSecurityUserId());
 				user.setUpdateUser(securityUserDto.getUpdateUser());
 				user.setSalt(PasswordEncryptionService.getSalt());
@@ -250,7 +247,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	public void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception {
 		logger.info("UserServiceImpl -> sendMailForForgotPassword");
 		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
-		str = AES.encrypt(str, SECRET_STRING);
+		str = AES.encrypt(str, "test");
 		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
 		String subject = "Reset Password Link for CapsPay";
 		String encodeURL = URLEncoder.encode(str, "UTF-8");

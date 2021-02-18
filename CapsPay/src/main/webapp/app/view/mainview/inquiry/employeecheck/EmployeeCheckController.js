@@ -39,7 +39,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeecheck.EmployeeCheckController'
 				userId : Helper.getLoginUserId(),
 				eorId : eorId,
 				userName : Helper.getLoginData().userId,
-				sns : selectedCheck.get('payeeSSN')
+				ssn : selectedCheck.get('payeeSSN')
 			};
 			me.sendAjaxRequestForReport('submitReportController/checkStubReport', paramsObject);
 		} else {

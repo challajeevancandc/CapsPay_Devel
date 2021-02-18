@@ -25,7 +25,7 @@ public class ARACHDebitServiceImpl implements ARACHDebitService {
 	@Override
 	public List<ARACHDebitsDto> getARACHDebitInvoiceList(Integer clientId, Integer projectId, String invoiceGroupFrom,
 			String invoiceGroupTo, String invoiceNumberFrom, String invoiceNumberTo, String invoiceDateFrom,
-			String invoiceDateTo, String paymentDueDateFrom, String paymentDueDateTo, String crTerms,
+			String invoiceDateTo, String paymentDueDateFrom, String paymentDueDateTo, String creditTerms,
 			Integer isPaymentOnHold, Integer isACHDebitSpecialRequirements, Integer eorId, Long userId)
 			throws Exception {
 		logger.info("ARACHDebitServiceImpl -> getARACHDebitInvoiceList");
@@ -33,7 +33,7 @@ public class ARACHDebitServiceImpl implements ARACHDebitService {
 		try {
 			arachDebitInvoiceList = this.arachDebitDao.getARACHDebitInvoiceList(clientId, projectId, invoiceGroupFrom,
 					invoiceGroupTo, invoiceNumberFrom, invoiceNumberTo, invoiceDateFrom, invoiceDateTo,
-					paymentDueDateFrom, paymentDueDateTo, crTerms, isPaymentOnHold, isACHDebitSpecialRequirements,
+					paymentDueDateFrom, paymentDueDateTo, creditTerms, isPaymentOnHold, isACHDebitSpecialRequirements,
 					eorId, userId);
 			return arachDebitInvoiceList;
 		} catch (Exception e) {
