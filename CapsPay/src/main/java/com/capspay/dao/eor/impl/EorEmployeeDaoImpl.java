@@ -99,12 +99,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
     
     @Override
-	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN) {
+	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeExternalSearch");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("clientId", clientId);
-		params.put("SSN", SSCN);
+		params.put("SSN", SNS);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeExternalSearch", params);
     }
 
@@ -153,14 +153,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
     
     @Override
-    public Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SSCN) {
+    public Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> selectAlternateIDExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("alternateEmployeeID", alternateEmployeeID);
 		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("SSN", SSCN);
+		params.put("SSN", SNS);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectAlternateIDExists", params);
 		return ssnExists;
     }
@@ -620,23 +620,23 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 	
 	@Override
-    public Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SSCN) {
+    public Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> checkAlternateIDExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("alternateEmployeeID", alternateEmployeeID);
-		params.put("SSN", SSCN);
+		params.put("SSN", SNS);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.checkAlternateIDExists", params);
 		return ssnExists;
     }
 	
 	@Override
-	public void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SSCN) {
+	public void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> updateAlternateEmployeeID");
 
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("SSN", SSCN);
+		params.put("SSN", SNS);
 		params.put("eorId", eorId);
 		params.put("alternateEmployeeID", alternateEmployeeID);
 		params.put("eorEmployeeId", eorEmployeeId);
