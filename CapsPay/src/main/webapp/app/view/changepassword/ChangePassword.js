@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 			allowBlank : false,
 			reference : 'txtCurrentPassword',
 			itemId : 'displayPassword',
-			name : 'currentPwrd'
+			name : 'currentPassword'
 		}, {
 			xtype : 'checkbox',
 			inputValue : true,
@@ -61,7 +61,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 			checked : true,
 			itemId : 'isChangePasswordItemId',
 			reference : 'isChangePasswordCb',
-			name : 'isChangePwrd',
+			name : 'isChangePassword',
 			listeners : {
 				change : 'onPasswordChangeClick'
 			}
@@ -96,7 +96,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 					maxLength : 16,
 					id : 'newPassword',
 					reference : 'txtNewPassword',
-					name : 'newPwrd'
+					name : 'newPassword'
 				}, {
 					xtype : 'label',
 					width : 17,
@@ -134,7 +134,7 @@ Ext.define('CapsPay.view.changepassword.ChangePassword', {
 				inputType : 'password',
 				autoFitErrors : false,
 				reference : 'txtConfirmNewPassword',
-				name : 'confirmNewPwrd'
+				name : 'confirmNewPassword'
 			}]
 		}, {
 			xtype : 'box',

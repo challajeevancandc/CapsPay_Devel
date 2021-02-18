@@ -17,7 +17,7 @@ public class AES {
  
     private static SecretKeySpec secretKey;
     private static byte[] key;
-    private static final String CRYPTO_ALGORITHM_SH = "SHA-256";
+    private static final String CRYPTO_ALGORITHM_SH = "SHA-1";
     private static final String CRYPTO_ALGORITHM_AES = "AES";
     private static final String ENCRYPT_STRING = "QAOMi09ez3DvKaER45WATgMCpYTsj6LCUS0cX6Usrw+kRSLiREwzUHremdtHdG7k";
     private static final String SECRET_STRING = "test";

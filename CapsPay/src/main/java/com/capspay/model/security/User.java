@@ -100,7 +100,7 @@ public class User implements Serializable {
 	private String salt;
 
 	@Column(name = "Password_Hash")
-	private String pwrdHash;
+	private String passwordHash;
 
 	@Column(name = "Security_Question_1_Id")
 	private Integer securityQuestionId1;
@@ -294,12 +294,12 @@ public class User implements Serializable {
 		this.salt = salt;
 	}
 
-	public String getPwrdHash() {
-		return pwrdHash;
+	public String getPasswordHash() {
+		return passwordHash;
 	}
 
-	public void setPwrdHash(String pwrdHash) {
-		this.pwrdHash = pwrdHash;
+	public void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
 	}
 
 	public Integer getSecurityQuestionId1() {

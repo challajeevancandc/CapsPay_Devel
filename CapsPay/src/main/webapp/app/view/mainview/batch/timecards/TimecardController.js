@@ -1813,7 +1813,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 
 	openTimecard : function(payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {
 		var me = this;
-		var authSplitScreenPct = Permission.isUserPermitable("TcSplitScreenPct") ? "1" : "0";
 		Helper.setExternalUse(false);
 		if ((timecardType.toUpperCase() == "HRC") && !(Helper.getExternalUse())) {
 			timecardType = "HRC";
@@ -1877,7 +1876,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 
-		
+		var authSplitScreenPct = Permission.isUserPermitable("TcSplitScreenPct") ? "1" : "0";
 		var authSplitScreenUnits = Permission.isUserPermitable("TcSplitScreenUnits") ? "1" : "0";
 		// store timecard information
 		sessionStorage.setItem("tc_userId", Helper.getLoginUserId());

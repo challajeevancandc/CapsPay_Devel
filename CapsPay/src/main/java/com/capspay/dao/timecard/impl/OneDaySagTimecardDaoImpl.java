@@ -39,7 +39,7 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<OneDaySagHeaderDto> getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sns, Integer eorEmployeeId, Long timecardHeaderId) {
+	public List<OneDaySagHeaderDto> getTimecardDefaultsSettingBySsn(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) {
 		logger.info("OneDaySagTimecardDaoImpl -> getTimecardDefaultsSettingBySsn");
 		List<OneDaySagHeaderDto> timecardList = new ArrayList<OneDaySagHeaderDto>();
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -47,7 +47,7 @@ private static final Logger logger = LoggerFactory.getLogger(OneDaySagTimecardDa
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("batchId", batchId);
-		params.put("ssn", sns);
+		params.put("ssn", ssn);
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		timecardList = sessionTemplate.selectList("oneDaySagTimecardSqlMap.getTimecardDefaultsSettingBySsn", params);

@@ -94,6 +94,64 @@ public class UploadFileToS3Service {
 		}
 		return headers;
 	}
+
+	public  boolean uploadFileUsingPreSignedURL(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file) throws IOException {
+		try {
+			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
+				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
+				// Create the connection and use it to upload the new object using the pre-signed URL.
+				HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+				connection.setDoOutput(true);
+				connection.setRequestProperty("Content-Type", "application/pdf; charset=utf-8");
+				connection.setRequestProperty("x-amz-server-side-encryption", "AES256");
+				connection.setRequestMethod("PUT");
+				long space = file.getTotalSpace();
+				byte[] buf = new byte[(int)space];
+				InputStream is = new FileInputStream(file);
+				DataOutputStream out = new DataOutputStream(connection.getOutputStream());
+                String bufstr = buf.toString().replaceAll("[^\\w\\s]", "");
+                buf = bufstr.getBytes();
+				int c = 0;
+				while ((c = is.read(buf, 0, buf.length)) > 0) {
+					out.write(buf, 0, c);
+					out.flush();
+				}
+				out.close();
+				is.close();
+				// Check the HTTP response code. To complete the upload and make the object available, 
+				// you must interact with the connection object in some way.
+				int status  = connection.getResponseCode();
+				
+				BufferedReader br = null;
+				String strCurrentLine;
+				if (connection.getResponseCode() == 200) {
+				    br = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+				    strCurrentLine = StringEscapeUtils.escapeHtml(br.readLine());
+				        while (strCurrentLine  != null) {
+				               System.out.println(strCurrentLine);
+				        }
+				} else {
+				    br = new BufferedReader(new InputStreamReader(connection.getErrorStream()));
+				    strCurrentLine = StringEscapeUtils.escapeHtml(br.readLine());
+				        while (strCurrentLine  != null) {
+				               System.out.println(strCurrentLine);
+				        }
+				}
+				if(status == 200 ) {
+					return true;
+				} else {
+					return false;
+				}
+			} 
+
+		} catch (Exception e) {
+			// The call was transmitted successfully, but Amazon S3 couldn't process 
+			// it, so it returned an error response.
+			e.printStackTrace();
+			return false;
+		} 
+		return false;
+	}
 	
 	
 	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file) {

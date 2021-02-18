@@ -12,16 +12,10 @@
 			<param-name>antiClickJackingOption</param-name>
 			<param-value>SAMEORIGIN</param-value>
 		</init-param>
+
+
 		<init-param>
 			<param-name>xssProtectionEnabled</param-name>
-			<param-value>true</param-value>
-		</init-param>
-		<init-param>
-			<param-name>hstsMaxAgeSeconds</param-name>
-			<param-value>31536000</param-value>
-		</init-param>
-		<init-param>
-			<param-name>hstsIncludeSubDomains</param-name>
 			<param-value>true</param-value>
 		</init-param>
 	</filter>
@@ -73,9 +67,6 @@
 	</error-page>
 	<session-config>
 		<session-timeout>-1</session-timeout>
-		<cookie-config>
-            <http-only>true</http-only>
-        </cookie-config>
 	</session-config>
 
 

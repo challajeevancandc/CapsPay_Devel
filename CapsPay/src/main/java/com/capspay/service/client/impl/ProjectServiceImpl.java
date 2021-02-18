@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -253,7 +254,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							securityUserDto.setClientId(projectDto.getClientId());
 							securityUserDto.setProjectId(project.getProjectId());
 							securityUserDto.setIsActive(1);
-							securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+							securityUserDto.setPasswordHash(ArrayUtils.toObject(ApplicationConstants.EMPTY_STRING.toCharArray()));
 							securityUserDto.setIsClientCoordinator(0);
 							securityUserDto.setIsSupervisorFlag(0);
 							securityUserDto.setSupervisorUserKey(0);

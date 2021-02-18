@@ -44,6 +44,7 @@ public class CheckPrintSQSConsumer {
 					}
 		        }
 		    });
+		 System.exit(0);
 	}
 
 

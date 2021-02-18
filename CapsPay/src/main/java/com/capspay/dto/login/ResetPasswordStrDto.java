@@ -1,17 +1,31 @@
 package com.capspay.dto.login;
 
+import java.io.IOException;
 import java.io.Serializable;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.KeyGenerator;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.SealedObject;
+import javax.crypto.SecretKey;
+
+import com.capspay.utils.ApplicationConstants;
 
 public class ResetPasswordStrDto implements Serializable {
 
 	private static final long serialVersionUID = 5653391116706829425L;
 
 	private String userId;
-	private String currentPwrd;
-	private String newPwrd;
-	private String confirmNewPwrd;
+	private SealedObject currentPassword;
+	private SealedObject newPassword;
+	private SealedObject confirmNewPassword;
 
-	private String isChangePwrd;
+	private SealedObject isChangePassword;
 	private String isChangeSecurityQuestions;
 
 	private String securityQuestionId1;
@@ -31,36 +45,86 @@ public class ResetPasswordStrDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
-	public String getCurrentPwrd() {
-		return currentPwrd;
+
+	public SealedObject getCurrentPassword() {
+		return currentPassword;
 	}
 
-	public void setCurrentPwrd(String currentPwrd) {
-		this.currentPwrd = currentPwrd;
+	public void setCurrentPassword(Character[] input) {
+		Cipher c;
+		List<Character> characterList = Arrays.asList(input);
+		try {
+			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			kgen.init(128);
+			SecretKey key = kgen.generateKey();
+			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			c.init(Cipher.ENCRYPT_MODE, key);
+			currentPassword = new SealedObject((Serializable) characterList, c);
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
+			e.printStackTrace();
+		}
+		Arrays.fill(input, '\0'); 
 	}
 
-	public String getNewPwrd() {
-		return newPwrd;
+	public SealedObject getNewPassword() {
+		return newPassword;
 	}
 
-	public void setNewPwrd(String newPwrd) {
-		this.newPwrd = newPwrd;
+	public void setNewPassword(Character[] input) {
+		Cipher c;
+		List<Character> characterList = Arrays.asList(input);
+		try {
+			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			kgen.init(128);
+			SecretKey key = kgen.generateKey();
+			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			c.init(Cipher.ENCRYPT_MODE, key);
+			newPassword = new SealedObject((Serializable) characterList, c);
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
+			e.printStackTrace();
+		}
+		Arrays.fill(input, '\0'); 
 	}
 
-	public String getConfirmNewPwrd() {
-		return confirmNewPwrd;
+	public SealedObject getConfirmNewPassword() {
+		return confirmNewPassword;
 	}
 
-	public void setConfirmNewPwrd(String confirmNewPwrd) {
-		this.confirmNewPwrd = confirmNewPwrd;
+	public void setConfirmNewPassword(Character[] input) {
+		Cipher c;
+		List<Character> characterList = Arrays.asList(input);
+		try {
+			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			kgen.init(128);
+			SecretKey key = kgen.generateKey();
+			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			c.init(Cipher.ENCRYPT_MODE, key);
+			confirmNewPassword = new SealedObject((Serializable) characterList, c);
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
+			e.printStackTrace();
+		}
+		Arrays.fill(input, '\0'); 
 	}
 
-	public String getIsChangePwrd() {
-		return isChangePwrd;
+
+	public SealedObject getIsChangePassword() {
+		return isChangePassword;
 	}
 
-	public void setIsChangePwrd(String isChangePwrd) {
-		this.isChangePwrd = isChangePwrd;
+	public void setIsChangePassword(Character[] input) {
+		Cipher c;
+		List<Character> characterList = Arrays.asList(input);
+		try {
+			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			kgen.init(128);
+			SecretKey key = kgen.generateKey();
+			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			c.init(Cipher.ENCRYPT_MODE, key);
+			isChangePassword = new SealedObject((Serializable) characterList, c);
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
+			e.printStackTrace();
+		}
+		Arrays.fill(input, '\0'); 
 	}
 
 	public String getIsChangeSecurityQuestions() {

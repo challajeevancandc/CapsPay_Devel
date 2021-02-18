@@ -18,16 +18,16 @@ Ext.define('CapsPay.model.common.ChangePassword', {
 		name : 'userId',
 		type : 'string'
 	}, {
-		name : 'currentPwrd',
+		name : 'currentPassword',
 		type : 'string'
 	}, {
-		name : 'newPawrd',
+		name : 'newPassword',
 		type : 'string'
 	}, {
-		name : 'confirmNewPwd',
+		name : 'confirmNewPassword',
 		type : 'string'
 	}, {
-		name : 'isChangePwrd',
+		name : 'isChangePassword',
 		type : 'boolean'
 	}, {
 		name : 'isChangeSecurityQuestions',
