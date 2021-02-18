@@ -22,7 +22,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			var me = this;
 			Ext.Ajax.request({
 				url : 'loginController/login',
-				jsonData : {'userId':user,'password':encrypted},
+				jsonData : {'userId':user,'pwrd':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					Ext.MessageBox.hide();
@@ -199,7 +199,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			Ext.Ajax.request({
 				url : 'loginController/login',
 				jsonData : formPanel.getValues(),
-				jsonData : {'userId':user,'password':encrypted},
+				jsonData : {'userId':user,'pwrd':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
