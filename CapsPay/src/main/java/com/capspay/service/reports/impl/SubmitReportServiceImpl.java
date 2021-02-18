@@ -12,8 +12,6 @@ import java.io.FileOutputStream;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -1552,8 +1550,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
 					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
 					response.setContentType("application/pdf");
-					
-					response.setHeader("Content-Disposition", "inline; filename=\"" + URLEncoder.encode(reportName, StandardCharsets.UTF_8.toString()) + ".pdf\"");
+					response.setHeader("Content-Disposition", "inline; filename=\"" + reportName + ".pdf\"");
 				} else {
 					// Jprint file not found
 					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
@@ -1577,7 +1574,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						contentDisposition = "attachment";
 						response.setContentType("text/plain");
 					}
-					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + URLEncoder.encode(reportName, StandardCharsets.UTF_8.toString()) + ApplicationConstants.STR_PERIOD + fileExt + "\"");
+					response.setHeader("Content-Disposition", contentDisposition + "; filename=\"" + reportName + ApplicationConstants.STR_PERIOD + fileExt + "\"");
 				} else {
 					// File not found
 					response.setContentType("application/text");

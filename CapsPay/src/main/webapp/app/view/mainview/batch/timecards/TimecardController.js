@@ -16,8 +16,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	isPensionAdjustment : 0,
 	timecardData : null,
 	triggerStatus : false,
-	authSplitScreenPct : 0,
-	authSplitScreenUnits : 0,
 
 	// Function open respective timecard based upon timecard type on double click
 	openTimeCardDetail : function(view, record, item, index, e, eOpts) {
@@ -1812,9 +1810,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			console.log(e);
 		}
 	},
-   
+
 	openTimecard : function(payCardId, timecardId, batchId, timecardType, previousTimecardType, onlyFlagged) {
 		var me = this;
+		var authSplitScreenPct = Permission.isUserPermitable("TcSplitScreenPct") ? "1" : "0";
 		Helper.setExternalUse(false);
 		if ((timecardType.toUpperCase() == "HRC") && !(Helper.getExternalUse())) {
 			timecardType = "HRC";
@@ -1878,8 +1877,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 			}
 		}
 
-		me.authSplitScreenPct = Permission.isUserPermitable("TcSplitScreenPct") ? "1" : "0";
-		me.authSplitScreenUnits = Permission.isUserPermitable("TcSplitScreenUnits") ? "1" : "0";
+		
+		var authSplitScreenUnits = Permission.isUserPermitable("TcSplitScreenUnits") ? "1" : "0";
 		// store timecard information
 		sessionStorage.setItem("tc_userId", Helper.getLoginUserId());
 		sessionStorage.setItem("tc_userType", Helper.getUserType());
@@ -1900,8 +1899,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		sessionStorage.setItem("tc_onlyFlagged", onlyFlagged);
 		sessionStorage.setItem("tc_isHideGross", isHideGross);
 		sessionStorage.setItem("tc_premiumOtType", premiumOtType);
-		sessionStorage.setItem("tc_authSplitScreenPct", me.authSplitScreenPct);
-		sessionStorage.setItem("tc_authSplitScreenUnits", me.authSplitScreenUnits);
+		sessionStorage.setItem("tc_authSplitScreenPct", authSplitScreenPct);
+		sessionStorage.setItem("tc_authSplitScreenUnits", authSplitScreenUnits);
 		sessionStorage.setItem("tc_venueUseShowMaint", venueUseShowMaint);
 		sessionStorage.setItem("tc_batchType", Helper.getBatchType());
 		sessionStorage.setItem("tc_forceNoFringeCalculation", forceNoFringeCalculation);

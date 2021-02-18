@@ -8,8 +8,6 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -710,8 +708,7 @@ public class GtnController  extends ErrorHandlingController {
 	            cookie.setValue("");
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);
-	            cookie.setSecure(true);
-	            resp.addCookie(new Cookie(URLEncoder.encode(cookie.getName(), StandardCharsets.UTF_8.toString()), URLEncoder.encode(cookie.getValue(), StandardCharsets.UTF_8.toString())));
+	            resp.addCookie(cookie);
 	        }
 	}
 }

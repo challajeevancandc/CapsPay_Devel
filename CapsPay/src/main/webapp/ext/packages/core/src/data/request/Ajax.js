@@ -18,7 +18,7 @@ Ext.define('Ext.data.request.Ajax', {
             isXdr = me.isXdr,
             xhr, headers;
         
-        xhr = me.xhr = me.openRequest(options, requestOptions, me.async, me.username, me.pwrd);
+        xhr = me.xhr = me.openRequest(options, requestOptions, me.async, me.username, me.password);
 
         // XDR doesn't support setting any headers
         if (!isXdr) {
