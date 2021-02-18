@@ -5,6 +5,7 @@ import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.List;
 
+import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
 import org.slf4j.Logger;
@@ -69,15 +70,38 @@ public class WorkListController extends ErrorHandlingController {
 	}
     
     @RequestMapping(value = "/workListController/getWorkListExportExcel", method = RequestMethod.GET, headers = "Accept=application/json", produces = "application/xls")
-	public @ResponseBody FileSystemResource getWorkListExportExcel(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId,
-			Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId, HttpServletResponse response) throws Exception {
+	public @ResponseBody FileSystemResource getWorkListExportExcel(HttpServletRequest request, HttpServletResponse response) throws Exception {
+    	
 		logger.info("WorkListController -> getWorkListExportExcel");
+		Integer eorId = null;Integer clientId = null; Integer projectId = null; Long batchId = null; Integer clientTypeId= null;Integer projectTypeId=null;
+		Integer officeId=null; Integer coordinatorUserId= null; String batchStatus; String fromDueDate; String toDueDate; Integer updatedBy; Integer clientParentId;
+		try {
+			eorId = Integer.parseInt(request.getParameter("eorId"));
+			clientId = Integer.parseInt(request.getParameter("clientId"));
+			projectId = Integer.parseInt(request.getParameter("projectId"));
+			batchId = Long.parseLong(request.getParameter("batchId"));
+			clientTypeId = Integer.parseInt(request.getParameter("clientTypeId"));
+			projectTypeId = Integer.parseInt(request.getParameter("projectTypeId"));
+			officeId = Integer.parseInt(request.getParameter("officeId"));
+			coordinatorUserId = Integer.parseInt(request.getParameter("coordinatorUserId"));
+			clientParentId = Integer.parseInt(request.getParameter("clientParentId"));
+			updatedBy = Integer.parseInt(request.getParameter("updatedBy"));
+			toDueDate = request.getParameter("toDueDate");	
+			fromDueDate = request.getParameter("fromDueDate");
+			batchStatus = request.getParameter("batchStatus");
+		}catch (Exception e) {
+			return null;
+		}
+		int maxLoops = 10000;
 		toDueDate = escapeHtml(toDueDate);
 		fromDueDate = escapeHtml(fromDueDate);
 		batchStatus = escapeHtml(batchStatus);
 		List<WorkListDto> workListDto = workListService.getWorkListDetails(eorId, clientId, projectId, batchId, clientTypeId, projectTypeId, officeId, coordinatorUserId, batchStatus, fromDueDate, toDueDate, updatedBy, clientParentId);
 		workListDto.remove(workListDto.size() - 1);
 	    DecimalFormat df = new DecimalFormat("#.##");
+	    if(workListDto.size() > maxLoops) {
+	    	workListDto = workListDto.subList(0, maxLoops);
+	    }
 	    
 		if (workListDto != null && !workListDto.isEmpty()) {
 			List<ExcelColumnHeader> columnHeaderList = new ArrayList<ExcelColumnHeader>();
