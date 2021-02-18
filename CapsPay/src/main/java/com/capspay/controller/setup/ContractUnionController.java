@@ -52,9 +52,6 @@ public class ContractUnionController extends ErrorHandlingController {
 			HttpSession session = request.getSession();
 			session.setAttribute("XSRF-TOKEN", csrfId);
 			
-			Cookie xsrfCookie = new Cookie("XSRF-TOKEN", csrfId);
-			response.addCookie(xsrfCookie);
-			
 			return contractUnionDtoList;
 		} catch (Exception e) {
 			throw e;
