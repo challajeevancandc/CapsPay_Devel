@@ -2,12 +2,6 @@ package com.capspay.controller.setup;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
-
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.servlet.http.HttpSession;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,9 +11,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.util.WebUtils;
 
-import com.amazonaws.services.pinpoint.model.BadRequestException;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.ContractUnionComboDto;
 import com.capspay.dto.setup.ContractUnionDto;
@@ -43,15 +35,11 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/getContractUnionList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ContractUnionDto> getContractUnionList(final Integer contractId, HttpServletRequest request, HttpServletResponse response) throws Exception {
+	List<ContractUnionDto> getContractUnionList(final Integer contractId) throws Exception {
 		logger.info("ContractUnionController -> getContractUnionList");
 		List<ContractUnionDto> contractUnionDtoList = new ArrayList<ContractUnionDto>();
 		try {
 			contractUnionDtoList = contractUnionService.getContractUnionList(contractId);
-			String csrfId = UUID.randomUUID().toString();
-			HttpSession session = request.getSession();
-			session.setAttribute("XSRF-TOKEN", csrfId);
-			
 			return contractUnionDtoList;
 		} catch (Exception e) {
 			throw e;
@@ -99,20 +87,13 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/copyUnion", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionDto copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser, HttpServletRequest request) throws Exception {
+	ContractUnionDto copyUnion(Integer contractId, Integer unionLocalId, Integer contractIdTo, Integer unionLocalIdTo, Integer updateUser) throws Exception {
 		logger.info("ContractUnionController -> copyUnion");
-		String sessionCsrfToken = (String) request.getSession().getAttribute("XSRF-TOKEN");
-		Cookie cookie = WebUtils.getCookie(request, "XSRF-TOKEN");
 		if(contractId == null || unionLocalId == null) {
 			return null;
 		}
 		ContractUnionDto contractUnionDto = new ContractUnionDto();
-		if(cookie.getValue() == null || !cookie.getValue().equals(sessionCsrfToken)) {
-			throw new Exception();
-		} else {
-			contractUnionDto = contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
-		}
-		
+		contractUnionDto = contractUnionService.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
 		return contractUnionDto;
 	}
 
