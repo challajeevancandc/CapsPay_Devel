@@ -107,7 +107,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.LookupEmployeeWindow',
 			minWidth : 150
 		}, {
 			text : 'SSN',
-			dataIndex : 'sscn',
+			dataIndex : 'ssn',
 			flex : 1,
 			minWidth : 150
 		}, {

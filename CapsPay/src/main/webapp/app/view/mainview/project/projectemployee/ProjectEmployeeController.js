@@ -1344,7 +1344,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 					var selectedRecord = lookupEmployeeSearchStore.getAt(0);
 					txtLastName.setValue(selectedRecord.get('lastName'));
 					txtFirstName.setValue(selectedRecord.get('firstName'));
-					txtSSN.setValue(selectedRecord.get('sscn'));
+					txtSSN.setValue(selectedRecord.get('ssn'));
 					me.lookupReference('txtEmployeeId').setValue(selectedRecord.get('clientEmployeeId'));
 					me.lookupReference('txtEorEmployeeId').setValue(selectedRecord.get('eorEmployeeId'));
 					me.lookupReference('txtEorEmployeeTypeId').setValue(selectedRecord.get('employeeTypeId'));
