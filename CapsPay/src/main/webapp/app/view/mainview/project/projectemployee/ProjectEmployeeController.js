@@ -1331,7 +1331,7 @@ Ext.define('CapsPay.view.mainview.project.projectemployee.ProjectEmployeeControl
 			'projectId' : projectCmb.getValue(),
 			'lastName' : txtLastName,
 			'firstName' : txtFirstName,
-			'sscn' : txtSSN,
+			'ssn' : txtSSN,
 			'eorId' : Helper.getEorId()
 		});
 		lookupEmployeeSearchStore.load(function(records, operation, success) {
