@@ -1606,7 +1606,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				'projectId' : projectCmb.getValue(),
 				'lastName' : lastName.getValue(),
 				'firstName' : firstName.getValue(),
-				'sscn' : ssn.getValue(),
+				'ssn' : ssn.getValue(),
 				'isVenue' : Helper.isVenue(Helper.getClientType(), 'CREW') ? 1 : 0
 			});
 			lookupEmployeeSearchStore.load(function(records, operation, success) {
