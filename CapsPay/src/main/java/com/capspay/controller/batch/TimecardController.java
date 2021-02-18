@@ -137,15 +137,15 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getPossibleEorEmployeeMatchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) throws Exception {
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sns, int eorId) throws Exception {
 		logger.info("TimecardController -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = escapeHtml(firstName);
 			lastName = escapeHtml(lastName);
-			sscn = escapeHtml(sscn);
+			sns = escapeHtml(sns);
 			firstName = unescapeHtml(firstName);
 			lastName = unescapeHtml(lastName);
-			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+			return eorEmployeeService.getPossibleEorEmployeeMatchList(firstName, lastName, sns, eorId);
 		} catch (Exception e){
 			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
@@ -381,12 +381,12 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getLookupEmployeeSearchList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<LookupEmployeeData> getLookupEmployeeSearchList(String sscn, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
+	List<LookupEmployeeData> getLookupEmployeeSearchList(String sns, String lastName, String firstName, final Integer projectId, final int isVenue) throws Exception {
 		logger.info("TimecardController -> getTargetBatchList");
 		firstName = escapeHtml(firstName);
 		lastName = escapeHtml(lastName);
-		sscn = escapeHtml(sscn);
-		return timecardService.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue);
+		sns = escapeHtml(sns);
+		return timecardService.getLookupEmployeeSearchList(sns, lastName, firstName, projectId, isVenue);
 	}
 	
 	@RequestMapping(value = "/timecardController/saveOrUpdateLookupEmployeeDetails", method = RequestMethod.POST, headers = "Accept=application/json")
@@ -577,11 +577,11 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/ssnCloneTimecardSearch", method = RequestMethod.GET)
 	@ResponseBody
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sns) throws Exception {
 		logger.info("TimecardController -> ssnCloneTimecardSearch");
-		sscn = escapeHtml(sscn);
+		sns = escapeHtml(sns);
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = null;
-		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sscn);
+		eorEmployeeCloneSSNList = timecardService.ssnCloneTimecardSearch(eorId, sns);
 		return eorEmployeeCloneSSNList;
 	}
 	

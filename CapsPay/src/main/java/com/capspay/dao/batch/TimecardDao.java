@@ -52,7 +52,7 @@ public interface TimecardDao {
 	
 	void changeLocation(String timecardHeaderIds, Integer targetLocationId , Integer targetProjectLocationId, String targetWorkState, Integer updateUser);
 	
-	List<LookupEmployeeData> getLookupEmployeeSearchList(String sscn, String lastName, String firstName, Integer projectId, int isVenue);
+	List<LookupEmployeeData> getLookupEmployeeSearchList(String sns, String lastName, String firstName, Integer projectId, int isVenue);
 	
 	public List<TimecardDto> getBatchStatus(Long batchId);
 	
@@ -74,7 +74,7 @@ public interface TimecardDao {
 	
 	void updateSubmittedDateInBatch(Long batchId);
 	
-	List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String sscn, Integer eorId);
+	List<EorEmployeeCloneSSNListDto> getSSNListForCloneTimecards(String sns, Integer eorId);
 	
 	String cloneTimecards(Long timecardHeaderId, String eorEmployeeIds, Integer updateUser);
 

@@ -48,19 +48,19 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 		sessionTemplate.update("venueInterfaceBatchSqlMap.updateVenueInterfaceBatchStatus", params);	
 	}
 	
-	public List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId, List<String> sscns) {
+	public List<ClientEmployeeDto> getClientEmployeeBySsn(Integer clientId, List<String> snss) {
 		String ssn = null;
-		ssn = StringUtils.join(sscns, ',');
+		ssn = StringUtils.join(snss, ',');
 		String employeeSsn= ssn.replaceAll(",","','");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
-		params.put("sscns", "('" + employeeSsn + "')");
+		params.put("ssns", "('" + employeeSsn + "')");
 		return sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getClientEmployeeBySsn", params);
 	}
 
-	public List<String> getExistingEorSsnList(List<String> sscns) {
-		//List<String> sscns = new ArrayList<String>();
-		return sscns = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getExistingEorSsnList", sscns);
+	public List<String> getExistingEorSsnList(List<String> snss) {
+		//List<String> ssns = new ArrayList<String>();
+		return snss = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getExistingEorSsnList", snss);
 	}
 	
 }

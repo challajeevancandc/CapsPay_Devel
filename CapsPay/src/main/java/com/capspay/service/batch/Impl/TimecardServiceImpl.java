@@ -604,7 +604,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<LookupEmployeeData> getLookupEmployeeSearchList(final String sscn, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
+	public List<LookupEmployeeData> getLookupEmployeeSearchList(final String sns, String lastName, String firstName, final Integer projectId, int isVenue) throws Exception {
 		logger.info("TimecardServiceImpl -> getLookupEmployeeSearchList");
 		try {
 			List<LookupEmployeeData> lookupEmployeeList = new ArrayList<LookupEmployeeData>();
@@ -612,7 +612,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			int returnedRows = 0;
 			firstName = firstName + PERCENT;
 			lastName = lastName + PERCENT;
-			lookupEmployeeList = timecardDao.getLookupEmployeeSearchList(sscn, lastName, firstName, projectId, isVenue);
+			lookupEmployeeList = timecardDao.getLookupEmployeeSearchList(sns, lastName, firstName, projectId, isVenue);
 
 			if (lookupEmployeeList != null) {
 				for (LookupEmployeeData lookupEmployeeDto : lookupEmployeeList) {
@@ -836,16 +836,16 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 	
 	@Override
-	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sscn) throws Exception {
+	public List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String sns) throws Exception {
 		logger.info("TimecardServiceImpl -> ssnCloneTimecardSearch");
 		List<EorEmployeeCloneSSNListDto> eorEmployeeCloneSSNList = new ArrayList<EorEmployeeCloneSSNListDto>();
 		List<EorEmployeeCloneSSNListDto> eorEmployeeSSNForCloneList = new ArrayList<EorEmployeeCloneSSNListDto>();
-		eorEmployeeCloneSSNList = timecardDao.getSSNListForCloneTimecards(sscn, eorId);
+		eorEmployeeCloneSSNList = timecardDao.getSSNListForCloneTimecards(sns, eorId);
 		if (eorEmployeeCloneSSNList != null) {
 			for (EorEmployeeCloneSSNListDto eorEmployeeSSN : eorEmployeeCloneSSNList) {
-				List<EorEmployeeSearchDto> employeeSearchDto = eorEmployeeDao.getEorEmployeeSearchByParams(eorId, "SSN", eorEmployeeSSN.getSscn(), 0, 100, "lastName asc", 1);
+				List<EorEmployeeSearchDto> employeeSearchDto = eorEmployeeDao.getEorEmployeeSearchByParams(eorId, "SSN", eorEmployeeSSN.getSns(), 0, 100, "lastName asc", 1);
 				EorEmployeeCloneSSNListDto eorEmployeeSSNCloneDto = new EorEmployeeCloneSSNListDto();
-				eorEmployeeSSNCloneDto.setSscn(eorEmployeeSSN.getSscn());
+				eorEmployeeSSNCloneDto.setSsn(eorEmployeeSSN.getSns());
 				eorEmployeeSSNCloneDto.setIsMatch(eorEmployeeSSN.getIsMatch());
 				eorEmployeeSSNCloneDto.setEorEmployeeSearchDto(employeeSearchDto);
 				eorEmployeeSSNForCloneList.add(eorEmployeeSSNCloneDto);
