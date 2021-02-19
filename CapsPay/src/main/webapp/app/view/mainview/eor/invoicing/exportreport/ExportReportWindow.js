@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'
 	modal : true,
 	autoShow : true,
 	width : 300,
-	height : 100,
+	height : 110,
 	title : 'Export Reports',
 	layout : {
 		type : 'vbox',
@@ -31,26 +31,32 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'
 		items : [{
 			xtype : 'fieldcontainer',
 			layout : {
-				type : 'hbox',
+				type : 'vbox',
 				pack : 'center'
 			},
 			items : [{
-				xtype : 'button',
-				text : 'Export to Directory',
-				handler : 'onExportToDirectoryBtnClick'
-			},{
-				xtype : 'button',
-				text : 'Export to Email',
-				margin : '0 0 0 15',
-				handler : 'onExportToEmailBtnClick'
-			},{
+				xtype : 'fieldcontainer',
+				margin : '0 0 10 15',
+				layout : {
+					type : 'hbox',
+					pack : 'center'
+				},
+				items : [{
+					xtype : 'button',
+					text : 'Export to Directory',
+					handler : 'onExportToDirectoryBtnClick'
+				},{
+					xtype : 'button',
+					text : 'Export to Email',
+					margin : '0 0 0 15',
+					handler : 'onExportToEmailBtnClick'
+				}]
+			}, {
 				xtype : 'button',
 				text : 'Export to Disk',
-				margin : '0 0 0 15',
+				margin : '0 0 0 100',
 				handler : 'onExportToDiskBtnClick'
 			}]
 		}]
-	}
-
-	]
+	}]
 });
