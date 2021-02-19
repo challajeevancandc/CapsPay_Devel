@@ -720,7 +720,6 @@ public class GtnController  extends ErrorHandlingController {
 	            cookie.setValue("");
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);
-	            cookie.setSecure(true);
 	            resp.addCookie(new Cookie(URLEncoder.encode(cookie.getName(), StandardCharsets.UTF_8.toString()), URLEncoder.encode(cookie.getValue(), StandardCharsets.UTF_8.toString())));
 	        }
 	}
