@@ -2164,7 +2164,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 			'clientId' : clientId,
 			'projectId' : projectId,
 			'batchId' : batchId,
-			'sscn' : ssn,
+			'ssn' : ssn,
 			'eorEmployeeId' : eorEmployeeId,
 			'timecardHeaderId' : timecardHeaderId
 		};

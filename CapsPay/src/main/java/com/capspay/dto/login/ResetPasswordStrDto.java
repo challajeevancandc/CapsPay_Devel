@@ -7,11 +7,11 @@ public class ResetPasswordStrDto implements Serializable {
 	private static final long serialVersionUID = 5653391116706829425L;
 
 	private String userId;
-	private String currentPwrd;
-	private String newPwrd;
-	private String confirmNewPwrd;
+	private String currentPassword;
+	private String newPassword;
+	private String confirmNewPassword;
 
-	private String isChangePwrd;
+	private String isChangePassword;
 	private String isChangeSecurityQuestions;
 
 	private String securityQuestionId1;
@@ -31,36 +31,37 @@ public class ResetPasswordStrDto implements Serializable {
 	public void setUserId(String userId) {
 		this.userId = userId;
 	}
-	public String getCurrentPwrd() {
-		return currentPwrd;
+
+	public String getCurrentPassword() {
+		return currentPassword;
 	}
 
-	public void setCurrentPwrd(String currentPwrd) {
-		this.currentPwrd = currentPwrd;
+	public void setCurrentPassword(String currentPassword) {
+		this.currentPassword = currentPassword;
 	}
 
-	public String getNewPwrd() {
-		return newPwrd;
+	public String getNewPassword() {
+		return newPassword;
 	}
 
-	public void setNewPwrd(String newPwrd) {
-		this.newPwrd = newPwrd;
+	public void setNewPassword(String newPassword) {
+		this.newPassword = newPassword;
 	}
 
-	public String getConfirmNewPwrd() {
-		return confirmNewPwrd;
+	public String getConfirmNewPassword() {
+		return confirmNewPassword;
 	}
 
-	public void setConfirmNewPwrd(String confirmNewPwrd) {
-		this.confirmNewPwrd = confirmNewPwrd;
+	public void setConfirmNewPassword(String confirmNewPassword) {
+		this.confirmNewPassword = confirmNewPassword;
 	}
 
-	public String getIsChangePwrd() {
-		return isChangePwrd;
+	public String getIsChangePassword() {
+		return isChangePassword;
 	}
 
-	public void setIsChangePwrd(String isChangePwrd) {
-		this.isChangePwrd = isChangePwrd;
+	public void setIsChangePassword(String isChangePassword) {
+		this.isChangePassword = isChangePassword;
 	}
 
 	public String getIsChangeSecurityQuestions() {

@@ -12,6 +12,8 @@
 			<param-name>antiClickJackingOption</param-name>
 			<param-value>SAMEORIGIN</param-value>
 		</init-param>
+
+
 		<init-param>
 			<param-name>xssProtectionEnabled</param-name>
 			<param-value>true</param-value>

@@ -306,7 +306,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				batchNotes : batchNotes,
 				customerNotes : customerNotes,
 				targetEorEmployeeId : me.lookupReference('txtTargetEorEmployeeId').getValue(),
-				targetSns : me.lookupReference('txtTargetssn').getValue(),
+				targetSsn : me.lookupReference('txtTargetssn').getValue(),
 				isPensionAdjustment : isPensionAdjustment
 			};
 			me.sendAjaxRequest('voidAdjustmentController/performWageMove', paramsObject, me.lookupReference('northVoidAdjustmentForm'), me.lookupReference('voidAdjustmentGrid'), true);
@@ -355,7 +355,7 @@ Ext.define('CapsPay.view.mainview.eor.voidadjustment.VoidAdjustmentController', 
 				isCheckReissue : isCheckReissue, // isCheckReissue,
 				isNetReturned : isNetReturned,
 				targetEmployeeId : null,// targetEmployeeId,
-				targetSns : '', // targetSsn
+				targetSsn : '', // targetSsn
 				voidType : voidType,
 				batchNotes : batchNotes,
 				customerNotes : customerNotes,

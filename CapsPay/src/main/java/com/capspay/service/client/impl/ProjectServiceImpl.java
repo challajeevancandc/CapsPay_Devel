@@ -1,7 +1,5 @@
 package com.capspay.service.client.impl;
 
-import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
-
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -14,6 +12,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ProjectDto;
@@ -253,7 +253,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 							securityUserDto.setClientId(projectDto.getClientId());
 							securityUserDto.setProjectId(project.getProjectId());
 							securityUserDto.setIsActive(1);
-							securityUserDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+							securityUserDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
 							securityUserDto.setIsClientCoordinator(0);
 							securityUserDto.setIsSupervisorFlag(0);
 							securityUserDto.setSupervisorUserKey(0);

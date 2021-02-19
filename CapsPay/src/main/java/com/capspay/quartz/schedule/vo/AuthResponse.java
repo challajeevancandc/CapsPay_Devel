@@ -5,7 +5,7 @@ public class AuthResponse {
 	private String encryptedAccessToken;
 	private Integer expireInSeconds;
 	private Boolean shouldResetPassword;
-	private String pwrdResetCode;
+	private String passwordResetCode;
 	private Integer userId;
 	private Boolean requiresTwoFactorVerification;
 	private String twoFactorAuthProviders;
@@ -37,11 +37,11 @@ public class AuthResponse {
 	public void setShouldResetPassword(Boolean shouldResetPassword) {
 		this.shouldResetPassword = shouldResetPassword;
 	}
-	public String getPwrdResetCode() {
-		return pwrdResetCode;
+	public String getPasswordResetCode() {
+		return passwordResetCode;
 	}
-	public void setPwrdResetCode(String pwrdResetCode) {
-		this.pwrdResetCode = pwrdResetCode;
+	public void setPasswordResetCode(String passwordResetCode) {
+		this.passwordResetCode = passwordResetCode;
 	}
 	public Integer getUserId() {
 		return userId;

@@ -39,9 +39,9 @@ Ext.define('CapsPay.view.login.Login', {
 			}
 		}, {
 			xtype : 'textfield',
-			name : 'pwrd',
+			name : 'password',
 			anchor : '100%',
-			inputType : 'Password',
+			inputType : 'password',
 			fieldLabel : 'Password',
 			allowBlank : false,
 			tabIndex : 1,

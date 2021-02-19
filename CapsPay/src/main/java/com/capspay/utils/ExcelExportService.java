@@ -3,8 +3,6 @@ package com.capspay.utils;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
@@ -129,9 +127,11 @@ public class ExcelExportService {
 		sheet.createFreezePane(freezedColumnCount, 1); // Always header freezed
 		
 		String filePath = environment.getProperty("FILESERVER_TMPPATH");
+		
 		File excelFile = new File(filePath, fileName);
+		
 		 //Write the workbook in file system
-        FileOutputStream out = new FileOutputStream(excelFile.getCanonicalPath());
+        FileOutputStream out = new FileOutputStream(excelFile);
         wb.write(out);
         out.close();
         logger.info("File is generating successfully in folder " + filePath);

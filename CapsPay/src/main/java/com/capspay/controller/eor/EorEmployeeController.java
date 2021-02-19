@@ -56,10 +56,10 @@ public class EorEmployeeController extends ErrorHandlingController {
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmpolyeeSearchList", method = RequestMethod.GET)
     @ResponseBody
-	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
+	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String ssn, String lastName, Integer employeeId, String phone, String corporation, String corporationFedId, String firstName, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmpolyeeSearchList");
 		try {
-			sscn = escapeHtml(sscn);
+			ssn = escapeHtml(ssn);
 			firstName = escapeHtml(firstName);
 			lastName = escapeHtml(lastName);
 			sortDirection = escapeHtml(sortDirection);
@@ -69,7 +69,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			corporationFedId = escapeHtml(corporationFedId);
 			phone = escapeHtml(phone);
 			searchType = escapeHtml(searchType);
-			List<EorEmployeeDto> eorEmployeeDto = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, sscn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
+			List<EorEmployeeDto> eorEmployeeDto = eorEmployeeService.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone, corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection, filter);
 			return eorEmployeeDto;
 		} catch (Exception e) {
 			throw e;
@@ -108,12 +108,12 @@ public class EorEmployeeController extends ErrorHandlingController {
     
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeExternalSearch", method = RequestMethod.GET)
     @ResponseBody
-    public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN) throws Exception {
+    public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeExternalSearch");
 		try {
-			SSCN = escapeHtml(SSCN);
+			SSN = escapeHtml(SSN);
 			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
-			employeeSearchList = eorEmployeeService.getEorEmployeeExternalSearch(eorId, clientId, SSCN);
+			employeeSearchList = eorEmployeeService.getEorEmployeeExternalSearch(eorId, clientId, SSN);
 			return employeeSearchList;
 		} catch (Exception e) {
 			throw e;
@@ -239,12 +239,12 @@ public class EorEmployeeController extends ErrorHandlingController {
     
     @RequestMapping(value = "/eorEmployeeController/checkDirectDepositBankAccountExistOrNot", method = RequestMethod.GET)
     @ResponseBody
-	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount,String sscnNumber) throws Exception {
+	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount,String ssnNumber) throws Exception {
 		logger.info("EorEmployeeController -> checkDirectDepositBankAccountExistOrNot");
 		try {
 			bankAccount = escapeHtml(bankAccount);
-			sscnNumber = escapeHtml(sscnNumber);
-			String ssn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, sscnNumber);
+			ssnNumber = escapeHtml(ssnNumber);
+			String ssn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, ssnNumber);
 			return ssn;
 		} catch (Exception e) {
 			throw e;

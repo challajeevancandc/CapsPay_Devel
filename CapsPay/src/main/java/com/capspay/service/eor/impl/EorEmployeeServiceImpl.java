@@ -90,13 +90,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	EmailService emailService;
 
 	@Override
-	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
+	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String ssn, String lastName,
 			Integer employeeId, String phone, String corporation, String corporationFedId, String firstName,
 			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, String filter)
 			throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmpolyeeSearchList");
 		try {
-			return eorEmployeeDao.getEorEmpolyeeSearchList(eorId, searchType, sscn, lastName, employeeId, phone,
+			return eorEmployeeDao.getEorEmpolyeeSearchList(eorId, searchType, ssn, lastName, employeeId, phone,
 					corporation, corporationFedId, firstName, page, startIndex, pageSize, sortColumn, sortDirection,
 					filter);
 		} catch (Exception e) {
@@ -134,10 +134,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN) throws Exception {
+	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeExternalSearch");
 		try {
-			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SSCN);
+			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SSN);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -1070,12 +1070,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	@Override
 	public String checkDirectDepositBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount,
-			String sscnNumber) throws Exception {
+			String ssnNumber) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeGarnishmentListByEorEmployeeId");
 		try {
-			String sscn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, sscnNumber);
-			if (!StringUtils.isEmpty(sscn)) {
-				return "Bank Account is already used with another SSN " + sscn ;
+			String ssn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, ssnNumber);
+			if (!StringUtils.isEmpty(ssn)) {
+				return "Bank Account is already used with another SSN " + ssn ;
 			}
 			return null;
 		} catch (Exception e) {
@@ -1350,13 +1350,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) {
 		logger.info("EorEmployeeServiceImpl -> getPossibleEorEmployeeMatchList");
 		try {
 			firstName = firstName != null ? firstName + "%" : "%";
 			lastName = lastName != null ? lastName + "%" : "%";
-			sscn = sscn != null ? sscn + "%" : "%";
-			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, sscn, eorId);
+			ssn = ssn != null ? ssn + "%" : "%";
+			return eorEmployeeDao.getPossibleEorEmployeeMatchList(firstName, lastName, ssn, eorId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

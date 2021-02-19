@@ -1,7 +1,6 @@
 package com.capspay.service.login.impl;
 
 
-import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
@@ -84,7 +83,7 @@ public class LoginServiceImpl implements LoginService {
 			userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
 		}
 		
-		userDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+		userDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
 		userDto.setSalt(ApplicationConstants.EMPTY_STRING);
 		if (StringUtils.isBlank(userDto.getSystemMessage())) {
 			userDto.setSystemMessage(ApplicationConstants.EMPTY_STRING);
@@ -160,19 +159,19 @@ public class LoginServiceImpl implements LoginService {
 		
 		if (userDto != null) {
 			// Verify authentication- compare encrypted password with DB's encrypted password.
-			userDto = validateUser(userDto, resetPasswordDetails.getCurrentPwrd(), true);
+			userDto = validateUser(userDto, resetPasswordDetails.getCurrentPassword(), true);
 			
 			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
 				
-				if (resetPasswordDetails.isChangePwrd()) {
+				if (resetPasswordDetails.isChangePassword()) {
 					// Check for history password. Password can't be same as last 10 passwords.					
-					List<PasswordHistoryDto> pwrdHistoryList = userDao.getLoginPasswordHistory(userDto.getSecurityUserId());
+					List<PasswordHistoryDto> passwordHistoryList = userDao.getLoginPasswordHistory(userDto.getSecurityUserId());
 					
-					if (pwrdHistoryList != null
-							&& !pwrdHistoryList.isEmpty()) {
-						for (PasswordHistoryDto passwordHistoryDto : pwrdHistoryList) {
-							if (passwordHistoryDto.getPwrdHash().equals(
-									PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPwrd(), passwordHistoryDto.getSalt()))) {
+					if (passwordHistoryList != null
+							&& !passwordHistoryList.isEmpty()) {
+						for (PasswordHistoryDto passwordHistoryDto : passwordHistoryList) {
+							if (passwordHistoryDto.getPasswordHash().equals(
+									PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPassword(), passwordHistoryDto.getSalt()))) {
 								userDto.setLoginSuccess(false);
 								userDto.setErrorMessage(ApplicationConstants.PWD_HISTORY_ERROR);
 								break;
@@ -187,9 +186,9 @@ public class LoginServiceImpl implements LoginService {
 					User user = userDao.loadUserById(userDto.getSecurityUserId());
 					
 					// Change password
-					if (resetPasswordDetails.isChangePwrd()) {
+					if (resetPasswordDetails.isChangePassword()) {
 						user.setSalt(PasswordEncryptionService.getSalt());
-						user.setPwrdHash(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPwrd(), user.getSalt()));
+						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPassword(), user.getSalt()));
 					}
 					
 					// Change Security Questions
@@ -216,7 +215,7 @@ public class LoginServiceImpl implements LoginService {
 					securityUserHistory.setSecurityUserHistoryId(null);
 					securityUserHistory.setSecurityUserId(userDto.getSecurityUserId());
 					securityUserHistory.setSalt(user.getSalt());
-					securityUserHistory.setPwrd(user.getPwrdHash());
+					securityUserHistory.setPassword(user.getPasswordHash());
 					securityUserHistory.setCreatedDateTime(new Date());
 					userDao.saveSecurityUserHistory(securityUserHistory);
 					
@@ -249,7 +248,7 @@ public class LoginServiceImpl implements LoginService {
 			
 			if (userSecurityQuestionList != null && !userSecurityQuestionList.isEmpty()) {
 				// if user has set the security questions, return one security questions randomly
-				SecureRandom ran = new SecureRandom();
+				Random ran = new Random();
 				return userSecurityQuestionList.get(ran.nextInt(3));
 			}
 		} catch (Exception e) {
@@ -278,7 +277,7 @@ public class LoginServiceImpl implements LoginService {
 				
 				// reset password using OTP
 				userData.setSalt(PasswordEncryptionService.getSalt());
-				userData.setPwrdHash(PasswordEncryptionService.getSHA512SecurePassword(otp, userData.getSalt()));
+				userData.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, userData.getSalt()));
 				userData.setDeleted(0);
 				userData.setUpdateDatetime(new Date());
 				//userData.setUpdateCount(0);
@@ -288,12 +287,6 @@ public class LoginServiceImpl implements LoginService {
 				
 				// send one time password to user's email
 				userService.sendResetPassword(user.getEmail(), ApplicationConstants.EMPTY_STRING, user.getUserId(), otp, user.getClientId(), forgotPasswordDto.getIsOktaExternal());
-				// Deleting the crypto details by user
-				try {
-					userDao.deleteSysUserCryptoDetils(userData.getSecurityUserId());
-				} catch (Exception e) {
-					logger.error("delete crypto details failed");
-				}
 				return true;
 			}
 		}
@@ -309,13 +302,13 @@ public class LoginServiceImpl implements LoginService {
 		} 
 		
 		// Verify authentication- compare encrypted password with DB's encrypted password.
-		if (userDto.getPwrdHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
+		if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
 			userDto.setLoginSuccess(true);
 			if (userDto.getIsLocked() == 1
-					&& userDto.getPwrdLockedTime() < 30) {
+					&& userDto.getPasswordLockedTime() < 30) {
 				userDto.setLoginSuccess(false);
 				userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
-			} else if (userDto.getPwrdResetTime() >= 4320) {
+			} else if (userDto.getPasswordResetTime() >= 4320) {
 				// Password reset time is 3 day = 4320 minutes
 				userDto.setLoginSuccess(false);
 				userDto.setErrorMessage(ApplicationConstants.OTP_EXPIRED);
@@ -356,7 +349,7 @@ public class LoginServiceImpl implements LoginService {
 		
 		
 		// clear password information
-		userDto.setPwrdHash(ApplicationConstants.EMPTY_STRING);
+		userDto.setPasswordHash(ApplicationConstants.EMPTY_STRING);
 		userDto.setSalt(ApplicationConstants.EMPTY_STRING);
 		if (userDto.getSystemMessage() == null || StringUtils.isEmpty(userDto.getSystemMessage())) {
 			userDto.setSystemMessage(ApplicationConstants.EMPTY_STRING);

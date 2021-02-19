@@ -69,7 +69,7 @@
 		        
 		SELECT e.last_name AS lastName,
 		       e.first_name AS firstName,
-		       e.ssn AS sscn,
+		       e.ssn AS ssn,
 		       e.eor_employee_id AS eorEmployeeId,
 		       MAX(e.employee_type_id) AS employeeTypeId,
 		       MAX(e.employeeType) AS employeeType,
@@ -173,7 +173,7 @@
 		          
 		SELECT e.last_name AS lastName,
 		       e.first_name AS firstName,
-		       e.ssn AS sscn,
+		       e.ssn AS ssn,
 		       e.eor_employee_id AS eorEmployeeId,
 		       MAX(e.employee_type_id) AS employeeTypeId,
 		       MAX(e.employeeType) AS employeeType,

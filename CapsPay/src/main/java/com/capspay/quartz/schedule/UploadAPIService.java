@@ -3,9 +3,7 @@ package com.capspay.quartz.schedule;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
-import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -321,11 +319,6 @@ public class UploadAPIService {
 		ResponseVO responseVO = checkTenantExist();
 		if(responseVO == null) {
 			throw new AuthenticationException();
-		}
-		try {
-			referenceId = URLEncoder.encode(referenceId, "UTF-8");
-		} catch (UnsupportedEncodingException e1) {
-			e1.printStackTrace();
 		}
 		LOGGER.info("Tenant exist in FMS ");
 		AuthResponse authResponse = authenticate();

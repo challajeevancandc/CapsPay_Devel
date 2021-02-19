@@ -6,15 +6,15 @@ public class PasswordHistoryDto implements Serializable {
 
 	private static final long serialVersionUID = -4474593848872649287L;
 
-	private String pwrdHash;
+	private String passwordHash;
 	private String salt;
 
-	public String getPwrdHash() {
-		return pwrdHash;
+	public String getPasswordHash() {
+		return passwordHash;
 	}
 
-	public void setPwrdHash(String pwrdHash) {
-		this.pwrdHash = pwrdHash;
+	public void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
 	}
 
 	public String getSalt() {

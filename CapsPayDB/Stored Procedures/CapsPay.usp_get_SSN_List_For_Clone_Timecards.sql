@@ -34,7 +34,7 @@ AS
                                                  AND emp.is_deleted = 0
       WHERE  emp.eor_id = @P_Eor_Id
 
-      SELECT ssn AS sscn,
+      SELECT ssn,
              CASE
                WHEN isnull(match, 0) = 0 THEN
                  0

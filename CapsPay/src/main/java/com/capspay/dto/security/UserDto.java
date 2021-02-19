@@ -31,10 +31,10 @@ public class UserDto implements Serializable {
 	private Integer numOfFailedAttempts;
 	private Date passwordExpiryDate;
 	private Integer lastPwdChangedDays;
-	private Integer pwrdResetTime;
-	private Integer pwrdLockedTime;
+	private Integer passwordResetTime;
+	private Integer passwordLockedTime;
 	private String salt;
-	private String pwrdHash;
+	private String passwordHash;
 	private Integer deleted;
 	private Integer updateCount;
 	@JsonIgnore
@@ -244,20 +244,20 @@ public class UserDto implements Serializable {
 		this.lastPwdChangedDays = lastPwdChangedDays;
 	}
 
-	public Integer getPwrdResetTime() {
-		return pwrdResetTime;
+	public Integer getPasswordResetTime() {
+		return passwordResetTime;
 	}
 
-	public void setPwrdResetTime(Integer pwrdResetTime) {
-		this.pwrdResetTime = pwrdResetTime;
+	public void setPasswordResetTime(Integer passwordResetTime) {
+		this.passwordResetTime = passwordResetTime;
 	}
 
-	public Integer getPwrdLockedTime() {
-		return pwrdLockedTime;
+	public Integer getPasswordLockedTime() {
+		return passwordLockedTime;
 	}
 
-	public void setPwrdLockedTime(Integer pwrdLockedTime) {
-		this.pwrdLockedTime = pwrdLockedTime;
+	public void setPasswordLockedTime(Integer passwordLockedTime) {
+		this.passwordLockedTime = passwordLockedTime;
 	}
 
 	public String getSalt() {
@@ -267,13 +267,13 @@ public class UserDto implements Serializable {
 	public void setSalt(String salt) {
 		this.salt = salt;
 	}
-	
-	public String getPwrdHash() {
-		return pwrdHash;
+
+	public String getPasswordHash() {
+		return passwordHash;
 	}
 
-	public void setPwrdHash(String pwrdHash) {
-		this.pwrdHash = pwrdHash;
+	public void setPasswordHash(String passwordHash) {
+		this.passwordHash = passwordHash;
 	}
 
 	public Integer getDeleted() {

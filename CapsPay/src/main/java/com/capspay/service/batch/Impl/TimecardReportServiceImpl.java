@@ -2,14 +2,11 @@ package com.capspay.service.batch.Impl;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.SecureRandom;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
-
+import java.util.Random;
 import javax.naming.Context;
 import javax.naming.InitialContext;
 import javax.servlet.ServletOutputStream;
@@ -39,7 +36,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 		String reportName = report.getReportName() + ".jasper";
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
 		String reportFileName = reportDir + reportName;
-		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new SecureRandom().nextInt(1000);
+		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new Random().nextInt(1000);
 		String printFile = uniqueFilename + ".jprint";
 		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
 		
@@ -119,10 +116,8 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 
 		String reportName = report.getReportName();
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
-		Path p = Paths.get(reportName);
-		reportName = p.getFileName().toString();
 		String reportFileName = reportDir + reportName;
-		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new SecureRandom().nextInt(1000);
+		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new Random().nextInt(1000);
 		String printFile = uniqueFilename + ".jprint";
 		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
 
@@ -136,6 +131,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			if ((dbConnectionNumber == 0) || (contextConnection == null)) {
 				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
 			}
+
 			File reportFile = new File(reportFileName);
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";

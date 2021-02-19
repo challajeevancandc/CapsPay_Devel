@@ -15,7 +15,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 	onLoginButtonClick : function(button, e, options) {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]').getValue();
-		var pass = formPanel.down('textfield[name=pwrd]').getValue();
+		var pass = formPanel.down('textfield[name=password]').getValue();
 		var encrypted = this.encryptData(pass);
 		Helper.showProgressWin('Loading...', 'Please wait...');
 		if (formPanel.isValid()) {
@@ -191,7 +191,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 	onChangePasswordButtonClick : function() {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]').getValue();
-		var pass = formPanel.down('textfield[name=pwrd]').getValue();
+		var pass = formPanel.down('textfield[name=password]').getValue();
 
 		if (formPanel.isValid()) {
 			var encrypted = this.encryptData(pass);

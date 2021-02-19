@@ -106,14 +106,14 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		}
 
 		// Get a list of SSNs and a list of existing EmEmployees for clientId existingEmEmployees
-		List<String> ssscn = new ArrayList<String>();
+		List<String> ssns = new ArrayList<String>();
 		
 		for (VenueInterfaceEmployeeDto employee : job.getVenueEmployeeList()) {
-			ssscn.add(employee.getSsn());
+			ssns.add(employee.getSsn());
 		}
 		
-		if (ssscn.size() > 0) {
-			List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssscn);
+		if (ssns.size() > 0) {
+			List<ClientEmployeeDto> emEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
 			// Create a SSN,EmEmployee map
 			Map<String, ClientEmployeeDto> emEmployeeMap = new HashMap<String, ClientEmployeeDto>();
 			for (ClientEmployeeDto employee : emEmployees) {
@@ -147,13 +147,13 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 		if (job.getVenueTimecardList() == null || job.getVenueTimecardList().isEmpty())
 			return timecardMessageList;
 
-		List<String> sscns = new ArrayList<String>();
+		List<String> ssns = new ArrayList<String>();
 		for (VenueInterfaceTimecardDto employee : job.getVenueTimecardList()) {
-			sscns.add(employee.getSsn());
+			ssns.add(employee.getSsn());
 		}
 		
 		//Get a list of existing EmEmployees 		
-		List<ClientEmployeeDto>  clientEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), sscns);
+		List<ClientEmployeeDto>  clientEmployees = venueInterfaceEmployeeDao.getClientEmployeeBySsn(job.getClientRow().getClientId(), ssns);
 		
 		// Client Employee Validation
 		for (ClientEmployeeDto clientEmployee : clientEmployees) {

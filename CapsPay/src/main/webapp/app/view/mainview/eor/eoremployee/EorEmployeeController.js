@@ -4064,7 +4064,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var paramsObject = {
 			eorEmployeePaymentId : formFieldValues.eorEmployeePaymentId,
 			bankAccount : formFieldValues.bankAccount,
-			sscnNumber         : formFieldValues.ssn
+			ssnNumber         : formFieldValues.ssn
 		}		
 		Ext.Ajax.request({
 			url : 'eorEmployeeController/checkDirectDepositBankAccountExistOrNot',
