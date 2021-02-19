@@ -328,11 +328,10 @@ Ext.define('CapsPay.view.adminview.client.clientotherpaycostcodes.ClientOtherPay
 				}
 			},
 			failure : function(response) {
+				
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
-				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
-				}
+				} 
 			}
 		});
 	},
