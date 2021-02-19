@@ -129,7 +129,7 @@ Ext.define('CapsPay.view.timecard.fringe.FringeController', {
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});

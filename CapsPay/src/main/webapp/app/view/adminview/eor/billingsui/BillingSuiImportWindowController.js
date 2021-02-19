@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.adminview.eor.billingsui.BillingsuiImportWindowControll
 				if (response.responseText) {
 					Ext.Msg.alert('Error', response.responseText);
 				} else {
-					Ext.Msg.alert('Whoops', 'Something wrong happened!');
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
 				}
 			}
 		});
