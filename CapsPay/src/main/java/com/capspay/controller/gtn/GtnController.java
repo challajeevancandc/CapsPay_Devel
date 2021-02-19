@@ -6,6 +6,9 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
@@ -14,6 +17,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -22,6 +27,7 @@ import javax.servlet.http.HttpSession;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.poi.util.IOUtils;
+import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -654,22 +660,29 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("Inside  downloadFileInDisk ");
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
-		}	
-		try { 
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"),
-					fileName );
-				InputStream inputStream = new FileInputStream(file);
-				response.setContentType("APPLICATION/PDF");   
-				response.setHeader("Content-Disposition", "attachment; filename="+fileName); 
-				IOUtils.copy(inputStream, response.getOutputStream());
-				response.flushBuffer();
-				inputStream.close();
-				logger.info("Your file has been generated!");
-			
+		}
+		try {
+			String zipName = "Invoices_"+ DateTime.now().toString("yyyyMMddHHmmss") +".zip";
+			FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH")+zipName);
+			ZipOutputStream zos = new ZipOutputStream(fos);
+//			for (int i = 0; i < fileName.size(); i++) {
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName);
+			addToZipFile(fileName, file, zos);
+//			}
+			zos.close();
+			fos.close();
+			File zipFile = new File(environment.getProperty("FILESERVER_OUTPATH"), zipName);
+			InputStream inputStream = new FileInputStream(zipFile);
+			response.setContentType("application/zip");
+			response.setHeader("Content-Disposition", "attachment; filename="+ zipName);
+			IOUtils.copy(inputStream, response.getOutputStream());
+			response.flushBuffer();
+			inputStream.close();
+			zipFile.deleteOnExit();
+			logger.info("Your file has been generated!");
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}
-		//return "{'success': true, 'msg': 'File uploaded successfully'}";
 	}
 	
 	@RequestMapping(value = "/gtnController/logout", method = RequestMethod.GET, headers = "Accept=application/json")
@@ -695,5 +708,20 @@ public class GtnController  extends ErrorHandlingController {
 	            cookie.setMaxAge(0);
 	            resp.addCookie(cookie);
 	        }
+	}
+	
+	public static void addToZipFile(String fileName, File file, ZipOutputStream zos) throws FileNotFoundException, IOException {
+		FileInputStream fis = new FileInputStream(file);
+		ZipEntry zipEntry = new ZipEntry(fileName);
+		zos.putNextEntry(zipEntry);
+
+		byte[] bytes = new byte[1024];
+		int length;
+		while ((length = fis.read(bytes)) >= 0) {
+			zos.write(bytes, 0, length);
+		}
+
+		zos.closeEntry();
+		fis.close();
 	}
 }
