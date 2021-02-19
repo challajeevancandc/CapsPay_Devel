@@ -43,6 +43,7 @@ import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnGarnishmentService;
 import com.capspay.service.gtn.GtnPaymentService;
 import com.capspay.service.gtn.GtnService;
@@ -50,6 +51,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.ProcessTypeEnum;
 
 
 @Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
@@ -91,6 +93,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	GtnCalculationService gtnCalculationService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -282,6 +287,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				preInvoiceBatchDataVO.setUpdatedUser(updateUser);
 				String queueStatus = environment.getProperty("QUEUE_ENABLED");
 				if (queueStatus != null && queueStatus.equals("true")) {
+					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.GTN.name());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL, String.valueOf(preInvoiceBatchDataVO.getBatchInfo().getInvoiceGroupId()));
 					if (!status) {
 						this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
@@ -578,6 +584,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				queueDto.setPayDate(payDate);
 				String queueStatus = environment.getProperty("QUEUE_ENABLED");
 				if (queueStatus != null && queueStatus.equals("true")) {
+					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.INVOICE.name());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
 					if (!status) {
 						this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate);

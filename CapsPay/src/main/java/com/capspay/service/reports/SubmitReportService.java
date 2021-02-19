@@ -13,6 +13,7 @@ import com.capspay.dto.reports.ParamsComboDto;
 import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.model.system.ScheduleErrorLog;
+import com.capspay.utils.ProcessTypeEnum;
 
 public interface SubmitReportService {
 
@@ -71,7 +72,7 @@ public interface SubmitReportService {
 
 	void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob);
 
-	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser) throws Exception;
+	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception;
 
 	int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit);
 	List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs);

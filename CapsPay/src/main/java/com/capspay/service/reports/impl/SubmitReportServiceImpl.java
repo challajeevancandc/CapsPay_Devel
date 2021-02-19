@@ -88,6 +88,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.InvoiceGroupStatusEnum;
+import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.ReportCollatedNameType;
 import com.capspay.utils.reports.AuditReportUtil;
 import com.capspay.utils.reports.ReportEvent;
@@ -2146,14 +2147,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser) throws Exception {
-		gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, "StartInvoiceReports");
+	public void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception {
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		if(invoiceGroup.getStatus().equals(GtnConstants.QUEUE) || invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
 			throw new Exception("Invoice is in running State in Queue");
 		}
 		// update invoice group status if it is generate report from the application
 		if (!isAutomated) {
+			gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, processTypeEnum.name());
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);
 		}
 	}
