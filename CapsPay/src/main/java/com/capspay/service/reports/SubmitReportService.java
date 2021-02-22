@@ -75,5 +75,8 @@ public interface SubmitReportService {
 	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception;
 
 	int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit);
+	
 	List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs);
+	
+	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception;
 }

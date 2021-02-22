@@ -7,7 +7,6 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
@@ -24,7 +23,6 @@ import javax.servlet.http.HttpSession;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.poi.util.IOUtils;
-import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -649,47 +647,56 @@ public class GtnController  extends ErrorHandlingController {
 	}
 	
 	
-	@RequestMapping(value = "/gtnController/generateFiles", method = RequestMethod.POST, headers = "Accept=application/json")
+	@RequestMapping(value = "/gtnController/exportReportsToDrive", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	List<String> generateFiles(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response) throws Exception {
+	String generateFiles(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response, HttpServletRequest request) throws Exception {
 		logger.info("Inside  downloadFileInDisk ");
+		String isPreInvoiceStr = request.getHeader("isPreInvoice");
+		String userId = request.getHeader("userId");
+		Boolean isPreinvoice = false;
+		if(isPreInvoiceStr != null && !isPreInvoiceStr.isEmpty()) {
+			isPreinvoice = Boolean.parseBoolean(isPreInvoiceStr);
+		}
 		if(printJobs == null || printJobs.isEmpty()) {
 			throw new Exception("Invalid request");
-		}	
-		try { 
+		}
+		String fileName = EMPTY_STRING;
+		try {
 			List<String> files = submitReportService.getFilesByInvoiceIds(printJobs);
-			return files;
+			if (files.size() == 1 && (files.get(0) != null && !files.get(0).isEmpty())) {
+				fileName = files.get(0);
+			} else if (files.size() > 1) {
+				String zipFileName = submitReportService.zipAllReportFiles(isPreinvoice, userId, files);				
+				fileName = zipFileName;
+			}
+			return fileName;
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}
 	}
 	
-
-	@RequestMapping(value = "/gtnController/exportReportToDisk", method = RequestMethod.GET, headers = "Accept=application/json")
+	@RequestMapping(value = "/gtnController/downloadReportToDrive", method = RequestMethod.GET, headers = "Accept=application/json")
 	public @ResponseBody
 	void downloadFileInDisk(String fileName, HttpServletResponse response) throws Exception {
-		logger.info("Inside  downloadFileInDisk ");
+		logger.info("Inside  downloadFileInDrive");
 		if(fileName == null || fileName.isEmpty()) {
 			throw new Exception("Invalid request");
-		}
-		try {
-			String zipName = "Invoices_"+ DateTime.now().toString("yyyyMMddHHmmss") +".zip";
-			FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH")+zipName);
-			ZipOutputStream zos = new ZipOutputStream(fos);
-//			for (int i = 0; i < fileName.size(); i++) {
+		}	
+		try { 
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName);
-			addToZipFile(fileName, file, zos);
-//			}
-			zos.close();
-			fos.close();
-			File zipFile = new File(environment.getProperty("FILESERVER_OUTPATH"), zipName);
-			InputStream inputStream = new FileInputStream(zipFile);
-			response.setContentType("application/zip");
-			response.setHeader("Content-Disposition", "attachment; filename="+ zipName);
+			InputStream inputStream = new FileInputStream(file);
+			if (fileName.contains(".zip")) {
+				response.setContentType("application/zip");
+			} else {
+				response.setContentType("application/pdf");
+			}
+			response.setHeader("Content-Disposition", "attachment; filename=" + fileName);
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
 			inputStream.close();
-			zipFile.deleteOnExit();
+			if (fileName.contains(".zip")) {
+				file.delete();
+			}
 			logger.info("Your file has been generated!");
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");

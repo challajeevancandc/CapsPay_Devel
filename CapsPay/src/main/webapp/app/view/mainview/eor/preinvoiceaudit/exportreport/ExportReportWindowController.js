@@ -126,6 +126,49 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 				} 
 			}
 		});
+	},
+	
+	onExportToDriveBtnClick : function() {
+		var me = this;
+		var printJobs = me.preparePrintJobs(false);
+		me.getView().destroy();
+		me.sendAjaxRequestExportToDrive('gtnController/exportReportsToDrive', printJobs);
+	},
+	
+	sendAjaxRequestExportToDrive : function(serviceUrl, printJobs) {
+		var me = this;
+		Ext.Ajax.setTimeout(600000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000,
+			method : 'POST',
+			headers : {
+				"Accept" : "application/json",
+				"isPreInvoice" : true,
+				"userId" : Helper.getLoginData().userId
+			},
+			jsonData : printJobs,
+			success : function(response) {
+				try {
+					if(!Ext.isEmpty(response.responseText)) {
+						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText);
+					} else {
+						Ext.Msg.ERROR('Status', 'File not found to download');
+					}
+					return;
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	}
-
 });

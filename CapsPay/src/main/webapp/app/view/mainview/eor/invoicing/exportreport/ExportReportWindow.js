@@ -53,9 +53,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow'
 				}]
 			}, {
 				xtype : 'button',
-				text : 'Export to Disk',
-				margin : '0 0 0 100',
-				handler : 'onExportToDiskBtnClick'
+				text : 'Export to Drive',
+				margin : '0 0 0 90',
+				handler : 'onExportToDriveBtnClick'
 			}]
 		}]
 	}]

@@ -156,7 +156,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 		});
 	},
 	
-	onExportToDiskBtnClick : function() {
+	onExportToDriveBtnClick : function() {
 		var me = this;
 
 		var selectedRecord = me.parentViewController.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
@@ -189,10 +189,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			printJobs.push(jobs);
 		}
 		me.getView().destroy();
-		me.sendAjaxRequestExportToDisk('gtnController/generateFiles', printJobs);
+		me.sendAjaxRequestExportToDisk('gtnController/exportReportsToDrive', printJobs);
 	},
-	
-	
 	
 	sendAjaxRequestExportToDisk : function(serviceUrl, printJobs) {
 		var me = this;
@@ -203,19 +201,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			method : 'POST',
 			headers : {
 				"Accept" : "application/json",
-				"isPreInvoice" : false
+				"isPreInvoice" : false,
+				"userId" : Helper.getLoginData().userId
 			},
 			jsonData : printJobs,
 			success : function(response) {
 				try {
-					var files = Ext.util.JSON.decode(response.responseText);
-					if(files && files.length > 0) {
-						for(var i=0; i< files.length; i++){
-							window.open("gtnController/exportReportToDisk" + "?fileName=" + files[i]);
-						}
+					if(!Ext.isEmpty(response.responseText)) {
+						window.open("gtnController/downloadReportToDrive" + "?fileName=" + response.responseText);
+					} else {
+						Ext.Msg.ERROR('Status', 'File not found to download');
 					}
 					return;
-					
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
@@ -233,5 +230,4 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			}
 		});
 	}
-
 });
