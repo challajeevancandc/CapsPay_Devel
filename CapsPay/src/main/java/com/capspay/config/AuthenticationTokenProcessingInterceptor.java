@@ -314,7 +314,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			add("timecardController/checkTimecardsHasNullEmployeeId");
 			add("timecardController/pointZeroReport");
 			add("timecardController/saveOrUpdateProjectEmployeeDetails");
-			add("gtnController/getInvoiceDataByIds");
+			add("invoiceController/getInvoiceDataByIds");
 		}
 
 	};
