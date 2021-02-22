@@ -33,6 +33,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import javax.mail.BodyPart;
 import javax.mail.Multipart;
@@ -3270,28 +3272,62 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs) {
-		
 		List<String> files = new ArrayList<String>();
 		for (PrintJobDto printJobDto : printJobs) {
 			try {
 				String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(printJobDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
 				
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-						reportNameFromDB + ".pdf");
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameFromDB + ".pdf");
 				// If report not found in directory generating again
 				if (!resultFile.exists()) {
-					Map<String, Object> map = this.getReportAuditIdByFuzzyNameForInvoice(printJobDto.getInvoiceList(), printJobDto.getBatchList(), (int)printJobDto.getInvoiceGroupId());
+					this.getReportAuditIdByFuzzyNameForInvoice(printJobDto.getInvoiceList(), printJobDto.getBatchList(), (int)printJobDto.getInvoiceGroupId());
 					
-					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
-							reportNameFromDB + ".pdf");
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameFromDB + ".pdf");
 				}
 				files.add(resultFile.getName());
 			} catch (Exception e) {
 				logger.error("Error while generating/fetching file");
-			}
-			
-			
+			}			
 		}
 		return files;
+	}
+	
+	@Override
+	public String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception {
+		String zipFileName = EMPTY_STRING;
+		try {
+			if (!isPreinvoice) {
+				zipFileName = "Invoice_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
+			} else {
+				zipFileName = "Pre-Invoice_"+ userId + "_" + DateTime.now().toString("yyyyMMddHHmmss") +".zip";
+			}
+			FileOutputStream fos = new FileOutputStream(environment.getProperty("FILESERVER_OUTPATH") + zipFileName);
+			ZipOutputStream zos = new ZipOutputStream(fos);
+			for (int i = 0; i < files.size(); i++) {
+				if(files.get(i) != null && !files.get(i).isEmpty()) {
+					File file = new File(environment.getProperty("FILESERVER_OUTPATH"), files.get(i));
+					addReportsToZipFile(files.get(i), file, zos);
+				}
+			}
+			zos.close();
+			fos.close();
+		} catch (Exception e) {
+			throw new Exception("Error while uploading file");
+		}
+		return zipFileName;
+	}
+	
+	public static void addReportsToZipFile(String fileName, File file, ZipOutputStream zos) throws FileNotFoundException, IOException {
+		FileInputStream fis = new FileInputStream(file);
+		ZipEntry zipEntry = new ZipEntry(fileName);
+		zos.putNextEntry(zipEntry);
+
+		byte[] bytes = new byte[1024];
+		int length;
+		while ((length = fis.read(bytes)) >= 0) {
+			zos.write(bytes, 0, length);
+		}
+		zos.closeEntry();
+		fis.close();
 	}
 }

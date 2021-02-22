@@ -11,7 +11,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 	modal : true,
 	autoShow : true,
 	width : 300,
-	height : 100,
+	height : 110,
 	title : 'Export Reports',
 	layout : {
 		type : 'vbox',
@@ -31,21 +31,32 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 		items : [{
 			xtype : 'fieldcontainer',
 			layout : {
-				type : 'hbox',
+				type : 'vbox',
 				pack : 'center'
 			},
 			items : [{
+				xtype : 'fieldcontainer',
+				margin : '0 0 10 15',
+				layout : {
+					type : 'hbox',
+					pack : 'center'
+				},
+				items : [{
+					xtype : 'button',
+					text : 'Export to Directory',
+					handler : 'onExportToDirectoryBtnClick'
+				},{
+					xtype : 'button',
+					text : 'Export to Email',
+					margin : '0 0 0 15',
+					handler : 'onExportToEmailBtnClick'
+				}]
+			}, {
 				xtype : 'button',
-				text : 'Export to Directory',
-				handler : 'onExportToDirectoryBtnClick'
-			},{
-				xtype : 'button',
-				text : 'Export to Email',
-				margin : '0 0 0 15',
-				handler : 'onExportToEmailBtnClick'
+				text : 'Export to Drive',
+				margin : '0 0 0 90',
+				handler : 'onExportToDriveBtnClick'
 			}]
 		}]
-	}
-
-	]
+	}]
 });
