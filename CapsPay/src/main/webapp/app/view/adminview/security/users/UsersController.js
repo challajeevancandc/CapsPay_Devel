@@ -155,11 +155,11 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		me.saveUserDetails(0);
 	},
 
-	saveUserDetails : function(isResetPassword) {
+	saveUserDetails : function(isResetPwrd) {
 		var me = this;
 		me.currentForm = me.lookupReference('usersForm');
 		me.currentGrid = me.lookupReference('usersGrid');
-		var formFieldValues = me.prepareRequestObject(isResetPassword);
+		var formFieldValues = me.prepareRequestObject(isResetPwrd);
 		// Mixin - function to save the form
 		if (me.currentForm.isValid()) {
 			if (formFieldValues.securityUserId != null && formFieldValues.securityUserId != '') { // update the record
@@ -237,7 +237,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		});
 	},
 
-	prepareRequestObject : function(isResetPassword) {
+	prepareRequestObject : function(isResetPwrd) {
 		var me = this;
 		var headerClientCombo = Ext.ComponentQuery.query('#headerClientComboItemId')[0];
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
@@ -253,7 +253,7 @@ Ext.define('CapsPay.view.adminview.security.users.UsersController', {
 		}
 		formValues.clientName = me.lookupReference('refClient').getValue();
 		formValues.projectName = me.lookupReference('projectNameDisplayField').getValue();
-		formValues.isResetPassword = isResetPassword;
+		formValues.isResetPwrd = isResetPwrd;
 		formValues.isOktaExternal = window.isExternal; 
 		var currentSelectedRoles = rolesGrid.getSelectionModel().getSelection();
 		var currentSelectedRolesCount = currentSelectedRoles.length;
