@@ -60,10 +60,17 @@ public class ContractUnionController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/contractUnionController/saveOrUpdateContractUnion", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	ContractUnionDto saveOrUpdateContractUnion(@RequestBody ContractUnionDto contractUnionDto) throws Exception {
+	ContractUnionDto saveOrUpdateContractUnion(@RequestBody ContractUnionDto contractUnionDto, HttpServletRequest request) throws Exception {
 		logger.info("ContractUnionController -> saveOrUpdateContractUnion");
 		try {
 			contractUnionDto = encodeClass(ContractUnionDto.class, contractUnionDto);
+			
+			String sessionCsrfToken = (String) request.getSession().getAttribute("XSRF-TOKEN");
+			Cookie cookie = WebUtils.getCookie(request, "XSRF-TOKEN");
+			
+			if(cookie.getValue() == null || !cookie.getValue().equals(sessionCsrfToken)) {
+				throw new Exception();
+			}
 			contractUnionDto = contractUnionService.saveOrUpdateContractUnion(contractUnionDto);
 			if (contractUnionDto.getUpdateCount() == -1) {
 				// Message if record already exists
