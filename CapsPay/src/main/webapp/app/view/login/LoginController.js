@@ -21,7 +21,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			var me = this;
 			Ext.Ajax.request({
 				url : 'loginController/login',
-				jsonData : {'userId':user,'pwrd':encrypted},
+				jsonData : {'userId':user,'password':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
@@ -197,7 +197,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			Ext.Ajax.request({
 				url : 'loginController/login',
 				jsonData : formPanel.getValues(),
-				jsonData : {'userId':user,'pwrd':encrypted},
+				jsonData : {'userId':user,'password':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
