@@ -281,7 +281,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 			String token = authHeader.split(" ")[1];
 			String decoded = Base64Util.decode(token);
-			String dateStr = decoded.split(ApplicationConstants.PWD_ENCRYPT_KEY)[1];
+			String dateStr = decoded.split(ApplicationConstants.TK_SEPERATOR)[1];
 			SimpleDateFormat formatter =new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");  
 			date = formatter.parse(dateStr);
 			long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
