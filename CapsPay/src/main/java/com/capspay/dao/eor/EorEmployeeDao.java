@@ -57,9 +57,9 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);
 	
-	Integer selectCorpSSNExists(String sns, Integer eorId, Integer eorEmployeeId);
+	Integer selectCorpSSNExists(String sscn, Integer eorId, Integer eorEmployeeId);
 	
-	Integer selectNonCorpSSNExists(String sns, Integer eorId, Integer eorEmployeeId);
+	Integer selectNonCorpSSNExists(String sscn, Integer eorId, Integer eorEmployeeId);
 	
 	Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SNS);
 	
@@ -147,11 +147,11 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeI9Dto getI9DocumentsLIst(Integer eorEmployeeId);
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sns, int eorId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sscn, int eorId);
 	
-	void updateClientEmployee(Integer eorEmployeeId, String sns, String firstName, String lastName, Integer updateUser);
+	void updateClientEmployee(Integer eorEmployeeId, String sscn, String firstName, String lastName, Integer updateUser);
 	
-	String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount, String snsNumber);
+	String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount, String sscnNumber);
 	
 	List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId);
 	
@@ -169,7 +169,7 @@ public interface EorEmployeeDao {
 
 	void deleteEorEmployeeEmergencyContact(Integer eorEmployeeId, Integer updateUser);
 	
-	Integer checkSSNExists(String sns, Integer eorId);
+	Integer checkSSNExists(String sscn, Integer eorId);
 	
 	Integer getEorId(Integer projectId);
 	
@@ -179,7 +179,7 @@ public interface EorEmployeeDao {
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4);
 	
-	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String sns);
+	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String sscn);
 	
 	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 	
