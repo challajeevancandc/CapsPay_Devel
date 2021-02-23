@@ -136,10 +136,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SNS) throws Exception {
+	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeExternalSearch");
 		try {
-			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SNS);
+			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SSCN);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
