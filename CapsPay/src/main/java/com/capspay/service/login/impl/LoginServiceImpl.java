@@ -1,6 +1,7 @@
 package com.capspay.service.login.impl;
 
 
+import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Date;
@@ -159,19 +160,19 @@ public class LoginServiceImpl implements LoginService {
 		
 		if (userDto != null) {
 			// Verify authentication- compare encrypted password with DB's encrypted password.
-			userDto = validateUser(userDto, resetPasswordDetails.getCurrentPassword(), true);
+			userDto = validateUser(userDto, resetPasswordDetails.getCurrentPassword().toString(), true);
 			
 			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
 				
-				if (resetPasswordDetails.isChangePassword()) {
+				if (resetPasswordDetails.isChangePwrd()) {
 					// Check for history password. Password can't be same as last 10 passwords.					
-					List<PasswordHistoryDto> passwordHistoryList = userDao.getLoginPasswordHistory(userDto.getSecurityUserId());
+					List<PasswordHistoryDto> pwrdHistoryList = userDao.getLoginPasswordHistory(userDto.getSecurityUserId());
 					
-					if (passwordHistoryList != null
-							&& !passwordHistoryList.isEmpty()) {
-						for (PasswordHistoryDto passwordHistoryDto : passwordHistoryList) {
+					if (pwrdHistoryList != null
+							&& !pwrdHistoryList.isEmpty()) {
+						for (PasswordHistoryDto passwordHistoryDto : pwrdHistoryList) {
 							if (passwordHistoryDto.getPasswordHash().equals(
-									PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPassword(), passwordHistoryDto.getSalt()))) {
+									PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPassword().toString(), passwordHistoryDto.getSalt()))) {
 								userDto.setLoginSuccess(false);
 								userDto.setErrorMessage(ApplicationConstants.PWD_HISTORY_ERROR);
 								break;
@@ -186,9 +187,9 @@ public class LoginServiceImpl implements LoginService {
 					User user = userDao.loadUserById(userDto.getSecurityUserId());
 					
 					// Change password
-					if (resetPasswordDetails.isChangePassword()) {
+					if (resetPasswordDetails.isChangePwrd()) {
 						user.setSalt(PasswordEncryptionService.getSalt());
-						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPassword(), user.getSalt()));
+						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(resetPasswordDetails.getNewPassword().toString(), user.getSalt()));
 					}
 					
 					// Change Security Questions
@@ -215,7 +216,7 @@ public class LoginServiceImpl implements LoginService {
 					securityUserHistory.setSecurityUserHistoryId(null);
 					securityUserHistory.setSecurityUserId(userDto.getSecurityUserId());
 					securityUserHistory.setSalt(user.getSalt());
-					securityUserHistory.setPassword(user.getPasswordHash());
+					securityUserHistory.setPwrd(user.getPasswordHash());
 					securityUserHistory.setCreatedDateTime(new Date());
 					userDao.saveSecurityUserHistory(securityUserHistory);
 					
@@ -248,7 +249,7 @@ public class LoginServiceImpl implements LoginService {
 			
 			if (userSecurityQuestionList != null && !userSecurityQuestionList.isEmpty()) {
 				// if user has set the security questions, return one security questions randomly
-				Random ran = new Random();
+				SecureRandom ran = new SecureRandom();
 				return userSecurityQuestionList.get(ran.nextInt(3));
 			}
 		} catch (Exception e) {
@@ -305,10 +306,10 @@ public class LoginServiceImpl implements LoginService {
 		if (userDto.getPasswordHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
 			userDto.setLoginSuccess(true);
 			if (userDto.getIsLocked() == 1
-					&& userDto.getPasswordLockedTime() < 30) {
+					&& Integer.parseInt(userDto.getPasswordLockedTime().toString()) < 30) {
 				userDto.setLoginSuccess(false);
 				userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
-			} else if (userDto.getPasswordResetTime() >= 4320) {
+			} else if (Integer.parseInt(userDto.getPasswordResetTime().toString()) >= 4320) {
 				// Password reset time is 3 day = 4320 minutes
 				userDto.setLoginSuccess(false);
 				userDto.setErrorMessage(ApplicationConstants.OTP_EXPIRED);

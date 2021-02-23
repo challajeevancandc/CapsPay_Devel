@@ -1,6 +1,8 @@
 package com.capspay.controller.login;
 
 import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -15,6 +17,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 
+import org.apache.commons.lang.ArrayUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,6 +51,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	private static final long serialVersionUID = -8733116295783141191L;
 
 	private static final Logger logger = LoggerFactory.getLogger(LoginController.class);
+
+	private static final String SECRET_STRING = "test";
 	
 	@Autowired
 	LoginService loginService;
@@ -64,8 +69,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto login(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> login");
 		UserDto userDto = new UserDto();
-		loginDetails.setPassword(CommonUtil.Decrypt(loginDetails.getPassword()));
-		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+		loginDetails.setPassword(ArrayUtils.toObject(CommonUtil.Decrypt(loginDetails.getPassword().toString()).toCharArray()));
+		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword().toString());
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -123,7 +128,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		UserDto userDto = new UserDto();
 		return userDto;
 	}
-	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
+	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) throws UnsupportedEncodingException {
 	    Cookie[] cookies = req.getCookies();
 	    if (cookies != null)
 	        for (Cookie cookie : cookies) {
@@ -151,11 +156,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		
 		ResetPasswordDto resetPasswordDetails = new ResetPasswordDto();
 		resetPasswordDetails.setUserId(strPasswordDetails.getUserId());
-		resetPasswordDetails.setCurrentPassword(CommonUtil.Decrypt(strPasswordDetails.getCurrentPassword()));
-		resetPasswordDetails.setNewPassword(CommonUtil.Decrypt(strPasswordDetails.getNewPassword()));
-		resetPasswordDetails.setConfirmNewPassword(CommonUtil.Decrypt(strPasswordDetails.getConfirmNewPassword()));
+		resetPasswordDetails.setCurrentPassword(ArrayUtils.toObject(CommonUtil.Decrypt(strPasswordDetails.getCurrentPassword().toString()).toCharArray()));
+		resetPasswordDetails.setNewPassword(ArrayUtils.toObject(CommonUtil.Decrypt(strPasswordDetails.getNewPassword().toString()).toCharArray()));
+		resetPasswordDetails.setConfirmNewPassword(ArrayUtils.toObject(CommonUtil.Decrypt(strPasswordDetails.getConfirmNewPassword().toString()).toCharArray()));
 		
-		resetPasswordDetails.setChangePassword(Boolean.parseBoolean(strPasswordDetails.getIsChangePassword()));
+		resetPasswordDetails.setChangePwrd(Boolean.parseBoolean(strPasswordDetails.getIsChangePassword().toString()));
 		resetPasswordDetails.setChangeSecurityQuestions(Boolean.parseBoolean(strPasswordDetails.getIsChangeSecurityQuestions()));
 		
 		if (strPasswordDetails.getIsChangeSecurityQuestions() == "true") {
@@ -222,10 +227,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		logger.info("LoginController -> auth");
 		loginDetails = encodeClass(LoginCredentialsDto.class, loginDetails);
 		AuthDto dto = new AuthDto();
-		UserDto userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword());
+		UserDto userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPassword().toString());
 		String token = null;
 		if(userDto.isLoginSuccess() == true) {
-			token = Base64Util.generateToken(loginDetails.getUserId(), loginDetails.getPassword());
+			token = Base64Util.generateToken(loginDetails.getUserId(), loginDetails.getPassword().toString());
 			dto.setToken(token);
 		} else {
 			dto.setError(ApplicationConstants.INVALID_USER);
@@ -272,7 +277,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET)
 	public ForgotPasswordDto getUserDetailsForUpdatePwd(@RequestParam("data") String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
 		logger.info("LoginController -> getUserDetailsForUpdatePwd");
-			String decrypteData = AES.decrypt(data, "test");
+			String decrypteData = AES.decrypt(data, SECRET_STRING);
 			String userId = decrypteData.split("#")[0];
 			//String email = decrypteData.split("#")[1];
 			UserDto userDto = userService.getUserByUserName(userId);

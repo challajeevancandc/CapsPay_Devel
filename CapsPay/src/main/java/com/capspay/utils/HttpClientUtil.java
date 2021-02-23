@@ -5,6 +5,7 @@ import java.net.URI;
 import java.util.Map;
 import java.util.Map.Entry;
 
+import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
 import org.apache.http.client.ClientProtocolException;
@@ -50,7 +51,9 @@ public class HttpClientUtil {
 	
 	private static HttpGet prepareHeaders(Map<String, String> headers, HttpGet request) {
 		for(Entry<String,String> entry : headers.entrySet()) {
-			request.addHeader(entry.getKey(), entry.getValue());
+			String key = StringEscapeUtils.escapeHtml(entry.getKey());
+			String value = StringEscapeUtils.escapeHtml(entry.getValue());
+			request.addHeader(key, value);
 		}
 		return request;
 	}

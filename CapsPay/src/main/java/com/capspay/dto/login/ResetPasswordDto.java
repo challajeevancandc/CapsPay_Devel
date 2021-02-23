@@ -1,17 +1,31 @@
 package com.capspay.dto.login;
 
+import java.io.IOException;
 import java.io.Serializable;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.crypto.Cipher;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.KeyGenerator;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.SealedObject;
+import javax.crypto.SecretKey;
+
+import com.capspay.utils.ApplicationConstants;
 
 public class ResetPasswordDto implements Serializable {
 
 	private static final long serialVersionUID = 5653391116706829425L;
 
 	private String userId;
-	private String currentPassword;
-	private String newPassword;
-	private String confirmNewPassword;
+	private SealedObject currentPassword;
+	private SealedObject newPassword;
+	private SealedObject confirmNewPassword;
 
-	private boolean isChangePassword;
+	private boolean isChangePwrd;
 	private boolean isChangeSecurityQuestions;
 
 	private Integer securityQuestionId1;
@@ -32,36 +46,72 @@ public class ResetPasswordDto implements Serializable {
 		this.userId = userId;
 	}
 
-	public String getCurrentPassword() {
+	public SealedObject getCurrentPassword() {
 		return currentPassword;
 	}
 
-	public void setCurrentPassword(String currentPassword) {
-		this.currentPassword = currentPassword;
+	public void setCurrentPassword(Character[] input) {
+		Cipher c;
+		List<Character> characterList = Arrays.asList(input);
+		try {
+			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			kgen.init(128);
+			SecretKey key = kgen.generateKey();
+			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			c.init(Cipher.ENCRYPT_MODE, key);
+			currentPassword = new SealedObject((Serializable) characterList, c);
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
+			e.printStackTrace();
+		}
+		Arrays.fill(input, '\0'); 
 	}
 
-	public String getNewPassword() {
+	public SealedObject getNewPassword() {
 		return newPassword;
 	}
 
-	public void setNewPassword(String newPassword) {
-		this.newPassword = newPassword;
+	public void setNewPassword(Character[] input) {
+		Cipher c;
+		List<Character> characterList = Arrays.asList(input);
+		try {
+			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			kgen.init(128);
+			SecretKey key = kgen.generateKey();
+			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			c.init(Cipher.ENCRYPT_MODE, key);
+			newPassword = new SealedObject((Serializable) characterList, c);
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
+			e.printStackTrace();
+		}
+		Arrays.fill(input, '\0'); 
 	}
 
-	public String getConfirmNewPassword() {
+	public SealedObject getConfirmNewPassword() {
 		return confirmNewPassword;
 	}
-
-	public void setConfirmNewPassword(String confirmNewPassword) {
-		this.confirmNewPassword = confirmNewPassword;
+	
+	public void setConfirmNewPassword(Character[] input) {
+		Cipher c;
+		List<Character> characterList = Arrays.asList(input);
+		try {
+			KeyGenerator kgen = KeyGenerator.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			kgen.init(128);
+			SecretKey key = kgen.generateKey();
+			c = Cipher.getInstance(ApplicationConstants.CRYPTO_ALGORITHM_AES);
+			c.init(Cipher.ENCRYPT_MODE, key);
+			confirmNewPassword = new SealedObject((Serializable) characterList, c);
+		} catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException | IllegalBlockSizeException | IOException e) {
+			e.printStackTrace();
+		}
+		Arrays.fill(input, '\0'); 
 	}
 
-	public boolean isChangePassword() {
-		return isChangePassword;
+	public boolean isChangePwrd() {
+		return isChangePwrd;
 	}
 
-	public void setChangePassword(boolean isChangePassword) {
-		this.isChangePassword = isChangePassword;
+	public void setChangePwrd(boolean isChangePwrd) {
+		this.isChangePwrd = isChangePwrd;
 	}
 
 	public boolean isChangeSecurityQuestions() {

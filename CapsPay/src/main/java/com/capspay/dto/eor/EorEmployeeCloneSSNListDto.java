@@ -7,16 +7,16 @@ public class EorEmployeeCloneSSNListDto implements Serializable {
 
 	private static final long serialVersionUID = 1501392672484073170L;
 
-	private String ssn;
+	private String sns;
 	private Integer isMatch;
 	private List<EorEmployeeSearchDto> eorEmployeeSearchDto;
 
-	public String getSsn() {
-		return ssn;
+	public String getSns() {
+		return sns;
 	}
 
-	public void setSsn(String ssn) {
-		this.ssn = ssn;
+	public void setSsn(String sns) {
+		this.sns = sns;
 	}
 
 	public Integer getIsMatch() {
