@@ -24,6 +24,10 @@
 			<param-name>hstsIncludeSubDomains</param-name>
 			<param-value>true</param-value>
 		</init-param>
+		<init-param>
+    		<param-name>hstsEnabled</param-name>
+    		<param-value>true</param-value>
+		</init-param>
 	</filter>
 
 	<filter-mapping>
