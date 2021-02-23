@@ -1,6 +1,7 @@
 package com.capspay.utils;
 
 import java.math.BigDecimal;
+import java.nio.charset.Charset;
 
 /**
  * This class is used to get Application Constants
@@ -119,5 +120,6 @@ public class ApplicationConstants {
 	public static final String STUDIO_PLUS_CLIENT_PREFIX_RAW="|";
 	public static final String STUDIO_PLUS_CATEGORY="CapsPay Payroll File";
 	public static final String FMS_DUPLICATE_OR_ERROR="Two units with same name can not be created in same level";
+	public static final String CRYPTO_ALGORITHM_AES = "AES";
 	public static final String SFTP_HOST_KEY="StrictHostKeyChecking";
 }
