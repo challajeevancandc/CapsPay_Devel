@@ -9,7 +9,7 @@ public class EorClientEmployeeDto implements Serializable {
 	private Integer clientEmployeeId;
 	private String lastName;
 	private String firstName;
-	private String ssn;
+	private String sscn;
 	private String employeeType;
 	private Integer employeeTypeId;
 	private Integer eorEmployeeId;
@@ -38,12 +38,12 @@ public class EorClientEmployeeDto implements Serializable {
 		this.firstName = firstName;
 	}
 
-	public String getSsn() {
-		return ssn;
+	public String getSscn() {
+		return sscn;
 	}
 
-	public void setSsn(String ssn) {
-		this.ssn = ssn;
+	public void setSscn(String sscn) {
+		this.sscn = sscn;
 	}
 
 	public String getEmployeeType() {
