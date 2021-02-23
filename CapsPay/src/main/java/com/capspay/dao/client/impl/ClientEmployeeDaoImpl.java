@@ -162,24 +162,24 @@ public class ClientEmployeeDaoImpl implements ClientEmployeeDao {
 	}
 	
 	@Override
-	public List<Integer> getEorEmployeeBySsn(final Integer eorId, final String firstName, final String lastName, final String ssn) {
+	public List<Integer> getEorEmployeeBySsn(final Integer eorId, final String firstName, final String lastName, final String sns) {
 		logger.info("ClientEmployeeDaoImpl -> getClientEmployeeByClientIdAndEorEmployeeId");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
-		params.put("ssn", ssn);
+		params.put("ssn", sns);
 		return sessionTemplate.selectList("clientEmployeeSqlMap.getEorEmployeeBySsn", params);
 	}
 	
 	@Override
-	public ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, final String ssn, final String firstName, final String lastName, final Integer projectId, final Integer contractId, final Integer contractUnionId, final Integer contractUnionScheduleId, final Integer eorEmployeeId) {
+	public ClientEmployeeDto getClientEmployeeByNameAndSsn(Integer clientId, final String sns, final String firstName, final String lastName, final Integer projectId, final Integer contractId, final Integer contractUnionId, final Integer contractUnionScheduleId, final Integer eorEmployeeId) {
 		logger.info("ClientEmployeeDaoImpl -> checkEmployeeNumber");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("clientId", clientId);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
-		params.put("ssn", ssn);
+		params.put("ssn", sns);
 		params.put("projectId", projectId);
 		params.put("contractId", contractId);
 		params.put("contractUnionId", contractUnionId);

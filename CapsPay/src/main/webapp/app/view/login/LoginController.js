@@ -15,13 +15,13 @@ Ext.define('CapsPay.view.login.LoginController', {
 	onLoginButtonClick : function(button, e, options) {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]').getValue();
-		var pass = formPanel.down('textfield[name=password]').getValue();
+		var pass = formPanel.down('textfield[name=pwrd]').getValue();
 		var encrypted = this.encryptData(pass);
 		if (formPanel.isValid()) {
 			var me = this;
 			Ext.Ajax.request({
 				url : 'loginController/login',
-				jsonData : {'userId':user,'password':encrypted},
+				jsonData : {'userId':user,'pwrd':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1
@@ -189,7 +189,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 	onChangePasswordButtonClick : function() {
 		var formPanel = this.lookupReference('loginform');
 		var user = formPanel.down('textfield[name=userId]').getValue();
-		var pass = formPanel.down('textfield[name=password]').getValue();
+		var pass = formPanel.down('textfield[name=pwrd]').getValue();
 
 		if (formPanel.isValid()) {
 			var encrypted = this.encryptData(pass);
@@ -197,7 +197,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 			Ext.Ajax.request({
 				url : 'loginController/login',
 				jsonData : formPanel.getValues(),
-				jsonData : {'userId':user,'password':encrypted},
+				jsonData : {'userId':user,'pwrd':encrypted},
 				method : 'POST',
 				success : function(conn, response, options, eOpts) {
 					var result = Ext.JSON.decode(conn.responseText, true); // #1

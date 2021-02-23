@@ -41,7 +41,6 @@ public class GTNSQSConsumer {
 					}
 		        }
 		    });
-		 System.exit(0);
 	}
 	
 	public void setQueueName(String queueName) {

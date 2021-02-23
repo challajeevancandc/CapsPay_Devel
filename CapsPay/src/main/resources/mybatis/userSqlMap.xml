@@ -34,11 +34,11 @@
 				usr.num_of_failed_attempts AS numOfFailedAttempts,
 				usr.last_pwd_updated_date AS lastPasswordUpdatedDate,
 				usr.salt AS salt,
-				usr.password_hash AS passwordHash,
+				usr.password_hash AS pwrdHash,
 				DATEDIFF(day, COALESCE(usr.last_pwd_updated_date, '1900-01-01'), GETDATE()) AS lastPwdChangedDays,
-				DATEDIFF(minute, COALESCE(password_expiry_date, GETDATE()), GETDATE()) passwordResetTime,
+				DATEDIFF(minute, COALESCE(password_expiry_date, GETDATE()), GETDATE()) pwrdResetTime,
 				password_expiry_date passwordExpiryDate,
-				DATEDIFF(minute, COALESCE(usr.updated_on, GETDATE()), GETDATE()) passwordLockedTime,
+				DATEDIFF(minute, COALESCE(usr.updated_on, GETDATE()), GETDATE()) pwrdLockedTime,
 				security_answer_salt securityAnswerSalt,
 				COALESCE(security_question_1_id, 0) securityQuestionId1,
 				COALESCE(security_question_2_id, 0) securityQuestionId2,
@@ -228,7 +228,7 @@
 				updated_by = #{updateUser},
 				is_locked = 0,
 				salt = #{salt},
-				password_hash = #{passwordHash},
+				password_hash = #{pwrdHash},
 				last_pwd_updated_date = NULL,
 				password_expiry_date = GETDATE(),
 				num_of_failed_attempts = 0
@@ -240,7 +240,7 @@
 	
 	 <select id="getLoginPasswordHistory" resultType="com.capspay.dto.login.PasswordHistoryDto" parameterType="java.lang.Integer">
 		SELECT  salt ,
-		        password AS passwordHash
+		        password AS pwrdHash
 		FROM    capspay.sys_security_user_history
 		WHERE   security_user_id = #{securityUserId}
 		ORDER BY security_user_history_id DESC
@@ -277,12 +277,12 @@
 		        usr.num_of_failed_attempts AS numOfFailedAttempts,
 		        usr.last_pwd_updated_date AS lastPasswordUpdatedDate,
 		        usr.salt AS salt,
-		        usr.password_hash AS passwordHash,
+		        usr.password_hash AS pwrdHash,
 		        DATEDIFF(DAY, COALESCE(usr.last_pwd_updated_date, GETDATE()),
 		                 GETDATE()) AS lastPwdChangedDays,
-		        DATEDIFF(MINUTE, COALESCE(password_expiry_date, GETDATE()), GETDATE()) passwordResetTime,
+		        DATEDIFF(MINUTE, COALESCE(password_expiry_date, GETDATE()), GETDATE()) pwrdResetTime,
 		        password_expiry_date passwordExpiryDate,
-		        DATEDIFF(MINUTE, COALESCE(usr.updated_by, GETDATE()), GETDATE()) passwordLockedTime,
+		        DATEDIFF(MINUTE, COALESCE(usr.updated_by, GETDATE()), GETDATE()) pwrdLockedTime,
 		        security_answer_salt securityAnswerSalt,
 		        COALESCE(security_question_1_id, 0) securityQuestionId1,
 		        COALESCE(security_question_2_id, 0) securityQuestionId2,

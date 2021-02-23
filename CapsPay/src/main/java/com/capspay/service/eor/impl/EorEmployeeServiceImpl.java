@@ -136,10 +136,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception {
+	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SNS) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeExternalSearch");
 		try {
-			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SSN);
+			return eorEmployeeDao.getEorEmployeeExternalSearch(eorId, clientId, SNS);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -1108,9 +1108,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			String snsNumber) throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeGarnishmentListByEorEmployeeId");
 		try {
-			String ssn = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, snsNumber);
-			if (!StringUtils.isEmpty(ssn)) {
-				return "Bank Account is already used with another SSN " + ssn ;
+			String sns = eorEmployeeDao.checkBankAccountExistOrNot(eorEmployeePaymentId, bankAccount, snsNumber);
+			if (!StringUtils.isEmpty(sns)) {
+				return "Bank Account is already used with another SSN " + sns ;
 			}
 			return null;
 		} catch (Exception e) {

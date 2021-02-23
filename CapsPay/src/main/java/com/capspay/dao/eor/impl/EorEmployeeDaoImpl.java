@@ -100,12 +100,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
     
     @Override
-	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) {
+	public List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeExternalSearch");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("clientId", clientId);
-		params.put("SSN", SSN);
+		params.put("SSN", SNS);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeExternalSearch", params);
     }
 
@@ -130,38 +130,38 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public Integer selectCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId) {
+    public Integer selectCorpSSNExists(String sns, Integer eorId, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> selectCorpSSNExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("ssn", ssn);
+		params.put("ssn", sns);
 		params.put("eorEmployeeId", eorEmployeeId);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectCorpSSNExists", params);
 		return ssnExists;
     }
 
     @Override
-    public Integer selectNonCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId) {
+    public Integer selectNonCorpSSNExists(String sns, Integer eorId, Integer eorEmployeeId) {
 		logger.info("EorEmployeeDaoImpl -> selectNonCorpSSNExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("ssn", ssn);
+		params.put("ssn", sns);
 		params.put("eorEmployeeId", eorEmployeeId);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectNonCorpSSNExists", params);
 		return ssnExists;
     }
     
     @Override
-    public Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SSN) {
+    public Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> selectAlternateIDExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("alternateEmployeeID", alternateEmployeeID);
 		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("SSN", SSN);
+		params.put("SSN", SNS);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.selectAlternateIDExists", params);
 		return ssnExists;
     }
@@ -542,23 +542,23 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId) {
+	public List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sns, int eorId) {
 		logger.info("EorEmployeeDaoImpl -> getPossibleEorEmployeeMatchList");
 
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("ssn", ssn);
+		params.put("ssn", sns);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getPossibleEorEmployeeMatchList", params);
 	}
 	
 	@Override
-	public void updateClientEmployee(Integer eorEmployeeId, String ssn, String firstName, String lastName, Integer updateUser) {
+	public void updateClientEmployee(Integer eorEmployeeId, String sns, String firstName, String lastName, Integer updateUser) {
 		logger.info("EorEmployeeDaoImpl -> updateClientEmployee");
 
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("ssn", ssn);
+		params.put("ssn", sns);
 		params.put("firstName", firstName);
 		params.put("lastName", lastName);
 		params.put("updateUser", updateUser);
@@ -611,12 +611,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-    public Integer checkSSNExists(String ssn, Integer eorId) {
+    public Integer checkSSNExists(String sns, Integer eorId) {
 		logger.info("EorEmployeeDaoImpl -> selectNonCorpSSNExists");
 		String eorEmployeeIdExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("ssn", ssn);
+		params.put("ssn", sns);
 		eorEmployeeIdExists = sessionTemplate.selectOne("eorEmployeeSqlMap.checkSSNExists", params);
 		if (eorEmployeeIdExists != null) {
 			return Integer.parseInt(eorEmployeeIdExists);
@@ -634,23 +634,23 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 	
 	@Override
-    public Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SSN) {
+    public Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> checkAlternateIDExists");
 		int ssnExists;
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("alternateEmployeeID", alternateEmployeeID);
-		params.put("SSN", SSN);
+		params.put("SSN", SNS);
 		ssnExists = sessionTemplate.selectOne("eorEmployeeSqlMap.checkAlternateIDExists", params);
 		return ssnExists;
     }
 	
 	@Override
-	public void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SSN) {
+	public void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SNS) {
 		logger.info("EorEmployeeDaoImpl -> updateAlternateEmployeeID");
 
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("SSN", SSN);
+		params.put("SSN", SNS);
 		params.put("eorId", eorId);
 		params.put("alternateEmployeeID", alternateEmployeeID);
 		params.put("eorEmployeeId", eorEmployeeId);
@@ -695,9 +695,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String ssn){
+	public List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String sns){
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDDDetailsBySSN");
-		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDDDetailsBySSN", ssn);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDDDetailsBySSN", sns);
 	}
 	
 	@Override
