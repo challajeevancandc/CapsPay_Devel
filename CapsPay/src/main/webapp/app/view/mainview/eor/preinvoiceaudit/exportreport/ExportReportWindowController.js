@@ -132,7 +132,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 		var me = this;
 		var printJobs = me.preparePrintJobs(false);
 		me.getView().destroy();
-		me.sendAjaxRequestExportToDrive('gtnController/exportReportsToDrive', printJobs);
+		if (printJobs.length > 10) {
+			Helper.showMessage('Warning', "Please select upto 10 invoices only for export reports to drive", null, Ext.Msg.ALERT);
+			return;
+		} else {
+			me.sendAjaxRequestExportToDrive('gtnController/exportReportsToDrive', printJobs);
+		}
 	},
 	
 	sendAjaxRequestExportToDrive : function(serviceUrl, printJobs) {
