@@ -3,6 +3,7 @@ package com.capspay.controller.login;
 import java.io.Serializable;
 import java.io.UnsupportedEncodingException;
 import java.net.URLEncoder;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -37,6 +38,7 @@ import com.capspay.dto.login.LoginCredentialsDto;
 import com.capspay.dto.login.ResetPasswordDto;
 import com.capspay.dto.login.ResetPasswordStrDto;
 import com.capspay.dto.login.SystemSecurityQuestionDto;
+import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.OktaValidateRequest;
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.login.LoginService;
@@ -276,7 +278,12 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET)
 	public ForgotPasswordDto getUserDetailsForUpdatePwd(@RequestParam("data") String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
 		logger.info("LoginController -> getUserDetailsForUpdatePwd");
-			String decrypteData = AES.decrypt(data, String.valueOf(AES.generateKey(128)));
+			String decoded = URLDecoder.decode(data, StandardCharsets.UTF_8.displayName());
+			CryptoAESDetailsVO cryptoAESDetailsVO = userService.getPwdDetils(decoded);
+			if(cryptoAESDetailsVO == null) {
+				throw new Exception("Link expired"); 
+			}
+			String decrypteData = AES.decrypt(data,  cryptoAESDetailsVO.getKeySalt());
 			String userId = decrypteData.split("#")[0];
 			//String email = decrypteData.split("#")[1];
 			UserDto userDto = userService.getUserByUserName(userId);

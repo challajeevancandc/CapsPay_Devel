@@ -423,5 +423,24 @@
 		                             AND rol.role_name = 'Admin') 
 	</select>
 	
+	<insert id="savePasswordDetails" parameterType="java.util.Map">
+	 INSERT INTO CapsPay.Crypto_AES_Details
+	            (Key_Value,
+	             is_deleted,
+	             Created_On,
+	             Key_Salt)
+		VALUES      (#{keyValue},
+	             	 0,
+	             	 GETDATE(),
+	             	#{keySalt}); 
+	
+	</insert>
+	<select id="getPwdDetils" parameterType="java.lang.String" resultType="com.capspay.dto.security.CryptoAESDetailsVO">
+	 select Key_Value AS keyValue,
+	             Key_Salt AS keySalt
+	             from CapsPay.Crypto_AES_Details
+	             where Key_Value=#{keyValue}
+	</select>
+	
 </mapper>
 
