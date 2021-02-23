@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.login.PasswordHistoryDto;
 import com.capspay.dto.security.ClientUserEmailDto;
+import com.capspay.dto.security.CryptoAESDetailsVO;
 import com.capspay.dto.security.RoleMappingDto;
 import com.capspay.dto.security.UserDto;
 import com.capspay.model.security.SecurityUserHistory;
@@ -44,5 +45,9 @@ public interface UserDao {
 
 	void updateForgotPwdLinkExpired(Integer status, String user);
 
-	UserDto checkUserAdmin(String userId) throws Exception;	
+	UserDto checkUserAdmin(String userId) throws Exception;
+
+	void savePasswordDetails(CryptoAESDetailsVO cryptoAESDetailsVO) throws Exception;
+
+	CryptoAESDetailsVO getPwdDetils(String keyValue);	
 }
