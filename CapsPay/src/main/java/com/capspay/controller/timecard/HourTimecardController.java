@@ -213,12 +213,12 @@ public class HourTimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/hourTimecardController/getEmployeeDetailsBySSN", method = RequestMethod.GET)
 	public @ResponseBody
-	HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
+	HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sns, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
 		logger.info("HourTimecardController -> getEmployeeDetailsBySSN");
-		ssn = escapeHtml(ssn);
+		sns = escapeHtml(sns);
 		HourTimecardDto hourTimecard = new HourTimecardDto();
 		try {
-			hourTimecard = this.hourTimecardService.getEmployeeDetailsBySSN(eorId, clientId, projectId, batchId, ssn, eorEmployeeId, timecardHeaderId);
+			hourTimecard = this.hourTimecardService.getEmployeeDetailsBySSN(eorId, clientId, projectId, batchId, sns, eorEmployeeId, timecardHeaderId);
 			return hourTimecard;
 		} catch (Exception e) {
 			throw e;

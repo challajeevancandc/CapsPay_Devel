@@ -76,12 +76,12 @@ public class VoidAdjustmentController extends ErrorHandlingController{
 	@RequestMapping(value = "/voidAdjustmentController/performWrongEmployee", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	String performWrongEmployee(Long batchId, String paySheetId, Integer userId, Integer isNegativeOnly, String negativeType, String adjustmentType, Integer isUseOriginalResidentGeoCode, Integer isUseOriginalFederalStateW4,
-			Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSsn, Integer isPensionAdjustment, String adjustmentReason) throws Exception {
+			Integer isRefundOriginalFees, Integer isForceMtfRefund, Integer isForceGarnishmentsRefund, Integer isReduceFwtToAvoidRecoup, Integer isReduceSwtToAvoidRecoup, Integer isNetReturned, String voidType, String batchNotes, String customerNotes, Integer targetEorEmployeeId, String targetSns, Integer isPensionAdjustment, String adjustmentReason) throws Exception {
 		logger.info("VoidAdjustmentController -> performWrongEmployee");
 		String message = null;
 		message = voidAdjustmentService.validatePensionAdjustments(batchId, isPensionAdjustment);
 		if (message == null) {
-			voidAdjustmentService.performWrongEmployee(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSsn, isPensionAdjustment, adjustmentReason);
+			voidAdjustmentService.performWrongEmployee(batchId, paySheetId, userId, isNegativeOnly, negativeType, adjustmentType, isUseOriginalResidentGeoCode, isUseOriginalFederalStateW4, isRefundOriginalFees, isForceMtfRefund, isForceGarnishmentsRefund, isReduceFwtToAvoidRecoup, isReduceSwtToAvoidRecoup, isNetReturned, voidType, batchNotes, customerNotes, targetEorEmployeeId, targetSns, isPensionAdjustment, adjustmentReason);
 		}
 		return message;
 	}

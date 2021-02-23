@@ -51,17 +51,17 @@ public interface EorEmployeeDao {
 			String searchType, String searchBy, Integer startIndex,
 			Integer pageSize, String sortParams, Integer isClone);
 	
-	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN);
+	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SNS);
 	
 	List<EorEmployeeDataDto> getEorEmployeeDataDetails(Integer eorId, Integer eorEmployeeId);
 	
 	List<EorEmployeeClientRehireDto> getEorEmployeeClientRehireList(Integer eorId, Integer clientId, Integer eorEmployeeId);
 	
-	Integer selectCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId);
+	Integer selectCorpSSNExists(String sns, Integer eorId, Integer eorEmployeeId);
 	
-	Integer selectNonCorpSSNExists(String ssn, Integer eorId, Integer eorEmployeeId);
+	Integer selectNonCorpSSNExists(String sns, Integer eorId, Integer eorEmployeeId);
 	
-	Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SSN);
+	Integer selectAlternateIDExists(String alternateEmployeeID, Integer eorId, Integer eorEmployeeId, String SNS);
 	
 	EorEmployeeMaster saveOrUpdateEorEmployeeMaster(EorEmployeeMaster eorEmployeeMaster);
 	
@@ -147,11 +147,11 @@ public interface EorEmployeeDao {
 	
 	EorEmployeeI9Dto getI9DocumentsLIst(Integer eorEmployeeId);
 
-	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String ssn, int eorId);
+	List<EorEmployeeDto> getPossibleEorEmployeeMatchList(String firstName, String lastName, String sns, int eorId);
 	
-	void updateClientEmployee(Integer eorEmployeeId, String ssn, String firstName, String lastName, Integer updateUser);
+	void updateClientEmployee(Integer eorEmployeeId, String sns, String firstName, String lastName, Integer updateUser);
 	
-	String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount, String ssnNumber);
+	String checkBankAccountExistOrNot(Integer eorEmployeePaymentId, String bankAccount, String snsNumber);
 	
 	List<EorEmployeeHeadTaxOptOutDto> getEorEmployeeHeadTaxOptOutList(Integer eorEmployeeId);
 	
@@ -169,17 +169,17 @@ public interface EorEmployeeDao {
 
 	void deleteEorEmployeeEmergencyContact(Integer eorEmployeeId, Integer updateUser);
 	
-	Integer checkSSNExists(String ssn, Integer eorId);
+	Integer checkSSNExists(String sns, Integer eorId);
 	
 	Integer getEorId(Integer projectId);
 	
-	Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SSN);
+	Integer checkAlternateIDExists(String alternateEmployeeID, Integer eorId, String SNS);
 	
-	void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SSN);
+	void updateAlternateEmployeeID(Integer eorEmployeeId, String alternateEmployeeID, Integer eorId, String SNS);
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4);
 	
-	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String ssn);
+	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String sns);
 	
 	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 	

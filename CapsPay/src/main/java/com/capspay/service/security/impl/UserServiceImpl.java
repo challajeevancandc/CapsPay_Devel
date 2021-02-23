@@ -7,7 +7,6 @@ import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-import org.apache.commons.lang.ArrayUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -125,7 +124,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user = getEntityById(User.class, securityUserDto.getSecurityUserId());
 				checkConcurrencyControl(user.getUpdateCount(), securityUserDto.getUpdateCount());
 				securityUserDto.setSalt(user.getSalt());
-				securityUserDto.setPasswordHash(ArrayUtils.toObject(user.getPasswordHash().toCharArray()));
+				securityUserDto.setPwrdHash(user.getPwrdHash());
 				securityUserDto.setLastPasswordUpdatedDate(user.getLastPasswordUpdatedDate());
 				
 				securityUserDto.setSecurityQuestionId1(user.getSecurityQuestionId1());
@@ -170,7 +169,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				user.setUpdateUser(securityUserDto.getUpdateUser());
 				user.setSalt(PasswordEncryptionService.getSalt());
 				user.setPasswordExpiryDate(new Date());
-				user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
+				user.setPwrdHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 				user.setUpdateCount(securityUserDto.getUpdateCount());
 				userDao.resetPassword(user);
 			} else {
@@ -186,7 +185,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 						user.setUpdateCount(0);
 						// set salt and encrypted password
 						user.setSalt(PasswordEncryptionService.getSalt());
-						user.setPasswordHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
+						user.setPwrdHash(PasswordEncryptionService.getSHA512SecurePassword(otp, user.getSalt()));
 					} else {
 						securityUserDto.setUpdateCount(securityUserDto.getUpdateCount() + 1);
 //						userDao.updateUser(securityUserDto);
