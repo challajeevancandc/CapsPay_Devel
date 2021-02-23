@@ -249,7 +249,8 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	public void sendMailForForgotPassword(UserDto userDto, String email, String url, String userId) throws Exception {
 		logger.info("UserServiceImpl -> sendMailForForgotPassword");
 		String str = userId + "#" + email + "#"+ Calendar.getInstance().getTimeInMillis() ;
-		str = AES.encrypt(str, SECRET_STRING);
+		str = AES.encrypt(str, String.valueOf(AES.generateKey(128)));
+		//str = AES.encrypt(str, AES.generateKey(128).getEncoded().toString());
 		url = url.split("CapsPay")[0]+"CapsPay/forgotPassword.jsp";
 		String subject = "Reset Password Link for CapsPay";
 		String encodeURL = URLEncoder.encode(str, "UTF-8");

@@ -87,7 +87,7 @@ public class ApplicationConstants {
 	public static final String CLEMP = "CL_EMP";
 	public static final String US_ZIP_REGEX = "^[0-9]{5}(?:-[0-9]{4})?$";
 	public static final String TOKEN_TIME = "TOKEN_TIME";
-	public static final String PWD_ENCRYPT_KEY="#PWD#";
+	public static final String TK_SEPERATOR="#PWD#";
 	public static final String INVALID_USER = "User not found";
 	public static final String USER_INFO = "USER_INFO";
 	public static final String SECURITY_ROLE = "Security";
