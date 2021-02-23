@@ -1855,10 +1855,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if (!gtnData.getResStateCode().equals(stateGrossDto.getStateCode())  && hasStateNonResCertificate(gtnData, gtnData.getResStateCode())) {
 					nonResCertificate = true;
 				}
-				if ((gtnData.getResStateCode().equals("06")||gtnData.getResStateCode().equals("18")||gtnData.getResStateCode().equals("41")
-                              ||gtnData.getResStateCode().equals("51")) && stateGrossDto.getStateCode().equals("04") ) {
-					nonResCertificate = true;
-				}
 				ste.setStateParameters(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 						stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
 						gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()), // is Exempt
