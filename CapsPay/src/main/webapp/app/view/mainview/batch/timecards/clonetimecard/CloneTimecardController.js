@@ -73,7 +73,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.clonetimecard.CloneTimecardCon
 	    	}
 	    	var paramsObject = {
 	    			eorId : Helper.getEorId(),
-	    			sns : sns
+	    			sscn : sscn
 			};
 	    	Helper.showProgressWin("Validating the SSNs, please wait...", "Loading..");
 	    	me.sendAjaxRequestForSSNCloneTimecardSearch('timecardController/ssnCloneTimecardSearch', paramsObject);

@@ -45,7 +45,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<HourTimecardDto> getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sns, Integer eorEmployeeId, Long timecardHeaderId) {
+	public List<HourTimecardDto> getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String sscn, Integer eorEmployeeId, Long timecardHeaderId) {
 		logger.info("HourTimecardDaoImpl -> getEmployeeDetailsBySSN");
 		List<HourTimecardDto> employeeList = new ArrayList<HourTimecardDto>();
 		Map<String, Object> params  = new HashMap<String, Object>();
@@ -53,7 +53,7 @@ public class HourTimecardDaoImpl implements HourTimecardDao {
 		params.put("clientId", clientId);
 		params.put("projectId", projectId);
 		params.put("batchId", batchId);
-		params.put("ssn", sns);
+		params.put("ssn", sscn);
 		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("timecardHeaderId", timecardHeaderId);
 		employeeList = sessionTemplate.selectList("hourTimecardSqlMap.getEmployeeDetailsBySSN", params);
