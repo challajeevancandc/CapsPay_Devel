@@ -278,7 +278,8 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	@RequestMapping(value = "/loginController/getUserDetailsForgotPwd", method = RequestMethod.GET)
 	public ForgotPasswordDto getUserDetailsForUpdatePwd(@RequestParam("data") String data, HttpServletRequest request,HttpSession httpSession) throws Exception {
 		logger.info("LoginController -> getUserDetailsForUpdatePwd");
-			String decoded = URLDecoder.decode(data, StandardCharsets.UTF_8.displayName());
+			String encodedString = URLEncoder.encode(data, StandardCharsets.UTF_8.displayName());
+			String decoded = URLDecoder.decode(encodedString, StandardCharsets.UTF_8.displayName());
 			CryptoAESDetailsVO cryptoAESDetailsVO = userService.getPwdDetils(decoded);
 			if(cryptoAESDetailsVO == null) {
 				throw new Exception("Link expired"); 
