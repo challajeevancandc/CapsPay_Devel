@@ -43,7 +43,7 @@ Ext.define('CapsPay.model.project.LookupEmployee', {
 		name : 'contractName',
 		type : 'string'
 	}, {
-		name : 'ssn',
+		name : 'sscn',
 		type : 'string'
 	}, {
 		name : 'firstName',
