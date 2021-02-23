@@ -5,6 +5,8 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import java.io.File;
 import java.io.UnsupportedEncodingException;
 import java.net.HttpCookie;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
@@ -289,6 +291,8 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
 		reportName = escapeHtml(reportName);
 		invoiceNumber = escapeHtml(invoiceNumber);
+		String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
+		invoiceGroupId =  Long.parseLong(invGroupId);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
@@ -1563,7 +1567,8 @@ public class SubmitReportController extends ErrorHandlingController {
 	            cookie.setValue("");
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);
-	            resp.addCookie(cookie);
+	            cookie.setSecure(true);
+	            resp.addCookie(new Cookie(URLEncoder.encode(cookie.getName(), StandardCharsets.UTF_8.toString()), URLEncoder.encode(cookie.getValue(), StandardCharsets.UTF_8.toString())));
 	        }
 	}
 	

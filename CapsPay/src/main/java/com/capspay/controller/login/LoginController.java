@@ -1,6 +1,9 @@
 package com.capspay.controller.login;
 
 import java.io.Serializable;
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -125,14 +128,15 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		UserDto userDto = new UserDto();
 		return userDto;
 	}
-	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) {
+	public  void eraseCookie(HttpServletRequest req, HttpServletResponse resp) throws UnsupportedEncodingException {
 	    Cookie[] cookies = req.getCookies();
 	    if (cookies != null)
 	        for (Cookie cookie : cookies) {
 	            cookie.setValue("");
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);
-	            resp.addCookie(cookie);
+	            cookie.setSecure(true);
+	            resp.addCookie(new Cookie(URLEncoder.encode(cookie.getName(), StandardCharsets.UTF_8.toString()), URLEncoder.encode(cookie.getValue(), StandardCharsets.UTF_8.toString())));
 	        }
 	}
 	
