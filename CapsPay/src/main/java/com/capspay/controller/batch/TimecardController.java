@@ -258,12 +258,20 @@ public class TimecardController extends ErrorHandlingController {
 		logger.info("timecardController -> batchEntryAuditReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
-		batchId = sanitizePathTraversal(batchId);
-		updateUser = sanitizePathTraversal(updateUser);
-		String streorid = sanitizePathTraversal(eorId.toString());
-	  	eorId =  Integer.parseInt(streorid);
-	  	String strprojectid = sanitizePathTraversal(projectId.toString());
-	  	projectId =  Integer.parseInt(strprojectid);
+		if(batchId != null) {
+			batchId = sanitizePathTraversal(batchId);
+		}
+		if(updateUser != null) {
+			updateUser = sanitizePathTraversal(updateUser);
+		}
+		if(eorId != null) {
+			String streorid = sanitizePathTraversal(eorId.toString());
+			eorId =  Integer.parseInt(streorid);
+		}
+		if(projectId != null) {
+			String strprojectid = sanitizePathTraversal(projectId.toString());
+			projectId =  Integer.parseInt(strprojectid);
+		}
 		String reportName = submitReportService.getBatchEntryAuditReportName(projectId);
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("pBatch_from", batchId);
