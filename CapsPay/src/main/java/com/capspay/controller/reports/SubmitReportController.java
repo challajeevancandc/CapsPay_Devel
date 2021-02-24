@@ -164,10 +164,16 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> timeSheetReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
-		batchId = sanitizePathTraversal(batchId);
-		updateUser = sanitizePathTraversal(updateUser);
-		String str = sanitizePathTraversal(eorId.toString());
-	  	eorId =  Integer.parseInt(str);
+		if(batchId != null) {
+			batchId = sanitizePathTraversal(batchId);
+		}
+		if(updateUser != null) {
+			updateUser = sanitizePathTraversal(updateUser);
+		}
+		if(eorId != null) {
+			String str = sanitizePathTraversal(eorId.toString());
+			eorId =  Integer.parseInt(str);
+		}
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 
@@ -202,8 +208,12 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> notesReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
-		batchId = sanitizePathTraversal(batchId);
-		updateUser = sanitizePathTraversal(updateUser);
+		if(batchId != null) {
+			batchId = sanitizePathTraversal(batchId);
+		}
+		if(updateUser != null) {
+			updateUser = sanitizePathTraversal(updateUser);
+		}
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 		reportId = submitReportService.getReportId("TJ_NOTES");
@@ -233,9 +243,15 @@ public class SubmitReportController extends ErrorHandlingController {
 		checkNumber = escapeHtml(checkNumber);
 		sscn = escapeHtml(sscn);
 		userName = escapeHtml(userName);
-		checkNumber = sanitizePathTraversal(checkNumber);
-		sscn = sanitizePathTraversal(sscn);
-		userName = sanitizePathTraversal(userName);
+		if(checkNumber != null) {
+			checkNumber = sanitizePathTraversal(checkNumber);
+		}
+		if(sscn != null) {
+			sscn = sanitizePathTraversal(sscn);
+		}
+		if(userName != null) {
+			userName = sanitizePathTraversal(userName);
+		}
 		Integer reportId = 0;
 
 		reportId = submitReportService.getCheckStubReportId(projectId);
@@ -268,8 +284,10 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
-		String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
-		invoiceGroupId =  Integer.parseInt(invGroupId);
+		if(invoiceGroupId != null) {
+			String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
+			invoiceGroupId =  Integer.parseInt(invGroupId);
+		}
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
@@ -291,8 +309,10 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
 		reportName = escapeHtml(reportName);
 		invoiceNumber = escapeHtml(invoiceNumber);
-		String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
-		invoiceGroupId =  Long.parseLong(invGroupId);
+		if(invoiceGroupId != null) {
+			String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
+			invoiceGroupId =  Long.parseLong(invGroupId);
+		}
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
 			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
@@ -1507,7 +1527,9 @@ public class SubmitReportController extends ErrorHandlingController {
 	public @ResponseBody Map<String, String> fetchFileFromFMS(String checkNumber, Integer clientId, Integer isCheckStub, Integer userId, Integer eorId, String userName, Integer eorEmployeeId, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("SubmitReportController -> fetchFileFromFMS");
 		checkNumber = escapeHtml(checkNumber);
-		checkNumber = sanitizePathTraversal(checkNumber);
+		if(checkNumber!= null) {
+			checkNumber = sanitizePathTraversal(checkNumber);
+		}
 		Map<String, String> result = new HashMap<String, String>();
 		result.put("isFMSFile", "true");
 		try {
@@ -1577,8 +1599,12 @@ public class SubmitReportController extends ErrorHandlingController {
 		logger.info("SubmitReportController -> batchCoverSheetReport");
 		batchId = escapeHtml(batchId);
 		updateUser = escapeHtml(updateUser);
-		batchId = sanitizePathTraversal(batchId);
-		updateUser = sanitizePathTraversal(updateUser);
+		if(batchId != null) {
+			batchId = sanitizePathTraversal(batchId);
+		}
+		if(updateUser != null) {
+			updateUser = sanitizePathTraversal(updateUser);
+		}
 		Integer reportId = 0;
 		Map<String, String> parameters = new LinkedHashMap<String, String>();
 		reportId = submitReportService.getReportId("BATCH_COVER_SHEET");

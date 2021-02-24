@@ -92,7 +92,9 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 			rowhead.createCell(0).setCellValue("Sick Rule Name");
 			rowhead.createCell(1).setCellValue("Zip Code From");
 			rowhead.createCell(2).setCellValue("Zip Code To");
-			filename = sanitizePathTraversal(filename);
+			if(filename != null) {
+				filename = sanitizePathTraversal(filename);
+			}
 			File file= new File(filename);
 			
 			try {
