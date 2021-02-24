@@ -2920,10 +2920,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(job.getInvoiceGroupId());
 					try {
 						File dir = null;
-						userName =  sanitizePathTraversal(userName);
-						String invoice = sanitizePathTraversal(invoiceList.get(0));
-						String clientAuditReportFileName = sanitizePathTraversal(clientAuditReportFile.getName());
-						String clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
+						if(userName != null) {
+							userName =  sanitizePathTraversal(userName);
+						}
+						String invoice = null;
+						String clientAuditReportFileName = null;
+						String clientBatchEntryAuditReportFileName = null;
+						if(!(invoiceList.isEmpty()) && invoiceList.get(0) != null) {
+							 invoice = sanitizePathTraversal(invoiceList.get(0));
+						}
+						if(clientAuditReportFile != null && clientAuditReportFile.canRead()) {
+							 clientAuditReportFileName = sanitizePathTraversal(clientAuditReportFile.getName());
+						}
+						if(clientBatchEntryAuditReportFile != null && clientBatchEntryAuditReportFile.canRead()) {
+							 clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
+						}
 						if (job.getEorId() == 1) {
 							dir = new File("/mnt/capswin/caps/" + userName);	
 						} else {
@@ -2932,7 +2943,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						if (dir != null && !dir.exists()) {
 							dir.mkdirs();
 						}
-						
 						if(isPreInvoice != null && isPreInvoice) {
 							Files.copy(reportFile.toPath(),  (new File(dir.getCanonicalPath() + "/" + reportFile.getName())).toPath(), StandardCopyOption.REPLACE_EXISTING);
 						} else {
