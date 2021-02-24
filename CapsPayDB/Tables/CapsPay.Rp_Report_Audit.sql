@@ -26,11 +26,13 @@ CREATE TABLE [CapsPay].[Rp_Report_Audit]
 [Is_Error] [bit] NULL CONSTRAINT [DF_Rp_Report_Audit_Is_Error] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
-ALTER TABLE [CapsPay].[Rp_Report_Audit] ADD CONSTRAINT [PK_Rp_Report_Audit] PRIMARY KEY CLUSTERED  ([Report_Audit_Id]) ON [PRIMARY]
+ALTER TABLE [CapsPay].[Rp_Report_Audit] ADD CONSTRAINT [PK_Rp_Report_Audit] PRIMARY KEY NONCLUSTERED  ([Report_Audit_Id], [Created_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Batch_Id_Is_Error] ON [CapsPay].[Rp_Report_Audit] ([Batch_Id], [Is_Error]) INCLUDE ([File_Name], [Report_Audit_Id], [Report_Complete_Datetime], [Report_Name_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Created_On] ON [CapsPay].[Rp_Report_Audit] ([Created_On]) INCLUDE ([Report_Id]) ON [PRIMARY]
+GO
+CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_Rp_Report_Audit_Created_On] ON [CapsPay].[Rp_Report_Audit] ([Created_On], [Report_Audit_Id]) ON [Partition_By_Year_PS] ([Created_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_File_Ext_Remove_Datetime] ON [CapsPay].[Rp_Report_Audit] ([File_Ext], [Remove_Datetime]) ON [PRIMARY]
 GO
