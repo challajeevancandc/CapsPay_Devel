@@ -127,14 +127,18 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/login")
 				&& !request.getRequestURL().toString().contains("/auth")){
 				boolean status = this.getCokie(request);
+				System.out.println("Entered GTN authentication from filter");
 				if(status == false) {
+					System.out.println("Session timeout");
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
 				} else {
+					System.out.println("Going for the checkAuthorizationGtnRpt ");
 					return checkAuthorizationGtnRpt(request);
 				}
 			
 		} else {
+			System.out.println("Different case returning true ");
 			return true;
 		}
 
@@ -236,23 +240,30 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			shortURL = shortURL.split("?")[0];
 		}
 		if (cookies != null) {
+			System.out.println("Iterating cookies for user validation");
 			for (Cookie cookie : cookies) {
+				
 				if(cookie.getName().equals("user") 
 						&& (shortURL.contains("submitReportController")
 						|| shortURL.contains("gtnController"))) {
 					Boolean statusForAuth = false;
 					String userId = URLDecoder.decode(cookie.getValue(), "UTF-8");
 					try {
+						System.out.println("Going to check user is admin or not userId : " + userId);
 						 statusForAuth = userService.checkAuthorizationForGtnRpt(userId, shortURL);
+						 System.out.println("End of check user is admin or not userId : " + userId); 
 					} catch (Exception e) {
+						System.out.println("Going to catch block checkAuthorizationFromDB check user is admin or not userId : " + userId);
 						statusForAuth = userService.checkAuthorizationFromDB(userId, shortURL);
 					}
 					if(statusForAuth != null && statusForAuth == false) {
+						System.out.println("statusForAuth " + statusForAuth);
 						return false;
 					}
 				}
 			}
 		}
+		System.out.println("status " + status);
 		return status;
 	}
 

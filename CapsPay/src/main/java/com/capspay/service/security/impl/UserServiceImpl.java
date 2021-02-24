@@ -396,12 +396,16 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	public boolean checkAuthorizationForGtnRpt(String userId, String shortURL) throws Exception {
 		UserDto userDto = userDao.checkUserAdmin(userId);
 		Boolean status = false;
+		
 		if(userDto == null) {
+			System.out.println("user dto null");
 			return false;
 		}
 		if(userDto.isAdmin()) {
+			System.out.println("user admin true");
 			return true;
 		} else {
+			System.out.println("user admin false " +userId);
 			userDto.setUserId(userId);
 			int urlId = URLDetails.getUrlIdByURL(shortURL);
 			// Checking Access from Redis
