@@ -162,7 +162,9 @@ public class AutomateInvoicePacketsService {
 			}
 			try {
 				String status = environment.getProperty("PROD_JOB_SERVER");
+				logger.info("Status " + status);
 				if(status != null && status.equals("Y")) {
+					logger.info("before deleting all files");
 					this.purgeDirectoryFiles();
 				}
 			} catch (Exception e) {
@@ -192,9 +194,15 @@ public class AutomateInvoicePacketsService {
 	 */
 	private void purgeDirectoryFiles() {
 		File dir = new File(environment.getProperty("FILESERVER_OUTPATH"));
-	    for (File file: dir.listFiles()) {
-	        if (!file.isDirectory())
-	            file.delete();
+		if (dir.listFiles() != null) {
+			logger.info("Number of files to delete: " + dir.listFiles().length);
+		    for (File file: dir.listFiles()) {
+		        if (!file.isDirectory()) {
+		            file.delete();
+		        }
+		    }
+	    } else {
+	    	logger.info("Number of files to delete: 0");
 	    }
 	}
 

@@ -166,6 +166,16 @@ public class AutomateCheckStubService {
 								+ format.format(date);
 						emailService.sendEmail(environment.getProperty("FMS_UPLOAD_SCHEDULE_NOTIFICATION_EMAIL"), null,
 								subject, "Schedule job failed due to Error : " + errorMessagesList.toString());
+					}				
+					try {
+						String status = environment.getProperty("PROD_JOB_SERVER");
+						logger.info("Status " + status);
+						if(status != null && status.equals("Y")) {
+							logger.info("before deleting all files");
+							this.purgeDirectoryFiles();
+						}
+					} catch (Exception e) {
+						logger.error("Error while delete files");
 					}
 			} else {
 				return null;
@@ -188,7 +198,22 @@ public class AutomateCheckStubService {
 		return null;
 	}
 
-	
+	/**
+	 * Deleting all files after invoice schedule completed
+	 */
+	private void purgeDirectoryFiles() {
+		File dir = new File(environment.getProperty("FILESERVER_OUTPATH"));
+		if (dir.listFiles() != null) {
+			logger.info("Number of files to delete: " + dir.listFiles().length);
+		    for (File file: dir.listFiles()) {
+		        if (!file.isDirectory()) {
+		            file.delete();
+		        }
+		    }
+	    } else {
+	    	logger.info("Number of files to delete: 0");
+	    }
+	}
 
 	private void createCheckStubOrg(CheckstubFmsDto checkstubFmsDto, FileDataVO fileDetailsVo) throws Exception {
 		fileDetailsVo.setProjectOrganizationId(checkstubFmsDto.getProjectOrgId());
