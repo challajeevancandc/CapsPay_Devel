@@ -91,21 +91,23 @@ public class CommonUtil {
 		JSch jsch = new JSch();
         Session session = null;
         try {
+        	logger.info("JSCH: Start Connecting to SSH");
             session = jsch.getSession(userName, hostName, sftpPort);
             session.setConfig(ApplicationConstants.SFTP_HOST_KEY, "no");
             session.setPassword(password);
             session.connect();
+            logger.info("JSCH: Created SSH Connection");
         } catch (JSchException e) {
         	logger.info(e.getLocalizedMessage());
         	count = count + 1;
         	try {
 	        	if (count == 1) {
-	        		logger.info("Trying to reconnect SSH host after 30 seconds");
+	        		logger.info("JSCH: Trying to reconnect SSH host after 30 seconds");
 	        		Thread.sleep(30000L);
 	        		session = createSSHSession(hostName, sftpPort, userName, password, count);
 	        	}
         	} catch (Exception ex) {
-        		logger.info(ex.getLocalizedMessage());
+        		logger.info("JSCH: " + ex.getMessage());
         	}
         }
 		return session;
@@ -114,38 +116,30 @@ public class CommonUtil {
 	public static ChannelSftp createSFTPChannel(Session session) throws JSchException {
 		ChannelSftp sftpChannel = null;
 		try {
+			logger.info("JSCH: Start Connecting to SFTP Channel");
 			sftpChannel = (ChannelSftp) session.openChannel("sftp");
 			sftpChannel.connect();
+			logger.info("JSCH: Created SFTP Channel");
 		} catch(JSchException e) {
-			logger.info("Failed to connect SFTP Channel:" + e.getLocalizedMessage());
+			logger.info("JSCH: Failed to connect SFTP Channel:" + e.getLocalizedMessage());
 		}
 		return sftpChannel;
 	}
 	
 	public static void checkFileExist(ChannelSftp sftpChannel, String fileName, String fileOutPath) {
 		try {
-        	String path = null;
-    		try {
-    			path = sftpChannel.ls(fileName).toString();
-    		} catch (SftpException e) {
-    			if (e.id == ChannelSftp.SSH_FX_NO_SUCH_FILE) {
-    				logger.info("File not exists: " + e.getLocalizedMessage());
-    			}
-    		}
-    		if (path != null) {
-                if (path.contains(fileName)) {
-                	logger.info("File exists and accessing to read");
-                    sftpChannel.get(fileOutPath + fileName, fileOutPath);
-                    logger.info("File exists and saved in tmp");
-                }
-    		}
+			logger.info("JSCH: File exists and accessing to read : " + fileOutPath + fileName);
+            sftpChannel.get(fileOutPath + fileName, fileOutPath);
+            logger.info("JSCH: File exists and saved in tmp directory");
         } catch (SftpException e) {
-        	logger.info(e.getLocalizedMessage());
+        	logger.info("JSCH: Error while reading file : " + e.getMessage());
         }
 	}
 	
 	public static void closeSSHConnection(Session session, ChannelSftp sftpChannel) {
+		logger.info("JSCH: Closing all SSH connections");
 		sftpChannel.exit();
         session.disconnect();
+        logger.info("JSCH: Closed all SSH connections");
 	}
 }
