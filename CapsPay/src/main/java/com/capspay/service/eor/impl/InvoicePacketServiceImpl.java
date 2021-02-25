@@ -136,9 +136,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 			// If report not found in directory generating again
 			if (!resultFile.exists()) {
+				logger.info("File not exist in remote server, generating file manually");
 				PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 				submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
 				submitReportService.generateReports(preAuditDtoForReports, false);
+			} else {
+				logger.info("File exist in remote server");
 			}
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			
