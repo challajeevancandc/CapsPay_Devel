@@ -89,14 +89,14 @@ public class CommonUtil {
 		JSch jsch = new JSch();
         Session session = null;
         try {
-        	logger.info("JSCH: Start Connecting to SSH");
+        	logger.info("JSCH: createSSHSession Start Connecting to SSH");
             session = jsch.getSession(userName, hostName, sftpPort);
             session.setConfig(ApplicationConstants.SFTP_HOST_KEY, "no");
             session.setPassword(password);
             session.connect();
             logger.info("JSCH: Created SSH Connection");
         } catch (JSchException e) {
-        	logger.info(e.getLocalizedMessage());
+        	logger.error("Error in createSSHSession "+  e.getMessage());
         	count = count + 1;
         	try {
 	        	if (count == 1) {
@@ -105,7 +105,7 @@ public class CommonUtil {
 	        		session = createSSHSession(hostName, sftpPort, userName, password, count);
 	        	}
         	} catch (Exception ex) {
-        		logger.info("JSCH: " + ex.getMessage());
+        		logger.error("JSCH: error while creating SSH Session" + ex.getMessage());
         	}
         }
 		return session;
@@ -114,28 +114,30 @@ public class CommonUtil {
 	public static ChannelSftp createSFTPChannel(Session session) throws JSchException {
 		ChannelSftp sftpChannel = null;
 		try {
-			logger.info("JSCH: Start Connecting to SFTP Channel");
+			logger.info("JSCH: createSFTPChannel Start Connecting to SFTP Channel");
 			sftpChannel = (ChannelSftp) session.openChannel("sftp");
 			sftpChannel.connect();
 			logger.info("JSCH: Created SFTP Channel");
 		} catch(JSchException e) {
-			logger.info("JSCH: Failed to connect SFTP Channel:" + e.getLocalizedMessage());
+			logger.error("JSCH: Failed to connect SFTP Channel:" + e.getMessage());
+			throw e;
 		}
 		return sftpChannel;
 	}
 	
-	public static void checkFileExist(ChannelSftp sftpChannel, String fileName, String fileOutPath) {
+	public static void checkFileExist(ChannelSftp sftpChannel, String fileName, String fileOutPath) throws SftpException {
 		try {
-			logger.info("JSCH: File exists and accessing to read : " + fileOutPath + fileName);
+			logger.info("JSCH: checkFileExist File exists and accessing to read : " + fileOutPath + fileName);
             sftpChannel.get(fileOutPath + fileName, fileOutPath);
             logger.info("JSCH: File exists and saved in tmp directory");
         } catch (SftpException e) {
-        	logger.info("JSCH: Error while reading file : " + e.getMessage());
+        	logger.error("JSCH: Error while reading file : " + e.getMessage());
+        	throw e;
         }
 	}
 	
-	public static void closeSSHConnection(Session session, ChannelSftp sftpChannel) {
-		logger.info("JSCH: Closing all SSH connections");
+	public static void closeSSHConnection(Session session, ChannelSftp sftpChannel)throws Exception {
+		logger.info("JSCH: closeSSHConnection Closing all SSH connections");
 		sftpChannel.exit();
         session.disconnect();
         logger.info("JSCH: Closed all SSH connections");
