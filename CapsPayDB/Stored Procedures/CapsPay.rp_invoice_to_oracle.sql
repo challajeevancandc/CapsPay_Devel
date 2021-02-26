@@ -10,20 +10,20 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle] (
                                                    @P_Proj_Name_To          VARCHAR(100),
                                                    @P_Invoice_Group_Id_From INT,
                                                    @P_Invoice_Group_Id_To   INT,
-                                                   @P_Invoice_Number_From   BIGINT, -- =1000952731,  -- SERI01: 1000958755 ; 3MC01: 1000952731; SNTR01 : 1000953596
-                                                   @P_Invoice_Number_To     BIGINT, -- =1000952731,  -- SERI01: 1000958755 ; 3MC01: 1000952731
+                                                   @P_Invoice_Number_From   BIGINT, 
+                                                   @P_Invoice_Number_To     BIGINT, 
                                                    @P_Batch_Id_From         INT,
                                                    @P_Batch_Id_To           INT,
-                                                   @P_Invoice_Date_From     DATE='2020-10-29',
-                                                   @P_Invoice_Date_To       DATE='2020-10-29',
+                                                   @P_Invoice_Date_From     DATE,
+                                                   @P_Invoice_Date_To       DATE,
 												   @P_Check_Date_From DATE ,
 												   @P_Check_Date_To DATE ,
                                                    @P_Invoice_State         SMALLINT,    --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
                                                    @P_Order_By              VARCHAR(100),
                                                    @P_Eor_Id                TINYINT,
                                                    @P_User_Id               INT=707
-) 
-AS
+ ) 
+ AS
 BEGIN
        DECLARE @P_Work_Start_Date_From  DATE,  
 		@P_Work_Start_Date_To    DATE;
@@ -34,6 +34,7 @@ BEGIN
 	  
 
 /*
+
 DECLARE @RC int
 DECLARE @P_Office_Id_From int
 DECLARE @P_Client_Name_From varchar(100)
@@ -46,8 +47,8 @@ DECLARE @P_Invoice_Number_From bigint
 DECLARE @P_Invoice_Number_To bigint
 DECLARE @P_Batch_Id_From int
 DECLARE @P_Batch_Id_To int
-DECLARE @P_Invoice_Date_From date='2020-10-29'
-DECLARE @P_Invoice_Date_To date='2020-10-29'
+DECLARE @P_Invoice_Date_From date='2021-01-28'
+DECLARE @P_Invoice_Date_To date='2021-01-28'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Invoice_State smallint
@@ -975,10 +976,6 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         tcb.exp_mask,
         tcb.rev_mask_corp,
         tcb.exp_mask_corp
-
-
---		select * from #tmpkeys;
---		select * from #tmptx where item_type = 'Miscellaneous & Advances'
 
 
       INSERT #tmptx
@@ -1991,8 +1988,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         tcb.work_state,
         tcb.wc_code_id,
 		wcode.Wc_Code
-		-- SELECT TOP 25 * FROM capspay.Tc_Timecard_Billing_Workers_Comp where is_deleted = 0
-		-- select * from capspay.cf_wc_code
+
       INSERT INTO #tmptx
                   (invoice_id,
                    batch_id,
@@ -2638,7 +2634,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  MAX(batch.batch_id) AS batch_id,
                  '6' AS category,
                  1 AS category_order,
-                 tch.timecard_header_id AS Pay_Card_Id,
+                 tch.pay_sheet_id AS Pay_Card_Id,
                  tch.timecard_header_id,
                  'Handling Fees' AS item_type,
                  LEFT((feeType.fee_type), 50) AS item_code,
@@ -2652,27 +2648,28 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  SUM(isnull(billing.amount_billed_on, 0)) AS billed_on,
                  coalesce(cf.rate, feeType.rate) AS calc_rate,
                  LEFT(COALESCE(lu.description, feeType.rate_type), 10) AS rate_type,
-                 -ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
+                 ROUND(SUM(isnull(billing.amount, 0)), 2) AS item_amount,
                  LEFT(billing.work_state, 2) AS tax_state,
-                 '2255-00-00' AS gl_account,
-                 '2255-00-00' AS rev_mask,
-                 '4060-00-00' AS exp_mask,
-                 '2255-00-00' AS rev_mask_corp,
-                 '4060-00-00' AS exp_mask_corp,
+                 '4060-00-00' AS gl_account, -- gl_rebate_credit.Gl_Acct AS gl_account,
+                 '2255-00-00' AS rev_mask, -- gl_rebate_credit.Gl_Acct AS rev_mask,
+                 '4060-00-00' AS exp_mask, -- gl_rebate_debit.Gl_Acct AS exp_mask,
+                 '2255-00-00' AS rev_mask_corp, -- gl_rebate_credit.Gl_Acct AS rev_mask_corp,
+                 '4060-00-00' AS exp_mask_corp, -- gl_rebate_debit.Gl_Acct AS exp_mask_corp,
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
-                 '2255-00-00' AS rev_gl_acct,
-                 '4060-00-00' AS exp_gl_acct,
+                 '2255-00-00' AS rev_gl_acct, -- gl_rebate_credit.Gl_Acct AS rev_gl_acct,
+                 '4060-00-00' AS exp_gl_acct , -- gl_rebate_debit.Gl_Acct AS exp_gl_acct,
 				 'HF Rebate' AS [Pay_Code],
 				 'REBATE' AS [Type],
 				 et.employee_type,
 				 CONVERT(INT, 0) AS corp_count,
-				 CASE WHEN et.Employee_Type = 'CORP' THEN -ROUND(SUM(isnull(billing.amount, 0)), 2) ELSE CONVERT(DECIMAL(18,2), 0) END AS corp_fee,
-				 CONVERT(DECIMAL(18,2), -12.50) AS corp_discount,
+				 CASE WHEN et.Employee_Type = 'CORP' THEN ROUND(SUM(isnull(billing.amount, 0)), 2) ELSE CONVERT(DECIMAL(18,2), 0) END AS corp_fee,
+				 CONVERT(DECIMAL(18,2), 12.50) AS corp_discount,
 				 ISNULL([rebate_rate], 0) AS [rebate_rate],
 				 cli.Am_Customer_Num as customer_number,
 				 cli.Client_Billing_Pool_Id,
-				 CONVERT(DECIMAL(18,6), 0) AS rebate_amount
+				 CONVERT(DECIMAL(18,6), 0) AS rebate_amount,
+				 CONVERT(BIGINT, 0) AS sequence_id
 	  INTO #t_hf_rebate_gross
       FROM       #tmpkeys (NOLOCK)
       JOIN       [CapsPay].Pa_Batch batch  (NOLOCK) ON #tmpkeys.invoice_id = batch.invoice_id
@@ -2695,8 +2692,12 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 															AND ISNULL(cf.Rebate_Rate, 0) != 0
       LEFT JOIN  [CapsPay].Cf_Fee_Type feeType  (NOLOCK) ON billing.fee_type_id = feeType.fee_type_id
                                                 AND feeType.is_deleted = 0
-      LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
-                                          AND gl.is_deleted = 0
+      -- LEFT JOIN  [CapsPay].Pr_Gl_Acct gl  (NOLOCK) ON feeType.glacct_id = gl.glacct_id
+      --                                    AND gl.is_deleted = 0
+      --LEFT JOIN  [CapsPay].Pr_Gl_Acct gl_rebate_debit  (NOLOCK) ON feeType.[Rebate_Debit_Glacct_Id] = gl_rebate_debit.glacct_id
+      --                                    AND gl_rebate_debit.is_deleted = 0
+      --LEFT JOIN  [CapsPay].Pr_Gl_Acct gl_rebate_credit  (NOLOCK) ON feeType.[Rebate_Credit_Glacct_Id] = gl_rebate_credit.glacct_id
+      --                                    AND gl_rebate_credit.is_deleted = 0
       LEFT JOIN  [CapsPay].Su_Lookup lu  (NOLOCK) ON lu.lookup_name = 'RATE_TYPE'
                                          AND lu.value = COALESCE(feeType.rate_type, billing.calc_by)
       WHERE      -- batch.invoice_id = @P_Invoice_Id AND 
@@ -2704,10 +2705,11 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         AND batch.is_deleted = 0
       GROUP      BY
         tch.timecard_header_id,
+		tch.pay_sheet_id,
         COALESCE(billing.description, feeType.description),
         billing.work_state,
         billing.fee_type_id,
-        gl.gl_acct,
+--        gl.gl_acct,
         billing.fr_fringe_line_id,
         batch.invoice_id,
         -- batch.batch_id,
@@ -2719,14 +2721,31 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		cli.Am_Customer_Num,
 		cli.Client_Billing_Pool_Id,
 		et.Employee_Type
+--		, gl.Gl_Acct,
+--		gl_rebate_debit.Gl_Acct,
+--		gl_rebate_credit.Gl_Acct
 		;
+		-- select * from  #t_hf_rebate_gross order by pay_card_id, sequence_id
+
+	  update #t_hf_rebate_gross
+	  set #t_hf_rebate_gross.sequence_id = new_id.new_id
+	  FROM
+	  #t_hf_rebate_gross
+	  join
+	  (
+		  select #t_hf_rebate_gross.[Pay_Card_Id], ROW_NUMBER() OVER (partition by [pay_card_id] order by [pay_card_id] asc) as new_id
+			FROM #t_hf_rebate_gross
+	  ) new_id
+	  on #t_hf_rebate_gross.Pay_Card_Id = new_id.[Pay_Card_Id]
+
 
 
 	  update keys
-	  set corp_count = 1
+	  set corp_count = case when sequence_id = 1 then 1 ELSE 0 END
 	  from #t_hf_rebate_gross keys
       INNER JOIN [CapsPay].Tc_Timecard_Header tch  (NOLOCK) ON keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
+												   and keys.sequence_id = 1
       INNER JOIN [CapsPay].Eo_Eor_Employee ee  (NOLOCK) ON tch.Eor_Employee_Id = ee.Eor_Employee_Id
                                                    AND ee.is_deleted = 0
       INNER JOIN [CapsPay].aa_employee_type et  (NOLOCK) ON ee.employee_type_id = et.employee_type_id
@@ -2735,7 +2754,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 	  update keys
 	  set keys.corp_discount = ISNULL(keys.corp_discount, 0) * ISNULL(keys.corp_count, 0)
 	  from #t_hf_rebate_gross keys
-	  WHERE corp_count = 0;
+	  WHERE corp_count = 0 and sequence_id = 1
 
 	  
 	  /* all others */
@@ -2746,6 +2765,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 
 
 	  /* ANON & SERIAL */
+
 	  UPDATE f
 	  SET rebate_amount = CASE 
 				WHEN calc_rate = 0 THEN 0 
@@ -2764,7 +2784,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 				END
 	  from #t_hf_rebate_gross f
 	  WHERE customer_number in ('ANON01', 'SERI01','SERI03','ANON04','PROG01') AND employee_type = 'CORP'
-	  
+
 	  /* BMP override */
 	  UPDATE f
 	  SET rebate_amount = CASE 
@@ -2775,7 +2795,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 	  from #t_hf_rebate_gross f
 	  WHERE (Client_Billing_Pool_Id = 94 or customer_number in ('RUNW01','PALL01','CRAN05'))
 
-
+	  -- select * from #tmptx where type like '%rebate%';
 	  /* debit */
       INSERT INTO #tmptx
                   (invoice_id,
@@ -2825,21 +2845,21 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  NULL AS schedule_code,
                  LEFT('', 2) AS state,
                  LEFT(('HF Rebate'), 10) AS sort_order,
-                 SUM(isnull(#t_hf_rebate_gross.billed_on, 0)) AS billed_on,
+                 ROUND(SUM(isnull(#t_hf_rebate_gross.billed_on, 0)), 2) AS billed_on,
                  MAX(#t_hf_rebate_gross.calc_rate) AS calc_rate,
                  LEFT(COALESCE('P', 'P'), 10) AS rate_type,
-                 -(SUM(isnull(#t_hf_rebate_gross.rebate_amount, 0))) AS item_amount,
-				 -- -ROUND((isnull(#t_hf_rebate_gross.rebate_amount, 0)), 2) AS item_amount,
+                 -- -(SUM(isnull(#t_hf_rebate_gross.rebate_amount, 0))) AS item_amount,
+				 ROUND(SUM((isnull(#t_hf_rebate_gross.rebate_amount, 0))), 2) AS item_amount,
                  LEFT('  ', 2) AS tax_state,
-                 '2255-00-00' AS gl_account,
+                 '4060-00-00' AS gl_account, -- exp_gl_acct AS gl_account,
                  '0000-00-00' AS rev_mask,
-                 '0000-00-00' AS exp_mask,
+                 '4060-00-00' AS  exp_mask, --  exp_gl_acct AS exp_mask,
                  '0000-00-00' AS rev_mask_corp,
-                 '0000-00-00' AS exp_mask_corp,
+                 '4060-00-00' AS exp_mask_corp, --  exp_gl_acct AS exp_mask_corp,
                  '0000-00-00' AS gl_acct_deduction,
-                 '0000-00-00' AS lia_gl_acct,
-                 '2255-00-00' AS rev_gl_acct,
-                 '0000-00-00' AS exp_gl_acct,
+                 '4060-00-00' AS lia_gl_acct, --  exp_gl_acct AS lia_gl_acct,
+                 '0000-00-00' AS rev_gl_acct,
+                 '4060-00-00' AS exp_gl_acct, --  exp_gl_acct AS exp_gl_acct,
 				 'HF Rebate',
 				 'REBATE'
       FROM       #t_hf_rebate_gross (NOLOCK)
@@ -2848,17 +2868,17 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		batch_id,
         category,
         category_order,
-        CASE
-          WHEN category = 2 THEN
-            item_description
-          ELSE
-            CASE
-              WHEN isnull(state, '') = '' THEN
-                item_description
-              ELSE
-                concat(item_description, ' - ', isnull(state, ''))
-            END
-        END,
+--        CASE
+--          WHEN category = 2 THEN
+            item_description,
+--          ELSE
+--            CASE
+---              WHEN isnull(state, '') = '' THEN
+--                item_description
+--              ELSE
+--                concat(item_description, ' - ', isnull(state, ''))
+--            END
+---        END,
         --pay_type_id,
         --deduction_type_id,
         --#tmptx.fringe_type_id,
@@ -2867,7 +2887,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --#tmptx.wc_code_id,
         --tax_type_id,
         tax_state,
-        gl_account,
+--        gl_account,
+--		exp_gl_acct,
         --rev_mask,
         --exp_mask,
         --rev_mask_corp,
@@ -2890,19 +2911,19 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         category,
         category_order,
         sort_order,
-        CASE
-          WHEN category = 2 THEN
-            union_name
-          ELSE
-            CASE
-              WHEN isnull(state, '') = '' THEN
+--        CASE
+--          WHEN category = 2 THEN
+--            union_name
+--          ELSE
+--            CASE
+--              WHEN isnull(state, '') = '' THEN
                 item_description
-              ELSE
-                concat(item_description, ' - ', isnull(state, ''))
-            END
-        END;
+--              ELSE
+--                concat(item_description, ' - ', isnull(state, ''))
+--            END
+--        END;
 
-
+		-- select * from #tmptx where type like '%rebate%'
 	  -- select invoice_id from capspay.pr_invoice where invoice_num =1000958795 
 	  -- select batch_id from capspay.pa_batch where invoice_id = 755124
 	  -- 1000958790, 1000958164 1000958795
@@ -2949,7 +2970,6 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  1 AS category_order,
                  NULL AS Pay_Card_Id,
                  NULL as timecard_header_id,
-                 -- 'Handling Fees' AS item_type,
 				 'GL' AS item_type,
                  LEFT('Handling Fee Rebate', 50) AS item_code,
                  LEFT(COALESCE(item_description, ''), 50) AS item_description,
@@ -2959,20 +2979,20 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
                  NULL AS schedule_code,
                  LEFT('', 2) AS state,
                  LEFT(('HF Rebate'), 10) AS sort_order,
-                 SUM(isnull(#t_hf_rebate_gross.billed_on, 0)) AS billed_on,
+                 -ROUND(SUM(isnull(#t_hf_rebate_gross.billed_on, 0)), 2) AS billed_on,
                  MAX(#t_hf_rebate_gross.calc_rate) AS calc_rate,
                  LEFT(COALESCE('P', 'P'), 10) AS rate_type,
-                 (SUM(isnull(#t_hf_rebate_gross.rebate_amount, 0))) AS item_amount,
-				 -- ROUND((isnull(#t_hf_rebate_gross.rebate_amount, 0)), 2) AS item_amount,
+                 -- (SUM(isnull(#t_hf_rebate_gross.rebate_amount, 0))) AS item_amount,
+				 -ROUND(SUM(isnull(#t_hf_rebate_gross.rebate_amount, 0)), 2) AS item_amount,
                  LEFT('', 2) AS tax_state,
-                 '4060-00-00' AS gl_account,
-                 '0000-00-00' AS rev_mask,
+                 '2255-00-00' AS gl_account, -- rev_gl_acct AS gl_account,
+                 '2255-00-00' AS rev_mask, -- rev_gl_acct AS rev_mask,
                  '0000-00-00' AS exp_mask,
-                 '0000-00-00' AS rev_mask_corp,
+                 '2255-00-00' AS rev_mask_corp, -- rev_gl_acct AS rev_mask_corp,
                  '0000-00-00' AS exp_mask_corp,
                  '0000-00-00' AS gl_acct_deduction,
                  '0000-00-00' AS lia_gl_acct,
-                 '4060-00-00' AS rev_gl_acct,
+                 '2255-00-00' AS rev_gl_acct, -- rev_gl_acct AS rev_gl_acct,
                  '0000-00-00' AS exp_gl_acct,
 				 'HF Rebate',
 				 'REBATE'
@@ -2982,17 +3002,17 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 		batch_id,
         category,
         category_order,
-        CASE
-          WHEN category = 2 THEN
-            item_description
-          ELSE
-            CASE
-              WHEN isnull(state, '') = '' THEN
-                item_description
-              ELSE
-                concat(item_description, ' - ', isnull(state, ''))
-            END
-        END,
+--        CASE
+--          WHEN category = 2 THEN
+            item_description,
+--          ELSE
+--            CASE
+--              WHEN isnull(state, '') = '' THEN
+--                item_description
+--              ELSE
+--                concat(item_description, ' - ', isnull(state, ''))
+--            END
+--        END,
         --pay_type_id,
         --deduction_type_id,
         --#tmptx.fringe_type_id,
@@ -3001,7 +3021,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         --#tmptx.wc_code_id,
         --tax_type_id,
         tax_state,
-        gl_account,
+--        gl_account,
+--		rev_gl_acct,
         --rev_mask,
         --exp_mask,
         --rev_mask_corp,
@@ -3024,19 +3045,21 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         category,
         category_order,
         sort_order,
-        CASE
-          WHEN category = 2 THEN
-            union_name
-          ELSE
-            CASE
-              WHEN isnull(state, '') = '' THEN
+--        CASE
+--          WHEN category = 2 THEN
+--            union_name
+--          ELSE
+--            CASE
+--              WHEN isnull(state, '') = '' THEN
                 item_description
-              ELSE
-                concat(item_description, ' - ', isnull(state, ''))
-            END
-        END;
+--              ELSE
+--                concat(item_description, ' - ', isnull(state, ''))
+--            END
+--        END;
 
-
+		-- select * from #t_hf_rebate_gross;
+		-- select cf.client_fee_id, cf.rebate_rate from [CapsPay].cl_client_fee cf join capspay.Cf_Fee_Type ft on cf.Fee_Type_Id = ft.Fee_Type_Id and cf.is_deleted = 0 and ft.is_deleted = 0 and ft.Description like '%hand%'
+		
 	  /* ticket #rebate end */
 
 
@@ -4447,7 +4470,8 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
           sort_order;
   */
   /* ******************************* end invoice detail ****************************************************** */
-
+  -- select * from #tmpTx where type like '%rebate%'
+  -- select * from #tmpTxOut where type like '%rebate%'
   ALTER TABLE #tmpTxOut
   ADD
            [is_virtual_office]         [INT] NULL,
@@ -4655,7 +4679,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 	  AND ig.is_deleted = 0
 
 
-	  DELETE FROM #tmpTxOut WHERE item_amount = 0 AND item_type NOT IN ('Invoice total', 'Net Pay');
+      DELETE FROM #tmpTxOut WHERE item_amount = 0 AND item_type NOT IN ('Invoice total', 'Net Pay');
 
 	  UPDATE #tmpTxOut
 	  SET
@@ -4736,7 +4760,6 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
       FROM   #tmpTxOut (NOLOCK) 
 	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
 
-
       -- Temp tables
       IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
         DROP TABLE #tmpTx
@@ -4748,7 +4771,7 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
         DROP TABLE #tmp_net_pay
 
       IF OBJECT_ID('tempdb..#rp_invoice_to_am') IS NOT NULL
-        DROP TABLE #tmpkeys
+        DROP TABLE #rp_invoice_to_am
 
       IF OBJECT_ID('tempdb..#tmp_invoice_count') IS NOT NULL
         DROP TABLE #tmp_invoice_count
@@ -4788,5 +4811,6 @@ EXECUTE @RC = [CapsPay].[rp_invoice_to_oracle]
 
 	  IF OBJECT_ID('tempdb..#t_hf_rebate_gross') IS NOT NULL
         DROP TABLE #t_hf_rebate_gross
+
   ----------------------------------------------------------------------------------------------------
-END
+  END
