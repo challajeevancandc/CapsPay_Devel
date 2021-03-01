@@ -134,7 +134,6 @@ public class CommonUtil {
             logger.info("JSCH: File exists and saved in tmp directory");
         } catch (SftpException e) {
         	logger.error("JSCH: Error while reading file : " + e.getMessage());
-        	throw e;
         }
 	}
 	
