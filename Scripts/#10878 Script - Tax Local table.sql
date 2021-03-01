@@ -1,4 +1,4 @@
-TRUNCATE TABLE CapsPay.Symmetry_Taxes_Tax_Locals;
+DELETE FROM CapsPay.Symmetry_Taxes_Tax_Locals;
 
 SET IDENTITY_INSERT CapsPay.Symmetry_Taxes_Tax_Locals ON;
 INSERT INTO CapsPay.Symmetry_Taxes_Tax_Locals
