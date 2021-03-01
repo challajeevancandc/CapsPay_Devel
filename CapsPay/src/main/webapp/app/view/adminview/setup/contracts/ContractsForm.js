@@ -160,6 +160,13 @@ Ext.define('CapsPay.view.adminview.setup.contracts.ContractsForm', {
 					},{
 						fieldLabel : 'SOH Applies',
 						name : 'isSOHApplies'
+					}, {
+						xtype : 'datefield',
+						fieldLabel : 'Contract Expiration',
+						maxWidth : 300,
+						format : Helper.getDefaultDateFormat(),
+						name : 'contractExpirationDate',
+						reference : 'contractExpirationDate'
 					}]
 				}, {
 					columnWidth : 0.5,
