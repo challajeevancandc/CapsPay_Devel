@@ -1128,7 +1128,33 @@ AS
 					RETURN;
 				END;
 		
-		
+	  INSERT INTO @V_Error_Msg
+      SELECT     DISTINCT
+                 'SSN # ' + CONCAT('XXX-XX-', RIGHT(emp_m.ssn,4)) + ', Timecard #' + CONVERT(VARCHAR, tch.Timecard_Header_Id)
+                 + ' - Contract Expired Please Contact System Support.' AS Compute_Msg,
+                 0
+      FROM       Capspay.Tc_Timecard_Header tch
+      INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
+                                                AND emp.is_deleted = 0
+      INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
+                                                         AND emp_m.is_deleted = 0
+      INNER JOIN #tmp_gross_lines tcg ON tcg.timecard_header_id = tch.timecard_header_id
+	  INNER JOIN CapsPay.Hg_Contract cont ON cont.Contract_Id = tcg.Contract_Id
+      WHERE      tch.batch_id = @P_Batch_Id
+                 AND tch.is_deleted = 0
+                 AND ((cont.Contract_Expiration_Date IS NOT NULL)
+                       AND (cont.Contract_Expiration_Date < tcg.Work_End_Date));
+
+      -- Check for bad status
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
 		
 
       EXEC CapsPay.usp_update_sick_time_hours
