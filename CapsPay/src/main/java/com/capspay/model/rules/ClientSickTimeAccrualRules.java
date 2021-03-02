@@ -105,6 +105,9 @@ public class ClientSickTimeAccrualRules implements Serializable {
 	
 	@Column(name = "Is_Force_Eligibility")
 	private Integer isForceEligibility;
+	
+	@Column(name = "Is_Show_Accrued_Since_Last_Pay_Period")
+	private Integer isShowAccruedSinceLastPayPeriod;
 
 	public Integer getClientSickTimeAccrualRuleId() {
 		return clientSickTimeAccrualRuleId;
@@ -320,6 +323,14 @@ public class ClientSickTimeAccrualRules implements Serializable {
 
 	public void setIsForceEligibility(Integer isForceEligibility) {
 		this.isForceEligibility = isForceEligibility;
+	}
+
+	public Integer getIsShowAccruedSinceLastPayPeriod() {
+		return isShowAccruedSinceLastPayPeriod;
+	}
+
+	public void setIsShowAccruedSinceLastPayPeriod(Integer isShowAccruedSinceLastPayPeriod) {
+		this.isShowAccruedSinceLastPayPeriod = isShowAccruedSinceLastPayPeriod;
 	}
 
 }

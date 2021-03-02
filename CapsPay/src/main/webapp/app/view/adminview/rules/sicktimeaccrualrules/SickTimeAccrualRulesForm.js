@@ -168,7 +168,8 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				uncheckedValue : 0,
 				maxWidth : 250,
 				labelWidth : 130,
-				name : 'isShowOnCheckStub'
+				name : 'isShowOnCheckStub',
+				reference : 'isShowOnCheckStub'
 			}]
 		}, {
 			columnWidth : 0.25,
@@ -238,6 +239,17 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 				labelWidth : 130,
 				maxLength : 4,
 				name : 'rehiredDays'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Display Hrs Accrued Since Last Pay Period',
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 250,
+				labelWidth : 130,
+				name : 'isShowAccruedSinceLastPayPeriod',
+				bind : {
+					disabled : '{!isShowOnCheckStub.checked}'
+				}
 			}]
 		}, {
 			columnWidth : 0.25,
