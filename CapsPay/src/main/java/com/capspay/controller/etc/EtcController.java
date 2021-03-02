@@ -46,6 +46,9 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
+import com.capspay.utils.CommonUtil;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.symmetry.ste.STEException;
 
 @RestController
@@ -391,6 +394,11 @@ public class EtcController extends ErrorHandlingController {
 	CrewTimecardHeaderDto computeTimeCard(@RequestBody CrewTimecardHeaderDto crewTimecardHeaderDto) throws Exception {
 
 		logger.info("CrewTimecardController -> saveOrUpdateCrewTimecard");
+		logger.info("Printing crewTimecardHeaderDto obeject values");
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		logger.info(objectMapper.writeValueAsString(crewTimecardHeaderDto));
+		
 		crewTimecardHeaderDto = encodeClass(CrewTimecardHeaderDto.class, crewTimecardHeaderDto);
 		List<CrewTimecardDayDto> timecardDayList = crewTimecardHeaderDto.getTimecardDayList();
 		HourTimecardDto hourTimecardDto = new HourTimecardDto();
@@ -398,6 +406,10 @@ public class EtcController extends ErrorHandlingController {
 		try {
 			if (crewTimecardHeaderDto.getTimecardHeaderId() == null || crewTimecardHeaderDto.getTimecardHeaderId() < 1) {
 				isFirstCompute = true;
+			}
+			
+			for (CrewTimecardDayDto crewTimecardDayDto : timecardDayList) {
+				crewTimecardDayDto.setIsHoliday(0);
 			}
 			
 			for (CrewTimecardDayDto crewTimecardDayDto : timecardDayList) {
