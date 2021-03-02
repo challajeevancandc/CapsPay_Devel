@@ -26,7 +26,8 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Rule]
 [Updated_On] [datetime] NOT NULL CONSTRAINT [DF__Sick_Time__Updat__3F361DB5] DEFAULT (getdate()),
 [Updated_By] [int] NULL CONSTRAINT [DF__Sick_Time__Updat__402A41EE] DEFAULT (NULL),
 [Update_Count] [int] NOT NULL CONSTRAINT [DF__Sick_Time__Updat__411E6627] DEFAULT ((0)),
-[Rehired_Days] [int] NULL CONSTRAINT [DF__Sick_Time__Rehir__6467A264] DEFAULT (NULL)
+[Rehired_Days] [int] NULL CONSTRAINT [DF__Sick_Time__Rehir__6467A264] DEFAULT (NULL),
+[Is_Show_Accrued_Since_Last_Pay_Period] [bit] NULL CONSTRAINT [DF_Sick_Time_Accrual_Rule_Is_Show_Accrued_Since_Last_Pay_Period] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Rule] ADD CONSTRAINT [PK_Sick_Time_Accrual_Rule] PRIMARY KEY CLUSTERED  ([Rule_Id]) ON [PRIMARY]

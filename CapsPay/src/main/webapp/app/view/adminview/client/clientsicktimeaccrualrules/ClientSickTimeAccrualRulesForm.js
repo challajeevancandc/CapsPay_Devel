@@ -154,7 +154,19 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 								uncheckedValue : 0,
 								maxWidth : 250,
 								labelWidth : 130,
-								name : 'isShowOnCheckStub'
+								name : 'isShowOnCheckStub',
+								reference : 'isShowOnCheckStub'
+							}, {
+								xtype : 'checkbox',
+								fieldLabel : 'Display Hrs Accrued Since Last Pay Period',
+								inputValue : 1,
+								uncheckedValue : 0,
+								maxWidth : 250,
+								labelWidth : 130,
+								name : 'isShowAccruedSinceLastPayPeriod',
+								bind : {
+									disabled : '{!isShowOnCheckStub.checked}'
+								}
 							}]
 				}, {
 					columnWidth : 0.25,

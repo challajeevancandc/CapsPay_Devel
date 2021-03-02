@@ -113,6 +113,9 @@ public class SickTimeAccrualRules implements Serializable {
 	
 	@Column(name = "Update_Count")
 	private Integer updateCount;
+	
+	@Column(name = "Is_Show_Accrued_Since_Last_Pay_Period")
+	private Integer isShowAccruedSinceLastPayPeriod;
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
@@ -328,6 +331,14 @@ public class SickTimeAccrualRules implements Serializable {
 
 	public void setUpdateCount(Integer updateCount) {
 		this.updateCount = updateCount;
+	}
+
+	public Integer getIsShowAccruedSinceLastPayPeriod() {
+		return isShowAccruedSinceLastPayPeriod;
+	}
+
+	public void setIsShowAccruedSinceLastPayPeriod(Integer isShowAccruedSinceLastPayPeriod) {
+		this.isShowAccruedSinceLastPayPeriod = isShowAccruedSinceLastPayPeriod;
 	}
 	
 }
