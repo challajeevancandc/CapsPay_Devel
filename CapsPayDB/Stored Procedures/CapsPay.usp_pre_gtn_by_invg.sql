@@ -389,7 +389,7 @@ AS
                           emp_m.middle_initial,
                           emp.agent_id,
                           emp.eor_loan_out_corp_id,
-						  ISNULL(ps.pay_frequency,  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')) AS pay_frequency,
+						  ISNULL(ps.pay_frequency,  COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')) AS pay_frequency,
                           w4.eor_employee_w4_fed_id,
                           w4.origw4paydate,
                           res.eor_employee_address_id AS eor_employee_address_res_id,
@@ -514,21 +514,21 @@ AS
                                       ps.pay_sheet_id,
                                       emp_m.birth_date,
                                       CASE
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'D' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'D' THEN
                                           tch_old.work_period_d
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'W' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'W' THEN
                                           tch_old.work_period_w
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'BW' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'BW' THEN
                                           tch_old.work_period_bw
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'SM' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'SM' THEN
                                           tch_old.work_period_sm
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'M' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'M' THEN
                                           tch_old.work_period_m
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'Q' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'Q' THEN
                                           tch_old.work_period_q
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'SA' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'SA' THEN
                                           tch_old.work_period_sa
-                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'A' THEN
+                                        WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'A' THEN
                                           tch_old.work_period_a
                                         ELSE
                                           tch_old.work_period_w
@@ -795,7 +795,7 @@ AS
 		HAVING   COUNT(DISTINCT
 							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' ,
 										NULL ,
-										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+										tch.Pay_Freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.Pay_Frequency)
 						) > 1
 
           --canada taxes exempt
@@ -2338,7 +2338,7 @@ AS
                           emp.eor_employee_id,
                           'GTN',
                           'W',
-                          CONCAT(' has a Garnishment that does not match their Pay Frequency (', MAX(COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')), ')')
+                          CONCAT(' has a Garnishment that does not match their Pay Frequency (', MAX(COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')), ')')
           FROM            Capspay.Pr_Invoice_Group ig
           INNER JOIN      Capspay.Cl_Client cl ON ig.client_id = cl.client_id
                                                   AND cl.is_deleted = 0
@@ -2365,12 +2365,12 @@ AS
                                                                      AND COALESCE(gar.effective_date, '2000-01-01') <= ig.pay_date
                                                                      AND COALESCE(gar.expiry_date, '2099-01-01') >= ig.pay_date
                                                                      AND gar.is_active = 1
-                                                                     AND gar.pay_cycle != COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')
+                                                                     AND gar.pay_cycle != COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')
                                                                      AND gar.is_deleted = 0
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Garnishment gar2 ON gar.eor_employee_id = gar2.eor_employee_id
                                                                       AND COALESCE(gar2.effective_date, '2000-01-01') <= ig.pay_date
                                                                       AND COALESCE(gar2.expiry_date, '2099-01-01') >= ig.pay_date
-                                                                      AND gar2.pay_cycle = COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')
+                                                                      AND gar2.pay_cycle = COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')
                                                                       AND gar.garnishment_type_id = gar2.garnishment_type_id
                                                                       AND COALESCE(gar.state, '') = COALESCE(gar2.state, '')
                                                                       AND COALESCE(gar.identifier, '') = COALESCE(gar2.identifier, '')

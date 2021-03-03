@@ -42,7 +42,7 @@ AS
 		HAVING   COUNT(DISTINCT
 							COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = ''  or tch.pay_freq='0.00',
 										NULL ,
-										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+										tch.Pay_Freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.Pay_Frequency)
 						) > 1)
 		Begin
 			Return;
@@ -61,7 +61,7 @@ AS
             SELECT DISTINCT emp.Eor_Employee_Id ,
                    COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = '' or tch.pay_freq='0.00',
                                 NULL ,
-                                tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency) AS Pay_Frequency
+                                tch.Pay_Freq), IIF(tch.Timecard_Type_Id = 5, NULL, proj.pay_frequency), emp.Pay_Frequency) AS Pay_Frequency
             FROM   CapsPay.Pr_Invoice_Group ig
                    JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
                                                   AND inv.Is_Deleted = 0
@@ -93,7 +93,7 @@ AS
 
 		UPDATE pf SET pf.Pay_Frequency=COALESCE(IIF(ISNULL(tch.Pay_Freq, '') = ''  or tch.pay_freq='0.00',
 										NULL ,
-										tch.Pay_Freq), proj.Pay_Frequency, emp.Pay_Frequency)
+										tch.Pay_Freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.Pay_Frequency)
 		FROM CapsPay.Pr_Invoice_Group ig
 		JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND inv.Is_Deleted=0
 		JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0

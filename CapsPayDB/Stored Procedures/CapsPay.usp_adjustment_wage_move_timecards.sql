@@ -67,7 +67,7 @@ AS
                  @V_Agent_Commission = emp.agent_commission,
                  @V_Term_Date = emp.term_date,
                  @V_Pay_Frequency = IIF(ps.pay_frequency IS NULL
-					 OR ps.pay_frequency = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,Emp.pay_frequency, ''), ps.pay_frequency)
+					 OR ps.pay_frequency = '', COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),Emp.pay_frequency, ''), ps.pay_frequency)
           FROM   Capspay.Eo_Eor_Employee Emp
           JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = Emp.eor_employee_id
                                             AND ps.is_deleted = 0

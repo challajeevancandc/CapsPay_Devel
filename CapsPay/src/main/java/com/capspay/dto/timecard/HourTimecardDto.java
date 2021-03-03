@@ -1240,6 +1240,7 @@ public class HourTimecardDto implements Serializable {
 
 	public void setLocationCode(String locationCode) {
 		this.locationCode = locationCode;
-	}	
+	}
+
 
 }
