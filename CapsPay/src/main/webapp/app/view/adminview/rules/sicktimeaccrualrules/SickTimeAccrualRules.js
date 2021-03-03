@@ -125,6 +125,11 @@ Ext.define('CapsPay.view.adminview.rules.sicktimeaccrualrules.SickTimeAccrualRul
 			minWidth : 160,
 			hidden : true,
 			dataIndex : 'employeeMinimumWeeklyWorkHours'
+		}, {
+			text : 'Display Hrs Accrued Since Last Pay Period',
+			minWidth : 160,
+			hidden : true,
+			dataIndex : 'isShowLastPayPeriodBalance'
 		}],
 		bind : {
 			store : '{sickTimeAccrualRulesList}'

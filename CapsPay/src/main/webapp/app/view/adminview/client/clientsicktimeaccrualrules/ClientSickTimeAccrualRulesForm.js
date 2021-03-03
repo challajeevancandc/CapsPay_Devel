@@ -163,7 +163,7 @@ Ext.define('CapsPay.view.adminview.client.clientsicktimeaccrualrules.ClientSickT
 								uncheckedValue : 0,
 								maxWidth : 250,
 								labelWidth : 130,
-								name : 'isShowAccruedSinceLastPayPeriod',
+								name : 'isShowLastPayPeriodBalance',
 								bind : {
 									disabled : '{!isShowOnCheckStub.checked}'
 								}
