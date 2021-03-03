@@ -113,6 +113,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.agentName = me.lookupReference('nfAgentName').getValue();
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
+		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
+		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
+			eorEmployeeDataList.clientEmployeeAlternateID = null;
+		}
 		if (eorEmployeeDataList.alternateEmployeeID == "") {
 			eorEmployeeDataList.alternateEmployeeID = null;
 		}
@@ -863,6 +867,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtLastName').enable();
 		me.lookupReference('txtFirstName').enable();
 		me.lookupReference('txtAlternateID').enable();
+		me.lookupReference('tfClientEmployeeAlternateID').disable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
 		me.prevW4Federal = null;
@@ -956,6 +961,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeDataNoteForm').reset();
 					me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 					me.clearAllEorEmployeeInfo();
+					me.lookupReference('tfClientEmployeeAlternateID').disable();
 					if (eorEmployeeDataRecord.get('employeeStatus') == 'D') {
 						eorEmployeeDataForm.getEl().setCls('updateEOREmployeeFontColor');
 					}
@@ -1094,6 +1100,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			lastName : record.lastName,
 			firstName : record.firstName,
 			alternateEmployeeID : record.alternateEmployeeID,
+			clientEmployeeAlternateID : record.clientEmployeeAlternateID,
 			gender : record.gender,
 			birthDate : record.birthDate,
 			email : record.email,
@@ -1566,6 +1573,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 			currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+			currentForm.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
 			
 			//w4 federal
 			currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
@@ -1755,6 +1763,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('dtRehireDate').setValue(clientRehire.get('rehireDate'));
 			me.lookupReference('dfClientTermDate1').setValue(clientRehire.get('clientTermDate1'));
 			me.lookupReference('dtClientTermDate2').setValue(clientRehire.get('clientTermDate2'));
+			me.lookupReference('tfClientEmployeeAlternateID').enable();
+			me.lookupReference('tfClientEmployeeAlternateID').setValue(clientRehire.get('clientEmployeeAlternateID'));
 		}
 	},
 
@@ -2176,6 +2186,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 				currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 				currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+				currentForm.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
 				
 				//w4 federal
 				currentForm.w4FederalFilingStatus = me.lookupReference('cmbFilingStatus').getValue();
@@ -2803,6 +2814,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.lookupReference('txtLastName').enable();
 		me.lookupReference('txtFirstName').enable();
 		me.lookupReference('txtAlternateID').enable();
+		me.lookupReference('tfClientEmployeeAlternateID').disable();
 		me.prevMailingAddress = null;
 		me.prevPermanentAddress = null;
 		me.prevW4Federal = null;

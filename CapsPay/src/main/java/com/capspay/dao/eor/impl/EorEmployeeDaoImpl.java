@@ -35,6 +35,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeCorporationState;
@@ -702,4 +703,45 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("updateUser", updateUser);
 		sessionTemplate.update("eorEmployeeSqlMap.updateMaryandStateW4Param", params);
 	}
+	
+	@Override
+    public Integer getEorEmployeeClientAlternateId(Integer clientId, Integer eorEmployeeId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeClientAlternateId");
+		Integer eorEmployeeClientAlternateId = 0;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		eorEmployeeClientAlternateId = sessionTemplate.selectOne("eorEmployeeSqlMap.getEorEmployeeClientAlternateId", params);
+		if (eorEmployeeClientAlternateId == null) {
+			eorEmployeeClientAlternateId = 0;
+		}
+		return eorEmployeeClientAlternateId;
+    }
+	
+    @Override
+    public EorEmployeeClient saveOrUpdateEorEmployeeClient(EorEmployeeClient eorEmployeeClient) {
+		logger.info("EorEmployeeDaoImpl -> saveOrUpdateEorEmployeeClient");
+		eorEmployeeClient = entityManager.merge(eorEmployeeClient);
+		return eorEmployeeClient;
+    }
+    
+    @Override
+    public void deleteEorEmployeeClient(Integer eorEmployeeClientId, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeClient");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeClientId", eorEmployeeClientId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeClient", params);
+    }
+    
+    @Override
+    public List<String> checkClientEmployeeAlternateIDExists(Integer clientEmployeeAlternateID, Integer clientId, String SSCN) {
+		logger.info("EorEmployeeDaoImpl -> checkClientEmployeeAlternateIDExists");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientEmployeeAlternateID", clientEmployeeAlternateID);
+		params.put("clientId", clientId);
+		params.put("SSN", SSCN);
+		List<String> ssnExists = sessionTemplate.selectList("eorEmployeeSqlMap.checkClientEmployeeAlternateIDExists", params);
+		return ssnExists;
+    }
 }
