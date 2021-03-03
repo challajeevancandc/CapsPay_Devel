@@ -672,8 +672,8 @@ AS
                                          AND cl.is_deleted = 0
       WHERE      cl.client_sick_time_pool_id IS NULL
                  AND ((csr.client_sick_time_accrual_rule_id IS NULL
-                       AND sick.is_show_on_check_stub = 1)
-                       OR csr.is_show_on_check_stub = 1)
+                       AND sick.is_show_on_check_stub = 1 AND sick.Is_Show_Last_Pay_Period_Balance = 1)
+                       OR (csr.is_show_on_check_stub = 1 AND csr.Is_Show_Last_Pay_Period_Balance = 1))
       GROUP      BY
         Stapd.work_state,
         Stapd.city,
@@ -750,7 +750,7 @@ AS
                                                                    AND t1.last_worked_date >= poolclrule.effective_date
       WHERE      clpool.client_sick_time_pool_id IS NOT NULL
                  AND ((poolclrule.pool_sick_time_accrual_rule_id IS NULL
-                       AND sick.is_show_on_check_stub = 1)
+                       AND sick.is_show_on_check_stub = 1 AND sick.Is_Show_Last_Pay_Period_Balance = 1)
                        OR isnull(poolclrule.is_show_on_check_stub, 0) = 1)
       GROUP      BY
         Stapd.work_state,

@@ -510,6 +510,7 @@ AS
                              AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
                              AND Stapd.last_paid_date < Sheet.pay_date
                              AND Sickrule.is_show_on_check_stub = 1
+							 AND Sickrule.Is_Show_Last_Pay_Period_Balance = 1
                              AND Stapd.work_state IN (SELECT DISTINCT
                                                              SUBSTRING(work_state, 0, 3)
                                                       FROM   #tworking1)
@@ -604,6 +605,7 @@ AS
 						   AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
 						   AND Stapd.last_paid_date < Sheet.pay_date
 						   AND sickrule.is_show_on_check_stub = 1
+						   AND sick.Is_Show_Last_Pay_Period_Balance = 1
 						   AND Stapd.work_state IN (SELECT DISTINCT
 														   SUBSTRING(work_state, 0, 3)
 													FROM   #tworking1)
