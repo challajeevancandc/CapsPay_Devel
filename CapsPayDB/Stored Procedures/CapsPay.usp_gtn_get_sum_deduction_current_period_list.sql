@@ -47,21 +47,21 @@ AS
                      AND ig.pay_date <= @P_Pay_Date
                      AND YEAR(tch.start_of_week) = YEAR(@P_Pay_Date)
                      AND tc_ded.is_not_taken = 0
-                     AND ((COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'D'
+                     AND ((COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'D'
                            AND tch.work_period_d = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'W'
+                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'W'
                                AND tch.work_period_w = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'BW'
+                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'BW'
                                AND tch.work_period_bw = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'SM'
+                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'SM'
                                AND tch.work_period_sm = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'M'
+                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'M'
                                AND tch.work_period_m = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'Q'
+                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'Q'
                                AND tch.work_period_q = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'SA'
+                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'SA'
                                AND tch.work_period_sa = @P_Work_Period)
-                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency, emp.pay_frequency) = 'A'
+                           OR (COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency), emp.pay_frequency) = 'A'
                                AND tch.work_period_a = @P_Work_Period))
       END Try
 

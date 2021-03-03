@@ -574,13 +574,13 @@
 	                       AND COALESCE(tcha.is_negative_adjustment, 0) = 0
 	                       AND tch.pay_sheet_id = #{paySheetId}
 	                       
-	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency)= 'W'
+	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency)= 'W'
 	                             AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod}))
 	            GROUP      BY
 	             tch.pay_sheet_id) grs ON grs.pay_sheet_id = recoup.pay_sheet_id
@@ -601,13 +601,13 @@
 	                       AND tch.pay_sheet_id = #{paySheetId}
 	                       AND tax.is_employee_tax = 1
 	                       AND COALESCE(tcha.is_negative_adjustment, 0) = 0
-	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                             AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod}))
 	            GROUP      BY
 	             tch.pay_sheet_id
@@ -629,13 +629,13 @@
 	                       AND tcd.deduction_type_id != 1139
 	                       AND tch.pay_sheet_id = #{paySheetId}
 	                       AND COALESCE(tcha.is_negative_adjustment, 0) = 0
-	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                       AND (( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                             AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod})
-	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,eo.pay_frequency) = 'W'
+	                             OR ( COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eo.pay_frequency) = 'W'
 	                                 AND tch.work_period_w = #{workPeriod}))
 	            GROUP      BY
 	             tch.pay_sheet_id
