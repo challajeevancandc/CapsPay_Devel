@@ -18,6 +18,7 @@ public class EorEmployeeClientRehireDto implements Serializable {
 	private Integer deleted;
 	private Integer updateUser;
 	private Date updateDatetime;
+	private Integer clientEmployeeAlternateID;
 
 	public Integer getEorEmployeeClientRehireId() {
 		return eorEmployeeClientRehireId;
@@ -105,6 +106,14 @@ public class EorEmployeeClientRehireDto implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
 	}
 
 }

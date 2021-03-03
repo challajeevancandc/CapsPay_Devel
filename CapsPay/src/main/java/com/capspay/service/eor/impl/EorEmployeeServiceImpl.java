@@ -26,6 +26,7 @@ import com.capspay.dao.eor.EorEmployeeDao;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.CnCAddressDto;
+import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
 import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
@@ -44,6 +45,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeCorporationState;
@@ -360,6 +362,39 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 				}
 
+				// CRUD operation for Client Alternate Employee ID
+				if (eorEmployeeDataDto.getClientId() != null && eorEmployeeDataDto.getClientEmployeeAlternateID() != null) {
+					List<String> clientAlternateEmpIDExists = this.eorEmployeeDao.checkClientEmployeeAlternateIDExists(eorEmployeeDataDto.getClientEmployeeAlternateID(), eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getSsn());
+					if (!clientAlternateEmpIDExists.isEmpty()) {
+						String message = "Alternate Employee Id #"+ eorEmployeeDataDto.getClientEmployeeAlternateID() +" is already mapped to ";
+						if (clientAlternateEmpIDExists.size() == 1) {
+							message = message + clientAlternateEmpIDExists.get(0);
+						} else {
+							message = message + "below SSN's";
+							for (String msg : clientAlternateEmpIDExists) {
+								message = message +" <br>"+ msg;
+							}
+						}
+						eorEmployeeDataDto.setMessage(message);
+						return eorEmployeeDataDto;
+					}
+					EorEmployeeClient eorEmployeeClient = new EorEmployeeClient();
+					int eorEmployeeClientId = this.eorEmployeeDao.getEorEmployeeClientAlternateId(eorEmployeeDataDto.getClientId(), eorEmployeeDataDto.getEorEmployeeId());
+					if (eorEmployeeClientId != 0) {
+						this.eorEmployeeDao.deleteEorEmployeeClient(eorEmployeeClientId, eorEmployeeDataDto.getUpdateUser());							
+					}
+					
+					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeClient);
+					eorEmployeeClient.setEorEmployeeClientId(null);
+					eorEmployeeClient.setDeleted(0);
+					eorEmployeeClient.setUpdateDatetime(new Date());
+					eorEmployeeClient.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+					eorEmployeeClient.setCreateDatetime(new Date());
+					eorEmployeeClient.setCreatedBy(eorEmployeeDataDto.getUpdateUser());
+					eorEmployeeClient = this.eorEmployeeDao.saveOrUpdateEorEmployeeClient(eorEmployeeClient);
+					BeanUtils.copyProperties(eorEmployeeClient, eorEmployeeDataDto);
+				}
+				
 				// CRUD operation for Client Rehire Eor Employee
 				if (eorEmployeeDataDto.getClientId() != null) {
 					EorEmployeeClientRehire eorEmployeeClientRehire = new EorEmployeeClientRehire();
@@ -1888,5 +1923,39 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		} catch (Exception e) {
 			throw e;
 		}
+	}
+	
+	@Override
+	public String saveEorEmployeeAlternateClientData(EorEmployeeAlternateClientDto eorEmployeeAlternateClientDto) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> saveEorEmployeeAlternateClientData");
+		String message = null;
+		List<String> clientAlternateEmpIDExists = this.eorEmployeeDao.checkClientEmployeeAlternateIDExists(eorEmployeeAlternateClientDto.getClientEmployeeAlternateID(), eorEmployeeAlternateClientDto.getClientId(), eorEmployeeAlternateClientDto.getSsn());
+		if (!clientAlternateEmpIDExists.isEmpty()) {
+			message = "Alternate Employee Id #"+ eorEmployeeAlternateClientDto.getClientEmployeeAlternateID() +" is already mapped to ";
+			if (clientAlternateEmpIDExists.size() == 1) {
+				message = message + clientAlternateEmpIDExists.get(0);
+			} else {
+				message = message + "below SSN's";
+				for (String msg : clientAlternateEmpIDExists) {
+					message = message +" <br>"+ msg;
+				}
+			}
+			throw new Exception(message);
+		}
+		EorEmployeeClient eorEmployeeClient = new EorEmployeeClient();
+		int eorEmployeeClientId = this.eorEmployeeDao.getEorEmployeeClientAlternateId(eorEmployeeAlternateClientDto.getClientId(), eorEmployeeAlternateClientDto.getEorEmployeeId());
+		if (eorEmployeeClientId != 0) {
+			this.eorEmployeeDao.deleteEorEmployeeClient(eorEmployeeClientId, eorEmployeeAlternateClientDto.getUpdateUser());
+		}
+		BeanUtils.copyProperties(eorEmployeeAlternateClientDto, eorEmployeeClient);
+		eorEmployeeClient.setEorEmployeeClientId(null);
+		eorEmployeeClient.setDeleted(0);
+		eorEmployeeClient.setUpdateDatetime(new Date());
+		eorEmployeeClient.setUpdateUser(eorEmployeeAlternateClientDto.getUpdateUser());
+		eorEmployeeClient.setCreateDatetime(new Date());
+		eorEmployeeClient.setCreatedBy(eorEmployeeAlternateClientDto.getUpdateUser());
+		eorEmployeeClient = this.eorEmployeeDao.saveOrUpdateEorEmployeeClient(eorEmployeeClient);
+		message = "Alternate Employee Id is saved successfully";
+		return message;
 	}
 }

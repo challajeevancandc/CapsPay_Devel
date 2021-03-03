@@ -6,7 +6,6 @@ import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.HashMap;
@@ -16,7 +15,6 @@ import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.beanutils.BeanUtils;
-import org.apache.commons.codec.binary.Base64;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -30,6 +28,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.eor.EorEmployeeAlternateClientDto;
 import com.capspay.dto.etc.EtcAddressVerficationDto;
 import com.capspay.dto.etc.EtcReportParameters;
 import com.capspay.dto.etc.EtcTimecardDto;
@@ -38,6 +37,7 @@ import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.HourTimecardDto;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.reports.SubmitReportService;
@@ -46,7 +46,6 @@ import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.service.timecard.FringeService;
 import com.capspay.service.timecard.HtgDeductionService;
 import com.capspay.service.timecard.TimecardIoService;
-import com.capspay.utils.CommonUtil;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.symmetry.ste.STEException;
@@ -92,6 +91,9 @@ public class EtcController extends ErrorHandlingController {
 	
 	@Autowired
 	HtgService htgService;
+	
+	@Autowired
+    private EorEmployeeService eorEmployeeService;
 	
 	@RequestMapping(value = "/etcController/getGeocodeByAddress", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody AddressVerificationData getGeocodeByAddress(@RequestBody EtcAddressVerficationDto etcAddress) throws STEException {
@@ -490,4 +492,25 @@ public class EtcController extends ErrorHandlingController {
 		
 	}
 	
+	@RequestMapping(value = "/etcController/saveAlternateEmployeeID", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+	String saveAlternateEmployeeID(@RequestBody EorEmployeeAlternateClientDto eorEmployeeAlternateClientDto) throws Exception {
+		try {
+			logger.info("EtcController -> saveAlternateEmployeeID");
+			String errorMessage = null;
+			eorEmployeeAlternateClientDto = encodeClass(EorEmployeeAlternateClientDto.class, eorEmployeeAlternateClientDto);
+			if (StringUtils.isNotEmpty(eorEmployeeAlternateClientDto.getSsn())
+					&& (eorEmployeeAlternateClientDto.getClientEmployeeAlternateID() != null || eorEmployeeAlternateClientDto.getClientEmployeeAlternateID() != 0)
+					&& (eorEmployeeAlternateClientDto.getClientId() != null || eorEmployeeAlternateClientDto.getClientId() != 0)
+					&& (eorEmployeeAlternateClientDto.getUpdateUser() != null || eorEmployeeAlternateClientDto.getUpdateUser() != 0)
+					&& (eorEmployeeAlternateClientDto.getCreatedBy() != null || eorEmployeeAlternateClientDto.getCreatedBy() != 0)) {
+				errorMessage = this.eorEmployeeService.saveEorEmployeeAlternateClientData(eorEmployeeAlternateClientDto);
+			} else {
+				throw new Exception("You have passed invalid parameters");
+			}
+			return errorMessage;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
