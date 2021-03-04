@@ -488,14 +488,14 @@ public class EtcController extends ErrorHandlingController {
 			logger.info("EtcController -> saveAlternateEmployeeID");
 			String errorMessage = null;
 			eorEmployeeAlternateClientDto = encodeClass(EorEmployeeAlternateClientDto.class, eorEmployeeAlternateClientDto);
-			if (StringUtils.isNotEmpty(eorEmployeeAlternateClientDto.getSsn())
-					&& (eorEmployeeAlternateClientDto.getClientEmployeeAlternateID() != null || eorEmployeeAlternateClientDto.getClientEmployeeAlternateID() != 0)
-					&& (eorEmployeeAlternateClientDto.getClientId() != null || eorEmployeeAlternateClientDto.getClientId() != 0)
-					&& (eorEmployeeAlternateClientDto.getUpdateUser() != null || eorEmployeeAlternateClientDto.getUpdateUser() != 0)
-					&& (eorEmployeeAlternateClientDto.getCreatedBy() != null || eorEmployeeAlternateClientDto.getCreatedBy() != 0)) {
-				errorMessage = this.eorEmployeeService.saveEorEmployeeAlternateClientData(eorEmployeeAlternateClientDto);
-			} else {
+			if (StringUtils.isEmpty(eorEmployeeAlternateClientDto.getSsn())
+					&& (eorEmployeeAlternateClientDto.getClientEmployeeAlternateID() == null || eorEmployeeAlternateClientDto.getClientEmployeeAlternateID() == 0)
+					&& (eorEmployeeAlternateClientDto.getClientId() == null || eorEmployeeAlternateClientDto.getClientId() == 0)
+					&& (eorEmployeeAlternateClientDto.getUpdateUser() == null || eorEmployeeAlternateClientDto.getUpdateUser() == 0)
+					&& (eorEmployeeAlternateClientDto.getCreatedBy() == null || eorEmployeeAlternateClientDto.getCreatedBy() == 0)) {
 				throw new Exception("You have passed invalid parameters");
+			} else {
+				errorMessage = this.eorEmployeeService.saveEorEmployeeAlternateClientData(eorEmployeeAlternateClientDto);
 			}
 			return errorMessage;
 		} catch (Exception e) {
