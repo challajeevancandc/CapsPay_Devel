@@ -126,16 +126,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardModel', {
 		taxFrequencyComboList : {
 			fields : ['type', 'value'],
 			data : [{
-				'type' : 'Weekly',
+				'type' : 'W',
 				'value' : 'Weekly'
 			}, {
-				'type' : 'Bi-Weekly',
+				'type' : 'BW',
 				'value' : 'Bi-Weekly'
 			}, {
-				'type' : 'Semi-Mthly',
+				'type' : 'SM',
 				'value' : 'Semi-Mthly'
 			}, {
-				'type' : 'Monthly',
+				'type' : 'M',
 				'value' : 'Monthly'
 			}]
 		},
