@@ -26,6 +26,34 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id]) ON [PRIMARY]
 GO
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_Master_History]
+ON [CapsPay].[Eo_Eor_Employee_Master]
+AFTER UPDATE
+AS
+  BEGIN
+      INSERT INTO CapsPay.Eo_Eor_Employee_Master_History
+                  (Eor_Employee_Master_Id,
+                   SSN,
+				   Is_Deleted,
+				   Updated_On, 
+				   Updated_By)
+      SELECT     dd.Eor_Employee_Master_Id,
+				 dd.SSN,
+				 dd.Is_Deleted,
+				 dd.Updated_On, 
+				 dd.Updated_By
+      FROM       Inserted id
+      INNER JOIN Deleted dd ON id.Eor_Employee_Master_Id = dd.Eor_Employee_Master_Id
+	  WHERE     (ISNULL(dd.SSN,'')!=ISNULL(id.SSN,''))
+  END 
+
+GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Email_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Master] ([Email], [Is_Deleted]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([First_Name]) INCLUDE ([Eor_Employee_Master_Id], [Last_Name], [Phone1], [Phone2], [SSN]) ON [PRIMARY]
