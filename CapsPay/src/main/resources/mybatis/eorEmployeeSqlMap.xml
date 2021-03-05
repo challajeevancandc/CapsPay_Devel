@@ -1046,7 +1046,7 @@
     
     <select id="getEorEmployeeClientAlternateId" parameterType="java.util.Map" resultType="java.lang.Integer">
     	SELECT t1.eor_employee_client_id AS eorEmployeeClientId
-		FROM   capspay.eo_eor_employee_client t1
+		FROM   capspay.eo_eor_employee_client t1 WITH ( NOLOCK )
 		WHERE  t1.is_deleted = 0
 		       AND t1.eor_employee_id = #{eorEmployeeId}
 		       AND t1.client_id = #{clientId}
