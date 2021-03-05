@@ -13,6 +13,10 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Client]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Client] ADD CONSTRAINT [PK_Eo_Eor_Employee_Client] PRIMARY KEY CLUSTERED  ([Eor_Employee_Client_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Client_Eor_Employee_Id_Client_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Client] ([Eor_Employee_Id], [Client_Id], [Is_Deleted]) INCLUDE([Client_Employee_Alternate_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Client_Eor_Employee_Id_Client_Id_Client_Employee_Alternate_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Client] ([Eor_Employee_Id], [Client_Id], [Client_Employee_Alternate_Id], [Is_Deleted]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Client_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Client] ([Eor_Employee_Id], [Is_Deleted]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Client] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_Client_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
