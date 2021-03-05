@@ -913,7 +913,6 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			TimecardHeaderDto timecardHeaderDto = new TimecardHeaderDto();
 			timecardHeaderDto = this.hourTimecardDao.getTimecardHeaderDetail(timecardHeaderId);
-			//timecardHeaderDto.setPayFrequency(timecardHeaderDto.getPayFrequency());
 			List<HourTimecardGrossDto> grossList = new ArrayList<HourTimecardGrossDto>();
 			if (isOverride) {
 				grossList = hourTimecardDao.getHourTimecardHeaderOverrideDetail(timecardHeaderId);
@@ -987,5 +986,4 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		this.hourTimecardDao.updateTimecardDayOccupation(timecardHeaderId);
 	}
 
-	
 }
