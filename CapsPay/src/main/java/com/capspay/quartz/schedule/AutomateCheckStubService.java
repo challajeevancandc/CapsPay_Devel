@@ -62,7 +62,7 @@ public class AutomateCheckStubService {
 	EmailService emailService;
 	
 	@Autowired
-	CreateOrgService createOrgService;
+	CreateOrgServiceV2 createOrgServiceV2;
 	
 	
 
@@ -199,7 +199,7 @@ public class AutomateCheckStubService {
 			fileDetailsVo.setClientOrganizationId(checkstubFmsDto.getClientOrgId());
 			fileDetailsVo.setProjectId(checkstubFmsDto.getProjectId().intValue());
 			fileDetailsVo.setProjectName(checkstubFmsDto.getProjectTitle());
-			fileDetailsVo = createOrgService.createOrg(fileDetailsVo,null);
+			fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,null);
 		}
 		
 	}
