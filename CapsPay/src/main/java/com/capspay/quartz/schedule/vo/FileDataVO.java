@@ -21,8 +21,6 @@ public class FileDataVO {
 	private String fileRefId;
 	private Integer batchId;
 	private Long reportAuditId;
-	private Integer projectOrganizationEditsId;
-	private Integer projectOrganizationInvoicesId;
 	
 	
 	private String ssn;
@@ -318,18 +316,6 @@ public class FileDataVO {
 	}
 	public void setCostCodeAuditFileName(String costCodeAuditFileName) {
 		this.costCodeAuditFileName = costCodeAuditFileName;
-	}
-	public Integer getProjectOrganizationEditsId() {
-		return projectOrganizationEditsId;
-	}
-	public void setProjectOrganizationEditsId(Integer projectOrganizationEditsId) {
-		this.projectOrganizationEditsId = projectOrganizationEditsId;
-	}
-	public Integer getProjectOrganizationInvoicesId() {
-		return projectOrganizationInvoicesId;
-	}
-	public void setProjectOrganizationInvoicesId(Integer projectOrganizationInvoicesId) {
-		this.projectOrganizationInvoicesId = projectOrganizationInvoicesId;
 	}
 	public String getClientBatchEntryAuditMetadata() {
 		return clientBatchEntryAuditMetadata;
