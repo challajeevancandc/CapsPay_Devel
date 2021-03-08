@@ -28,4 +28,6 @@ public interface URLConstants {
 	
 	String GET_ORG_LIST_BY_EXTERNAL_ID="/api/services/app/OrganizationUnit/GetOrganizationUnitsByExternalId";
 	
+	String UPDATE_ORG_URL = "/api/services/app/OrganizationUnit/UpdateOrganizationUnit";
+	
 }
