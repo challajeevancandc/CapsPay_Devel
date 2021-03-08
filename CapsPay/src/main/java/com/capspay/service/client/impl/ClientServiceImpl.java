@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ClientTrainingTrustLimitMetDto;
 import com.capspay.dto.combo.ClientComboDto;
@@ -42,6 +43,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Autowired
 	ClientDao clientDao;
+	
+	@Autowired
+	ProjectDao projectDao;
 
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
@@ -140,9 +144,14 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		logger.info("ClientServiceImpl -> saveOrUpdateClient");
 		try {
 			Client client = new Client();
+			boolean clientNameChanged = false;
 			// check for Concurrency Control
 			if (clientDto.getClientId() != null && clientDto.getClientId() > 0) {
 				client = getEntityById(Client.class, clientDto.getClientId());
+				if(client != null && client.getClientName() != null && clientDto.getClientName() != null  
+					&& !client.getClientName().equals(clientDto.getClientName())){
+					clientNameChanged = true;
+				}
 				checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 			}
 			BeanUtils.copyProperties(clientDto, client);
@@ -241,6 +250,14 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 				clientDto.setClientTrainingTrustLimitMetDtoList(clientTrainingTrustLimitMetDtoList);
 			}
+			
+			//re-setting Client studio plus status
+			try {
+				projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 0);
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			
 			return clientDto;
 		} catch (Exception e) {
 			e.printStackTrace();

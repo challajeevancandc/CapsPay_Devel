@@ -47,7 +47,7 @@ public interface ProjectDao {
 	
 	void updateProjectOrgInvoicesDetails(Integer projectId, Integer projectOrgInvoicesId);
 
-	void updateStudioPlusOrgStatus(Integer projectId);
+	void updateStudioPlusOrgStatus(Integer projectId, int status);
 
-	void updateStudioPlusOrgStatusForClient(Integer clientId);
+	void updateStudioPlusOrgStatusForClient(Integer clientId, int status);
 }
