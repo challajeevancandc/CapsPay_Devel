@@ -199,6 +199,11 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(responseMap == null) {
 				responseMap = new HashMap<String, FMSDataVO>();
 			}
+			
+			//Reading cost-code file from remote server
+			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
+				CommonUtil.checkFileExist(sftpChannel, costCodeFileName + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
+			}
 			responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 			try {
 				String status = environment.getProperty("PROD_JOB_SERVER");
