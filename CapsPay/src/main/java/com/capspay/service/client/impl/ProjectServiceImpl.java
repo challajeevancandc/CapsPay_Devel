@@ -138,9 +138,14 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		logger.info("ProjectServiceImpl -> saveOrUpdateProject");
 		try {
 			Project project = new Project();
+			boolean projectNameUpdated  = false;
 			// check for Concurrency Control
 			if (projectDto.getProjectId() != null && projectDto.getProjectId() > 0) {
 				project = getEntityById(Project.class, projectDto.getProjectId());
+				if(project != null && project.getProjectName() != null && projectDto.getProjectName() != null 
+						&& !project.getProjectName().equals(projectDto.getProjectName())) {
+					projectNameUpdated = true;
+				}
 				checkConcurrencyControl(project.getUpdateCount(), projectDto.getUpdateCount());
 			}
 			if (projectDto.getStartOfProducersWeek() == null || projectDto.getStartOfProducersWeek().equals(ApplicationConstants.EMPTY_STRING)) {
@@ -461,6 +466,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 			}
 
+			if(projectNameUpdated) {
+				try {
+					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
 //			BeanUtils.copyProperties(project, projectDto);
 			return projectDto;
 		} catch (Exception e) {

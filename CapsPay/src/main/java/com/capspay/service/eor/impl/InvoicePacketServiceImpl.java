@@ -143,13 +143,25 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(projectInfoVO.getIsStudioPlusFolderCreated() == null  || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+				
+				// Updating FMS organization names
+				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
+				}
 				if(createOrgResponse != null) {
-					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId());
-					if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
-						projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId());
+					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+					if(projectInfoVO.getIsStudioPlusClientFolderCreated() == null || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0) {
+						projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId(), 1);
 					}
 				}
+				
 			}
+			
+			// Updating FMS organization names
+			if(projectInfoVO.getClientOrgId() != null && (projectInfoVO.getIsStudioPlusClientFolderCreated() == null || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0) ) {
+				createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
+			}
+
 			
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				logger.info("Invalid Project org id");

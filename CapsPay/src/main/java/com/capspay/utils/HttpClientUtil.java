@@ -13,6 +13,7 @@ import org.apache.http.client.CredentialsProvider;
 import org.apache.http.client.HttpClient;
 import org.apache.http.client.methods.HttpGet;
 import org.apache.http.client.methods.HttpPost;
+import org.apache.http.client.methods.HttpPut;
 import org.apache.http.impl.client.HttpClientBuilder;
 
 public class HttpClientUtil {
@@ -35,6 +36,27 @@ public class HttpClientUtil {
 		HttpResponse httpResponse = client.execute(request);
 		return httpResponse;
 	}
+	
+	/**
+	 * 
+	 * @param URL
+	 * @param body
+	 * @param headers
+	 * @return
+	 * @throws ClientProtocolException
+	 * @throws IOException
+	 */
+	public static HttpResponse putAPI(String URL, HttpEntity body, Map<String, String> headers) throws ClientProtocolException, IOException {
+		HttpPut request = new HttpPut(URL);
+		request.setEntity(body);
+		if(headers != null && !headers.isEmpty()) {
+			request = prepareHeaders(headers, request);
+		}
+		HttpClient client = HttpClientBuilder.create().build();
+		HttpResponse httpResponse = client.execute(request);
+		return httpResponse;
+	}
+
 
 	/**
 	 * 
@@ -43,6 +65,19 @@ public class HttpClientUtil {
 	 * @return
 	 */
 	private static HttpPost prepareHeaders(Map<String, String> headers, HttpPost request) {
+		for(Entry<String,String> entry : headers.entrySet()) {
+			request.addHeader(entry.getKey(), entry.getValue());
+		}
+		return request;
+	}
+	
+	/**
+	 * 
+	 * @param headers
+	 * @param request
+	 * @return
+	 */
+	private static HttpPut prepareHeaders(Map<String, String> headers, HttpPut request) {
 		for(Entry<String,String> entry : headers.entrySet()) {
 			request.addHeader(entry.getKey(), entry.getValue());
 		}

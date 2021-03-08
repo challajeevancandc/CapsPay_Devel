@@ -18,6 +18,8 @@ public class ProjectInfoVO implements Serializable {
 	private Integer IsStudioPlusClientFolderCreated;
 	
 	private String clientName;
+	
+	private Integer clientOrgId;
 
 	public String getProjectName() {
 		return projectName;
@@ -58,5 +60,12 @@ public class ProjectInfoVO implements Serializable {
 	public void setClientName(String clientName) {
 		this.clientName = clientName;
 	}
-	
+
+	public Integer getClientOrgId() {
+		return clientOrgId;
+	}
+
+	public void setClientOrgId(Integer clientOrgId) {
+		this.clientOrgId = clientOrgId;
+	}
 }
