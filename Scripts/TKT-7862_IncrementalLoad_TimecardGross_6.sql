@@ -1,4 +1,3 @@
-
 SET IDENTITY_INSERT [CapsPay].[Rp_Report_Audit_Pt] ON
 GO
 
@@ -6,10 +5,33 @@ MERGE [CapsPay].[Rp_Report_Audit_Pt] AS TARGET
 USING [CapsPay].[Rp_Report_Audit] AS SOURCE
 ON (TARGET.[Report_Audit_Id] = SOURCE.[Report_Audit_Id] )
 WHEN MATCHED AND SOURCE.Created_On >= DATEADD(DAY,-3,GETDATE()) 
+        and (isnull(TARGET.[File_Name],'')					<> isnull(SOURCE.[File_Name],'')					
+		or isnull(TARGET.[File_Ext],'')						<> isnull(SOURCE.[File_Ext],'')					
+		or isnull(TARGET.[Report_Id],0)						<> isnull(SOURCE.[Report_Id],0)					
+		or isnull(TARGET.[Report_Name_Id],'')				<> isnull(SOURCE.[Report_Name_Id],'')			
+		or isnull(TARGET.[Security_User_Id],0)				<> isnull(SOURCE.[Security_User_Id],0)			
+		or isnull(TARGET.[Eor_Id],0)						<> isnull(SOURCE.[Eor_Id],0)					
+		or isnull(TARGET.[Invoice_Group_Id],0)				<> isnull(SOURCE.[Invoice_Group_Id],0)			
+		or isnull(TARGET.[Report_Params],'')				<> isnull(SOURCE.[Report_Params],'')				
+		or isnull(TARGET.[Created_On],'')					<> isnull(SOURCE.[Created_On],'')				
+		or isnull(TARGET.[Report_Complete_Datetime],'')		<> isnull(SOURCE.[Report_Complete_Datetime],'')	
+		or isnull(TARGET.[Build_Elap_Time],'')				<> isnull(SOURCE.[Build_Elap_Time],'')			
+		or isnull(TARGET.[Report_Submit_Type],'')			<> isnull(SOURCE.[Report_Submit_Type],'')		
+		or isnull(TARGET.[Is_Crystal],0)					<> isnull(SOURCE.[Is_Crystal],0)				
+		or isnull(TARGET.[Is_Pdf_Only],0)					<> isnull(SOURCE.[Is_Pdf_Only],0)				
+		or isnull(TARGET.[Is_User_Viewable],0)				<> isnull(SOURCE.[Is_User_Viewable],0)			
+		or isnull(TARGET.[Viewed_Datetime],'')				<> isnull(SOURCE.[Viewed_Datetime],'')			
+		or isnull(TARGET.[Viewer_Id],0)						<> isnull(SOURCE.[Viewer_Id],0)					
+		or isnull(TARGET.[Viewed_Count],0)					<> isnull(SOURCE.[Viewed_Count],0)				
+		or isnull(TARGET.[Remove_Datetime],'')				<> isnull(SOURCE.[Remove_Datetime],'')			
+		or isnull(TARGET.[Report_Group_Id],0)				<> isnull(SOURCE.[Report_Group_Id],0)			
+		or isnull(TARGET.[Project_Id],0)					<> isnull(SOURCE.[Project_Id],0)				
+		or isnull(TARGET.[Batch_Id],0)						<> isnull(SOURCE.[Batch_Id],0)				
+		or isnull(TARGET.[Is_Error],0)						<> isnull(SOURCE.[Is_Error],0))					
 THEN
 UPDATE 
-	SET  TARGET.[Report_Audit_Id]			= SOURCE.[Report_Audit_Id]			
-		,TARGET.[File_Name]					= SOURCE.[File_Name]					
+	SET  			
+		TARGET.[File_Name]					= SOURCE.[File_Name]					
 		,TARGET.[File_Ext]					= SOURCE.[File_Ext]					
 		,TARGET.[Report_Id]					= SOURCE.[Report_Id]					
 		,TARGET.[Report_Name_Id]			= SOURCE.[Report_Name_Id]			
