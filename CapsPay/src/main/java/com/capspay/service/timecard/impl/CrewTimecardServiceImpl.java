@@ -1295,6 +1295,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
 		
+		if(crewTimeCardHtgDetails.getIsOnProducerWeek() == 0 &&  tch.getIsOnProducerWeek() == 1 ) {
+			tch.setIsOnProducerWeek(0);
+		}
+				
 		// Load holiday details
 		updateHolidays(tch, false);
 		
@@ -1512,7 +1516,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		} else {
 			crewTimeCardHtgDetails = contractInfoList.get(0);
 		}
-		
 		
 		tch.setUnionLocalId(crewTimeCardHtgDetails.getUnionLocalId());
 		tch.setContractId(contractIds.get(0));
