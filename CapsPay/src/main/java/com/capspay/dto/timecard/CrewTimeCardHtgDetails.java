@@ -198,6 +198,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	
 	//Soh Rules
 	private Map<String, HtgSohRule> sohRules = new HashMap<String, HtgSohRule>();
+	
+	private int isOnProducerWeek = 0;
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1191,4 +1193,11 @@ public class CrewTimeCardHtgDetails implements Serializable {
 		this.sohRules = sohRules;
 	}
 
+	public int getIsOnProducerWeek() {
+		return isOnProducerWeek;
+	}
+
+	public void setIsOnProducerWeek(int isOnProducerWeek) {
+		this.isOnProducerWeek = isOnProducerWeek;
+	}
 }

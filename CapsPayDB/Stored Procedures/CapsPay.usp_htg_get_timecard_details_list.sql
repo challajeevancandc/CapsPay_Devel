@@ -42,7 +42,7 @@ AS
                           CONCAT(COALESCE(emp_addr.addr_line_1, ''), ' ', COALESCE(emp_addr.addr_line_2, ''), ' ', COALESCE(emp_addr.city, ''), ' ', COALESCE(emp_addr.state, ''), ' ',
                           COALESCE(emp_addr.zip, '')
                           ) fullAddress,
-                          ISNULL(proj_emp.is_on_producer_week, 0) AS isOnProducerWeek,
+                          IIF(tch_cont.is_apply_producers_week = 1,ISNULL(proj_emp.is_on_producer_week, 0),0) AS isOnProducerWeek,
                           proj.start_of_producers_week AS startOfProducersWeek,
                           ISNULL(proj_emp.is_overtime_exempt, 0) AS isOvertimeExempt,
                           ISNULL(proj_emp.is_restrict_to_8_per_day, 0) AS restrictTo8PerDay,
