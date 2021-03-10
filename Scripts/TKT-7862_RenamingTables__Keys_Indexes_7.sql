@@ -1,5 +1,4 @@
 
-
 /* 1. Rename Original tables to _Orig once data is populated */
 
 EXEC sp_rename 'CapsPay.Rp_Report_Audit'			,'Rp_Report_Audit_Orig'
@@ -9,18 +8,20 @@ EXEC sp_rename 'CapsPay.Rp_Report_Audit'			,'Rp_Report_Audit_Orig'
 EXEC sp_rename 'CapsPay.Rp_Report_Audit_Pt'			,'Rp_Report_Audit'
 
 /* 3. DROP PK Constraint in the _Orig Table */
-
-ALTER TABLE CapsPay.Rp_Report_Audit_Orig			DROP CONSTRAINT [PK_Rp_Report_Audit]
+EXEC sp_rename 'CapsPay.Rp_Report_Audit_Orig.PK_Rp_Report_Audit'			,'PK_Rp_Report_Audit_Orig'
+--ALTER TABLE CapsPay.Rp_Report_Audit_Orig			DROP CONSTRAINT [PK_Rp_Report_Audit]
 
 /* 4. Rename _Pt PK Constraint to Original in the Newly created table */
 
-EXEC sp_rename '[CapsPay].[Rp_Report_Audit].[PK_Rp_Report_Audit_Pt]'		, '[PK_Rp_Report_Audit]'
+EXEC sp_rename '[CapsPay].[Rp_Report_Audit].[PK_Rp_Report_Audit_Pt]'		, 'PK_Rp_Report_Audit'
 
 
 /* 5. DROP Defaults from the _Orig tables */
 
-ALTER TABLE [CapsPay].[Rp_Report_Audit_Orig] DROP CONSTRAINT [DF_Rp_Report_Audit_Is_Error]				GO
-ALTER TABLE [CapsPay].[Rp_Report_Audit_Orig] DROP CONSTRAINT [DF_Rp_Report_Audit_Viewed_Count]			GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit_Orig] DROP CONSTRAINT [DF_Rp_Report_Audit_Is_Error]	
+GO
+ALTER TABLE [CapsPay].[Rp_Report_Audit_Orig] DROP CONSTRAINT [DF_Rp_Report_Audit_Viewed_Count]
+GO
 
 /* 6. Rename _Pt Defaults to Original in the Newly created tables */
 /*
@@ -41,9 +42,12 @@ WHERE t.name IN
 ('Rp_Report_Audit'
 )
 */
-EXEC SP_RENAME '[CapsPay].[Rp_Report_Audit].[DF_Rp_Report_Audit_Viewed_Count_Pt]','[DF_Rp_Report_Audit_Viewed_Count]'
-EXEC SP_RENAME '[CapsPay].[Rp_Report_Audit].[DF_Rp_Report_Audit_Is_Error_Pt]','[DF_Rp_Report_Audit_Is_Error]'
-EXEC SP_RENAME '[CapsPay].[Rp_Report_Audit].[DF_Rp_Report_Audit_Created_On_Pt]','[DF_Rp_Report_Audit_Created_On]'
+
+
+EXEC sp_rename 'CapsPay.DF_Rp_Report_Audit_Viewed_Count_Pt','DF_Rp_Report_Audit_Viewed_Count','OBJECT'
+EXEC sp_rename 'CapsPay.DF_Rp_Report_Audit_Is_Error_Pt','DF_Rp_Report_Audit_Is_Error','OBJECT'
+EXEC sp_rename 'CapsPay.DF_Rp_Report_Audit_Created_On_Pt','DF_Rp_Report_Audit_Created_On','OBJECT'
+
 
 /* 7. DROP FK's from the _Orig tables */
 
