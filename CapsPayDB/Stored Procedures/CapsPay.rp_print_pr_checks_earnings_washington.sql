@@ -24,9 +24,6 @@ AS
       IF OBJECT_ID('tempdb..#tAccrual2') IS NOT NULL
         DROP TABLE #taccrual2
 
-      IF OBJECT_ID('tempdb..#tAccrual3') IS NOT NULL
-        DROP TABLE #taccrual3
-
       IF OBJECT_ID('tempdb..#tmp_gross_lines1') IS NOT NULL
         DROP TABLE #tmp_gross_lines1
 
@@ -248,7 +245,10 @@ AS
            city3                    VARCHAR(100),
            hours3                   DECIMAL(8, 2),
            accrued_hours3            DECIMAL(8, 2),
-           taken_hours3              DECIMAL(8, 2)
+           taken_hours3              DECIMAL(8, 2),
+		   Is_Show_Last_Pay_Period_Balance1 BIT NULL DEFAULT ((0)),
+		   Is_Show_Last_Pay_Period_Balance2 BIT NULL DEFAULT ((0)),
+		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0))
         )
 
       CREATE TABLE #taccrual
@@ -260,7 +260,8 @@ AS
            hours               DECIMAL(8, 2),
            accrued_hours       DECIMAL(8, 2),
            taken_hours         DECIMAL(8, 2),
-           row_num             INT
+           row_num             INT,
+		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
         )
 
       CREATE TABLE #taccrual2
@@ -271,7 +272,8 @@ AS
            hours               DECIMAL(8, 2),
            accrued_hours       DECIMAL(8, 2),
            taken_hours         DECIMAL(8, 2),
-           rule_id             INT
+           rule_id             INT,
+		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -394,250 +396,7 @@ AS
                                                                             AND Cost_group_detail.cat_type_id = Cat_type.cat_type_id
                                                                             AND Cost_group_detail.is_deleted = 0
 
-      SELECT psph.client_id,
-             psph.eor_employee_id,
-             psph.rule_id,
-             psph.work_state,
-             psph.city,
-             psph.total_worked_hours,
-             psph.total_sick_time_availble,
-             psph.total_sick_time_taken,
-             psph.prev_year_sick_time_available,
-             psph.last_paid_date,
-             psph.last_run_date
-      INTO   #accrued_hours
-      FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data psph
-      JOIN   (SELECT isph.client_id,
-                     isph.eor_employee_id,
-                     isph.rule_id,
-                     MAX(isph.processeed_history_id) AS Processeed_History_Id
-              FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data isph
-              JOIN   (SELECT sph.client_id,
-                             sph.eor_employee_id,
-                             sph.rule_id,
-                             sph.last_paid_date AS Last_Paid_Date,
-                             a.last_run_date AS Last_Run_Date
-                      FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sph
-                      JOIN   (SELECT sp.client_id,
-                                     ps.eor_employee_id,
-                                     sp.rule_id,
-                                     MAX(sp.last_run_date) AS Last_Run_Date,
-                                     MAX(sp.processeed_history_id) AS Processeed_History_Id
-                              FROM   CapsPay.Sick_Time_Accrual_Processed_History_Data sp
-                              JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = sp.eor_employee_id
-                                                                AND ps.is_deleted = 0
-                              JOIN   Capspay.Cl_Client cl ON cl.client_id = sp.client_id
-                                                             AND cl.is_deleted = 0
-                              WHERE  ps.pay_sheet_id = @P_Pay_Sheet_Id
-                                     AND sp.work_state = 'WA'
-                                     AND sp.City IN ('SEATTLE', '')
-                                     AND sp.last_paid_date < ps.pay_date
-                              GROUP  BY
-                               sp.client_id,
-                               ps.eor_employee_id,
-                               sp.rule_id) AS a ON a.processeed_history_id = sph.processeed_history_id) AS b ON b.client_id = isph.client_id
-                                                                                                                AND b.eor_employee_id = isph.eor_employee_id
-                                                                                                                AND b.rule_id = isph.rule_id
-                                                                                                                AND b.last_paid_date > isph.last_paid_date
-              GROUP  BY
-               isph.client_id,
-               isph.eor_employee_id,
-               isph.rule_id) AS c ON c.processeed_history_id = psph.processeed_history_id;
-
-      INSERT INTO #taccrual2
-                  (employee_accrual_id,
-                   work_state,
-                   city,
-                   hours,
-                   accrued_hours,
-                   taken_hours,
-                   rule_id)
-      SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
-                 Stapd.work_state,
-                 Stapd.city,
-                 SUM((iif(((Stapd.prev_year_sick_time_available
-                            + Stapd.total_sick_time_availble) > (CASE
-                                                                   WHEN cesr.available_balance_cap IS NOT NULL
-                                                                        AND cesr.available_balance_cap > 0 THEN
-                                                                     cesr.available_balance_cap
-                                                                   WHEN csr.available_balance_cap IS NOT NULL
-                                                                        AND csr.available_balance_cap > 0 THEN
-                                                                     csr.available_balance_cap
-                                                                   ELSE
-                                                                     sick.available_balance_cap
-                                                                 END)
-                           AND (CASE
-                                  WHEN cesr.available_balance_cap IS NOT NULL
-                                       AND cesr.available_balance_cap > 0 THEN
-                                    cesr.available_balance_cap
-                                  WHEN csr.available_balance_cap IS NOT NULL
-                                       AND csr.available_balance_cap > 0 THEN
-                                    csr.available_balance_cap
-                                  ELSE
-                                    sick.available_balance_cap
-                                END) != 0), (CASE
-                                               WHEN cesr.available_balance_cap IS NOT NULL
-                                                    AND cesr.available_balance_cap > 0 THEN
-                                                 cesr.available_balance_cap
-                                               WHEN csr.available_balance_cap IS NOT NULL
-                                                    AND csr.available_balance_cap > 0 THEN
-                                                 csr.available_balance_cap
-                                               ELSE
-                                                 sick.available_balance_cap
-                                             END) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-                                                                                 + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken))) AS Hours,
-                 SUM(iif(acc_hours.total_sick_time_availble IS NOT NULL, Stapd.total_sick_time_availble - acc_hours.total_sick_time_availble, Stapd.total_sick_time_availble)) AS accrued_hours,
-                 SUM(iif(acc_hours.total_sick_time_taken IS NOT NULL, Stapd.total_sick_time_taken - acc_hours.total_sick_time_taken, Stapd.total_sick_time_taken)) AS taken_hours,
-                 Stapd.rule_id
-      FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
-      INNER JOIN (SELECT     Sheet.eor_employee_id,
-                             Ig.client_id,
-                             work_state,
-                             Stapd.city,
-                             MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
-                             MAX(Stapd.last_paid_date) AS Last_paid_date
-                  FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
-                  INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = Stapd.rule_id
-                                                                        AND Sickrule.is_deleted = 0
-                  INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = Stapd.eor_employee_id
-                  INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
-                                                            AND Ig.client_id = Stapd.client_id
-                  INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
-                                                     AND cl.is_deleted = 0
-                  WHERE      Sheet.is_deleted = 0
-                             AND Ig.is_deleted = 0
-                             AND Stapd.is_deleted = 0
-                             AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
-                             AND Stapd.last_paid_date < Sheet.pay_date
-                             AND Sickrule.is_show_on_check_stub = 1
-							 AND Sickrule.Is_Show_Last_Pay_Period_Balance = 1
-                             AND Stapd.work_state IN (SELECT DISTINCT
-                                                             SUBSTRING(work_state, 0, 3)
-                                                      FROM   #tworking1)
-                             AND Stapd.work_state = 'WA'
-                             AND (Stapd.city IN (SELECT DISTINCT
-                                                        city
-                                                 FROM   #tworking1)
-                                   OR Stapd.city = '')
-                             AND Stapd.City IN ('SEATTLE', '')
-                  GROUP      BY
-                   Sheet.eor_employee_id,
-                   Ig.client_id,
-                   work_state,
-                   Stapd.city,
-                   Stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
-                                        AND Stapd.is_eligible = 1
-      LEFT JOIN  #accrued_hours acc_hours ON acc_hours.eor_employee_id = stapd.eor_employee_id
-                                             AND acc_hours.client_id = stapd.client_id
-                                             AND acc_hours.city = stapd.city
-      INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
-                                                        AND isnull(Sick.city, '') = isnull(Stapd.city, '')
-                                                        AND Sick.is_deleted = 0
-      LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.sick_time_rule_id = sick.rule_id
-                                                              AND csr.client_id = t1.client_id
-                                                              AND csr.is_active = 1
-      LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.client_id = t1.client_id
-                                                                   AND cesr.eor_employee_id = t1.eor_employee_id
-                                                                   AND cesr.sick_time_rule_id = sick.rule_id
-                                                                   AND cesr.is_deleted = 0
-                                                                   AND cesr.is_apply_sick_time = 1
-      GROUP      BY
-        Stapd.work_state,
-        Stapd.city,
-        Stapd.rule_id
-
-	UNION
-
-	SELECT     MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
-			   Stapd.work_state,
-			   Stapd.city,
-			   SUM (iif(((Stapd.prev_year_sick_time_available
-						  + Stapd.total_sick_time_availble) > (CASE
-																 WHEN cesr.available_balance_cap IS NOT NULL
-																	  AND cesr.available_balance_cap > 0 THEN
-																   cesr.available_balance_cap
-																 WHEN csr.available_balance_cap IS NOT NULL
-																	  AND csr.available_balance_cap > 0 THEN
-																   csr.available_balance_cap
-																 ELSE
-																   sick.available_balance_cap
-															   END)
-						 AND (CASE
-								WHEN cesr.available_balance_cap IS NOT NULL
-									 AND cesr.available_balance_cap > 0 THEN
-								  cesr.available_balance_cap
-								WHEN csr.available_balance_cap IS NOT NULL
-									 AND csr.available_balance_cap > 0 THEN
-								  csr.available_balance_cap
-								ELSE
-								  sick.available_balance_cap
-							  END) != 0), (CASE
-											 WHEN cesr.available_balance_cap IS NOT NULL
-												  AND cesr.available_balance_cap > 0 THEN
-											   cesr.available_balance_cap
-											 WHEN csr.available_balance_cap IS NOT NULL
-												  AND csr.available_balance_cap > 0 THEN
-											   csr.available_balance_cap
-											 ELSE
-											   sick.available_balance_cap
-										   END) - Stapd.total_sick_time_taken, Stapd.prev_year_sick_time_available
-																			   + Stapd.total_sick_time_availble - Stapd.total_sick_time_taken)) AS Hours,
-			   0.00,
-			   0.00,
-			   Stapd.rule_id
-	FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
-	INNER JOIN (SELECT     Sheet.eor_employee_id,
-						   Ig.client_id,
-						   work_state,
-						   Stapd.city,
-						   MAX(Stapd.processeed_history_id) AS Employee_accrual_id,
-						   MAX(Stapd.last_paid_date) AS Last_paid_date
-				FROM       Capspay.Sick_Time_Accrual_Processed_History_Data stapd
-				INNER JOIN Capspay.Sick_Time_Accrual_Rule sickrule ON Sickrule.rule_id = Stapd.rule_id
-																	  AND Sickrule.is_deleted = 0
-																	  AND sickrule.is_active = 1
-				INNER JOIN Capspay.Ps_Pay_Sheet sheet ON Sheet.eor_employee_id = Stapd.eor_employee_id
-				INNER JOIN Capspay.Pr_Invoice_Group ig ON Ig.invoice_group_id = Sheet.invoice_group_id
-														  AND Ig.client_id = Stapd.client_id
-				WHERE      Sheet.is_deleted = 0
-						   AND Ig.is_deleted = 0
-						   AND Stapd.is_deleted = 0
-						   AND Sheet.pay_sheet_id = @P_Pay_Sheet_Id
-						   AND Stapd.last_paid_date < Sheet.pay_date
-						   AND sickrule.is_show_on_check_stub = 1
-						   AND sick.Is_Show_Last_Pay_Period_Balance = 1
-						   AND Stapd.work_state IN (SELECT DISTINCT
-														   SUBSTRING(work_state, 0, 3)
-													FROM   #tworking1)
-						   AND Stapd.work_state = 'WA'
-						   AND (Stapd.city IN (SELECT DISTINCT
-													  city
-											   FROM   #tworking1)
-								 OR Stapd.city = '')
-						   AND Stapd.City NOT IN ('SEATTLE', '')
-				GROUP      BY
-				 Sheet.eor_employee_id,
-				 Ig.client_id,
-				 work_state,
-				 Stapd.city,
-				 Stapd.rule_id) t1 ON T1.employee_accrual_id = Stapd.processeed_history_id
-									  AND Stapd.is_eligible = 1
-	INNER JOIN Capspay.Sick_Time_Accrual_Rule sick ON Sick.rule_id = Stapd.rule_id
-													  AND isnull(Sick.city, '') = isnull(Stapd.city, '')
-													  AND Sick.is_deleted = 0
-	LEFT JOIN  CapsPay.Client_Sick_Time_Accrual_Rule csr ON csr.sick_time_rule_id = sick.rule_id
-															AND csr.client_id = stapd.client_id
-															AND csr.is_deleted = 0
-															AND csr.is_active = 1
-	LEFT JOIN  CapsPay.Client_Employee_Sick_Time_Accrual cesr ON cesr.eor_employee_id = stapd.eor_employee_id
-																 AND Sick.rule_id = cesr.sick_time_rule_id
-																 AND cesr.is_deleted = 0
-																 AND cesr.is_apply_sick_time = 1
-	GROUP      BY
-	  Stapd.work_state,
-	  Stapd.city,
-	  Stapd.rule_id 
-
+	EXEC CapsPay.usp_checkstub_sick_balance @P_Pay_Sheet_Id;
 
       INSERT INTO #taccrual
                   (employee_accrual_id,
@@ -645,13 +404,15 @@ AS
                    city,
                    hours,
                    accrued_hours,
-                   taken_hours)
+                   taken_hours,
+				   Is_Show_Last_Pay_Period_Balance)
       SELECT employee_accrual_id,
              work_state,
              city,
              hours,
              accrued_hours,
-             taken_hours
+             taken_hours,
+			 Is_Show_Last_Pay_Period_Balance
       FROM   #taccrual2
       ORDER  BY
         work_state,
@@ -678,50 +439,50 @@ AS
             WHERE  pay_sheet_id = @P_Pay_Sheet_Id
         END
 
- INSERT INTO #tworking1
+      INSERT INTO #tworking1
                   (is_accrual,
                    work_state1,
                    city1,
                    hours1,
-                   accrued_hours1,
-                   taken_hours1,
+				   accrued_hours1,
+                   Is_Show_Last_Pay_Period_Balance1,
 				   work_state2,
                    city2,
                    hours2,
-                   accrued_hours2,
-                   taken_hours2,
-				   work_state3,
-				   city3,
+				   accrued_hours2,
+				   Is_Show_Last_Pay_Period_Balance2,
+                   work_state3,
+                   city3,
                    hours3,
-                   accrued_hours3,
-                   taken_hours3)
-      SELECT 1,
-             A1.work_state,
-             A1.city,
-             A1.hours,
-             A1.accrued_hours,
-             A1.taken_hours,
-			 A2.work_state,
-             A2.city,
-             A2.hours,
-             A2.accrued_hours,
-             A2.taken_hours,
-			 A3.work_state,
-             A3.city,
-             A3.hours,
-             A3.accrued_hours,
-             A3.taken_hours
-
-      FROM   #taccrual a1
-	  LEFT OUTER JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
+				   accrued_hours3,
+				   Is_Show_Last_Pay_Period_Balance3)
+      SELECT          1,
+                      A1.work_state,
+                      A1.city,
+                      A1.hours,
+					  a1.accrued_hours,
+                      a1.Is_Show_Last_Pay_Period_Balance,
+					  A2.work_state,
+                      A2.city,
+                      A2.hours,
+					  a2.accrued_hours,
+                      a2.Is_Show_Last_Pay_Period_Balance,
+					  A3.work_state,
+                      A3.city,
+                      A3.hours,
+					  a3.accrued_hours,
+					  a3.Is_Show_Last_Pay_Period_Balance
+      FROM            #taccrual a1
+      LEFT OUTER JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
                                       AND A1.row_num = A2.row_num - 1
       LEFT OUTER JOIN #taccrual a3 ON A1.table_id = A3.table_id - 2
                                       AND A1.row_num = A3.row_num - 2
-      LEFT OUTER JOIN #taccrual a4 ON A1.table_id = A4.table_id - 3
-                                      AND A1.row_num = A4.row_num - 3
-      LEFT OUTER JOIN #taccrual a5 ON A1.table_id = A5.table_id - 4
-                                      AND A1.row_num = A5.row_num - 4
+      --LEFT OUTER JOIN #taccrual a4 ON A1.table_id = A4.table_id - 3
+      --                                AND A1.row_num = A4.row_num - 3
+      --LEFT OUTER JOIN #taccrual a5 ON A1.table_id = A5.table_id - 4
+      --                                AND A1.row_num = A5.row_num - 4
       WHERE           A1.row_num = 1;
+
 
       SET @V_Check_Page = CASE
                             WHEN @P_Check_Page IS NULL
@@ -766,7 +527,10 @@ AS
 		   work_state3          VARCHAR(50),
            city3                VARCHAR(100),
            hours3               DECIMAL(8, 2),
-           accrued_hours3        DECIMAL(8, 2)
+           accrued_hours3        DECIMAL(8, 2),
+		   isShowLastPPBalance1 BIT DEFAULT ((0)),
+		   isShowLastPPBalance2 BIT DEFAULT ((0)),
+		   isShowLastPPBalance3 BIT DEFAULT ((0))
         );
 
 
@@ -796,7 +560,10 @@ AS
 			 work_state3,
              city3,
              hours3,
-             accrued_hours3
+             accrued_hours3,
+			 Is_Show_Last_Pay_Period_Balance1,
+			 Is_Show_Last_Pay_Period_Balance2,
+			 Is_Show_Last_Pay_Period_Balance3
       FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1
