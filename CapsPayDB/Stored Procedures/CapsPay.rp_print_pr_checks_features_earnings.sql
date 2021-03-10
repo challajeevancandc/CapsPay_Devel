@@ -6,7 +6,7 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
                                                                    @P_Is_Separate_Expense_Check BIT,
                                                                    @P_Void_Status               INT,
                                                                    @P_Return_Rows               BIGINT,
