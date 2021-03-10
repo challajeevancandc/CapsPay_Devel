@@ -86,6 +86,9 @@ Ext.define('CapsPay.model.rules.PoolSickTimeAccrualRules', {
 		name : 'frontLoadAllEmployees',
 		type : 'int'
 	}, {
+		name : 'isShowLastPayPeriodBalance',
+		type : 'int'
+	}, {
 		name : 'updateUser',
 		type : 'int'
 	}, {

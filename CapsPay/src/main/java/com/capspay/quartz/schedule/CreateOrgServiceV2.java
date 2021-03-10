@@ -65,7 +65,7 @@ public class CreateOrgServiceV2 {
 		}
 		Integer userId =authResponse.getUserId();
 		String token = authResponse.getAccessToken();
-
+		fileDataVO.setToken(token);
 		List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(fileDataVO.getClientId());
 		if(clientDetails != null && !clientDetails.isEmpty()) {
 			fileDataVO.setClientOrganizationId(clientDetails.get(0).getClientOrgId());
@@ -258,5 +258,51 @@ public class CreateOrgServiceV2 {
 		}
 		return getOrganizationsVOs;
 	}
+	
+	
+	/**
+	 * @author vyella
+	 * @param parentId
+	 * @param displayName
+	 * @param token
+	 * @param externalId
+	 * @return
+	 * @throws Exception 
+	 */
+	public  Integer updateOrganization(String displayName, String token, Integer externalId, Integer organizationId) throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		StringEntity input = null;
+		ResponseVO responseVO = null;
+		
+		if(token == null) {
+			AuthResponse authResponse = authenticate();
+			token = authResponse.getAccessToken();
+		}
+		if(displayName != null && displayName.contains("\"")){
+			displayName = displayName.replaceAll("\"", " ");
+		}
+
+		if(displayName != null &&  displayName.contains("\\")) {
+			displayName = displayName.replaceAll("\\\\", "\\\\\\\\");
+			displayName = displayName.replaceAll("\\\\\\\\", " ");
+		}
+		
+		LOGGER.info("updating client org");
+		input = new StringEntity("{\"id\" : \""+organizationId+"\",\"displayName\" : \""+displayName+"\", \"externalId\": \""+ externalId + "\"}"); 
+		input.setContentType("application/json");
+		headers.put("Content-Type", "application/json");
+		headers.put("Authorization", "Bearer " + token);
+		HttpResponse httpResponse = HttpClientUtil.putAPI(environment.getProperty("FMS_BASE_URL") + URLConstants.UPDATE_ORG_URL, input, headers);
+		HttpEntity responseEntity  = httpResponse.getEntity();
+		ObjectMapper objectMapper = new ObjectMapper(); 
+		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+		if(httpResponse.getStatusLine().getStatusCode() == 200) {
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			CreateOrgResponse createOrgResponse = objectMapper.convertValue(responseVO.getResult(), CreateOrgResponse.class);
+			return createOrgResponse.getId();
+		} 
+		return null;
+	}
+	
 
 }

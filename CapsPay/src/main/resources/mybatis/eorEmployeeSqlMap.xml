@@ -160,11 +160,15 @@
 		          t3.client_hire_date AS clientHireDate,
 		          t3.rehire_date AS rehireDate,
 		          t3.client_term_date_1 AS clientTermDate1,
-		          t3.client_term_date_2 AS clientTermDate2
+		          t3.client_term_date_2 AS clientTermDate2,
+		          t4.Client_Employee_Alternate_Id AS clientEmployeeAlternateID
 		FROM      capspay.Cl_Client t2
 		LEFT JOIN capspay.Eo_Eor_Employee_Client_Rehire t3 ON t2.client_id = t3.client_id
 		                                                      AND t3.eor_employee_id = #{eorEmployeeId}
 		                                                      AND t3.is_deleted = 0
+		LEFT JOIN CapsPay.Eo_Eor_Employee_Client t4 ON t2.Client_Id = t4.Client_Id
+														AND t4.eor_employee_id = #{eorEmployeeId}
+		                                                AND t4.is_deleted = 0
 		WHERE     t2.is_deleted = 0
 		          AND t2.eor_id = #{eorId}
 		          AND (t2.client_id = #{clientId}
@@ -1039,5 +1043,33 @@
 		       AND Internal_Param_Name = 'PA_RESIDENT_EXEMPTION'
 		       AND Is_Deleted = 0;
     </update>
+    
+    <select id="getEorEmployeeClientAlternateId" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT t1.eor_employee_client_id AS eorEmployeeClientId
+		FROM   capspay.eo_eor_employee_client t1 WITH ( NOLOCK )
+		WHERE  t1.is_deleted = 0
+		       AND t1.eor_employee_id = #{eorEmployeeId}
+		       AND t1.client_id = #{clientId}
+    </select>
+    
+    <update id="deleteEorEmployeeClient" parameterType="java.util.Map">
+    	UPDATE capspay.eo_eor_employee_client
+		SET    is_deleted = 1,
+		       updated_by = #{updateUser},
+		       updated_on = GETDATE()
+		WHERE  eor_employee_client_id = #{eorEmployeeClientId}; 
+    </update>
+    
+    <select id="checkClientEmployeeAlternateIDExists" parameterType="java.util.Map" resultType="java.lang.String">
+    	SELECT DISTINCT CONCAT('XXX-XX-', RIGHT(empm.SSN, 4), ' ', empm.Last_Name, ', ', empm.First_Name)
+		FROM   CapsPay.Eo_Eor_Employee_Client empcl WITH ( NOLOCK )
+		       JOIN CapsPay.Eo_Eor_Employee emp WITH ( NOLOCK ) ON emp.Eor_Employee_Id = empcl.Eor_Employee_Id
+		                                                           AND emp.Is_Deleted = 0
+		       JOIN CapsPay.Eo_Eor_Employee_Master empm WITH ( NOLOCK ) ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+		                                                                   AND empm.Is_Deleted = 0
+		WHERE  empcl.Is_Deleted = 0
+		       AND ISNULL(empm.SSN, '') != #{SSN}
+		       AND empcl.Client_Employee_Alternate_Id = #{clientEmployeeAlternateID}
+		       AND empcl.Client_Id = #{clientId};
+    </select>
 </mapper>
-

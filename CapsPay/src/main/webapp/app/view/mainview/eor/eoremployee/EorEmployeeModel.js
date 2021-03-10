@@ -220,13 +220,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				"filingStatusDesc" : "Single or Married filing separately"
 			}, {
 				"filingStatus" : "6",
-				"filingStatusDesc" : "Married filing jointly"
+				"filingStatusDesc" : "Married filing jointly or Qualifying widow(er)"
 			}, {
 				"filingStatus" : "7",
-				"filingStatusDesc" : "Head of Household"
+				"filingStatusDesc" : "Head of household"
 			}, {
 				"filingStatus" : "4",
-				"filingStatusDesc" : "Non-resident Alien"
+				"filingStatusDesc" : "Nonresident Alien"
 			}]
 		},
 

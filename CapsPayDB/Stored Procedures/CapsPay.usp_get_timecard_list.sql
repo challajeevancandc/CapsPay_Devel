@@ -151,23 +151,23 @@ AS
                       iif(@P_Is_Client_User = 1, NULL, isnull(tch_adj_to.batch_id, '')) AS batchAdjustedTo,
                       iif(@P_Is_Client_User = 1, NULL, isnull(tc_n.nt_count, 0)) AS notes,
                       iif(@P_Is_Client_User = 1, NULL, isnull(tch.eor_employee_id, '')) AS eorEmployeeId,
-                      iif(@P_Is_Client_User = 1, NULL, COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '')) AS payFrequency,
+                      iif(@P_Is_Client_User = 1, NULL, COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '')) AS payFrequency,
                       iif(@P_Is_Client_User = 1, NULL, CASE
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'W' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'W' THEN
                                                            isnull(tch.work_period_w, 0)
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'BW' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'BW' THEN
                                                            isnull(tch.work_period_bw, 0)
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'M' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'M' THEN
                                                            isnull(tch.work_period_m, 0)
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'SM' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'SM' THEN
                                                            isnull(tch.work_period_sm, 0)
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'D' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'D' THEN
                                                            isnull(tch.work_period_d, 0)
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'Q' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'Q' THEN
                                                            isnull(tch.work_period_q, 0)
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'A' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'A' THEN
                                                            isnull(tch.work_period_a, 0)
-                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), proj.pay_frequency,emp.pay_frequency, '') = 'SA' THEN
+                                                         WHEN COALESCE(IIF(ISNULL(tch.pay_freq,'')='',NULL,tch.pay_freq), IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),emp.pay_frequency, '') = 'SA' THEN
                                                            isnull(tch.work_period_sa, 0)
                                                          ELSE
                                                            0

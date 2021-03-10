@@ -192,9 +192,9 @@
 			   proj.is_sick_time_accrual AS isSickTimeAccrual,
 			   cl_type.Client_Type AS clientType,
 		       Is_Etc_Batch AS isEtcBatch ,
-		       CASE WHEN proj.Start_Of_Producers_Week IS NOT NULL THEN 1
+		       CASE WHEN proj.Start_Of_Producers_Week IS NOT NULL AND pb.is_ignore_producers_week = 0 THEN 1
 		             ELSE 0
-		        END AS isProducersWeek
+		        END AS isOnProducerWeek
 		FROM    CapsPay.Pa_Batch pb WITH (NOLOCK)
 		        INNER JOIN CapsPay.Su_Location loc WITH (NOLOCK) ON pb.Location_Id = loc.Location_Id AND loc.Is_Deleted = 0
 		        INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON pb.Project_Id = proj.Project_Id AND proj.Is_Deleted = 0

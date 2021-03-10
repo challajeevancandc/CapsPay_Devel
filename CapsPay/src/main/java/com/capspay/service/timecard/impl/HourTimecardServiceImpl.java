@@ -21,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.BatchDefaultsDto;
 import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.timecard.HomeStateDto;
@@ -36,6 +37,7 @@ import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardDay;
 import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
 import com.capspay.service.timecard.HourTimecardService;
@@ -57,6 +59,7 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	HtgService htgService;
+	
 
 	@Override
 	public HourTimecardDto getEmployeeDetailsBySSN(Integer eorId, Integer clientId, Integer projectId, Long batchId, String ssn, Integer eorEmployeeId, Long timecardHeaderId) throws Exception {
@@ -418,6 +421,10 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					timecardHeader.setCalcError(0);
 				}
 				timecardHeader.setCreateDatetime(new Date());
+				if (hourTimecardDto.getPayFrequency() != null &&  !hourTimecardDto.getPayFrequency().equals(ApplicationConstants.EMPTY_STRING)) {
+					timecardHeader.setPayFrequency(hourTimecardDto.getPayFrequency());
+				}
+				
 				timecardHeader = hourTimecardDao.saveOrUpdateTimecardHeader(timecardHeader);
 				BeanUtils.copyProperties(timecardHeader, timecardHeaderDto);
 				BeanUtils.copyProperties(timecardHeader, hourTimecardDto);
@@ -978,4 +985,5 @@ public class HourTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		logger.info("HourTimecardServiceImpl -> updateTimecardDayOccupation");
 		this.hourTimecardDao.updateTimecardDayOccupation(timecardHeaderId);
 	}
+
 }

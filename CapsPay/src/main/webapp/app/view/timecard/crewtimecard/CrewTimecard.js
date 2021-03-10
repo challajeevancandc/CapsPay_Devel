@@ -423,7 +423,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecard', {
 					selectOnFocus : true,
 					labelClsExtra : 'timecardCls',
 					valueField : 'type',
-					displayField : 'type',
+					displayField : 'value',
 					queryMode : 'local',
 					margin : '0 0 0 5',
 					// forceSelection : true,

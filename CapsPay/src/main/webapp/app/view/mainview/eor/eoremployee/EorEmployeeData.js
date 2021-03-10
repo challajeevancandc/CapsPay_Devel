@@ -318,7 +318,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 					},
 					items : [{
 						xtype : 'customtextfield',
-						fieldLabel : 'Alternate ID',
+						fieldLabel : 'ETC Employee ID',
 						width : 210,
 						maxLength : 10,
 						vtype : 'alphanum',
@@ -565,14 +565,36 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						name : 'homeDepartment',
 						tabIndex : 8
 					}, {
-						xtype : 'datefield',
-						fieldLabel : 'Rehire Date',
+						xtype : 'container',
+						layout : 'hbox',
+						anchor : '100%',
 						margin : '5 0 0 0',
-						format : Helper.getDefaultDateFormat(),
-						width : 230,
-						reference : 'dtRehireDate',
-						name : 'rehireDate',
-						tabIndex : 9
+						defaults : {
+							labelSeparator : ''
+						},
+						items : [{
+							xtype : 'datefield',
+							fieldLabel : 'Rehire Date',
+							format : Helper.getDefaultDateFormat(),
+							width : 230,
+							labelWidth : 120,
+							reference : 'dtRehireDate',
+							name : 'rehireDate',
+							tabIndex : 9
+						}, {
+							xtype : 'textfield',
+							fieldLabel : 'Alternate ID',
+							margin : '0 0 0 10',
+							width : 180,
+							labelWidth : 70,
+							vtype : 'number',
+							disabled : true,
+							minLength : 6,
+							maxLength : 6,
+							reference : 'tfClientEmployeeAlternateID',
+							name : 'clientEmployeeAlternateID',
+							tabIndex : 9
+						}]
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Term Date 2',

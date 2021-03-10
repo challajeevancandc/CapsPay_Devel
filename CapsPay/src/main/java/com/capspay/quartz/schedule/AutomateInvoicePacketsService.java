@@ -101,20 +101,22 @@ public class AutomateInvoicePacketsService {
 			}
 			Map<String, FMSDataVO> map = new HashMap<String, FMSDataVO>();
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceDao.getInvoiceList(null, null, null, null,
-					null, null, null, null, null, null, null, null, null, 0, 10000, 1);
+					null, null, null, null, null, null, null, null, null, 0, 100, 1);
 			
 			//Create SSH Host Connection
 			if (prodJobServer != null && prodJobServer.equals("Y") && hostName != null && sshUserName != null & sshPassword != null && sshPort != null) {
 				try {
-					session = CommonUtil.createSSHSession(hostName, Integer.getInteger(sshPort), sshUserName, sshPassword, 0);
+					session = CommonUtil.createSSHSession(hostName, Integer.parseInt(sshPort), sshUserName, sshPassword, 0);
 			    	if (session != null && session.isConnected()) {
 						sftpChannel = CommonUtil.createSFTPChannel(session);
-						if (sftpChannel != null) {
-							sftpChannel.cd(environment.getProperty("FILESERVER_OUTPATH"));
+						String outPath = environment.getProperty("FILESERVER_OUTPATH");
+						if (sftpChannel != null && outPath != null) {
+							sftpChannel.cd(outPath);
 						}						
 			    	}
 				} catch(Exception e) {
-					logger.info(e.getLocalizedMessage());
+					e.printStackTrace();
+					logger.error("Error occurred in processInvoiceReporstsAutomation  ", e.getMessage());
 				}
 			}
 	    	

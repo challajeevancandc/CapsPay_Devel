@@ -180,6 +180,7 @@ AS
 							AND pb.created_on >=@P_From_Due_Date 
 							AND pb.Created_On<=@P_To_Due_Date)
                         OR pb.Due_Date >= @P_From_Due_Date )
+				   AND IIF(pb.is_etc_batch = 1 AND pb.batch_status = 'Rejected',1,0)=0
                    AND (@P_To_Due_Date IS NULL
 						OR (pb.Is_Internal_Use = 0 AND pb.Due_Date IS NULL)
 						OR (pb.Is_Etc_Batch = 1 AND pb.Due_Date IS NULL)

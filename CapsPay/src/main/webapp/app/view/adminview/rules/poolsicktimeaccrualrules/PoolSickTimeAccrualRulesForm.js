@@ -172,7 +172,19 @@ Ext.define('CapsPay.view.adminview.rules.poolsicktimeaccrualrules.PoolSickTimeAc
 								uncheckedValue : 0,
 								maxWidth : 250,
 								labelWidth : 130,
-								name : 'isShowOnCheckStub'
+								name : 'isShowOnCheckStub',
+								reference : 'isShowOnCheckStub'
+							}, {
+								xtype : 'checkbox',
+								fieldLabel : 'Display Hrs Accrued Since Last Pay Period',
+								inputValue : 1,
+								uncheckedValue : 0,
+								maxWidth : 250,
+								labelWidth : 130,
+								name : 'isShowLastPayPeriodBalance',
+								bind : {
+									disabled : '{!isShowOnCheckStub.checked}'
+							    }							
 							}]
 				}, {
 					columnWidth : 0.25,

@@ -173,6 +173,35 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 					rootProperty : ''
 				}
 			}
+		},
+		taxFrequencyComboList : {
+			fields : ['payFrequencyId', 'payFrequencyValue'],
+			data : [{
+				"payFrequencyId" : "D",
+				"payFrequencyValue" : "Daily"
+			}, {
+				"payFrequencyId" : "W",
+				"payFrequencyValue" : "Weekly"
+			}, {
+				"payFrequencyId" : "BW",
+				"payFrequencyValue" : "Biweekly"
+			}, {
+				"payFrequencyId" : "SM",
+				"payFrequencyValue" : "Semi-Monthly"
+			}, {
+				"payFrequencyId" : "M",
+				"payFrequencyValue" : "Monthly"
+			}, {
+				"payFrequencyId" : "Q",
+				"payFrequencyValue" : "Quarterly"
+			}, {
+				"payFrequencyId" : "SA",
+				"payFrequencyValue" : "Semi-Annual"
+			}, {
+				"payFrequencyId" : "A",
+				"payFrequencyValue" : "Annual"
+			}
+			]
 		}
 	}
 });

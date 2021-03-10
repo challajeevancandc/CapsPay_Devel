@@ -79,6 +79,9 @@ Ext.define('CapsPay.model.rules.SickTimeAccrualRules', {
 	}, {
 		name : 'isShowOnCheckStub',
 		type : 'int'
+	},  {
+		name : 'isShowLastPayPeriodBalance',
+		type : 'int'
 	}, {
 		name : 'updateUser',
 		type : 'int'

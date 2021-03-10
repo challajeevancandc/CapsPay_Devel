@@ -157,14 +157,34 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecard', {
 					width : 300,
 					name : 'fullAddress',
 					reference : 'addressField'
-				}, , {
+				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Corporation Name',
 					name : 'corporationName',
 					// hidden : true,
 					reference : 'corporationNameField'
 				}]
-			}]
+			},{
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Tax Frequency',
+				margin : '0 0 0 5',
+				forceSelection : false,
+				width : 210,
+				valueField : 'payFrequencyId',
+				displayField : 'payFrequencyValue',
+				queryMode : 'local',
+				allowBlank : true,
+				bind : {
+					store : '{taxFrequencyComboList}'
+				},
+				name : 'payFrequency',
+				reference : 'payFrequency',
+				tabIndex : 7,
+				fieldCls : '',
+				labelStyle : 'font-weight : bold;'
+			}
+			]
 		}, {
 			region : 'south', // position for region
 			xtype : 'form',

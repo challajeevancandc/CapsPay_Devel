@@ -59,6 +59,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer updateUser;
 	private String userId;
 	private Date updateDatetime;
+	private Integer clientEmployeeAlternateID;
 
 	/* Permanent Address fields */
 	private Integer pEorEmployeeAddressId;
@@ -551,6 +552,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setUpdateDatetime(Date updateDatetime) {
 		this.updateDatetime = updateDatetime;
+	}
+
+	public Integer getClientEmployeeAlternateID() {
+		return clientEmployeeAlternateID;
+	}
+
+	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
+		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
 	}
 
 	public Integer getpEorEmployeeAddressId() {

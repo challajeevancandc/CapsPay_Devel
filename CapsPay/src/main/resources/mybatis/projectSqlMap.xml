@@ -61,7 +61,8 @@
 		       proj.Project_Org_Id                AS projectOrgId,
 		       ISNULL(proj.Is_Studio_Plus_Folder_Created, 0) AS isStudioPlusFolderCreated,
 		       ISNULL(cl.Is_Studio_Plus_Folder_Created, 0)   AS IsStudioPlusClientFolderCreated,
-		       Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName
+		       Concat(COALESCE(cl.client_name, ''), ' - ', COALESCE(cl.am_customer_num, '')) AS clientName,
+		       cl.Client_Org_Id                AS clientOrgId
 		FROM   CapsPay.Cl_Project proj
 		       JOIN CapsPay.Cl_Client cl
 		         ON cl.Client_Id = proj.Client_Id
@@ -119,7 +120,7 @@
 	
 	<update id="updateStudioPlusOrgStatus" parameterType="java.util.Map">
 	    UPDATE  CapsPay.Cl_Project
-		SET     Is_Studio_Plus_Folder_Created = 1,
+		SET     Is_Studio_Plus_Folder_Created = #{status},
 		        update_count = update_count + 1,
 		        updated_on = GETDATE()
 		WHERE   Project_Id = #{projectId}
@@ -128,7 +129,7 @@
 	
 	<update id="updateStudioPlusOrgStatusForClient" parameterType="java.util.Map">
 	    UPDATE  CapsPay.Cl_Client
-		SET     Is_Studio_Plus_Folder_Created = 1,
+		SET     Is_Studio_Plus_Folder_Created = #{status},
 		        update_count = update_count + 1,
 		        updated_on = GETDATE()
 		WHERE   Client_Id = #{clientId}

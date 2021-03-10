@@ -1,0 +1,8 @@
+UPDATE CapsPay.Pr_Tax_Type
+SET    Is_Exclude_Billing = 0,
+       Is_Exclude_Eor = 0,
+	   Updated_On = GETDATE(),
+	   Updated_By = 15201
+WHERE  Tax_Type IN ( '21-059-0000-OLF-000', '21-000-501513-OLF-000', '39-000-1048458-CITY-000', '39-000-1037451-CITY-000',
+                     '39-000-1048468-CITY-000', '39-000-1064348-CITY-000', '39-000-1064378-CITY-000', '39-000-1064407-CITY-000',
+                     '39-000-1064450-CITY-000', '39-000-1064463-CITY-000', '39-000-1056427-CITY-000') 

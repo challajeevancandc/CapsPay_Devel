@@ -48,14 +48,14 @@
 		                                                     AND eoremp.is_deleted = 0
 		WHERE   ing.is_deleted = 0
 		        AND ing.is_finalized = 1
-		        AND ( ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'D' AND work_period_d = #{workPeriod} )
-		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'W' AND work_period_w = #{workPeriod} )
-		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'BW' AND work_period_bw = #{workPeriod} )
-		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'SM' AND work_period_sm = #{workPeriod} )
-		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'M' AND work_period_m = #{workPeriod} )
-		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'Q' AND work_period_q = #{workPeriod} )
-		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'SA' AND work_period_sa = #{workPeriod} )
-		              OR ( COALESCE(tch.pay_freq, proj.pay_frequency,eoremp.pay_frequency) = 'A' AND work_period_a = #{workPeriod} )
+		        AND ( ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'D' AND work_period_d = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'W' AND work_period_w = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'BW' AND work_period_bw = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'SM' AND work_period_sm = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'M' AND work_period_m = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'Q' AND work_period_q = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'SA' AND work_period_sa = #{workPeriod} )
+		              OR ( COALESCE(tch.pay_freq, IIF(tch.timecard_type_id = 5, NULL,proj.pay_frequency),eoremp.pay_frequency) = 'A' AND work_period_a = #{workPeriod} )
 		            ); 
 	
 	</select>

@@ -125,5 +125,8 @@ Ext.define('CapsPay.model.setup.Contracts', {
 	}, {
 		name : 'fringeNotes',
 		type : 'string'
+	}, {
+		name : 'contractExpirationDate',
+		type : 'string'
 	}]
 });

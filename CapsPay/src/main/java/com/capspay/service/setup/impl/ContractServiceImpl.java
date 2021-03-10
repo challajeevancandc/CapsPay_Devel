@@ -3,6 +3,7 @@ package com.capspay.service.setup.impl;
 import java.util.Date;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
@@ -75,6 +76,9 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 				}
 				if (contract.getContractTypeId() == null || contract.getContractTypeId() == 0) {
 					contract.setContractTypeId(null);
+				}
+				if (StringUtils.isBlank(contract.getContractExpirationDate())) {
+					contract.setContractExpirationDate(null);
 				}
 				
 				contract.setUpdateDatetime(new Date());

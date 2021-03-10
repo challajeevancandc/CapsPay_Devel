@@ -138,7 +138,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				}
 			
 		} else {
-			System.out.println("Different case returning true ");
 			return true;
 		}
 

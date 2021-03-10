@@ -133,6 +133,11 @@ Ext.define('CapsPay.view.adminview.rules.poolsicktimeaccrualrules.PoolSickTimeAc
 			minWidth : 160,
 			hidden : true,
 			dataIndex : 'employeeMinimumWeeklyWorkHours'
+		}, {
+			text : 'Display Hrs Accrued Since Last Pay Period',
+			minWidth : 250,
+			hidden : true,
+			dataIndex : 'isShowLastPayPeriodBalance'
 		}],
 		bind : {
 			store : '{poolSickTimeAccrualRulesList}'

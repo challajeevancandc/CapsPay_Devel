@@ -36,6 +36,7 @@ public class SickTimeAccrualRulesDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateCount;
 	private String userId;
+	private Integer isShowLastPayPeriodBalance = 0;
 
 	public Integer getSickTimeAccrualRuleId() {
 		return sickTimeAccrualRuleId;
@@ -260,6 +261,14 @@ public class SickTimeAccrualRulesDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public Integer getIsShowLastPayPeriodBalance() {
+		return isShowLastPayPeriodBalance;
+	}
+
+	public void setIsShowLastPayPeriodBalance(Integer isShowLastPayPeriodBalance) {
+		this.isShowLastPayPeriodBalance = isShowLastPayPeriodBalance;
 	}
 
 }

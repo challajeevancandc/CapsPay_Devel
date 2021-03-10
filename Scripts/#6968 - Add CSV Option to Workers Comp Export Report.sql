@@ -1,0 +1,1 @@
+UPDATE capspay.rp_report SET report_formats = 'CSV,TXT' where report_code = 'TJ_WCIVSGRS'

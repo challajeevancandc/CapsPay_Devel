@@ -57,6 +57,7 @@ public class ContractDto implements Serializable {
 	private String scaleNotes;
 	private String ruleNotes;
 	private String fringeNotes;
+	private String contractExpirationDate;
 
 	public Integer getContractId() {
 		return contractId;
@@ -384,5 +385,13 @@ public class ContractDto implements Serializable {
 
 	public void setFringeNotes(String fringeNotes) {
 		this.fringeNotes = fringeNotes;
+	}
+
+	public String getContractExpirationDate() {
+		return contractExpirationDate;
+	}
+
+	public void setContractExpirationDate(String contractExpirationDate) {
+		this.contractExpirationDate = contractExpirationDate;
 	}
 }

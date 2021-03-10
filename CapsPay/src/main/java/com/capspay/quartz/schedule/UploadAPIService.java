@@ -39,6 +39,7 @@ import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.upload.fms.UploadFileToS3Service;
+import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.capspay.utils.UploadTypeEnum;
@@ -365,6 +366,7 @@ public class UploadAPIService {
 			String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 			fileDataVO.setDefaultOrganizationId(invOrgID);
 			fileDataVO.setMetadata(meta);
+			fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
 
 
@@ -460,6 +462,7 @@ public class UploadAPIService {
 				String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getBatchEntryAuditFileName());
+				fileDataVO.setDestinationSourceId(null);
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
 				if(fileRefId != null) {
 					return fileRefId;
@@ -538,7 +541,7 @@ public class UploadAPIService {
 				URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 				if (fileDataVO.getType() == UploadTypeEnum.INVOICE) {
 					uriBuilder.setParameter("displayName", fileDataVO.getFileName())
-					.setParameter("organizationId", fileDataVO.getProjectOrganizationInvoicesId() != null?String.valueOf(fileDataVO.getProjectOrganizationInvoicesId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+					.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 					.setParameter("fileState",environment.getProperty("FILE_STATE") )
 					.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 					.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata())
@@ -546,7 +549,7 @@ public class UploadAPIService {
 					;
 				} else {
 					uriBuilder.setParameter("displayName", fileDataVO.getFileName())
-					.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+					.setParameter("organizationId", fileDataVO.getProjectOrganizationId()!= null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 					.setParameter("fileState",environment.getProperty("FILE_STATE") )
 					.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 					//parentBinaryObjectId value null
@@ -592,6 +595,7 @@ public class UploadAPIService {
 				fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 				fileDataVO.setDefaultOrganizationId(invOrgID);
+				fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
 				if(fileRefId != null) {
@@ -626,7 +630,7 @@ public class UploadAPIService {
 		System.out.println("meta : " +  meta);
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.REPLACE_FILE_URL);
 		
-		uriBuilder.setParameter("organizationId", fileDataVO.getProjectOrganizationEditsId() != null?String.valueOf(fileDataVO.getProjectOrganizationEditsId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
+		uriBuilder.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))
 		.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
 		.addParameter("fileKey", fileDataVO.getFileRefId());
 		headers.put("Authorization", "Bearer " + token);

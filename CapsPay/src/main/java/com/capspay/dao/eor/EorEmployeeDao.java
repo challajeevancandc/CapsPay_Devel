@@ -21,6 +21,7 @@ import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
+import com.capspay.model.eor.EorEmployeeClient;
 import com.capspay.model.eor.EorEmployeeClientRehire;
 import com.capspay.model.eor.EorEmployeeCorporation;
 import com.capspay.model.eor.EorEmployeeCorporationState;
@@ -184,4 +185,12 @@ public interface EorEmployeeDao {
 	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 	
 	void updateMaryandStateW4Param(Integer eorEmployeeId, Integer updateUser);
+	
+	Integer getEorEmployeeClientAlternateId(Integer clientId, Integer eorEmployeeId);
+	
+	EorEmployeeClient saveOrUpdateEorEmployeeClient(EorEmployeeClient eorEmployeeClient);
+	
+	void deleteEorEmployeeClient(Integer eorEmployeeClientId, Integer updateUser);
+	
+	List<String> checkClientEmployeeAlternateIDExists(Integer clientEmployeeAlternateID, Integer clientId, String SSCN);
 }

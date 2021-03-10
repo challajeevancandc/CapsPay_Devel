@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7e6db9ac-f471-476e-a3ad-8f996068978c">
 	<property name="ireport.zoom" value="2.143588810000006"/>
-	<property name="ireport.x" value="449"/>
+	<property name="ireport.x" value="17"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
@@ -37,6 +37,12 @@
 	<field name="city3" class="java.lang.String"/>
 	<field name="hours3" class="java.math.BigDecimal"/>
 	<field name="pay_date" class="java.util.Date"/>
+	<field name="accrued_hours1" class="java.math.BigDecimal"/>
+	<field name="accrued_hours2" class="java.math.BigDecimal"/>
+	<field name="accrued_hours3" class="java.math.BigDecimal"/>
+	<field name="isShowLastPPBalance1" class="java.lang.Boolean"/>
+	<field name="isShowLastPPBalance2" class="java.lang.Boolean"/>
+	<field name="isShowLastPPBalance3" class="java.lang.Boolean"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -251,6 +257,16 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state3} != null ? $F{work_state3} + " " + $F{city3} : ""]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10">
+			<printWhenExpression><![CDATA[$F{isShowLastPPBalance1} ||  $F{isShowLastPPBalance2} || $F{isShowLastPPBalance3}]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="26734384-dc63-40a4-9f1b-389e200e4abc" x="0" y="0" width="569" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1} + " Hours" : $F{accrued_hours2} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours2} + " Hours" : $F{accrued_hours3} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours3} + " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>

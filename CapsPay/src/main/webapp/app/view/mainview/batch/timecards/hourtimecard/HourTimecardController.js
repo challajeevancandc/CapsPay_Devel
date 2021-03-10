@@ -256,6 +256,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 						}
 					}
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
+					me.lookupReference('payFrequency').setValue(hourcardDetail.payFrequency);
 					me.checkNegTimecard(hourcardDetail);
 				}
 			}
@@ -292,6 +293,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 					}
 					me.rateUnits = hourcardDetail.rateUnit;
 					me.lookupReference('eorEmployeeIdField').setValue(hourcardDetail.eorEmployeeId);
+					me.lookupReference('payFrequency').setValue(hourcardDetail.payFrequency);
 				}
 			}
 		});
@@ -1069,7 +1071,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 				} else {
 					hourcardGross.set('timecardHeaderId', null);
 				}
-
 				if (me.payTypeInformation != null && me.payTypeInformation.isFringeable == 1) {
 					me.lookupReference('pensionHoursField').enable();
 					if (Ext.isEmpty(me.lookupReference('pensionHoursField').getValue()) || me.lookupReference('pensionHoursField').getValue() <= 0) {
@@ -1453,6 +1454,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardContr
 		me.hourcardHeaderDetail.set('updateUser', Helper.getLoginUserId());
 		me.hourcardHeaderDetail.set('totalGross', me.lookupReference('totalGrossAmount').getValue());
 		me.hourcardHeaderDetail.set('eorEmployeeId', me.lookupReference('eorEmployeeIdField').getValue());
+		me.hourcardHeaderDetail.set('payFrequency', me.lookupReference('payFrequency').getValue() );
+		
 		var hourcardGrossList = [];
 		var count = me.modifiedRecords.length;
 		var isHomeState = 0;
