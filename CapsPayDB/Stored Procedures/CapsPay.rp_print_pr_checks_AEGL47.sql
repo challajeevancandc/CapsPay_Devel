@@ -2921,6 +2921,7 @@ AS
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
            accrued_hours            DECIMAL(8, 2),
+		   isShowLastPPBalance BIT NULL DEFAULT ((0)),
            paysheetid               INT
         );
 
@@ -2966,7 +2967,8 @@ AS
                                      work_state1,
                                      city1,
                                      hours1,
-                                     accrued_hours)
+                                     accrued_hours,
+		   							 isShowLastPPBalance)
                         EXEC CapsPay.rp_print_pr_checks_earnings_AEGL47
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
