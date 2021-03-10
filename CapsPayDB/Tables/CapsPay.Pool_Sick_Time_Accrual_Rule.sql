@@ -27,7 +27,8 @@ CREATE TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule]
 [Updated_By] [int] NULL,
 [Update_Count] [int] NULL,
 [Is_Deleted] [bit] NULL,
-[Eor_Id] [tinyint] NOT NULL
+[Eor_Id] [tinyint] NOT NULL,
+[Is_Show_Last_Pay_Period_Balance] [bit] NULL CONSTRAINT [DF__Pool_Sick_Time_Accrual_Rule_Is_Show_Last_Pay_Period_Balance] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pool_Sick_Time_Accrual_Rule] ADD CONSTRAINT [PK_Pool_Sick_Time_Accrual_Rule_Pool_Sick_Time_Accrual_Rule_Id] PRIMARY KEY CLUSTERED ([Pool_Sick_Time_Accrual_Rule_Id]) ON [PRIMARY]
