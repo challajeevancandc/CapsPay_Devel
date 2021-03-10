@@ -39,6 +39,7 @@ public class PoolSickTimeAccrualRulesDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateCount = 0;
 	private Integer isForceEligibility = 0;
+	private Integer isShowLastPayPeriodBalance = 0;
 
 	public Integer getPoolSickTimeAccrualRuleId() {
 		return poolSickTimeAccrualRuleId;
@@ -288,4 +289,11 @@ public class PoolSickTimeAccrualRulesDto implements Serializable {
 		this.isForceEligibility = isForceEligibility;
 	}
 
+	public Integer getIsShowLastPayPeriodBalance() {
+		return isShowLastPayPeriodBalance;
+	}
+
+	public void setIsShowLastPayPeriodBalance(Integer isShowLastPayPeriodBalance) {
+		this.isShowLastPayPeriodBalance = isShowLastPayPeriodBalance;
+	}
 }

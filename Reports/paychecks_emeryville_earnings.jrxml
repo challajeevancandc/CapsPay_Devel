@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7e6db9ac-f471-476e-a3ad-8f996068978c">
 	<property name="ireport.zoom" value="1.9487171000000054"/>
-	<property name="ireport.x" value="331"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
@@ -36,6 +36,8 @@
 	<field name="city2" class="java.lang.String"/>
 	<field name="hours2" class="java.math.BigDecimal"/>
 	<field name="accrued_hours2" class="java.math.BigDecimal"/>
+	<field name="isShowLastPPBalance1" class="java.lang.Boolean"/>
+	<field name="isShowLastPPBalance2" class="java.lang.Boolean"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -300,6 +302,17 @@
 					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours2} != null ? $F{hours2} + "hrs" : ""]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10">
+			<printWhenExpression><![CDATA[
+$F{isShowLastPPBalance1} ||  $F{isShowLastPPBalance2}]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="8d109cd7-aa21-48ff-aaa3-550f7b34bb7d" x="0" y="0" width="569" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1}+ " Hours" : $F{accrued_hours2} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours2} + " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
