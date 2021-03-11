@@ -238,6 +238,7 @@ AS
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
            accrued_hours            DECIMAL(8, 2),
+		   total_accrued_hours      DECIMAL(8,2),
 		   Is_Show_Last_Pay_Period_Balance1 BIT NULL DEFAULT ((0))
         )
 
@@ -249,7 +250,8 @@ AS
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
            accrued_hours       DECIMAL(8, 2),
-		   taken_hours		   DECIMAL(18,2),
+		   taken_hours		   DECIMAL(8,2),
+		   total_accrued_hours DECIMAL(8,2),
            row_num             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
         )
@@ -261,7 +263,8 @@ AS
            city                VARCHAR(100),
            hours               DECIMAL(8, 2),
            accrued_hours       DECIMAL(8, 2),
-		   taken_hours		   DECIMAL(18,2),
+		   taken_hours		   DECIMAL(8,2),
+		   total_accrued_hours DECIMAL(8,2),
            rule_id             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
         )
@@ -395,6 +398,7 @@ AS
                    hours,
                    accrued_hours,
 				   taken_hours,
+				   total_accrued_hours,
 				   Is_Show_Last_Pay_Period_Balance)
       SELECT employee_accrual_id,
              work_state,
@@ -402,8 +406,11 @@ AS
              hours,
              accrued_hours,
 			 taken_hours,
+			 total_accrued_hours,
 			 Is_Show_Last_Pay_Period_Balance
       FROM   #taccrual2
+	  WHERE work_state = 'CA'
+	  AND ISNULL(city,'')='LOS ANGELES'
       ORDER  BY
         work_state
 
@@ -434,12 +441,14 @@ AS
                    city1,
                    hours1,
                    accrued_hours,
+				   total_accrued_hours,
 				   Is_Show_Last_Pay_Period_Balance1)
       SELECT 1,
              A1.work_state,
              A1.city,
              A1.hours,
              A1.accrued_hours,
+			 a1.total_accrued_hours,
 			 a1.Is_Show_Last_Pay_Period_Balance
       FROM   #taccrual a1
 
@@ -479,6 +488,7 @@ AS
            city1                VARCHAR(100),
            hours1               DECIMAL(8, 2),
            accrued_hours        DECIMAL(8, 2),
+		   total_accrued_hours  DECIMAL(8,2),
 		   isShowLastPPBalance1 BIT DEFAULT ((0))
         );
 
@@ -501,6 +511,7 @@ AS
              city1,
              hours1,
              accrued_hours,
+			 total_accrued_hours,
 			 Is_Show_Last_Pay_Period_Balance1
       FROM   #tworking1
       WHERE  is_accrual = 0

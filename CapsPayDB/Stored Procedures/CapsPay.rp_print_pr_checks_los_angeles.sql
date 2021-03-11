@@ -2968,6 +2968,7 @@ AS
            city1                    VARCHAR(100),
            hours1                   DECIMAL(8, 2),
 		   accrued_hours			DECIMAL(8, 2),
+		   total_accrued_hours      DECIMAL(8,2),
 		   isShowLastPPBalance1 BIT DEFAULT ((0)),
            paysheetid               INT
         );
@@ -3115,6 +3116,7 @@ AS
                                      city1,
                                      hours1,
                                      accrued_hours,
+									 total_accrued_hours,
 									 isShowLastPPBalance1  
                                      )
                         EXEC CapsPay.rp_print_pr_checks_earnings_los_angeles
