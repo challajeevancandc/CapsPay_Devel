@@ -248,11 +248,25 @@
 		<band height="10">
 			<printWhenExpression><![CDATA[$F{isShowLastPPBalance1} ||  $F{isShowLastPPBalance2} || $F{isShowLastPPBalance3}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="16a2f1b1-71c0-49e3-80d0-0bde92e1c874" x="0" y="0" width="569" height="10"/>
+				<reportElement uuid="348a2733-bda7-4729-a030-a6bb008a74f2" x="0" y="0" width="191" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1} + " Hours" : $F{accrued_hours2} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours2} + " Hours" : $F{accrued_hours3} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours3} + " Hours" : ""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1}+ " Hours" : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="af37a5a3-6611-4570-a828-90d8eb9381a4" x="191" y="0" width="191" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{accrued_hours2} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours2}+ " Hours" : ""]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0c867e2f-b936-42c5-8280-c5041f857ddf" x="382" y="0" width="190" height="10"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{accrued_hours3} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours3}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
