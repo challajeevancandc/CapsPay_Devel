@@ -33,6 +33,7 @@
 	<field name="pay_date" class="java.util.Date"/>
 	<field name="accrued_hours" class="java.lang.String"/>
 	<field name="isShowLastPPBalance1" class="java.lang.Boolean"/>
+	<field name="total_accrued_hours" class="java.lang.String"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -220,14 +221,31 @@
 		<band height="10">
 			<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
 			<textField>
-				<reportElement uuid="deb468de-52a3-4c1d-a77a-d1a552c30805" x="105" y="0" width="220" height="10"/>
+				<reportElement uuid="deb468de-52a3-4c1d-a77a-d1a552c30805" x="34" y="0" width="220" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{total_accrued_hours} != null ? $F{total_accrued_hours} + "hrs" : ""]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement uuid="bb24aee7-5f99-4982-8532-cf40d912766e" x="0" y="0" width="34" height="10"/>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Accrued:]]></text>
+			</staticText>
+		</band>
+		<band height="10">
+			<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
+			<textField>
+				<reportElement uuid="447cb986-ede3-4e23-a161-4324a67ba152" x="105" y="0" width="220" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{accrued_hours} != null ? $F{accrued_hours} + "hrs" : ""]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="bb24aee7-5f99-4982-8532-cf40d912766e" x="0" y="0" width="105" height="10"/>
+				<reportElement uuid="8d0088d4-fb05-4ed1-9bc4-0533a5da62ea" x="0" y="0" width="105" height="10"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
