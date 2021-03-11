@@ -190,7 +190,7 @@ public class InvoiceController extends ErrorHandlingController {
 			if(fileRefId == null) {
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), 
 						null, null,null, null, null, null,
-						null, null, null, null, null, 0, 400, 1);
+						null, 0, null, null, null, 0, 400, 1);
 				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null, null);
 				}
