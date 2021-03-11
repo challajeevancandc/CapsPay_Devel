@@ -404,48 +404,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return result;
 	}
 	
-	@Override
-	public List<PreInvoiceAuditDto> getInvoicePacketList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) {
-		logger.info("InvoiceDaoImpl -> getInvoicePacketList");
-
-		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("eorId", eorId);
-		parameters.put("invoiceGroupId", invoiceGroupId);
-		parameters.put("invoiceNumber", invoiceNumber);
-		parameters.put("batchId", batchId);
-		parameters.put("officeId", officeId);
-		parameters.put("clientId", clientId);
-		parameters.put("projectId", projectId);
-		if (batchType == null || batchType.length() <= 0 || batchType == ApplicationConstants.EMPTY_STRING) {
-			parameters.put("batchType", null);
-		} else {
-			parameters.put("batchType", batchType);
-		}
-
-		if (status == null || status.length() <= 0 || status == ApplicationConstants.EMPTY_STRING) {
-			parameters.put("status", null);
-		} else {
-			parameters.put("status", status);
-		}
-		parameters.put("showActive", showActive);
-		parameters.put("loginUserId", loginUserId);
-		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate == ApplicationConstants.EMPTY_STRING) {
-			parameters.put("searchStartDate", null);
-		} else {
-			parameters.put("searchStartDate", searchStartDate);
-		}
-
-		if (searchEndDate == null || searchEndDate.length() <= 0 || searchEndDate == ApplicationConstants.EMPTY_STRING) {
-			parameters.put("searchEndDate", null);
-		} else {
-			parameters.put("searchEndDate", searchEndDate);
-		}
-		parameters.put("pageOffset", pageOffset);
-		parameters.put("pageLimit", pageLimit);
-		parameters.put("isFMSRequest", isFMSRequest);
-		List<PreInvoiceAuditDto> invoiceList = sessionTemplate.selectList("invoiceSqlMap.getInvoicePacketList", parameters);
-		return invoiceList;
-	}
 
 	@Override
 	public Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId, String versionId) {

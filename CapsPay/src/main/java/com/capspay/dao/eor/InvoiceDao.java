@@ -70,8 +70,6 @@ public interface InvoiceDao {
 
 	public Integer updateClientBEAUploadRefId(Long invoiceGroupId, String refId, String versionId);
 
-	public List<PreInvoiceAuditDto> getInvoicePacketList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest);
-
 	Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId, String versionId);
 	
 	public String getPreInvoiceFileRefIdByInvoiceGroupID(Long invoiceGroupId, String type);
