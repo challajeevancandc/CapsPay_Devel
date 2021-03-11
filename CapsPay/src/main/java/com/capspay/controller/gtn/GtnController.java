@@ -703,8 +703,8 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			
 			if(type.equalsIgnoreCase(UploadTypeEnum.INVOICE.name())) {
-				 preInvoiceAuditDtos = invoiceService.getInvoicePacketList(null, invoiceGroupId.longValue(), 
-						null, null,null, null, null, null, null, null, null, null, null, 0, 400, 1);
+				 preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), 
+						null, null,null, null, null, null, null, 1, null, null, null, 0, 400, 1);
 			
 			} else {
 				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
