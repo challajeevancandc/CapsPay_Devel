@@ -258,6 +258,7 @@ AS
         hours DECIMAL(8, 2),
         accrued_hours DECIMAL(8, 2),
         taken_hours DECIMAL(8, 2),
+		total_accrued_hours DECIMAL(8, 2),
         rule_id INT,
 		Is_Show_Last_Pay_Period_Balance BIT DEFAULT ((0))
     );
@@ -427,6 +428,8 @@ EXEC CapsPay.usp_checkstub_sick_balance @P_Pay_Sheet_Id;
              taken_hours,
 			 Is_Show_Last_Pay_Period_Balance
       FROM   #taccrual2
+	  WHERE work_state='WA'
+	  AND city='SEATTLE'
       ORDER  BY
         work_state
 
@@ -467,8 +470,6 @@ EXEC CapsPay.usp_checkstub_sick_balance @P_Pay_Sheet_Id;
              A1.taken_hours,
 			 a1.Is_Show_Last_Pay_Period_Balance
       FROM   #taccrual a1
-	  WHERE a1.work_state='WA'
-	  AND a1.city='SEATTLE'
 
       SET @V_Check_Page = CASE
                             WHEN @P_Check_Page IS NULL

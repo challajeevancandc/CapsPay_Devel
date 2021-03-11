@@ -261,6 +261,7 @@ AS
            hours               DECIMAL(8, 2),
 		   accrued_hours	   DECIMAL(8,2),
 		   taken_hours	   DECIMAL(8,2),
+		   total_accrued_hours DECIMAL(8,2),
            rule_id             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
         )

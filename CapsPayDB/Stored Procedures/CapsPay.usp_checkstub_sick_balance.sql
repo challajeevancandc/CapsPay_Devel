@@ -189,6 +189,7 @@ BEGIN
         accrued_hours,
         taken_hours,
         rule_id,
+		total_accrued_hours,
 		Is_Show_Last_Pay_Period_Balance
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
@@ -243,6 +244,9 @@ BEGIN
                    stapd.Total_Sick_Time_Taken)
               ) AS taken_hours,
            stapd.rule_id,
+           SUM(Stapd.prev_year_sick_time_available
+                     + Stapd.total_sick_time_availble
+              ) AS total_accrued_hours,
 		   MAX(CONVERT(TINYINT,CASE WHEN csr.Client_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN ISNULL(csr.Is_Show_Last_Pay_Period_Balance,0)
 		        ELSE ISNULL(sick.Is_Show_Last_Pay_Period_Balance,0) END)) AS Is_Show_Last_Pay_Period_Balance
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
@@ -343,6 +347,7 @@ BEGIN
         accrued_hours,
         taken_hours,
         rule_id,
+		total_accrued_hours,
 		Is_Show_Last_Pay_Period_Balance
     )
     SELECT MAX(stapd.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
@@ -388,9 +393,11 @@ BEGIN
                    stapd.Total_Sick_Time_Taken)
               ) AS taken_hours,
            stapd.rule_id,
-		   --MAX(CONVERT(TINYINT,CASE WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN ISNULL(poolclrule.Is_Show_Last_Pay_Period_Balance,0)
-		   --     ELSE ISNULL(sick.Is_Show_Last_Pay_Period_Balance,0) END)) 
-				0 AS Is_Show_Last_Pay_Period_Balance
+           SUM(Stapd.prev_year_sick_time_available
+                     + Stapd.total_sick_time_availble
+              ) AS total_accrued_hours,
+		   MAX(CONVERT(TINYINT,CASE WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN ISNULL(poolclrule.Is_Show_Last_Pay_Period_Balance,0)
+		        ELSE ISNULL(sick.Is_Show_Last_Pay_Period_Balance,0) END)) AS Is_Show_Last_Pay_Period_Balance
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (

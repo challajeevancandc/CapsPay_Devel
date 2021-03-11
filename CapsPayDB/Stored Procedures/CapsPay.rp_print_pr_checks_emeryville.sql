@@ -2970,10 +2970,12 @@ AS
            city1                VARCHAR(100),
            hours1               DECIMAL(8, 2),
 		   accrued_hours1       DECIMAL(8,2),
+		   total_accrued_hours1      DECIMAL(8,2),
            work_state2          VARCHAR(50),
            city2                VARCHAR(100),
            hours2               DECIMAL(8, 2),
 		   accrued_hours2       DECIMAL(8,2),
+		   total_accrued_hours2      DECIMAL(8,2),
 		   isShowLastPPBalance1 BIT DEFAULT ((0)),
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
            paysheetid               INT
@@ -3122,10 +3124,12 @@ AS
 						             city1,
 						             hours1,
 						             accrued_hours1,
+									 total_accrued_hours1,
 									 work_state2,
 						             city2,
 						             hours2,
 						             accrued_hours2,
+									 total_accrued_hours2,
 		   							 isShowLastPPBalance1,
 		   							 isShowLastPPBalance2)
                         EXEC CapsPay.rp_print_pr_checks_emeryville_earnings
