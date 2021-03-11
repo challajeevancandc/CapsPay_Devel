@@ -94,14 +94,13 @@ AS
 		 IF (@P_Invoice_Group_Id IS NOT NULL)
 		 BEGIN
 		 INSERT  INTO  #tmp_ig_list_all
-		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0
-		  AND Ig.file_reference_id IS NULL  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND ISNULL(ig.status,'')!='Running'
+		  SELECT DISTINCT Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0
+		  AND ig.Invoice_Group_Id=@P_Invoice_Group_Id AND ISNULL(ig.status,'')!='Running'  AND ISNULL(ig.status,'')!='ERRORED'
 		 END;
 		 ELSE
 		 BEGIN
 		INSERT  INTO  #tmp_ig_list_all
-		  SELECT  Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = 1 AND Ig.Is_deleted = 0
-		  AND Ig.file_reference_id IS NULL AND Ig.is_ready_to_push_fms=1  AND ISNULL(ig.status,'')!='Running' 
+		  SELECT  Ig.Invoice_group_id FROM CapsPay.Pr_Invoice_Group  Ig WHERE  Ig.Is_sent_to_accounting = IIF((@P_Show_Active IS NOT NULL AND @P_Show_Active=0),1,0) AND Ig.Is_deleted = 0 AND Ig.is_ready_to_push_fms=1  AND ISNULL(ig.status,'')!='Running' AND ISNULL(ig.status,'')!='ERRORED'
 		   ORDER BY ISNULL(Ig.Sent_To_GL, Ig.Hold_Release_On) DESC
 		  END;
 		END;

@@ -306,9 +306,7 @@
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
 	
-	<select id="getInvoicePacketList" resultType ="com.capspay.dto.eor.PreInvoiceAuditDto" parameterType = "java.util.Map">
-		EXEC capspay.usp_invoice_packet_list  #{eorId}, #{invoiceGroupId}, #{invoiceNumber}, #{batchId}, #{officeId}, #{clientId}, #{projectId}, #{batchType}, #{status}, #{showActive}, #{loginUserId}, #{searchStartDate}, #{searchEndDate}, #{pageOffset}, #{pageLimit}, #{isFMSRequest};
-	</select>
+	
 	<update id="updateInvoiceGroupForUploadInvoice" parameterType="java.util.Map">
 		UPDATE CapsPay.Pr_Invoice_Group
 		SET file_reference_id = #{fileRefId} , 
