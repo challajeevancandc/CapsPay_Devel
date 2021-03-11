@@ -71,7 +71,9 @@ AS
                              tcg.g_pension_hours AS pension_hours,
                              tcg.scale,
                              tch.pay_sheet_id,
-                             tcg.is_hide_rate
+                             tcg.is_hide_rate,
+							 tcg.Work_State AS workState,
+							 ISNULL(Szip.City,'') AS city
              FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
              INNER JOIN      CapsPay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
@@ -89,7 +91,10 @@ AS
                                                                    AND loc.is_deleted = 0
              LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
-             WHERE           tch.is_deleted = 0
+			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																		AND szip.is_deleted=0
+			 WHERE           tch.is_deleted = 0
                              AND tch.pay_sheet_id = @P_Pay_Sheet_Id
              UNION ALL
              SELECT          tcg.timecard_gross_id,
@@ -113,7 +118,9 @@ AS
                              tcg.g_pension_hours AS pension_hours,
                              tcg.scale,
                              tch.pay_sheet_id,
-                             tcg.is_hide_rate
+                             tcg.is_hide_rate,
+							 tcg.Work_State AS workState,
+							 ISNULL(Szip.City,'') AS city
              FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
              INNER JOIN      CapsPay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                          AND tcg.is_deleted = 0
@@ -128,6 +135,9 @@ AS
                                                                    AND loc.is_deleted = 0
              LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
+			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																		AND szip.is_deleted=0
              WHERE           tch.is_deleted = 0
                              AND tcg.timecard_day_id IS NULL
                              AND tch.pay_sheet_id = @P_Pay_Sheet_Id
@@ -154,7 +164,9 @@ AS
                              iif(tce.is_fringeable = 1, iif(tce.expense_quantity = 0, 1.0, tce.expense_quantity), 0) AS pension_hours,
                              scale AS scale,
                              tch.pay_sheet_id,
-                             0 AS is_hide_rate
+                             0 AS is_hide_rate,
+							 tce.Work_State AS workState,
+							 ISNULL(Szip.City,'') AS city
              FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
              INNER JOIN      CapsPay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                   AND tce.is_deleted = 0
@@ -170,6 +182,9 @@ AS
                                                                                  AND exp_def.is_deleted = 0
              LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
+			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																		AND szip.is_deleted=0
              WHERE           tch.is_deleted = 0
                              AND tch.pay_sheet_id = @P_Pay_Sheet_Id
                              AND isnull(tch.timecard_type_id, 0) != 5
@@ -196,7 +211,9 @@ AS
                               iif(tco.is_fringeable = 1, iif(tco.other_pay_quantity = 0, 1.0, tco.other_pay_quantity), 0) AS pension_hours,
                               scale AS scale,
                               tch.pay_sheet_id,
-                              0 AS is_hide_rate
+                              0 AS is_hide_rate,
+							 tco.Work_State AS workState,
+							 ISNULL(Szip.City,'') AS city
               FROM            CapsPay.Tc_Timecard_Header tch ( NOLOCK )
               INNER JOIN      CapsPay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                      AND tco.is_deleted = 0
@@ -212,6 +229,9 @@ AS
                                                                                           AND other_pay_def.is_deleted = 0
               LEFT OUTER JOIN CapsPay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                  AND tch_tk.is_deleted = 0
+			LEFT JOIN  Capspay.Sick_Time_City_Zip_Code_Mapping Szip ON Szip.state = proj_loc.state
+																		AND proj_loc.zip BETWEEN Szip.zip_from AND Szip.zip_to
+																		AND szip.is_deleted=0
               WHERE           tch.is_deleted = 0
                               AND tch.pay_sheet_id = @P_Pay_Sheet_Id
                               AND isnull(tch.timecard_type_id, 0) != 5) AS a;
@@ -597,6 +617,13 @@ AS
         work_start_date,
         work_end_date;
 
+		DROP TABLE IF EXISTS #tworking1;
+
+		SELECT DISTINCT workState as work_state,city
+		INTO #tworking1
+		FROM #tmp_gross_lineser;
+
+	EXEC CapsPay.usp_checkstub_sick_balance @P_Pay_Sheet_Id;
 
       INSERT INTO #taccrual
                   (employee_accrual_id,
