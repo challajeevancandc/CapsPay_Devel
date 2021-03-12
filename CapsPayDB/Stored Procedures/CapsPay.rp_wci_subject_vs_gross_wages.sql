@@ -69,6 +69,7 @@ BEGIN
 
 
 	  /*
+	  PAI:  50 seconds
 			DECLARE @RC int
 			DECLARE @P_Office tinyint
 			DECLARE @P_Client_Id varchar(max)
@@ -77,15 +78,15 @@ BEGIN
 			DECLARE @P_Invoice_Group_To bigint
 			DECLARE @P_Invoice_Num_From bigint
 			DECLARE @P_Invoice_Num_To bigint
-			DECLARE @P_Batch_Id_From bigint = 646461
-			DECLARE @P_Batch_Id_To bigint = 646461
-			DECLARE @P_Invoice_Date_From date
-			DECLARE @P_Invoice_Date_To date
+			DECLARE @P_Batch_Id_From bigint
+			DECLARE @P_Batch_Id_To bigint
+			DECLARE @P_Invoice_Date_From date='2020-01-01'
+			DECLARE @P_Invoice_Date_To date='2020-12-31'
 			DECLARE @P_Work_Date_From date
 			DECLARE @P_Work_Date_To date
 			DECLARE @P_Invoice_State tinyint
 			DECLARE @P_Order_By varchar(50)
-			DECLARE @P_Rpt_Fmt VARCHAR(50) = 'TXT'
+			DECLARE @P_Rpt_Fmt VARCHAR(50) = 'CSV'
 			DECLARE @P_User_Id int = 707
 			DECLARE @P_Eor tinyint = 1
 		
@@ -317,7 +318,8 @@ BEGIN
            invoice_id       BIGINT,
            client_id        BIGINT,
 		   timecard_header_id BIGINT,
-		   wc_group_id      BIGINT
+		   wc_group_id      BIGINT,
+		   is_ot_premium    INT
         )
 
       CREATE INDEX Ix_tmpkeys_invoice_id
@@ -357,17 +359,21 @@ BEGIN
              invoice_id,
              client_id,
 			 timecard_header_id,
-			 wc_group_id)
+			 wc_group_id,
+			 is_ot_premium
+			 )
       SELECT invoice_group_id,
              invoice_id,
              client_id,
 			 timecard_header_id,
-			 wc_group_id
+			 wc_group_id,
+			 IIF(is_ot_premium = 1, 1, 0)
       FROM   (SELECT     inv_grp.invoice_group_id AS Invoice_Group_Id,
                          inv.invoice_id AS Invoice_Id,
                          cli.client_id AS Client_Id,
 						 tched.timecard_header_id,
-						 inv_grp.Wc_Group_Id
+						 inv_grp.Wc_Group_Id,
+						 ISNULL(wcg.Is_Ot_Premium, 0) AS is_ot_premium
               FROM       Capspay.Pr_Invoice_Group inv_grp
               INNER JOIN Capspay.Pr_Invoice inv ON inv_grp.invoice_group_id = inv.invoice_group_id
                                                    AND inv.is_deleted = 0
@@ -434,7 +440,7 @@ BEGIN
                          AND inv_grp.is_deleted = 0
 						 ) k
       WHERE k.Timecard_Header_Id is not null
-      GROUP BY k.Invoice_Group_Id, k.Invoice_Id, k.Client_Id, k.timecard_header_id, k.Wc_Group_Id; -- , k.wc_code_id, k.sub_wc_code
+      GROUP BY k.Invoice_Group_Id, k.Invoice_Id, k.Client_Id, k.timecard_header_id, k.Wc_Group_Id, k.is_ot_premium; -- , k.wc_code_id, k.sub_wc_code
 
 
       CREATE TABLE #tmptx
@@ -555,7 +561,7 @@ BEGIN
 		case when Employee_Type = 'CORP' then taxable_wages.g_gross else 0 end as corp_earnings,
 		case when taxable_wages.is_expense = 1 and taxable_wages.Is_Taxable = 0 then g_gross else 0 end as nonsubject_reimbursements, 
 		case when taxable_wages.is_expense = 1 and taxable_wages.Is_Taxable = 1 then g_gross else 0 end as reimbursements, 
-		case when taxable_wages.Is_Overtime_Pay = 1 then g_gross else 0 end as overtimepay, 
+		case when taxable_wages.Is_Overtime_Pay = 1 then (ISNULL(g_gross, 0) - ISNULL(Compable_Amount, 0)) else 0 end as overtimepay, 
 		'GROSS'
 	  FROM 
 	  (-- select * from capspay.su_location where is_deleted = 0;  select * from capspay.cl_project_location where is_deleted = 0
@@ -571,6 +577,39 @@ BEGIN
 		as work_state, 
 		COALESCE(sloc.country, ploc.Country) as work_country,
 		(tcg.g_gross) g_gross,
+        CASE
+		    WHEN tcg.Is_Compable = 0 THEN
+				0
+            WHEN ISNULL(t.is_ot_premium, 0) = 0 THEN
+                ISNULL(tcg.g_gross, 0)
+            WHEN tcg.is_expense = 1 THEN
+                ISNULL(tcg.g_gross, 0)
+            WHEN tcg.actual_work_hours = 0
+                    AND tcg.g_hours = 0 THEN
+                ISNULL(tcg.g_gross, 0)
+            WHEN tcg.pay_type = '940'
+                    OR tcg.pay_type = '47' THEN
+                ISNULL(tcg.g_gross, 0)
+            WHEN tcg.pay_type = '950' THEN
+                (ISNULL(tcg.g_gross, 0) * 0.666667)
+            WHEN tcg.pay_rate = tcg.hourly_pay_rate
+                    AND tch.rate_units = 'D'
+                    AND ISNULL(tch.timecard_type_id, 0) != 5
+                    AND tcg.scale = 1 THEN
+                ISNULL(tcg.g_gross, 0)
+            WHEN tch.rate_units = 'W'
+                    AND tcg.actual_work_hours = 1
+                    AND ISNULL(tch.timecard_type_id, 0) != 5 THEN
+                ISNULL(tcg.g_gross, 0)
+            WHEN tcg.actual_work_hours > 0 THEN
+                ROUND((tcg.actual_work_hours * tcg.hourly_pay_rate), 2)
+            WHEN tcg.scale = 1 THEN
+                ISNULL(tcg.g_gross, 0)
+            WHEN tcg.scale > 1 THEN
+                (ISNULL(tcg.g_gross, 0) / tcg.scale)
+            ELSE
+                (ISNULL(tcg.g_hours, 0) * tcg.hourly_pay_rate)
+            END AS Compable_Amount,
 		et.Employee_Type,
 		tcg.Is_Taxable,
 		tcg.Is_Expense,
@@ -618,6 +657,7 @@ BEGIN
 		as work_state, 
 		COALESCE(sloc.country, ploc.Country) as work_country,
 		(tce.Expense_Amount) g_gross,
+		case when tce.Is_Compable = 1 then (tce.Expense_Amount) else 0 end as compable_amount,
 		et.Employee_Type,
 		tce.Is_Taxable,
 		tce.Is_Expense,
@@ -663,6 +703,7 @@ BEGIN
 		as work_state, 
 		COALESCE(sloc.country, ploc.Country) as work_country,
 		(tco.Other_Pay_Total_Gross) g_gross,
+		case when tco.Is_Compable = 1 then (tco.Other_Pay_Total_Gross) else 0 end as compable_amount,
 		et.Employee_Type,
 		tco.Is_Taxable,
 		tco.Is_Expense,
@@ -694,7 +735,6 @@ BEGIN
 	  LEFT JOIN capspay.Cl_Project_Location ploc
 	  on tch.Project_Location_Id = ploc.Project_Location_Id
 	  ) taxable_wages
-
 
 	 UPDATE f
 	 SET f.[Tax Waiver] = f.[Total Gross Wages]
