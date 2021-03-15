@@ -270,9 +270,10 @@
 			</textField>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{isShowLastPPBalance1} ||  $F{isShowLastPPBalance2} || $F{isShowLastPPBalance3}]]></printWhenExpression>
 			<staticText>
-				<reportElement uuid="cbd7c080-b2ad-4a8a-a98b-3023a0750e36" x="0" y="0" width="112" height="10"/>
+				<reportElement uuid="cbd7c080-b2ad-4a8a-a98b-3023a0750e36" x="0" y="0" width="112" height="10">
+					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1} ||  $F{isShowLastPPBalance2} || $F{isShowLastPPBalance3}]]></printWhenExpression>
+				</reportElement>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
@@ -280,7 +281,7 @@
 			</staticText>
 			<textField>
 				<reportElement uuid="2f41b1d8-3813-49b8-b00d-63e0209ac5f9" x="113" y="0" width="101" height="10">
-					<printWhenExpression><![CDATA[$F{city1}.equals("SEATTLE") || $F{city1}.equals("")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{city1}.equals("SEATTLE") || $F{city1}.equals("") && $F{isShowLastPPBalance1} ]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
@@ -289,7 +290,7 @@
 			</textField>
 			<textField>
 				<reportElement uuid="e56bbf8a-099a-4b4d-9043-3a6e6813d2dc" x="240" y="0" width="99" height="10">
-					<printWhenExpression><![CDATA[$F{city2}.equals("SEATTLE") || $F{city2}.equals("")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{city2}.equals("SEATTLE") || $F{city2}.equals("") && $F{isShowLastPPBalance2}]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
@@ -298,7 +299,7 @@
 			</textField>
 			<textField>
 				<reportElement uuid="d4f48f46-d9a4-4e97-bbc9-e77ba8c02cbc" x="372" y="0" width="99" height="10">
-					<printWhenExpression><![CDATA[$F{city3}.equals("SEATTLE") || $F{city3}.equals("")]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{city3}.equals("SEATTLE") || $F{city3}.equals("") && $F{isShowLastPPBalance3}]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
