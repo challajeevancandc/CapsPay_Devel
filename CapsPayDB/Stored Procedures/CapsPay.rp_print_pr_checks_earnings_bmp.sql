@@ -641,6 +641,8 @@ AS
 			 taken_hours,
 			 Is_Show_Last_Pay_Period_Balance
       FROM   #taccrual2
+		WHERE work_state = 'CA'
+		AND isnull(city, '') = ''
       ORDER  BY
         work_state
 
