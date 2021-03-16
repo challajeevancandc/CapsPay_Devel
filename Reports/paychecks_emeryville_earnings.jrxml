@@ -307,6 +307,7 @@
 			</textField>
 		</band>
 		<band height="10">
+			<printWhenExpression><![CDATA[$F{is_accrual}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="991e62d7-5cc3-4ebd-98f9-b5d6af82fec6" x="0" y="0" width="176" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>

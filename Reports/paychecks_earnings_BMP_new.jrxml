@@ -233,7 +233,8 @@
 		<band height="10" splitType="Stretch">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="10">
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="19fedbb0-7391-42b2-b49c-527eb082078e" x="0" y="0" width="191" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>

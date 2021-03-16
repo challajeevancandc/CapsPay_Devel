@@ -270,6 +270,7 @@
 			</textField>
 		</band>
 		<band height="10">
+			<printWhenExpression><![CDATA[$F{is_accrual}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="cbd7c080-b2ad-4a8a-a98b-3023a0750e36" x="0" y="0" width="112" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1} ||  $F{isShowLastPPBalance2} || $F{isShowLastPPBalance3}]]></printWhenExpression>
@@ -281,7 +282,7 @@
 			</staticText>
 			<textField>
 				<reportElement uuid="2f41b1d8-3813-49b8-b00d-63e0209ac5f9" x="113" y="0" width="101" height="10">
-					<printWhenExpression><![CDATA[$F{city1}.equals("SEATTLE") || $F{city1}.equals("") && $F{isShowLastPPBalance1} ]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{city1}.equals("SEATTLE") || $F{city1}.equals("") && $F{isShowLastPPBalance1}]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false" isItalic="false" isUnderline="false"/>
