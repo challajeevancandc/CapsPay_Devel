@@ -158,7 +158,12 @@ public class UploadFileToS3Service {
 
 		//Step 2 : Upload file into S3
 		if(fileDataVO.getFileName() != null) {
-			file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+			if(fileDataVO.isCostCodeUpload()) {
+				file = new File(fileDataVO.getCostCodeExportPath(), fileDataVO.getFileName());
+			} else {
+				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+				
+			}
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file);
 			if(!status) {
 				LOGGER.error("File upload failed from S3");

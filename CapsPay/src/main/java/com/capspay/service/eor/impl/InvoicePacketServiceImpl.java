@@ -19,12 +19,14 @@ import org.springframework.stereotype.Service;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dao.client.ProjectDao;
+import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.reports.ReportGroupDetailDao;
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
+import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgService;
@@ -100,6 +102,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Autowired
 	InvoiceDao invoiceDao;
 	
+	@Autowired
+	EorDao eorDao;
+	
 
 	@Autowired
 	StudioPlusOrganizationService studioPlusOrganizationService;
@@ -123,13 +128,17 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setBatchEntryAuditFileName(batchEntryAuditFileName);
 			List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId());
 			
+			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
+			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			
-			String costCodeFileName = this.getGroupFilename(automationDetail, preInvoiceAuditDto.getInvoiceGroupId());
+			
+			String costCodeFileName = this.getGroupFilename(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
 			fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 			
-			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
+			String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
+			fileDetailsVo.setCostCodeExportPath(costCodeExportPath);
 			
-			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
+			
 			String projectName = projectInfoVO.getProjectName();
 			fileDetailsVo.setProjectName(projectName);
 			
@@ -140,7 +149,8 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			}
-			if(projectInfoVO.getIsStudioPlusFolderCreated() == null  || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
+			if((projectInfoVO.getIsStudioPlusFolderCreated() == null  || projectInfoVO.getIsStudioPlusFolderCreated() == 0)
+					|| (projectInfoVO.getIsStudioPlusClientFolderCreated() == null  || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0)) {
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 				
 				// Updating FMS organization names
@@ -230,21 +240,17 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 
 	}
 
-	private String getGroupFilename(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceGroupId) {
+	
+	private String getGroupFilename(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) {
 		String fileName = null;
 		for (ReportGroupAutomationDetailDto report : automationDetail) {
-			if (StringUtils.isNotBlank(report.getFileName())) {
-				if(report.getFileName().contains("cost_code")) {
-					fileName = report.getFileName();
-				}
+			if (StringUtils.isNotBlank(report.getDiskFormat())  && (isSentToAccounting != null && isSentToAccounting == 1)) {
+				ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(report.getDiskFormat());
+				fileName = invoiceNumber + "." + clientDiskReport.getReportFormats().toLowerCase();
+				break;
 			}
 		}
-		if(fileName == null) {
-			return null;
-		}
-		String grpFilename = FilenameUtils.getBaseName(fileName);
-		grpFilename += "_" + ("edit_" + invoiceGroupId);
-		return grpFilename;
+		return fileName;
 	}
 
 	private void generateBatchEntryAuditReportFromSubmitReport(PreInvoiceAuditDto preInvoiceAuditDto) throws Exception {
