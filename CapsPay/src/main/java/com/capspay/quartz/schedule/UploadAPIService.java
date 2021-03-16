@@ -597,7 +597,9 @@ public class UploadAPIService {
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
+				fileDataVO.setCostCodeUpload(true);
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
+				fileDataVO.setCostCodeUpload(false);
 				if(fileRefId != null) {
 					return fileRefId;
 				}

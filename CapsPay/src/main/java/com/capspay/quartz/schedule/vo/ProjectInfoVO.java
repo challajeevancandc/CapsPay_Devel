@@ -20,6 +20,8 @@ public class ProjectInfoVO implements Serializable {
 	private String clientName;
 	
 	private Integer clientOrgId;
+	
+	private String diskFormat;
 
 	public String getProjectName() {
 		return projectName;
@@ -67,5 +69,13 @@ public class ProjectInfoVO implements Serializable {
 
 	public void setClientOrgId(Integer clientOrgId) {
 		this.clientOrgId = clientOrgId;
+	}
+
+	public String getDiskFormat() {
+		return diskFormat;
+	}
+
+	public void setDiskFormat(String diskFormat) {
+		this.diskFormat = diskFormat;
 	}
 }
