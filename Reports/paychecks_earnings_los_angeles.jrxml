@@ -219,7 +219,7 @@
 			</textField>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="deb468de-52a3-4c1d-a77a-d1a552c30805" x="34" y="0" width="220" height="10"/>
 				<textElement verticalAlignment="Middle">
@@ -236,7 +236,7 @@
 			</staticText>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{isShowLastPPBalance1}]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="447cb986-ede3-4e23-a161-4324a67ba152" x="105" y="0" width="220" height="10"/>
 				<textElement verticalAlignment="Middle">

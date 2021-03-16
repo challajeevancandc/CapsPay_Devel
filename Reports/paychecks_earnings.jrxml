@@ -259,7 +259,8 @@
 				<textFieldExpression><![CDATA[$F{work_state3} != null ? $F{work_state3} + " " + $F{city3} : ""]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10">
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[$F{is_accrual}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="8b11b41b-8739-45b2-b5a1-c9d41e5d4512" x="0" y="0" width="191" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
