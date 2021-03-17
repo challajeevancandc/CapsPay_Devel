@@ -1976,19 +1976,31 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     uploadFile : function(filefield, e) {
     	var file = filefield.fileInputEl.dom.files[0];
     	var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
-    	Helper.showProgressWin('Uploading...', 'Please wait...');
-    	filefield.up('form').submit({
-          url: 'invoiceController/uploadInvoiceFile',
-   		  params : {'invoiceGroupId' : invoiceGroupId},
-   		success : function(form, action) {
-   			Ext.MessageBox.hide();
-   			Ext.Msg.alert('Message', 'File uploaded successfully');
-   		  },
-   		  failure : function(form, action) {
-   			Ext.MessageBox.hide();
-   			Ext.Msg.alert('', action.response.responseText);
-   		  }		
-        });
+    	Ext.Msg.show({
+			title : 'Info',
+			msg : "Do you want to upload",
+			buttons : Ext.Msg.OK,
+			icon : null,
+			fn : function(btn) {
+				if (btn === 'ok') {
+					filefield.up('form').submit({
+				          url: 'invoiceController/uploadInvoiceFile',
+				   		  params : {'invoiceGroupId' : invoiceGroupId},
+				   		success : function(form, action) {
+				   			Ext.MessageBox.hide();
+				   			Ext.Msg.alert('Message', 'File uploaded successfully');
+				   		  },
+				   		  failure : function(form, action) {
+				   			Ext.MessageBox.hide();
+				   			Ext.Msg.alert('', action.response.responseText);
+				   		  }		
+				        });
+				} else {
+					return;
+				}
+			}
+		});
+    	
     },
     
     checkRunningStatusInvoices : function(){
@@ -2454,13 +2466,26 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             Ext.Msg.alert('Error', "Invalid Status");
             return;
         }
-    	Helper.showProgressWin('Uploading...', 'Please wait...');
-		var paramsObject = {
-			invoiceGroupId : invoiceGroupId,
-			type : 'INVOICE',
-			eorId : eorId
-		};
-		me.uploadInvoice('gtnController/uploadFile', paramsObject);
+		
+		Ext.Msg.show({
+			title : 'Info',
+			msg : "Do you want to upload",
+			buttons : Ext.Msg.OK,
+			icon : null,
+			fn : function(btn) {
+				if (btn === 'ok') {
+					var paramsObject = {
+							invoiceGroupId : invoiceGroupId,
+							type : 'INVOICE',
+							eorId : eorId
+						};
+						me.uploadInvoice('gtnController/uploadFile', paramsObject);
+				} else {
+					return;
+				}
+			}
+		});
+
 	},
 
 	uploadInvoice : function(serviceUrl, paramsObject) {
