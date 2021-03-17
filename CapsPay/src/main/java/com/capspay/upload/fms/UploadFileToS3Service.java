@@ -1,19 +1,11 @@
 package com.capspay.upload.fms;
 
-import java.io.BufferedReader;
-import java.io.DataOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 
-import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.http.Header;
 import org.apache.http.HttpEntity;
 import org.apache.http.HttpResponse;
@@ -30,7 +22,6 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.amazonaws.services.s3.Headers;
-import com.amazonaws.services.s3.model.SSEAlgorithm;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -38,7 +29,6 @@ import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
-import com.crystaldecisions.jakarta.poi.poifs.filesystem.Entry;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -96,15 +86,26 @@ public class UploadFileToS3Service {
 	}
 	
 	
-	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file) {
+	private boolean uploadFileToS3(GeneratePreSignedURLResponseVO generatePreSignedURLResponseVO, File file, FileDataVO fileDataVO) {
 		try {
 			if(generatePreSignedURLResponseVO.getPresignedUrl() != null && !generatePreSignedURLResponseVO.getPresignedUrl().isEmpty()) {
 				URL url = new URL(generatePreSignedURLResponseVO.getPresignedUrl());
 				// Create the connection and use it to upload the new object using the pre-signed URL.
 				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
 				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
-				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-						"application/pdf"));
+				
+				if(fileDataVO.isCostCodeUpload()) {
+					if(fileDataVO.getCostCodeExportPath() != null && fileDataVO.getCostCodeAuditFileName().contains("csv")) {
+						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
+								"text/csv" ));
+					} else {
+						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
+								"text/plain" ));
+					}
+				} else {
+					putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
+							"application/pdf"));
+				}
 				
 				putreq.setEntity(new FileEntity(file));
 				CloseableHttpClient httpclient = HttpClients.createDefault();
@@ -164,11 +165,11 @@ public class UploadFileToS3Service {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 				
 			}
-			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file);
+			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
 			if(!status) {
 				LOGGER.error("File upload failed from S3");
 				return null;
-			}
+			}	
 			fileDataVO.setFileName(file.getName());
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			fileDataVO.setToken(token);
