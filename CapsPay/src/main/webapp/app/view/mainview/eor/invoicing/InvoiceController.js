@@ -1789,31 +1789,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     uploadFile : function(filefield, e) {
     	var file = filefield.fileInputEl.dom.files[0];
     	var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
-    	Ext.Msg.show({
-			title : 'Info',
-			msg : "Do you want to upload",
-			buttons : Ext.Msg.OK,
-			icon : null,
-			fn : function(btn) {
-				if (btn === 'ok') {
-					filefield.up('form').submit({
-				          url: 'invoiceController/uploadInvoiceFile',
-				   		  params : {'invoiceGroupId' : invoiceGroupId},
-				   		success : function(form, action) {
-				   			Ext.MessageBox.hide();
-				   			Ext.Msg.alert('Message', 'File uploaded successfully');
-				   		  },
-				   		  failure : function(form, action) {
-				   			Ext.MessageBox.hide();
-				   			Ext.Msg.alert('', action.response.responseText);
-				   		  }		
-				        });
-				} else {
-					return;
-				}
-			}
-		});
-    	
+    	Ext.Msg.alert('Info', 'File upload to FMS initiated and scheduled to upload in sometime');
+    	filefield.up('form').submit({
+          url: 'invoiceController/uploadInvoiceFile',
+   		  params : {'invoiceGroupId' : invoiceGroupId},
+   		success : function(form, action) {
+   			Ext.MessageBox.hide();
+   			Ext.Msg.alert('Message', 'File uploaded successfully');
+   		  },
+   		  failure : function(form, action) {
+   			Ext.MessageBox.hide();
+   			Ext.Msg.alert('', action.response.responseText);
+   		  }		
+        });
     },
     checkInvoicesProcessed : function(){
 		var me = this;
@@ -2019,26 +2007,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             Ext.Msg.alert('Error', "Invalid Status");
             return;
         }
-		
-		Ext.Msg.show({
-			title : 'Info',
-			msg : "Do you want to upload",
-			buttons : Ext.Msg.OK,
-			icon : null,
-			fn : function(btn) {
-				if (btn === 'ok') {
-					var paramsObject = {
-							invoiceGroupId : invoiceGroupId,
-							type : 'INVOICE',
-							eorId : eorId
-						};
-						me.uploadInvoice('gtnController/uploadFile', paramsObject);
-				} else {
-					return;
-				}
-			}
-		});
-
+    	Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+		var paramsObject = {
+			invoiceGroupId : invoiceGroupId,
+			type : 'INVOICE',
+			eorId : eorId
+		};
+		me.uploadInvoice('gtnController/uploadFile', paramsObject);
 	},
 
 	uploadInvoice : function(serviceUrl, paramsObject) {
@@ -2051,7 +2026,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			success : function(response) {
 				try {
 					Ext.MessageBox.hide();
-		   			Ext.Msg.alert('Message', 'File uploaded successfully');
+		   			//Ext.Msg.alert('Message', 'File uploaded successfully');
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();

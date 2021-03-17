@@ -1323,26 +1323,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		} else{
 			type = 'CLIENTBEA'
 		}
-		
-		Ext.Msg.show({
-			title : 'Confirm',
-			msg : "Do you want to upload",
-			buttons : Ext.Msg.OK,
-			icon : null,
-			fn : function(btn) {
-				if (btn === 'ok') {
-					var paramsObject = {
-						invoiceGroupId : selectedRecord.invoiceGroupId,
-						eorId          : eorId,
-						type		   : type
-					};
-					me.uploadFile('gtnController/uploadFile', paramsObject);
-				} else {
-					return;
-				}
-			}
-		});
-		
+		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+		var paramsObject = {
+			invoiceGroupId : selectedRecord.invoiceGroupId,
+			eorId          : eorId,
+			type		   : type
+		};
+		me.uploadFile('gtnController/uploadFile', paramsObject);
 	},
 
 	uploadFile : function(serviceUrl, paramsObject) {
@@ -1355,7 +1342,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			success : function(response) {
 				try {
 					Ext.MessageBox.hide();
-		   			Ext.Msg.alert('Message', 'File uploaded successfully');
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
