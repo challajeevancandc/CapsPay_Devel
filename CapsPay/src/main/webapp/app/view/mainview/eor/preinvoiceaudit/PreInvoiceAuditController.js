@@ -1323,13 +1323,26 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		} else{
 			type = 'CLIENTBEA'
 		}
-		Helper.showProgressWin('Uploading...', 'Please wait...');
-		var paramsObject = {
-			invoiceGroupId : selectedRecord.invoiceGroupId,
-			eorId          : eorId,
-			type		   : type
-		};
-		me.uploadFile('gtnController/uploadFile', paramsObject);
+		
+		Ext.Msg.show({
+			title : 'Confirm',
+			msg : "Do you want to upload",
+			buttons : Ext.Msg.OK,
+			icon : null,
+			fn : function(btn) {
+				if (btn === 'ok') {
+					var paramsObject = {
+						invoiceGroupId : selectedRecord.invoiceGroupId,
+						eorId          : eorId,
+						type		   : type
+					};
+					me.uploadFile('gtnController/uploadFile', paramsObject);
+				} else {
+					return;
+				}
+			}
+		});
+		
 	},
 
 	uploadFile : function(serviceUrl, paramsObject) {
