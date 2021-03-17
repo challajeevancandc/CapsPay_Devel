@@ -134,7 +134,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			}
 			
-			if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
+			if((projectInfoVO.getIsStudioPlusFolderCreated() == null  || projectInfoVO.getIsStudioPlusFolderCreated() == 0)
+					|| (projectInfoVO.getIsStudioPlusClientFolderCreated() == null  || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0)) {
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 				
 				// Updating FMS organization names
@@ -153,6 +154,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			// Updating FMS organization names
 			if(projectInfoVO.getClientOrgId() != null && (projectInfoVO.getIsStudioPlusClientFolderCreated() == null || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0) ) {
 				createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
+				projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId(), 1);
 			}
 			
 			if(fileDetailsVo.getProjectOrganizationId() == null) {

@@ -133,7 +133,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			
 			
-			String costCodeFileName = this.getGroupFilename(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
+			String costCodeFileName = this.getCostCodeExportReportName(automationDetail, preInvoiceAuditDto.getInvoiceNumber(), preInvoiceAuditDto.getIsSentToAccounting());
 			fileDetailsVo.setCostCodeAuditFileName(costCodeFileName);
 			
 			String costCodeExportPath = eorDao.getExportDirectoryForEor(preInvoiceAuditDto.getEorId());
@@ -170,6 +170,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			// Updating FMS organization names
 			if(projectInfoVO.getClientOrgId() != null && (projectInfoVO.getIsStudioPlusClientFolderCreated() == null || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0) ) {
 				createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
+				projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId(), 1);
 			}
 
 			
@@ -234,7 +235,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	}
 
 	
-	private String getGroupFilename(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) {
+	private String getCostCodeExportReportName(List<ReportGroupAutomationDetailDto> automationDetail, long invoiceNumber, Integer isSentToAccounting ) {
 		String fileName = null;
 		for (ReportGroupAutomationDetailDto report : automationDetail) {
 			if (StringUtils.isNotBlank(report.getDiskFormat())  && (isSentToAccounting != null && isSentToAccounting == 1)) {
