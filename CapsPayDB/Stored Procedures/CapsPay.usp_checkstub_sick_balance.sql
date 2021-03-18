@@ -305,6 +305,7 @@ BEGIN
             ON acc_hours.eor_employee_id = stapd.Eor_Employee_Id
                AND acc_hours.client_id = stapd.Client_Id
                AND acc_hours.city = stapd.City
+			   AND acc_hours.work_state=stapd.Work_State
                AND acc_hours.is_pool = 0
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
@@ -454,6 +455,7 @@ BEGIN
             ON acc_hours.eor_employee_id = stapd.Eor_Employee_Id
                AND acc_hours.client_id = stapd.Client_Sick_Time_Pool_Id
                AND acc_hours.city = stapd.City
+			   AND acc_hours.work_state=stapd.Work_State
                AND acc_hours.is_pool = 1
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
