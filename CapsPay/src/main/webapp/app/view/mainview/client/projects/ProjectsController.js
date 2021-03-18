@@ -72,7 +72,11 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			if (turnOffPMLogonBtn != undefined) {
 				turnOffPMLogonBtn.hide();
 			}
-			me.lookupReference('isExcludeFromWCompValidation').show();
+			if (Permission.getIsMasterAdmin()) {
+				me.lookupReference('isExcludeFromWCompValidation').show();
+			} else {
+				me.lookupReference('isExcludeFromWCompValidation').hide();
+			}
 		}
 		if (!Permission.isUserAuthorized('ClProject_ProductLine', null)) {
 			me.lookupReference('productLineCmb').disable();
