@@ -1,8 +1,10 @@
 package com.capspay.upload.fms;
 
 import java.io.File;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
+import java.nio.file.Files;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -93,19 +95,8 @@ public class UploadFileToS3Service {
 				// Create the connection and use it to upload the new object using the pre-signed URL.
 				HttpPut putreq = new HttpPut(URI.create(url.toExternalForm()));
 				putreq = this.prepareHeaders(generatePreSignedURLResponseVO.getHeaders(), putreq);
-				
-				if(fileDataVO.isCostCodeUpload()) {
-					if(fileDataVO.getCostCodeExportPath() != null && fileDataVO.getCostCodeAuditFileName().contains("csv")) {
-						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-								"text/csv" ));
-					} else {
-						putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-								"text/plain" ));
-					}
-				} else {
-					putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
-							"application/pdf"));
-				}
+				putreq.addHeader(new BasicHeader(Headers.CONTENT_TYPE,
+							this.getFileContentType(file)));
 				
 				putreq.setEntity(new FileEntity(file));
 				CloseableHttpClient httpclient = HttpClients.createDefault();
@@ -126,6 +117,22 @@ public class UploadFileToS3Service {
 			return false;
 		} 
 		return false;
+	}
+	
+	public String getFileContentType(File file ) {
+	    String fileType = "Undetermined";
+	    try
+	    {
+	        fileType = Files.probeContentType(file.toPath());
+	    }
+	    catch (IOException ioException)
+	    {
+	    	ioException.printStackTrace();
+	    }
+	    if(fileType == null) {
+	    	fileType = "text/plain";
+	    }
+	    return fileType;
 	}
 
 	private HttpPut prepareHeaders(Map<String, String> headers, HttpPut putreq) {
