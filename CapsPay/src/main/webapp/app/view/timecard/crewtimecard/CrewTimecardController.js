@@ -529,6 +529,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('ndbTimeOutColumn').setHidden(!isCommercial);
 			me.lookupReference('ndbTimeInColumn').setHidden(!isCommercial);
 		}
+		if (Helper.isClientUser()) {
+			me.lookupReference('ndbTimeOutColumn').setHidden(true);
+			me.lookupReference('ndbTimeInColumn').setHidden(true);
+		}
 		me.lookupReference('meal1GraceColumn').setHidden(true);
 		if (Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
 			me.lookupReference('meal1TimeOutColumn').setText("Meal 1 Out Time");
@@ -4333,6 +4337,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					ndbTimeInColumn.setHidden(true);
 				}
 			}
+		}
+		if (Helper.isClientUser()) {
+			ndbTimeOutColumn.setHidden(true);
+			ndbTimeInColumn.setHidden(true);
 		}
 	},
 	showHideMeal1GraceColumns : function(showGrace, skipRetainCheck) {
