@@ -214,7 +214,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			//Reading cost-code file from remote server
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
-				CommonUtil.checkFileExist(sftpChannel, costCodeFileName + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
+				CommonUtil.checkFileExist(sftpChannel, costCodeFileName, fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK");
 			}
 			responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 			
