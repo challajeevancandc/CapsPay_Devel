@@ -39,6 +39,7 @@ import com.capspay.service.eor.InvoicePacketService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 
@@ -194,6 +195,7 @@ public class InvoiceController extends ErrorHandlingController {
 			fileDataVO.setFileName(file.getOriginalFilename());
 			fileDataVO.setFileRefId(fileRefId);
 			fileDataVO.setFile(file);
+			fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			uploadAPIService.uploadCall(fileDataVO, new HashMap<String, Object>());
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
