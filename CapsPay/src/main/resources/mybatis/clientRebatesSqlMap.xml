@@ -11,7 +11,8 @@
 		        cr.updated_on AS updateDatetime,
 		        cr.update_count AS updateCount,
 		        cr.updated_by AS updateUser,
-		        sys.user_id AS userId
+		        sys.user_id AS userId,
+		        cr.rebate_type AS rebateType
 		FROM    capspay.cl_client_rebates cr
 		        INNER JOIN capspay.sys_security_user sys ON sys.security_user_id = cr.updated_by
 		                                                    AND sys.is_deleted = 0

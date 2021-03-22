@@ -21,6 +21,16 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebatesModel', {
 					rootProperty : ''
 				}
 			}
+		},
+		rebateTypeList : {
+			fields : ['rebateType'],
+			data : [{
+				"rebateType" : "WComp"
+			}, {
+				"rebateType" : "HF"
+			}, {
+				"rebateType" : "Tax"
+			}]
 		}
 	}
 });
