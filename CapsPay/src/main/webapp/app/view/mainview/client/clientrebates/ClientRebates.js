@@ -51,6 +51,13 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebates', {
 			maxWidth : 200,
 			dataIndex : 'effectiveDate',
 			filterField : true
+		}, {
+			text : 'Rebate Type',
+			flex : 1,
+			hidden : true,
+			maxWidth : 200,
+			dataIndex : 'rebateType',
+			filterField : true
 		}],
 		region : 'center',
 		flex : 1,

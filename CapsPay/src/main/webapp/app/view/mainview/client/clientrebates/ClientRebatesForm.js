@@ -29,20 +29,46 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebatesForm',{
 		fieldLabel : 'UpdateCount',
 		name : 'updateCount'
 	}, {
-		xtype : 'customnumberfield',
-		fieldLabel : 'Rate',
-		maxWidth : 200,
-		maxLength : 5,
-		name : 'rate'
-	}, {
-		xtype : 'datefield',
-		fieldLabel : 'Effective Date',
-		maxWidth : 200,
-		format: 'm-d-Y',
-	    submitFormat: 'Y-m-d',
-	    allowBlank : false,
-	    reference : 'effectiveDateField',
-		name : 'effectiveDate'
+		xtype : 'container',
+		layout : 'hbox',
+		items : [{
+				xtype : 'container',
+				layout : 'vbox',
+				padding : '0 5 0 0',
+				items : [{
+					xtype : 'customnumberfield',
+					fieldLabel : 'Rate',
+					maxWidth : 200,
+					maxLength : 5,
+					name : 'rate'
+				}, {
+					xtype : 'datefield',
+					fieldLabel : 'Effective Date',
+					maxWidth : 200,
+					format: 'm-d-Y',
+				    submitFormat: 'Y-m-d',
+				    allowBlank : false,
+				    reference : 'effectiveDateField',
+					name : 'effectiveDate'
+				}]
+			}, {
+				xtype : 'combobox',
+				fieldLabel: 'Rebate Type',
+				margin : '0 0 0 10',
+				selectOnFocus : true,
+				forceSelection : true,
+				allowBlank : false,
+				valueField : 'rebateType',
+				displayField : 'rebateType',
+				queryMode : 'local',
+				bind : {
+					store : '{rebateTypeList}'
+				},
+				width : 250,
+				name : 'rebateType',
+				reference : 'rebateType'
+			}
+		]
 	}, {
 		xtype : 'container',
 		layout : 'hbox',

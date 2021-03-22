@@ -17,6 +17,7 @@ public class ClientRebatesDto implements Serializable {
 	private Date updateDatetime;
 	private Integer updateUser;
 	private String userId;
+	private String rebateType;
 
 	public Integer getClientRebatesId() {
 		return clientRebatesId;
@@ -90,4 +91,11 @@ public class ClientRebatesDto implements Serializable {
 		this.userId = userId;
 	}
 
+	public String getRebateType() {
+		return rebateType;
+	}
+
+	public void setRebateType(String rebateType) {
+		this.rebateType = rebateType;
+	}
 }
