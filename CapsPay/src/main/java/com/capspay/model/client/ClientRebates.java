@@ -42,6 +42,10 @@ public class ClientRebates implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+
+	@Column(name = "Rebate_Type")
+	private String rebateType;
 
 	public Integer getClientRebatesId() {
 		return clientRebatesId;
@@ -107,4 +111,11 @@ public class ClientRebates implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public String getRebateType() {
+		return rebateType;
+	}
+
+	public void setRebateType(String rebateType) {
+		this.rebateType = rebateType;
+	}
 }
