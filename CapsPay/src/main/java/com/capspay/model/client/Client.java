@@ -209,6 +209,15 @@ public class Client implements Serializable {
 	
 	@Column(name = "is_Allow_Special_Character_TK_Values")
 	private Integer isAllowSpecialCharacterTKValues;
+	
+	@Column(name = "Has_Pay_Period")
+	private Integer hasPayPeriod;
+	
+	@Column(name = "Pay_Period_SOW")
+	private String payPeriodSOW;
+	
+	@Column(name = "Pay_Period_Start_Date")
+	private String payPeriodStartDate;
 
 	public Integer getClientId() {
 		return clientId;
@@ -705,6 +714,30 @@ public class Client implements Serializable {
 
 	public void setIsAllowSpecialCharacterTKValues(Integer isAllowSpecialCharacterTKValues) {
 		this.isAllowSpecialCharacterTKValues = isAllowSpecialCharacterTKValues;
+	}
+
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
+
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
+	public String getPayPeriodStartDate() {
+		return payPeriodStartDate;
+	}
+
+	public void setPayPeriodStartDate(String payPeriodStartDate) {
+		this.payPeriodStartDate = payPeriodStartDate;
 	}
 	
 

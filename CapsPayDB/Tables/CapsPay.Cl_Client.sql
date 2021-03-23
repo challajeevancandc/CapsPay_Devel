@@ -67,7 +67,11 @@ CREATE TABLE [CapsPay].[Cl_Client]
 AKA_Name VARCHAR(100) NULL,
 [Is_Allow_Special_Character_TK_Values] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Is_Allow_Special_Character_TK_Values] DEFAULT ((0)),
 [Client_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Client_Client_Org_Id] DEFAULT (NULL),
-[Parent_Client_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Client_Parent_Client_Org_Id] DEFAULT (NULL)
+[Parent_Client_Org_Id] [INT] NULL CONSTRAINT [DF_Cl_Client_Parent_Client_Org_Id] DEFAULT (NULL),
+[Is_Studio_Plus_Folder_Created] [bit] NULL,
+[Has_Pay_Period] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Has_Pay_Period] DEFAULT ((0)),
+[Pay_Period_SOW] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Pay_Period_Start_Date] [date] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]

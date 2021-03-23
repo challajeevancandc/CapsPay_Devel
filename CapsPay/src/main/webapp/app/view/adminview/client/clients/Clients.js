@@ -342,6 +342,18 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'UpdateDatetime',
 			hidden : true,
 			dataIndex : 'updateDatetime'
+		},{
+			text : 'Pay Period Start Date',
+			hidden : true,
+			dataIndex : 'payPeriodStartDate'
+		},{
+			text : 'Pay Period SOW',
+			hidden : true,
+			dataIndex : 'payPeriodSOW'
+		},{
+			text : 'Has Pay Period',
+			hidden : true,
+			dataIndex : 'hasPayPeriod'
 		}],
 		bind : {
 			store : '{clientList}'

@@ -81,6 +81,9 @@ public class ClientDto implements Serializable {
 	
 	private String trainingTrustLimitMetList;
 	private List<ClientTrainingTrustLimitMetDto> clientTrainingTrustLimitMetDtoList;
+	private Integer hasPayPeriod;
+	private String payPeriodSOW;
+	private String payPeriodStartDate;
 
 	public Integer getClientId() {
 		return clientId;
@@ -659,5 +662,27 @@ public class ClientDto implements Serializable {
 			List<ClientTrainingTrustLimitMetDto> clientTrainingTrustLimitMetDtoList) {
 		this.clientTrainingTrustLimitMetDtoList = clientTrainingTrustLimitMetDtoList;
 	}
+	public Integer getHasPayPeriod() {
+		return hasPayPeriod;
+	}
 
+	public void setHasPayPeriod(Integer hasPayPeriod) {
+		this.hasPayPeriod = hasPayPeriod;
+	}
+
+	public String getPayPeriodSOW() {
+		return payPeriodSOW;
+	}
+
+	public void setPayPeriodSOW(String payPeriodSOW) {
+		this.payPeriodSOW = payPeriodSOW;
+	}
+
+	public String getPayPeriodStartDate() {
+		return payPeriodStartDate;
+	}
+
+	public void setPayPeriodStartDate(String payPeriodStartDate) {
+		this.payPeriodStartDate = payPeriodStartDate;
+	}
 }
