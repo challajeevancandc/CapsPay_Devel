@@ -405,6 +405,40 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 						return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {trainingTrustLimitMet} </div>';
 					}
 				}
+			},{
+				xtype : 'checkbox',
+				fieldLabel : 'Has Pay Period',
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'hasPayPeriod',
+				reference : 'hasPayPeriod',
+				listeners : {
+					click : 'onHasPayPeriodChecked'
+				}
+			},{
+				xtype : 'combo',
+				selectOnFocus : true,
+				valueField : 'payPeriodSOW',
+				displayField : 'payPeriodSOW',
+				reference : 'payPeriodSOWCombo',
+				queryMode : 'local',
+				fieldLabel : " Pay Period SOW",
+				maxWidth : 250,
+				name : 'payPeriodSOW',
+				bind : {
+					store : "{payPeriodSOWList}",
+					disabled : '{!hasPayPeriod.checked}'
+				}
+			},{
+				xtype : 'datefield',
+				fieldLabel : 'Pay Period Start Date',
+				name : 'payPeriodStartDate',
+				reference : 'payPeriodStartDate',
+				bind : {
+					disabled : '{!hasPayPeriod.checked}'
+				},
+				maxWidth : 250,
+				format : 'm/d/Y'
 			}, {
 				xtype : 'form',
 				border : false,
@@ -901,7 +935,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					readOnly : true,
 					reference : 'majorClientNameField',
 					name : 'majorClientName'
-				}]
+				}
+			]
 			}]
 		}]
 	}]
