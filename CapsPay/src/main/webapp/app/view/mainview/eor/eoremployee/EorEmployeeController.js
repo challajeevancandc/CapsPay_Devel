@@ -4043,6 +4043,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.currentForm = me.lookupReference('eorEmployeeDirectDepositForm');
 		if (me.currentForm.isValid() && me.isDDValid()) {
 			var formFieldValues = me.currentForm.getValues();
+			
+			var empDataLastName = me.lookupReference('txtLastName').getRawValue();
+			var empDDLastName =me.lookupReference('ddTxtLastName').getRawValue();
+			if(empDataLastName != empDDLastName) {
+				Helper.showMessage('Error', "The last name entered in this Last Name field matches the Last Name field in the Employee Data tab in the EOR Employee screen", null, Ext.MessageBox.INFO);
+				return;
+			}
 			formFieldValues.deleted = 0;
 			formFieldValues.eorEmployeeId = me.lookupReference('eorEmployeeId').getValue();
 			formFieldValues.isPaperlessCheckStub = me.lookupReference('isPaperlessCheckStubCb').getValue() ? 1 : 0;
