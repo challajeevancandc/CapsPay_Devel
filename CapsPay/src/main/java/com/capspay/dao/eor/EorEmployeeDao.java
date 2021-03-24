@@ -193,4 +193,6 @@ public interface EorEmployeeDao {
 	void deleteEorEmployeeClient(Integer eorEmployeeClientId, Integer updateUser);
 	
 	List<String> checkClientEmployeeAlternateIDExists(Integer clientEmployeeAlternateID, Integer clientId, String SSCN);
+	
+	String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber);
 }

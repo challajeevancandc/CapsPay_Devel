@@ -4894,17 +4894,54 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		formFieldValues.expiryDate = me.lookupReference('expiryDateMinorTrustFund').getValue();
 		formFieldValues.minimumContract = me.lookupReference('minimumContractMTF').getValue();
 		formFieldValues.userId = Helper.getLoginData().userId;
-		if (me.currentForm.isValid() && me.isMinorTrustFundValidate()) {
+		if (me.currentForm.isValid() && me.isMinorTrustFundValidate() && me.isMTFBankDetailsValid(formFieldValues)) {
 			// update the record
 			if (formFieldValues.eorEmployeeMinorTrustFundId != null && formFieldValues.eorEmployeeMinorTrustFundId != '') {
-				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
 				if (me.checkDuplicateMTF(formFieldValues)) {
-					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
+					me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
 			}
 			me.lookupReference('deleteEorEmployeeMinorTrustFund').setDisabled(true);
 		}
+	},
+	
+	checkMTFBankAccountExistOrNot : function(currentGrid, currentForm, formFieldValues, isUpdate) {
+		var me = this;
+		var paramsObject = {
+			eorEmployeeMinorTrustFundId : formFieldValues.eorEmployeeMinorTrustFundId,
+			bankAccount : formFieldValues.bankAccount,
+			sscnNumber         : me.lookupReference('txtEmployeeDataSSN').getValue()
+		}		
+		Ext.Ajax.request({
+			url : 'eorEmployeeController/checkMinorTrustFundBankAccountExistOrNot',
+			timeout : 360000,
+			method : 'GET',
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var result = response.responseText;
+					Ext.MessageBox.hide();
+					if (!Ext.isEmpty(result)) {
+						Helper.showMessage('Minor Trust Fund Error', result, null, Ext.MessageBox.INFO);
+						return false;
+					} else {
+						me.saveFormDetails(currentGrid, currentForm, formFieldValues, isUpdate);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				}
+			},
+			failure : function(response) {
+				Ext.MessageBox.hide();
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
 	},
 
 	onClearEorEmployeeMinorTrustFundBtnClick : function() {
@@ -4969,6 +5006,81 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		}
 		return true;
+	},
+	
+	isMTFBankDetailsValid : function(formFieldValues) {
+		var me = this;
+		var bankNameMTF = me.lookupReference('bankNameMTF').getValue();
+		var bankRouteMTF = me.lookupReference('bankRouteMTF').getValue();
+		var bankAccountMTF = me.lookupReference('bankAccountMTF').getValue();
+		var bankAddressMTF = me.lookupReference('bankAddressMTF').getValue();
+		var bankcityMTF = me.lookupReference('bankcityMTF').getValue();
+		var bankStateMTF = me.lookupReference('bankStateMTF').getValue();
+		var zipMTF = me.lookupReference('zipMTF').getValue();
+		
+		if (!Ext.isEmpty(bankNameMTF) && !Ext.isEmpty(bankRouteMTF) && !Ext.isEmpty(bankAccountMTF)) {
+			if (!me.isMTFBankRouteValid()) {
+				return false;
+			}
+			if (me.checkMTFDuplicateBankDetails(formFieldValues)) {
+				Helper.showMessage('Minor Trust Fund Alert', "An existing Minor Trust Fund with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated.<br/>Please use a different Bank Account.", null, Ext.MessageBox.INFO);
+				me.lookupReference('bankNameMTF').focus();
+				return false;
+			}
+		} else if (!Ext.isEmpty(bankNameMTF) || !Ext.isEmpty(bankRouteMTF) || !Ext.isEmpty(bankAccountMTF)){
+			Helper.showMessage('Minor Trust Fund Error', "Please enter Bank Name, Route and Account number.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		
+		
+		if (!Ext.isEmpty(bankAddressMTF) && !Ext.isEmpty(bankcityMTF) && !Ext.isEmpty(bankStateMTF) && !Ext.isEmpty(zipMTF)) {
+			if (zipMTF.toString().trim().length < 5) {
+				Helper.showMessage('Minor Trust Fund Error', "Zip code should be at least of 5 digits", null, Ext.MessageBox.INFO);
+				me.lookupReference('zipMTF').focus();
+				return false;
+			}
+		} else if (!Ext.isEmpty(bankAddressMTF) || !Ext.isEmpty(bankcityMTF) || !Ext.isEmpty(bankStateMTF) || !Ext.isEmpty(zipMTF)) {
+			Helper.showMessage('Minor Trust Fund Error', "Please enter Bank Address, City, State and Zip Code.", null, Ext.MessageBox.INFO);
+			return false;
+		}
+		return true;
+	},
+	
+	isMTFBankRouteValid : function() {
+		var me = this;
+		var bankRouteMTF = me.lookupReference('bankRouteMTF');
+		var strBankRoute = bankRouteMTF.getValue();
+		
+		if (!Ext.isEmpty(strBankRoute)) {
+			if (strBankRoute.startsWith("4") || strBankRoute.startsWith("5") || strBankRoute.startsWith("9")) {
+				Helper.showMessage('Minor Trust Fund Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
+				bankRouteMTF.focus();
+				return false;
+			}
+			var bankRouting2Digit = parseInt(strBankRoute.substring(0, 2));
+	
+			var bankRouteCheckSum = 3 * (parseInt("" + strBankRoute.charAt(0)) + parseInt("" + strBankRoute.charAt(3)) + parseInt("" + strBankRoute.charAt(6))) + 7 * (parseInt("" + strBankRoute.charAt(1)) + parseInt("" + strBankRoute.charAt(4)) + parseInt("" + strBankRoute.charAt(7)))
+					+ ((parseInt("" + strBankRoute.charAt(2)) + parseInt("" + strBankRoute.charAt(5)) + parseInt("" + strBankRoute.charAt(8))));
+	
+			if (bankRouteCheckSum % 10 != 0 || !((bankRouting2Digit >= 0 && bankRouting2Digit <= 12) || (bankRouting2Digit >= 21 && bankRouting2Digit <= 32) || (bankRouting2Digit >= 61 && bankRouting2Digit <= 72) || bankRouting2Digit == 80)) {
+				Helper.showMessage('Minor Trust Fund Alert', "Invalid bank routing number. Please verify.", null, Ext.MessageBox.INFO);
+				bankRouteMTF.focus();
+				return false;
+			}
+		}
+		return true;
+	},
+	checkMTFDuplicateBankDetails : function(formFieldValues) {
+		var me = this;
+		var gridListStore = me.lookupReference('eorEmployeeMinorTrustFundGrid').getStore();
+		var recordCount = gridListStore.getCount();
+		for (var i = 0; i < recordCount; i++ ) {
+			var record = gridListStore.getAt(i);
+			if ((formFieldValues.eorEmployeeMinorTrustFundId != record.get('eorEmployeeMinorTrustFundId')) && (formFieldValues.bankName == record.get('bankName')) && (formFieldValues.bankRoute == record.get('bankRoute')) && (formFieldValues.bankAccount == record.get('bankAccount'))) {
+				return true;
+			}
+		}
+		return false;
 	},
 
 	// To get note list in Trust Fund tab

@@ -110,4 +110,6 @@ public interface EorEmployeeService {
 	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception;
 	
 	String saveEorEmployeeAlternateClientData(EorEmployeeAlternateClientDto eorEmployeeAlternateClientDto) throws Exception;
+	
+	String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber) throws Exception;
 }

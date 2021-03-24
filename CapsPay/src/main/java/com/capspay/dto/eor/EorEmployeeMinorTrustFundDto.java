@@ -43,7 +43,16 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 	private String vendor2Country;
 	private String outStandingCredit;
 	private String userId;
-
+	
+	private String bankName;
+	private String bankRoute;
+	private String bankAccount;
+	private String bankAddress;
+	private String bankCity;
+	private String bankState;
+	private String zip;
+	private String preferredPaymentMethod;
+	
 	public Integer getEorEmployeeMinorTrustFundId() {
 		return eorEmployeeMinorTrustFundId;
 	}
@@ -299,6 +308,70 @@ public class EorEmployeeMinorTrustFundDto implements Serializable {
 
 	public void setUserId(String userId) {
 		this.userId = userId;
+	}
+
+	public String getBankName() {
+		return bankName;
+	}
+
+	public void setBankName(String bankName) {
+		this.bankName = bankName;
+	}
+
+	public String getBankRoute() {
+		return bankRoute;
+	}
+
+	public void setBankRoute(String bankRoute) {
+		this.bankRoute = bankRoute;
+	}
+
+	public String getBankAccount() {
+		return bankAccount;
+	}
+
+	public void setBankAccount(String bankAccount) {
+		this.bankAccount = bankAccount;
+	}
+
+	public String getBankAddress() {
+		return bankAddress;
+	}
+
+	public void setBankAddress(String bankAddress) {
+		this.bankAddress = bankAddress;
+	}
+
+	public String getBankCity() {
+		return bankCity;
+	}
+
+	public void setBankCity(String bankCity) {
+		this.bankCity = bankCity;
+	}
+
+	public String getBankState() {
+		return bankState;
+	}
+
+	public void setBankState(String bankState) {
+		this.bankState = bankState;
+	}
+
+	public String getZip() {
+		return zip;
+	}
+
+	public void setZip(String zip) {
+		this.zip = zip;
+	}
+
+	public String getPreferredPaymentMethod() {
+		return preferredPaymentMethod;
+	}
+
+	public void setPreferredPaymentMethod(String preferredPaymentMethod) {
+		this.preferredPaymentMethod = preferredPaymentMethod;
 	}
 
 }

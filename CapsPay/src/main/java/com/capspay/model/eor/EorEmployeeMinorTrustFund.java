@@ -66,6 +66,30 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 	
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Bank_Name")
+	private String bankName;
+	
+	@Column(name = "Bank_Route")
+	private String bankRoute;
+	
+	@Column(name = "Bank_Account")
+	private String bankAccount;
+	
+	@Column(name = "Bank_Address")
+	private String bankAddress;
+	
+	@Column(name = "Bank_City")
+	private String bankCity;
+	
+	@Column(name = "Bank_State")
+	private String bankState;
+	
+	@Column(name = "Zip")
+	private String zip;
+	
+	@Column(name = "Preferred_Payment_Method")
+	private String preferredPaymentMethod;
 
 	public Integer getEorEmployeeMinorTrustFundId() {
 		return eorEmployeeMinorTrustFundId;
@@ -193,6 +217,70 @@ public class EorEmployeeMinorTrustFund implements Serializable {
 
 	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
+	}
+
+	public String getBankName() {
+		return bankName;
+	}
+
+	public void setBankName(String bankName) {
+		this.bankName = bankName;
+	}
+
+	public String getBankRoute() {
+		return bankRoute;
+	}
+
+	public void setBankRoute(String bankRoute) {
+		this.bankRoute = bankRoute;
+	}
+
+	public String getBankAccount() {
+		return bankAccount;
+	}
+
+	public void setBankAccount(String bankAccount) {
+		this.bankAccount = bankAccount;
+	}
+
+	public String getBankAddress() {
+		return bankAddress;
+	}
+
+	public void setBankAddress(String bankAddress) {
+		this.bankAddress = bankAddress;
+	}
+
+	public String getBankCity() {
+		return bankCity;
+	}
+
+	public void setBankCity(String bankCity) {
+		this.bankCity = bankCity;
+	}
+
+	public String getBankState() {
+		return bankState;
+	}
+
+	public void setBankState(String bankState) {
+		this.bankState = bankState;
+	}
+
+	public String getZip() {
+		return zip;
+	}
+
+	public void setZip(String zip) {
+		this.zip = zip;
+	}
+
+	public String getPreferredPaymentMethod() {
+		return preferredPaymentMethod;
+	}
+
+	public void setPreferredPaymentMethod(String preferredPaymentMethod) {
+		this.preferredPaymentMethod = preferredPaymentMethod;
 	}
 
 }

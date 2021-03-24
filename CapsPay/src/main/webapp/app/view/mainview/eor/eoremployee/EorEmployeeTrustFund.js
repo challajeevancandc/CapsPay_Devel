@@ -148,7 +148,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						pack : 'start'
 					},
 					defaults : {
-						labelWidth : 120,
+						labelWidth : 110,
 						labelSeparator : ''
 					},
 					items : [{
@@ -201,86 +201,20 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						fieldLabel : 'Account',
 						width : 300,
 						name : 'accountNumber'
-					}]
-				}, {
-					xtype : 'fieldcontainer',
-					margin : '0 0 0 60',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 120,
-						labelSeparator : ''
-					},
-					items : [{
-						xtype : 'checkbox',
-						fieldLabel : 'Active',
-						inputValue : 1,
-						uncheckedValue : 0,
-						checked : true,
-						margin : '0 0 0 10',
-						name : 'isActive'
 					}, {
-						xtype : 'customnumberfield',
-						fieldLabel : 'Withhold %',
-						width : 250,
-						margin : '0 0 0 10',
-						reference : 'withholdPercentMTF',
-						name : 'withholdPercent'
-					}, {
-						xtype : 'displayfield',
-						fieldLabel : 'Minimum Contract if any',
-						width : 300,
-						margin : '0 0 0 10',
-						reference : 'minimumContractMTF',
-						name : 'minimumContract'
-					}]
-				}, {
-					xtype : 'fieldcontainer',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 150,
-						labelSeparator : ''
-					},
-					items : [{
-						xtype : 'displayfield',
-						fieldLabel : 'Outstanding Credit',
-						width : 300,
-						margin : '0 0 0 10',
-						value : '$0',
-						name : 'outstandingCredit'
-					}]
-				}]
-			}, {
-				xtype : 'fieldcontainer',
-				layout : {
-					type : 'column',
-					pack : 'start'
-				},
-				items : [{
-					xtype : 'fieldcontainer',
-					layout : {
-						type : 'vbox',
-						pack : 'start'
-					},
-					defaults : {
-						labelWidth : 120,
-						labelSeparator : ''
-					},
-					items : [{
 						xtype : 'fieldcontainer',
+						margin : '10 0 0 0',
 						layout : {
 							type : 'hbox',
 							pack : 'start'
 						},
+						defaults : {
+							labelSeparator : ''
+						},
 						items : [{
 							xtype : 'customtextfield',
 							fieldLabel : 'Vendor Id',
-							labelWidth : 130,
+							labelWidth : 110,
 							width : 220,
 							hidden : true,
 							reference : 'vendorIdMTF',
@@ -288,7 +222,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						}, {
 							xtype : 'textfield',
 							fieldLabel : 'Vendor Number',
-							labelWidth : 120,
+							labelWidth : 110,
 							hideTrigger : true,
 							width : 200,
 							reference : 'vendorNumberMTF',
@@ -308,19 +242,43 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor Name',
-						labelWidth : 120,
+						margin : '10 0 0 0',
+						labelWidth : 110,
 						width : 220,
 						reference : 'vendorNameMTF',
 						name : 'vendorName'
 					}]
 				}, {
 					xtype : 'fieldcontainer',
-					margin : '0 0 0 145',
+					margin : '0 0 0 20',
 					layout : {
 						type : 'vbox',
 						pack : 'start'
 					},
+					defaults : {
+						labelWidth : 120,
+						labelSeparator : ''
+					},
 					items : [{
+						xtype : 'checkbox',
+						fieldLabel : 'Active',
+						inputValue : 1,
+						uncheckedValue : 0,
+						checked : true,
+						name : 'isActive'
+					}, {
+						xtype : 'customnumberfield',
+						fieldLabel : 'Withhold %',
+						width : 250,
+						reference : 'withholdPercentMTF',
+						name : 'withholdPercent'
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Minimum Contract if any',
+						width : 280,
+						reference : 'minimumContractMTF',
+						name : 'minimumContract'
+					}, {
 						xtype : 'fieldcontainer',
 						layout : {
 							type : 'hbox',
@@ -361,16 +319,124 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						xtype : 'displayfield',
 						fieldLabel : 'Vendor2 Name',
 						labelWidth : 120,
-						width : 350,
+						width : 230,
 						reference : 'vendor2NameMTF',
 						name : 'vendor2Name'
+					}]
+				}, {
+					xtype : 'fieldcontainer',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 110,
+						labelSeparator : ''
+					},
+					items : [{
+						xtype : 'displayfield',
+						fieldLabel : 'Outstanding Credit',
+						width : 300,
+						value : '$0',
+						name : 'outstandingCredit'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Bank Name',
+						width : 300,
+						maxLength : 45,
+						reference : 'bankNameMTF',
+						name : 'bankName'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Bank Address',
+						width : 300,
+						maxLength : 50,
+						reference : 'bankAddressMTF',
+						name : 'bankAddress'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Bank City',
+						width : 300,
+						maxLength : 50,
+						reference : 'bankcityMTF',
+						name : 'bankCity'
+					}, {
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'Bank State',
+						valueField : 'state',
+						displayField : 'state',
+						queryMode : 'local',
+						tpl : Ext.create('Ext.XTemplate', '<tpl for=".">', '<div class="x-boundlist-item">', '{state} - {name}', '</div>', '</tpl>'),
+						width : 200,
+						bind : {
+							store : '{stateComboTrustFundList}'
+						},
+						listConfig : {
+							minWidth : 200
+						},
+						reference : 'bankStateMTF',
+						name : 'bankState'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Zip',
+						width : 230,
+						maxLength : 10,
+						reference : 'zipMTF',
+						name : 'zip'
+					}]
+				}, {
+					xtype : 'fieldcontainer',
+					margin : '0 0 0 10',
+					layout : {
+						type : 'vbox',
+						pack : 'start'
+					},
+					defaults : {
+						labelWidth : 110,
+						labelSeparator : ''
+					},
+					items : [{
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden'
+					}, {
+						xtype : 'customtextfield',
+						fieldLabel : 'Bank Route',
+						width : 250,
+						maxLength : 9,
+						minLength : 8,
+						reference : 'bankRouteMTF',
+						name : 'bankRoute',
+						maskType : 'allowNumeric',
+						maskRe : /[0-9]/
+					}, {
+						xtype : 'textfield',
+						fieldLabel : 'Bank Account',
+						width : 250,
+						maxLength : 17,
+						name : 'bankAccount',
+						reference : 'bankAccountMTF',
+						maskRe: /^-?[0-9- ]\d*(\.\d+)?$/
+					}, {
+						xtype: 'radiogroup',
+				        fieldLabel: 'Preferred Payment Method',
+				        reference : 'preferredPaymentMethod',
+						width : 250,
+				        items: [
+				            { boxLabel: 'Check',  name: 'preferredPaymentMethod', inputValue: 'Check', checked: true },
+				            { boxLabel: 'EFT', name: 'preferredPaymentMethod', inputValue: 'EFT' }
+				        ]
+					}, {
+						xtype : 'displayfield',
+						fieldLabel : 'Blank',
+						labelStyle : 'visibility:hidden'
 					}]
 				}]
 			}, {
 				xtype : 'container',
 				layout : 'hbox',
 				padding : '5 5 0 0',
-				// anchor : '80%',
 				items : [{
 					xtype : 'displayfield',
 					fieldLabel : 'Updated Userid',
@@ -389,7 +455,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			reference : 'eorEmployeeMinorTrustFundNoteGrid',
 			modelName : 'CapsPay.model.common.Notes',
 			margin : '10 5 0 5',
-			// width : '85%',
 			height : 100,
 			border : true,
 			autoScroll : true,
@@ -402,12 +467,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 			}, {
 				text : 'By',
 				dataIndex : 'userId',
-				// flex : 1,
 				minWidth : 120
 			}, {
 				text : 'Date',
 				dataIndex : 'updateDatetime',
-				// flex : 1,
 				minWidth : 120
 			}],
 			bind : {

@@ -347,6 +347,19 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		logger.info("EorEmployeeDaoImpl -> getMinorTrustComboList");
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getMinorTrustComboList");
     }
+    
+    @Override
+	public String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber) {
+		logger.info("EorEmployeeDaoImpl -> checkMinorTrustFundBankAccountExistOrNot");
+		if (eorEmployeeMinorTrustFundId == null ||  eorEmployeeMinorTrustFundId <= 0) {
+			eorEmployeeMinorTrustFundId = 0;
+		}
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeMinorTrustFundId", eorEmployeeMinorTrustFundId);
+		params.put("bankAccount", bankAccount);
+		params.put("ssn", sscnNumber);
+	    return sessionTemplate.selectOne("eorEmployeeSqlMap.checkMinorTrustFundBankAccountExistOrNot", params);
+	}
 
     @Override
     public List<EorEmployeeCorporationDto> getEorEmployeeCorporationById(Integer eorEmployeeCorporationId) {

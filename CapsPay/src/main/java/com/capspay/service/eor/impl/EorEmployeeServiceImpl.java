@@ -1957,4 +1957,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		message = "Alternate Employee Id is saved successfully";
 		return message;
 	}
+	
+	@Override
+	public String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> checkMinorTrustFundBankAccountExistOrNot");
+		try {
+			String sscn = eorEmployeeDao.checkMinorTrustFundBankAccountExistOrNot(eorEmployeeMinorTrustFundId, bankAccount, sscnNumber);
+			if (!StringUtils.isEmpty(sscn)) {
+				return "Bank Account is already used with another SSN " + sscn ;
+			}
+			return null;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
 }
