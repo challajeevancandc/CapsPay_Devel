@@ -339,6 +339,20 @@ public class EorEmployeeController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+    
+    @RequestMapping(value = "/eorEmployeeController/checkMinorTrustFundBankAccountExistOrNot", method = RequestMethod.GET)
+    @ResponseBody
+	public String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber) throws Exception {
+		logger.info("EorEmployeeController -> checkMinorTrustFundBankAccountExistOrNot");
+		try {
+			bankAccount = escapeHtml(bankAccount);
+			sscnNumber = escapeHtml(sscnNumber);
+			String ssn = eorEmployeeService.checkMinorTrustFundBankAccountExistOrNot(eorEmployeeMinorTrustFundId, bankAccount, sscnNumber);
+			return ssn;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCorporationById", method = RequestMethod.GET)
     @ResponseBody

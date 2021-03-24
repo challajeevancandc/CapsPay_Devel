@@ -565,6 +565,14 @@
 		          COALESCE(pv2.zip, '') AS vendor2Zip,
 		          COALESCE(pv2.country, '') AS vendor2Country,
 		          t3.user_id AS userId,
+		          t1.bank_name AS bankName,
+				  t1.bank_route AS bankRoute,
+				  t1.bank_account AS bankAccount,
+				  t1.bank_address AS bankAddress,
+				  t1.bank_city AS bankCity,
+				  t1.bank_state AS bankState,
+				  t1.zip AS zip,
+				  t1.preferred_payment_method AS preferredPaymentMethod,
 		          COALESCE((SELECT     SUM(eemtfc.amount)
 		                    FROM       CapsPay.eo_eor_employee_minor_trust_fund_credit eemtfc
 		                    INNER JOIN CapsPay.pr_invoice_group igp ON eemtfc.invoice_group_id = igp.invoice_group_id
@@ -577,7 +585,7 @@
 		LEFT JOIN CapsPay.pr_vendor pv2 ON pv2.pr_vendor_id = t1.pr_vendor2_id
 		LEFT JOIN CapsPay.sys_security_user t3 ON t3.security_user_id = t1.updated_by
 		WHERE     t1.is_deleted = 0
-		          AND t1.eor_employee_id = #{eorEmployeeId}           
+		          AND t1.eor_employee_id = #{eorEmployeeId}
     </select>
     
     <select id="getMinorTrustComboList" resultType="com.capspay.dto.eor.MinorTrustFundComboDto">
@@ -1072,4 +1080,17 @@
 		       AND empcl.Client_Employee_Alternate_Id = #{clientEmployeeAlternateID}
 		       AND empcl.Client_Id = #{clientId};
     </select>
+    
+    <select id="checkMinorTrustFundBankAccountExistOrNot" parameterType="java.util.Map" resultType="java.lang.String">
+  		SELECT     MAX(emp_mastr.ssn)
+		FROM       Capspay.Eo_Eor_Employee emp
+		INNER JOIN Capspay.Eo_Eor_Employee_Master emp_mastr ON emp_mastr.eor_employee_master_id = emp.eor_employee_master_id
+		                                                       AND emp_mastr.is_deleted = 0
+		LEFT JOIN  Capspay.Eo_Eor_Employee_Minor_Trust_Fund emp_mtf ON emp_mtf.eor_employee_id = emp.eor_employee_id
+		                                                      AND emp_mtf.is_deleted = 0
+		WHERE      emp_mtf.bank_account = #{bankAccount}
+		           AND emp_mtf.Eor_Employee_Minor_Trust_Fund_Id != #{eorEmployeeMinorTrustFundId}
+		           AND emp_mtf.is_deleted = 0
+		           AND emp_mastr.ssn != #{ssn}
+  	</select>
 </mapper>

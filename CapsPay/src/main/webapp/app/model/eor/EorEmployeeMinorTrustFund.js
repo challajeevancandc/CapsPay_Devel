@@ -109,5 +109,29 @@ Ext.define('CapsPay.model.eor.EorEmployeeMinorTrustFund', {
 	}, {
 		name : 'userId',
 		type : 'string'
+	}, {
+		name : 'bankName',
+		type : 'string'
+	}, {
+		name : 'bankRoute',
+		type : 'string'
+	}, {
+		name : 'bankAccount',
+		type : 'string'
+	}, {
+		name : 'preferredPaymentMethod',
+		type : 'string'
+	}, {
+		name : 'bankAddress',
+		type : 'string'
+	}, {
+		name : 'bankCity',
+		type : 'string'
+	}, {
+		name : 'bankState',
+		type : 'string'
+	}, {
+		name : 'zip',
+		type : 'string'
 	}]
 });
