@@ -655,6 +655,7 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("Inside  downloadFileInDisk ");
 		String isPreInvoiceStr = request.getHeader("isPreInvoice");
 		String userId = request.getHeader("userId");
+		userId = escapeHtml(userId);
 		Boolean isPreinvoice = false;
 		if(isPreInvoiceStr != null && !isPreInvoiceStr.isEmpty()) {
 			isPreinvoice = Boolean.parseBoolean(isPreInvoiceStr);

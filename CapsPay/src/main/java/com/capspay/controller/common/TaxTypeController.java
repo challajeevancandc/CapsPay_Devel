@@ -52,6 +52,7 @@ public class TaxTypeController extends ErrorHandlingController {
 		try {
 			paramType = escapeHtml(paramType);
 			state = escapeHtml(state);
+			paramValue = escapeHtml(paramValue);
 			taxTypeSearchList = taxTypeService.getTaxTypeSearchList(paramType,
 					paramValue, isFederal, isEmployer, state, isState, isLocal,
 					excludeBilling, excludeEor);
