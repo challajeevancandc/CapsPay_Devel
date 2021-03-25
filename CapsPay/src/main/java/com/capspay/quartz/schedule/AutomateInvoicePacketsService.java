@@ -149,6 +149,7 @@ public class AutomateInvoicePacketsService {
 			if ((prodJobServer != null && prodJobServer.equals("Y")) && sftpChannel != null && session != null & session.isConnected()) {
 				CommonUtil.closeSSHConnection(session, sftpChannel);
 			}
+			sshPassword = null;
 			
 			logger.info("FMS Invoice Schedule Ended  at "+new Date()+" interval: "+interval);
 			if (errorMessagesList.length() > 0) {
@@ -175,6 +176,7 @@ public class AutomateInvoicePacketsService {
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			sshPassword = null;
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
