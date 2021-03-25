@@ -80,6 +80,9 @@ public class ClientController extends ErrorHandlingController {
 				throw new Exception("You can not delete this client, because it is having child clients");
 			}
 		}
+		if(clientDto.getPayPeriodStartDate() == null || clientDto.getPayPeriodStartDate().isEmpty()) {
+			clientDto.setPayPeriodStartDate(null);
+		}
 		return this.clientService.saveOrUpdateClient(clientDto);
 	}
 	
