@@ -30,7 +30,7 @@
 	<field name="pay_date" class="java.util.Date"/>
 	<field name="work_state1" class="java.lang.String"/>
 	<field name="city1" class="java.lang.String"/>
-	<field name="hours1" class="java.math.BigDecimal"/>
+	<field name="hours1" class="java.lang.Integer"/>
 	<field name="accrued_hours1" class="java.math.BigDecimal"/>
 	<field name="work_state2" class="java.lang.String"/>
 	<field name="city2" class="java.lang.String"/>
@@ -40,6 +40,7 @@
 	<field name="isShowLastPPBalance2" class="java.lang.Boolean"/>
 	<field name="total_accrued_hours1" class="java.math.BigDecimal"/>
 	<field name="total_accrued_hours2" class="java.math.BigDecimal"/>
+	<field name="is_covid_sick_time" class="java.lang.Boolean"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -212,7 +213,7 @@
 			</textField>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check} && !$F{is_covid_sick_time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="856c06fb-1896-497f-84b3-bd9792f9fa63" x="0" y="1" width="176" height="9"/>
 				<textElement>
@@ -229,7 +230,7 @@
 			</textField>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check} && !$F{is_covid_sick_time}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="ad2f1d25-8d77-4952-acb2-02a9d948ef78" x="0" y="0" width="74" height="10">
 					<printWhenExpression><![CDATA[$F{work_state1} != null]]></printWhenExpression>
@@ -268,7 +269,7 @@
 			</textField>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && !$P{pis_reissue_prior_year_check} && !$F{is_covid_sick_time}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="cbd7c080-b2ad-4a8a-a98b-3023a0750e36" x="0" y="0" width="74" height="10">
 					<printWhenExpression><![CDATA[$F{work_state1} != null]]></printWhenExpression>
@@ -307,7 +308,7 @@
 			</textField>
 		</band>
 		<band height="10">
-			<printWhenExpression><![CDATA[$F{is_accrual}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{is_covid_sick_time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="991e62d7-5cc3-4ebd-98f9-b5d6af82fec6" x="0" y="0" width="176" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
@@ -325,6 +326,18 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{accrued_hours2} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours2}+ " Hours" : ""]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10">
+			<printWhenExpression><![CDATA[$F{is_covid_sick_time}]]></printWhenExpression>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="a0c8caa1-6f41-456e-bb32-87cbf92f72b4" x="0" y="0" width="569" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{hours1} != null && $F{hours1} < 80  ? "CA Covid Sick Time available balance variable "+ $F{hours1}+ " Hours":
+$F{hours1} != null && $F{hours1} >= 80  ? "CA Covid Sick Time available balance  "+ $F{hours1}+ " Hours"
+:""]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
