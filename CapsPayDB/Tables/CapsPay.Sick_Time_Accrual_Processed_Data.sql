@@ -22,6 +22,7 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data]
 [tmp_id] [int] NULL,
 All_Years_Worked_Hours DECIMAL(18,6),
 First_Worked_Date DATE NULL,
+[Am_Customer_Num] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 Is_Covid_Sick_Time INT NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_Data_Is_Covid_Sick_Time] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
