@@ -274,7 +274,8 @@ AS
            taken_hours         DECIMAL(8, 2),
 		   total_accrued_hours DECIMAL(8, 2),
            rule_id             INT,
-		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -417,6 +418,7 @@ AS
       FROM   #taccrual2
       Where work_state='WA'
       and ISNULL(city,'')!='SEATTLE'
+	  AND ISNULL(Is_Covid_Sick_Time,0)=0
       ORDER  BY
         work_state,
 		city

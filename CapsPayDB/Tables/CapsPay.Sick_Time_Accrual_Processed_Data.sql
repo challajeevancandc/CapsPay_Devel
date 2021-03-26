@@ -21,7 +21,8 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data]
 [processed_week_number] [int] NULL,
 [tmp_id] [int] NULL,
 All_Years_Worked_Hours DECIMAL(18,6),
-First_Worked_Date DATE NULL
+First_Worked_Date DATE NULL,
+Is_Covid_Sick_Time INT NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_Data_Is_Covid_Sick_Time] DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Processed_Data] PRIMARY KEY CLUSTERED  ([Employee_Accrual_Id]) ON [PRIMARY]
