@@ -4228,7 +4228,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var me = this;
 		// Showing the progress bar
 //		me.showProgressWindow('Saving, please wait...', 'Saving...');
-		
+		if(eorEmployeeDirectDepositDto.length > 0){
+			for(var i = 0; i < eorEmployeeDirectDepositDto.length; i++){
+				delete eorEmployeeDirectDepositDto[i].lastName;
+			}
+		}
 		Ext.Ajax.setTimeout(6000000);
 		Ext.Ajax.request({
 			url : currentForm.url,
