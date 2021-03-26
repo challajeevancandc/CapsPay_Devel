@@ -862,7 +862,8 @@ AS
         work_start_date,
         is_hide_rate,
         sort_order,
-        work_state1;
+        work_state1,
+		Is_Covid_Sick_Time;
 
       SET @V_Check_Page = (CASE
                              WHEN @P_Check_Page IS NULL
