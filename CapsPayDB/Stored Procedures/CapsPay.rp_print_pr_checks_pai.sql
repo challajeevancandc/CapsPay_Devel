@@ -2944,7 +2944,8 @@ AS
 		   isShowLastPPBalance1 BIT DEFAULT ((0)),
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
 		   isShowLastPPBalance3 BIT DEFAULT ((0)),
-           paysheetid               INT
+           paysheetid               INT,
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         );
 
       IF (@P_Is_Features_Checks = 0)
@@ -2992,7 +2993,8 @@ AS
 									 accrued_hours3,
 									 isShowLastPPBalance1,
 									 isShowLastPPBalance2,
-									 isShowLastPPBalance3
+									 isShowLastPPBalance3,
+									 Is_Covid_Sick_Time
 									 )
                         EXEC CapsPay.rp_print_pr_checks_earnings
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint

@@ -260,7 +260,8 @@ AS
         taken_hours DECIMAL(8, 2),
 		total_accrued_hours DECIMAL(8, 2),
         rule_id INT,
-		Is_Show_Last_Pay_Period_Balance BIT DEFAULT ((0))
+		Is_Show_Last_Pay_Period_Balance BIT DEFAULT ((0)),
+		Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
     );
 
       -- We need this here because when running report, crystal does a database verify
@@ -430,6 +431,7 @@ EXEC CapsPay.usp_checkstub_sick_balance @P_Pay_Sheet_Id;
       FROM   #taccrual2
 	  WHERE work_state='WA'
 	  AND city='SEATTLE'
+	  AND ISNULL(Is_Covid_Sick_Time,0)=0
       ORDER  BY
         work_state
 

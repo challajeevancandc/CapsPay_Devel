@@ -329,7 +329,8 @@ AS
 		   accrued_hours	   DECIMAL(8,2),
 		   taken_hours	   DECIMAL(8,2),
            row_num             INT,
-		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         )
 
       CREATE TABLE #taccrual2
@@ -342,7 +343,8 @@ AS
 		   taken_hours	   DECIMAL(8,2),
 		   total_accrued_hours DECIMAL(8, 2),
            rule_id             INT,
-		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         )
 
       CREATE TABLE #tWorkingercons
@@ -384,7 +386,8 @@ AS
 		   accrued_hours3       DECIMAL(8,2),
 		   Is_Show_Last_Pay_Period_Balance1 BIT NULL DEFAULT ((0)),
 		   Is_Show_Last_Pay_Period_Balance2 BIT NULL DEFAULT ((0)),
-		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         );
 
       CREATE INDEX Ix_tworkingcons
@@ -632,14 +635,16 @@ AS
                    hours,
 				   accrued_hours,
 				   taken_hours,
-				   Is_Show_Last_Pay_Period_Balance)
+				   Is_Show_Last_Pay_Period_Balance,
+				   Is_Covid_Sick_Time)
       SELECT employee_accrual_id,
              work_state,
              city,
              hours,
 			 accrued_hours,
 			 taken_hours,
-			 Is_Show_Last_Pay_Period_Balance
+			 Is_Show_Last_Pay_Period_Balance,
+			 Is_Covid_Sick_Time
       FROM   #taccrual2
 		WHERE work_state = 'CA'
 		AND isnull(city, '') = ''
@@ -695,13 +700,49 @@ AS
       FROM            #taccrual a1
       LEFT OUTER JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
                                       AND A1.row_num = A2.row_num - 1
+									  AND ISNULL(a2.Is_Covid_Sick_Time,0)=0
       LEFT OUTER JOIN #taccrual a3 ON A1.table_id = A3.table_id - 2
                                       AND A1.row_num = A3.row_num - 2
-      --LEFT OUTER JOIN #taccrual a4 ON A1.table_id = A4.table_id - 3
-      --                                AND A1.row_num = A4.row_num - 3
-      --LEFT OUTER JOIN #taccrual a5 ON A1.table_id = A5.table_id - 4
-      --                                AND A1.row_num = A5.row_num - 4
-      WHERE           A1.row_num = 1;
+									  AND ISNULL(a3.Is_Covid_Sick_Time,0)=0
+      WHERE           A1.row_num = 1 AND ISNULL(a1.Is_Covid_Sick_Time,0)=0;
+
+      INSERT INTO #tWorkingercons
+                  (is_accrual,
+                   work_state1,
+                   city1,
+                   hours1,
+				   accrued_hours1,
+                   Is_Show_Last_Pay_Period_Balance1,
+				   work_state2,
+                   city2,
+                   hours2,
+				   accrued_hours2,
+				   Is_Show_Last_Pay_Period_Balance2,
+                   work_state3,
+                   city3,
+                   hours3,
+				   accrued_hours3,
+				   Is_Show_Last_Pay_Period_Balance3,
+				   Is_Covid_Sick_Time)
+      SELECT          1,
+                      A1.work_state,
+                      A1.city,
+                      A1.hours,
+					  a1.accrued_hours,
+                      a1.Is_Show_Last_Pay_Period_Balance,
+					  '' AS work_state,
+                      '' AS city,
+                      0 AS hours,
+					  0 AS accrued_hours,
+                      0 AS Is_Show_Last_Pay_Period_Balance,
+					  '' AS work_state,
+                      '' AS city,
+                      0 AS hours,
+					  0 AS accrued_hours,
+					  0 AS Is_Show_Last_Pay_Period_Balance,
+					  a1.Is_Covid_Sick_Time
+      FROM            #taccrual a1
+      WHERE           ISNULL(a1.Is_Covid_Sick_Time,0)=1;
 
       CREATE TABLE #tresultser
         (
@@ -735,7 +776,8 @@ AS
 		   accrued_hours3       DECIMAL(8,2),
 		   isShowLastPPBalance1 BIT DEFAULT ((0)),
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
-		   isShowLastPPBalance3 BIT DEFAULT ((0))
+		   isShowLastPPBalance3 BIT DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         );
 
       INSERT INTO #tresultser
@@ -768,7 +810,8 @@ AS
 			 accrued_hours3,
 			 Is_Show_Last_Pay_Period_Balance1,
 			 Is_Show_Last_Pay_Period_Balance2,
-			 Is_Show_Last_Pay_Period_Balance3
+			 Is_Show_Last_Pay_Period_Balance3,
+			 Is_Covid_Sick_Time
       FROM   #tWorkingercons
       WHERE  is_accrual = 0
               OR (is_accrual = 1
@@ -798,7 +841,8 @@ AS
 			 accrued_hours3,
 			 Is_Show_Last_Pay_Period_Balance1,
 			 Is_Show_Last_Pay_Period_Balance2,
-			 Is_Show_Last_Pay_Period_Balance3
+			 Is_Show_Last_Pay_Period_Balance3,
+			 Is_Covid_Sick_Time
       ORDER  BY
         is_accrual,
         work_start_date,

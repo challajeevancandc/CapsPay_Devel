@@ -245,7 +245,8 @@ AS
 		   accrued_hours2       DECIMAL(8,2),
 		   total_accrued_hours2      DECIMAL(8,2),
 		   Is_Show_Last_Pay_Period_Balance1 BIT NULL DEFAULT ((0)),
-		   Is_Show_Last_Pay_Period_Balance2 BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance2 BIT NULL DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         )
 
       CREATE TABLE #taccrual
@@ -259,7 +260,8 @@ AS
 		   taken_hours		   DECIMAL(8, 2),
 		   total_accrued_hours      DECIMAL(8,2),
            row_num             INT,
-		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         )
 
       CREATE TABLE #taccrual2
@@ -272,7 +274,8 @@ AS
 		   taken_hours		   DECIMAL(8, 2),
 		   total_accrued_hours      DECIMAL(8,2),
            rule_id             INT,
-		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0))
+		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         )
 
       -- We need this here because when running report, crystal does a database verify
@@ -405,7 +408,8 @@ AS
                    accrued_hours,
 				   taken_hours,
 				   total_accrued_hours,
-				   Is_Show_Last_Pay_Period_Balance)
+				   Is_Show_Last_Pay_Period_Balance,
+				   Is_Covid_Sick_Time)
       SELECT employee_accrual_id,
              work_state,
              city,
@@ -413,7 +417,8 @@ AS
              accrued_hours,
 			 taken_hours,
 			 total_accrued_hours,
-			 Is_Show_Last_Pay_Period_Balance
+			 Is_Show_Last_Pay_Period_Balance,
+			 Is_Covid_Sick_Time
       FROM   #taccrual2
       ORDER  BY
         work_state
@@ -452,7 +457,8 @@ AS
                    hours2,
 				   accrued_hours2,
 				   total_accrued_hours2,
-				   Is_Show_Last_Pay_Period_Balance2
+				   Is_Show_Last_Pay_Period_Balance2,
+				   Is_Covid_Sick_Time
 				   )
       SELECT          1,
                       A1.work_state,
@@ -466,11 +472,46 @@ AS
                       A2.hours,
 					  a2.accrued_hours,
                       a2.total_accrued_hours,
-					  a2.Is_Show_Last_Pay_Period_Balance
+					  a2.Is_Show_Last_Pay_Period_Balance,
+					  0
       FROM            #taccrual a1
       LEFT OUTER JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
                                       AND A1.row_num = A2.row_num - 1
-      WHERE           A1.row_num = 1;
+									  AND ISNULL(a2.Is_Covid_Sick_Time,0)=0
+      WHERE           A1.row_num = 1 AND ISNULL(a1.Is_Covid_Sick_Time,0)=0;
+
+      INSERT INTO #tworking1
+                  (is_accrual,
+                   work_state1,
+                   city1,
+                   hours1,
+				   accrued_hours1,
+				   total_accrued_hours1,
+                   Is_Show_Last_Pay_Period_Balance1,
+				   work_state2,
+                   city2,
+                   hours2,
+				   accrued_hours2,
+				   total_accrued_hours2,
+				   Is_Show_Last_Pay_Period_Balance2,
+				   Is_Covid_Sick_Time
+				   )
+      SELECT          1,
+                      A1.work_state,
+                      A1.city,
+                      A1.hours,
+					  a1.accrued_hours,
+					  a1.total_accrued_hours,
+                      a1.Is_Show_Last_Pay_Period_Balance,
+					  '' AS work_state,
+                      '' AS city,
+                      0 AS hours,
+					  0 AS accrued_hours,
+                      0 AS total_accrued_hours,
+					  0 AS Is_Show_Last_Pay_Period_Balance,
+					  1
+      FROM            #taccrual a1
+      WHERE           ISNULL(a1.Is_Covid_Sick_Time,0)=1;
 
       SET @V_Check_Page = CASE
                             WHEN @P_Check_Page IS NULL
@@ -515,7 +556,8 @@ AS
 		   accrued_hours2       DECIMAL(8,2),
 		   total_accrued_hours2 DECIMAL(8,2),
 		   isShowLastPPBalance1 BIT DEFAULT ((0)),
-		   isShowLastPPBalance2 BIT DEFAULT ((0))
+		   isShowLastPPBalance2 BIT DEFAULT ((0)),
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         );
 
       INSERT INTO #tresultser
@@ -544,7 +586,8 @@ AS
              accrued_hours2,
 			 total_accrued_hours2,
 			 Is_Show_Last_Pay_Period_Balance1,
-			 Is_Show_Last_Pay_Period_Balance2
+			 Is_Show_Last_Pay_Period_Balance2,
+			 Is_Covid_Sick_Time
       FROM   #tworking1
       WHERE  is_accrual = 0
               OR (is_accrual = 1
