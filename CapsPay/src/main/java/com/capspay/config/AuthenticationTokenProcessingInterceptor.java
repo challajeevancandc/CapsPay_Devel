@@ -248,11 +248,8 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					Boolean statusForAuth = false;
 					String userId = URLDecoder.decode(cookie.getValue(), "UTF-8");
 					try {
-						System.out.println("Going to check user is admin or not userId : " + userId);
 						 statusForAuth = userService.checkAuthorizationForGtnRpt(userId, shortURL);
-						 System.out.println("End of check user is admin or not userId : " + userId); 
 					} catch (Exception e) {
-						System.out.println("Going to catch block checkAuthorizationFromDB check user is admin or not userId : " + userId);
 						statusForAuth = userService.checkAuthorizationFromDB(userId, shortURL);
 					}
 					if(statusForAuth != null && statusForAuth == false) {

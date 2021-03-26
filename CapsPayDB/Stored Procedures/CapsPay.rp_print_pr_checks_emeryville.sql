@@ -2941,7 +2941,8 @@ AS
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
 		   isShowLastPPBalance3 BIT DEFAULT ((0)),
 		   Pay_Year INT NULL,
-           paysheetid           INT
+           paysheetid           INT,
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         );
 
       CREATE TABLE #nonbmpearnings
@@ -2978,7 +2979,8 @@ AS
 		   total_accrued_hours2      DECIMAL(8,2),
 		   isShowLastPPBalance1 BIT DEFAULT ((0)),
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
-           paysheetid               INT
+           paysheetid               INT,
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         );
 
       DECLARE @elist INT = 1;
@@ -3033,7 +3035,8 @@ AS
 		   							 isShowLastPPBalance1,
 		   							 isShowLastPPBalance2,
 		   							 isShowLastPPBalance3,
-									 Pay_Year)
+									 Pay_Year,
+									 Is_Covid_Sick_Time)
                         EXEC CapsPay.rp_print_pr_checks_earnings_bmp
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -3071,7 +3074,8 @@ AS
                                      hours3,
 		   							 isShowLastPPBalance1,
 		   							 isShowLastPPBalance2,
-		   							 isShowLastPPBalance3)
+		   							 isShowLastPPBalance3,
+									 Is_Covid_Sick_Time)
                         EXEC CapsPay.rp_print_pr_checks_features_earnings
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -3131,7 +3135,8 @@ AS
 						             accrued_hours2,
 									 total_accrued_hours2,
 		   							 isShowLastPPBalance1,
-		   							 isShowLastPPBalance2)
+		   							 isShowLastPPBalance2,
+									 Is_Covid_Sick_Time)
                         EXEC CapsPay.rp_print_pr_checks_emeryville_earnings
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit

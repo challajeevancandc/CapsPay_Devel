@@ -405,7 +405,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			System.out.println("user admin true");
 			return true;
 		} else {
-			System.out.println("user admin false " +userId);
 			userDto.setUserId(userId);
 			int urlId = URLDetails.getUrlIdByURL(shortURL);
 			// Checking Access from Redis
