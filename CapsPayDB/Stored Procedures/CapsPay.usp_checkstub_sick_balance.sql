@@ -506,7 +506,7 @@ BEGIN
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
            stapd.City,
-           SUM(   stapd.total_worked_hours-stapd.Total_Sick_Time_Taken) AS Hours,
+           SUM(   stapd.Total_Sick_Time_Availble-stapd.Total_Sick_Time_Taken) AS Hours,
            SUM(stapd.Total_Sick_Time_Availble
               ) AS accrued_hours,
            SUM(stapd.Total_Sick_Time_Taken
@@ -514,7 +514,7 @@ BEGIN
            stapd.rule_id,
            SUM(stapd.Total_Sick_Time_Availble
               ) AS total_accrued_hours,
-		   MAX(CONVERT(TINYINT, ISNULL(sick.Is_Show_Last_Pay_Period_Balance,0))) AS Is_Show_Last_Pay_Period_Balance,
+		   0 AS Is_Show_Last_Pay_Period_Balance,
 				1
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN

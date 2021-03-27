@@ -621,7 +621,8 @@ AS
       ORDER  BY
         is_accrual,
         work_start_date,
-        timecard_gross_id
+        timecard_gross_id,
+		Is_Covid_Sick_Time
       OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
       SET @V_Sql = 'Select * From #tresultser';
 
