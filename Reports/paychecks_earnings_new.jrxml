@@ -31,7 +31,7 @@
 	<field name="is_accrual" class="java.lang.Boolean"/>
 	<field name="work_state1" class="java.lang.String"/>
 	<field name="city1" class="java.lang.String"/>
-	<field name="hours1" class="java.lang.Integer"/>
+	<field name="hours1" class="java.math.BigDecimal"/>
 	<field name="work_state2" class="java.lang.String"/>
 	<field name="city2" class="java.lang.String"/>
 	<field name="hours2" class="java.math.BigDecimal"/>
@@ -249,7 +249,7 @@
 			</textField>
 		</band>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{Is_Covid_Sick_Time}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="8bdd4483-0ff2-45d7-8c13-c249467cb2bd" x="0" y="0" width="191" height="9">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
@@ -285,8 +285,8 @@
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{hours1} != null && $F{hours1} < 80  ? "CA Covid Sick Time available balance variable "+ $F{hours1}+ " Hours":
-$F{hours1} != null && $F{hours1} >= 80  ? "CA Covid Sick Time available balance  "+ $F{hours1}+ " Hours"
+				<textFieldExpression><![CDATA[$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== -1  ? "CA Covid Sick Time available balance variable "+ $F{hours1}+ " Hours":
+$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== 1 || $F{hours1}.compareTo(new BigDecimal(80))== 0  ? "CA Covid Sick Time available balance  "+ $F{hours1}+ " Hours"
 :""]]></textFieldExpression>
 			</textField>
 		</band>
