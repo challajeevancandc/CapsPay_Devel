@@ -1,7 +1,7 @@
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-DECLARE @today DATE= DATEADD(DAY,IIF(DATENAME(WEEKDAY,getdate())='Saturday',-6,
-                   IIF(DATENAME(WEEKDAY,getdate())='Sunday',-7,
+DECLARE @today DATE=DATEADD(DAY,IIF(DATENAME(WEEKDAY,getdate())='Saturday',-6,
+                   IIF(DATENAME(WEEKDAY,getdate())='Sunday',0,
 				   IIF(DATENAME(WEEKDAY,getdate())='Monday',-1,
 				   IIF(DATENAME(WEEKDAY,getdate())='Tuesday',-2,
 				   IIF(DATENAME(WEEKDAY,getdate())='Wednesday',-3,
@@ -9,14 +9,11 @@ DECLARE @today DATE= DATEADD(DAY,IIF(DATENAME(WEEKDAY,getdate())='Saturday',-6,
 				   IIF(DATENAME(WEEKDAY,getdate())='Friday',-5,8))))))),getdate())
 DECLARE @lastTwoWeeks DATE=DATEADD(WEEK,-2,@today);
 
-
-
 DROP TABLE IF EXISTS #tmp;
 
 DECLARE @SickRuleFT INT =(SELECT Rule_Id FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Active=1 AND Rule_Name='CA SB 95' AND Is_Deleted=0);
 DECLARE @SickRulePT INT =(SELECT Rule_Id FROM CapsPay.Sick_Time_Accrual_Rule WHERE Is_Active=1 AND Rule_Name='CA SB 95 Variable' AND Is_Deleted=0);
---DELETE FROM CapsPay.Sick_Time_Accrual_Processed_Data WHERE rule_id IN (@SickRuleFT,@SickRulePT)
---DELETE FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE rule_id IN (@SickRuleFT,@SickRulePT)
+
 ;WITH workDetails
 AS (SELECT cl.Am_Customer_Num AS Am_Customer_Num,
            ps.Eor_Employee_Id,
@@ -286,4 +283,3 @@ SELECT     Client_Id,
 FROM CapsPay.Sick_Time_Accrual_Processed_Data
 WHERE Is_Covid_Sick_Time=1 AND rule_id IN (@SickRuleFT,@SickRulePT)
 AND Last_Run_Date=CONVERT(DATE,GETDATE())
-AND Is_Covid_Sick_Time=1
