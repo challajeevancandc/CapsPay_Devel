@@ -249,7 +249,7 @@
 		<band height="10">
 			<printWhenExpression><![CDATA[$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="57e5e93f-a7ed-4e8b-8bd4-24460becc63b" x="-1" y="0" width="191" height="10"/>
+				<reportElement uuid="57e5e93f-a7ed-4e8b-8bd4-24460becc63b" x="-1" y="0" width="569" height="10"/>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
