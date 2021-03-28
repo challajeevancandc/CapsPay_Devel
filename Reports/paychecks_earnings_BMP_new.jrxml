@@ -253,8 +253,8 @@
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== -1  ? "CA Covid Sick Time available balance variable "+ $F{hours1}+ " Hours":
-$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== 1 || $F{hours1}.compareTo(new BigDecimal(80))== 0  ? "CA Covid Sick Time available balance  "+ $F{hours1}+ " Hours"
+				<textFieldExpression><![CDATA[$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== -1  ? "CA Covid-19 Supp. Variable Available Balance "+ $F{hours1}+ "hours":
+$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== 1 || $F{hours1}.compareTo(new BigDecimal(80))== 0  ? "CA Covid-19 Supp. Available Balance  "+ $F{hours1}+ "hours"
 :""]]></textFieldExpression>
 			</textField>
 		</band>
