@@ -442,7 +442,8 @@ AS
                             WHERE  sr.state IN (SELECT state
                                                 FROM   CapsPay.Sick_Time_Accrual_Rule
                                                 WHERE  city = '')
-                                   AND sr.city != '')
+                                   AND sr.city != ''
+								   AND sr.Rule_Name NOT IN ('CA SB 95','CA SB 95 VARIABLE'))
              AND isnull(city, '') != ''
              AND isnull(client_id, 0) != 10057;
 

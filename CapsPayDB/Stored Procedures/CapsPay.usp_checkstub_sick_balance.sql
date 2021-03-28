@@ -550,6 +550,7 @@ BEGIN
             WHERE sheet.Is_Deleted = 0
                   AND ig.Is_Deleted = 0
                   AND stapd.is_deleted = 0
+				  AND stapd.Is_Covid_Sick_Time=1
                   AND Stapd.work_state IN (SELECT DISTINCT
                                                   SUBSTRING(work_state, 0, 3)
                                           FROM   #tworking1)
@@ -563,18 +564,14 @@ BEGIN
             GROUP BY sheet.Eor_Employee_Id,
                      stapd.Am_Customer_Num,
                      Work_State,
-                     stapd.City,
-                     stapd.rule_id
+                     stapd.City
         ) t1
             ON t1.Employee_accrual_id = stapd.Processeed_History_Id
-               AND stapd.Is_Eligible = 1
+               AND stapd.Is_Eligible = 1 AND stapd.Is_Covid_Sick_Time=1
         INNER JOIN CapsPay.Sick_Time_Accrual_Rule sick
             ON sick.Rule_Id = stapd.rule_id
                AND ISNULL(sick.City, '') = ISNULL(stapd.City, '')
                AND sick.Is_Deleted = 0
-        LEFT JOIN CapsPay.Cl_Client cl
-            ON cl.Am_Customer_Num = stapd.Am_Customer_Num
-               AND cl.Is_Deleted = 0
     WHERE 
           (
               (
