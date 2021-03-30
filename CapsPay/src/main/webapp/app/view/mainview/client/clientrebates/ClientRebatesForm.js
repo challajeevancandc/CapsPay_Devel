@@ -50,6 +50,30 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebatesForm',{
 				    allowBlank : false,
 				    reference : 'effectiveDateField',
 					name : 'effectiveDate'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Debit Account',
+					width : 500,
+					bind : {
+						store : '{revenueGlDebitAccountList}'
+					},
+					valueField : 'glAccount',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'glDebitAccount'
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'GL Credit Account',
+					width : 500,
+					bind : {
+						store : '{revenueGlCreditAccountList}'
+					},
+					valueField : 'glAccount',
+					displayField : 'glAccountName',
+					queryMode : 'local',
+					name : 'glCreditAccount'
 				}]
 			}, {
 				xtype : 'combobox',

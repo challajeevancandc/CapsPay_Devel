@@ -46,6 +46,12 @@ public class ClientRebates implements Serializable {
 
 	@Column(name = "Rebate_Type")
 	private String rebateType;
+	
+	@Column(name = "Gl_Acct_Debit")
+	private String glDebitAccount;
+	
+	@Column(name = "Gl_Acct_Credit")
+	private String glCreditAccount;
 
 	public Integer getClientRebatesId() {
 		return clientRebatesId;
@@ -118,4 +124,21 @@ public class ClientRebates implements Serializable {
 	public void setRebateType(String rebateType) {
 		this.rebateType = rebateType;
 	}
+
+	public String getGlDebitAccount() {
+		return glDebitAccount;
+	}
+
+	public void setGlDebitAccount(String glDebitAccount) {
+		this.glDebitAccount = glDebitAccount;
+	}
+
+	public String getGlCreditAccount() {
+		return glCreditAccount;
+	}
+
+	public void setGlCreditAccount(String glCreditAccount) {
+		this.glCreditAccount = glCreditAccount;
+	}
+	
 }

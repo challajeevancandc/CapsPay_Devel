@@ -18,6 +18,8 @@ public class ClientRebatesDto implements Serializable {
 	private Integer updateUser;
 	private String userId;
 	private String rebateType;
+	private String glDebitAccount;
+	private String glCreditAccount;
 
 	public Integer getClientRebatesId() {
 		return clientRebatesId;
@@ -98,4 +100,21 @@ public class ClientRebatesDto implements Serializable {
 	public void setRebateType(String rebateType) {
 		this.rebateType = rebateType;
 	}
+
+	public String getGlDebitAccount() {
+		return glDebitAccount;
+	}
+
+	public void setGlDebitAccount(String glDebitAccount) {
+		this.glDebitAccount = glDebitAccount;
+	}
+
+	public String getGlCreditAccount() {
+		return glCreditAccount;
+	}
+
+	public void setGlCreditAccount(String glCreditAccount) {
+		this.glCreditAccount = glCreditAccount;
+	}
+	
 }
