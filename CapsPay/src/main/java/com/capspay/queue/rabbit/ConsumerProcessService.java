@@ -102,7 +102,10 @@ public class ConsumerProcessService {
 					}
 				});
 			} else {
-				processConsumerByType(type, messageStr,message);
+				// Wait for 1 minute if thread pool is busy
+				logger.info("TPool is busy waiting for 1 min");
+				Thread.sleep(60000);
+				this.processConsumer(type, messageStr, message);
 			}
 		} catch(Exception e) {
 			processConsumerByType(type, messageStr,message);
