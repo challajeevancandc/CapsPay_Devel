@@ -4047,7 +4047,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var empDataLastName = me.lookupReference('txtLastName').getRawValue();
 			var empDDLastName =me.lookupReference('ddTxtLastName').getRawValue();
 			if(empDataLastName != empDDLastName) {
-				Helper.showMessage('Error', "The last name entered in this Last Name field matches the Last Name field in the Employee Data tab in the EOR Employee screen", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Error', "Last Name entered does not match with Employee data", null, Ext.MessageBox.INFO);
 				return;
 			}
 			formFieldValues.deleted = 0;
