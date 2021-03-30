@@ -83,7 +83,7 @@ public class ConsumerProcessService {
 	private int retryCount = 0;
 	
 
-	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
+	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId)throws Exception  {
 		try {
 			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);
 			int activeCount = threadPoolExecutor.getActiveCount();
@@ -107,11 +107,15 @@ public class ConsumerProcessService {
 				// Wait for 1 minute if thread pool is busy
 				logger.info("TPool is busy waiting for 1 min" + retryCount);
 				Thread.sleep(60000);
-				this.processConsumer(type, messageStr, message);
+				this.processConsumer(type, messageStr, message, invoiceGroupId);
 				retryCount = retryCount + 1;
 			}
 		} catch(Exception e) {
-			processConsumerByType(type, messageStr,message);
+			if(invoiceGroupId != null) {
+				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
+			}
+			e.printStackTrace();
+			throw e;
 		}
 	}
 	
