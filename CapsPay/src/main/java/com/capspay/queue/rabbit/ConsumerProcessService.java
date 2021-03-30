@@ -80,6 +80,7 @@ public class ConsumerProcessService {
 	@Autowired
 	ExecutorService customExecuterServiceInvoice;
 	
+	private int retryCount = 0;
 	
 
 	public void processConsumer(String type, String messageStr, Message message)throws Exception  {
@@ -100,10 +101,14 @@ public class ConsumerProcessService {
 					}
 				});
 			} else {
+				if(retryCount == 5) {
+					throw new Exception("Thread pool is busy with pending requests, Retry count max limit is reached ");
+				}
 				// Wait for 1 minute if thread pool is busy
-				logger.info("TPool is busy waiting for 1 min");
+				logger.info("TPool is busy waiting for 1 min" + retryCount);
 				Thread.sleep(60000);
 				this.processConsumer(type, messageStr, message);
+				retryCount = retryCount + 1;
 			}
 		} catch(Exception e) {
 			processConsumerByType(type, messageStr,message);
