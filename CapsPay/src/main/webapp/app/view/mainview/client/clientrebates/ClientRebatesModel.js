@@ -31,6 +31,34 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebatesModel', {
 			}, {
 				"rebateType" : "Tax"
 			}]
+		},
+		revenueGlDebitAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
+		revenueGlCreditAccountList : {
+			model : 'CapsPay.model.eor.GLAccount',
+			autoLoad : true,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'glAccountController/getGLAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
+	
+	
 });
