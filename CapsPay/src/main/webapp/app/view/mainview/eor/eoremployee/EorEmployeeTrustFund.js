@@ -355,7 +355,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						name : 'bankAddress'
 					}, {
 						xtype : 'customtextfield',
-						fieldLabel : 'Bank City',
+						fieldLabel : 'City',
 						width : 300,
 						maxLength : 50,
 						reference : 'bankcityMTF',
@@ -363,7 +363,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
-						fieldLabel : 'Bank State',
+						fieldLabel : 'State',
 						valueField : 'state',
 						displayField : 'state',
 						queryMode : 'local',
