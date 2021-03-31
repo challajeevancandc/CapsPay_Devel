@@ -80,11 +80,10 @@ public class ConsumerProcessService {
 	@Autowired
 	ExecutorService customExecuterServiceInvoice;
 	
-	private int retryCount = 0;
 	
 
 
-	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId)throws Exception  {
+	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		try {
 			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);
 			int activeCount = threadPoolExecutor.getActiveCount();
@@ -108,8 +107,8 @@ public class ConsumerProcessService {
 				// Wait for 1 minute if thread pool is busy
 				logger.info("TPool is busy waiting for 1 min" + retryCount);
 				Thread.sleep(60000);
-				this.processConsumer(type, messageStr, message, invoiceGroupId);
 				retryCount = retryCount + 1;
+				this.processConsumer(type, messageStr, message, invoiceGroupId, retryCount);
 			}
 		} catch(Exception e) {
 			if(invoiceGroupId != null) {
