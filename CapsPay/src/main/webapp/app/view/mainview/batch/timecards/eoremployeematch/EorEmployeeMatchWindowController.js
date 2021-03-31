@@ -30,7 +30,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 			eorEmployeeSearchStore.getProxy().setExtraParams({
 				'firstName' : firstNameField.getValue(),
 				'lastName' : lastNameField.getValue(),
-				'ssn' : ssnField.getValue(),
+				'sscn' : ssnField.getValue(),
 				'eorId' : eorCmb.getValue()
 			});	
 			
@@ -123,7 +123,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.eoremployeematch.EorEmployeeMa
 		eorEmployeeSearchStore.getProxy().setExtraParams({
 			'firstName' : firstName,
 			'lastName' : lastName,
-			'ssn' : ssn,
+			'sscn' : ssn,
 			'eorId' : eorCmb.getValue()
 		});
 		eorEmployeeSearchStore.load(function(records, operation, success) {
