@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebatesController',
 		formFieldValues.userId = Helper.getLoginData().userId;
 
 		// Mixin - function to save the form/update the record
-		if (me.currentForm.isValid() && !(me.isValidContent(formFieldValues.clientRebatesId, formFieldValues.effectiveDate))) {
+		if (me.currentForm.isValid() && !(me.isValidContent(formFieldValues.clientRebatesId, formFieldValues.effectiveDate, formFieldValues.rebateType))) {
 			if (formFieldValues.clientRebatesId != null && formFieldValues.clientRebatesId != '') {
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 			} else { // new record saving
@@ -36,13 +36,14 @@ Ext.define('CapsPay.view.mainview.client.clientrebates.ClientRebatesController',
 		}
 	},
 	
-	isValidContent : function(clientRebatesId, effectiveDate) {
+	isValidContent : function(clientRebatesId, effectiveDate, rebateType) {
 		var me = this;
 		var gridListStore = me.lookupReference('clientRebatesGrid').getStore();
 		var recordCount = gridListStore.getCount();
 		for (var i = 0; i < recordCount; i++ ) {
 			var record = gridListStore.data.items[i];
-			if ((effectiveDate == record.get('effectiveDate')) && (clientRebatesId != record.get('clientRebatesId'))) {
+			if ((effectiveDate == record.get('effectiveDate')) && (clientRebatesId != record.get('clientRebatesId')) 
+					&& (rebateType == record.get('rebateType'))) {
 				Helper.showMessage('Error', 'Record can not be saved with the same effective date', null, Ext.MessageBox.ERROR);
 				return true;
 			}
