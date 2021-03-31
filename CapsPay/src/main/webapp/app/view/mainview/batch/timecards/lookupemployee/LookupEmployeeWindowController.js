@@ -83,7 +83,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.lookupemployee.LookupEmployeeW
 				'projectId' : projectCmb.getValue(),
 				'lastName' : txtLastName,
 				'firstName' : txtFirstName,
-				'ssn' : txtSSN,
+				'sscn' : txtSSN,
 				'isVenue' : Helper.isVenue(Helper.getClientType(), 'CREW') ? 1 : 0
 			});
 			lookupEmployeeSearchStore.load(function(records, operation, success) {
