@@ -4912,13 +4912,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (me.currentForm.isValid() && me.isMinorTrustFundValidate() && me.isMTFBankDetailsValid(formFieldValues)) {
 			// update the record
 			if (formFieldValues.eorEmployeeMinorTrustFundId != null && formFieldValues.eorEmployeeMinorTrustFundId != '') {
-				if(formFieldValues.bankAccount != null && formFieldValues.bankAccount != ''){
+				if(formFieldValues.bankAccount != null && !Ext.isEmpty(formFieldValues.bankAccount.replace(/\s/g, ''))){
 					me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, true);
 				}else{
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 				}
 			} else { // new record saving
-				if (me.checkDuplicateMTF(formFieldValues) && formFieldValues.bankAccount != null && formFieldValues.bankAccount != '') {
+				if (me.checkDuplicateMTF(formFieldValues) && formFieldValues.bankAccount != null && !Ext.isEmpty(formFieldValues.bankAccount.replace(/\s/g, ''))) {
 					me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, false);
 				}else{
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
