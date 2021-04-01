@@ -4917,10 +4917,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (me.currentForm.isValid() && me.isMinorTrustFundValidate() && me.isMTFBankDetailsValid(formFieldValues)) {
 			// update the record
 			if (formFieldValues.eorEmployeeMinorTrustFundId != null && formFieldValues.eorEmployeeMinorTrustFundId != '') {
-				me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, true);
+				if(formFieldValues.bankAccount != null && formFieldValues.bankAccount != ''){
+					me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, true);
+				}else{
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
+				}
 			} else { // new record saving
-				if (me.checkDuplicateMTF(formFieldValues)) {
+				if (me.checkDuplicateMTF(formFieldValues) && formFieldValues.bankAccount != null && formFieldValues.bankAccount != '') {
 					me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, false);
+				}else{
+					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
 			}
 			me.lookupReference('deleteEorEmployeeMinorTrustFund').setDisabled(true);
