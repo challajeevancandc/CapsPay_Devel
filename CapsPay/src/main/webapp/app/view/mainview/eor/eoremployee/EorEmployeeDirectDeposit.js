@@ -329,17 +329,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 					items : [{
 						xtype : 'customtextfield',
 						fieldLabel : 'Last Name',
-						width : 275,
+						width : 220,
 						maxLength : 45,
+						margin : '10 0 0 10',
 						vtype : 'name',
 						allowBlank : false,
 						name : 'lastName',
 						reference : 'ddTxtLastName',
 						tabIndex : 2
-					},{
-						xtype : 'displayfield',
-						fieldLabel : 'Blank',
-						style : 'visibility : hidden'
 					},{
 						xtype : 'displayfield',
 						fieldLabel : 'Blank',

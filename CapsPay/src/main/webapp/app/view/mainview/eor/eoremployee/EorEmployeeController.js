@@ -4046,7 +4046,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			
 			var empDataLastName = me.lookupReference('txtLastName').getRawValue();
 			var empDDLastName =me.lookupReference('ddTxtLastName').getRawValue();
-			if(empDataLastName != empDDLastName) {
+			if(!Helper.isClientUser() && empDataLastName != empDDLastName) {
 				Helper.showMessage('Error', "Last Name entered does not match with Employee data", null, Ext.MessageBox.INFO);
 				return;
 			}
@@ -4419,6 +4419,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	// To get note list in DirectDeposit tab
 	loadEorEmployeeDirectDepositNoteTabList : function() {
 		var me = this;
+		if(Helper.isClientUser()){
+			me.lookupReference('ddTxtLastName').disable();
+			me.lookupReference('ddTxtLastName').hide();
+		}
 		var EorEmployeeDirectDepositNoteStore = me.getStore('eorEmployeeDirectDepositNoteList');
 		EorEmployeeDirectDepositNoteStore.getProxy().setExtraParams({
 			'parentKey' : me.lookupReference('eorEmployeeId').getValue(),
