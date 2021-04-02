@@ -6,15 +6,16 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_ap_interface_to_oracle] (@P_Office_Id_From        INT,
+CREATE PROCEDURE [CapsPay].[rp_ap_interface_to_oracle] (
+														@P_Office_Id_From        INT,
                                                        @P_Client_Name_From      VARCHAR(100),
                                                        @P_Client_Name_To        VARCHAR(100),
                                                        @P_Proj_Name_From        VARCHAR(100),
                                                        @P_Proj_Name_To          VARCHAR(100),
                                                        @P_Invoice_Group_Id_From INT,
                                                        @P_Invoice_Group_Id_To   INT,
-                                                       @P_Invoice_Number_From   BIGINT,
-                                                       @P_Invoice_Number_To     BIGINT,
+                                                       @P_Invoice_Number_From   BIGINT=1000980724,
+                                                       @P_Invoice_Number_To     BIGINT=1000980724,
                                                        @P_Batch_Id_From         INT,
                                                        @P_Batch_Id_To           INT,
                                                        @P_Invoice_Date_From     DATE,
@@ -24,9 +25,10 @@ CREATE PROCEDURE [CapsPay].[rp_ap_interface_to_oracle] (@P_Office_Id_From       
                                                        @P_Invoice_State         SMALLINT,--  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
                                                        @P_Order_By              VARCHAR(100),
                                                        @P_Eor_Id                TINYINT,
-                                                       @P_User_Id               INT)
+                                                       @P_User_Id               INT
+													   )
 AS
-  BEGIN
+   BEGIN
       DECLARE
         @P_Work_Start_Date_From DATE,
         @P_Work_Start_Date_To   DATE;
@@ -73,6 +75,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_detail_tax') IS NOT NULL
         DROP TABLE #tmp_detail_tax
+
+      IF OBJECT_ID('tempdb..#tmp_detail_casting_com') IS NOT NULL
+        DROP TABLE #tmp_detail_casting_com
 
       CREATE TABLE #rp_invoice
         (
@@ -121,8 +126,12 @@ AS
            [invoice_id]                       BIGINT NULL,
 		   [project_id]					      BIGINT NULL,
 		   [idproduct_line]					  BIGINT NULL,
-		   [product_line]					  VARCHAR(10) NULL,
-		   [acct_mask]						  VARCHAR(30) NULL
+		   [product_line]					  [VARCHAR] (10) NULL,
+		   [acct_mask]						  [VARCHAR] (30) NULL,
+           [item_type]						  [VARCHAR] (50) NULL,
+		   [Pay_Code]						  [VARCHAR] (50) NULL,
+		   [Rebate]                           DECIMAL (16, 2) NULL,
+		   [Pay_Code_Type]                    [VARCHAR](20) NULL,
         );
 
       IF @P_Invoice_State IS NULL
@@ -199,7 +208,7 @@ AS
               SELECT     inv_grp.invoice_group_id,
                          inv.invoice_id
               FROM       [CapsPay].Pr_Invoice_Group inv_grp
-              INNER JOIN Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
+              INNER JOIN [CapsPay].Pr_Invoice inv (Nolock) ON inv_grp.invoice_group_id = inv.invoice_group_id
                                                     AND inv.is_deleted = 0
               INNER JOIN [CapsPay].Pa_Batch batch (Nolock) ON inv.invoice_id = batch.invoice_id
                                                               AND batch.is_deleted = 0
@@ -269,7 +278,11 @@ AS
                      d.timecard_deduction_id,
                      -1 AS ps_deduction_id,
                      d.eor_employee_minor_trust_fund_id,
-                     d.amount AS amount
+                     d.amount AS amount,
+					 'TRUST' AS type,
+					 'GL' as item_type,
+					 COALESCE('NET PAY', dt.Deduction_Type) as pay_code,
+					 'MTF' AS Pay_Code_Type
               FROM   #tmpkeys k
               JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
@@ -301,7 +314,11 @@ AS
                      -1 AS timecard_deduction_id,
                      d.ps_deduction_id,
                      d.eor_employee_minor_trust_fund_id,
-                     d.amount AS amount
+                     d.amount AS amount,
+					 'TRUST' as type,
+					 'GL' as item_type,
+					 COALESCE('NET PAY', 'MTF') as pay_code,
+					 'MTF' AS Pay_Code_Type
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig ON k.invoice_group_id = ig.invoice_group_id
                                                     AND ig.is_deleted = 0
@@ -334,7 +351,11 @@ AS
                    ps_deduction_id,
                    eor_employee_minor_trust_fund_id,
                    amount,
-                   type)
+                   type,
+				   item_type,
+				   pay_code,
+				   Pay_Code_Type
+				   )
       SELECT eor_id,
              invoice_group_id,
              pay_sheet_id,
@@ -344,7 +365,10 @@ AS
              ps_deduction_id,
              eor_employee_minor_trust_fund_id,
              amount,
-             'TRUST'
+			 type,
+			 item_type,
+			 pay_code,
+			 Pay_Code_Type
       FROM   #tmp_detail_mtf (Nolock);
 
       UPDATE #rp_invoice
@@ -441,7 +465,11 @@ AS
                      -1 AS ps_deduction_id,
                      d.[eor_employee_garnishment_id],
                      d.amount AS amount,
-					 garn.FIPS_Code
+					 garn.FIPS_Code,
+					 'GARN' as type,
+					 'GL' as item_type,
+					 COALESCE('NET PAY', gt.garnishment_type, dt.Deduction_Type) as pay_code,
+					 'GARN' as Pay_Code_Type
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
@@ -463,6 +491,8 @@ AS
                                                               AND dt.is_send_to_ap = 1
               JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn (Nolock) ON d.[eor_employee_garnishment_id] = garn.[eor_employee_garnishment_id]
                                                                               AND garn.is_deleted = 0
+              left JOIN   [CapsPay].[Pr_Garnishment_Type] gt (Nolock) ON gt.Garnishment_Type_Id = garn.[garnishment_type_id]
+                                                                              AND garn.is_deleted = 0
               UNION ALL
               SELECT DISTINCT
                      ig.eor_id,
@@ -474,7 +504,11 @@ AS
                      d.ps_deduction_id,
                      d.[eor_employee_garnishment_id],
                      d.amount AS amount,
-					 garn.FIPS_Code
+					 garn.FIPS_Code,
+					 'GARN' as type,
+					 'GL' as item_type,
+					 COALESCE('NET PAY', gt.Garnishment_Type) as pay_code,
+					 'GARN' as Pay_Code_Type
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig ON k.invoice_group_id = ig.invoice_group_id
                                                     AND ig.is_deleted = 0
@@ -493,6 +527,9 @@ AS
               JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn (Nolock) ON d.[eor_employee_garnishment_id] = garn.[eor_employee_garnishment_id]
                                                                               AND garn.is_deleted = 0
                                                                               AND d.is_not_taken = 0
+              left JOIN   [CapsPay].[Pr_Garnishment_Type] gt (Nolock) ON gt.Garnishment_Type_Id = garn.[garnishment_type_id]
+                                                                              AND garn.is_deleted = 0
+                                                                              
               UNION ALL
               SELECT DISTINCT
                      ig.eor_id,
@@ -504,7 +541,11 @@ AS
                      d.[eor_employee_garnishment_credit_id] AS ps_deduction_id,
                      d.[eor_employee_garnishment_id],
                      -d.amount AS amount,
-					 garn.FIPS_Code
+					 garn.FIPS_Code,
+					 'GARN' as type,
+					 'GL' as item_type,
+					 COALESCE('NET PAY', gt.Garnishment_Type) as pay_code,
+					 'GARN' as Pay_Code_Type
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
@@ -521,7 +562,11 @@ AS
                                                                                 AND d.is_deleted = 0
                                                                                 AND d.amount != 0
               JOIN   [CapsPay].[Eo_Eor_Employee_Garnishment] garn (Nolock) ON d.[eor_employee_garnishment_id] = garn.[eor_employee_garnishment_id]
-                                                                              AND garn.is_deleted = 0) detail
+                                                                              AND garn.is_deleted = 0
+              left JOIN   [CapsPay].[Pr_Garnishment_Type] gt (Nolock) ON gt.Garnishment_Type_Id = garn.[garnishment_type_id]
+                                                                              AND garn.is_deleted = 0
+																			  
+			   ) detail
       ORDER  BY
         invoice_group_id,
         check_number
@@ -537,7 +582,10 @@ AS
                    [eor_employee_garnishment_id],
                    amount,
                    type,
-				   vendor_name2)
+				   vendor_name2,
+				   item_type,
+				   pay_code,
+				   Pay_Code_Type)
       SELECT eor_id,
              invoice_group_id,
              pay_sheet_id,
@@ -547,8 +595,11 @@ AS
              ps_deduction_id,
              [eor_employee_garnishment_id],
              amount,
-             'GARN',
-			 FIPS_Code
+             type,
+			 FIPS_Code,
+			 item_type,
+			 pay_code,
+			 Pay_Code_Type
       FROM   #tmp_detail_garn (Nolock);
 
       UPDATE #rp_invoice
@@ -655,7 +706,11 @@ AS
                      tt.tax_type,
                      tt.state,
 					 case when tt.is_employer = 1 THEN 'ER' ELSE 'EE' END AS vendor_no2,
-					 tt.Tax_Type as vendor_name2
+					 tt.Tax_Type as vendor_name2,
+					 'TAX' as type,
+					 'GL' as item_type,
+					 CONCAT('', COALESCE(tt.Mastertax_Code, tt.tax_type, '')) AS pay_code,
+					 'TAX' AS Pay_Code_Type
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
@@ -695,7 +750,10 @@ AS
                    lia_gl_acct,
                    exp_gl_acct,
 				   vendor_no2,
-				   vendor_name2)
+				   vendor_name2,
+				   item_type,
+				   Pay_Code,
+				   Pay_Code_Type)
       SELECT eor_id,
              MIN(pay_date),
              invoice_group_id,
@@ -714,7 +772,10 @@ AS
              isnull(lia_gl_acct, SPACE(20)),
              isnull(exp_gl_acct, SPACE(20)),
 			 vendor_no2,
-			 vendor_name2
+			 vendor_name2,
+			 item_type,
+			 pay_code,
+			 Pay_Code_Type
       FROM   #tmp_detail_tax (Nolock)
       GROUP  BY
         #tmp_Detail_Tax.eor_id,
@@ -726,7 +787,10 @@ AS
         #tmp_Detail_Tax.lia_gl_acct,
         #tmp_Detail_Tax.exp_gl_acct,
 		#tmp_Detail_Tax.vendor_no2,
-		#tmp_Detail_Tax.vendor_name2
+		#tmp_Detail_Tax.vendor_name2,
+		#tmp_Detail_Tax.item_type,
+		#tmp_Detail_Tax.pay_code,
+		#tmp_Detail_Tax.Pay_Code_Type
       HAVING
         SUM(#tmp_Detail_Tax.amount) != 0;
 
@@ -799,7 +863,10 @@ AS
                              d.eor_employee_minor_trust_fund_id,
 							 dt.Is_Agent_Fee,
 							 eed.Pr_Vendor_Id,
-							 CASE WHEN ISNULL(Is_Agent_Fee, 0) = 1 THEN ps.Payee ELSE null END AS employee_name
+							 CASE WHEN ISNULL(Is_Agent_Fee, 0) = 1 THEN ps.Payee ELSE null END AS employee_name,
+							 CASE WHEN dt.Description like '%DUES%' THEN 'GL' ELSE 'GL' END as item_type,
+							 dt.deduction_type as pay_code,
+							 CASE WHEN (dt.Description like '%DUES%' OR dt.Deduction_Type LIKE '%DUES%') THEN 'DED' ELSE 'DED' END AS Pay_Code_Type
                       FROM   #tmpkeys k (Nolock)
                       JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                                      AND ig.is_deleted = 0
@@ -849,7 +916,10 @@ AS
                              d.eor_employee_minor_trust_fund_id,
 							 dt.Is_Agent_Fee,
 							 eed.Pr_Vendor_Id,
-							 CASE WHEN ISNULL(Is_Agent_Fee, 0) = 1 THEN ps.Payee ELSE null END AS employee_name
+							 CASE WHEN ISNULL(Is_Agent_Fee, 0) = 1 THEN ps.Payee ELSE null END AS employee_name,
+							 CASE WHEN dt.Description like '%DUES%' THEN 'GL' ELSE 'GL' END as item_type,
+							 dt.deduction_type as pay_code,
+							 CASE WHEN (dt.Description like '%DUES%' OR dt.Deduction_Type LIKE '%DUES%') THEN 'DED' ELSE 'DED' END AS Pay_Code_Type
                       FROM   #tmpkeys k (Nolock)
                       JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                                      AND ig.is_deleted = 0
@@ -939,7 +1009,10 @@ AS
                    employee_name,
                    ssn,
                    additional_info,
-                   state)
+                   state,
+				   item_type,
+				   pay_code,
+				   Pay_Code_Type)
       SELECT eor_id,
              invoice_group_id,
              invoice_group_id,
@@ -961,7 +1034,10 @@ AS
              employee_name,
              '',
              LEFT(contract_name, 50),
-             ''
+             '',
+			 item_type,
+			 pay_code,
+			 Pay_Code_Type
       FROM   #tmp_detail_ded (Nolock)
       GROUP  BY
         eor_id,
@@ -974,7 +1050,10 @@ AS
         gl_acct_debit,
         contract_name,
 		employee_name,
-		is_agent_fee;
+		is_agent_fee,
+		item_type,
+		pay_code,
+		Pay_Code_Type;
 
       UPDATE #rp_invoice
       SET    #rp_invoice.accountmate_db = eor.accountmate_db,
@@ -1043,7 +1122,11 @@ AS
                          ft.lia_gl_acct
                      END AS lia_gl_acct,
                      ct.contract_type,
-                     CONVERT(SMALLINT, 0) AS remap_gl_acct
+                     CONVERT(SMALLINT, 0) AS remap_gl_acct,
+					 'PEN' as type,
+					 'Union Fringes' as item_type,
+					 COALESCE('PH&W', ft.Fringe_Type) as pay_code,
+					 'PAY' AS Pay_Code_Type
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
@@ -1107,7 +1190,10 @@ AS
                    employee_name,
                    ssn,
                    additional_info,
-                   state)
+                   state,
+				   item_type,
+				   pay_code,
+				   Pay_Code_Type)
       SELECT eor_id,
              invoice_group_id,
              invoice_group_id,
@@ -1116,7 +1202,7 @@ AS
              MIN(eor_employee_id),
              MIN(check_number),
              SUM(fringe_amount),
-             'PEN',
+             type,
              LEFT(fringe_sub_type, 15),
              LEFT(fringe_description, 50),
              LEFT(union_id, 15),
@@ -1126,7 +1212,10 @@ AS
              contract_type,
              '',
              LEFT(contract_name, 50),
-             ''
+             '',
+			 item_type,
+			 pay_code,
+		     Pay_Code_Type
       FROM   #tmp_detail_fringes (Nolock)
       GROUP  BY
         eor_id,
@@ -1138,7 +1227,11 @@ AS
         union_description,
         contract_name,
         lia_gl_acct,
-        contract_type
+        contract_type,
+		type,
+		item_type,
+		pay_code,
+	    Pay_Code_Type;
 
       UPDATE #rp_invoice
       SET    #rp_invoice.accountmate_db = eor.accountmate_db,
@@ -1208,7 +1301,11 @@ AS
 					 clt.client_type,
 					 ofc.process_center_name as remit_process_center_name,
 					 eor.accountmate_db,
-					 ba.batch_id
+					 ba.batch_id,
+					 'PEN' as type,
+					 'Handling Fees' as item_type,
+					 ft.Fee_Type as pay_code,
+					 'FEE' AS Pay_Code_Type
               FROM   #tmpkeys k (Nolock)
               JOIN   Capspay.Pr_Invoice_Group ig (Nolock) ON k.invoice_group_id = ig.invoice_group_id
                                                              AND ig.is_deleted = 0
@@ -1279,7 +1376,10 @@ AS
 				   batch,
 				   remit_process_center_name,
 				   client_type,
-				   ssn)
+				   ssn,
+				   item_type,
+				   pay_code,
+				   Pay_Code_Type)
       SELECT eor_id,
              MIN(pay_date),
              invoice_group_id,
@@ -1291,7 +1391,7 @@ AS
              MIN(timecard_header_id),
              MIN(timecard_billing_fee_id),
              (SUM(amount)),
-             'PEN',
+             type,
              LEFT(isnull(description, SPACE(50)), 50),
 			 LEFT(isnull(contract_name, SPACE(45)), 45),
              LEFT(isnull(fee_type, SPACE(45)), 45),
@@ -1305,7 +1405,10 @@ AS
 			MAX(batch_id),
 			MAX(remit_process_center_name),
 			MAX(client_type),
-			SPACE(1) AS ssn
+			SPACE(1) AS ssn,
+			item_type,
+			pay_code,
+		    Pay_Code_Type
       FROM   #tmp_detail_casting_com (Nolock)
       GROUP  BY
         #tmp_detail_casting_com.eor_id,
@@ -1318,7 +1421,11 @@ AS
 		#tmp_detail_casting_com.Employee_Name,
 		#tmp_detail_casting_com.vendor_no2,
 		#tmp_detail_casting_com.vendor_name2,
-		#tmp_detail_casting_com.contract_name
+		#tmp_detail_casting_com.contract_name,
+		#tmp_detail_casting_com.type,
+		#tmp_detail_casting_com.item_type,
+		#tmp_detail_casting_com.pay_code,
+		#tmp_detail_casting_com.Pay_Code_Type
       HAVING
         SUM(#tmp_detail_casting_com.amount) != 0
 	  /* end casting commissions */
@@ -1452,14 +1559,20 @@ AS
              exp_gl_acct,
 			 project_id,
 			 idproduct_line,
-			 acct_mask
+			 acct_mask,
+			 Pay_Code,
+			 item_type,
+			 '' as Rebate,
+			 Pay_Code_Type
       FROM   #rp_invoice (Nolock)
       WHERE  isnull(amount, 0) != 0
       ORDER  BY
         invoice_num,
         vendor_no2,
         vendor_no,
-        vendor_name
+        vendor_name,
+		item_type,
+		pay_code;
 
       IF OBJECT_ID('tempdb..#tmpbatch_types') IS NOT NULL
         DROP TABLE #tmpbatch_types
@@ -1500,6 +1613,9 @@ AS
       IF OBJECT_ID('tempdb..#tmp_detail_tax') IS NOT NULL
         DROP TABLE #tmp_detail_tax
 
+      IF OBJECT_ID('tempdb..#tmp_detail_casting_com') IS NOT NULL
+        DROP TABLE #tmp_detail_casting_com
+
       IF OBJECT_ID('tempdb..#invoice_list_id') IS NOT NULL
         DROP TABLE #invoice_list_id
 
@@ -1507,8 +1623,4 @@ AS
         DROP TABLE #rp_invoice
   END
 Go
-
-GRANT EXECUTE ON [capspay].[rp_ap_interface_to_oracle] TO [db_executor]
-
-Go 
 
