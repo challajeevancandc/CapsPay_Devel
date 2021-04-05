@@ -333,7 +333,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeDirectDeposit', {
 						maxLength : 45,
 						margin : '10 0 0 10',
 						vtype : 'name',
-						allowBlank : false,
 						name : 'lastName',
 						reference : 'ddTxtLastName',
 						tabIndex : 2
