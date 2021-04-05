@@ -4046,6 +4046,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			
 			var empDataLastName = me.lookupReference('txtLastName').getRawValue();
 			var empDDLastName =me.lookupReference('ddTxtLastName').getRawValue();
+			
+			if(empDDLastName == null || empDDLastName.trim().length == 0){
+				Helper.showMessage('Error', "Changes will not be saved until all the required fields are completed", null, Ext.MessageBox.INFO);
+				return;
+			}
 			if(!Helper.isClientUser() && empDataLastName != empDDLastName) {
 				Helper.showMessage('Error', "Last Name entered does not match with Employee data", null, Ext.MessageBox.INFO);
 				return;
