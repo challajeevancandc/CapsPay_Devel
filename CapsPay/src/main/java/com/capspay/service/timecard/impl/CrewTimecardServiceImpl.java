@@ -1305,9 +1305,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardMessageDao.deleteTimecardMessage(params);	
 		}
 		
+		CrewTimecardHeaderDto crewTimecardDto = getCrewTimecardDefaultsSettingByBatchId(tch.getBatchId());
+		
 		crewTimeCardHtgDetails = assignContractAndScheduleInformation(crewTimeCardHtgDetails, tch);
 		
-		if(crewTimeCardHtgDetails.getIsOnProducerWeek() == 0 &&  tch.getIsOnProducerWeek() == 1 ) {
+		if(crewTimecardDto.getIsOnProducerWeek() == 1 && crewTimeCardHtgDetails.getIsOnProducerWeek() == 1 ) {
+			tch.setIsOnProducerWeek(1);
+		}else {
 			tch.setIsOnProducerWeek(0);
 		}
 				
