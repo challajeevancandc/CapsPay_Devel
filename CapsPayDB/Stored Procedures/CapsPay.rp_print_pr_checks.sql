@@ -1841,10 +1841,14 @@ AS
                        ISNULL(tax_ytd.tax_amount, 0)
                         - ISNULL(ded_ytd.deduction_amount, 0) - ISNULL(garn_ytd.garnishment_amount, 0)) AS ytd_net_pay,
                       (CASE
-                         WHEN ISNULL(cl_billing_contact.production_company, '') = '' THEN
-                           cl.client_name
-                         ELSE
-                           cl_billing_contact.production_company
+                         WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL
+						 AND ISNULL(proj_billing_contact.production_company, '') != '' THEN
+						 proj_billing_contact.production_company
+						 WHEN proj_billing_contact.Client_Billing_Contact_Id IS NULL
+						 AND ISNULL(cl_billing_contact.production_company, '') != '' THEN
+						 cl_billing_contact.production_company
+						 ELSE
+						 cl.client_name
                        END) AS customer_name,
                       ig.project_id AS job_number,
                       #min_Batch.batch_id AS batch_number,
@@ -1934,9 +1938,50 @@ AS
                       COALESCE(emp_addr_mail.zip, loc_corp.zip, emp_addr.zip) AS employee_mail_zip,
                       cl_billing_contact.production_company AS billing_client_name,
                       CASE
-                        WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
+					  WHEN COALESCE(proj_billing_contact.worksite_employer,cl_billing_contact.worksite_employer, '') = '' THEN
                           ''
-                        ELSE
+						 WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL AND 
+						 ISNULL(proj_billing_contact.worksite_employer, '') != '' THEN 
+                          CONCAT(CASE
+                                   WHEN ISNULL(proj_billing_contact.worksite_employer, '') = '' THEN
+                                     ''
+                                   ELSE
+                                     proj_billing_contact.worksite_employer
+                                 END, CASE
+                                        WHEN ISNULL(proj_billing_contact.check_addr_line_1, '') = '' THEN
+                                          ''
+                                        ELSE
+                                          CONCAT((CASE
+                                                    WHEN ISNULL(proj_billing_contact.worksite_employer, '') = '' THEN
+                                                      ''
+                                                    ELSE
+                                                      ', '
+                                                  END), proj_billing_contact.check_addr_line_1)
+                                      END, CASE
+                                             WHEN ISNULL(proj_billing_contact.check_addr_line_2, '') = '' THEN
+                                               ''
+                                             ELSE
+                                               CONCAT(', ', proj_billing_contact.check_addr_line_2)
+                                           END, CASE
+                                                  WHEN ISNULL(proj_billing_contact.check_city, '') = '' THEN
+                                                    ''
+                                                  ELSE
+                                                    CONCAT(', ', proj_billing_contact.check_city)
+                                                END, CASE
+                                                       WHEN ISNULL(proj_billing_contact.check_state, '') = '' THEN
+                                                         ''
+                                                       ELSE
+                                                         CONCAT(', ', proj_billing_contact.check_state)
+                                                     END, CASE
+                                                            WHEN ISNULL(proj_billing_contact.check_zip, '') = '' THEN
+                                                              ''
+                                                            ELSE
+                                                              CONCAT(' ', proj_billing_contact.check_zip)
+                                                          END)
+
+
+                       
+                        WHEN proj_billing_contact.Client_Billing_Contact_Id IS NULL THEN  
                           CONCAT(CASE
                                    WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
                                      ''
@@ -1973,12 +2018,25 @@ AS
                                                             ELSE
                                                               CONCAT(' ', cl_billing_contact.check_zip)
                                                           END)
+														  ELSE ''
                       END AS work_site_employer_Address,
                       CASE
-                        WHEN ISNULL(cl_billing_contact.worksite_employer, '') != '' THEN
+					  WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL AND 
+					  ISNULL(proj_billing_contact.worksite_employer, '') != '' THEN
+                          proj_billing_contact.worksite_employer
+
+                        WHEN proj_billing_contact.Client_Billing_Contact_Id IS NULL 
+						AND ISNULL(cl_billing_contact.worksite_employer, '') != '' THEN
                           cl_billing_contact.worksite_employer
-                        WHEN ISNULL(cl_billing_contact.production_company, '') != '' THEN
+
+					  WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL AND 
+					  ISNULL(proj_billing_contact.production_company, '') != '' THEN
+                          proj_billing_contact.production_company
+
+                        WHEN proj_billing_contact.Client_Billing_Contact_Id IS NULL 
+						AND ISNULL(cl_billing_contact.production_company, '') != '' THEN
                           cl_billing_contact.production_company
+
                         ELSE
                           NULL
                       END AS productionCompany,
@@ -2093,6 +2151,8 @@ AS
       LEFT JOIN       CapsPay.Pa_Batch pb ON #min_Batch.batch_id = pb.batch_id
                                              AND pb.is_deleted = 0
       LEFT JOIN       CapsPay.Cl_Project proj ON proj.project_id = COALESCE(pb.project_id, ig.project_id)
+	  LEFT JOIN			CapsPay.Cl_Client_Billing_Contact proj_billing_contact ON proj_billing_contact.Client_Billing_Contact_Id = proj.Client_Billing_Contact_Id
+						AND proj_billing_contact.Is_Deleted = 0
       LEFT JOIN       #cur_grs grs ON grs.pay_sheet_id = ISNULL(ps.pay_sheet_reprint_id, ps.pay_sheet_id)
                                       AND ISNULL(grs.is_void_check, 0) = (CASE
                                                                             WHEN pp.payment_status = 'V' THEN
