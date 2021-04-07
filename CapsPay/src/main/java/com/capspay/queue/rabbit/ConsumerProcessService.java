@@ -86,9 +86,6 @@ public class ConsumerProcessService {
 		try {
 			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);
 			int activeCount = threadPoolExecutor.getActiveCount();
-			
-			logger.info(invoiceGroupId+" entered into consumer process method, "+type+" activecount is "+activeCount);
-
 			int poolSize = threadPoolExecutor.getCorePoolSize();
 			if(activeCount < poolSize) {
 				threadPoolExecutor.execute(new Runnable() {
@@ -108,7 +105,7 @@ public class ConsumerProcessService {
 				}
 				// Wait for 1 minute if thread pool is busy
 				logger.info("TPool is busy waiting for 1 min" + retryCount);
-				Thread.sleep(10000);
+				Thread.sleep(60000);
 				retryCount = retryCount + 1;
 				this.processConsumer(type, messageStr, message, invoiceGroupId, retryCount);
 			}
