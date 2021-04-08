@@ -310,7 +310,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		eorEmployeeExternalSearchStore.getProxy().setExtraParams({
 			'eorId' : Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(),
 			'clientId' : Helper.getClientId(),
-			'SSN' : ssn
+			'SSCN' : ssn
 		});
 		eorEmployeeExternalSearchStore.load(function(records, operation, success) {
 			if (success) {
