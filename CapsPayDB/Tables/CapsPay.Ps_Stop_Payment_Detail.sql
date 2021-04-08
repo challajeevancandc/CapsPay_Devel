@@ -22,9 +22,7 @@ CREATE TABLE [CapsPay].[Ps_Stop_Payment_Detail](
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Stop_Payment_Detail_Stop_Payment_Header_Id_Ps_Payment_Id_Is_Deleted] ON [CapsPay].[Ps_Stop_Payment_Detail] ([Stop_Payment_Header_Id], [Ps_Payment_Id], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Stop_Payment_Detail_Check_Number] ON [CapsPay].[Ps_Stop_Payment_Detail] ([Stop_Payment_Detail_Id] ASC) ON [PRIMARY]
-GO
-INCLUDE([Check_Number]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Ps_Stop_Payment_Detail_Check_Number] ON [CapsPay].[Ps_Stop_Payment_Detail] ([Stop_Payment_Detail_Id] ASC) INCLUDE([Check_Number]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ps_Stop_Payment_Detail]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Stop_Payment_Header_Id] FOREIGN KEY([Stop_Payment_Header_Id]) REFERENCES [CapsPay].[Ps_Stop_Payment_Header] ([Stop_Payment_Header_Id]) 
 GO
