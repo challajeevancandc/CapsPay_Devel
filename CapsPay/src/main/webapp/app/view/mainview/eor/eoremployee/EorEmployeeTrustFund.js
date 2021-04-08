@@ -345,21 +345,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 						width : 300,
 						maxLength : 45,
 						reference : 'bankNameMTF',
-						name : 'bankName'
+						name : 'bankName',
+						listeners : {
+							change : 'onBankNameChange',
+						}
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Bank Address',
 						width : 300,
 						maxLength : 50,
 						reference : 'bankAddressMTF',
-						name : 'bankAddress'
+						name : 'bankAddress',
+						disabled : true
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'City',
 						width : 300,
 						maxLength : 50,
 						reference : 'bankcityMTF',
-						name : 'bankCity'
+						name : 'bankCity',
+						disabled : true
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -376,14 +381,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeTrustFund', {
 							minWidth : 200
 						},
 						reference : 'bankStateMTF',
-						name : 'bankState'
+						name : 'bankState',
+						disabled : true
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Zip',
 						width : 230,
 						maxLength : 10,
 						reference : 'zipMTF',
-						name : 'zip'
+						name : 'zip',
+						disabled : true
 					}]
 				}, {
 					xtype : 'fieldcontainer',
