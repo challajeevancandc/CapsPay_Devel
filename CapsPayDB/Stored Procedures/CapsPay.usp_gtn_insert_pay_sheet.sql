@@ -248,7 +248,8 @@ AS
                    LEFT JOIN
                        CapsPay.Eo_Eor_Loan_Out_Corp   loc_corp
                            ON loc_corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
-                              AND loc_corp.Is_Deleted = 0),
+                              AND loc_corp.Is_Deleted = 0
+				WHERE inv.Invoice_Group_Id=@P_Invoice_Group_Id),
               employeePermAddressMaxEff
         AS (   SELECT
                        emp.Eor_Employee_Id,
