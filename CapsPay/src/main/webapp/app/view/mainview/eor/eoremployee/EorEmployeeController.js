@@ -4969,6 +4969,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		});
 	},
+	
+	onBankNameChange : function() {
+		var me = this;
+		var bankNameMTF = me.lookupReference('bankNameMTF').getValue();
+		if (!Ext.isEmpty(bankNameMTF)) {
+			me.lookupReference('bankAddressMTF').enable();
+			me.lookupReference('bankcityMTF').enable();
+			me.lookupReference('bankStateMTF').enable();
+			me.lookupReference('zipMTF').enable();
+		} else{
+			me.lookupReference('bankAddressMTF').reset();
+			me.lookupReference('bankcityMTF').reset();
+			me.lookupReference('bankStateMTF').reset();
+			me.lookupReference('zipMTF').reset();
+			me.lookupReference('bankAddressMTF').disable();
+			me.lookupReference('bankcityMTF').disable();
+			me.lookupReference('bankStateMTF').disable();
+			me.lookupReference('zipMTF').disable();
+		}
+	},
 
 	onClearEorEmployeeMinorTrustFundBtnClick : function() {
 		var me = this;
