@@ -161,7 +161,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		eorEmployeeExternalSearchStore.getProxy().setExtraParams({
 			'eorId' : Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue(),
 			'clientId' : Helper.getClientId(),
-			'SSN' : params
+			'SSCN' : params
 		});
 		eorEmployeeExternalSearchStore.load(function(records, operation, success) {
 			if (success) {
