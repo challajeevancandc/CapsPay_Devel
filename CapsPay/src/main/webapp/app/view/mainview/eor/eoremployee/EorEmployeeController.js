@@ -5063,6 +5063,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var bankcityMTF = me.lookupReference('bankcityMTF').getValue();
 		var bankStateMTF = me.lookupReference('bankStateMTF').getValue();
 		var zipMTF = me.lookupReference('zipMTF').getValue();
+		var regExp1 = /^\d{5}$/;
+		var regExp2 = /^\d{5}-\d{4}$/;
 		
 		if (!Ext.isEmpty(bankNameMTF) && !Ext.isEmpty(bankRouteMTF) && !Ext.isEmpty(bankAccountMTF)) {
 			if (!me.isMTFBankRouteValid()) {
@@ -5078,13 +5080,19 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			return false;
 		}
 		
-		
 		if (!Ext.isEmpty(bankAddressMTF) && !Ext.isEmpty(bankcityMTF) && !Ext.isEmpty(bankStateMTF) && !Ext.isEmpty(zipMTF)) {
 			if (zipMTF.toString().trim().length < 5) {
 				Helper.showMessage('Minor Trust Fund Error', "Zip code should be at least of 5 digits", null, Ext.MessageBox.INFO);
 				me.lookupReference('zipMTF').focus();
 				return false;
 			}
+			
+			if (!(regExp1.test(zipMTF.trim()) || regExp2.test(zipMTF.trim()))) {
+				Helper.showMessage( 'Minor Trust Fund Error',"Zip is not valid ", null, Ext.MessageBox.INFO);
+				me.lookupReference('zipMTF').focus();
+				return false;
+			}
+			
 		} else if (!Ext.isEmpty(bankAddressMTF) || !Ext.isEmpty(bankcityMTF) || !Ext.isEmpty(bankStateMTF) || !Ext.isEmpty(zipMTF)) {
 			Helper.showMessage('Minor Trust Fund Error', "Please enter Bank Address, City, State and Zip Code.", null, Ext.MessageBox.INFO);
 			return false;
