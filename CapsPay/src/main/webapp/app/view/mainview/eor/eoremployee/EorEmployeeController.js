@@ -4923,9 +4923,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true);
 				}
 			} else { // new record saving
-				if (me.checkDuplicateMTF(formFieldValues) && formFieldValues.bankAccount != null && !Ext.isEmpty(formFieldValues.bankAccount.replace(/\s/g, ''))) {
+				if (formFieldValues.bankAccount != null && !Ext.isEmpty(formFieldValues.bankAccount.replace(/\s/g, ''))) {
 					me.checkMTFBankAccountExistOrNot(me.currentGrid, me.currentForm, formFieldValues, false);
-				}else{
+				}else if(me.checkDuplicateMTF(formFieldValues)){
 					me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, false);
 				}
 			}
