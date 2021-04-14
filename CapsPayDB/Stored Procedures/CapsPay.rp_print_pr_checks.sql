@@ -285,7 +285,10 @@ AS
 		   is_reissue_prior_year_check   BIT,
            is_lastpage                   BIT,
 		   worked_hours      DECIMAL(9,2),
-		   non_worked_hours  DECIMAL(9,2)
+		   non_worked_hours  DECIMAL(9,2),
+		   proj_work_site_employer_address    VARCHAR(255),
+           proj_productioncompany             VARCHAR(150),
+		   proj_customer_name                 VARCHAR(100),
         );
 
       CREATE INDEX Idx_tworking_pay_sheet_id
@@ -1634,7 +1637,10 @@ AS
                    productioncompany,
                    controlling_employer_address,
 				   worked_hours,
-				   non_worked_hours)
+				   non_worked_hours,
+				   proj_work_site_employer_address,
+				   proj_productioncompany,
+				   proj_customer_name)
       SELECT          DISTINCT
                       ig.client_id,
                       ig.invoice_group_id,
@@ -1841,14 +1847,10 @@ AS
                        ISNULL(tax_ytd.tax_amount, 0)
                         - ISNULL(ded_ytd.deduction_amount, 0) - ISNULL(garn_ytd.garnishment_amount, 0)) AS ytd_net_pay,
                       (CASE
-                         WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL
-						 AND ISNULL(proj_billing_contact.production_company, '') != '' THEN
-						 proj_billing_contact.production_company
-						 WHEN proj_billing_contact.Client_Billing_Contact_Id IS NULL
-						 AND ISNULL(cl_billing_contact.production_company, '') != '' THEN
-						 cl_billing_contact.production_company
-						 ELSE
-						 cl.client_name
+                         WHEN ISNULL(cl_billing_contact.production_company, '') = '' THEN
+                           cl.client_name
+                         ELSE
+                           cl_billing_contact.production_company
                        END) AS customer_name,
                       ig.project_id AS job_number,
                       #min_Batch.batch_id AS batch_number,
@@ -1938,6 +1940,66 @@ AS
                       COALESCE(emp_addr_mail.zip, loc_corp.zip, emp_addr.zip) AS employee_mail_zip,
                       cl_billing_contact.production_company AS billing_client_name,
                       CASE
+                        WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
+                          ''
+                        ELSE
+                          CONCAT(CASE
+                                   WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
+                                     ''
+                                   ELSE
+                                     cl_billing_contact.worksite_employer
+                                 END, CASE
+                                        WHEN ISNULL(cl_billing_contact.check_addr_line_1, '') = '' THEN
+                                          ''
+                                        ELSE
+                                          CONCAT((CASE
+                                                    WHEN ISNULL(cl_billing_contact.worksite_employer, '') = '' THEN
+                                                      ''
+                                                    ELSE
+                                                      ', '
+                                                  END), cl_billing_contact.check_addr_line_1)
+                                      END, CASE
+                                             WHEN ISNULL(cl_billing_contact.check_addr_line_2, '') = '' THEN
+                                               ''
+                                             ELSE
+                                               CONCAT(', ', cl_billing_contact.check_addr_line_2)
+                                           END, CASE
+                                                  WHEN ISNULL(cl_billing_contact.check_city, '') = '' THEN
+                                                    ''
+                                                  ELSE
+                                                    CONCAT(', ', cl_billing_contact.check_city)
+                                                END, CASE
+                                                       WHEN ISNULL(cl_billing_contact.check_state, '') = '' THEN
+                                                         ''
+                                                       ELSE
+                                                         CONCAT(', ', cl_billing_contact.check_state)
+                                                     END, CASE
+                                                            WHEN ISNULL(cl_billing_contact.check_zip, '') = '' THEN
+                                                              ''
+                                                            ELSE
+                                                              CONCAT(' ', cl_billing_contact.check_zip)
+                                                          END)
+                      END AS work_site_employer_Address,
+                      CASE
+                        WHEN ISNULL(cl_billing_contact.worksite_employer, '') != '' THEN
+                          cl_billing_contact.worksite_employer
+                        WHEN ISNULL(cl_billing_contact.production_company, '') != '' THEN
+                          cl_billing_contact.production_company
+                        ELSE
+                          NULL
+                      END AS productionCompany,
+                      CONCAT(ISNULL(cl_billing_contact.addr_line_1, ''), IIF(ISNULL(cl_billing_contact.addr_line_1, '') != '', ', ', ''), ISNULL(cl_billing_contact.addr_line_2, ''),
+                      IIF(
+                      ISNULL(
+      cl_billing_contact.addr_line_2, '') !=
+      '',
+      ', ', '')
+      , ISNULL(cl_billing_contact.city, ''), IIF(ISNULL(cl_billing_contact.city, '') != '', ', ', ''), ISNULL(cl_billing_contact.state, ''), IIF(ISNULL(cl_billing_contact.state, '') != '', ', ', ''),
+                      ISNULL
+      (cl_billing_contact.zip, '')) AS controlling_employer_Address,
+	  grs.worked_hours,
+	  grs.non_worked_hours,
+                      CASE
 					  WHEN COALESCE(proj_billing_contact.worksite_employer,cl_billing_contact.worksite_employer, '') = '' THEN
                           ''
 						 WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL AND 
@@ -2019,7 +2081,7 @@ AS
                                                               CONCAT(' ', cl_billing_contact.check_zip)
                                                           END)
 														  ELSE ''
-                      END AS work_site_employer_Address,
+                      END AS proj_work_site_employer_Address,
                       CASE
 					  WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL AND 
 					  ISNULL(proj_billing_contact.worksite_employer, '') != '' THEN
@@ -2039,18 +2101,17 @@ AS
 
                         ELSE
                           NULL
-                      END AS productionCompany,
-                      CONCAT(ISNULL(cl_billing_contact.addr_line_1, ''), IIF(ISNULL(cl_billing_contact.addr_line_1, '') != '', ', ', ''), ISNULL(cl_billing_contact.addr_line_2, ''),
-                      IIF(
-                      ISNULL(
-      cl_billing_contact.addr_line_2, '') !=
-      '',
-      ', ', '')
-      , ISNULL(cl_billing_contact.city, ''), IIF(ISNULL(cl_billing_contact.city, '') != '', ', ', ''), ISNULL(cl_billing_contact.state, ''), IIF(ISNULL(cl_billing_contact.state, '') != '', ', ', ''),
-                      ISNULL
-      (cl_billing_contact.zip, '')) AS controlling_employer_Address,
-	  grs.worked_hours,
-	  grs.non_worked_hours
+                      END AS proj_productionCompany,
+                      (CASE
+                         WHEN proj_billing_contact.Client_Billing_Contact_Id IS NOT NULL
+						 AND ISNULL(proj_billing_contact.production_company, '') != '' THEN
+						 proj_billing_contact.production_company
+						 WHEN proj_billing_contact.Client_Billing_Contact_Id IS NULL
+						 AND ISNULL(cl_billing_contact.production_company, '') != '' THEN
+						 cl_billing_contact.production_company
+						 ELSE
+						 cl.client_name
+                       END) AS proj_customer_name
       FROM            CapsPay.Ps_Payment pp
       LEFT JOIN       CapsPay.Ps_Pay_Sheet ps_reprint ON ps_reprint.pay_sheet_id = pp.pay_sheet_id
                                                          AND ps_reprint.is_deleted = 0
@@ -3694,7 +3755,10 @@ AS
                                      productioncompany,
                                      controlling_employer_address,
 									 worked_hours,
-									 non_worked_hours)
+									 non_worked_hours,
+									 proj_work_site_employer_address,
+									 proj_productioncompany,
+									 proj_customer_name)
                         SELECT idclient,
                                invoice_group_id,
                                finalized_date,
@@ -3820,7 +3884,10 @@ AS
                                productioncompany,
                                controlling_employer_address,
 							   t.worked_hours,
-							   t.non_worked_hours
+							   t.non_worked_hours,
+							   t.proj_work_site_employer_address,
+							   t.proj_productioncompany,
+							   t.proj_customer_name
                         FROM   #tworkingclone t
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id
 						 AND er.pay_sheet_id=t.pay_sheet_id
@@ -3972,7 +4039,10 @@ AS
                                      productioncompany,
                                      controlling_employer_address,
 									 worked_hours,
-									 non_worked_hours)
+									 non_worked_hours,
+									 proj_work_site_employer_address,
+									 proj_productioncompany,
+									 proj_customer_name)
                         SELECT idclient,
                                invoice_group_id,
                                finalized_date,
@@ -4098,7 +4168,10 @@ AS
                                productioncompany,
                                controlling_employer_address,
 							   worked_hours,
-							   non_worked_hours
+							   non_worked_hours,
+							   proj_work_site_employer_address,
+							   proj_productioncompany,
+							   proj_customer_name
                         FROM   #tworkingclone t
                         JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                         WHERE  check_pages_total >= @V_Counter
@@ -4236,7 +4309,10 @@ AS
                                productioncompany,
                                controlling_employer_address,
 							   worked_hours,
-							   non_worked_hours)
+							   non_worked_hours,
+							   proj_work_site_employer_address,
+							   proj_productioncompany,
+							   proj_customer_name)
                   SELECT idclient,
                          invoice_group_id,
                          finalized_date,
@@ -4362,7 +4438,10 @@ AS
                          productioncompany,
                          controlling_employer_address,
 						 worked_hours,
-						 non_worked_hours
+						 non_worked_hours,
+						 proj_work_site_employer_address,
+						 proj_productioncompany,
+						 proj_customer_name
                   FROM   #tworkingclone t
                   JOIN   #empiteration er ON er.eor_employee_id = t.eor_employee_id AND er.pay_sheet_id=t.pay_sheet_id
                   WHERE  check_pages_total >= @V_Counter
@@ -4766,7 +4845,10 @@ AS
                                productioncompany,
                                controlling_employer_address,
 							   worked_hours,
-							   non_worked_hours)
+							   non_worked_hours,
+							   proj_work_site_employer_address,
+							   proj_productioncompany,
+							   proj_customer_name)
                   SELECT idclient,
                          invoice_group_id,
                          finalized_date,
@@ -4895,7 +4977,10 @@ AS
                          productioncompany,
                          controlling_employer_address,
 						 worked_hours,
-						 non_worked_hours
+						 non_worked_hours,
+						 proj_work_site_employer_address,
+						 proj_productioncompany,
+						 proj_customer_name
                   FROM   #tworking
                   JOIN   #tmpagecheck1 t ON t.check_number = #tworking.check_number
                                             AND t.rownum = @J
@@ -5315,7 +5400,10 @@ Begin
 			 ISNULL(is_reissue_prior_year_check, 0) AS is_reissue_prior_year_check,
              is_lastpage,
 			 worked_hours,
-			 non_worked_hours
+			 non_worked_hours,
+			 proj_work_site_employer_address,
+			 proj_productioncompany,
+			 proj_customer_name
       FROM   #tworking
       WHERE  ISNULL(dont_print, 0) = 0
 	  AND CASE WHEN ISNULL(@P_Print_Check,0)=1 AND ISNULL(is_paperless, 0)=1 THEN 0 ELSE 1 END=1
