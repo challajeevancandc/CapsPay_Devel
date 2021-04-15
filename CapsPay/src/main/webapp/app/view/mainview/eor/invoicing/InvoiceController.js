@@ -1962,7 +1962,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				clientId : currentForm.isFromAllClients ? null : clienHeaderId,
 				projectId : currentForm.isFromAllProjects ? null : projectHeaderId,
 				batchType : currentForm.batchType ? currentForm.batchType : null,
-				status : currentForm.status ? currentForm.status : null,
 				showActive : currentForm.showActive,
 				loginUserId : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
 				searchStartDate : currentForm.fromPayDate,
