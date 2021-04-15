@@ -19,6 +19,7 @@ CREATE PROCEDURE [CapsPay].[usp_gtn_insert_pay_sheet]
 AS
     BEGIN
         SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
         IF EXISTS
             (
