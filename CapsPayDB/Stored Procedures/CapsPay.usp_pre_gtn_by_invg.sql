@@ -362,6 +362,54 @@ AS
 
           IF OBJECT_ID('tempdb..#zz_invg_paysheets') IS NOT NULL
             DROP TABLE #zz_invg_paysheets
+		;WITH empFedW4
+		AS
+		(SELECT          ps.eor_employee_id,
+                                          MAX(emp_w4_fed.eor_employee_w4_fed_id) AS eor_employee_w4_fed_id,
+                                          MAX(ISNULL(ps_adjust1.origw4paydate,ps.State_W4_Effective_Date)) AS origW4PayDate
+                          FROM            Capspay.Ps_Pay_Sheet ps
+                          LEFT OUTER JOIN #tmp_invg_paysheets_adjust_1 ps_adjust1 ON ps.pay_sheet_id = ps_adjust1.pay_sheet_id
+                          INNER JOIN      Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON ps.eor_employee_id = emp_w4_fed.eor_employee_id
+						  INNER JOIN @emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = emp_w4_fed.Eor_Employee_W4_Fed_Id
+                                                                                       AND ps.is_deleted = 0
+                                                                                       AND emp_w4_fed.is_deleted = 0
+																					   AND emp_w4_fed.Is_Latest=1
+                          WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
+                                          AND COALESCE(ps_adjust1.origw4paydate, emp_w4_fed.effective_date) >= CAST(emp_w4_fed.effective_date AS DATE)
+                          GROUP           BY
+                           ps.eor_employee_id),
+		 empRes
+		 AS
+		 (SELECT          ps.eor_employee_id,
+                                          MAX(emp_addr.eor_employee_address_id) AS eor_employee_address_id,
+                                          MAX(ps_adjust2.origaddresspaydate) AS origAddressPayDate
+                          FROM            Capspay.Ps_Pay_Sheet ps
+                          LEFT OUTER JOIN #tmp_invg_paysheets_adjust_1 ps_adjust2 ON ps.pay_sheet_id = ps_adjust2.pay_sheet_id
+                          INNER JOIN      Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+                                                                                      AND ps.is_deleted = 0
+                                                                                      AND emp_addr.is_deleted = 0
+                                                                                      AND emp_addr.addr_type = 'P'
+																					  AND emp_addr.Is_Latest=1
+                          WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
+                                          AND COALESCE(ps_adjust2.origaddresspaydate, emp_addr.effective_date) >= CAST(emp_addr.effective_date AS DATE)
+                          GROUP           BY
+                           ps.eor_employee_id),
+		 empMail
+		 AS
+		 (SELECT          ps.eor_employee_id,
+                                          MAX(emp_addr.eor_employee_address_id) AS eor_employee_address_id
+                          FROM            Capspay.Ps_Pay_Sheet ps
+                          LEFT OUTER JOIN #tmp_invg_paysheets_adjust_1 ps_adjust3 ON ps.pay_sheet_id = ps_adjust3.pay_sheet_id
+                          INNER JOIN      Capspay.Eo_Eor_Employee_Address emp_addr ON ps.eor_employee_id = emp_addr.eor_employee_id
+                                                                                      AND ps.is_deleted = 0
+                                                                                      AND emp_addr.is_deleted = 0
+                                                                                      AND emp_addr.addr_type = 'M'
+																					  AND emp_addr.Is_Latest=1
+                          WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
+                                          AND COALESCE(ps_adjust3.origaddresspaydate, emp_addr.effective_date) >= CAST(emp_addr.effective_date AS DATE)
+                          GROUP           BY
+                           ps.eor_employee_id)
+
 
           SELECT          ps.pay_sheet_id,
                           CASE
@@ -411,6 +459,7 @@ AS
                                                                         AND loan_out_corp.is_deleted = 0
           LEFT OUTER JOIN Capspay.Ax_Agent agent ON agent.agent_id = emp.agent_id
                                                     AND agent.is_deleted = 0
+<<<<<<< HEAD
           LEFT OUTER JOIN(SELECT          ps.eor_employee_id,
                                           MAX(emp_w4_fed.eor_employee_w4_fed_id) AS eor_employee_w4_fed_id,
                                           MAX(ISNULL(ps_adjust1.origw4paydate,ps.State_W4_Effective_Date)) AS origW4PayDate
@@ -449,6 +498,11 @@ AS
                                           AND COALESCE(ps_adjust3.origaddresspaydate, emp_addr.effective_date) >= CAST(emp_addr.effective_date AS DATE)
                           GROUP           BY
                            ps.eor_employee_id) mail ON ps.eor_employee_id = mail.eor_employee_id
+=======
+          LEFT OUTER JOIN empFedW4 w4 ON ps.eor_employee_id = w4.eor_employee_id
+          LEFT OUTER JOIN empRes res ON ps.eor_employee_id = res.eor_employee_id
+          LEFT OUTER JOIN empMail mail ON ps.eor_employee_id = mail.eor_employee_id
+>>>>>>> 023630320c... #11095 is_latest flag added in address table queries
           LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_addr_mail ON emp_addr_mail.eor_employee_address_id = mail.eor_employee_address_id
                                                                            AND emp_addr_mail.is_mailing_active = 1
           WHERE           ps.invoice_group_id = @P_Invoice_Group_Id
@@ -484,6 +538,7 @@ AS
           FROM   Capspay.Ps_Pay_Sheet ps2
           INNER JOIN  #zz_invg_paysheets x1
           ON ps2.pay_sheet_id = x1.pay_sheet_id
+		  WHERE ps2.Invoice_Group_Id=@P_Invoice_Group_Id
 
           IF OBJECT_ID('tempdb..#tmp_invg_paysheets_adjust_1') IS NOT NULL
             DROP TABLE #tmp_invg_paysheets_adjust_1

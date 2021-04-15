@@ -264,6 +264,7 @@ AS
                        addr.Is_Deleted = 0
                        AND addr.Is_Latest = 1
                        AND addr.Addr_Type = 'P'
+					   AND CONVERT(DATE,addr.Effective_Date)<=@P_Pay_Date
                GROUP BY
                        emp.Eor_Employee_Id),
               employeePermAddress
@@ -294,6 +295,7 @@ AS
                        AND addr.Is_Latest = 1
                        AND addr.Addr_Type = 'M'
                        AND addr.Is_Mailing_Active = 1
+					   AND CONVERT(DATE,addr.Effective_Date)<=@P_Pay_Date
                GROUP BY
                        emp.Eor_Employee_Id),
               employeeMailAddress
