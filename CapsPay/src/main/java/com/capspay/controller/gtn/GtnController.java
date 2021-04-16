@@ -307,6 +307,11 @@ public class GtnController  extends ErrorHandlingController {
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		try {
+			if (queueStatus != null && queueStatus.equals("true")) {
+				for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
+					gtnCalculationService.updateInvoiceProcesStatus(preInvoiceAuditDto.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RPT));
+				}
+			}
 			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 					if (queueStatus != null && queueStatus.equals("true")) {
 						preInvoiceAuditDto.setStatus(RUNNING);
