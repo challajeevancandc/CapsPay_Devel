@@ -41,7 +41,11 @@ CREATE TABLE [CapsPay].[Hg_Rest_Violation_Rule_Detail]
 [Is_Deleted] [bit] NULL,
 [Flat1] [DECIMAL](9, 2) NULL,
 [Flat2] [DECIMAL](9, 2) NULL,
-[Flat3] [DECIMAL](9, 2) NULL
+[Flat3] [DECIMAL](9, 2) NULL,
+[Weekly_Flat1] [DECIMAL](9, 2) NULL,
+[Weekly_Flat2] [DECIMAL](9, 2) NULL,
+[Weekly_Flat3] [DECIMAL](9, 2) NULL,
+[Weekly_Flat4] [DECIMAL](9, 2) NULL,
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Rest_Violation_Rule_Detail] ADD CONSTRAINT [PK_Hg_Rest_Violation_Rule_Detail] PRIMARY KEY CLUSTERED  ([Hg_Rest_Violation_Rule_Detail_Id]) ON [PRIMARY]

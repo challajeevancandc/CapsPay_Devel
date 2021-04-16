@@ -912,7 +912,25 @@
 			rvd.is_calc_on_elapsed AS isCalcOnElapsed,
 			rvd.flat1,
 			rvd.flat2,
-			rvd.flat3
+			rvd.flat3,
+			rvd.Weekly_5Day_Payment_Band1 AS weekly5DayBand1Payment,
+            rvd.Weekly_5Day_Duration_Band1 AS weekly5DayBand1Duration,
+            rvd.Weekly_5Day_Weekend_Len_Band1 AS weekly5DayBand1Length,
+			rvd.Weekly_Flat1 AS weeklyflat1,
+            rvd.Weekly_5Day_Payment_Band2 AS weekly5DayBand2Payment,
+            rvd.Weekly_5Day_Duration_Band2 AS weekly5DayBand2Duration,
+            rvd.Weekly_5Day_Weekend_Len_Band2 AS weekly5DayBand2Length,
+	        rvd.Weekly_Flat2 AS weeklyflat2,
+            rvd.Weekly_6Day_Payment AS weekly6DayBandPayment,
+            rvd.Weekly_6Day_Duration AS weekly6DayBandDuration, 
+            rvd.Weekly_6Day_Weekend_Len AS weekly6DayBandLength,
+            rvd.Weekly_Flat3 AS weeklyflat3,
+            rvd.Weekly_7Day_Payment AS weekly7DayBandPayment,
+            rvd.Weekly_7Day_Duration AS weekly7DayBandDuration,
+            rvd.Weekly_7Day_Weekend_Len AS weekly7DayBandLength,
+            rvd.Weekly_Flat4 AS weeklyflat4
+			
+			
 		FROM       Capspay.Hg_Rest_Violation_Rule_assignment rva WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_Rest_violation_Rule rv WITH (NOLOCK) ON rv.hg_rest_violation_rule_id = rva.hg_rest_violation_rule_id
 		INNER JOIN Capspay.Hg_Rest_violation_Rule_Detail rvd WITH (NOLOCK) ON rvd.hg_rest_violation_rule_id = rv.hg_rest_violation_rule_id

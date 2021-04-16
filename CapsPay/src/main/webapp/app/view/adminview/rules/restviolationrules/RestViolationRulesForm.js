@@ -645,6 +645,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						listConfig : {
 							minWidth : 550
 						},
+						listeners : {
+							change : 'onPaymentChange1'
+						},
 						reference : 'cmbWeekly5DayPaymentBand1',
 						name : 'weekly5DayPaymentBand1'
 					}, {
@@ -658,6 +661,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						},
 						listConfig : {
 							minWidth : 550
+						},
+						listeners : {
+							change : 'onPaymentChange2'
 						},
 						reference : 'cmbWeekly5DayPaymentBand2',
 						name : 'weekly5DayPaymentBand2'
@@ -673,6 +679,9 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						listConfig : {
 							minWidth : 550
 						},
+						listeners : {
+							change : 'onPaymentChange3'
+						},
 						reference : 'cmbWeekly6DayPayment',
 						name : 'weekly6DayPayment'
 					}, {
@@ -687,11 +696,14 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						listConfig : {
 							minWidth : 550
 						},
+						listeners : {
+							change : 'onPaymentChange4'
+						},
 						reference : 'cmbWeekly7DayPayment',
 						name : 'weekly7DayPayment'
 					}]
 				}, {
-					columnWidth : .30,
+					columnWidth : .10,
 					xtype : 'container',
 					margin : '0 0 0 10',
 					layout : {
@@ -738,6 +750,54 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						minValue : 0,
 						reference : 'txtWeekly7DayWeekendLength',
 						name : 'weekly7DayWeekendLength'
+					}]
+				},{
+					columnWidth : .20,
+					xtype : 'container',
+					layout : {
+						type : 'vbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'displayfield',
+						submitValue : false,
+						fieldLabel : 'Flat Amt'
+					}, {
+						xtype : 'customnumberfield',
+						hideTrigger : true,
+						maxLength : 7,
+						maxValue : 9999.99,
+						minValue : 0,
+						disabled : true,
+						name : 'weeklyflat1',
+						reference : 'weeklyflat1'
+					}, {
+						xtype : 'customnumberfield',
+						hideTrigger : true,
+						maxLength : 7,
+						maxValue : 9999.99,
+						minValue : 0,
+						disabled : true,
+						name : 'weeklyflat2',
+						reference : 'weeklyflat2'
+					}, {
+						xtype : 'customnumberfield',
+						hideTrigger : true,
+						maxLength : 7,
+						maxValue : 9999.99,
+						minValue : 0,
+						disabled : true,
+						name : 'weeklyflat3',
+						reference : 'weeklyflat3'
+					}, {
+						xtype : 'customnumberfield',
+						hideTrigger : true,
+						maxLength : 7,
+						maxValue : 9999.99,
+						minValue : 0,
+						disabled : true,
+						name : 'weeklyflat4',
+						reference : 'weeklyflat4'
 					}]
 				}]
 			}]

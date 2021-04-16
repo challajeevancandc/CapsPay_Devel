@@ -47,7 +47,11 @@
 		        t1.flat1,
 		        t1.flat2,
 		        t1.flat3,
-		        t1.is_deleted AS is_deleted
+		        t1.is_deleted AS is_deleted,
+		        t1.weekly_flat1 AS weeklyflat1,
+		        t1.weekly_flat2 AS weeklyflat2,
+		        t1.weekly_flat3 AS weeklyflat3,
+		        t1.weekly_flat4 AS weeklyflat4
 		FROM    capspay.hg_rest_violation_rule_detail t1
 		WHERE   t1.Hg_Rest_Violation_Rule_Id = #{restViolationRuleId}
 		        AND t1.is_deleted = 0
