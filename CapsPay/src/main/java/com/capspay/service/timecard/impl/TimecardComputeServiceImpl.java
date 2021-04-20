@@ -2713,8 +2713,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		//Check week start date and weekly band setup available then get weekly band details from below method
 		CrewTimecardDayDto currentDayDto = tch.getTimecardDayList().get(i);
 		Map<String, String> weeklyBandDetails = null;
-		if(currentDayDto.getGridDate() != null && tch.getStartOfWeek().equals(currentDayDto.getGridDate())) {
-			weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, tcd.getGridConsecutiveDay(), restTime);
+		if(currentDayDto.getGridDate() != null && tch.getStartOfWeek().equals(currentDayDto.getGridDate()) ) {
+			int consecutiveDay = tcd.getGridConsecutiveDay() > 1 ? tcd.getGridConsecutiveDay()-1:tcd.getGridConsecutiveDay();
+			weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, consecutiveDay, restTime);
 			if(!weeklyBandDetails.isEmpty()) {
 				isWeeklyBandApplied = true;
 			} else if (restTime.compareTo(rvRule.getDailyBand1()) >= 0) {
@@ -3149,22 +3150,39 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 	private Map<String, String> getWeeklyBandDetails(HtgRvRule rvRule, CrewTimeCardHtgDetails crewTimeCardHtgDetails,
 			int consecutiveDay, BigDecimal restTime) {
 		Map<String, String> detailsMap = new HashMap<String, String>();
-		if(consecutiveDay == 7 && rvRule.getWeekly7DayBandDuration().compareTo(restTime) > 0) {
+		BigDecimal weekly7Duration = BigDecimal.ZERO;
+		BigDecimal weekly6Duration = BigDecimal.ZERO;
+		BigDecimal weekly5Duration2 = BigDecimal.ZERO;
+		BigDecimal weekly5Duration1 = BigDecimal.ZERO;
+		if(rvRule.getWeekly7DayBandDuration() != null && !rvRule.getWeekly7DayBandDuration().isEmpty()) {
+			weekly7Duration = new BigDecimal(rvRule.getWeekly7DayBandDuration());
+		}
+		if(rvRule.getWeekly6DayBandDuration() != null && !rvRule.getWeekly6DayBandDuration().isEmpty()) {
+			weekly6Duration = new BigDecimal(rvRule.getWeekly6DayBandDuration());
+		}
+		if(rvRule.getWeekly5DayBand2Duration() != null && !rvRule.getWeekly5DayBand2Duration().isEmpty()) {
+			weekly5Duration2 = new BigDecimal(rvRule.getWeekly5DayBand2Duration());
+		}	
+		if(rvRule.getWeekly5DayBand1Duration() != null && !rvRule.getWeekly5DayBand1Duration().isEmpty()) {
+			weekly5Duration1 =   new BigDecimal(rvRule.getWeekly5DayBand1Duration());
+		}
+		
+		if(consecutiveDay == 7 && weekly7Duration.compareTo(restTime) > 0) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly7DayBandDuration()));
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly7DayBandPayment()));
 			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly7DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat4");
-		} else if(consecutiveDay == 6 && rvRule.getWeekly6DayBandDuration().compareTo(restTime) > 0) {
+		} else if(consecutiveDay == 6 && weekly6Duration.compareTo(restTime) > 0) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly6DayBandDuration()));
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly6DayBandPayment()));
 			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly6DayBandLength()));
 			detailsMap.put("FLAT", "weeklyflat3");
-		} else if(consecutiveDay == 5 && rvRule.getWeekly5DayBand2Duration().compareTo(restTime) > 0) {
+		} else if(consecutiveDay == 5 && weekly5Duration2.compareTo(restTime) > 0) {
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand2Duration()));
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand2Payment()));
 			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly5DayBand2Length()));
 			detailsMap.put("FLAT", "weeklyflat2");
-		} else if(consecutiveDay == 5 && rvRule.getWeekly5DayBand1Duration().compareTo(restTime) > 0){
+		} else if(consecutiveDay == 5 && weekly5Duration1.compareTo(restTime) > 0){
 			detailsMap.put("DURATION", String.valueOf(rvRule.getWeekly5DayBand1Duration()));
 			detailsMap.put("PAYMENT", String.valueOf(rvRule.getWeekly5DayBand1Payment()));
 			detailsMap.put("LENGTH", String.valueOf(rvRule.getWeekly5DayBand1Length()));
