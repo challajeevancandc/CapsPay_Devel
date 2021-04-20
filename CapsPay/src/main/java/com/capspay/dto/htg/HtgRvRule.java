@@ -61,22 +61,22 @@ public class HtgRvRule implements Serializable {
 	private BigDecimal flat3;
 	
 	
-	private BigDecimal weekly5DayBand1Duration;
+	private String weekly5DayBand1Duration;
 	private String weekly5DayBand1Payment;
 	private BigDecimal weekly5DayBand1Length;
 	private BigDecimal weeklyflat1;
 
-	private BigDecimal weekly5DayBand2Duration;
+	private String weekly5DayBand2Duration;
 	private String weekly5DayBand2Payment;
 	private BigDecimal weekly5DayBand2Length;
 	private BigDecimal weeklyflat2;
 	
-	private BigDecimal weekly6DayBandDuration;
+	private String weekly6DayBandDuration;
 	private String weekly6DayBandPayment;
 	private BigDecimal weekly6DayBandLength;
 	private BigDecimal weeklyflat3;
 	
-	private BigDecimal weekly7DayBandDuration;
+	private String weekly7DayBandDuration;
 	private String weekly7DayBandPayment;
 	private BigDecimal weekly7DayBandLength;
 	private BigDecimal weeklyflat4;
@@ -242,10 +242,10 @@ public class HtgRvRule implements Serializable {
 	public void setFlat3(BigDecimal flat3) {
 		this.flat3 = flat3;
 	}
-	public BigDecimal getWeekly5DayBand1Duration() {
+	public String getWeekly5DayBand1Duration() {
 		return weekly5DayBand1Duration;
 	}
-	public void setWeekly5DayBand1Duration(BigDecimal weekly5DayBand1Duration) {
+	public void setWeekly5DayBand1Duration(String weekly5DayBand1Duration) {
 		this.weekly5DayBand1Duration = weekly5DayBand1Duration;
 	}
 	public String getWeekly5DayBand1Payment() {
@@ -266,10 +266,10 @@ public class HtgRvRule implements Serializable {
 	public void setWeeklyflat1(BigDecimal weeklyflat1) {
 		this.weeklyflat1 = weeklyflat1;
 	}
-	public BigDecimal getWeekly5DayBand2Duration() {
+	public String getWeekly5DayBand2Duration() {
 		return weekly5DayBand2Duration;
 	}
-	public void setWeekly5DayBand2Duration(BigDecimal weekly5DayBand2Duration) {
+	public void setWeekly5DayBand2Duration(String weekly5DayBand2Duration) {
 		this.weekly5DayBand2Duration = weekly5DayBand2Duration;
 	}
 	public String getWeekly5DayBand2Payment() {
@@ -290,10 +290,10 @@ public class HtgRvRule implements Serializable {
 	public void setWeeklyflat2(BigDecimal weeklyflat2) {
 		this.weeklyflat2 = weeklyflat2;
 	}
-	public BigDecimal getWeekly6DayBandDuration() {
+	public String getWeekly6DayBandDuration() {
 		return weekly6DayBandDuration;
 	}
-	public void setWeekly6DayBandDuration(BigDecimal weekly6DayBandDuration) {
+	public void setWeekly6DayBandDuration(String weekly6DayBandDuration) {
 		this.weekly6DayBandDuration = weekly6DayBandDuration;
 	}
 	public String getWeekly6DayBandPayment() {
@@ -314,10 +314,10 @@ public class HtgRvRule implements Serializable {
 	public void setWeeklyflat3(BigDecimal weeklyflat3) {
 		this.weeklyflat3 = weeklyflat3;
 	}
-	public BigDecimal getWeekly7DayBandDuration() {
+	public String getWeekly7DayBandDuration() {
 		return weekly7DayBandDuration;
 	}
-	public void setWeekly7DayBandDuration(BigDecimal weekly7DayBandDuration) {
+	public void setWeekly7DayBandDuration(String weekly7DayBandDuration) {
 		this.weekly7DayBandDuration = weekly7DayBandDuration;
 	}
 	public String getWeekly7DayBandPayment() {
@@ -338,5 +338,4 @@ public class HtgRvRule implements Serializable {
 	public void setWeeklyflat4(BigDecimal weeklyflat4) {
 		this.weeklyflat4 = weeklyflat4;
 	}
-	
 }
