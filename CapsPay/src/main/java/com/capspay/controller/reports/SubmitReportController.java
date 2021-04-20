@@ -4,11 +4,6 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.io.File;
 import java.io.UnsupportedEncodingException;
-import java.net.HttpCookie;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -1590,7 +1585,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);
 	            resp.addCookie(cookie);
-	           // resp.addCookie(new Cookie(URLEncoder.encode(cookie.getName(), StandardCharsets.UTF_8.toString()), URLEncoder.encode(cookie.getValue(), StandardCharsets.UTF_8.toString())));
 	        }
 	}
 	
