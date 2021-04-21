@@ -28,7 +28,7 @@ ALTER TABLE [CapsPay].[Rp_Report] ADD CONSTRAINT [PK_Rp_Report] PRIMARY KEY CLUS
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Report_Code] ON [CapsPay].[Rp_Report]([Report_Code]) INCLUDE([Report_Id],[Is_Deleted],[Report_Name],[Is_Kodak_Report],[Is_Usercol],[Is_Exportpdf],[Export_Dir],[Is_Crystal],[File_Name],[Is_Database_Connection],[Report_Formats],[Sproc],[Is_Generic_Disk_Export],[Updated_On],[Updated_By]) ON [PRIMARY] 
 GO
-CREATE NONCLUSTERED INDEX [IX_Rp_Report_Report_Code_Is_Deleted] ON [CapsPay].[Rp_Report](Report_Code,Is_Deleted) INCLUDE([Report_Id],[Report_Name],[Is_Kodak_Report],[Is_Usercol],[Is_Exportpdf],[Export_Dir],[Is_Crystal],[File_Name],[Is_Database_Connection],[Report_Formats],[Sproc],[Is_Generic_Disk_Export],[Updated_On],[Updated_By]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Rp_Report_Report_Code_Is_Deleted] ON [CapsPay].[Rp_Report](Report_Code,Is_Deleted) INCLUDE([Report_Id],[Report_Name],[Is_Kodak_Report],[Is_Usercol],[Is_Exportpdf],[Export_Dir],[Is_Crystal],[File_Name],[Is_Database_Connection],[Report_Formats],[Sproc],[Is_Generic_Disk_Export],[Updated_On],[Updated_By], [Update_Count]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Report_Id_Report_Code_Is_Deleted] ON [CapsPay].[Rp_Report](Report_Id,Report_Code,Is_Deleted) INCLUDE([Report_Name],[Is_Kodak_Report],[Is_Usercol],[Is_Exportpdf],[Export_Dir],[Is_Crystal],[File_Name],[Is_Database_Connection],[Report_Formats],[Sproc],[Is_Generic_Disk_Export],[Updated_On],[Updated_By]) ON [PRIMARY]
 GO

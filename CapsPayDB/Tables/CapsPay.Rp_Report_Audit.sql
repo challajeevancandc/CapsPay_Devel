@@ -36,6 +36,8 @@ CREATE UNIQUE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_Rp_Report_Aud
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_File_Ext_Remove_Datetime] ON [CapsPay].[Rp_Report_Audit] ([File_Ext], [Remove_Datetime]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX IX_Rp_Report_Audit_File_Ext_Remove_Datetime_File_Name ON [CapsPay].[Rp_Report_Audit] ([File_Ext],[Remove_Datetime],[File_Name]) INCLUDE(Report_Audit_Id, Report_Complete_Datetime)
+GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Invoice_Group_Id_Is_User_Viewable_Remove_Datetime] ON [CapsPay].[Rp_Report_Audit] ([Invoice_Group_Id], [Is_User_Viewable], [Remove_Datetime]) INCLUDE ([Report_Audit_Id], [Viewer_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Rp_Report_Audit_Remove_Datetime] ON [CapsPay].[Rp_Report_Audit] ([Remove_Datetime]) INCLUDE ([Batch_Id], [Build_Elap_Time], [Created_On], [Eor_Id], [File_Ext], [File_Name], [Invoice_Group_Id], [Is_Crystal], [Is_Error], [Is_Pdf_Only], [Is_User_Viewable], [Project_Id], [Report_Audit_Id], [Report_Complete_Datetime], [Report_Group_Id], [Report_Id], [Report_Name_Id], [Report_Params], [Report_Submit_Type], [Security_User_Id], [Viewed_Count], [Viewed_Datetime], [Viewer_Id]) ON [PRIMARY]
