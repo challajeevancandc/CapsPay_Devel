@@ -50,6 +50,7 @@
  		INNER JOIN capspay.rp_report rpt WITH (NOLOCK) ON chRpt.report_code = rpt.child_report_code 
  		WHERE chRpt.is_deleted = 0 
  		AND rpt.report_id = #{reportId}
+ 		OPTION (RECOMPILE);
     </select>
     
     <select id="getClientDiskReport" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ReportComboDto">
@@ -168,16 +169,23 @@
     </select>
     
     <select id="getCheckStubReportId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-		SELECT rpt.Report_Id
+		;WITH reportGroupId
+		AS
+		(SELECT ISNULL(proj.Report_Group_Id,cl.Report_Group_Id) AS Report_Group_Id
 		FROM   CapsPay.Cl_Project proj WITH (NOLOCK)
 		       INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = proj.Client_Id
 		                                          AND cl.Is_Deleted = 0
-		       INNER JOIN CapsPay.Rp_Report_Group_Detail rpd WITH (NOLOCK) ON ISNULL(proj.Report_Group_Id ,cl.Report_Group_Id) = rpd.Report_Group_Id
+		WHERE  proj.Project_Id = #{projectId} AND proj.Is_Deleted=0
+		)
+
+		SELECT rpt.Report_Id
+		FROM   reportGroupId
+		       INNER JOIN CapsPay.Rp_Report_Group_Detail rpd WITH (NOLOCK) ON reportGroupId.Report_Group_Id  = rpd.Report_Group_Id
 			   AND rpd.is_deleted=0
 		       INNER JOIN CapsPay.Rp_Report rpt WITH (NOLOCK) ON rpt.Report_Id = rpd.Report_Id
 		                                           AND rpt.Is_Deleted = 0
-		WHERE  proj.Project_Id = #{projectId}
-		       AND rpt.Is_Check = 1;
+		WHERE  rpt.Is_Check = 1
+		OPTION (RECOMPILE)
     </select>
     
     <select id="getBatchEntryAuditReportName" parameterType="java.lang.Integer" resultType="java.lang.String">
