@@ -143,6 +143,18 @@ public class RestViolationRuleDetail implements Serializable {
 	
 	@Column(name = "Flat3")
 	private BigDecimal flat3;
+	
+	@Column(name = "Weekly_Flat1")
+	private BigDecimal weeklyflat1;
+	
+	@Column(name = "Weekly_Flat2")
+	private BigDecimal weeklyflat2;
+	
+	@Column(name = "Weekly_Flat3")
+	private BigDecimal weeklyflat3;
+	
+	@Column(name = "Weekly_Flat4")
+	private BigDecimal weeklyflat4;
 
 	public Integer getRestViolationRuleDetailId() {
 		return restViolationRuleDetailId;
@@ -480,6 +492,38 @@ public class RestViolationRuleDetail implements Serializable {
 
 	public void setFlat3(BigDecimal flat3) {
 		this.flat3 = flat3;
+	}
+
+	public BigDecimal getWeeklyflat1() {
+		return weeklyflat1;
+	}
+
+	public void setWeeklyflat1(BigDecimal weeklyflat1) {
+		this.weeklyflat1 = weeklyflat1;
+	}
+
+	public BigDecimal getWeeklyflat2() {
+		return weeklyflat2;
+	}
+
+	public void setWeeklyflat2(BigDecimal weeklyflat2) {
+		this.weeklyflat2 = weeklyflat2;
+	}
+
+	public BigDecimal getWeeklyflat3() {
+		return weeklyflat3;
+	}
+
+	public void setWeeklyflat3(BigDecimal weeklyflat3) {
+		this.weeklyflat3 = weeklyflat3;
+	}
+
+	public BigDecimal getWeeklyflat4() {
+		return weeklyflat4;
+	}
+
+	public void setWeeklyflat4(BigDecimal weeklyflat4) {
+		this.weeklyflat4 = weeklyflat4;
 	}
 
 }

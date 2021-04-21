@@ -2317,7 +2317,7 @@ AS
       CREATE INDEX Ix_#zz_ig_employee_state_w4
         ON #zz_ig_employee_state_w4 ( eor_employee_id, state, info_date );
 
-      EXECUTE CapsPay.rp_get_allowances_for_states_records;
+      EXECUTE CapsPay.rp_get_allowances_for_states_records WITH recompile;
 	  
       UPDATE t1
       SET    t1.state_allowance = #zz_Ig_Employee_State_W4.w4_value
@@ -3162,7 +3162,8 @@ AS
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
                           @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
-                          @P_Check_Page = 1; -- bigint
+                          @P_Check_Page = 1
+						  WITH recompile; -- bigint
                     END;
                   ELSE
                     BEGIN
@@ -3204,7 +3205,8 @@ AS
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
                           @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
-                          @P_Check_Page = 1; -- bigint
+                          @P_Check_Page = 1
+						  WITH recompile; -- bigint
                     END;
 
                   UPDATE #bmpfeaturesearnings
@@ -3268,7 +3270,8 @@ AS
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
                           @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
-                          @P_Check_Page = 1; -- bigint
+                          @P_Check_Page = 1
+						  WITH recompile; -- bigint
                     END
 
                   UPDATE #nonbmpearnings
@@ -3331,7 +3334,8 @@ AS
               @P_Return_Rows = 100000,
               @P_Check_Page = 1,
               @P_Column = 1,
-              @P_Display_Deductions = 1;
+              @P_Display_Deductions = 1
+			  WITH recompile;
 
             SET @elist = @elist + 1;
         END;
