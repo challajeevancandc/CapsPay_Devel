@@ -2063,6 +2063,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							var invStore = me.fetchInvoiceTotalData(invoiceGrpId);
 							if(invStore.data && invStore.data.length > 0) {
 								Ext.apply(invoice.data, invStore.data[0]);
+								index = store.findExact('invoiceGroupId', invoiceGrpId);
 								store.removeAt(index);
 								var dueDate = Ext.util.Format.date(new Date(invoice.data.dueDate), Helper.getDefaultDateFormat());
 		                        invoice.data.dueDate=dueDate;
@@ -2100,6 +2101,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							}
 							
 						}
+						index = store.findExact('invoiceGroupId', invoiceGrpId);
 						store.getAt(index).commit();
 											
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
