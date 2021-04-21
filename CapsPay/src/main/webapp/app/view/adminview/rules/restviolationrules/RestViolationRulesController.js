@@ -507,5 +507,70 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 		}
 		
 		return true;
+	},
+	
+	onPaymentChange1 : function(field, newValue, oldValue){
+
+		var me = this;
+		if (field.getSelectedRecord()) {
+			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+			var flat = field.getSelectedRecord().get('penalty');
+			if (flat == "flat") {
+				me.lookupReference('weeklyflat1').enable();
+			} 
+			else {
+				me.lookupReference('weeklyflat1').reset();
+				me.lookupReference('weeklyflat1').disable();
+			}
+		}
+
+	},
+	onPaymentChange2 : function(field, newValue, oldValue){
+
+		var me = this;
+		if (field.getSelectedRecord()) {
+			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+			var flat = field.getSelectedRecord().get('penalty');
+			if (flat == "flat") {
+				me.lookupReference('weeklyflat2').enable();
+			} 
+			else {
+				me.lookupReference('weeklyflat2').reset();
+				me.lookupReference('weeklyflat2').disable();
+			}
+		}
+
+	},
+	onPaymentChange3 : function(field, newValue, oldValue){
+
+		var me = this;
+		if (field.getSelectedRecord()) {
+			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+			var flat = field.getSelectedRecord().get('penalty');
+			if (flat == "flat") {
+				me.lookupReference('weeklyflat3').enable();
+			} 
+			else {
+				me.lookupReference('weeklyflat3').reset();
+				me.lookupReference('weeklyflat3').disable();
+			}
+		}
+
+	},
+	onPaymentChange4 : function(field, newValue, oldValue){
+
+		var me = this;
+		if (field.getSelectedRecord()) {
+			//me.lookupReference('refDescription').setValue(field.getSelectedRecord().get('description'));
+			var flat = field.getSelectedRecord().get('penalty');
+			if (flat == "flat") {
+				me.lookupReference('weeklyflat4').enable();
+			} 
+			else {
+				me.lookupReference('weeklyflat4').reset();
+				me.lookupReference('weeklyflat4').disable();
+			}
+		}
+
 	}
 });

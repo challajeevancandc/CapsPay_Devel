@@ -49,6 +49,10 @@ public class RestViolationRuleDetailDto implements Serializable {
 	private BigDecimal flat1;
 	private BigDecimal flat2;
 	private BigDecimal flat3;
+	private BigDecimal weeklyflat1;
+	private BigDecimal weeklyflat2;
+	private BigDecimal weeklyflat3;
+	private BigDecimal weeklyflat4;
 
 	public Integer getRestViolationRuleDetailId() {
 		return restViolationRuleDetailId;
@@ -386,4 +390,35 @@ public class RestViolationRuleDetailDto implements Serializable {
 		this.flat3 = flat3;
 	}
 
+	public BigDecimal getWeeklyflat1() {
+		return weeklyflat1;
+	}
+
+	public void setWeeklyflat1(BigDecimal weeklyflat1) {
+		this.weeklyflat1 = weeklyflat1;
+	}
+
+	public BigDecimal getWeeklyflat2() {
+		return weeklyflat2;
+	}
+
+	public void setWeeklyflat2(BigDecimal weeklyflat2) {
+		this.weeklyflat2 = weeklyflat2;
+	}
+
+	public BigDecimal getWeeklyflat3() {
+		return weeklyflat3;
+	}
+
+	public void setWeeklyflat3(BigDecimal weeklyflat3) {
+		this.weeklyflat3 = weeklyflat3;
+	}
+
+	public BigDecimal getWeeklyflat4() {
+		return weeklyflat4;
+	}
+
+	public void setWeeklyflat4(BigDecimal weeklyflat4) {
+		this.weeklyflat4 = weeklyflat4;
+	}
 }

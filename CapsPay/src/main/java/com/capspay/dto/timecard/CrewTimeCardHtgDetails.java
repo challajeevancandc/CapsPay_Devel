@@ -200,6 +200,10 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private Map<String, HtgSohRule> sohRules = new HashMap<String, HtgSohRule>();
 	
 	private int isOnProducerWeek = 0;
+	
+	private BigDecimal weeklyDuration = BigDecimal.ZERO;
+	
+	private boolean isWeeklyBandApplied;
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1200,4 +1204,21 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	public void setIsOnProducerWeek(int isOnProducerWeek) {
 		this.isOnProducerWeek = isOnProducerWeek;
 	}
+
+	public BigDecimal getWeeklyDuration() {
+		return weeklyDuration;
+	}
+
+	public void setWeeklyDuration(BigDecimal weeklyDuration) {
+		this.weeklyDuration = weeklyDuration;
+	}
+
+	public boolean isWeeklyBandApplied() {
+		return isWeeklyBandApplied;
+	}
+
+	public void setWeeklyBandApplied(boolean isWeeklyBandApplied) {
+		this.isWeeklyBandApplied = isWeeklyBandApplied;
+	}
+	
 }

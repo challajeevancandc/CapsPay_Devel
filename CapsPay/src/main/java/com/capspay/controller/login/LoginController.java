@@ -138,7 +138,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	            cookie.setPath("/");
 	            cookie.setMaxAge(0);
 	            resp.addCookie(cookie);
-	           // resp.addCookie(new Cookie(URLEncoder.encode(cookie.getName(), StandardCharsets.UTF_8.toString()), URLEncoder.encode(cookie.getValue(), StandardCharsets.UTF_8.toString())));
 	        }
 	}
 	

@@ -9,7 +9,7 @@ CREATE TABLE [CapsPay].[Rp_Report_Audit]
 [Eor_Id] [tinyint] NULL,
 [Invoice_Group_Id] [bigint] NULL,
 [Report_Params] [varchar] (4000) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Created_On] [datetime] NULL,
+[Created_On] [datetime] NOT NULL CONSTRAINT [DF_Rp_Report_Audit_Created_On] DEFAULT (((1990)-(1))-(1)),
 [Report_Complete_Datetime] [datetime] NULL,
 [Build_Elap_Time] [time] NULL,
 [Report_Submit_Type] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
