@@ -185,7 +185,8 @@ public class EtcController extends ErrorHandlingController {
 		params.put("pCheckNumber_to", etcReportParams.getCheckNumber());
 		params.put("pUserId", etcReportParams.getUserId());
 		params.put("peor", etcReportParams.getEorId());
-		params.put("pCheckStub", etcReportParams.getIsCheckStub());
+		//params.put("pCheckStub", etcReportParams.getIsCheckStub());
+		params.put("pCheckStub", "1");
 		params.put("reportId", reportId + EMPTY_STRING);
 		params.put("exportDirectory", "/var/export_dir");
 		params.put("isCrystal", "0");
