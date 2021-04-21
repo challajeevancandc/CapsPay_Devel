@@ -1843,7 +1843,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
-						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+						selectRecord.set('invoiceGroupStatus', invoiceStatus);
 						if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');
@@ -1851,6 +1851,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							var invStore = me.fetchInvoiceTotalData(invoiceGrpId);
 							if(invStore.data && invStore.data.length > 0) {
 								Ext.apply(invoice.data, invStore.data[0]);
+								index = store.findExact('invoiceGroupId', invoiceGrpId);
 								store.removeAt(index);
 								var dueDate = Ext.util.Format.date(new Date(invoice.data.dueDate), Helper.getDefaultDateFormat());
 		                        invoice.data.dueDate=dueDate;
@@ -1870,6 +1871,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							}
 							
 						}
+						index = store.findExact('invoiceGroupId', invoiceGrpId);
 						store.getAt(index).commit();
 						
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 

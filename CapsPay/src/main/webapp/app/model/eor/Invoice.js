@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.model.eor.Invoice', {
 	extend : 'Ext.data.Model',
-	idProperty : 'invoiceId',
+	idProperty : 'invoiceGroupId',
 	fields : [{
 		name : 'invoiceId',
 		defaultValue : 0,
