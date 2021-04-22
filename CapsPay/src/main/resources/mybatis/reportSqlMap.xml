@@ -236,7 +236,7 @@
 			is_crystal AS isCrystal,
 			file_name AS fileName,
 			is_database_connection AS isDatabaseConnection,
-			report_formats AS reportFormats,
+			IIF(CHARINDEX(',',report_formats,1) > 1 , SUBSTRING(report_formats,1,CHARINDEX(',',report_formats,1)-1),Report_Formats) AS reportFormats,
 			sproc AS storeProcedureName,
 			is_generic_disk_export AS isGenericDiskExport,
 			update_count AS updateCount,
