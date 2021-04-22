@@ -1232,6 +1232,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		if (report.isDiskExport() == true || report.getReportCode().startsWith("TJ_COST_CODE_EXPORT")) {
 			uniqueFilename = paramsCopy.get("pInvoice_from");
+			if(report.getReportCode().contains("TELEMAX") && uniqueFilename != null && uniqueFilename.length() > 6) {
+				uniqueFilename = "A"+uniqueFilename.substring(uniqueFilename.length()-6);
+			}			
 		} else if (report.getReportCode().startsWith("TJ_EQUIFAXWK")) {
 			if (paramsCopy.get("peor").equalsIgnoreCase("1")) {
 				uniqueFilename = "17679";
