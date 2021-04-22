@@ -61,8 +61,9 @@
 	<parameter name="pClient_from" class="java.lang.String">
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
+	<parameter name="pCheckStub" class="java.lang.String"/>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 1, 0, 1, 1]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 1, $P{pCheckStub}, 1, 1]]>
 	</queryString>
 	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="finalized_date" class="java.sql.Timestamp"/>
