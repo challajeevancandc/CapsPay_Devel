@@ -5174,3 +5174,8 @@ BEGIN
         DROP TABLE #t_wc_rebate_gross
   ----------------------------------------------------------------------------------------------------
   END
+  GO
+-- Permissions
+
+  GRANT EXECUTE ON  [CapsPay].[rp_ap_interface_to_oracle] TO [db_executor]
+  GO
