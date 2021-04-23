@@ -1174,8 +1174,7 @@ public class GtnServiceHelper {
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
 					(gtnGrossDataDetail.getLocationCode().substring(3, 6).compareTo(county) == 0 || county.compareTo(GtnConstants.STR_3_ZERO) == 0) &&
-					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0) &&
-					(gtnGrossDataDetail.getIsSupplementalPay() == 0)) {
+					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0) ) {
 				// Tax Found
 				if (isBasedOnWorkedHours == 1) {
 					hours = hours.add(gtnGrossDataDetail.getHours().subtract(gtnGrossDataDetail.getNonWorkedHours()));
@@ -1192,8 +1191,7 @@ public class GtnServiceHelper {
 		for (GtnGrossDataDetail gtnGrossDataDetail : locationGrossDetails) {
 			if (gtnGrossDataDetail.getLocationCode().substring(0, 2).compareTo(state) == 0 && 
 					(gtnGrossDataDetail.getLocationCode().substring(3, 6).compareTo(county) == 0 || county.compareTo(GtnConstants.STR_3_ZERO) == 0) &&
-					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0) &&
-					(gtnGrossDataDetail.getIsSupplementalPay() == 0)) {
+					(gtnGrossDataDetail.getLocationCode().substring(7).compareTo(feature) == 0 || feature.compareTo(GtnConstants.STR_3_ZERO) == 0 || feature.compareTo(GtnConstants.STR_4_ZERO) == 0 || feature.compareTo(GtnConstants.STR_5_ZERO) == 0)) {
 				// Tax Found
 				if (isBasedOnWorkedHours == 1) {
 					wages = wages.add(gtnGrossDataDetail.getWages().subtract(gtnGrossDataDetail.getNonWorkedWages()));
