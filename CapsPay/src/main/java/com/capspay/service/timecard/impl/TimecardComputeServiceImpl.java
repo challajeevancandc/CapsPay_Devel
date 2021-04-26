@@ -733,7 +733,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					if (tcd.getRvCalculatedHours().compareTo(BigDecimal.ZERO) != 0) {
 						tcg.setHours(tcd.getRvCalculatedHours());
 						if(htgDetails.isWeeklyBandApplied()) {
-							tcg.setCalcPayRate(tcd.getRvCalculatedGross().divide(tcd.getRvCalculatedHours(), 6, RoundingMode.HALF_UP).divide(multiplier));
+							tcg.setCalcPayRate(tcd.getRvCalculatedGross().divide(tcd.getRvCalculatedHours(), 6, RoundingMode.HALF_UP).divide(multiplier, 2, RoundingMode.HALF_UP));
 						} else {
 							tcg.setCalcPayRate(tcd.getRvCalculatedGross().divide(tcd.getRvCalculatedHours(), 6, RoundingMode.HALF_UP));
 						}
