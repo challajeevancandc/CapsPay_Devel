@@ -234,7 +234,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				maxWidth : 220,
 				format : 'Y-m-d H:i:s',
 				reference : 'txtArrivalDate',
-				name : 'arrivalDate'
+				name : 'arrivalDate',
+				listeners : {
+					change : 'onArrivalDateChange'
+				}
 			}] 
 		}, {
 			xtype : 'fieldcontainer',

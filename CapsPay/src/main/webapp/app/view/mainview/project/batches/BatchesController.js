@@ -1341,5 +1341,34 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		} else {
 			me.lookupReference('txtSubmittedDate').disable();
 		}
+	},
+	onArrivalDateChange :function() {
+		var me = this;
+		me.currentForm = me.lookupReference('batchesForm');
+		me.currentGrid = me.lookupReference('batchesGrid');
+		var txtArrivalDate = me.lookupReference('txtArrivalDate').getValue();
+		var txtDueDate = me.lookupReference('txtDueDate').getValue();
+	    var nextWorkingDayFound = false;
+	    var nextWorkingDate = new Date();
+	    var dateCounter = 1;
+	    var selectedRecord = me.currentGrid.getSelection()[0];
+	    while (!nextWorkingDayFound) {
+	        nextWorkingDate.setDate(txtArrivalDate.getDate() + dateCounter);
+	        dateCounter++;
+
+	        if (!me.isDateOnWeekend(nextWorkingDate)) {
+	            nextWorkingDayFound = true;
+	        } 
+	    }
+	    if(selectedRecord.getData().isEtcBatch && txtDueDate == null){
+	    	me.lookupReference('txtDueDate').setValue(nextWorkingDate);
+	    }
+	},
+
+	isDateOnWeekend : function(date) {
+	    if (date.getDay() === 6 || date.getDay() === 0)
+	        return true;
+	    else
+	        return false;
 	}
 });
