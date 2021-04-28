@@ -191,9 +191,6 @@ public class Batch implements Serializable {
 	
 	@Column(name = "Is_Live_Checks_Only")
 	private Integer liveChecksOnly;
-	
-	@Column(name = "Arrival_Time")
-	private String arrivalTime;
 
 	public Long getBatchId() {
 		return batchId;
@@ -650,13 +647,4 @@ public class Batch implements Serializable {
 	public void setLiveChecksOnly(Integer liveChecksOnly) {
 		this.liveChecksOnly = liveChecksOnly;
 	}
-
-	public String getArrivalTime() {
-		return arrivalTime;
-	}
-
-	public void setArrivalTime(String arrivalTime) {
-		this.arrivalTime = arrivalTime;
-	}
-	
 }
