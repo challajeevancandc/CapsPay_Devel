@@ -2,6 +2,7 @@ package com.capspay.queue.rabbit;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
+import static com.capspay.utils.GtnConstants.QUEUE;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.ArrayList;
@@ -150,6 +151,7 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 				PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = preInvoiceAuditDto.getInvoiceGroupId();
+				gtnService.updateInvoiceGroupStatus(invoiceGroupId, preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), RUNNING, 1);
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_INVOICE));
 				preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {

@@ -6,6 +6,7 @@ import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.INVOICED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
+import static com.capspay.utils.GtnConstants.QUEUE;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -575,7 +576,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (auditDto.getStatus().equalsIgnoreCase(RUNNING)) {
 				result.setStatus(RUNNING);
 			} else {
-				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 1);
+				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 1);
 				PreInvoiceAuditDto queueDto = new PreInvoiceAuditDto();
 				queueDto.setClientId(clientId);
 				queueDto.setUpdateUser(updateUser);
