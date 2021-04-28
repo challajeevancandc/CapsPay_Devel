@@ -229,5 +229,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'liveChecksOnly',
 		type : 'int'
+	}, {
+		name : 'arrivalTime',
+		type : 'string'
 	}]
 });
