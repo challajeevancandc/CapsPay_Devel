@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -250,7 +251,7 @@ public class GtnController  extends ErrorHandlingController {
 	PreInvoiceAuditDto finalizeInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		logger.info("GtnController -> finalizeInvoiceGroup");
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
-		submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RPT);
+		submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
 		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;
 	}
@@ -364,20 +365,16 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> printChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		String invoiceGroupIds = null;
 		if (queueStatus != null && queueStatus.equals("true")) {
 			for(PrintJobDto PrintJobDto : printJobs) {
-				if(invoiceGroupIds == null) {
-					invoiceGroupIds = PrintJobDto.getInvoiceGroupId()+"";
-				} else {
-					invoiceGroupIds = invoiceGroupIds + "," + PrintJobDto.getInvoiceGroupId();
-				}
+				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
 				submitReportService.updateInvoiceStatusAsRunning(PrintJobDto.getInvoiceGroupId(), false, PrintJobDto.getUserId(), ProcessTypeEnum.CHKPRINT);
+				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"");
+				if (!status) {
+					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
+				}
 			}
-			boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupIds);
-			if (!status) {
-				return this.printChecksWhenQueueFail(printJobs, queueStatus);
-			}
+			
 		} else {
 			return this.printChecksWhenQueueFail(printJobs, queueStatus);
 		}
