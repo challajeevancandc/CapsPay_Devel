@@ -341,6 +341,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isDoNotDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
+		me.lookupReference('txtArrivalDate').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'h:i:s'));
+		me.lookupReference('txtArrivalTime').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 0));
 	},
 
 	onBatchStatusSelect : function() {
@@ -913,9 +915,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.batchId = selectedRecord.get('batchId');
 
 			me.currentForm = me.lookupReference('batchesForm');
+			
 			// load record in form
 			
 			me.currentForm.loadRecord(selectedRecord);
+			me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
+			me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
+
 
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
 				me.lookupReference('BatchTypeCmb').disable();
@@ -984,6 +990,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					}
 				}
 			});
+			
 		}
 	},
 
@@ -1187,7 +1194,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.isDoNotDisplayChecks = batchesForm1.isDoNotDisplayChecks;
 		formValues.eCAD = batchesForm1.eCAD;
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
-		
+		formValues.arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
 			formValues.locationId = locationCmb.getSelectedRecord().get('locationId');
@@ -1236,6 +1243,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
+		var txtArrivalTime = me.lookupReference('txtArrivalTime');
 		var timestamp = new Date(new Date());
 		if (!Helper.isClientUser()) {
 			if (txtDueDate.getRawValue().length < 10) {
@@ -1243,7 +1251,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtDueDate.focus();
 				return false;
 			}
-			if (txtArrivalDate.getRawValue().length < 19) {
+			if (txtArrivalDate.getRawValue().length < 8 || txtArrivalTime.getRawValue().length <= 0) {
 				Helper.showMessage('Error', 'This batch can not be saved without an arrival date and time', null, Ext.MessageBox.ERROR);
 				txtArrivalDate.focus();
 				return false;

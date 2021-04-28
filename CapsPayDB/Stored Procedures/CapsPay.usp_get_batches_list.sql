@@ -130,7 +130,8 @@ AS
 					  ig.Net_Amount AS netAmount,
 					  IIF(ig.Status='Errored',1,0) AS isErrored,
 					  pb.Is_Live_Checks_Only AS liveChecksOnly,
-					  pb.Source AS source
+					  pb.Source AS source,
+					  pb.Arrival_Time AS arrivalTime
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0
