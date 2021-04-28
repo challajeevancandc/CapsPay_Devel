@@ -233,17 +233,29 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				name : 'submittedDate'
 			}, {
 				xtype : 'datefield',
-				fieldLabel : 'Arrival Date and Time',
+				fieldLabel : 'Arrival Date',
 				labelWidth : 70,
-				margin : '0 0 0 10',
-				width : '30%',
-				maxWidth : 220,
-				format : 'Y-m-d H:i:s',
+				margin : '0 0 0 5',
+				width : '20%',
+				maxWidth : 200,
+				format : 'Y-m-d',
+				value: Ext.Date.add(new Date(), Ext.Date.DAY, 0),
 				reference : 'txtArrivalDate',
 				name : 'arrivalDate',
 				listeners : {
 					change : 'onArrivalDateChange'
 				}
+			},{
+				xtype: 'timefield',
+				fieldLabel : 'Arrival Time',
+				labelWidth : 70,
+				margin : '0 0 0 5',
+				width : '20%',
+				maxWidth : 160,
+				format : 'H:i:s',
+				reference : 'txtArrivalTime',
+				value: Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'h:i:s'),
+				name : 'arrivalTime'
 			}] 
 		}, {
 			xtype : 'fieldcontainer',

@@ -1141,6 +1141,8 @@ AS
                  AND tch.is_deleted = 0
                  AND ((cont.Contract_Expiration_Date IS NOT NULL)
                        AND (cont.Contract_Expiration_Date < tcg.Work_End_Date));
+					   
+					   
 
       -- Check for bad status
       IF EXISTS (SELECT 1
@@ -1174,12 +1176,21 @@ AS
 	 FROM #corpEmployees corp
 	 JOIN activeCorpEmployees ace ON ace.eor_employee_id = corp.eor_employee_id
 
-		-- Arrival date time validation
 		INSERT INTO @V_Error_Msg
 		SELECT 'Employee XXX-XX-'+corp.last4SSN+' has no active Corporation' AS error_message,
 			   0
 		FROM   #corpEmployees corp
 		WHERE  corp.isActiveCorp=0
+		
+		-- Arrival date time validation
+		INSERT INTO @V_Error_Msg
+		SELECT 'This batch can not be approve without an arrival date and  time' AS error_message,
+			   0
+		FROM   CapsPay.Pa_Batch pb
+		WHERE  pb.is_deleted = 0
+			   AND pb.batch_id = @P_Batch_Id
+			   AND ( Isnull(pb.Arrival_Time, '') = ''
+					  OR Isnull(pb.Arrival_Date_Time, '') = '' )
 
 		IF EXISTS (SELECT 1
 				   FROM   @V_Error_Msg
