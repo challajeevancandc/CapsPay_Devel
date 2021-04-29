@@ -123,6 +123,7 @@ public class AutomateDDService {
 			directDepositAutomationDto = directDepositAutomationService.generateDDFile(entry.getValue());
 			Thread.sleep(2000);
 			if (directDepositAutomationDto != null) {
+				logger.info("update batch number for bank and sent to bank details in payment table. batchNumber: "+batchNumber+" bank id: "+bankId);
 				// update aa_bank
 				directDepositAutomationService.updateBatchNumberForBank(batchNumber, bankId);
 
@@ -132,9 +133,15 @@ public class AutomateDDService {
 			logger.info("status :" + status);
 			if(directDepositAutomationDto.getGeneratedFileName() != null && status > 0) {
 				String message = "File " + directDepositAutomationDto.getGeneratedFileName() + " is generated successfully with " + directDepositAutomationDto.getCheckCount() + " no. of Checks and total amount of $" + directDepositAutomationDto.getTotalChecksAmount();
+				logger.info(message);
 				Date date  = new Date();
-				String subject = "Direct Deposit Files Generated ON - " + format.format(date); 
+				String subject = "Direct Deposit Files Generated ON - " + format.format(date);
+				logger.info("Sending direct deposit files generated email with subject :"+subject);
 				emailService.sendEmail(email, ccEmail, subject, message);
+				
+			}
+			else {
+				logger.info("filename is : "+directDepositAutomationDto.getGeneratedFileName());
 			}
 		}
 		return directDepositAutomationDto;
