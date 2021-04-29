@@ -329,4 +329,22 @@
 		Invoice_File_Version_Id = CASE WHEN  #{type}='INVOICE' THEN  #{versionId} ELSE Invoice_File_Version_Id END
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
+	
+	<insert id="saveInvoiceMessage" parameterType="java.util.Map">
+		INSERT INTO CapsPay.Pr_Invoice_Messages
+            ([Message_Type],
+             [Message],
+             [Is_Deleted],
+             [Invoice_Group_Id],
+             [Severity],
+             [created_on])
+		VALUES      ( #{messageType},
+		              #{message},
+		              0,
+		              #{invoiceGroupId},
+		              #{severity},
+		              GETDATE()); 
+		
+
+	</insert>
 </mapper>

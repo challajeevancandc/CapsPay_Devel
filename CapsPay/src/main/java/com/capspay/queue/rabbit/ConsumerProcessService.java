@@ -2,11 +2,13 @@ package com.capspay.queue.rabbit;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
-import static com.capspay.utils.GtnConstants.QUEUE;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -18,10 +20,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
@@ -81,6 +85,9 @@ public class ConsumerProcessService {
 	@Autowired
 	ExecutorService customExecuterServiceInvoice;
 	
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
+	
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
@@ -113,12 +120,24 @@ public class ConsumerProcessService {
 		} catch(Exception e) {
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
+				Map<String,String> map = this.prepareInvoiceMessage(invoiceGroupId, type);
+				invoiceMessageDao.saveInvoiceMessage(map);
 			}
 			e.printStackTrace();
 			throw e;
 		}
 	}
 	
+	private Map<String,String> prepareInvoiceMessage(String invoiceGroupId, String type) {
+		String message = "Error: Invoiced reached maximum retry count in queue. Please rerun again in sometime.";
+		Map<String,String> map = new HashMap<String, String>();
+		map.put("invoiceGroupId",invoiceGroupId);
+		map.put("message",message);
+		map.put("severity","E");
+		map.put("messageType",type);
+		return map;
+	}
+
 	private ThreadPoolExecutor getThreadPoolExecutor(String type) {
 		ThreadPoolExecutor threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
 		if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
