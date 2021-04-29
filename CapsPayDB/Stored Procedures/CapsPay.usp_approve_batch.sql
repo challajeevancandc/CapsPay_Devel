@@ -22,6 +22,11 @@ AS
         );
 	 DECLARE @V_Pay_Date DATE=CONVERT(DATE,GETDATE());
 
+	 DROP TABLE IF EXISTS #corpEmployees;
+
+	 CREATE TABLE #corpEmployees
+	 ( last4SSN VARCHAR(4),eor_employee_id INT,eor_loan_out_corp_id int,isActiveCorp BIT DEFAULT((0)));
+
 		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
 		DROP TABLE #emp_fed_id
 
@@ -1155,6 +1160,45 @@ AS
 
             RETURN;
         END;
+
+	 INSERT INTO #corpEmployees
+	     (
+	         last4SSN,eor_employee_id,eor_loan_out_corp_id,isActiveCorp
+	     )
+	 SELECT DISTINCT RIGHT(empm.SSN,4),tch.Eor_Employee_Id,emp.Eor_Loan_Out_Corp_Id,0 AS isActiveCorp
+	 FROM CapsPay.Tc_Timecard_Header tch
+	 JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id AND emp.Is_Deleted=0
+	 JOIN CapsPay.Eo_Eor_Employee_Master empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id AND empm.Is_Deleted=0
+	 WHERE tch.Is_Deleted=0 AND tch.Batch_Id=@P_Batch_Id AND emp.Employee_Type_Id=2;
+
+	 ;WITH activeCorpEmployees
+	 AS
+	 (SELECT DISTINCT corp.eor_employee_id
+	 FROM #corpEmployees corp
+	 JOIN CapsPay.Eo_Eor_Loan_Out_Corp_State st ON st.Eor_Loan_Out_Corp_Id = corp.eor_loan_out_corp_id AND st.Is_Deleted=0
+	 WHERE st.Status='ACT')
+	 
+	 UPDATE corp SET corp.isActiveCorp=1
+	 FROM #corpEmployees corp
+	 JOIN activeCorpEmployees ace ON ace.eor_employee_id = corp.eor_employee_id
+
+		-- Arrival date time validation
+		INSERT INTO @V_Error_Msg
+		SELECT 'Employee XXX-XX-'+corp.last4SSN+' has no active Corporation' AS error_message,
+			   0
+		FROM   #corpEmployees corp
+		WHERE  corp.isActiveCorp=0
+
+		IF EXISTS (SELECT 1
+				   FROM   @V_Error_Msg
+				   WHERE  iswarning = 0)
+		  BEGIN
+			  SELECT error_message
+			  FROM   @V_Error_Msg;
+
+			  RETURN;
+		  END; 
+
 		
 
       EXEC CapsPay.usp_update_sick_time_hours
