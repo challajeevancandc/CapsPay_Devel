@@ -6,7 +6,7 @@
 
 Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 	extend : 'Ext.form.Panel',
-	requires : ['Ext.form.Panel', 'Ext.button.Button', 'CapsPay.view.common.CustomTextField', 'Ext.grid.plugin.RowEditing'],
+	requires : ['Ext.form.Panel', 'Ext.button.Button', 'CapsPay.view.common.CustomTextField', 'Ext.grid.plugin.RowEditing','Ext.form.field.Time'],
 	xtype : 'project-batchesform',
 	autoScroll : true,
 	bodyPadding : '5 10 5 10',
