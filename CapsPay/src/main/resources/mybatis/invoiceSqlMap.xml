@@ -290,4 +290,32 @@
 				       AND is_deleted = 0
 	</select>
 	
+	<insert id="saveInvoiceMessage" parameterType="java.util.Map">
+		INSERT INTO CapsPay.Pr_Invoice_Messages
+            ([Message_Type],
+             [Message],
+             [Is_Deleted],
+             [Invoice_Group_Id],
+             [Severity],
+             [created_on])
+		SELECT  #{messageType},
+		        #{message},
+		         0,
+		        #{invoiceGroupId},
+		        #{severity},
+		        GETDATE()
+		     FROM CapsPay.pr_invoice_group
+		     where status != 'Errored'
+		     AND invoice_group_id=  #{invoiceGroupId}
+	</insert>
+	<select id="getInvoiceAmounts" parameterType="java.util.List" resultType="com.capspay.dto.eor.ARInvoiceDto">
+		SELECT  invg.Invoice_Group_Id as invoiceGroup,
+		        invg.Invoice_Amount as amount
+		FROM    Capspay.Pr_Invoice_Group invg WITH (NOLOCK)                                             
+		WHERE   invg.is_deleted = 0
+		        AND invg.Invoice_Group_Id IN 
+		         	<foreach item="invoiceGroupId" index="index" collection="list" open="(" separator="," close=")">
+				          #{invoiceGroupId}
+				    </foreach>
+	</select>
 </mapper>

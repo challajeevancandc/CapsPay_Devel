@@ -3,6 +3,7 @@ package com.capspay.dao.eor;
 import java.util.Date;
 import java.util.List;
 
+import com.capspay.dto.eor.ARInvoiceDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
