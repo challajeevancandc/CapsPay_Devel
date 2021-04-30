@@ -131,7 +131,8 @@ AS
 					  IIF(ig.Status='Errored',1,0) AS isErrored,
 					  pb.Is_Live_Checks_Only AS liveChecksOnly,
 					  pb.Source AS source,
-					  pb.Arrival_Time AS arrivalTime
+					  pb.Arrival_Time AS arrivalTime,
+					  IIF(pb.Due_Date IS NULL,1,0) AS isDueDateNull
       FROM            Capspay.Pa_Batch pb
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr ON Pb.project_special_rule_id = Psr.project_special_rule_id
                                                              AND Psr.is_deleted = 0

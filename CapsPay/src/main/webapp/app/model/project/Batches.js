@@ -232,5 +232,8 @@ Ext.define('CapsPay.model.project.Batches', {
 	}, {
 		name : 'arrivalTime',
 		type : 'string'
+	}, {
+		name : 'isDueDateNull',
+		type : 'int'
 	}]
 });

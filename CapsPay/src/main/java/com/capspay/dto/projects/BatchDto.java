@@ -96,6 +96,7 @@ public class BatchDto implements Serializable {
 	private Integer isErrored;
 	private Integer liveChecksOnly;
 	private String arrivalTime;
+	private Integer isDueDateNull;
 
 	public Long getBatchId() {
 		return batchId;
@@ -703,6 +704,14 @@ public class BatchDto implements Serializable {
 
 	public void setArrivalTime(String arrivalTime) {
 		this.arrivalTime = arrivalTime;
-	}	
+	}
+
+	public Integer getIsDueDateNull() {
+		return isDueDateNull;
+	}
+
+	public void setIsDueDateNull(Integer isDueDateNull) {
+		this.isDueDateNull = isDueDateNull;
+	}
 	
 }
