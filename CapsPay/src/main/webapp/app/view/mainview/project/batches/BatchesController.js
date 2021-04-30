@@ -341,8 +341,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isDoNotDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
-		me.lookupReference('txtArrivalDate').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'h:i:s'));
-		me.lookupReference('txtArrivalTime').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 0));
+		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i:s'));
 	},
 
 	onBatchStatusSelect : function() {
@@ -824,6 +823,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Helper.isClientUser()) {
 			me.lookupReference('isInternalUseCb').setValue(1);
 		}
+		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i:s'));
+		
 	},
 	
 	setDefaultOffice : function() {
@@ -919,9 +920,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// load record in form
 			
 			me.currentForm.loadRecord(selectedRecord);
-			me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
-			me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
-
+			
+			if(selectedRecord.getData().arrivalTime){
+				me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
+			}
+			if(selectedRecord.getData().arrivalDate){
+				me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
+			}
 
 			if (selectedRecord.get('batchStatus') != null && selectedRecord.get('batchStatus') != 'Open') {
 				me.lookupReference('BatchTypeCmb').disable();
@@ -1365,7 +1370,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					txtArrivalDate = nextWorkingDate;
 					dateCounter = 1
 				}
-				if(nextWorkingDate.getDay() === 0 && dateCounter == 2){
+				if(nextWorkingDate.getDay() == 0 && dateCounter == 2){
 					dateCounter = 1
 				}
 				nextWorkingDate.setDate(txtArrivalDate.getDate() + dateCounter);
@@ -1385,7 +1390,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 	},
 
 	isDateOnWeekend : function(date) {
-	    if (date.getDay() === 6 || date.getDay() === 0)
+	    if (date.getDay() == 6 || date.getDay() == 0)
 	        return true;
 	    else
 	        return false;
