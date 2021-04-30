@@ -239,7 +239,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				width : '20%',
 				maxWidth : 200,
 				format : 'Y-m-d',
-				value: Ext.Date.add(new Date(), Ext.Date.DAY, 0),
+				value: new Date(),//Ext.Date.add(new Date(), Ext.Date.DAY, 0),
 				reference : 'txtArrivalDate',
 				name : 'arrivalDate',
 				listeners : {
@@ -254,7 +254,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				maxWidth : 160,
 				format : 'H:i:s',
 				reference : 'txtArrivalTime',
-				value: Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'h:i:s'),
+				value: new Date(),
 				name : 'arrivalTime'
 			}] 
 		}, {
