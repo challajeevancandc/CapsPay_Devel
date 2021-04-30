@@ -355,7 +355,7 @@ AS
            max_aggregateby_work_date DATE,
            work_date_first           DATE,
            work_date_last            DATE,
-           cost_code                 VARCHAR(100),
+           cost_code                 VARCHAR(500),
            tk1_val                   VARCHAR(20),
            tk2_val                   VARCHAR(20),
            tk3_val                   VARCHAR(20),
