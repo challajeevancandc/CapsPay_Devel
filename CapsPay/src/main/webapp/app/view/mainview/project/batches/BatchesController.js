@@ -1347,22 +1347,33 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate').getValue();
-		var txtDueDate = me.lookupReference('txtDueDate').getValue();
-	    var nextWorkingDayFound = false;
-	    var nextWorkingDate = new Date();
-	    var dateCounter = 1;
-	    var selectedRecord = me.currentGrid.getSelection()[0];
-	    while (!nextWorkingDayFound) {
-	        nextWorkingDate.setDate(txtArrivalDate.getDate() + dateCounter);
-	        dateCounter++;
+		var nextWorkingDayFound = false;
+		var nextWorkingDate = txtArrivalDate;
+		var dateCounter = 1;
+		var selectedRecord = me.currentGrid.getSelection()[0];
+		if(txtArrivalDate != null){
+			while (!nextWorkingDayFound) {
+				if(txtArrivalDate.getDate() + dateCounter == 32){
+					txtArrivalDate = nextWorkingDate;
+					dateCounter = 1
+				}
+				if(nextWorkingDate.getDay() === 0 && dateCounter == 2){
+					dateCounter = 1
+				}
+				nextWorkingDate.setDate(txtArrivalDate.getDate() + dateCounter);
+				dateCounter++;
+				if (!me.isDateOnWeekend(nextWorkingDate)) {
+					nextWorkingDayFound = true;
+				} 
+			}
+			if(selectedRecord.getData().isDueDateNull){
+				me.lookupReference('txtDueDate').reset();
+			}
 
-	        if (!me.isDateOnWeekend(nextWorkingDate)) {
-	            nextWorkingDayFound = true;
-	        } 
-	    }
-	    if(selectedRecord.getData().isEtcBatch && txtDueDate == null){
-	    	me.lookupReference('txtDueDate').setValue(nextWorkingDate);
-	    }
+			if(selectedRecord.getData().isEtcBatch && me.lookupReference('txtDueDate').getValue() == null){
+				me.lookupReference('txtDueDate').setValue(nextWorkingDate);
+			}
+		}
 	},
 
 	isDateOnWeekend : function(date) {

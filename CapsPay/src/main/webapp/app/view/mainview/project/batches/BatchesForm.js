@@ -108,6 +108,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			hidden : true,
 			name : 'updateCount'
 		},
+		{
+			xtype : 'customtextfield',
+			fieldLabel : 'isDueDateNull',
+			hidden : true,
+			name : 'isDueDateNull'
+		},
 		/* end */
 		{
 			xtype : 'fieldcontainer',
