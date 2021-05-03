@@ -298,14 +298,15 @@
              [Invoice_Group_Id],
              [Severity],
              [created_on])
-		VALUES      ( #{messageType},
-		              #{message},
-		              0,
-		              #{invoiceGroupId},
-		              #{severity},
-		              GETDATE()); 
-		
-
+		SELECT  #{messageType},
+		        #{message},
+		         0,
+		        #{invoiceGroupId},
+		        #{severity},
+		        GETDATE()
+		     FROM CapsPay.pr_invoice_group
+		     where status != 'Errored'
+		     AND invoice_group_id=  #{invoiceGroupId}
 	</insert>
 	
 	<select id="processFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
