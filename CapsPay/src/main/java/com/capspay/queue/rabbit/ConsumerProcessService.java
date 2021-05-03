@@ -89,6 +89,8 @@ public class ConsumerProcessService {
 	InvoiceMessageDao invoiceMessageDao;
 	
 	
+	
+	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		try {
@@ -119,9 +121,10 @@ public class ConsumerProcessService {
 			}
 		} catch(Exception e) {
 			if(invoiceGroupId != null) {
-				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
 				Map<String,String> map = this.prepareInvoiceMessage(invoiceGroupId, type);
+				message.acknowledge();
 				invoiceMessageDao.saveInvoiceMessage(map);
+				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
 			}
 			e.printStackTrace();
 			throw e;
@@ -129,7 +132,7 @@ public class ConsumerProcessService {
 	}
 	
 	private Map<String,String> prepareInvoiceMessage(String invoiceGroupId, String type) {
-		String message = "Error: Invoiced reached maximum retry count in queue. Please rerun again in sometime.";
+		String message = "Error: Invoice reached maximum retry count in queue. Please rerun again in sometime.";
 		Map<String,String> map = new HashMap<String, String>();
 		map.put("invoiceGroupId",invoiceGroupId);
 		map.put("message",message);
