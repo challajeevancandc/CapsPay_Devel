@@ -8,7 +8,7 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_beyond]
 	@P_Invoice_To VARCHAR(50),
 	@P_Rpt_Fmt VARCHAR(50),
 	@P_User_Id BIGINT,
-	@P_Eor BIGINT 
+	@P_Eor BIGINT
 AS sproc:
 BEGIN
 SET NOCOUNT ON;
@@ -50,12 +50,21 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
 
    IF object_id('tempdb..#tResult') IS NOT NULL
       DROP TABLE   #tResult
+   IF object_id('tempdb..#tResultFinal1') IS NOT NULL
+      DROP TABLE   #tResultFinal1
+   IF object_id('tempdb..#tResultFinal2') IS NOT NULL
+      DROP TABLE   #tResultFinal2
    IF object_id('tempdb..#tResultFinal') IS NOT NULL
       DROP TABLE   #tResultFinal
    IF object_id('tempdb..#tResultTemp') IS NOT NULL
       DROP TABLE   #tResultTemp
    IF object_id('tempdb..#tExport') IS NOT NULL
       DROP TABLE   #tExport
+   IF object_id('tempdb..#tExport1') IS NOT NULL
+      DROP TABLE   #tExport1
+   IF object_id('tempdb..#tExport2') IS NOT NULL
+      DROP TABLE   #tExport2
+
 	 IF object_id('tempdb..#tWorking') IS NOT NULL
       DROP TABLE   #tWorking
 
@@ -267,6 +276,15 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
       data_record  VARCHAR(1000),
       PRIMARY KEY(rec_id)
    )
+
+   CREATE TABLE #tExport2
+   (
+      rec_id  BIGINT IDENTITY NOT NULL,
+      record_order  INT,
+      data_record  VARCHAR(1000),
+      PRIMARY KEY(rec_id)
+   )
+
    INSERT INTO #tResult(record_type,
 	invoice_number,
 	invoice_date,
@@ -469,7 +487,116 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
 */
 
   SELECT TOP 1 @Project_Name = Project_Name, @Check_Date = Check_Date FROM #tResultFinal;
+  IF @P_Rpt_Fmt = 'XLSX'
+  BEGIN
+   INSERT #tExport2(record_order, data_record)
+   SELECT 0, '';
 
+   INSERT #tExport2(record_order, data_record)
+   SELECT 1, CONCAT(@Str_Field_Delimiter_Fbeginend, 'PRODUCTION NAME: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @Project_Name, @Str_Field_Delimiter_Fbeginend);
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 2, CONCAT(@Str_Field_Delimiter_Fbeginend, 'CHECK DATE: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @Check_Date, @Str_Field_Delimiter_Fbeginend);
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 3, CONCAT(@Str_Field_Delimiter_Fbeginend,'INVOICE NUMBER: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @P_Invoice_From, @Str_Field_Delimiter_Fbeginend);
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 4, '';
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 5, '';
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 6, '';
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 7, '';
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 8, CONCAT(@Str_Field_Delimiter_Fbeginend, 'WIP CODE', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'DOLLAR AMOUNT', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'EMPLOYEE NAME', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'L5 CODE', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'SHOW NUMBER',  @Str_Field_Delimiter_Fbeginend);
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT
+   10 AS record_order,
+   CONCAT(
+ 	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk1_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.transaction_amount),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.employee_name),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk2_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk3_val),''), @Str_Field_Delimiter_Fbeginend) 
+   FROM #tResultFinal
+   WHERE #tResultFinal.earnings_amount != 0
+   ORDER BY #tResultFinal.invoice_number,#tResultFinal.formatted_social_security,#tResultFinal.week_ending_date, 
+   #tResultFinal.cattype
+
+   IF object_id('tempdb..#tResultFinal1') IS NOT NULL
+      DROP TABLE   #tResultFinal1
+   
+   SELECT
+   #tResult.invoice_number,
+	#tResult.week_ending_date,
+	#tResult.pono,
+	#tResult.cattype,
+	#tResult.formatted_social_security,
+	#tResult.fringe_code,
+	#tResult.employee_name,
+	SUM(#tResult.transaction_amount) AS transaction_amount,
+	#tResult.invoice_date,
+	#tResult.tk1_val_fringe,
+	#tResult.tk1_val,
+	#tResult.tk2_val,
+	#tResult.tk3_val,
+	#tResult.tk4_val,
+	#tResult.tk5_val,
+	#tResult.tk6_val,
+	#tResult.tk7_val,
+	#tResult.tk8_val,
+	#tResult.tk9_val,
+	#tResult.tk10_val
+   INTO #tResultFinal2 FROM #tResult
+   WHERE #tResult.record_type IN('Billing','Fringe','BatchBilling')
+   GROUP BY #tResult.invoice_number,#tResult.pono,#tResult.cattype,#tResult.tk1_val_fringe, 
+   #tResult.formatted_social_security,#tResult.fringe_code,#tResult.employee_name, 
+   #tResult.invoice_date,#tResult.week_ending_date,#tResult.check_week_ending_date,
+	#tResult.tk1_val, #tResult.tk2_val, #tResult.tk3_val, #tResult.tk4_val, #tResult.tk5_val,
+	#tResult.tk6_val, #tResult.tk7_val, #tResult.tk8_val, #tResult.tk9_val, #tResult.tk10_val
+   ORDER BY #tResult.invoice_number,#tResult.formatted_social_security,#tResult.fringe_code, 
+   #tResult.cattype--,#tResult.tk1_val,#tResult.work_date
+   
+   UPDATE #tResultFinal2 SET tk1_val = 'PD1903', tk1_val_fringe = 'PD1903', tk2_val = 'Z9999';
+
+
+   /* 2018.06.18 */
+   INSERT #tExport2(record_order, data_record)
+   SELECT
+   20 AS record_order,
+   CONCAT(
+ 	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk1_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,SUM(ISNULL(#tResultFinal2.transaction_amount, 0))),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,'PAYROLL FRINGES'),''),  @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk2_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
+	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk3_val),''), @Str_Field_Delimiter_Fbeginend) 
+   FROM #tResultFinal2
+   GROUP BY #tResultFinal2.tk1_val, #tResultFinal2.tk2_val, #tResultFinal2.tk3_val,
+	#tResultFinal2.tk4_val, #tResultFinal2.tk5_val, #tResultFinal2.tk6_val,
+	#tResultFinal2.tk7_val,	#tResultFinal2.tk8_val, #tResultFinal2.tk9_val,
+	#tResultFinal2.tk10_val
+   HAVING SUM(ISNULL(#tResultFinal2.transaction_amount, 0))  != 0
+   ORDER BY #tResultFinal2.tk1_val, #tResultFinal2.tk2_val, #tResultFinal2.tk3_val,
+	#tResultFinal2.tk4_val, #tResultFinal2.tk5_val, #tResultFinal2.tk6_val,
+	#tResultFinal2.tk7_val,	#tResultFinal2.tk8_val, #tResultFinal2.tk9_val,
+	#tResultFinal2.tk10_val;
+
+
+   INSERT #tExport2(record_order, data_record)
+   SELECT 30, '';
+
+   /* 2018.06.18 */
+   SELECT data_record FROM #tExport2 ORDER BY record_order,rec_id
+  END
+  ELSE
+  BEGIN
    INSERT #tExport(record_order, data_record)
    SELECT 0, '';
 
@@ -511,9 +638,7 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
    ORDER BY #tResultFinal.invoice_number,#tResultFinal.formatted_social_security,#tResultFinal.week_ending_date, 
    #tResultFinal.cattype
 
-   IF object_id('tempdb..#tResultFinal1') IS NOT NULL
-      DROP TABLE   #tResultFinal1
-   
+ 
    SELECT
    #tResult.invoice_number,
 	#tResult.week_ending_date,
@@ -575,17 +700,21 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
 
    /* 2018.06.18 */
    SELECT data_record FROM #tExport ORDER BY record_order,rec_id
+END
 
    IF object_id('tempdb..#tResult') IS NOT NULL
       DROP TABLE   #tResult
    IF object_id('tempdb..#tResultFinal') IS NOT NULL
       DROP TABLE   #tResultFinal
+   IF object_id('tempdb..#tResultFinal1') IS NOT NULL
+      DROP TABLE   #tResultFinal1
+   IF object_id('tempdb..#tResultFinal2') IS NOT NULL
+      DROP TABLE   #tResultFinal2
    IF object_id('tempdb..#tResultTemp') IS NOT NULL
       DROP TABLE   #tResultTemp
    IF object_id('tempdb..#tExport') IS NOT NULL
       DROP TABLE   #tExport
 	 IF object_id('tempdb..#tWorking') IS NOT NULL
       DROP TABLE   #tWorking
-
 END
 GO
