@@ -3,7 +3,9 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_telemax4] @P_Invoice_Number_From VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_telemax4] 
+
+														 @P_Invoice_Number_From VARCHAR(50),
                                                          @P_Invoice_Number_To   VARCHAR(50),
                                                          @P_Rpt_Format          VARCHAR(50),
                                                          @P_User_Id             BIGINT,
@@ -21,6 +23,27 @@ AS
         @Str_Field_Delimiter_Fterm     VARCHAR(256),
         @Str_Field_Delimiter_Rterm     VARCHAR(256);
       DECLARE @Swgv_Username VARCHAR(8000)
+	  /*
+
+DECLARE @RC int
+DECLARE @P_Invoice_Number_From varchar(50)=1000933934
+DECLARE @P_Invoice_Number_To varchar(50)=1000933934
+DECLARE @P_Rpt_Format varchar(50)='XLSX'
+DECLARE @P_User_Id bigint=707
+DECLARE @P_Eor_Id bigint=1
+
+EXECUTE @RC = [CapsPay].[rp_cost_code_export_telemax4] 
+   @P_Invoice_Number_From
+  ,@P_Invoice_Number_To
+  ,@P_Rpt_Format
+  ,@P_User_Id
+  ,@P_Eor_Id
+GO
+
+
+
+
+	  */
 
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
@@ -42,6 +65,13 @@ AS
 
       IF OBJECT_ID('tempdb..#tDirectDeposit') IS NOT NULL
         DROP TABLE #tdirectdeposit
+
+	IF OBJECT_ID('tempdb..#tExport1') IS NOT NULL
+		DROP TABLE #tExport1
+
+	IF OBJECT_ID('tempdb..#tresultfringe') IS NOT NULL
+		DROP TABLE #tresultfringe
+
 
       CREATE TABLE #tresult
         (
@@ -260,7 +290,7 @@ AS
       SET @Str_Field_Delimiter_Rterm = '"';
       SET @Swgv_Username = CAST((SELECT isnull(CONVERT(VARCHAR, first_name), '')
                                         + ' ' + isnull(CONVERT(VARCHAR, last_name), '')
-                                 FROM   Sys_Security_User
+                                 FROM   Capspay.Sys_Security_User
                                  WHERE  is_deleted = 0
                                         AND security_user_id = @P_User_Id) AS VARCHAR(8000))
 
@@ -283,7 +313,7 @@ AS
       UPDATE #tworking
       SET    #tworking.ocdesc = h.description
       FROM   #tworking
-             JOIN Hg_Schedule_Occupation h ON #tworking.idscheduleoccupation = h.schedule_occupation_id;
+             JOIN Capspay.Hg_Schedule_Occupation h ON #tworking.idscheduleoccupation = h.schedule_occupation_id;
 
       UPDATE #tworking
       SET    check_week_ending_date = DATEADD(Dd, 7 - (DATEPART(Dw, check_date)), check_date);
@@ -294,7 +324,7 @@ AS
       UPDATE #tworking
       SET    payment_description = pt.description
       FROM   #tworking
-             JOIN Pr_Pay_Type pt ON #tworking.idpay_type = pt.pay_type_id;
+             JOIN Capspay.Pr_Pay_Type pt ON #tworking.idpay_type = pt.pay_type_id;
 
       SELECT DISTINCT
              w.idpay_sheet,
@@ -303,7 +333,7 @@ AS
              0 AS has_direct_deposit
       INTO   #tpayments
       FROM   #tworking w
-      JOIN   Ps_Pay_Sheet p ON w.idpay_sheet = p.pay_sheet_id;
+      JOIN   CapsPay.Ps_Pay_Sheet p ON w.idpay_sheet = p.pay_sheet_id;
 
       ALTER TABLE #tpayments
         ADD record_number INT IDENTITY PRIMARY KEY
@@ -326,7 +356,7 @@ AS
                 isnull(COUNT(*), 0) AS dd_count
       INTO      #tdirectdeposit
       FROM      #tmpkeys3 t
-      LEFT JOIN Ps_Payment c ON t.idpay_sheet = c.pay_sheet_id
+      LEFT JOIN CapsPay.Ps_Payment c ON t.idpay_sheet = c.pay_sheet_id
                                 AND c.is_deleted = 0
       WHERE     c.payment_type = 'D'
       GROUP     BY
@@ -525,9 +555,9 @@ AS
                 payment_description,
                 eem.phone1
       FROM      #tworking
-      LEFT JOIN Eo_Eor_Employee ee ON #tworking.ideor_employee = ee.eor_employee_id
+      LEFT JOIN CapsPay.Eo_Eor_Employee ee ON #tworking.ideor_employee = ee.eor_employee_id
                                       AND ee.is_deleted = 0
-      LEFT JOIN Eo_Eor_Employee_Master eem ON ee.eor_employee_master_id = eem.eor_employee_master_id
+      LEFT JOIN CapsPay.Eo_Eor_Employee_Master eem ON ee.eor_employee_master_id = eem.eor_employee_master_id
                                               AND eem.is_deleted = 0;
 
       SELECT invoice_number,
@@ -678,6 +708,385 @@ AS
 		employee_first_name,
 		check_number
 
+	IF @P_Rpt_Format = 'XLSX'
+	BEGIN
+	/* recordset format */
+			SELECT CONVERT(BIGINT, 0) as record_order,
+             tk1_val as [ACCOUNT],
+			 social_security as [EMPNUM],
+			earnings_amount as [AMOUNT],
+			CONVERT(DECIMAL(18,2), 0) AS [CREDIT],
+			SPACE(10) as [WEEKEND],
+			employee_last_name AS [LASTNAME],
+			employee_first_name AS [FIRSTNAME],
+			social_security AS [SSN],
+			SPACE(200) AS [PAYCODE], 
+			invoice_number AS [INVNO],
+			space(45) AS [ACCTDESC],
+			record_number AS [TTXNNO],
+			SPACE(45) AS [TPERIOD], 
+			SPACE(45) AS  [TEXPPER], 
+			SPACE(5) AS  [P2GL],
+			pono AS [EPISODE],
+			tk3_val AS [SETCODE],
+			tk4_val AS [LOCATION],
+			SPACE(2) AS  [CURRENCY],
+			tk2_val AS [FRECODE],
+			check_number AS [CHECKNO],
+			net_pay AS [NETPAY],
+			SPACE(9) AS [DD],
+			tk1_val AS [COSTITEM],
+		    rate AS [HOURRATE],
+			SPACE(6) AS [OCCODE], 
+		    earnings_units AS [WORKHOUR],
+			SPACE(6) AS [PACODE], 
+			ocdesc AS [OCDESC],
+			payment_description AS [PAYDESC],
+			employee_address1 AS [ADDRESS1],
+			employee_address2 AS [ADDRESS2],
+			employee_city AS [CITY],
+			employee_state AS [STATE],
+			employee_zip AS [ZIP],
+			space(10) AS [CHECK_DATE],
+			space(6) AS   [DIRECTDEPO],
+			ee_phone1 AS [PHONE],
+			CONVERT(BIGINT, 0) AS [rec_id]
+			INTO #texport1
+			FROM   #tresult
+			WHERE 1 = 2;
+			-- select * from #tresultfinal
+      INSERT INTO #texport1
+             ([record_order],
+            [ACCOUNT],
+			[EMPNUM],
+			[AMOUNT],
+			[CREDIT],
+			[WEEKEND],
+			[LASTNAME],
+			[FIRSTNAME],
+			[SSN],
+			[PAYCODE], 
+			[INVNO],
+			[ACCTDESC],
+			[TTXNNO],
+			[TPERIOD], 
+			[TEXPPER], 
+			[P2GL],
+			[EPISODE],
+			[SETCODE],
+			[LOCATION],
+			[CURRENCY],
+			[FRECODE],
+			[CHECKNO],
+			[NETPAY],
+			[DD],
+			[COSTITEM],
+		    [HOURRATE],
+			[OCCODE], 
+		    [WORKHOUR],
+			[PACODE], 
+			[OCDESC],
+			[PAYDESC],
+			[ADDRESS1],
+			[ADDRESS2],
+			[CITY],
+			[STATE],
+			[ZIP],
+			[CHECK_DATE],
+			[DIRECTDEPO],
+			[PHONE],
+			[rec_id])
+      SELECT 1,
+             RTRIM(isnull(#tresultfinal.tk1_val, '')),
+			 RTRIM(isnull(#tresultfinal.social_security, '')),
+			 CONVERT(VARCHAR, isnull(#tresultfinal.earnings_amount, 0)),
+			 '0.00',
+			 CASE WHEN #tresultfinal.work_date IS NULL THEN   SPACE(8)   ELSE format(#tresultfinal.work_date, 'MM/dd/yy') END,
+			 RTRIM(isnull(#tresultfinal.employee_last_name, '')),
+			 RTRIM(isnull(#tresultfinal.employee_first_name, '')),
+			 RTRIM([CapsPay].rpad(isnull(#tresultfinal.social_security, ''), 11, ' ')),
+			 RTRIM([CapsPay].rpad((CASE WHEN #tresultfinal.check_week_ending_date IS NULL THEN 'PR WE0000-' ELSE concat('PR WE ', format(#tresultfinal.check_week_ending_date, 'MMddyy'), ' ', isnull(#tresultfinal.employee_last_name, ''), ' ',
+				  isnull(#tresultfinal.employee_first_name, '') ) END), 200, ' ')),
+			RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(isnull(#tresultfinal.invoice_number, ''))), 6), 10, ' ')),
+			RTRIM([CapsPay].rpad(isnull('', ''), 45, ' ')), 
+			RTRIM([CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresultfinal.record_number, 0)), 45, ' ')),
+			RTRIM([CapsPay].rpad(isnull('0', ''), 45, ' ')), 
+			RTRIM([CapsPay].rpad(isnull('0', ''), 45, ' ')),
+			[CapsPay].rpad(isnull(' ', ''), 5, ' '), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.pono, ''), 20, ' ')),
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.tk3_val, ''), 20, ' ')),
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.tk4_val, ''), 20, ' ')),
+			RTRIM(RTRIM([CapsPay].rpad(isnull('US', ''), 6, ' '))), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.tk2_val, ''), 20, ' ')),
+			concat('', RTRIM([CapsPay].rpad(isnull(#tresultfinal.check_number, ''), 10, ' '))),
+			[CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresultfinal.net_pay, 0)), 15, ' '),
+			[CapsPay].rpad(isnull(CASE #tresultfinal.has_direct_deposit WHEN 0 THEN 'FALSE' ELSE 'TRUE ' END, ''), 9, ' '), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.tk1_val, ''), 15, ' ')), 
+			[CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresultfinal.rate, 0)), 9, ' '), 
+			[CapsPay].rpad(isnull(' ', ''), 6, ' '), 
+			[CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresultfinal.earnings_units, 0)), 6, ' '), 
+			[CapsPay].rpad(isnull(' ', ''), 6, ' '), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.ocdesc, ''), 45, ' ')), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.payment_description, ''), 45, ' ')),
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_address1, ''), 50, ' ')), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_address2, ''), 50, ' ')), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_city, ''), 50, ' ')), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_state, ''), 2, ' ')),
+			RTRIM([CapsPay].rpad(SUBSTRING(isnull(#tresultfinal.employee_zip, ''), 1, 5), 16, ' ')), 
+			(CASE WHEN #tresultfinal.check_date IS NULL THEN SPACE(8) ELSE format(#tresultfinal.check_date, 'MM/dd/yy') END),
+			RTRIM([CapsPay].rpad(isnull(' ', ''), 6, ' ')), 
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.ee_phone1, ''), 20, ' ')),
+			record_number
+  FROM   #tresultfinal
+  ORDER  BY
+  #tresultfinal.invoice_number,
+  #tresultfinal.social_security,
+  #tresultfinal.work_date,
+  #tresultfinal.cattype,
+  #tresultfinal.ocdesc,
+  #tresultfinal.payment_description;
+
+
+
+      INSERT INTO #texport1
+             ([record_order],
+            [ACCOUNT],
+			[EMPNUM],
+			[AMOUNT],
+			[CREDIT],
+			[WEEKEND],
+			[LASTNAME],
+			[FIRSTNAME],
+			[SSN],
+			[PAYCODE], 
+			[INVNO],
+			[ACCTDESC],
+			[TTXNNO],
+			[TPERIOD], 
+			[TEXPPER], 
+			[P2GL],
+			[EPISODE],
+			[SETCODE],
+			[LOCATION],
+			[CURRENCY],
+			[FRECODE],
+			[CHECKNO],
+			[NETPAY],
+			[DD],
+			[COSTITEM],
+		    [HOURRATE],
+			[OCCODE], 
+		    [WORKHOUR],
+			[PACODE], 
+			[OCDESC],
+			[PAYDESC],
+			[ADDRESS1],
+			[ADDRESS2],
+			[CITY],
+			[STATE],
+			[ZIP],
+			[CHECK_DATE],
+			[DIRECTDEPO],
+			[PHONE],
+			[rec_id])
+      SELECT 2 AS record_order,
+             RTRIM([CapsPay].rpad(isnull(#tresult.tk1_val_fringe, ''), 15, ' ')), 
+             RTRIM(isnull(#tresult.social_security, '')), 
+			 CONVERT(VARCHAR, isnull(#tresult.transaction_amount, 0)), 
+			 '0.00',
+             (CASE WHEN #tresult.work_date IS NULL THEN SPACE(8) ELSE format(#tresult.work_date, 'MM/dd/yy') END),
+			 RTRIM(isnull(#tresult.employee_last_name, '')),
+             RTRIM(isnull(#tresult.employee_first_name, '')),
+			 RTRIM([CapsPay].rpad(isnull(#tresult.social_security, ''), 11, ' ')),
+             RTRIM([CapsPay].rpad((CASE WHEN #tresult.check_week_ending_date IS NULL THEN 'WE 0000-' ELSE concat(isnull(#tresult.fringe_code, ''), ' WE ', format(COALESCE(#tresult.check_week_ending_date, #tresult.week_ending_date), 'MMddyy'), ' ',
+             isnull(#tresult.employee_last_name, ''), ' ', isnull(#tresult.employee_first_name, '')) END), 200, ' ')),
+			 RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(isnull(#tresult.invoice_number, ''))), 6), 10, ' ')), 
+			 RTRIM([CapsPay].rpad(isnull('', ''), 45, ' ')),
+			 RTRIM([CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresult.record_number, 0)), 45, ' ')), 
+			 RTRIM([CapsPay].rpad(isnull('0', ''), 45, ' ')), 
+			 RTRIM([CapsPay].rpad(isnull('0', ''), 45, ' ')), 
+			 [CapsPay].rpad(isnull(' ', ''), 5, ' '), 
+             RTRIM([CapsPay].rpad(isnull(#tresult.pono, ''), 20, ' ')),
+			 RTRIM([CapsPay].rpad(isnull(#tresult.tk3_val, ''), 20, ' ')), 
+			 RTRIM([CapsPay].rpad(isnull(#tresult.tk4_val, ''), 20, ' ')),
+             RTRIM([CapsPay].rpad(isnull('US', ''), 6, ' ')), 
+			 RTRIM([CapsPay].rpad(isnull(#tresult.tk2_val, ''), 20, ' ')),
+			 concat('', RTRIM([CapsPay].rpad(isnull(#tresult.check_number, ''), 10, ' '))),
+             [CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresult.net_pay, 0)), 15, ' '), 
+             [CapsPay].rpad(isnull(CASE #tresult.has_direct_deposit WHEN 0 THEN 'FALSE' ELSE 'TRUE ' END, ''), 9, ' '), 
+			 RTRIM([CapsPay].rpad(isnull(#tresult.tk1_val_fringe, ''), 15, ' ')), 
+             [CapsPay].rpad(isnull('0', ''), 9, ' '), 
+			 [CapsPay].rpad(isnull(' ', ''), 6, ' '), 
+			 [CapsPay].rpad(isnull('0', ''), 6, ' '),
+             [CapsPay].rpad(isnull(' ', ''), 6, ' '), 
+			 RTRIM([CapsPay].rpad(isnull(#tresult.ocdesc, ''), 45, ' ')), 
+             RTRIM([CapsPay].rpad(isnull(#tresult.fringe_code, ''), 45, ' ')),
+			 RTRIM([CapsPay].rpad(isnull(#tresult.employee_address1, ''), 50, ' ')), 
+			 RTRIM([CapsPay].rpad(isnull(#tresult.employee_address2, ''), 50, ' ')),
+			 RTRIM([CapsPay].rpad(isnull(#tresult.employee_city, ''), 50, ' ')),
+			 RTRIM([CapsPay].rpad(isnull(#tresult.employee_state, ''), 2, ' ')), 
+			 RTRIM([CapsPay].rpad(SUBSTRING(isnull(#tresult.employee_zip, ''), 1, 5), 16, ' ')), 
+			 (CASE WHEN #tresult.check_date IS NULL THEN SPACE(8) ELSE format(#tresult.check_date, 'MM/dd/yy') END),
+			 RTRIM([CapsPay].rpad(isnull(' ', ''), 6, ' ')), 
+			 RTRIM([CapsPay].rpad(isnull(#tresult.ee_phone1, ''), 20, ' ')),
+			 record_number
+FROM   #tresultfringe #tresult
+WHERE  #tresult.record_type IN ('Billing', 'Fringe', 'BatchBilling')
+ORDER  BY
+#tresult.invoice_number,
+#tresult.social_security,
+#tresult.fringe_code,
+#tresult.cattype,
+#tresult.tk1_val,
+#tresult.work_date,
+#tresult.transaction_amount;
+
+
+      INSERT INTO #texport1
+             ([record_order],
+            [ACCOUNT],
+			[EMPNUM],
+			[AMOUNT],
+			[CREDIT],
+			[WEEKEND],
+			[LASTNAME],
+			[FIRSTNAME],
+			[SSN],
+			[PAYCODE], 
+			[INVNO],
+			[ACCTDESC],
+			[TTXNNO],
+			[TPERIOD], 
+			[TEXPPER], 
+			[P2GL],
+			[EPISODE],
+			[SETCODE],
+			[LOCATION],
+			[CURRENCY],
+			[FRECODE],
+			[CHECKNO],
+			[NETPAY],
+			[DD],
+			[COSTITEM],
+		    [HOURRATE],
+			[OCCODE], 
+		    [WORKHOUR],
+			[PACODE], 
+			[OCDESC],
+			[PAYDESC],
+			[ADDRESS1],
+			[ADDRESS2],
+			[CITY],
+			[STATE],
+			[ZIP],
+			[CHECK_DATE],
+			[DIRECTDEPO],
+			[PHONE],
+			[rec_id])
+SELECT 4,
+'30930', 
+'', 
+'0',
+CONVERT(VARCHAR, isnull((isnull(transaction_amount, 0)), 0)),
+CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END, 
+'',
+'',
+'',
+'',
+RTRIM([CapsPay].rpad(RIGHT(RTRIM(LTRIM(isnull((invoice_number), ''))), 6), 10, ' ')),
+' ',
+'0', 
+'0', 
+'0', 
+' ',
+' ',
+' ',
+' ',
+'US',
+' ',
+'0',
+'0',
+'FALSE',
+' ',
+'0',
+' ',
+'0',
+' ',
+'',
+'',
+'',
+'',
+'',
+'',
+'',
+CASE WHEN check_date IS NULL THEN SPACE(8) ELSE format(check_date, 'MM/dd/yy') END, 
+'',
+'',
+999999999
+FROM   (SELECT MAX(check_week_ending_date) check_week_ending_date,
+SUM(transaction_amount) transaction_amount,
+MAX(invoice_number) invoice_number,
+MAX(check_date) check_date
+FROM   (SELECT MAX(#tresultfinal.check_week_ending_date) check_week_ending_date,
+SUM(earnings_amount) transaction_amount,
+MAX(invoice_number) invoice_number,
+MAX(#tresultfinal.check_date) check_date
+FROM   #tresultfinal
+UNION ALL
+SELECT MAX(check_week_ending_date) check_week_ending_date,
+SUM(transaction_amount) transaction_amount,
+MAX(#tresult.invoice_number) invoice_number,
+MAX(#tresult.check_date) check_date
+FROM   #tresult
+WHERE  #tresult.record_type IN ('Billing', 'Fringe', 'BatchBilling')) t1) t2;
+
+SELECT      [ACCOUNT],
+			[EMPNUM],
+			[AMOUNT],
+			[CREDIT],
+			[WEEKEND],
+			[LASTNAME],
+			[FIRSTNAME],
+			[SSN],
+			[PAYCODE], 
+			[INVNO],
+			[ACCTDESC],
+			[TTXNNO],
+			[TPERIOD], 
+			[TEXPPER], 
+			[P2GL],
+			[EPISODE],
+			[SETCODE],
+			[LOCATION],
+			[CURRENCY],
+			[FRECODE],
+			[CHECKNO],
+			[NETPAY],
+			[DD],
+			[COSTITEM],
+		    [HOURRATE],
+			[OCCODE], 
+		    [WORKHOUR],
+			[PACODE], 
+			[OCDESC],
+			[PAYDESC],
+			[ADDRESS1],
+			[ADDRESS2],
+			[CITY],
+			[STATE],
+			[ZIP],
+			[CHECK_DATE],
+			[DIRECTDEPO],
+			[PHONE]
+FROM   #texport1
+ORDER  BY
+rec_id,
+TTXNNO,
+record_order
+	END
+	ELSE
+	BEGIN
+	/* text/csv/abc format */
       INSERT #texport
              (record_order,
               data_record)
@@ -906,6 +1315,14 @@ FROM   #texport
 ORDER  BY
 record_order,
 rec_id
+END
+
+
+IF OBJECT_ID('tempdb..#tExport1') IS NOT NULL
+DROP TABLE #tExport1
+
+IF OBJECT_ID('tempdb..#tresultfringe') IS NOT NULL
+DROP TABLE #tresultfringe
 
 IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
 DROP TABLE #tresult
