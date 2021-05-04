@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="432"/>
+	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -847,7 +847,7 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 		<band height="80">
 			<image scaleImage="FillFrame">
 				<reportElement uuid="dddb3fa4-6845-4021-aa8b-c6292b66a026" x="2" y="-10" width="80" height="46"/>
-				<imageExpression><![CDATA[$F{logo_path} == null ? "CAPSUniversal_logo_main.jpg" : $F{logo_path}]]></imageExpression>
+				<imageExpression><![CDATA[($F{logo_path} == null || $F{logo_path}.equals(""))? "CAPSUniversal_logo_main.jpg" : $F{logo_path}]]></imageExpression>
 			</image>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="753fc3f0-b6b1-4f41-b807-ca6ad6e4a983" x="0" y="66" width="218" height="13"/>
