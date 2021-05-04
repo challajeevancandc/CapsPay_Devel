@@ -58,7 +58,7 @@ public class GtnServiceHelper {
 						grossDetail.setCountry(grossRow.getWorkCountry());
 					}
 					
-					if (grossRow.getIsWorkedHours() == 0) {
+					if (grossRow.getIsWorkedHours() == 0 && grossDetail.getIsWorkedHours() == 0) {
 						grossDetail.setNonWorkedHours(grossDetail.getNonWorkedHours().add(grossRow.getSumActualWorkHours()));
 						grossDetail.setNonWorkedWages(grossDetail.getNonWorkedWages().add(grossRow.getSumTaxableAmount()));
 					}
