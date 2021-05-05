@@ -1031,12 +1031,12 @@ new SimpleDateFormat("MM/dd/yyyy").format($F{max_invoice_work_date})]]></textFie
 $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 ($F{pc_phone} == null ? "" : $F{pc_phone})]]></textFieldExpression>
 			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="70a7451d-f8e3-4969-be36-e5c21a3f9b25" x="2" y="1" width="91" height="16">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement uuid="70a7451d-f8e3-4969-be36-e5c21a3f9b25" x="3" y="0" width="83" height="36">
 					<printWhenExpression><![CDATA[$F{logo_path} == null || $F{logo_path}.equals("")]]></printWhenExpression>
 				</reportElement>
-				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="5" isBold="true"/>
+				<textElement verticalAlignment="Top">
+					<font fontName="Arial" size="10" isBold="false"/>
 					<paragraph leftIndent="2"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
