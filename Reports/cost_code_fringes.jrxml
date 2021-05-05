@@ -180,6 +180,7 @@
 	<field name="pc_country" class="java.lang.String"/>
 	<field name="pc_phone" class="java.lang.String"/>
 	<field name="parameters" class="java.lang.String"/>
+	<field name="eor_name" class="java.lang.String"/>
 	<variable name="Group3_Subtotal_Wage_Regular_Hours" class="java.lang.Double" resetType="Group" resetGroup="Group3_cost_code" calculation="Sum">
 		<variableExpression><![CDATA[$F{regular_unit}]]></variableExpression>
 	</variable>
@@ -846,8 +847,10 @@ $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "<br>" +
 	<pageHeader>
 		<band height="80">
 			<image scaleImage="FillFrame">
-				<reportElement uuid="dddb3fa4-6845-4021-aa8b-c6292b66a026" x="2" y="-10" width="80" height="46"/>
-				<imageExpression><![CDATA[($F{logo_path} == null || $F{logo_path}.equals(""))? "CAPSUniversal_logo_main.jpg" : $F{logo_path}]]></imageExpression>
+				<reportElement uuid="dddb3fa4-6845-4021-aa8b-c6292b66a026" x="2" y="-10" width="80" height="46">
+					<printWhenExpression><![CDATA[$F{logo_path} != null && $F{logo_path}.length() > 0]]></printWhenExpression>
+				</reportElement>
+				<imageExpression><![CDATA[($F{logo_path} == null || $F{logo_path}.equals(""))? "" : $F{logo_path}]]></imageExpression>
 			</image>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="753fc3f0-b6b1-4f41-b807-ca6ad6e4a983" x="0" y="66" width="218" height="13"/>
@@ -1027,6 +1030,16 @@ new SimpleDateFormat("MM/dd/yyyy").format($F{max_invoice_work_date})]]></textFie
 				<textFieldExpression><![CDATA[$F{pc_addr_line_1}.trim() + ($F{pc_addr_line_2} != null && !$F{pc_addr_line_2}.trim().isEmpty() ? "\n" + $F{pc_addr_line_2}.trim() : "") + "\n" +
 $F{pc_addr_city} + " " + $F{pc_addr_state} + " " + $F{pc_addr_zip} + "\n" +
 ($F{pc_phone} == null ? "" : $F{pc_phone})]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="70a7451d-f8e3-4969-be36-e5c21a3f9b25" x="2" y="1" width="91" height="16">
+					<printWhenExpression><![CDATA[$F{logo_path} == null || $F{logo_path}.equals("")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Middle">
+					<font fontName="Arial" size="5" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{eor_name}]]></textFieldExpression>
 			</textField>
 		</band>
 	</pageHeader>
