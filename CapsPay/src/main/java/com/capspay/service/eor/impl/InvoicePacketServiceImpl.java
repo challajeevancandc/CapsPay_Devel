@@ -189,7 +189,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				logger.info("File not exist in remote server, generating file manually");
 				PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 				submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
-				submitReportService.generateReports(preAuditDtoForReports, false);
+				submitReportService.generateReports(preAuditDtoForReports, true);
 			} else {
 				logger.info("File exist in remote server");
 			}
