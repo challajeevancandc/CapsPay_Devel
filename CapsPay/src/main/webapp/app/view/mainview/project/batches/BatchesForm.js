@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 					change : 'onArrivalDateChange'
 				}
 			},{
-				xtype: 'timefield',
+				xtype: 'customtextfield',
 				fieldLabel : 'Arrival Time',
 				labelWidth : 70,
 				margin : '0 0 0 5',
