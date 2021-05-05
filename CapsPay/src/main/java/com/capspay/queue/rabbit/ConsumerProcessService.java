@@ -133,7 +133,7 @@ public class ConsumerProcessService {
 	}
 	
 	private Map<String,String> prepareInvoiceMessage(String invoiceGroupId, String type) {
-		String message = "Error: Invoice reached maximum retry count in queue. Please rerun again in sometime.";
+		String message = "Invoice reached maximum retry count in queue. Please rerun again in sometime.";
 		Map<String,String> map = new HashMap<String, String>();
 		map.put("invoiceGroupId",invoiceGroupId);
 		map.put("message",message);
