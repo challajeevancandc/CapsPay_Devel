@@ -1094,14 +1094,6 @@ AS
             RETURN;
         END;
 		
-	  IF EXISTS (SELECT 1
-                 FROM   @V_Error_Msg
-                 WHERE  iswarning = 1)
-        BEGIN
-            SELECT error_message
-            FROM   @V_Error_Msg;
-        END;
-		
 		-- Inactive expense error 
 			INSERT INTO @V_Error_Msg
 			  SELECT 'Expenses ' + exd.Expense_Name + ' is inactive.' AS error_message,
@@ -1199,7 +1191,18 @@ AS
 			  RETURN;
 		  END; 
 
-		
+----------------------------------------------------------------------------------------------------------------------------
+-----------------------Warnings printing should always be last. Any new errors to be added and printed before this----------
+----------------------------------------------------------------------------------------------------------------------------
+	  IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 1)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+        END;
+----------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------
 
       EXEC CapsPay.usp_update_sick_time_hours
         @P_Batch_Id;
