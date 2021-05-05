@@ -1261,6 +1261,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtArrivalDate.focus();
 				return false;
 			}
+			 var isValid = /^([0-1]?[0-9]|2[0-4]):([0-5][0-9])(:[0-5][0-9])?$/.test(txtArrivalTime.getRawValue());
+			
+			 if(!isValid){
+				Helper.showMessage('Error', 'Invalid arrival time. Please follow below format HH:MM:SS', null, Ext.MessageBox.ERROR);
+				txtArrivalTime.focus();
+				return false;
+			}
+			
+			
 			if (txtArrivalDate.getRawValue() > Ext.Date.format(timestamp ,'Y-m-d H:i:s')) {
 				Helper.showMessage('Error', 'The Arrival Date and Time entered cannot be future date and/or time', null, Ext.MessageBox.ERROR);
 				txtArrivalDate.focus();
