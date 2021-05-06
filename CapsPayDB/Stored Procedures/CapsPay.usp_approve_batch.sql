@@ -1184,7 +1184,7 @@ AS
 		
 		-- Arrival date time validation
 		INSERT INTO @V_Error_Msg
-		SELECT 'This batch can not be approve without an arrival date and  time' AS error_message,
+		SELECT 'Cannot approve batch without an arrival date and time' AS error_message,
 			   0
 		FROM   CapsPay.Pa_Batch pb
 		WHERE  pb.is_deleted = 0
