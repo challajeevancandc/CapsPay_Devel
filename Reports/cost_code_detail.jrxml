@@ -17,11 +17,11 @@
 	<parameter name="pClient_from" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_from" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_from" class="java.lang.Long">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pInvoiceGroup_to" class="java.lang.Long" isForPrompting="false">
+	<parameter name="pInvoiceGroup_to" class="java.lang.Long">
 		<parameterDescription><![CDATA[pr_invoice.invoice_num]]></parameterDescription>
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
@@ -1008,7 +1008,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 				<textFieldExpression><![CDATA[$F{Proj_Name}]]></textFieldExpression>
 			</textField>
 			<image scaleImage="FillFrame">
-				<reportElement uuid="a2ef08b7-5574-468b-94bd-b0bff92b0233" x="3" y="-9" width="80" height="46"/>
+				<reportElement uuid="a2ef08b7-5574-468b-94bd-b0bff92b0233" x="3" y="-9" width="80" height="46">
+					<printWhenExpression><![CDATA[!($F{logo_path}.equals(""))]]></printWhenExpression>
+				</reportElement>
 				<imageExpression><![CDATA[$F{logo_path} == null?"CAPSUniversal_logo_main.jpg":$F{logo_path}]]></imageExpression>
 			</image>
 			<textField isStretchWithOverflow="true">
