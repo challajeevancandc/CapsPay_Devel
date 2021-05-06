@@ -91,12 +91,15 @@
     
     <update id="updateBatchArrivalDate" parameterType="java.util.Map">
  		UPDATE pb
-		SET    pb.arrival_date_time = DATEADD(HOUR, -3, CONVERT(DATETIME, #{arrivalDate}))
-		FROM   CapsPay.Pa_Batch pb
-		       LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = pb.office_id
-		WHERE  pb.batch_id = #{batchId}
-		       AND ofc.office_abrev = 'NY'
-		       AND pb.is_deleted = 0
+ 		<![CDATA[
+             SET    pb.arrival_date_time = CONVERT(DATE,IIF(LEFT(#{arrivalTime},2)<3,DATEADD(DAY,-1,#{arrivalDate}),#{arrivalDate})),
+                    pb.Arrival_Time = CONCAT(FORMAT(IIF(LEFT(#{arrivalTime},2)<3,24-(3-CONVERT(INT,LEFT(#{arrivalTime},2))),LEFT(#{arrivalTime},2)-3),'00'),':',SUBSTRING(#{arrivalTime},4,2),':',SUBSTRING(#{arrivalTime},7,2))
+             FROM   CapsPay.Pa_Batch pb
+                    LEFT OUTER JOIN Capspay.Ax_Office ofc ON Ofc.office_id = pb.office_id
+           ]]>
+             WHERE  pb.batch_id = #{batchId}
+                    AND ofc.office_abrev = 'NY'
+                    AND pb.is_deleted = 0
     </update>
     
     <select id="getBatchesLastUpdatedByComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.security.UserDto">
