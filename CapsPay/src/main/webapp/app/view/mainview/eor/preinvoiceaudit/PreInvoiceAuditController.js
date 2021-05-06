@@ -468,8 +468,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	onUnConsolidateBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING") {
-			Helper.showMessage('', "Invoice Group status is Running and unable to unconsolidate.", btn, Ext.Msg.ALERT);
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+			Helper.showMessage('', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to unconsolidate.", btn, Ext.Msg.ALERT);
 			return;
 		} else {
 			// Helper.showConfirmation('Are you sure you want to unconsolidate this row?', 'Confirm', me.consolidateInvoice);
