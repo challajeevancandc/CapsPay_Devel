@@ -43,7 +43,7 @@ public interface BatchDao {
 	
 	List<PayrollSourceDto> getPayrollSourceComboList();
 	
-	void updateBatchArrivalDate(Long batchId, String arrivalDate);
+	void updateBatchArrivalDate(Long batchId, String arrivalDate, String arrivalTime);
 	
 	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId);
 	
