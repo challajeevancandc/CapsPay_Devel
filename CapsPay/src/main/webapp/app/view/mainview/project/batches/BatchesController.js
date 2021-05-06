@@ -251,6 +251,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('txtDueDate').hide();
 			me.lookupReference('txtSubmittedDate').hide();
 			me.lookupReference('txtArrivalDate').hide();
+			me.lookupReference('txtArrivalTime').hide();
 			me.lookupReference('tbDeleteBtn').hide();
 			me.lookupReference('tbCopyToDiffProjectsBtn').hide();
 
@@ -813,6 +814,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		
 		me.lookupReference('txtSubmittedDate').disable();
 		me.lookupReference('txtArrivalDate').enable();
+		me.lookupReference('txtArrivalTime').enable();
 		me.lookupReference('payrollSourceCmb').enable();
 		if ((Helper.getLoginData() != null) && (Helper.getLoginData().officeId > 0)) {
 			me.lookupReference('processingOfficeCmb').setValue(Helper.getLoginData().officeId);
