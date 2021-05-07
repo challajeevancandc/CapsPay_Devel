@@ -2259,6 +2259,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				json[i] = timecards.getSelection()[i].get('timecardHeaderId');
 			}
 		}
+		
+		var batchInformation = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getSelectedRecord();
+		var batchType = batchInformation.get('batchType');
+		if(Helper.isAccrualPayoutBatch(batchType)) {
+			Helper.showMessage("Error", "This action is not valid for an accrual payout batch", null, Ext.MessageBox.ERROR);
+			return false;
+		}
 
 		if (selectedId != null && selectedId != "") {
 			var paramsObject = {
