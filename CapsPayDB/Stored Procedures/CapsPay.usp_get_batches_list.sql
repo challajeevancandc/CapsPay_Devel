@@ -119,7 +119,7 @@ AS
 					  format(Pb.Submitted_Date_Time, 'yyyy-MM-dd HH:mm:ss') AS submittedDate,
 					  CASE
                         WHEN ofc.Office_Abrev = 'NY' THEN
-                          format(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Date_Time)), 'yyyy-MM-dd HH:mm:ss')
+                          format(DATEADD(HOUR, +3, CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))), 'yyyy-MM-dd HH:mm:ss')
                         ELSE
                           format(pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss')
                       END AS arrivalDate,
