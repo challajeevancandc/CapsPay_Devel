@@ -1504,8 +1504,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING") {
-				Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
+			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "QUEUE") {
+				Helper.showMessage('', "Invoice Group status is "+ selectedRecord[i].get('invoiceGroupStatus') +" and unable to generate reports.", btn, Ext.Msg.ALERT);
 				return;
 			}
 		}
@@ -1525,6 +1525,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		// write code here to display report
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
+			return;
+		}
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
 			invoiceNumber :  selectedRecord.invoiceList,
