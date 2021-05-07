@@ -3,7 +3,7 @@ package com.capspay.dao.eor;
 import java.util.Date;
 import java.util.List;
 
-import com.capspay.dto.eor.ARInvoiceDto;
+import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -68,4 +68,8 @@ public interface InvoiceDao {
 	
 	List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception;
 
+	public List<FundsReceiveDto> getInvoiceAmounts(List<Long> achInvoiceList);
+
+	public void updateFundsReceivedInvoices(List<Long> achMatchedInvoiceList);
+	
 }
