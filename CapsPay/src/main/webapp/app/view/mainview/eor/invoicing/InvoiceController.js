@@ -195,7 +195,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for (var i = 0; i < selectedRecord.length; i++ ) {
 				if (selectedRecord[i].get('isChecksPrinted') == 0 
 						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed'
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running')) {
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running'
+			          ||  selectedRecord[i].get('invoiceGroupStatus') == 'Errored') ){
 					me.lookupReference('btnAddDDEffectiveDate').disable();
 				}
 				if (selectedRecord[i].get('isChecksPrinted') == 1 
