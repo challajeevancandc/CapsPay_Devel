@@ -17,7 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.eor.InvoiceDao;
-import com.capspay.dto.eor.ARInvoiceDto;
+import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PostGtnDto;
@@ -439,8 +439,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public List<ARInvoiceDto> getInvoiceAmounts(List<Long> achInvoiceList) {
+	public List<FundsReceiveDto> getInvoiceAmounts(List<Long> achInvoiceList) {
 		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceAmounts", achInvoiceList);
+	}
+
+	@Override
+	public void updateFundsReceivedInvoices(List<Long> achMatchedInvoiceList) {
+		sessionTemplate.update("invoiceSqlMap.updateFundsReceivedInvoices", achMatchedInvoiceList);
 	}
 	
 }
