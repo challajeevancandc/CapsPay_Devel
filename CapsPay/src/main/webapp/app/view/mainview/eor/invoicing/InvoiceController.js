@@ -1498,8 +1498,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING") {
-				Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
+			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "QUEUE") {
+				Helper.showMessage('', "Invoice Group status is "+ selectedRecord[i].get('invoiceGroupStatus') +" and unable to generate reports.", btn, Ext.Msg.ALERT);
 				return;
 			}
 		}

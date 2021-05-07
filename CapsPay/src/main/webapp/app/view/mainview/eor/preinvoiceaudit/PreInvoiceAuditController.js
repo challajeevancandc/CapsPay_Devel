@@ -735,8 +735,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	onRegenerateReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		if (selectedRecord.invoiceGroupStatus == "Running") {
-			Helper.showMessage('', "Invoice Group status is Running and unable to generate reports.", btn, Ext.Msg.ALERT);
+		if (selectedRecord.invoiceGroupStatus == "Running" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
 		} else {
 			var paramsObject = {
 				invoiceGroupId : selectedRecord.invoiceGroupId,
