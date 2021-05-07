@@ -195,8 +195,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for (var i = 0; i < selectedRecord.length; i++ ) {
 				if (selectedRecord[i].get('isChecksPrinted') == 0 
 						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed'
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running'
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Errored')) {
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running')) {
 					me.lookupReference('btnAddDDEffectiveDate').disable();
 				}
 				if (selectedRecord[i].get('isChecksPrinted') == 1 
@@ -209,6 +208,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if (selectedRecord[i].get('invoiceGroupStatus') == 'Errored'
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL') {
 					me.lookupReference('btnUploadInvoice').disable();
+				}
+				
+				if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('ERRORED') != -1){
+					me.lookupReference('btnRegenerateReports').disable();
+					me.lookupReference('btnInvoiceDisplayReports').disable();
 				}
 			}
 			

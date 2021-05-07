@@ -133,6 +133,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnRegenerateReports').disable();
+			me.lookupReference('btnPreInvoiceDisplayReports').disable();
 		} 
 	},
 	
