@@ -342,7 +342,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isDoNotDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
-		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i:s'));
+		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
 	},
 
 	onBatchStatusSelect : function() {
@@ -825,7 +825,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Helper.isClientUser()) {
 			me.lookupReference('isInternalUseCb').setValue(1);
 		}
-		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i:s'));
+		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
 		
 	},
 	
@@ -1258,15 +1258,15 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtDueDate.focus();
 				return false;
 			}
-			if (txtArrivalDate.getRawValue().length < 8 || txtArrivalTime.getRawValue().length <= 0) {
+			if (txtDueDate.getRawValue().length < 8 || txtArrivalTime.getRawValue().length <= 0) {
 				Helper.showMessage('Error', 'This batch can not be saved without an arrival date and time', null, Ext.MessageBox.ERROR);
 				txtArrivalDate.focus();
 				return false;
 			}
-			 var isValid = /^([0-1]?[0-9]|2[0-4]):([0-5][0-9])(:[0-5][0-9])?$/.test(txtArrivalTime.getRawValue());
+			 var isValid = /^([0-1]?[0-9]|2[0-4]):([0-5][0-9])?$/.test(txtArrivalTime.getRawValue());
 			
 			 if(!isValid){
-				Helper.showMessage('Error', 'Invalid arrival time. Please follow below format HH:MM:SS', null, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', 'Invalid arrival time. Please follow below format HH:MM', null, Ext.MessageBox.ERROR);
 				txtArrivalTime.focus();
 				return false;
 			}

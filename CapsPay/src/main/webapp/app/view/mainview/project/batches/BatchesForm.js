@@ -251,7 +251,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				margin : '0 0 0 5',
 				width : '20%',
 				maxWidth : 160,
-				format : 'H:i:s',
+				format : 'H:i',
 				reference : 'txtArrivalTime',
 				value: new Date(),
 				name : 'arrivalTime'
