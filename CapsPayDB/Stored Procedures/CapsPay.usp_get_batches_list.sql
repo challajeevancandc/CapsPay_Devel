@@ -133,7 +133,7 @@ AS
 					  pb.Source AS source,
 					  CASE
                        WHEN ofc.Office_Abrev = 'NY' THEN
-					   FORMAT(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Time)), 'HH:mm:ss') 
+					   FORMAT(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Time)), 'HH:mm') 
 					    ELSE
 					     pb.Arrival_Time 
 					  END AS arrivalTime,
