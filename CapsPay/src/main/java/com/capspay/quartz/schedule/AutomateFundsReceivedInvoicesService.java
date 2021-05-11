@@ -131,7 +131,7 @@ public class AutomateFundsReceivedInvoicesService {
 						}
 						message.append( "Thank You \n"
 								).append( "Your CAPS Team  " );
-						//emailService.sendEmailWithAttachments("SystemSupport@capspayroll.com", null, subject, message.toString(), fileAttachList);
+						emailService.sendEmailWithAttachments("SystemSupport@capspayroll.com", null, subject, message.toString(), fileAttachList);
 					}
 				}
 				for(String file: xlsxFiles) {				
@@ -208,7 +208,7 @@ public class AutomateFundsReceivedInvoicesService {
 						}
 						message.append( "Thank You \n"
 								).append( "Your CAPS Team  " );
-						//emailService.sendEmailWithAttachments("SystemSupport@capspayroll.com", null, subject, message.toString(), fileAttachList);
+						emailService.sendEmailWithAttachments("SystemSupport@capspayroll.com", null, subject, message.toString(), fileAttachList);
 
 					}
 				}
