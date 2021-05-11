@@ -1258,7 +1258,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				txtDueDate.focus();
 				return false;
 			}
-			if (txtDueDate.getRawValue().length < 8 || txtArrivalTime.getRawValue().length <= 0) {
+			if (txtArrivalDate.getRawValue().length < 8 || txtArrivalTime.getRawValue().length <= 0) {
 				Helper.showMessage('Error', 'This batch can not be saved without an arrival date and time', null, Ext.MessageBox.ERROR);
 				txtArrivalDate.focus();
 				return false;
