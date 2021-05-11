@@ -12,6 +12,8 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -30,6 +32,7 @@ import org.springframework.stereotype.Component;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.gtn.FileAttachmentDto;
+import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 
@@ -50,10 +53,13 @@ public class AutomateFundsReceivedInvoicesService {
 	@Autowired
 	EmailService emailService;
 
+	@Autowired
+	InvoiceService invoiceService;
+
 
 	public String processFundsReceivedInvoicesAutomation() {
 		try {
-			String scheduleStatus = environment.getProperty("FUNDS_REC_INV_JOB");
+			String scheduleStatus = environment.getProperty("AUTO_FUNDS_REC_INV_JOB");
 			logger.info("Entry into processFundsReceivedInvoicesAutomation  scheduleStatus : " + scheduleStatus);
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				logger.info("Started process for processFundsReceivedInvoicesAutomation " + new Date().toString());
@@ -62,157 +68,54 @@ public class AutomateFundsReceivedInvoicesService {
 				List<String> xlsxFiles = listXLSXFilesForFolder(folder);
 				for(String file: csvFiles) {
 					List<FundsReceiveDto> arInvoiceList = readCSVData(new File("/mnt/capswin/fundsReceivedInvoices"+"/"+file));
-					List<Long> achInvoiceList = new ArrayList<Long>();
-					for (FundsReceiveDto l : arInvoiceList) {
-						achInvoiceList.add(Long.parseLong(l.getInvoiceNumber()));
-					}
-					if(!achInvoiceList.isEmpty()) {
-						List<FundsReceiveDto> invoiceAmounts = invoiceDao.getInvoiceAmounts(achInvoiceList);
-
-						List<FundsReceiveDto> matchedList = new ArrayList<FundsReceiveDto>();
-						for (FundsReceiveDto invoiceAmountsdata : invoiceAmounts) {
-							for (FundsReceiveDto arInvoiceListdata : arInvoiceList) {
-								if (arInvoiceListdata.getInvoiceNumber().equals(invoiceAmountsdata.getInvoiceNumber())
-										&& arInvoiceListdata.getAmount().equals(invoiceAmountsdata.getAmount())) {
-									matchedList.add(arInvoiceListdata);
-								}
-							}
-						}
-						logger.info("matchedList : " + matchedList);
-						List<Long> achMatchedInvoiceList = new ArrayList<Long>();
-						if(!matchedList.isEmpty()) {
-							for (FundsReceiveDto l : matchedList) {
-								achMatchedInvoiceList.add(Long.parseLong(l.getInvoiceNumber()));
-							}	
-							invoiceDao.updateFundsReceivedInvoices(achMatchedInvoiceList);
-						}
-
-						List<FundsReceiveDto> list = new ArrayList<> (arInvoiceList);
-						list.removeAll(matchedList); 
-						List<FundsReceiveDto> unMatchedList = new ArrayList<> (matchedList);
-						unMatchedList.removeAll(arInvoiceList); 
-						unMatchedList.addAll(list); 
-						logger.info("unMatchedList : " + unMatchedList);
-						String filename = "arInvoiceUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".csv" ;
-
-						FileWriter csvWriter = new FileWriter("/mnt/capswin/fundsReceivedInvoices/unprocessed"+"/"+filename);
-						csvWriter.append("InvoiceNumber");
-						csvWriter.append(",");
-						csvWriter.append("Amount");
-						csvWriter.append("\n");
-
-						for (FundsReceiveDto rowData : unMatchedList) {
-							csvWriter.append(rowData.getInvoiceNumber()+","+rowData.getAmount());
+					if(!arInvoiceList.isEmpty()) {
+						List<FundsReceiveDto> unMatchedList = processData(arInvoiceList);
+						if(!unMatchedList.isEmpty()) {
+							String filename = "arInvoiceUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".csv" ;
+							FileWriter csvWriter = new FileWriter("/mnt/capswin/fundsReceivedInvoices/unprocessed"+"/"+filename);
+							csvWriter.append("InvoiceNumber");
+							csvWriter.append(",");
+							csvWriter.append("Amount");
 							csvWriter.append("\n");
+							for (FundsReceiveDto rowData : unMatchedList) {
+								csvWriter.append(rowData.getInvoiceNumber()+","+rowData.getAmount());
+								csvWriter.append("\n");
+							}
+							csvWriter.flush();
+							csvWriter.close();
+							logger.info("UnProcessedCSVFile : " + filename);
+							sendMailUnprocessedFile(filename);
+							Files.move(Paths.get("/mnt/capswin/fundsReceivedInvoices"+"/"+file), Paths.get("/mnt/capswin/fundsReceivedInvoices/processed"+"/"+file));
 						}
-
-						csvWriter.flush();
-						csvWriter.close();
-						logger.info("UnProcessedCSVFile : " + filename);
-						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
-						fileAttachDto.setFileName(filename);
-						fileAttachDto.setFile(new File("/mnt/capswin/fundsReceivedInvoices/unprocessed"+"/"+filename));
-						List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
-						fileAttachList.add(fileAttachDto);
-						String subject = EMPTY_STRING;
-						StringBuilder message = new StringBuilder();
-						message.append("Hi,\n\n"
-								).append("Please Find the Unprocessed invoice List.\n\n");
-						ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-						String environmentName = resource.getString("serverEnvironment");
-						if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-								environmentName.equalsIgnoreCase("DEV")||
-								environmentName.equalsIgnoreCase("STAGE")||
-								environmentName.equalsIgnoreCase("UAT"))){
-							subject = "Auto Funds Receive: Unprocessed Invoices  in "+environmentName;
-						}
-						else {
-							subject = "Auto Funds Receive: Unprocessed Invoices ";
-						}
-						message.append( "Thank You \n"
-								).append( "Your CAPS Team  " );
-						emailService.sendEmailWithAttachments("SystemSupport@capspayroll.com", null, subject, message.toString(), fileAttachList);
 					}
 				}
 				for(String file: xlsxFiles) {				
 					List<FundsReceiveDto> arInvoiceList = readXLSXData(new File("/mnt/capswin/fundsReceivedInvoices"+"/"+file));
-					List<Long> achInvoiceList = new ArrayList<Long>();
-					for (FundsReceiveDto l : arInvoiceList) {
-						if(l.getInvoiceNumber()!=null && l.getInvoiceNumber()!="") {
-							achInvoiceList.add(Long.parseLong(l.getInvoiceNumber()));
-						}
-					}
-					if(!achInvoiceList.isEmpty()) {
-						List<FundsReceiveDto> invoiceAmounts = invoiceDao.getInvoiceAmounts(achInvoiceList);
-						List<FundsReceiveDto> matchedList = new ArrayList<FundsReceiveDto>();
-						for (FundsReceiveDto invoiceAmountsdata : invoiceAmounts) {
-							for (FundsReceiveDto arInvoiceListdata : arInvoiceList) {
-								if (arInvoiceListdata.getInvoiceNumber().equals(invoiceAmountsdata.getInvoiceNumber())
-										&& arInvoiceListdata.getAmount().equals(invoiceAmountsdata.getAmount())) {
-									matchedList.add(arInvoiceListdata);
-								}
+					if(!arInvoiceList.isEmpty()) {
+						List<FundsReceiveDto> unMatchedList = processData(arInvoiceList);
+						if(!unMatchedList.isEmpty()) {
+							String filename = "fundsReceiveUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xlsx" ;
+							XSSFWorkbook workbook = new XSSFWorkbook();
+							XSSFSheet sheet = workbook.createSheet("fundsReceiveUnmatchedList");
+							int rowCount = 0;
+							Row header = sheet.createRow(0);
+							header.createCell(0).setCellValue("InvoiceNumber");
+							header.createCell(1).setCellValue("Amount");
+							for (FundsReceiveDto rowData : unMatchedList) {
+								Row dataRow = sheet.createRow(++rowCount);
+								dataRow.createCell(0).setCellValue(rowData.getInvoiceNumber());
+								dataRow.createCell(1).setCellValue(rowData.getAmount());
 							}
+							FileOutputStream out = new FileOutputStream(
+									new File("/mnt/capswin/fundsReceivedInvoices/unprocessed"+"/"+filename));
+							workbook.write(out);
+							workbook.close();
+							logger.info("UnProcessedXLSXFile : " + filename);
+							sendMailUnprocessedFile(filename);
+							Files.move(Paths.get("/mnt/capswin/fundsReceivedInvoices"+"/"+file), Paths.get("/mnt/capswin/fundsReceivedInvoices/processed"+"/"+file));
 						}
-						List<Long> achMatchedInvoiceList = new ArrayList<Long>();
-						if(!matchedList.isEmpty()) {
-							for (FundsReceiveDto l : matchedList) {
-								achMatchedInvoiceList.add(Long.parseLong(l.getInvoiceNumber()));
-							}	
-							invoiceDao.updateFundsReceivedInvoices(achMatchedInvoiceList);
-						}
-						List<FundsReceiveDto> list = new ArrayList<> (arInvoiceList);
-						list.removeAll(matchedList); 
-						List<FundsReceiveDto> unMatchedList = new ArrayList<> (matchedList);
-
-						unMatchedList.removeAll(arInvoiceList); 
-						unMatchedList.addAll(list); 
-
-						String filename = "fundsReceiveUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xlsx" ;
-
-						XSSFWorkbook workbook = new XSSFWorkbook();
-						XSSFSheet sheet = workbook.createSheet("fundsReceiveUnmatchedList");
-
-						int rowCount = 0;
-						Row header = sheet.createRow(0);
-						header.createCell(0).setCellValue("InvoiceNumber");
-						header.createCell(1).setCellValue("Amount");
-						for (FundsReceiveDto rowData : unMatchedList) {
-							Row dataRow = sheet.createRow(++rowCount);
-							dataRow.createCell(0).setCellValue(rowData.getInvoiceNumber());
-							dataRow.createCell(1).setCellValue(rowData.getAmount());
-						}
-						FileOutputStream out = new FileOutputStream(
-								new File("/mnt/capswin/fundsReceivedInvoices/unprocessed"+"/"+filename));
-						workbook.write(out);
-						workbook.close();
-						logger.info("UnProcessedXLSXFile : " + filename);
-						FileAttachmentDto fileAttachDto = new FileAttachmentDto();
-						fileAttachDto.setFileName(filename);
-						fileAttachDto.setFile(new File("/mnt/capswin/fundsReceivedInvoices/unprocessed"+"/"+filename));
-						List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
-						fileAttachList.add(fileAttachDto);
-						String subject = EMPTY_STRING;
-						StringBuilder message = new StringBuilder();
-						message.append("Hi,\n\n"
-								).append("Please Find the Unprocessed invoice List.\n\n");
-						ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-						String environmentName = resource.getString("serverEnvironment");
-						if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-								environmentName.equalsIgnoreCase("DEV")||
-								environmentName.equalsIgnoreCase("STAGE")||
-								environmentName.equalsIgnoreCase("UAT"))){
-							subject = "Auto Funds Receive: Unprocessed Invoices  in "+environmentName;
-						}
-						else {
-							subject = "Auto Funds Receive: Unprocessed Invoices ";
-						}
-						message.append( "Thank You \n"
-								).append( "Your CAPS Team  " );
-						emailService.sendEmailWithAttachments("SystemSupport@capspayroll.com", null, subject, message.toString(), fileAttachList);
-
 					}
 				}
-
 			}
 
 		} catch (Exception e) {
@@ -222,8 +125,68 @@ public class AutomateFundsReceivedInvoicesService {
 		return null;
 	}
 
+	private void sendMailUnprocessedFile(String filename) {
+		FileAttachmentDto fileAttachDto = new FileAttachmentDto();
+		fileAttachDto.setFileName(filename);
+		fileAttachDto.setFile(new File("/mnt/capswin/fundsReceivedInvoices/unprocessed"+"/"+filename));
+		List<FileAttachmentDto> fileAttachList = new ArrayList<FileAttachmentDto>();
+		fileAttachList.add(fileAttachDto);
+		String subject = EMPTY_STRING;
+		String toAddresses = EMPTY_STRING;
+		StringBuilder message = new StringBuilder();
+		message.append("Hi,\n\n"
+				).append("Please Find the Unprocessed invoice List.\n\n");
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String environmentName = resource.getString("serverEnvironment");
+		if(environmentName != null && (!"PROD".equals(environmentName))){
+			subject = "Auto Funds Receive: Unprocessed Invoices  in "+environmentName;
+			toAddresses = environment.getProperty("NON_PROD_EMAILS");
+		}
+		else {
+			subject = "Auto Funds Receive: Unprocessed Invoices ";
+			toAddresses = environment.getProperty("AUTO_FUNDS_REC_INV_EMAIL");
+		}
 
+		message.append( "Thank You \n"
+				).append( "Your CAPS Team  " );
+		emailService.sendEmailWithAttachments(toAddresses, null, subject, message.toString(), fileAttachList);
+	}
 
+	private List<FundsReceiveDto> processData(List<FundsReceiveDto> arInvoiceList) {
+		List<Long> achInvoiceList = new ArrayList<Long>();
+		List<FundsReceiveDto> unMatchedList = new ArrayList<FundsReceiveDto>();
+		for (FundsReceiveDto l : arInvoiceList) {
+			achInvoiceList.add(Long.parseLong(l.getInvoiceNumber()));
+		}
+		if(!achInvoiceList.isEmpty()) {
+			List<FundsReceiveDto> invoiceAmounts = invoiceDao.getInvoiceAmounts(achInvoiceList);
+
+			List<FundsReceiveDto> matchedList = new ArrayList<FundsReceiveDto>();
+			for (FundsReceiveDto invoiceAmountsdata : invoiceAmounts) {
+				for (FundsReceiveDto arInvoiceListdata : arInvoiceList) {
+					if (arInvoiceListdata.getInvoiceNumber().equals(invoiceAmountsdata.getInvoiceNumber())
+							&& arInvoiceListdata.getAmount().equals(invoiceAmountsdata.getAmount())) {
+						matchedList.add(invoiceAmountsdata);
+					}else {
+						unMatchedList.add(arInvoiceListdata);
+					}
+				}
+			}
+			logger.info("matchedList : " + matchedList);
+			List<Long> achMatchedInvoiceList = new ArrayList<Long>();
+			if(!matchedList.isEmpty()) {
+				for (FundsReceiveDto l : matchedList) {
+					achMatchedInvoiceList.add(Long.parseLong(l.getInvoiceNumber()));
+				}	
+				invoiceDao.updateFundsReceivedInvoices(achMatchedInvoiceList);
+				for (FundsReceiveDto frd : matchedList) {
+					invoiceService.sendFundRecMail(frd.getInvoiceGroupId());
+				}	
+			}
+			logger.info("unMatchedList : " + unMatchedList);
+		}
+		return unMatchedList;
+	}
 
 	private static List<FundsReceiveDto> readCSVData(File file) throws IOException { 
 		List<FundsReceiveDto> list = new ArrayList<FundsReceiveDto>();
@@ -233,10 +196,10 @@ public class AutomateFundsReceivedInvoicesService {
 			while ((line = br.readLine()) != null) {
 				if(count !=0) {
 					String[] data = line.split(",");
-					FundsReceiveDto invoiceGroupCsvDto = new FundsReceiveDto();
-					invoiceGroupCsvDto.setInvoiceNumber(data[0]);
-					invoiceGroupCsvDto.setAmount(data[1]);
-					list.add(invoiceGroupCsvDto);
+					FundsReceiveDto invoiceNumberCsvDto = new FundsReceiveDto();
+					invoiceNumberCsvDto.setInvoiceNumber(data[0]);
+					invoiceNumberCsvDto.setAmount(data[1]);
+					list.add(invoiceNumberCsvDto);
 				}
 				count++;
 			}
