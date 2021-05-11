@@ -134,7 +134,7 @@ AS
 					  IIF(pb.Due_Date IS NULL,1,0) AS isDueDateNull,
 					  CASE
                        WHEN ofc.Office_Abrev = 'NY' THEN
-					   FORMAT(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Time)), 'HH:mm:ss') 
+					   FORMAT(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Time)), 'HH:mm') 
 					    ELSE
 					     pb.Arrival_Time 
 					  END AS arrivalTime
