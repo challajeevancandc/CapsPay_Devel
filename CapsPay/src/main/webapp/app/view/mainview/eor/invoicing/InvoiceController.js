@@ -669,7 +669,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	onACHDebitBtnClick : function() {
 		var me = this;
-		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+		var invoiceGroupId = selectedRecord.invoiceGroupId;
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
+		
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId
 		};
@@ -728,7 +736,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	onACHDebitApprovedBtnClick : function() {
 		var me = this;
-		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+		var invoiceGroupId = selectedRecord.invoiceGroupId;
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId,
 			updateUser : Helper.getLoginUserId()
@@ -906,6 +921,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		
 		var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord);
 		var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex);
+		
+		if(selectedRecord.get('invoiceGroupStatus').toUpperCase().indexOf("QUEUE") != -1){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.get('invoiceGroupStatus')+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 
 		if (selectedRecord) {
 			var paramsObject = {
@@ -973,6 +993,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			tabPanel.remove(eorTaxesTab);
 		}
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		
+		
+		if(selectedRecord.get('invoiceGroupStatus').toUpperCase().indexOf("QUEUE") != -1){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.get('invoiceGroupStatus')+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 
 		Helper.showScreen("EOR Taxes", "EOR Taxes", '', 'main-eor-invoice-adjusttaxes-eortaxes', me, false, '');
 		var eorTaxesView = Ext.ComponentQuery.query('main-eor-invoice-adjusttaxes-eortaxes')[0];
@@ -998,6 +1024,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 
+		
+		if(selectedRecord.get('invoiceGroupStatus').toUpperCase().indexOf("QUEUE") != -1){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.get('invoiceGroupStatus')+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 		Helper.showScreen("Adjust Deductions", "Adjust Deductions", '', 'main-eor-invoice-adjustdeductions', me, false, '');
 		var adjustDeductionsView = Ext.ComponentQuery.query('main-eor-invoice-adjustdeductions')[0];
 		var adjustDeductionsViewController = adjustDeductionsView.getController();
@@ -1015,6 +1046,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onAdjustBillingBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		
+		if(selectedRecord.get('invoiceGroupStatus').toUpperCase().indexOf("QUEUE") != -1){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.get('invoiceGroupStatus')+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 		var adjustBillingExistView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
 		if (adjustBillingExistView != undefined) {
 			adjustBillingExistView.destroy();
@@ -1314,6 +1350,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		// write print report code here
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		
+		
+		
 		var selectedId = '';
 		var officeId = me.lookupReference('cmbInvoiceOffice').getValue();
 		var printJobs = [];
@@ -1323,7 +1362,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			return;
 		}
 		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
+			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))
+					|| (selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('QUEUE'))) {
 				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print reports.', null, Ext.MessageBox.ALERT);
 				return;
 			}
@@ -1392,7 +1432,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		for (var i = 0; i < selectedRecord.length; i++ ) {
-			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))) {
+			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('RUNNING'))
+					|| (selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('QUEUE'))) {
 				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Export reports.', null, Ext.MessageBox.ALERT);
 				return;
 			}

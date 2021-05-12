@@ -270,7 +270,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	
 	onACHDebitBtnClick : function() {
 		var me = this;
-		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		var invoiceGroupId = selectedRecord.invoiceGroupId;
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId
 		};
@@ -326,7 +333,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	},
 	onACHDebitApprovedBtnClick : function() {
 		var me = this;
-		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		var invoiceGroupId = selectedRecord.invoiceGroupId;
+		
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId,
 			updateUser : Helper.getLoginUserId()
@@ -454,6 +469,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('invoiceDate').focus();
 		} else {
 			var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+			
+			if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
+					|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
+					|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+				Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
+				return;
+			}
+			
 			if (selectedRecord.invoiceGroupId != null) {
 				var paramsObject = {
 					payDate : me.lookupReference('invoiceDate').getRawValue(),
@@ -819,6 +842,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	onBatchEntryAuditReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING"
+			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE"
+			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "ERRORED"	) {
+			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
+			return;
+		}
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
 			reportName : btn.text,
@@ -982,8 +1012,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		if (selectedRecord.invoiceGroupId != null) {
-			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED') {
-				Helper.showMessage('', 'Invoice Group status is Errored, Finalize request rejected');
+			if (selectedRecord.invoiceGroupStatus.toUpperCase() == 'ERRORED' 
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('QUEUE')
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith('RUNNING')) {
+				Helper.showMessage('', 'Invoice Group status is '+ selectedRecord.invoiceGroupStatus + ', Finalize request rejected');
+				return;
 			} else if (selectedRecord.warnings > 0) {
 				// Helper.showConfirmation('Invoice Group has Warnings - Are you sure you want to finalize ' +selectedRecord.invoiceGroupId+' ?', 'Confirm', me.finalizeInvoice);
 				Ext.Msg.show({
@@ -1308,7 +1341,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			if ((selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('RUNNING') !== -1)
-					||(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('ERRORED'))) {
+					||(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('ERRORED'))
+					|| (selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('QUEUE'))) {
 				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Export reports.', null, Ext.MessageBox.ALERT);
 				return;
 			}
