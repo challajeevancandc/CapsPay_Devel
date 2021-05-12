@@ -154,6 +154,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
 			me.lookupReference('btnSaveAuto').disable();
+			me.lookupReference('btnUploadCBEA').disable();
+			me.lookupReference('btnUploadPreInvoice').disable();
 		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
 			me.lookupReference('btnUploadCBEA').disable();
