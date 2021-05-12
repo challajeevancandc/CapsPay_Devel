@@ -4,6 +4,7 @@ public class FundsReceiveDto {
 	
 	String invoiceNumber;
 	String amount;
+	long invoiceGroupId;
 	
 	public String getInvoiceNumber() {
 		return invoiceNumber;
@@ -17,6 +18,11 @@ public class FundsReceiveDto {
 	public void setAmount(String amount) {
 		this.amount = amount;
 	}
-	
+	public long getInvoiceGroupId() {
+		return invoiceGroupId;
+	}
+	public void setInvoiceGroupId(long invoiceGroupId) {
+		this.invoiceGroupId = invoiceGroupId;
+	}
 
 }
