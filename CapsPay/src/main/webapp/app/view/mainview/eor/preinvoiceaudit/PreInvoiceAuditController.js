@@ -272,9 +272,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
 		var invoiceGroupId = selectedRecord.invoiceGroupId;
-		if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
-				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
-				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("RUNNING")){
 			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
 			return;
 		}
@@ -336,9 +336,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
 		var invoiceGroupId = selectedRecord.invoiceGroupId;
 		
-		if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
-				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
-				|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("RUNNING")){
 			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
 			return;
 		}
@@ -470,9 +470,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		} else {
 			var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 			
-			if(selectedRecord.invoiceGroupStatus.toUpperCase().startWith("ERRORED")
-					|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("QUEUE")
-					|| selectedRecord.invoiceGroupStatus.toUpperCase().startWith("RUNNING")){
+			if(selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("ERRORED")
+					|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("QUEUE")
+					|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("RUNNING")){
 				Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
 				return;
 			}
