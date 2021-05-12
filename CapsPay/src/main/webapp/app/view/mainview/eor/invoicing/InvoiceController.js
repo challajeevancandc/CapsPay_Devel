@@ -215,6 +215,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnRegenerateReports').disable();
 					me.lookupReference('btnInvoiceDisplayReports').disable();
 				}
+				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE") {
+					me.lookupReference('btnUploadInvoice').disable();
+				}
 			}
 			
 			

@@ -135,7 +135,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnUploadPreInvoice').disable();
 			me.lookupReference('btnRegenerateReports').disable();
 			me.lookupReference('btnPreInvoiceDisplayReports').disable();
-		} 
+		}
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+			me.lookupReference('btnUploadCBEA').disable();
+			me.lookupReference('btnUploadPreInvoice').disable();
+		}
 	},
 	
 	enableButtonsAfterTriggerFinish : function(){
