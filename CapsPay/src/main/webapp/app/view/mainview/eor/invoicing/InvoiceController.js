@@ -989,8 +989,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 		
 		
-		if(selectedRecord.get('invoiceGroupStatus').toUpperCase().indexOf("QUEUE") != -1){
-			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.get('invoiceGroupStatus')+ " and unable to update.", null, Ext.MessageBox.ERROR);
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("QUEUE") != -1){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
 			return;
 		}
 
@@ -1019,8 +1019,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 
 		
-		if(selectedRecord.get('invoiceGroupStatus').toUpperCase().indexOf("QUEUE") != -1){
-			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.get('invoiceGroupStatus')+ " and unable to update.", null, Ext.MessageBox.ERROR);
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("QUEUE") != -1){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
 			return;
 		}
 		Helper.showScreen("Adjust Deductions", "Adjust Deductions", '', 'main-eor-invoice-adjustdeductions', me, false, '');
@@ -1041,8 +1041,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
 		
-		if(selectedRecord.get('invoiceGroupStatus').toUpperCase().indexOf("QUEUE") != -1){
-			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.get('invoiceGroupStatus')+ " and unable to update.", null, Ext.MessageBox.ERROR);
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("QUEUE") != -1){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
 			return;
 		}
 		var adjustBillingExistView = Ext.ComponentQuery.query('main-eor-invoice-adjustBilling')[0];
