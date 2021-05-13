@@ -54,7 +54,6 @@ import java.util.Map;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.logging.Log;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -2703,8 +2702,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		//Check week start date and weekly band setup available then get weekly band details from below method
 		CrewTimecardDayDto currentDayDto = tch.getTimecardDayList().get(i);
 		Map<String, String> weeklyBandDetails = null;
-		if(currentDayDto.getGridDate() != null && tch.getStartOfWeek().equals(currentDayDto.getGridDate()) ) {
+		if(currentDayDto.getGridDate() != null &&  tcd.getGridConsecutiveDay() == 1 ) {
 			int consecutiveDay = tcd.getGridConsecutiveDay() > 1 ? tcd.getGridConsecutiveDay()-1:tcd.getGridConsecutiveDay();
+			if(prevTcd.getGridConsecutiveDay() == 7) {
+				consecutiveDay = 7;
+			}
 			weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, consecutiveDay, restTime);
 			if(!weeklyBandDetails.isEmpty()) {
 				isWeeklyBandApplied = true;
