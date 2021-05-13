@@ -514,7 +514,7 @@ Ext.define('CapsPay.util.Helper', {
 			params : paramsObject,
 			// jsonData : formValues,
 			success : function(response) {
-				try {					
+				try {
 					if (isReloadGrid)
 						viewController.reloadGrid(currentGrid, currentForm);
 					if (message != '' && message != null) {
