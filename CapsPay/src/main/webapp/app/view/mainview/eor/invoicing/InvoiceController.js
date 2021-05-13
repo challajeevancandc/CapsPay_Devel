@@ -694,8 +694,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	
 	onACHDebitBtnUnClick : function() {
 		var me = this;
-		var invoiceGroupId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
-		var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
+		var invoiceGroupId = selectedRecord.invoiceGroupId;
+		var invoiceGroupData = selectedRecord;
+		
+		
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("RUNNING")){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
 		
 		if(Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == false 
 				|| invoiceGroupData.invoiceGroupStatus == 'Sent to GL'
