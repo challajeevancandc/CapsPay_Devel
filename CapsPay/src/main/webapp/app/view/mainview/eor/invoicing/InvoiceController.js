@@ -232,7 +232,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnSaveAuto').disable();
 					me.lookupReference('btnInvSaveAuto').disable();
 				}
-				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE") {
+				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE" ||
+					selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING-CP(H)" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "RUNNING-CP") {
 					me.lookupReference('btnUploadInvoice').disable();
 				}
 			}
