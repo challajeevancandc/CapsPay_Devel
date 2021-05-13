@@ -303,8 +303,16 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	},
 	onACHDebitBtnUnClick : function() {
 		var me = this;
-		var invoiceGroupId = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData().invoiceGroupId;
-		var invoiceGroupData = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		if(selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("ERRORED")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("QUEUE")
+				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("RUNNING")){
+			Helper.showMessage('Error', "Invoice Group status is " +selectedRecord.invoiceGroupStatus+ " and unable to update.", null, Ext.MessageBox.ERROR);
+			return;
+		}
+		var invoiceGroupId = selectedRecord.invoiceGroupId;
+		var invoiceGroupData = selectedRecord;
 		if(Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == false 
 				|| invoiceGroupData.invoiceGroupStatus == 'Sent to GL'
 				|| invoiceGroupData.isInvoiceLockedForACHDebit == 1) {
@@ -632,8 +640,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 
 		if (selectedInvoiceGrp.length > 0) {
-			if (selectedInvoiceGrp[0].data.invoiceGroupStatus.toUpperCase() == "RUNNING") {
-				Helper.showMessage('ERROR', "Invoice Group status is Running and unable to re-run.", btn, Ext.Msg.ERROR);
+			if (selectedInvoiceGrp[0].data.invoiceGroupStatus.toUpperCase() == "RUNNING" 
+				|| selectedInvoiceGrp[0].data.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+				Helper.showMessage('ERROR', "Invoice Group status is "+selectedInvoiceGrp[0].data.invoiceGroupStatus+" and unable to re-run.", btn, Ext.Msg.ERROR);
 			} else {
 				Helper.showMessage(' ', "Invoice Group " + selectedInvoiceGrp[0].data.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);
 				me.reRunInvoiceGrp(btn);
