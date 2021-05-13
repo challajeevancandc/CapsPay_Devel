@@ -20,25 +20,27 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		}
 	},
 	onPayoutBtnClick : function(btn) {
-		var me = this;
+		var me = this;	
+		
 		if (Helper.getBatchType().toUpperCase() != 'ACCR-PAYOUT') {
 			;
 			Helper.showMessage('Error', 'You must select a new payout batch in the header.', null, Ext.MessageBox.ERROR);
 		} else {
 			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
+			me.lookupReference('tbPayoutBtn').disable();
 			Ext.Msg.show({
 				title : 'Confirm',
 				msg : 'Do you want to payout the selected accruals to batch ' + batchCmb.getValue() + ' ?',
 				buttons : Ext.Msg.YESNO,
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn) {
-					if (btn === 'yes') {
-						Helper.showMessage('', 'Payout done.');
-						me.getPayOut();
+					if (btn === 'yes') {						
+						me.getPayOut();						
 					}
 				}
 			});
 		}
+		
 	},
 
 	getPayOut : function() {
@@ -55,8 +57,42 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 				batchId : batchCmb.getValue(),
 				fringeTypeId : currentForm.fringeTypeId == '' ? 0 : currentForm.fringeTypeId
 			};
-			Helper.sendAjaxRequest(me, 'projectAccruedController/payoutBatch', paramsObject, me.lookupReference('projectAccruedForm'), me.lookupReference('projectAccruedGrid'), true);
+			me.sendAjaxRequestforPayOut(me, 'projectAccruedController/payoutBatch', paramsObject, me.lookupReference('projectAccruedForm'), me.lookupReference('projectAccruedGrid'), true,"Payout successfully completed.");
 		}
+	},
+		sendAjaxRequestforPayOut  : function(viewController, serviceUrl, paramsObject, currentForm, currentGrid, isReloadGrid, message) {
+		Ext.Ajax.setTimeout(6000000);
+		Ext.Ajax.request({
+			url : serviceUrl,
+			timeout : 6000000, // 120 seconds
+			method : 'POST',
+			params : paramsObject,
+			// jsonData : formValues,
+			success : function(response) {
+				try {					
+				viewController.lookupReference('tbPayoutBtn').enable();				
+					if (isReloadGrid)
+						viewController.reloadGrid(currentGrid, currentForm);
+					if (message != '' && message != null) {
+						Helper.showMessage('Information', message, null, Ext.MessageBox.INFO);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				} else {
+					//Ext.Msg.alert('Whoops', 'Something wrong happened!');
+				}
+			}
+		});
 	},
 	onProjectAccruedBtnClick : function(btn) {
 		var me = this;

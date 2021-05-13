@@ -19,7 +19,7 @@
 	
 	<select id ="getMessagesOrWarnings" parameterType = "java.lang.Long" resultType = "com.capspay.dto.eor.TimeCardMessageDto">
 		SELECT concat('(', inv_msgs.severity, ') ', inv_msgs.message) AS computeMessage
-		FROM   Capspay.Pr_Invoice_Messages inv_msgs
+		FROM   Capspay.Pr_Invoice_Messages inv_msgs  with (NOLOCK)
 		WHERE  inv_msgs.invoice_group_id = #{invoiceGroupId}
 	           AND inv_msgs.message_type != 'HTG'
 	           AND inv_msgs.is_deleted = 0
@@ -35,14 +35,14 @@
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t2.user_id AS userId
-		FROM    CapsPay.pr_invoice inv
-		        INNER JOIN capspay.pa_batch bat ON inv.invoice_id = bat.invoice_id
+		FROM    CapsPay.pr_invoice inv  with (NOLOCK)
+		        INNER JOIN capspay.pa_batch bat  with (NOLOCK) ON inv.invoice_id = bat.invoice_id
 		                                           AND bat.is_deleted = 0
-		        INNER JOIN capspay.su_text t1 ON t1.parent_key = bat.batch_id
+		        INNER JOIN capspay.su_text t1  with (NOLOCK) ON t1.parent_key = bat.batch_id
 		                                         AND ( t1.parent_table = 'BAT'
 		                                               OR t1.parent_table = 'VABN'
 		                                             )
-		        LEFT OUTER JOIN CapsPay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        LEFT OUTER JOIN CapsPay.sys_security_user t2  with (NOLOCK) ON t2.security_user_id = t1.updated_by
 		WHERE   inv.invoice_group_id = #{invoiceGroupId}
 		        AND t1.is_deleted = 0
 		ORDER BY t1.updated_on DESC;
@@ -149,7 +149,7 @@
 	<select id="checkFinalizedOrNot" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
 		SELECT ing.is_finalized AS isFinalized,
 		       ing.status AS status
-		FROM   Capspay.Pr_Invoice_Group ing (NOLOCK) 
+		FROM   Capspay.Pr_Invoice_Group ing WITH (NOLOCK) 
 		WHERE  ing.invoice_group_id = #{invoiceGroupId}
 		       AND ing.is_deleted = 0 
 	</select>
@@ -164,18 +164,18 @@
                    ig.Updated_By as userId,
                    cl.client_id as clientId,
                    proj.project_id as projectId
-        FROM     Capspay.Pr_Invoice_Group AS ig
-        INNER JOIN Capspay.Pr_Invoice AS i ON ig.invoice_group_id = i.invoice_group_id
-        INNER JOIN Capspay.Pa_Batch AS b ON b.invoice_id = i.invoice_id
-        INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = b.project_id
+        FROM     Capspay.Pr_Invoice_Group AS ig with (NOLOCK)
+        INNER JOIN Capspay.Pr_Invoice AS i  with (NOLOCK) ON ig.invoice_group_id = i.invoice_group_id
+        INNER JOIN Capspay.Pa_Batch AS b  with (NOLOCK) ON b.invoice_id = i.invoice_id
+        INNER JOIN CapsPay.Cl_Project proj  with (NOLOCK) ON proj.project_id = b.project_id
                                               AND proj.is_deleted = 0
-        INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
+        INNER JOIN CapsPay.Cl_Client cl  with (NOLOCK) ON cl.client_id = proj.client_id
         WHERE      ig.invoice_group_id = #{invoiceGroupId} ORDER BY  i.invoice_num  ASC
     </select>
       
     <select id="checkInvoiceGroupLocked" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT  Is_Invoice_Locked_For_ACH_Debit
-		FROM    CapsPay.Pr_Invoice_Group
+		FROM    CapsPay.Pr_Invoice_Group with (NOLOCK)
 		WHERE   Invoice_Group_Id = #{invoiceGroupId}
 				AND Status = 'Processed'
 		        AND Is_Deleted = 0;
