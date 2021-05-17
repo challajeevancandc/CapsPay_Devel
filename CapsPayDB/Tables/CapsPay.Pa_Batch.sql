@@ -90,7 +90,8 @@ ECAD DATE NULL,
 [Cover_Sheet_Contract_Type] [VARCHAR] (10) NULL,
 [Is_Mail_Checks] [bit] NOT NULL CONSTRAINT [DF_Pa_Batch_Is_Mail_Checks] DEFAULT ((0)),
 [Batch_Cover_Sheet_Updated_By] [int] NULL,
-[Is_Mail_Checks_Except_For_These_Names] [bit] NULL
+[Is_Mail_Checks_Except_For_These_Names] [bit] NULL,
+[Arrival_Time] [varchar] (10) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
