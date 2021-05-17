@@ -2642,7 +2642,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		
 		additionalMultiplier = BigDecimal.ZERO;
 		subtractMultiplier = BigDecimal.ZERO;
-
+		int previousConsecutiveDay = 0;
+		
 		if (i == 0) {
 			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
 			prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
@@ -2712,13 +2713,22 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		//Check week start date and weekly band setup available then get weekly band details from below method
 		CrewTimecardDayDto currentDayDto = tch.getTimecardDayList().get(i);
 		Map<String, String> weeklyBandDetails = null;
-		if(currentDayDto.getGridDate() != null &&  tcd.getGridConsecutiveDay() == 1 ) {
-			int consecutiveDay = tcd.getGridConsecutiveDay() > 1 ? tcd.getGridConsecutiveDay()-1:tcd.getGridConsecutiveDay();
-			if(prevTcd.getGridConsecutiveDay() == 7) {
-				consecutiveDay = 7;
+		if(currentDayDto.getGridDate() != null && currentDayDto.getGridDate().equals(tcd.getStartOfWeek())){
+			if(prevDayTimeout.compareTo(BigDecimal.ZERO) != 0
+					|| prevDayMultiplier.compareTo(BigDecimal.ZERO) != 0
+					|| prevDayRate.compareTo(BigDecimal.ZERO) != 0) {
+				if(tcd.getGridConsecutiveDay() == 1) {
+					previousConsecutiveDay = 7;
+				} else {
+					previousConsecutiveDay = tcd.getGridConsecutiveDay() - 1;
+				}
 			}
-			weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, consecutiveDay, restTime);
-			if(!weeklyBandDetails.isEmpty()) {
+		}
+		if(currentDayDto.getGridDate() != null &&  tcd.getGridConsecutiveDay() == 1 ) {
+			if(previousConsecutiveDay == 5 || previousConsecutiveDay == 6 || previousConsecutiveDay == 7) {
+				weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime);
+			}
+			if(weeklyBandDetails != null && !weeklyBandDetails.isEmpty()) {
 				isWeeklyBandApplied = true;
 			} else if (restTime.compareTo(rvRule.getDailyBand1()) >= 0) {
 				return;
