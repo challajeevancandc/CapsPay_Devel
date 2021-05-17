@@ -1375,7 +1375,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var nextWorkingDate = txtArrivalDate;
 		var dateCounter = 1;
 		var selectedRecord = me.currentGrid.getSelection()[0];
-		if(txtArrivalDate != null){
+		if(txtArrivalDate != null && selectedRecord != null){
 			while (!nextWorkingDayFound) {
 				if(txtArrivalDate.getDate() + dateCounter == 32){
 					txtArrivalDate = nextWorkingDate;
@@ -1390,7 +1390,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 					nextWorkingDayFound = true;
 				} 
 			}
-			if(selectedRecord.getData().isDueDateNull){
+			if(selectedRecord.getData().isEtcBatch && selectedRecord.getData().isDueDateNull){
 				me.lookupReference('txtDueDate').reset();
 			}
 
