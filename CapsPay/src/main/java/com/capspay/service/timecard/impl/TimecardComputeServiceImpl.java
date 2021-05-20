@@ -62,6 +62,7 @@ import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.system.PayTypeMappingDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
 import com.capspay.dto.common.MessageDto;
+import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.htg.HtgCdRule;
 import com.capspay.dto.htg.HtgCodRule;
 import com.capspay.dto.htg.HtgMinCallDto;
@@ -2601,12 +2602,13 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			
 			// Previous day multiplier
-			if (prevTcd.getDayGap() == 0) {
+			if (prevTcd.getDayGap() <= 0) {
 				HtgPreviousTcDayDetails prevMultipliers = htgCalculationDao.getPreviousDayMultiplier(prevTcd.getTimecardDayId());
 				if (prevMultipliers != null) {
 					htgDetails.setPreviousDayTimeOut(prevMultipliers.getPrevTimeOut());
 					htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
 					htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());	
+					htgDetails.setPrevWorkDate(prevMultipliers.getGridDate());
 				}
 			}
 			
@@ -2649,10 +2651,19 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
 			prevDayRate = crewTimeCardHtgDetails.getPreviousDayRate();
 		} else {
-			prevTcd = tch.getTimecardDayList().get(i - 1);
+			int j = 1;
+			while (j<= i && prevDayTimeout.compareTo(BigDecimal.ZERO) == 0 ) {
+				prevTcd = tch.getTimecardDayList().get(i - j);
+				prevDayTimeout = prevTcd.getTimeOut();
+				j++;
+			}
 
-			prevDayTimeout = prevTcd.getTimeOut();
 			
+			try {
+				crewTimeCardHtgDetails.setPrevWorkDate(new SimpleDateFormat("yyyy-MM-dd").parse(prevTcd.getGridDate()));
+			} catch (ParseException e) {
+				e.printStackTrace();
+			}
 			if (prevTcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0 && prevTcd.getTravelFromArrive().compareTo(prevDayTimeout) > 0) {
 				prevDayTimeout =prevTcd.getTravelFromArrive();
 			}
@@ -2679,8 +2690,10 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		}
 
 		BigDecimal inTime = tcd.getTimeIn();
-		BigDecimal restTime = HOURS_24.subtract(prevDayTimeout); // 24 - prev
-																	// time out
+		BigDecimal restTime = BigDecimal.ZERO;
+		if(prevDayTimeout.compareTo(BigDecimal.ZERO) > 0) {
+		 restTime = HOURS_24.subtract(prevDayTimeout); // 24 - prev
+		}														// time out
 																	// + today's
 																	// in time
 																	// => rest
@@ -2709,22 +2722,33 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		// total rest time >= RV rules rest time
 		restTime = restTime.add(inTime);
+		Date currentWorkDate = new Date();
+		try {
+			currentWorkDate = new SimpleDateFormat("yyyy-MM-dd").parse(tcd.getGridDate());
+		} catch (ParseException e) {
+			e.printStackTrace();
+		} 
+		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
+			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();
+			long difference_In_Hours = ((difference_In_Time / (1000 * 60 * 60))-24);
+			restTime = restTime.add(BigDecimal.valueOf(difference_In_Hours));
+		}
 		boolean isWeeklyBandApplied = false;
 		//Check week start date and weekly band setup available then get weekly band details from below method
 		CrewTimecardDayDto currentDayDto = tch.getTimecardDayList().get(i);
 		Map<String, String> weeklyBandDetails = null;
-		if(currentDayDto.getGridDate() != null && currentDayDto.getGridDate().equals(tcd.getStartOfWeek())){
-			if(prevDayTimeout.compareTo(BigDecimal.ZERO) != 0
+		if(currentDayDto.getGridDate() != null ){
+			if(!(currentDayDto.getGridDate().equals(tcd.getStartOfWeek())) || (prevDayTimeout.compareTo(BigDecimal.ZERO) != 0
 					|| prevDayMultiplier.compareTo(BigDecimal.ZERO) != 0
-					|| prevDayRate.compareTo(BigDecimal.ZERO) != 0) {
-				if(tcd.getGridConsecutiveDay() == 1) {
+					|| prevDayRate.compareTo(BigDecimal.ZERO) != 0)) {
+				if(tcd.getGridConsecutiveDay() == 1 && prevDayTimeout.compareTo(BigDecimal.ZERO) != 0) {
 					previousConsecutiveDay = 7;
 				} else {
-					previousConsecutiveDay = tcd.getGridConsecutiveDay() - 1;
+					previousConsecutiveDay = tcd.getGridConsecutiveDay();
 				}
 			}
 		}
-		if(currentDayDto.getGridDate() != null &&  tcd.getGridConsecutiveDay() == 1 ) {
+		if(currentDayDto.getGridDate() != null ) {
 			if(previousConsecutiveDay == 5 || previousConsecutiveDay == 6 || previousConsecutiveDay == 7) {
 				weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime);
 			}
@@ -3104,6 +3128,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				}
 			}
 		} else {
+			crewTimeCardHtgDetails.setWorkedHours(tcd.getTimeOut().subtract(tcd.getTimeIn()));
 			invadedGross = this.calcRvGrossForWeekly(crewTimeCardHtgDetails,ruleDurationDaily, rulePaymentDaily, flat, weeklyBandLegth, weeklyDuration);
 		}
 		

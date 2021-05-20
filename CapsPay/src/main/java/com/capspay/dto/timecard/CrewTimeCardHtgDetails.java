@@ -3,6 +3,7 @@ package com.capspay.dto.timecard;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -204,6 +205,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private BigDecimal weeklyDuration = BigDecimal.ZERO;
 	
 	private boolean isWeeklyBandApplied;
+	
+	private Date prevWorkDate;
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1220,5 +1223,14 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	public void setWeeklyBandApplied(boolean isWeeklyBandApplied) {
 		this.isWeeklyBandApplied = isWeeklyBandApplied;
 	}
+
+	public Date getPrevWorkDate() {
+		return prevWorkDate;
+	}
+
+	public void setPrevWorkDate(Date prevWorkDate) {
+		this.prevWorkDate = prevWorkDate;
+	}
+	
 	
 }
