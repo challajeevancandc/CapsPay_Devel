@@ -82,10 +82,10 @@ AS
                    proj.Proj_Name AS projectName,
                    pb.Due_Date AS dueDate,
 				   CASE
-                        WHEN ofc.Office_Abrev = 'NY' THEN
-                          format(DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Date_Time)), 'yyyy-MM-dd HH:mm:ss')
+                        WHEN ofc.Office_Abrev = 'NY' THEN						
+                          format(DATEADD(HOUR, +3, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time)))), 'yyyy-MM-dd HH:mm:ss')
                         ELSE
-                          format(pb.Arrival_Date_Time, 'yyyy-MM-dd HH:mm:ss')
+                          format(IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))), 'yyyy-MM-dd HH:mm:ss')
                       END AS batchArrivalDate,
                    pb.Work_Start_Date AS workStartDate,
                    CASE WHEN 0 = 1
