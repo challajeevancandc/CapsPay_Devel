@@ -2,6 +2,7 @@ SET ANSI_NULLS ON;
 GO
 SET QUOTED_IDENTIFIER ON;
 GO
+
 CREATE PROCEDURE [CapsPay].[rp_batch_cover_sheet]
     @P_Batch_Id BIGINT,
     @P_User_Id BIGINT
@@ -66,7 +67,7 @@ AS
                         pbCreatedBy.User_Id AS createdUser,
 						CASE WHEN proj.proj_name LIKE ('%#%')THEN SUBSTRING(REPLACE(proj.proj_name,',',''), 0, CHARINDEX('#', REPLACE(proj.proj_name,',','')))ELSE REPLACE(proj.proj_name,',','') END AS  projectName,
 				   FORMAT(CASE
-                        WHEN ofc.Office_Abrev = 'NY' THEN
+                        WHEN procOfc.Office_Abrev = 'NY' THEN
                           DATEADD(HOUR, +3, CONVERT(DATETIME, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))))
                         ELSE
                           CONVERT(DATETIME, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))))
@@ -148,6 +149,7 @@ AS
                                                                    AND pbCreatedBy.Is_Deleted = 0
                LEFT JOIN CapsPay.Ax_Office ofc ON ofc.Office_Id = pb.Invoice_Office_Id
                                                    AND ofc.Is_Deleted = 0
+			   INNER JOIN CapsPay.Ax_Office procOfc ON procOfc.Office_Id = pb.Office_Id AND procOfc.Is_Deleted=0
                LEFT JOIN CapsPay.Sys_Security_User masterFiledBy ON masterFiledBy.Security_User_Id = pb.Master_Filed_Updated_By
                LEFT JOIN CapsPay.Sys_Security_User checkedKeyed ON checkedKeyed.Security_User_Id = pb.Checked_Keyed_Updated_By
                LEFT JOIN CapsPay.Su_Location loc ON loc.Location_Id = pb.Location_Id
