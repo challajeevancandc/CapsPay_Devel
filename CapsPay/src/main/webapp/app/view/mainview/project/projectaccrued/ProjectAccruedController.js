@@ -25,8 +25,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 			;
 			Helper.showMessage('Error', 'You must select a new payout batch in the header.', null, Ext.MessageBox.ERROR);
 		} else {
-			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
-			me.lookupReference('tbPayoutBtn').disable();
+			var batchCmb = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];			
 			Ext.Msg.show({
 				title : 'Confirm',
 				msg : 'Do you want to payout the selected accruals to batch ' + batchCmb.getValue() + ' ?',
@@ -34,6 +33,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 				icon : Ext.Msg.QUESTION,
 				fn : function(btn) {
 					if (btn === 'yes') {
+						me.lookupReference('tbPayoutBtn').disable();
 						me.getPayOut();
 					}
 				}
@@ -68,7 +68,8 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 			// jsonData : formValues,
 			success : function(response) {
 				try {					
-				viewController.lookupReference('tbPayoutBtn').enable();				
+				//viewController.lookupReference('tbPayoutBtn').enable();	
+				viewController.getProjectAccruedList();			
 					if (isReloadGrid)
 						viewController.reloadGrid(currentGrid, currentForm);
 						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
@@ -121,6 +122,7 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 		var startOfWeekFrom = me.lookupReference('startOfWeekFrom').getValue() ? me.lookupReference('startOfWeekFrom').getValue() : null;
 		var startOfWeekTo = me.lookupReference('startOfWeekTo').getValue() ? me.lookupReference('startOfWeekTo').getValue() : null;
 		var showPendingBatches = me.lookupReference('cbIsShowPending').getValue() ? 1 : 0;
+		var paybtn = me.lookupReference('tbPayoutBtn');		
 		projectAccuredStore.getProxy().setExtraParams({
 			'projectId' : projectCmb.getValue() ? projectCmb.getValue() : 0,
 			'fringeTypeId' : fringeTypeCmb.getValue(),
@@ -128,7 +130,17 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 			'startOfWeekTo' : startOfWeekTo,
 			'showPendingBatches' : showPendingBatches
 		});
-		projectAccuredStore.load();
+			projectAccuredStore.load(function(records, operation, success) {
+				if (success) {
+					if (projectAccuredStore.getCount() < 1) {
+						paybtn.disable();					
+						
+					}
+					else {
+					paybtn.enable();
+					}
+				}
+			});
 
 	},
 	onReportBtnClick : function() {
