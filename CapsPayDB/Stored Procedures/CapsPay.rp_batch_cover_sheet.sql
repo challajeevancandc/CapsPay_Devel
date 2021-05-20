@@ -67,9 +67,9 @@ AS
 						CASE WHEN proj.proj_name LIKE ('%#%')THEN SUBSTRING(REPLACE(proj.proj_name,',',''), 0, CHARINDEX('#', REPLACE(proj.proj_name,',','')))ELSE REPLACE(proj.proj_name,',','') END AS  projectName,
 				   FORMAT(CASE
                         WHEN ofc.Office_Abrev = 'NY' THEN
-                          DATEADD(HOUR, +3, CONVERT(DATETIME, pb.Arrival_Date_Time))
+                          DATEADD(HOUR, +3, CONVERT(DATETIME, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))))
                         ELSE
-                          pb.Arrival_Date_Time
+                          CONVERT(DATETIME, IIF(ISNULL(pb.Arrival_Time,'')='',pb.Arrival_Date_Time,CONVERT(DATETIME,CONCAT(CONVERT(DATE,pb.Arrival_Date_Time),' ',pb.Arrival_Time))))
                       END,'MM/dd/yyyy HH:mm') AS arrivalDate,
                         proj.job_number AS jobNumber,
                         FORMAT(pb.Due_Date, 'MM/dd/yyyy 00:00') AS dueDate,
