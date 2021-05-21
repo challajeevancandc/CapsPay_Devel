@@ -86,9 +86,6 @@ public class ConsumerProcessService {
 	ExecutorService customExecuterServiceInvoice;
 	
 	@Autowired
-	ExecutorService customExecuterServiceSubmitRpt;
-	
-	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
 	
 	
@@ -154,8 +151,6 @@ public class ConsumerProcessService {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceCHK;
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
-		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_RPT)) {
-			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceSubmitRpt;
 		} 
 		return threadPoolExecutor;
 	}
@@ -199,10 +194,6 @@ public class ConsumerProcessService {
 				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
-			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_SUBMIT_RPT)) {
-				Map<String, String> mapDto = mapper.readValue(messageData, Map.class);
-				submitReportService.buildReport(mapDto);
-				//gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_SUBMIT_RPT));
 			} 
 			if(message != null) {
 				message.acknowledge();
