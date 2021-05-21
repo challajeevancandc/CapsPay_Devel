@@ -1260,6 +1260,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var firstCheck = null;
 						var totalNetAmount = null;
 						var len1 = result.length - 1;
+						me.updateInvoiceProcessStatus("checksprint");
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
 								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
@@ -1872,7 +1873,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    		  }		
         });
     },
-    checkInvoicesProcessed : function(){
+    updateInvoiceProcessStatus : function(type){
+
 		var me = this;
 		var preInvoiceStore = me.getStore('invoiceList');
 		try {
@@ -1882,7 +1884,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
 					if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 
 							|| invoiceStatus.toUpperCase() == 'RUNNING' 
-								|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1){
+								|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1
+								|| (type == "checksprint" && invoiceStatus.toUpperCase().indexOf('PROCESSED') != -1)){
 						if(preInvoiceAuditList == ""){
 							preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
 						} else {
@@ -1974,12 +1977,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		} catch (e) {
 			console.log("Error occurred while running inv trigger");
 		}
-		
-		setTimeout(function() {
+     
+	
+    },
+    checkInvoicesProcessed : function(){
+    	var me=this;
+    	me.updateInvoiceProcessStatus('trigger');
+    	setTimeout(function() {
 			me.checkInvoicesProcessed();
 		}, 10000);
-
-	},
+    },
 	
 	invokeTimecardTrigger : function(batchId, invoiceGroupId){
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
