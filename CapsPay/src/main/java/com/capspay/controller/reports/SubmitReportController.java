@@ -18,8 +18,6 @@ import javax.servlet.http.HttpSession;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -48,8 +46,6 @@ import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.dto.reports.ReportParamsDto;
 import com.capspay.quartz.schedule.AutomateCheckStubService;
 import com.capspay.quartz.schedule.UploadAPIService;
-import com.capspay.queue.CommonProducer;
-import com.capspay.queue.Priority;
 import com.capspay.service.inquiry.BatchInquiryService;
 import com.capspay.service.inquiry.DuplicatePaymentService;
 import com.capspay.service.inquiry.EmployeeCheckService;
@@ -59,7 +55,6 @@ import com.capspay.service.inquiry.MonthlyWageCountService;
 import com.capspay.service.inquiry.PayrollHistoryService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.ExcelColumnDataTypeEnum;
 import com.capspay.utils.ExcelExportService;
@@ -111,11 +106,6 @@ public class SubmitReportController extends ErrorHandlingController {
 	
 	@Autowired
 	AutomateCheckStubService automateCheckStubService;
-	
-	@Autowired
-	@Lazy
-	@Qualifier("snsSendMessage")
-	CommonProducer gtnProducer;
 
 	@RequestMapping(value = "/submitReportController/getSubmitReportComboList", method = RequestMethod.GET)
 	@ResponseBody
@@ -160,9 +150,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		Map<String, String> parameterMap = new ObjectMapper().readValue(params, new TypeReference<Map<String, String>>() {
 			// Convert string of parameters to map
 		});
-		boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(parameterMap),ApplicationConstants.QUEUE_TYPE_SUBMIT_RPT, Priority.HIGH, "123");
-		return null;
-		//return this.submitReportService.buildReport(parameterMap);
+		return this.submitReportService.buildReport(parameterMap);
 	}
 	@RequestMapping(value = "/submitReportController/timeSheetReport", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
