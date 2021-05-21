@@ -207,6 +207,8 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	private boolean isWeeklyBandApplied;
 	
 	private Date prevWorkDate;
+	
+	private int consecutiveDayNum;
 
 	public int getIsCommercialCard() {
 		return isCommercialCard;
@@ -1231,6 +1233,12 @@ public class CrewTimeCardHtgDetails implements Serializable {
 	public void setPrevWorkDate(Date prevWorkDate) {
 		this.prevWorkDate = prevWorkDate;
 	}
-	
+	public int getConsecutiveDayNum() {
+		return consecutiveDayNum;
+	}
+
+	public void setConsecutiveDayNum(int consecutiveDayNum) {
+		this.consecutiveDayNum = consecutiveDayNum;
+	}
 	
 }
