@@ -2599,6 +2599,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					htgDetails.setPreviousDayMultiplier(prevMultipliers.getPrevMultiplier());
 					htgDetails.setPreviousDayRate(prevMultipliers.getPrevRate());	
 					htgDetails.setPrevWorkDate(prevMultipliers.getGridDate());
+					htgDetails.setConsecutiveDayNum(prevTcd.getConsecutiveDayNum());
 				}
 			}
 			
@@ -2651,6 +2652,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			try {
 				crewTimeCardHtgDetails.setPrevWorkDate(new SimpleDateFormat("yyyy-MM-dd").parse(prevTcd.getGridDate()));
+				crewTimeCardHtgDetails.setConsecutiveDayNum(prevTcd.getGridConsecutiveDay());
 			} catch (ParseException e) {
 				e.printStackTrace();
 			}
@@ -2732,13 +2734,11 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					|| prevDayMultiplier.compareTo(BigDecimal.ZERO) != 0
 					|| prevDayRate.compareTo(BigDecimal.ZERO) != 0)) {
 				if(tcd.getGridConsecutiveDay() == 1 && prevDayTimeout.compareTo(BigDecimal.ZERO) != 0) {
-					previousConsecutiveDay = 7;
-				} else {
-					previousConsecutiveDay = tcd.getGridConsecutiveDay();
-				}
+					previousConsecutiveDay = crewTimeCardHtgDetails.getConsecutiveDayNum();		
+				} 
 			}
 		}
-		if(currentDayDto.getGridDate() != null ) {
+		if(currentDayDto.getGridDate() != null && tcd.getGridConsecutiveDay() == 1) {
 			if(previousConsecutiveDay == 5 || previousConsecutiveDay == 6 || previousConsecutiveDay == 7) {
 				weeklyBandDetails =  this.getWeeklyBandDetails(rvRule, crewTimeCardHtgDetails, previousConsecutiveDay, restTime);
 			}
