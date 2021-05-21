@@ -152,7 +152,7 @@
 	</bean>
   
   <bean id="jedisConnectionFactory" class="org.springframework.data.redis.connection.jedis.JedisConnectionFactory"
-       p:host-name="${REDIS_IP}" p:port="6379" p:use-pool="true" p:password="${REDIS_PWD}">
+       p:host-name="localhost" p:port="6379" p:use-pool="true" >
           <constructor-arg ref="jedisPoolConfig"/>
   </bean>
   <bean id="stringSerializer" class="org.springframework.data.redis.serializer.StringRedisSerializer"/>
@@ -187,5 +187,10 @@
 			factory-method="newFixedThreadPool" destroy-method="shutdown">
 			<constructor-arg value="${SQS_CONCURRENCY_COUNT_INV}" />
 	</bean>
+	<bean id="customExecuterServiceSubmitRpt" class="java.util.concurrent.Executors"
+			factory-method="newFixedThreadPool" destroy-method="shutdown">
+			<constructor-arg value="${SQS_CONCURRENCY_COUNT_SUBMIT_RPT}" />
+	</bean>
+	
     
 </beans>
