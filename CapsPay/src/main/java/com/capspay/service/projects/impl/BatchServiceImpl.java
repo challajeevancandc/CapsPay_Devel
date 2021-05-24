@@ -197,6 +197,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (StringUtils.isBlank(batchDto.getArrivalDate())) {
 					batchDto.setArrivalDate(null);
 				}
+				if (batchDto.getArrivalTime() != null && StringUtils.isBlank(batchDto.getArrivalTime())) {
+					batchDto.setArrivalTime(null);
+				}
 				BeanUtils.copyProperties(batchDto, batch);
 				
 				if (batch.getBatchId() == null || batch.getBatchId() <= 0) {
