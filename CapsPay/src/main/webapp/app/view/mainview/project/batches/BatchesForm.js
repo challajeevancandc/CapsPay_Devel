@@ -253,7 +253,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				maxWidth : 120,
 				format : 'H:i',
 				reference : 'txtArrivalTime',
-				value: new Date(),
 				name : 'arrivalTime'
 			}] 
 		}, {
