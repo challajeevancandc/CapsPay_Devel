@@ -2637,7 +2637,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		subtractMultiplier = BigDecimal.ZERO;
 		int previousConsecutiveDay = 0;
 		
-		if (i == 0) {
+		if (i == 0 || tch.getTimecardDayList().get(0).getGridDayNumber()==0) {
 			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
 			prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
 			prevDayRate = crewTimeCardHtgDetails.getPreviousDayRate();
@@ -2648,7 +2648,6 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				prevDayTimeout = prevTcd.getTimeOut();
 				j++;
 			}
-
 			
 			try {
 				crewTimeCardHtgDetails.setPrevWorkDate(new SimpleDateFormat("yyyy-MM-dd").parse(prevTcd.getGridDate()));
@@ -2662,12 +2661,12 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			prevDayMultiplier = prevTcd.getLastUsedMultiplier();
 			prevDayRate = prevTcd.getLastUsedRate();
-		}
+		
 
 		if (i > 0 && (TC_STATUS_HOA.equalsIgnoreCase(prevTcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(prevTcd.getWorkStatus()))) {
 			elapsedHours = prevTcd.getTimeOut().subtract(prevTcd.getTimeIn());
 		}
-
+	}
 		HtgOtRule otRule = crewTimeCardHtgDetails.getOtRules().get(tcd.getGridDate());
 		
 		//Loading RV rule details
@@ -3393,6 +3392,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 			if (!flat.isEmpty() && flat.equals("weeklyflat3")) {
 				rate = rvRule.getWeeklyflat3();
+			}
+			if (!flat.isEmpty() && flat.equals("weeklyflat4")) {
+				rate = rvRule.getWeeklyflat4();
 			}
 
 		} else if (rulePaymentDaily.startsWith(RULE_PAYMENT_DAILY_PREV)) {
