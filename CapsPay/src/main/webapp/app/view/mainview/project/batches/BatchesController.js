@@ -933,9 +933,6 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if(selectedRecord.getData().arrivalTime){
 					me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
 			}
-			else if((selectedRecord.getData().arrivalTime == null || selectedRecord.getData().arrivalTime == "") && isExternalUser == 0){
-				me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
-			}	
 			if(selectedRecord.getData().arrivalDate){
 				me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
 			}
