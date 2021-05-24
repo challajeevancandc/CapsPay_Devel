@@ -231,6 +231,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	onBatchViewRender : function() {
 		var me = this;
+		var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
 		me.setShootDateField();
 		if (Helper.isVenueClient()) {
 			me.setForVenue();
@@ -342,7 +343,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isDoNotDisplayChecks').hide();
 			me.lookupReference('eCAD').hide();
 		}
-		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
+		if (isExternalUser != null && isExternalUser == 0){
+			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
+			}
 	},
 
 	onBatchStatusSelect : function() {
@@ -764,6 +767,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	setFieldValues : function() {
 		var me = this;
+		var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
 		if ((Helper.getCurrentProjectData().projectId > 0) && (Helper.getCurrentProjectData() != null)) {
 			if (!Helper.isClientUser() && (!Helper.isCommercialClient()) && (Helper.getCurrentProjectData().defaultWorkZone != null)) {
 				me.lookupReference('defaultWorkZoneCmb').setValue(Helper.getCurrentProjectData().defaultWorkZone);
@@ -825,7 +829,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		if (!Helper.isClientUser()) {
 			me.lookupReference('isInternalUseCb').setValue(1);
 		}
-		me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
+		if (isExternalUser != null && isExternalUser == 0){
+			me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
+		}		
 		
 	},
 	
@@ -914,6 +920,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			// Getting the current form object
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			var me = this;
+			var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
 			// store feeTypeId
 			me.batchId = selectedRecord.get('batchId');
 
@@ -924,8 +931,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.currentForm.loadRecord(selectedRecord);
 			
 			if(selectedRecord.getData().arrivalTime){
-				me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
+					me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
 			}
+			else if((selectedRecord.getData().arrivalTime == null || selectedRecord.getData().arrivalTime == "") && isExternalUser == 0){
+				me.lookupReference('txtArrivalTime').setValue(Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
+			}	
 			if(selectedRecord.getData().arrivalDate){
 				me.lookupReference('txtArrivalDate').setValue(Ext.Date.parse(selectedRecord.getData().arrivalDate, "Y-m-d H:i:s"));
 			}
@@ -1169,6 +1179,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 
 	prepareRequestObject : function() {
 		var me = this;
+		var isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
 		var headerProjectCombo = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		me.currentForm = me.lookupReference('batchesForm');
@@ -1201,7 +1212,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.isDoNotDisplayChecks = batchesForm1.isDoNotDisplayChecks;
 		formValues.eCAD = batchesForm1.eCAD;
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
-		formValues.arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
+		if (isExternalUser != null && isExternalUser == 1 && (formValues.batchId == null || formValues.batchId == undefined)){
+			formValues.arrivalTime = null;
+			}
+		else {
+			formValues.arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
+			}
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
 			formValues.locationId = locationCmb.getSelectedRecord().get('locationId');
