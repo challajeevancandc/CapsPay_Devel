@@ -1181,6 +1181,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var headerBatchCombo = Ext.ComponentQuery.query('#headerBatchComboItemId')[0];
 		me.currentForm = me.lookupReference('batchesForm');
 		me.currentGrid = me.lookupReference('batchesGrid');
+		var arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
+		var trailingZero = "0";
+		if (arrivalTime.indexOf(":") == 1 && arrivalTime != undefined) {
+			arrivalTime = trailingZero.concat(arrivalTime);
+		}
 
 		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
 		var batchesForm2 = me.lookupReference('batchesForm2').getValues();
@@ -1213,7 +1218,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.arrivalTime = null;
 			}
 		else {
-			formValues.arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
+			formValues.arrivalTime = arrivalTime;			
 			}
 		var locationCmb = me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
@@ -1249,6 +1254,11 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var maxDate = new Date();
 		var minDate = new Date();
 		//var workStartDate = new Date(me.lookupReference('txtWorkStartDate').getValue());
+		var arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
+		var trailingZero = "0";
+		if (arrivalTime.indexOf(":") == 1 && arrivalTime != undefined) {
+			arrivalTime = trailingZero.concat(arrivalTime);
+		}
 		minDate.setDate(minDate.getDate() - 180);
 		maxDate.setDate(maxDate.getDate() + 180);
 		/*if (workStartDate > maxDate || workStartDate < minDate) {
@@ -1285,7 +1295,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			}
 			
 			 if ((txtArrivalDate.getRawValue() > Ext.Date.format(timestamp ,'Y-m-d')) ||
-				   (txtArrivalDate.getRawValue() == Ext.Date.format(timestamp ,'Y-m-d') && txtArrivalTime.getValue() > Ext.Date.format(timestamp ,'H:i'))){
+				   (txtArrivalDate.getRawValue() == Ext.Date.format(timestamp ,'Y-m-d') && arrivalTime > Ext.Date.format(timestamp ,'H:i'))){
 				 Helper.showMessage('Error', 'The Arrival Date and Time entered cannot be future date and/or time', null, Ext.MessageBox.ERROR);
 				 txtArrivalDate.focus();
 				 return false;
