@@ -2647,7 +2647,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		subtractMultiplier = BigDecimal.ZERO;
 		int previousConsecutiveDay = 0;
 		
-		if (i == 0 || tch.getTimecardDayList().get(0).getGridDayNumber()==0) {
+		if (i == 0) {
 			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
 			prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
 			prevDayRate = crewTimeCardHtgDetails.getPreviousDayRate();
@@ -2658,24 +2658,30 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				prevDayTimeout = prevTcd.getTimeOut();
 				j++;
 			}
-			
-			try {
-				crewTimeCardHtgDetails.setPrevWorkDate(new SimpleDateFormat("yyyy-MM-dd").parse(prevTcd.getGridDate()));
-				crewTimeCardHtgDetails.setConsecutiveDayNum(prevTcd.getGridConsecutiveDay());
-			} catch (ParseException e) {
-				e.printStackTrace();
+			if(prevDayTimeout.compareTo(BigDecimal.ZERO) == 0 && crewTimeCardHtgDetails.getPreviousDayTimeOut().compareTo(BigDecimal.ZERO) > 0) {
+				prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
+				prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
+				prevDayRate = crewTimeCardHtgDetails.getPreviousDayRate();
 			}
-			if (prevTcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0 && prevTcd.getTravelFromArrive().compareTo(prevDayTimeout) > 0) {
-				prevDayTimeout =prevTcd.getTravelFromArrive();
-			}
-			
-			prevDayMultiplier = prevTcd.getLastUsedMultiplier();
-			prevDayRate = prevTcd.getLastUsedRate();
-		
+			if(prevTcd.getTimeOut().compareTo(BigDecimal.ZERO) > 0) {
+				try {
+					crewTimeCardHtgDetails.setPrevWorkDate(new SimpleDateFormat("yyyy-MM-dd").parse(prevTcd.getGridDate()));
+					crewTimeCardHtgDetails.setConsecutiveDayNum(prevTcd.getGridConsecutiveDay());
+				} catch (ParseException e) {
+					e.printStackTrace();
+				}
+				if (prevTcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0 && prevTcd.getTravelFromArrive().compareTo(prevDayTimeout) > 0) {
+					prevDayTimeout =prevTcd.getTravelFromArrive();
+				}
 
-		if (i > 0 && (TC_STATUS_HOA.equalsIgnoreCase(prevTcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(prevTcd.getWorkStatus()))) {
-			elapsedHours = prevTcd.getTimeOut().subtract(prevTcd.getTimeIn());
-		}
+				prevDayMultiplier = prevTcd.getLastUsedMultiplier();
+				prevDayRate = prevTcd.getLastUsedRate();
+
+
+				if (i > 0 && (TC_STATUS_HOA.equalsIgnoreCase(prevTcd.getWorkStatus()) || TC_STATUS_HOA.equalsIgnoreCase(prevTcd.getWorkStatus()))) {
+					elapsedHours = prevTcd.getTimeOut().subtract(prevTcd.getTimeIn());
+				}
+			}
 	}
 		HtgOtRule otRule = crewTimeCardHtgDetails.getOtRules().get(tcd.getGridDate());
 		
