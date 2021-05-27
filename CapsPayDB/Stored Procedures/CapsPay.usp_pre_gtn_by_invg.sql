@@ -442,7 +442,7 @@ AS
                           w4.origw4paydate,
                           res.eor_employee_address_id AS eor_employee_address_res_id,
                           res.origaddresspaydate,
-                          empMail.eor_employee_address_id AS eor_employee_address_mail_id,
+                          mail.eor_employee_address_id AS eor_employee_address_mail_id,
                           emp.check_memo
           INTO            #zz_invg_paysheets
           FROM            Capspay.Ps_Pay_Sheet ps
