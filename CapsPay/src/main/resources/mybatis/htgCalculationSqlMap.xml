@@ -933,6 +933,7 @@
 			
 		FROM       Capspay.Hg_Rest_Violation_Rule_assignment rva WITH (NOLOCK) 
 		INNER JOIN Capspay.Hg_Rest_violation_Rule rv WITH (NOLOCK) ON rv.hg_rest_violation_rule_id = rva.hg_rest_violation_rule_id
+												  AND rv.is_active = 1
 		INNER JOIN Capspay.Hg_Rest_violation_Rule_Detail rvd WITH (NOLOCK) ON rvd.hg_rest_violation_rule_id = rv.hg_rest_violation_rule_id
 		INNER JOIN Capspay.Hg_Contract hc WITH (NOLOCK) ON hc.contract_id = rva.contract_id AND hc.is_deleted = 0
 		LEFT JOIN  Capspay.Hg_Union_Contract huc WITH (NOLOCK) ON huc.contract_id = hc.contract_id
