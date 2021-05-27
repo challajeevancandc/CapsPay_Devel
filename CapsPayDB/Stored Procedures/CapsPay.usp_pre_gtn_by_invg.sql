@@ -370,7 +370,7 @@ AS
                           FROM            Capspay.Ps_Pay_Sheet ps
                           LEFT OUTER JOIN #tmp_invg_paysheets_adjust_1 ps_adjust1 ON ps.pay_sheet_id = ps_adjust1.pay_sheet_id
                           INNER JOIN      Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed ON ps.eor_employee_id = emp_w4_fed.eor_employee_id
-						  INNER JOIN @emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = emp_w4_fed.Eor_Employee_W4_Fed_Id
+						  INNER JOIN #emp_fed_id fedid ON fedid.Eor_Employee_W4_Fed_Id = emp_w4_fed.Eor_Employee_W4_Fed_Id
                                                                                        AND ps.is_deleted = 0
                                                                                        AND emp_w4_fed.is_deleted = 0
 																					   AND emp_w4_fed.Is_Latest=1
