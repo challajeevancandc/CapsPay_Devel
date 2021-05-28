@@ -31,15 +31,15 @@
 		                                ig.is_ach_debit,
 		                                ig.is_finalized,
 		                                ig.is_sent_to_accounting
-		                      FROM      CapsPay.Pr_Invoice_Group ig
-		                                JOIN CapsPay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+		                      FROM      CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		                                JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON ig.invoice_group_id = inv.invoice_group_id
 		                                                              AND ig.is_deleted = 0
 		                                                              AND inv.is_deleted = 0
-		                                JOIN CapsPay.Pa_Batch ba ON inv.invoice_id = ba.invoice_id
+		                                JOIN CapsPay.Pa_Batch ba WITH (NOLOCK) ON inv.invoice_id = ba.invoice_id
 		                                                            AND ba.is_deleted = 0
-		                                JOIN CapsPay.Cl_Project proj ON ba.project_id = proj.project_id
+		                                JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON ba.project_id = proj.project_id
 		                                                             AND proj.is_deleted = 0
-		                                JOIN CapsPay.Cl_Client cl ON proj.client_id = cl.client_id
+		                                JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON proj.client_id = cl.client_id
 		                                                            AND cl.is_deleted = 0
 		                      WHERE     ig.invoice_group_id IN (${invoiceGroups})
 		                                AND ig.is_finalized = 1
@@ -93,7 +93,7 @@
 			Dd_Effective_Date AS ddEffectiveDate,
             Is_Invoice_Locked_For_ACH_Debit AS isInvoiceLockedForACHDebit,
             is_ach_debit AS isAchDebit
-		FROM CapsPay.pr_invoice_group
+		FROM CapsPay.pr_invoice_group WITH (NOLOCK)
 		WHERE invoice_group_id = #{invoiceGroupId}
 		AND is_deleted = 0; 		 
 	</select>
@@ -101,8 +101,8 @@
 	<select id="getReportGroupByProjectId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
 		SELECT TOP 1
         		ISNULL(IIF(project.report_group_id=0,NULL,project.Report_Group_Id),cl.Report_Group_Id) AS Report_Group_Id
-		FROM    CapsPay.cl_project project
-		INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = project.Client_Id AND cl.Is_Deleted=0
+		FROM    CapsPay.cl_project project WITH (NOLOCK)
+		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = project.Client_Id AND cl.Is_Deleted=0
 		WHERE   project.project_id = #{projectId}
         		AND project.is_deleted = 0; 
 	</select>
@@ -147,14 +147,14 @@
 	
 	<select id="checkSentToGLOrNot" parameterType="java.lang.Long" resultType="java.lang.Integer">
 		SELECT ing.Is_Sent_To_Accounting
-		FROM   Capspay.Pr_Invoice_Group ing
+		FROM   Capspay.Pr_Invoice_Group ing WITH (NOLOCK)
 		WHERE  ing.invoice_group_id = #{invoiceGroupId}
 		       AND ing.is_deleted = 0 
 	</select>
 	
 	<select id="checkInvoiceGroupLocked" parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT DISTINCT 1
-		FROM    CapsPay.Pr_Invoice_Group inv
+		FROM    CapsPay.Pr_Invoice_Group inv WITH (NOLOCK)
 		WHERE   inv.is_deleted = 0
 				AND inv.Is_Invoice_Locked_For_ACH_Debit = 1
 				AND inv.Status = 'Processed'
@@ -162,7 +162,7 @@
 	</select>
 	<select id="getInvoiceGroupData" parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT Invoice_Group_Id
-		FROM   CapsPay.Pr_Invoice_Group
+		FROM   CapsPay.Pr_Invoice_Group WITH (NOLOCK)
 		WHERE  invoice_group_id IN (${invoiceGroups})
 		       AND is_deleted = 0
 		       AND is_checks_printed = 1 
@@ -190,7 +190,7 @@
 	</update>
 	<select id="getFileRefIdByInvoiceGroupID"  parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT file_reference_id
-		FROM   CapsPay.Pr_Invoice_Group
+		FROM   CapsPay.Pr_Invoice_Group WITH (NOLOCK)
 		WHERE  invoice_group_id = #{invoiceGroupId}
 	</select>
 	
@@ -200,7 +200,7 @@
 		                               + '-cp(H)', status + '-cp'), status) AS status,
 		        Dd_Effective_Date AS ddEffectiveDate,
 		        Process_Status AS processState
-				FROM   CapsPay.Pr_Invoice_Group
+				FROM   CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
 				WHERE  invoice_group_id IN (${invoiceGroups})
 				       AND is_deleted = 0
 	</select>
@@ -243,7 +243,7 @@
 	
 	<select id="getInvoiceGroupIdByInvoiceNum" parameterType="java.lang.Long" resultType="java.lang.Long">
 		SELECT Invoice_Group_Id
-		FROM   CapsPay.Pr_Invoice
+		FROM   CapsPay.Pr_Invoice WITH (NOLOCK)
 		WHERE  Invoice_Num = #{invoiceNumber}
 		       AND Is_Deleted = 0;
 	</select>
@@ -257,23 +257,23 @@
     
     <select id="getBatchLiveChecksOnlyStatus" parameterType="java.lang.Long" resultType="java.lang.Integer">
 		SELECT top 1 pb.is_live_checks_only
-		FROM   CapsPay.Pr_Invoice_Group ig
-		JOIN   CapsPay.Pr_Invoice inv ON inv.invoice_group_id = ig.invoice_group_id
+		FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		JOIN   CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.invoice_group_id = ig.invoice_group_id
 		                                 AND inv.is_deleted = 0
-		JOIN   CapsPay.Pa_Batch pb ON pb.invoice_id = inv.invoice_id
+		JOIN   CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.invoice_id = inv.invoice_id
 		                              AND pb.is_deleted = 0
 		WHERE  ig.invoice_group_id = #{invoiceGroupId} 
 	</select>
 	
 	<select id="checkBatchesWithLiveChecksEnable" parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT DISTINCT pb.is_live_checks_only
-		FROM   CapsPay.Pa_Batch pb
+		FROM   CapsPay.Pa_Batch pb WITH (NOLOCK)
 		WHERE  pb.is_deleted = 0
 		       AND pb.batch_id IN (${batchIds})
 	</select>
 	<select id="getFileRefIdByInvoiceGroupIds"  parameterType="java.util.Map" resultType="java.lang.String">
 		SELECT TOP 1 file_reference_id
-		FROM   CapsPay.Pr_Invoice_Group
+		FROM   CapsPay.Pr_Invoice_Group WITH (NOLOCK)
 		WHERE  invoice_group_id IN (${invoiceGroupIds}) AND
 		Is_Sent_To_Accounting = 1 AND 
  		File_Reference_Id IS NOT NULL
@@ -285,7 +285,7 @@
 		Invoice_Rpt_Name AS invoiceReportName,
 		Batch_Entry_Rpt_Name AS batchEntryReportName, 
 		Cl_Batch_Entry_Rpt_Name AS clientBatchEntryReportName
-		FROM CapsPay.Pr_Invoice_Group
+		FROM CapsPay.Pr_Invoice_Group WITH (NOLOCK)
 		WHERE invoice_group_id = #{invoiceGroupId}
 		AND is_deleted = 0;
 	</select>
@@ -319,7 +319,7 @@
 		SELECT CASE WHEN #{type}='PREINVOICE' THEN Pre_Invoice_File_Reference_Id
 		       WHEN #{type}='CLIENTBEA' THEN Client_Batch_Entry_File_Reference_Id
 		       ELSE File_Reference_Id END AS File_Reference_Id
-		FROM   CapsPay.Pr_Invoice_Group
+		FROM   CapsPay.Pr_Invoice_Group WITH (NOLOCK)
 		WHERE  invoice_group_id = #{invoiceGroupId}
 	</select>
 	<update id="updatePreInvoiceUploadVersionId" parameterType="java.util.Map">

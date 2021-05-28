@@ -220,8 +220,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnUploadInvoice').disable();
 				}
 			}
-			
-			
 		}
 	},
 	
@@ -552,10 +550,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			// disable the buttons
 			me.enableDisablebuttons(null);
 		});
-
-		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-			me.checkInvoicesProcessed();
-		}
+		
 	},
 
 	populateCheckPrinter : function() {
@@ -1260,7 +1255,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var firstCheck = null;
 						var totalNetAmount = null;
 						var len1 = result.length - 1;
-						me.updateInvoiceProcessStatus("checksprint");
+						var countInvoiceGroupsInSet = 0;
+						var invoiceGroups = '';
+						
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
 								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
@@ -1274,8 +1271,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								firstCheck = result[0].firstCheckNumber;
 								lastCheck = result[len1].lastCheckNumber;
 							}
+							invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + result[i].invoiceGroupId;
+							countInvoiceGroupsInSet++;
 						}
-						
+						me.updateInvoiceProcessStatus(invoiceGroups);
 						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
 							msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;//
 						}
@@ -1873,29 +1872,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    		  }		
         });
     },
-    updateInvoiceProcessStatus : function(type){
-
+    
+    updateInvoiceProcessStatus : function(invoiceGroups){
 		var me = this;
-		var preInvoiceStore = me.getStore('invoiceList');
 		try {
-			var preInvoiceAuditList ="";
-			if(preInvoiceStore) {
-				for (var i = 0; i < preInvoiceStore.getCount(); i++ ) {
-					var invoiceStatus = preInvoiceStore.getAt(i).get('invoiceGroupStatus');
-					if(invoiceStatus.toUpperCase().indexOf("RUNNING") !== -1 
-							|| invoiceStatus.toUpperCase() == 'RUNNING' 
-								|| invoiceStatus.toUpperCase().indexOf('QUEUE') != -1
-								|| (type == "checksprint" && invoiceStatus.toUpperCase().indexOf('PROCESSED') != -1)){
-						if(preInvoiceAuditList == ""){
-							preInvoiceAuditList = preInvoiceAuditList+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-						} else {
-							preInvoiceAuditList = preInvoiceAuditList + ","+ preInvoiceStore.getAt(i).get('invoiceGroupId');
-						}
-					}
-				}
-			}
-			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
-				var data =Helper.getInvoicesStatus(preInvoiceAuditList);
+			if(invoiceGroups && invoiceGroups.length > 0){
+				var data =Helper.getInvoicesStatus(invoiceGroups);
 				var store = me.getStore('invoiceList');
 				var processedInvoices = "";
 				var msg = "";
@@ -1974,20 +1956,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				
 			}
+			if(invoiceStatus.toUpperCase() == "PROCESSED" || invoiceStatus.toUpperCase() == "ERRORED" || invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
+				invoiceGroups = null;
+			}
 		} catch (e) {
 			console.log("Error occurred while running inv trigger");
 		}
-     
-	
+		if(invoiceGroups && Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			setTimeout(function() {
+				me.updateInvoiceProcessStatus(invoiceGroups);
+			}, 10000);
+		}
     },
-    checkInvoicesProcessed : function(){
-    	var me=this;
-    	me.updateInvoiceProcessStatus('trigger');
-    	setTimeout(function() {
-			me.checkInvoicesProcessed();
-		}, 10000);
-    },
-	
+
 	invokeTimecardTrigger : function(batchId, invoiceGroupId){
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		if (timecardView != undefined) {
@@ -2072,7 +2053,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 		});
 		return statusResponse;
-	
+
 	},
 	
 	onUploadInvoiceBtnClick : function(btn) {
@@ -2119,6 +2100,4 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 		});
 	}
-	
-    
 });
