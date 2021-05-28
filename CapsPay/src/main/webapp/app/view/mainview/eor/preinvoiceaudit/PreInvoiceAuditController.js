@@ -1361,6 +1361,7 @@ onSaveAutoClick : function() {
 	
 	finalizePreInvoiceComplete : function(invoiceGroupId, batchId) {
 		var me = this;
+		var invoiceGroups = '';
 		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
 		if (invoiceView == undefined && Helper.getLoginData().queueEnabled == true) {
 			Helper.showScreen("Invoicing", "Invoicing", "table-icon", 'main-eor-invoice', me, false, invoiceGroupId);
@@ -1377,6 +1378,8 @@ onSaveAutoClick : function() {
 		if (invoiceView != undefined && Helper.getLoginData().queueEnabled == false) {
 			var invoiceController = invoiceView.getController();
 			invoiceController.onRefreshBtnClick();
+			invoiceGroups = invoiceGroups + invoiceGroupId;
+			invoiceController.updateInvoiceProcessStatus(invoiceGroups);
 		}
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		if (timecardView != undefined) {
