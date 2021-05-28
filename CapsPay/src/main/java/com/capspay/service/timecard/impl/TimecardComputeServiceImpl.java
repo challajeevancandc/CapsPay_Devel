@@ -2688,14 +2688,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 
 		BigDecimal inTime = tcd.getTimeIn();
 		BigDecimal restTime = BigDecimal.ZERO;
-		if(prevDayTimeout.compareTo(BigDecimal.ZERO) > 0) {
-		 restTime = HOURS_24.subtract(prevDayTimeout); // 24 - prev
-		}														// time out
-																	// + today's
-																	// in time
-																	// => rest
-																	// time
-
+		restTime = HOURS_24.subtract(prevDayTimeout); 
 		additionalGross = BigDecimal.ZERO;
 		BigDecimal invadedGross = BigDecimal.ZERO;
 
