@@ -106,7 +106,7 @@ AS
                       AND Paid_out.tc_fringe_payout_id IS NULL
                       AND Frl.is_pay_to_employee = 0
                       AND Frl.is_bill_to_client = 0
-                      AND Tcf.fringe_amount > 0
+                      --AND Tcf.fringe_amount > 0
                       AND Tch.is_deleted = 0
                       AND (@P_Show_Pending_Batches = 1
                             OR pb.batch_status != 'Open')
@@ -137,6 +137,7 @@ AS
         paytypecode,
         projectid,
         paidhnw
+	having sum(Amount)>0;
 
       UPDATE Tcd
       SET    tcd.batchNumber = a.batchNumber
