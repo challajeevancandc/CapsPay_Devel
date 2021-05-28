@@ -68,10 +68,9 @@ Ext.define('CapsPay.view.mainview.project.projectaccrued.ProjectAccruedControlle
 			// jsonData : formValues,
 			success : function(response) {
 				try {					
-				//viewController.lookupReference('tbPayoutBtn').enable();	
-				viewController.getProjectAccruedList();			
 					if (isReloadGrid)
 						viewController.reloadGrid(currentGrid, currentForm);
+						viewController.getProjectAccruedList();
 						var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 							if (timecardView != undefined) {
 								var timecardController = timecardView.getController();
