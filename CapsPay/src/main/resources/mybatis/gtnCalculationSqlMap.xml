@@ -77,16 +77,16 @@
 	<select id="getPreviousInvoicePayDate" parameterType="java.lang.Long" resultType="java.lang.String">
 	
 		SELECT TOP 1 invg.pay_date
-		FROM   CapsPay.Pa_Batch pb
-		JOIN   CapsPay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
+		FROM   CapsPay.Pa_Batch pb WITH (NOLOCK)
+		JOIN   CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.batch_id = pb.batch_id
 		                                         AND tch.is_deleted = 0
-		JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+		JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha WITH (NOLOCK) ON tcha.timecard_header_id = tch.timecard_header_id
 		                                                     AND tcha.is_deleted = 0
-		JOIN   CapsPay.Tc_Timecard_Header tch_prev ON tch_prev.timecard_header_id = tch.timecard_header_adjusted_from_id
+		JOIN   CapsPay.Tc_Timecard_Header tch_prev WITH (NOLOCK) ON tch_prev.timecard_header_id = tch.timecard_header_adjusted_from_id
 		                                              AND tch_prev.is_deleted = 0
-		JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch_prev.pay_sheet_id
+		JOIN   CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK) ON ps.pay_sheet_id = tch_prev.pay_sheet_id
 		                                  AND ps.is_deleted = 0
-		JOIN   CapsPay.Pr_Invoice_Group invg ON invg.invoice_group_id = ps.invoice_group_id
+		JOIN   CapsPay.Pr_Invoice_Group invg WITH (NOLOCK) ON invg.invoice_group_id = ps.invoice_group_id
 		                                        AND invg.is_deleted = 0
 		WHERE  pb.is_deleted = 0
 		       AND tcha.adjustment_type = 'REISSUE_CHECK_PRIOR'
@@ -533,8 +533,8 @@
 	 </update>
 	 
 	 <select id="getOffsettingDeductionsByPaySheetId" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.DeductionDto">
-	 	SELECT tcd.Timecard_Deduction_Id AS timecardDeductionId, tcd.Amount FROM CapsPay.Tc_Timecard_Deduction tcd
-		INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
+	 	SELECT tcd.Timecard_Deduction_Id AS timecardDeductionId, tcd.Amount FROM CapsPay.Tc_Timecard_Deduction tcd WITH (NOLOCK)
+		INNER JOIN CapsPay.Tc_Timecard_Header tch WITH (NOLOCK) ON tch.Timecard_Header_Id = tcd.Timecard_Header_Id
 		WHERE tcd.Is_Deleted = 0
 			AND tch.Is_Deleted = 0
 			AND tch.Pay_Sheet_Id = #{paySheetId}
@@ -692,14 +692,14 @@
 		           0
 		       END
 		FROM   (SELECT    Tch.timecard_header_id AS Timecard_header_id
-		        FROM      Capspay.Tc_Timecard_Header tch
-		        JOIN      Capspay.Eo_Eor_Employee ee ON Ee.eor_employee_id = Tch.eor_employee_id
+		        FROM      Capspay.Tc_Timecard_Header tch WITH (NOLOCK)
+		        JOIN      Capspay.Eo_Eor_Employee ee WITH (NOLOCK) ON Ee.eor_employee_id = Tch.eor_employee_id
 		                                                AND Ee.is_deleted = 0
-		        LEFT JOIN Capspay.Eo_Eor_Employee_Head_Tax_Opt_Out eoropt ON Eoropt.eor_employee_id = Ee.eor_employee_id
+		        LEFT JOIN Capspay.Eo_Eor_Employee_Head_Tax_Opt_Out eoropt WITH (NOLOCK) ON Eoropt.eor_employee_id = Ee.eor_employee_id
 		                                                                     AND Eoropt.is_deleted = 0 and Eoropt.inactive != 1
-		        LEFT JOIN Capspay.Pr_Tax_Non_Symmetry non ON Non.tax_non_symmetry_id = Eoropt.tax_non_symmetry_id
+		        LEFT JOIN Capspay.Pr_Tax_Non_Symmetry non WITH (NOLOCK) ON Non.tax_non_symmetry_id = Eoropt.tax_non_symmetry_id
 		                                                     AND Non.is_deleted = 0
-		        LEFT JOIN CapsPay.Pr_Tax_Type taxType ON taxType.Tax_Type_Id = non.Tax_Type_Id AND taxType.Is_Deleted = 0
+		        LEFT JOIN CapsPay.Pr_Tax_Type taxType WITH (NOLOCK) ON taxType.Tax_Type_Id = non.Tax_Type_Id AND taxType.Is_Deleted = 0
 		        WHERE     timecard_header_id = #{timecardHeaderId}
 		                  AND taxType.Tax_Type = #{taxType})a 
 						  
@@ -741,12 +741,12 @@
 		        END AS parmValue,
 		        W4_fed.effective_date AS stateW4EffectiveDate,
 		        'EOR FEDERAL' AS w4Source
-		FROM    Capspay.Eo_Eor_Employee eor_emp
-		        INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed ON Eor_emp.eor_employee_id = W4_fed.eor_employee_id
+		FROM    Capspay.Eo_Eor_Employee eor_emp WITH (NOLOCK)
+		        INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed WITH (NOLOCK) ON Eor_emp.eor_employee_id = W4_fed.eor_employee_id
 		                                                            AND W4_fed.is_deleted = 0
 		                                                            AND w4_fed.is_latest = 1
 		                                                            AND w4_fed.is_current_w4_federal = 1
-		        INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym ON sym.stateno = '00'
+		        INNER JOIN CapsPay.Symmetry_Taxes_State_Parms sym WITH (NOLOCK) ON sym.stateno = '00'
 		                                                             AND ( Sym.internalparmname = '2020_W4'
 		                                                              OR Sym.internalparmname = 'DEDUCTIONS'
 		                                                              OR Sym.internalparmname = 'DEPENDENTS_AMT'
@@ -758,7 +758,7 @@
 	
 	<select id="getTotalExemptFromStateW4" parameterType="java.util.Map" resultType="java.lang.Integer">
 		<![CDATA[SELECT Value
-		FROM   CapsPay.Eo_Eor_Employee_W4_State
+		FROM   CapsPay.Eo_Eor_Employee_W4_State WITH (NOLOCK)
 		WHERE  eor_employee_id = #{eorEmployeeId}
 		       AND state = #{stateCode}
 		       AND is_deleted = 0
@@ -768,7 +768,7 @@
 		SELECT 0 AS value
 		WHERE NOT EXISTS
 		(SELECT 1
-		FROM   CapsPay.Eo_Eor_Employee_W4_State
+		FROM   CapsPay.Eo_Eor_Employee_W4_State WITH (NOLOCK)
 		WHERE  eor_employee_id = #{eorEmployeeId}
 		       AND state = #{stateCode}
 		       AND is_deleted = 0
@@ -783,11 +783,11 @@
 	<select id="getEorEmployeeCheckAmount" parameterType="java.util.Map" resultType="java.math.BigDecimal">
 		<![CDATA[
 		       SELECT Sum(pay.Amount) AS amount
-				FROM   CapsPay.Ps_Payment pay
-				       JOIN CapsPay.Ps_Pay_Sheet ps
+				FROM   CapsPay.Ps_Payment pay WITH (NOLOCK)
+				       JOIN CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 				         ON ps.Pay_Sheet_Id = pay.Pay_Sheet_Id
 				            AND ps.Is_Deleted = 0
-				       JOIN CapsPay.Pr_Invoice_Group ig
+				       JOIN CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 				         ON ig.Invoice_Group_Id = ps.Invoice_Group_Id
 				            AND ig.Is_Deleted = 0
 				WHERE  ig.Invoice_Group_Id = #{invoiceGroupId}
