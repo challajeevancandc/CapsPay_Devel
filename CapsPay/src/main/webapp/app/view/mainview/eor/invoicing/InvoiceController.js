@@ -1967,6 +1967,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                              Ext.MessageBox.hide();
                              timecardController.setButtonsDisabled();
                          }
+                         var preInvoiceView = Ext.ComponentQuery.query('main-eor-preinvoiceaudit')[0];
+                         if (preInvoiceView != undefined) {
+                 			var preInvoiceController = preInvoiceView.getController();
+                 			preInvoiceController.onRefreshBtnClick();
+                 		}
 					}
 					if(!(invoiceStatus.toUpperCase() == "PROCESSED" || invoiceStatus.toUpperCase() == "ERRORED" || invoiceStatus.toUpperCase() == "PROCESSED-CP(H)")){
 						counter = counter+1;
