@@ -111,7 +111,7 @@ public class ConsumerProcessService {
 					}
 				});
 			} else {
-				if(retryCount == 5) {
+				if(retryCount == 20) {
 					throw new Exception("Thread pool is busy with pending requests, Retry count max limit is reached ");
 				}
 				// Wait for 1 minute if thread pool is busy

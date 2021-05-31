@@ -35,14 +35,14 @@
 		        t1.update_count AS updateCount,
 		        t1.updated_by AS updateUser,
 		        t2.user_id AS userId
-		FROM    CapsPay.pr_invoice inv
-		        INNER JOIN capspay.pa_batch bat ON inv.invoice_id = bat.invoice_id
+		FROM    CapsPay.pr_invoice inv WITH (NOLOCK)
+		        INNER JOIN capspay.pa_batch bat WITH (NOLOCK) ON inv.invoice_id = bat.invoice_id
 		                                           AND bat.is_deleted = 0
-		        INNER JOIN capspay.su_text t1 ON t1.parent_key = bat.batch_id
+		        INNER JOIN capspay.su_text t1 WITH (NOLOCK) ON t1.parent_key = bat.batch_id
 		                                         AND ( t1.parent_table = 'BAT'
 		                                               OR t1.parent_table = 'VABN'
 		                                             )
-		        LEFT OUTER JOIN CapsPay.sys_security_user t2 ON t2.security_user_id = t1.updated_by
+		        LEFT OUTER JOIN CapsPay.sys_security_user t2 WITH (NOLOCK) ON t2.security_user_id = t1.updated_by
 		WHERE   inv.invoice_group_id = #{invoiceGroupId}
 		        AND t1.is_deleted = 0
 		ORDER BY t1.updated_on DESC;
@@ -51,7 +51,7 @@
 	<select id="getAuditRowByFuzzyName" parameterType="java.lang.String" resultType="java.lang.Integer">
 		SELECT 
 			Report_Audit_Id AS reportAuditId
-		FROM CapsPay.Rp_report_audit WITH ( NOLOCK )
+		FROM CapsPay.Rp_report_audit WITH (NOLOCK)
 		WHERE Report_Name_Id LIKE #{value}
 			AND Remove_datetime IS NULL
 		ORDER BY Report_complete_datetime DESC
@@ -64,7 +64,7 @@
 		SELECT 
 			Report_Audit_Id AS reportAuditId,
 			file_name AS fileName
-		FROM CapsPay.Rp_report_audit WITH ( NOLOCK )
+		FROM CapsPay.Rp_report_audit WITH (NOLOCK)
 		WHERE Report_Name_Id LIKE #{value}
 			AND Remove_datetime IS NULL
 		ORDER BY Report_complete_datetime DESC
@@ -164,18 +164,18 @@
                    ig.Updated_By as userId,
                    cl.client_id as clientId,
                    proj.project_id as projectId
-        FROM     Capspay.Pr_Invoice_Group AS ig
-        INNER JOIN Capspay.Pr_Invoice AS i ON ig.invoice_group_id = i.invoice_group_id
-        INNER JOIN Capspay.Pa_Batch AS b ON b.invoice_id = i.invoice_id
-        INNER JOIN CapsPay.Cl_Project proj ON proj.project_id = b.project_id
+        FROM     Capspay.Pr_Invoice_Group AS ig WITH (NOLOCK)
+        INNER JOIN Capspay.Pr_Invoice AS i WITH (NOLOCK) ON ig.invoice_group_id = i.invoice_group_id
+        INNER JOIN Capspay.Pa_Batch AS b WITH (NOLOCK) ON b.invoice_id = i.invoice_id
+        INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.project_id = b.project_id
                                               AND proj.is_deleted = 0
-        INNER JOIN CapsPay.Cl_Client cl ON cl.client_id = proj.client_id
+        INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.client_id = proj.client_id
         WHERE      ig.invoice_group_id = #{invoiceGroupId} ORDER BY  i.invoice_num  ASC
     </select>
       
     <select id="checkInvoiceGroupLocked" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT  Is_Invoice_Locked_For_ACH_Debit
-		FROM    CapsPay.Pr_Invoice_Group
+		FROM    CapsPay.Pr_Invoice_Group WITH (NOLOCK)
 		WHERE   Invoice_Group_Id = #{invoiceGroupId}
 				AND Status = 'Processed'
 		        AND Is_Deleted = 0;

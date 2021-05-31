@@ -1906,6 +1906,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var firstCheck = null;
 				var totalNetAmount = null;
 				var statusInvoice = "";
+				var counter = 0;
 				for(var j=0; j < data.length; j++) {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
@@ -1957,6 +1958,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							}
 						}
 					}
+					if(invoiceStatus.toUpperCase() == "ERRORED"){
+						 me.onRefreshBtnClick();
+                         var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
+                         if (timecardView != undefined) {
+                             var timecardController = timecardView.getController();
+                             timecardController.getTimecardList();
+                             Ext.MessageBox.hide();
+                             timecardController.setButtonsDisabled();
+                         }
+					}
+					if(!(invoiceStatus.toUpperCase() == "PROCESSED" || invoiceStatus.toUpperCase() == "ERRORED" || invoiceStatus.toUpperCase() == "PROCESSED-CP(H)")){
+						counter = counter+1;
+					}
 				}
 				
 				if(msg != "" && msg.length > 0){
@@ -1970,6 +1984,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					});
 				}
 				
+			}
+			if(counter == 0){
+				invoiceGroups = null;
 			}
 		} catch (e) {
 			console.log("Error occurred while running inv trigger");
