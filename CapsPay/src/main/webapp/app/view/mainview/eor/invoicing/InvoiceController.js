@@ -1878,7 +1878,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		try {
 			if(invoiceGroups && invoiceGroups.length > 0){
 				var data =Helper.getInvoicesStatus(invoiceGroups);
-				var store = me.getStore('invoiceList');
+				var store = Ext.getStore('invoiceListStoreId');
 				var processedInvoices = "";
 				var msg = "";
 				var count = 0;

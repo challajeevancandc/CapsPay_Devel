@@ -17,6 +17,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			pageSize : 200,
 			startIndex : 0,
 			remoteFilter : false,
+			storeId : 'invoiceListStoreId',
 			proxy : {
 				type : 'ajax',
 				url : 'invoiceController/getInvoiceList',
