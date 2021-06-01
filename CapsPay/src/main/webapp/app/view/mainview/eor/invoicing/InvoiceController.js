@@ -1895,7 +1895,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
 				var data =Helper.getInvoicesStatus(preInvoiceAuditList);
-				var store = me.getStore('invoiceList');
+				var store = Ext.getStore('invoiceListStoreId');
 				var processedInvoices = "";
 				var msg = "";
 				var count = 0;
