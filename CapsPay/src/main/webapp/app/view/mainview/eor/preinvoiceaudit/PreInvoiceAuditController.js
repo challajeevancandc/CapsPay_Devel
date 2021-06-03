@@ -1164,6 +1164,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if (invoiceView != undefined) {
 			var invoiceController = invoiceView.getController();
 			invoiceController.onRefreshBtnClick();
+			invoiceGroups = invoiceGroups + invoiceGroupId;
+			invoiceController.updateInvoiceProcessStatus(invoiceGroups,0);
 		}
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		if (timecardView != undefined) {
