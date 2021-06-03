@@ -216,59 +216,62 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 		}
 	},
-	
-	enableDisbleAfterTriggerFinish  : function(){
+
+	enableDisbleAfterTriggerFinish  : function(invoiceView){
+		
 		var me = this;
-		var selectedRecord =  this.lookupReference('invoiceGroupListGrid').getSelection()[0];
+		var invoiceGroupListGrid = invoiceView.down('#invoiceGroupListGridItemId');
+		var invoiceRefs = invoiceView.getController().getReferences();
+		var selectedRecord =  invoiceGroupListGrid.getSelection()[0];
 		
 		if (selectedRecord != undefined && selectedRecord.getData() != null) {
-			var count = me.lookupReference('invoiceGroupListGrid').getSelection().length;
+			var count = invoiceGroupListGrid.getSelection().length;
 			var isRemapFringeAuth = Permission.isUserAuthorized("RemapFringes", null);
 			if (selectedRecord.getData().isOnHold == 1) {
-				me.lookupReference('holdFromGLBtn').setText('Release Hold');
+				invoiceRefs.holdFromGLBtn.setText('Release Hold');
 			} else {
-				me.lookupReference('holdFromGLBtn').setText('Hold from GL');
+				invoiceRefs.holdFromGLBtn.setText('Hold from GL');
 			}
 			if (count == 1) {
 				// to enable buttons on record selection
-				me.enableDisablebuttons(me.lookupReference('invoiceGroupListGrid').getSelection()[0]);
-				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
+				invoiceView.enableDisablebuttons(invoiceGroupListGrid.getSelection()[0]);
+				
+				var invoiceGroupStatus = invoiceGroupListGrid.getSelection()[0].getData().invoiceGroupStatus;
 				if (invoiceGroupStatus == 'Sent to GL') {
-					me.lookupReference('btnUnFinalize').disable();
-					me.lookupReference('btnAujustTaxes').disable();
-					me.lookupReference('btnAujustDeductions').disable();
-					me.lookupReference('btnAdjustBilling').disable();
-					me.lookupReference('btnNotes').enable();
+					invoiceRefs.btnUnFinalize.disable();
+					invoiceRefs.btnAujustTaxes.disable();
+					invoiceRefs.btnAujustDeductions.disable();
+					invoiceRefs.btnAdjustBilling.disable();
+					invoiceRefs.btnNotes.enable();
 					if(Helper.getLoginData() && Helper.getLoginData().invPushToFMS == true){
-						me.lookupReference('uploadFileRef').enable();
+						invoiceRefs.uploadFileRef.enable();
 					} else {
-						me.lookupReference('uploadFileRef').disable();
+						invoiceRefs.uploadFileRef.disable();
 					}
-					me.lookupReference('holdFromGLBtn').disable();
-					
+					invoiceRefs.holdFromGLBtn.disable();
 				}
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
-					me.enableDisablebuttons(null);
+					invoiceView.enableDisablebuttons(null);
 				}
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					if(selectedRecord.data.ddEffectiveDate == null || selectedRecord.data.ddEffectiveDate == "") {
-						me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
+						invoiceRefs.ddEffectiveDate.setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 					} else  {
-						me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+						invoiceRefs.ddEffectiveDate.setValue(selectedRecord.data.ddEffectiveDate);
 					}
-					me.lookupReference('btnAddDDEffectiveDate').enable();
+					invoiceRefs.btnAddDDEffectiveDate.enable();
 				} else {
-					me.lookupReference('btnAddDDEffectiveDate').disable();
+					invoiceRefs.btnAddDDEffectiveDate.disable();
 					if(selectedRecord.data.ddEffectiveDate != null && selectedRecord.data.ddEffectiveDate != "") {
-						me.lookupReference('ddEffectiveDate').setValue(selectedRecord.data.ddEffectiveDate);
+						invoiceRefs.btnAddDDEffectiveDate.setValue(selectedRecord.data.ddEffectiveDate);
 					}
 				}
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
-					me.lookupReference('holdFromGLBtn').enable();
+					invoiceRefs.holdFromGLBtn.enable();
 				} else {
-					me.lookupReference('holdFromGLBtn').disable();
+					invoiceRefs.holdFromGLBtn.disable();
 				}
-				var officeId = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().officeId;
+				var officeId = invoiceGroupListGrid.getSelection()[0].getData().officeId;
 				var checkPrinterStore = me.getStore('checkPrinterList');
 				checkPrinterStore.getProxy().setExtraParams({
 					'officeId' : officeId,
@@ -283,15 +286,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				});
 				reportPrinterStore.load();
 
-				var invoiceGroupData = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
-				var achDebitBtn = me.lookupReference('achDebitBtn');
-				var achDebitApprovedBtn = me.lookupReference('achDebitApprovedBtn');
-				var achDebitNoteBtn = me.lookupReference('achDebitNoteBtn');
-				var approvedUserId = me.lookupReference('approvedUserId');
-				var approvedDate = me.lookupReference('approvedDate');
+				var invoiceGroupData = invoiceGroupListGrid.getSelection()[0].getData();
+				var achDebitBtn = invoiceRefs.achDebitBtn;
+				var achDebitApprovedBtn = invoiceRefs.achDebitApprovedBtn;
+				var achDebitNoteBtn = invoiceRefs.achDebitNoteBtn;
+				var approvedUserId = invoiceRefs.approvedUserId;
+				var approvedDate = invoiceRefs.approvedDate;
 				var isAchDebitAuth = Permission.isUserAuthorized("ACHDebit", null);
 				var isAchDebitApprovedAuth = Permission.isUserAuthorized("ACHDebitApproval", null);
-				var achDebitBtnUnclick = me.lookupReference('achDebitBtnUnclick');
+				var achDebitBtnUnclick = invoiceRefs.achDebitBtnUnclick;
 				if (isAchDebitAuth && invoiceGroupData.isCodAchClient == 1 
 						&& invoiceGroupData.isAchDebit != 1 && invoiceGroupStatus.toUpperCase() != 'ERRORED' 
 							&& invoiceGroupStatus != 'Sent to GL') {
@@ -342,46 +345,47 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				
 				if (!Permission.getIsMasterAdmin() && invoiceGroupData.isInvoiceLockedForACHDebit == 1 
 						&& (invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp')) {
-					me.lookupReference('btnUnFinalize').disable();
+					invoiceRefs.btnUnFinalize.disable();
 				} else {
-					me.lookupReference('btnUnFinalize').enable();
+					invoiceRefs.btnUnFinalize.enable();
 				}
 			} else if (count == 0) {
 				me.enableDisablebuttons(null);
 			} else {
-				var invoiceGroupStatus = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
-				me.lookupReference('uploadFileRef').disable();
+				var invoiceGroupStatus = invoiceGroupListGrid.getSelection()[0].getData().invoiceGroupStatus;
+				invoiceRefs.uploadFileRef.disable();
 				if (invoiceGroupStatus == 'Sent to GL') {
-					me.lookupReference('btnUnFinalize').disable();
+					invoiceRefs.btnUnFinalize.disable();
 				} else {
-					me.lookupReference('btnUnFinalize').enable();
+					invoiceRefs.btnUnFinalize.enable();
+
 				}
-				me.lookupReference('btnRegenerateReports').enable();
+				invoiceRefs.btnRegenerateReports.enable();
 				if (isRemapFringeAuth) {
-					me.lookupReference('btnRemapFringes').enable();
+					invoiceRefs.btnRemapFringes.enable();
 				}
-				me.lookupReference('btnAujustTaxes').disable();
-				me.lookupReference('btnAujustDeductions').disable();
-				me.lookupReference('btnAdjustBilling').disable();
-				me.lookupReference('btnInvoiceDisplayReports').disable();
-				me.lookupReference('btnPrintChecks').enable();
-				me.lookupReference('btnPrintReports').enable();
-				me.lookupReference('btnExportReports').enable();
-				me.lookupReference('btnNotes').disable();
-				me.lookupReference('btnShowErrorWarnings').disable();
-				me.lookupReference('achDebitBtn').disable();
-				me.lookupReference('achDebitApprovedBtn').disable();
-				me.lookupReference('achDebitNoteBtn').disable();
-				me.lookupReference('btnRemapFringes').disable();
-				me.lookupReference('btnAddDDEffectiveDate').enable();
+				invoiceRefs.btnAujustTaxes.disable();
+				invoiceRefs.btnAujustDeductions.disable();
+				invoiceRefs.btnAdjustBilling.disable();
+				invoiceRefs.btnInvoiceDisplayReports.disable();
+				invoiceRefs.btnPrintChecks.enable();
+				invoiceRefs.btnPrintReports.enable();
+				invoiceRefs.btnExportReports.enable();
+				invoiceRefs.btnNotes.disable();
+				invoiceRefs.btnShowErrorWarnings.disable();
+				invoiceRefs.achDebitBtn.disable();
+				invoiceRefs.achDebitApprovedBtn.disable();
+				invoiceRefs.achDebitNoteBtn.disable();
+				invoiceRefs.btnRemapFringes.disable();
+				invoiceRefs.btnAddDDEffectiveDate.enable();
 				if(!Permission.getIsMasterAdmin()){
-					me.lookupReference('achDebitBtnUnclick').hide();
+					invoiceRefs.achDebitBtnUnclick.hide();
 				} else {
-					me.lookupReference('achDebitBtnUnclick').disable();
+					invoiceRefs.achDebitBtnUnclick.disable();
 				}
 			}
 
-			var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+			var selectedRecord = invoiceGroupListGrid.getSelectionModel().getSelection();
 			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting", null)) {
 				for (var i = 0; i < selectedRecord.length; i++ ) {
 					if (selectedRecord[i].get('hasOutstandingBalance') == 1) {
@@ -396,7 +400,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed' 
 								|| selectedRecord[i].get('invoiceGroupStatus') == 'Processed-cp(H)'
 								|| selectedRecord[i].get('invoiceGroupStatus') == 'Processed-cp')) {
-						me.lookupReference('btnUnFinalize').disable();
+						invoiceRefs.btnUnFinalize.disable();
 					}
 				}
 			}
@@ -406,13 +410,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Processed'
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running'
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Errored')) {
-					me.lookupReference('btnAddDDEffectiveDate').disable();
+					invoiceRefs.btnAddDDEffectiveDate.disable();
 				}
 				if (selectedRecord[i].get('isChecksPrinted') == 1 
 						&& (selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp(H)'
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Running-cp'
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL')) {
-					me.lookupReference('btnAddDDEffectiveDate').disable();
+					invoiceRefs.btnAddDDEffectiveDate.disable();
 				}
 			}
 		}
@@ -549,7 +553,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.checkInvoicesProcessed();
 		}
 	},
-
 	populateCheckPrinter : function() {
 		var me = this;
 		var checkPrinterStore = me.getStore('checkPrinterList');
@@ -1203,6 +1206,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	
 	performPrintCheck : function(reprintChecks, printJobs, selectedRecord) {
 		var me = this;
+		
 		if (reprintChecks) { // only one IG if reprinting checks
 			Ext.Msg.show({
 				title : 'Confirm',
@@ -1265,7 +1269,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								lastCheck = result[len1].lastCheckNumber;
 							}
 						}
-						
+						me.updateInvoiceProcessStatus(invoiceGroups,0);
 						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
 							msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;//
 						}
@@ -1872,8 +1876,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    		  }		
         });
     },
-    updateInvoiceProcessStatus : function(type){
-
+    
+    updateInvoiceProcessStatus : function(invoiceGroups,iterationCount){
 		var me = this;
 		var preInvoiceStore = me.getStore('invoiceList');
 		try {
@@ -1896,6 +1900,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			if(preInvoiceAuditList && preInvoiceAuditList.length > 0){
 				var data =Helper.getInvoicesStatus(preInvoiceAuditList);
 				var store = Ext.getStore('invoiceListStoreId');
+				var invoiceView = me.getView() == null ? Ext.ComponentQuery.query('main-eor-invoice')[0] : me.getView();
 				var processedInvoices = "";
 				var msg = "";
 				var count = 0;
@@ -1938,7 +1943,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 									}
 									lastCheck = invoice.data.toCheckNumber;
 								}
-								
 							}
 							
 						}
@@ -1951,8 +1955,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								msg = 'Check Print will processed for Invoice Group #' + invoiceGrpId + '';
 								statusInvoice="ERRORED";
 							}
-							
-							me.enableDisbleAfterTriggerFinish();
+							if(invoiceView != null){
+								me.enableDisbleAfterTriggerFinish(invoiceView);
+							}
 							if(selectRecord.getData() && selectRecord.getData() != null && selectRecord.getData().batchList){
 								me.invokeTimecardTrigger(selectRecord.getData().batchList, invoiceGrpId);
 							}
@@ -1978,7 +1983,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				}
 				
-				if(msg != "" && msg.length > 0){
+				if(msg != "" && msg.length > 0 && iterationCount == 0){
 					if(statusInvoice == "") {
 						msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
 					}
@@ -1988,16 +1993,26 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						buttons : Ext.Msg.OK
 					});
 				}
-				
+				if(counter == 0){
+					invoiceGroups = null;
+				}
 			}
-			if(counter == 0){
-				invoiceGroups = null;
-			}
+			
 		} catch (e) {
-			console.log("Error occurred while running inv trigger");
+				//me.getView().destroy();
+			
+			//if(me.getView() != null){
+				//Ext.destroy(me.getView());
+			//}
+			console.log("Error occurred while running inv trigger "+invoiceGrpId);
+			console.log(e.message);
+			invoiceGroups = null;
 		}
-     
-	
+		if(invoiceGroups && Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			setTimeout(function() {
+				me.updateInvoiceProcessStatus(invoiceGroups,1);
+			}, 10000);
+		}
     },
     checkInvoicesProcessed : function(){
     	var me=this;
@@ -2043,23 +2058,22 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	
 	fetchInvoiceTotalData : function(invoiceGroupId){
 		var me = this;
-		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
 		var paramsObject = {
 				eorId : eorId,
 				invoiceGroupId : invoiceGroupId,
-				invoiceNumber : currentForm.invoiceNumber,
-				batchId : currentForm.batchId > 0 ? currentForm.batchId : null,
-				officeId : currentForm.officeId == 0 ? null : currentForm.officeId,// need to add static data - all offices
-				clientId : currentForm.isFromAllClients ? null : clienHeaderId,
-				projectId : currentForm.isFromAllProjects ? null : projectHeaderId,
-				batchType : currentForm.batchType ? currentForm.batchType : null,
-				showActive : currentForm.showActive,
-				loginUserId : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
-				searchStartDate : currentForm.fromPayDate,
-				searchEndDate : currentForm.toPayDate,
+				invoiceNumber : null,
+				batchId : null,
+				officeId : null,
+				clientId : null,
+				projectId : null,
+				batchType : null,
+				showActive : 1,
+				loginUserId : null,
+				searchStartDate : null,
+				searchEndDate : null,
 				page: 1,
 				startIndex: 0,
 				pageSize: 200
