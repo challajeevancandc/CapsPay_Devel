@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			}
 		},
 		reference : 'invoiceGroupListGrid',
+		itemId : 'invoiceGroupListGridItemId',
 		titleText : 'Finalized Invoice Groups',
 		enableGridFilter : false,
 		dockedItems : [{
