@@ -260,19 +260,19 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
 					invoiceController.enableDisablebuttons(null);
 				}
-				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
-					if(selectedRecord.data.ddEffectiveDate == null || selectedRecord.data.ddEffectiveDate == "") {
-						invoiceRefs.ddEffectiveDate.setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
-					} else  {
-						invoiceRefs.ddEffectiveDate.setValue(selectedRecord.data.ddEffectiveDate);
+					if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
+						if(selectedRecord.data.ddEffectiveDate == null || selectedRecord.data.ddEffectiveDate == "") {
+							invoiceRefs.ddEffectiveDate.setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
+						} else  {
+							invoiceRefs.ddEffectiveDate.setValue(selectedRecord.data.ddEffectiveDate);
+						}
+						invoiceRefs.btnAddDDEffectiveDate.enable();
+					} else {
+						invoiceRefs.btnAddDDEffectiveDate.disable();
+						if(selectedRecord.data.ddEffectiveDate != null && selectedRecord.data.ddEffectiveDate != "") {
+							invoiceRefs.ddEffectiveDate.setValue(selectedRecord.data.ddEffectiveDate);
+						}
 					}
-					invoiceRefs.btnAddDDEffectiveDate.enable();
-				} else {
-					invoiceRefs.btnAddDDEffectiveDate.disable();
-					if(selectedRecord.data.ddEffectiveDate != null && selectedRecord.data.ddEffectiveDate != "") {
-						invoiceRefs.btnAddDDEffectiveDate.setValue(selectedRecord.data.ddEffectiveDate);
-					}
-				}
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					invoiceRefs.holdFromGLBtn.enable();
 				} else {
@@ -1773,26 +1773,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			var textTitle = me.lookupReference('titleInfo');
 			me.lookupReference('titleInfo').setText(textTitle.text);
 		}
-		
-		if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
-			invoiceListStore.getProxy().setExtraParams({
-				'eorId' : eorId,
-				'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
-				'invoiceNumber' : currentForm.invoiceNumber,
-				'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
-				'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,// need to add static data - all offices
-				'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
-				'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
-				'batchType' : currentForm.batchType ? currentForm.batchType : null,
-				'status' : currentForm.status ? currentForm.status : null,
-				'showActive' : currentForm.showActive,
-				'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
-				'searchStartDate' : currentForm.fromPayDate,
-				'searchEndDate' : currentForm.toPayDate
-			});
-			invoiceListStore.loadPage(1);
-		} else {
-			invoiceListStore.removeAll();
+		if(invoiceListStore != null && invoiceListStore != undefined){
+			if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
+				invoiceListStore.getProxy().setExtraParams({
+					'eorId' : eorId,
+					'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
+					'invoiceNumber' : currentForm.invoiceNumber,
+					'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
+					'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,// need to add static data - all offices
+					'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
+					'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
+					'batchType' : currentForm.batchType ? currentForm.batchType : null,
+					'status' : currentForm.status ? currentForm.status : null,
+					'showActive' : currentForm.showActive,
+					'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
+					'searchStartDate' : currentForm.fromPayDate,
+					'searchEndDate' : currentForm.toPayDate
+				});
+				invoiceListStore.loadPage(1);
+			} else {
+				invoiceListStore.removeAll();
+			}
 		}
 	},
 	
@@ -1985,14 +1986,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 			
 		} catch (e) {
-				//me.getView().destroy();
-			
-			//if(me.getView() != null){
+				//if(me.getView() != null){
 				//Ext.destroy(me.getView());
 			//}
 			console.log("Error occurred while running inv trigger "+invoiceGrpId);
 			console.log(e.message);
-			invoiceGroups = null;
 		}
 		if(invoiceGroups && Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
