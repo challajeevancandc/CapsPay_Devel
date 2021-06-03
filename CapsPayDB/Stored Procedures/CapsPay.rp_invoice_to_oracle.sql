@@ -3,13 +3,13 @@ GO
 SET QUOTED_IDENTIFIER OFF
 GO
 CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle] (
-@P_Office_Id_From        INT,
+													@P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
                                                    @P_Proj_Name_To          VARCHAR(100),
-                                                   @P_Invoice_Group_Id_From INT=695204,
-                                                   @P_Invoice_Group_Id_To   INT=695204,
+                                                   @P_Invoice_Group_Id_From INT,
+                                                   @P_Invoice_Group_Id_To   INT,
                                                    @P_Invoice_Number_From   BIGINT, 
                                                    @P_Invoice_Number_To     BIGINT, 
                                                    @P_Batch_Id_From         INT,
@@ -18,10 +18,10 @@ CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle] (
                                                    @P_Invoice_Date_To       DATE,
 												   @P_Check_Date_From DATE ,
 												   @P_Check_Date_To DATE ,
-                                                   @P_Invoice_State         SMALLINT,    --  0 = sent to A/C; 1 = finalized only, but not sent to A/C; 2 = unfinalized; 3 = Any State (default)
+                                                   @P_Invoice_State         SMALLINT,    
                                                    @P_Order_By              VARCHAR(100),
                                                    @P_Eor_Id                TINYINT,
-                                                   @P_User_Id               INT=707
+                                                   @P_User_Id               INT
 ) 
 AS
 BEGIN
@@ -657,7 +657,7 @@ BEGIN
              #rp_invoice_to_am.username = LEFT(concat(isnull(Sys_Security_User.first_name, ''), ' ', isnull(Sys_Security_User.last_name, '')), 100),
              #rp_invoice_to_am.accountmate_db = Aa_Eor.accountmate_db,
              #rp_invoice_to_am.logo_path = Aa_Eor.logo_path,
-             #rp_invoice_to_am.comment = '' /*invmsg.Message*/,
+             #rp_invoice_to_am.comment = '' ,
              #rp_invoice_to_am.idproduct_line = Ax_Product_Line.product_line_id,
              #rp_invoice_to_am.product_line = Ax_Product_Line.product_line,
              #rp_invoice_to_am.acct_mask = Ax_Product_Line.acct_mask
@@ -2623,7 +2623,7 @@ BEGIN
 				 et.employee_type,
 				 CONVERT(INT, 0) AS corp_count,
 				 CASE WHEN et.Employee_Type = 'CORP' THEN ROUND(SUM(isnull(billing.amount, 0)), 2) ELSE CONVERT(DECIMAL(18,2), 0) END AS corp_fee,
-				 CONVERT(DECIMAL(18,2), 12.50) AS corp_discount,
+				 CONVERT(DECIMAL(18,2), 15.00) AS corp_discount,
 				 ISNULL([rebate_rate], 0) AS [rebate_rate],
 				 cli.Am_Customer_Num as customer_number,
 				 cli.Client_Billing_Pool_Id,
@@ -3065,6 +3065,12 @@ BEGIN
 				WHEN cli.Am_Customer_Num = 'SMUG01' AND ISNULL(TCB.Work_State, '') != 'CA' THEN 0
 				WHEN cli.Am_Customer_Num = 'DIV701' and ISNULL(tcb.Work_State, '') = 'CA' THEN ISNULL(tcb.Amount_Billed_On, 0)
 				WHEN cli.Am_Customer_Num = 'DIV701' and ISNULL(tcb.Work_State, '') != 'CA' THEN 0
+				WHEN cli.Am_Customer_Num = 'BISC02' And proj.Proj_Name = 'IN-HOUSE' 
+						AND occ.Wcomp_Type_Code LIKE '%CREW%' THEN ISNULL(tcb.Amount_Billed_On, 0)
+				WHEN cli.Am_Customer_Num = 'BISC02' And proj.Proj_Name = 'IN-HOUSE' 
+						AND occ.Wcomp_Type_Code NOT LIKE '%CREW%' THEN 0
+				WHEN cli.Am_Customer_Num = 'BISC02' And proj.Proj_Name != 'IN-HOUSE' 
+						THEN ISNULL(tcb.Amount_Billed_On, 0)
 				ELSE ISNULL(tcb.Amount_Billed_On, 0)
 			END, 0)
 			 )
@@ -3126,6 +3132,7 @@ BEGIN
 		reb.rate,
 		cli.Am_Customer_Num,
 		cli.Client_Billing_Pool_Id
+
 
 	  update #t_wc_rebate_gross
 	  set #t_wc_rebate_gross.sequence_id = new_id.new_id
@@ -5116,6 +5123,7 @@ BEGIN
 	  ORDER BY ideor, idinvoice_group, invoice_num, item_type, item_description, gl_account;
 
       -- Temp tables
+
       IF OBJECT_ID('tempdb..#tmpTx') IS NOT NULL
         DROP TABLE #tmpTx
 
@@ -5172,10 +5180,9 @@ BEGIN
 
 	  IF OBJECT_ID('tempdb..#t_wc_rebate_gross') IS NOT NULL
         DROP TABLE #t_wc_rebate_gross
-  ----------------------------------------------------------------------------------------------------
-  END
-  GO
--- Permissions
 
-  GRANT EXECUTE ON  [CapsPay].[rp_ap_interface_to_oracle] TO [db_executor]
-  GO
+  ----------------------------------------------------------------------------------------------------
+END
+GO
+GRANT EXECUTE ON  [CapsPay].[rp_ap_interface_to_oracle] TO [db_executor]
+GO
