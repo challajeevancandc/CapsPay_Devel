@@ -226,6 +226,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	enableDisbleAfterTriggerFinish  : function(invoiceView){
 		
 		var me = this;
+		var invoiceController = invoiceView.getController('main-eor-invoice-viewctrl');
 		var invoiceGroupListGrid = invoiceView.down('#invoiceGroupListGridItemId');
 		var invoiceRefs = invoiceView.getController().getReferences();
 		var selectedRecord =  invoiceGroupListGrid.getSelection()[0];
@@ -240,7 +241,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 			if (count == 1) {
 				// to enable buttons on record selection
-				invoiceView.enableDisablebuttons(invoiceGroupListGrid.getSelection()[0]);
+				invoiceController.enableDisablebuttons(selectedRecord);
 				
 				var invoiceGroupStatus = invoiceGroupListGrid.getSelection()[0].getData().invoiceGroupStatus;
 				if (invoiceGroupStatus == 'Sent to GL') {
@@ -257,7 +258,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					invoiceRefs.holdFromGLBtn.disable();
 				}
 				if (invoiceGroupStatus.toUpperCase() == 'RUNNING') {
-					invoiceView.enableDisablebuttons(null);
+					invoiceController.enableDisablebuttons(null);
 				}
 				if (invoiceGroupStatus == 'Processed-cp(H)' || invoiceGroupStatus == 'Processed-cp') {
 					if(selectedRecord.data.ddEffectiveDate == null || selectedRecord.data.ddEffectiveDate == "") {
