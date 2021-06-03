@@ -279,14 +279,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					invoiceRefs.holdFromGLBtn.disable();
 				}
 				var officeId = invoiceGroupListGrid.getSelection()[0].getData().officeId;
-				var checkPrinterStore = me.getStore('checkPrinterList');
+				var checkPrinterStore = invoiceGroupListGrid.getStore('checkPrinterList');
 				checkPrinterStore.getProxy().setExtraParams({
 					'officeId' : officeId,
 					'printerType' : 'checkPrinter'
 				});
 				checkPrinterStore.load();
 
-				var reportPrinterStore = me.getStore('reportPrinterList');
+				var reportPrinterStore = invoiceGroupListGrid.getStore('reportPrinterList');
 				reportPrinterStore.getProxy().setExtraParams({
 					'officeId' : officeId,
 					'printerType' : 'reportPrinter'
@@ -357,7 +357,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					invoiceRefs.btnUnFinalize.enable();
 				}
 			} else if (count == 0) {
-				me.enableDisablebuttons(null);
+				invoiceController.enableDisablebuttons(null);
 			} else {
 				var invoiceGroupStatus = invoiceGroupListGrid.getSelection()[0].getData().invoiceGroupStatus;
 				invoiceRefs.uploadFileRef.disable();
@@ -396,7 +396,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			if (!Permission.isUserAuthorized("InvoiceAllowOutstandingAmountCheckPrinting", null)) {
 				for (var i = 0; i < selectedRecord.length; i++ ) {
 					if (selectedRecord[i].get('hasOutstandingBalance') == 1) {
-						me.lookupReference('btnPrintChecks').disable();
+						invoiceRefs.lookupReference('btnPrintChecks').disable();
 					}
 				}
 			}
@@ -1989,6 +1989,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				//if(me.getView() != null){
 				//Ext.destroy(me.getView());
 			//}
+			console.clear();
 			console.log("Error occurred while running inv trigger "+invoiceGrpId);
 			console.log(e.message);
 		}
