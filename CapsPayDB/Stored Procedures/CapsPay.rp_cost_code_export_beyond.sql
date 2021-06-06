@@ -16,14 +16,11 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 /*
 Test Case
-SELECT invoice_num, batch_id FROM capspay.pa_batch ba join capspay.pr_invoice inv on ba.invoice_id = inv.invoice_id where batch_id = 710627
-select invoice_num from capspay.pr_invoice where invoice_id = 490469
--- was 1000767970
--- prod: 1000774046
+
 DECLARE @RC int
-DECLARE @P_Invoice_From varchar(50) = '1000780772'
-DECLARE @P_Invoice_To VARCHAR(50) = '1000780772'
-DECLARE @P_Rpt_Fmt varchar(50) = 'ABD'
+DECLARE @P_Invoice_From varchar(50) = '1000933934'
+DECLARE @P_Invoice_To VARCHAR(50) = '1000933934'
+DECLARE @P_Rpt_Fmt varchar(50) = 'XLSX'   -- XLSX or ABD is CSV
 DECLARE @P_User_Id bigint = 707
 DECLARE @P_Eor bigint = 1
 
@@ -282,6 +279,11 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
       rec_id  BIGINT IDENTITY NOT NULL,
       record_order  INT,
       data_record  VARCHAR(1000),
+	  column1   VARCHAR(1000),
+	  column2   VARCHAR(1000),
+	  column3   VARCHAR(1000),
+	  column4   VARCHAR(1000),
+	  column5   VARCHAR(1000),
       PRIMARY KEY(rec_id)
    )
 
@@ -489,42 +491,41 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
   SELECT TOP 1 @Project_Name = Project_Name, @Check_Date = Check_Date FROM #tResultFinal;
   IF @P_Rpt_Fmt = 'XLSX'
   BEGIN
-   INSERT #tExport2(record_order, data_record)
-   SELECT 0, '';
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 0, '', '', '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 1, CONCAT(@Str_Field_Delimiter_Fbeginend, 'PRODUCTION NAME: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @Project_Name, @Str_Field_Delimiter_Fbeginend);
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 1, 'PRODUCTION NAME: ', @Project_Name, '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 2, CONCAT(@Str_Field_Delimiter_Fbeginend, 'CHECK DATE: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @Check_Date, @Str_Field_Delimiter_Fbeginend);
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 2, 'CHECK DATE: ', @Check_Date, '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 3, CONCAT(@Str_Field_Delimiter_Fbeginend,'INVOICE NUMBER: ', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, @P_Invoice_From, @Str_Field_Delimiter_Fbeginend);
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 3, 'INVOICE NUMBER: ', @P_Invoice_From, '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 4, '';
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 4, '', '', '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 5, '';
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 5, '', '', '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 6, '';
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 6, '', '', '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 7, '';
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 7, '', '', '', '', '';
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 8, CONCAT(@Str_Field_Delimiter_Fbeginend, 'WIP CODE', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'DOLLAR AMOUNT', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'EMPLOYEE NAME', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'L5 CODE', @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter, @Str_Field_Delimiter_Fbeginend, 'SHOW NUMBER',  @Str_Field_Delimiter_Fbeginend);
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 8, 'WIP CODE', 'DOLLAR AMOUNT','EMPLOYEE NAME', 'L5 CODE','SHOW NUMBER';
 
-   INSERT #tExport2(record_order, data_record)
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
    SELECT
    10 AS record_order,
-   CONCAT(
- 	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk1_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.transaction_amount),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.employee_name),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk2_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal.tk3_val),''), @Str_Field_Delimiter_Fbeginend) 
+		ISNULL(CONVERT(VARCHAR,#tResultFinal.tk1_val),''),
+		ISNULL(CONVERT(VARCHAR,#tResultFinal.transaction_amount),''),
+		ISNULL(CONVERT(VARCHAR,#tResultFinal.employee_name),''),
+		ISNULL(CONVERT(VARCHAR,#tResultFinal.tk2_val),''),
+		ISNULL(CONVERT(VARCHAR,#tResultFinal.tk3_val),'')
    FROM #tResultFinal
    WHERE #tResultFinal.earnings_amount != 0
    ORDER BY #tResultFinal.invoice_number,#tResultFinal.formatted_social_security,#tResultFinal.week_ending_date, 
@@ -568,15 +569,14 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
 
 
    /* 2018.06.18 */
-   INSERT #tExport2(record_order, data_record)
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
    SELECT
    20 AS record_order,
-   CONCAT(
- 	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk1_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,SUM(ISNULL(#tResultFinal2.transaction_amount, 0))),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,'PAYROLL FRINGES'),''),  @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk2_val),''), @Str_Field_Delimiter_Fbeginend, @P_Field_Delimiter,
-	@Str_Field_Delimiter_Fbeginend, ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk3_val),''), @Str_Field_Delimiter_Fbeginend) 
+ 	ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk1_val),''),
+	ISNULL(CONVERT(VARCHAR,SUM(ISNULL(#tResultFinal2.transaction_amount, 0))),''),
+	ISNULL(CONVERT(VARCHAR,'PAYROLL FRINGES'),''),
+	ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk2_val),''),
+	ISNULL(CONVERT(VARCHAR,#tResultFinal2.tk3_val),'')
    FROM #tResultFinal2
    GROUP BY #tResultFinal2.tk1_val, #tResultFinal2.tk2_val, #tResultFinal2.tk3_val,
 	#tResultFinal2.tk4_val, #tResultFinal2.tk5_val, #tResultFinal2.tk6_val,
@@ -589,11 +589,11 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_beyond]
 	#tResultFinal2.tk10_val;
 
 
-   INSERT #tExport2(record_order, data_record)
-   SELECT 30, '';
+   INSERT #tExport2(record_order, column1, column2, column3, column4, column5)
+   SELECT 30, '', '', '', '', '';
 
    /* 2018.06.18 */
-   SELECT data_record FROM #tExport2 ORDER BY record_order,rec_id
+   SELECT column1, column2, column3, column3, column4, column5 FROM #tExport2 ORDER BY record_order,rec_id
   END
   ELSE
   BEGIN
