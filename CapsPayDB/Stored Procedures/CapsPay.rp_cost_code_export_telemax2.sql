@@ -19,9 +19,9 @@ AS
 
       /*      
       EXEC [CapsPay].[rp_cost_code_export_telemax2]
-        @P_Invoice_Number_From = '1000610630',
-        @P_Invoice_Number_To = '1000610630',
-        @P_Rpt_Format = 'abc',
+        @P_Invoice_Number_From = '1000933934',
+        @P_Invoice_Number_To = '1000933934',
+        @P_Rpt_Format = 'XLSX',
         @P_User_Id = 707,
         @P_Eor_Id = 1
       
@@ -657,7 +657,7 @@ AS
 			 SPACE(6) AS [OCCODE], 
 			 earnings_units AS [WORKHOUR], 
 			 SPACE(6) AS [PACODE],
-             osdesc AS [OCDESC], 
+             SPACE(250) AS [OCDESC], 
 			 payment_description AS [PAYDESC], 
 			 employee_address1 AS [ADDRESS1], 
 			 employee_address2 AS [ADDRESS2], 
@@ -894,11 +894,47 @@ SELECT MAX(check_week_ending_date) check_week_ending_date, SUM(transaction_amoun
 ) t2;
 
 
-SELECT data_record
-FROM   #texport
+SELECT      [ACCOUNT],
+			[EMPNUM],
+			[AMOUNT],
+			[CREDIT],
+			[WEEKEND],
+			[LASTNAME],
+			[FIRSTNAME],
+			[SSN],
+			[PAYCODE], 
+			[INVNO],
+			[ACCTDESC],
+			[TTXNNO],
+			[TPERIOD], 
+			[TEXPPER], 
+			[P2GL],
+			[EPISODE],
+			[SETCODE],
+			[LOCATION],
+			[CURRENCY],
+			[FRECODE],
+			[CHECKNO],
+			[NETPAY],
+			[DD],
+			[COSTITEM],
+		    [HOURRATE],
+			[OCCODE], 
+		    [WORKHOUR],
+			[PACODE], 
+			[OCDESC],
+			[PAYDESC],
+			[ADDRESS1],
+			[ADDRESS2],
+			[CITY],
+			[STATE],
+			[ZIP],
+			[CHECK_DATE],
+			[DIRECTDEPO],
+			[PHONE]
+FROM   #texport1
 ORDER  BY
-record_order,
-rec_id
+record_order
 	  END
 	  ELSE
 	  BEGIN
