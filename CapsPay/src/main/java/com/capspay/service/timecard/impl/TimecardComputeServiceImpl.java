@@ -719,8 +719,8 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				
 				if (tcd.getTimeOut().compareTo(BigDecimal.ZERO) != 0
 						&& (TC_STATUS_HOA.equalsIgnoreCase(tcd.getWorkStatus())
-								|| TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()))
-						&& tcd.getForceAlreadyProcessed() == 0) {
+								|| TC_STATUS_WORK.equalsIgnoreCase(tcd.getWorkStatus()))) {
+						//&& tcd.getForceAlreadyProcessed() == 0
 					checkForRestViolations(htgDetails, tch, tcd, i);
 				}
 
@@ -2646,11 +2646,33 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		additionalMultiplier = BigDecimal.ZERO;
 		subtractMultiplier = BigDecimal.ZERO;
 		int previousConsecutiveDay = 0;
-		
 		if (i == 0) {
-			prevDayTimeout = crewTimeCardHtgDetails.getPreviousDayTimeOut();
-			prevDayMultiplier = crewTimeCardHtgDetails.getPreviousDayMultiplier();
-			prevDayRate = crewTimeCardHtgDetails.getPreviousDayRate();
+			
+			Map<String, Object> params = new HashMap<String, Object>();
+			if (tcd.getTimecardHeaderId() != null) {
+				params.put("timecardHeaderId", tcd.getTimecardHeaderId());	
+			} else {
+				params.put("timecardHeaderId", null);	
+			}
+			params.put("projectEmployeeId", tch.getProjectEmployeeId());
+			params.put("startOfWeek", tcd.getGridDate());
+			params.put("startOfWeek2", "2014-01-01");
+			params.put("effectiveDate", tcd.getGridDate());
+
+			List<HtgPreviousTcDayDetails> previousTimecardDetails = htgCalculationDao.getPreviousTimecardDetails(params);
+			if(previousTimecardDetails != null && !previousTimecardDetails.isEmpty()) {
+				HtgPreviousTcDayDetails prevTcDay = previousTimecardDetails.get(0);
+				if (prevTcDay.getDayGap() <= 0) {
+					HtgPreviousTcDayDetails prevMultipliers = htgCalculationDao.getPreviousDayMultiplier(prevTcDay.getTimecardDayId());
+					if (prevMultipliers != null) {
+						prevDayTimeout = prevMultipliers.getPrevTimeOut();
+						prevDayMultiplier = prevMultipliers.getPrevMultiplier();
+						prevDayRate = prevMultipliers.getPrevRate();
+						crewTimeCardHtgDetails.setPrevWorkDate(prevMultipliers.getGridDate());
+						crewTimeCardHtgDetails.setConsecutiveDayNum(prevTcDay.getConsecutiveDayNum());
+					}
+				}
+			}
 		} else {
 			int j = 1;
 			while (j<= i && prevDayTimeout.compareTo(BigDecimal.ZERO) == 0 ) {
