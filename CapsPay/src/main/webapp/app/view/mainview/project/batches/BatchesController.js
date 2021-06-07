@@ -238,6 +238,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		}
 		if (!Helper.isClientUser()) {
 			me.lookupReference('workLocationCol').setDisabled(true);
+			me.lookupReference('locationCmbExternal').hide();
 		}
 		me.setFieldValues();
 		me.showInternalFields(!Helper.isClientUser());
@@ -314,6 +315,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 				if (success) {
 					if (projectLocationStore.getCount() == 1) {
 						me.lookupReference('locationCmb').setValue(projectLocationStore.first().data.projectLocationId);
+						me.lookupReference('locationCmbExternal').setValue(projectLocationStore.first().data.projectLocationId);
 					}
 				}
 			});
@@ -805,6 +807,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			me.lookupReference('isAllowWalkingMealsCb').setValue(Helper.getCurrentProjectData().isAllowWalkingMeals);
 			me.lookupReference('isUseFrenchHoursCb').setValue(Helper.getCurrentProjectData().isUseFrenchHours);
 			me.lookupReference('locationCmb').setValue(Helper.getCurrentProjectData().projectLocationId);
+			me.lookupReference('locationCmbExternal').setValue(Helper.getCurrentProjectData().projectLocationId);
 			me.lookupReference('projectSpecialRuleIdCmb').setValue(Helper.getCurrentProjectData().projectSpecialRuleId);
 			me.lookupReference('isTravelAtOTPremRateCb').setValue(Helper.getCurrentProjectData().isTravelAtOTpremiumRate);
 			me.lookupReference('isDefaultOnProdCb').setValue(Helper.getCurrentProjectData().isDefaulOnProd);
@@ -1023,6 +1026,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		me.reloadGrid(me.lookupReference('batchesGrid'), me.lookupReference('batchesForm'));
 		me.enableOrDisableButtons(false, true, true, true, true, true);
 		me.lookupReference('locationCmb').getStore().load();
+		me.lookupReference('locationCmbExternal').getStore().load();
 		me.lookupReference('processingOfficeCmb').getStore().load();
 		me.lookupReference('officeInvoiceCmb').getStore().load();
 		me.lookupReference('projectSpecialRuleIdCmb').getStore().load();

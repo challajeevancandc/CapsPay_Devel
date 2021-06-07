@@ -214,12 +214,32 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Created',
-				labelWidth : 60,
+				labelWidth : 170,
 				margin : '0 0 0 15',
-				width : '20%',
-				maxWidth : 140,
+				width : '13%',
+				maxWidth : 145,
 				reference : 'payDate',
 				name : 'payDate'
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Location',
+				labelWidth : 65,
+				margin : '0 0 0 0',
+				width : 200,
+				//width : '17%',
+				valueField : 'projectLocationId',
+				displayField : 'locationCode',
+				queryMode : 'local',
+				forceSelection : true,
+				listConfig : {
+					minWidth : 150
+				},
+				bind : {
+					store : '{projectLocationComboList}'
+				},
+				reference : 'locationCmbExternal',
+				name : 'projectLocationId' // locationId
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Submitted Date and Time',
