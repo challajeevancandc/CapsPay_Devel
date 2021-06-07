@@ -278,7 +278,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				} else {
 					invoiceRefs.holdFromGLBtn.disable();
 				}
-				var officeId = invoiceGroupListGrid.getSelection()[0].getData().officeId;
+				/*var officeId = invoiceGroupListGrid.getSelection()[0].getData().officeId;
 				var checkPrinterStore = invoiceGroupListGrid.getStore('checkPrinterList');
 				checkPrinterStore.getProxy().setExtraParams({
 					'officeId' : officeId,
@@ -291,7 +291,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'officeId' : officeId,
 					'printerType' : 'reportPrinter'
 				});
-				reportPrinterStore.load();
+				reportPrinterStore.load();*/
 
 				var invoiceGroupData = invoiceGroupListGrid.getSelection()[0].getData();
 				var achDebitBtn = invoiceRefs.achDebitBtn;
