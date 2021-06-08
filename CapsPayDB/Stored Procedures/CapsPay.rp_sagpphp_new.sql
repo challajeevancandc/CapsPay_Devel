@@ -689,7 +689,7 @@ BEGIN
 
             SET @rql = REPLACE(@rql, ',', ','','',');
 
-            SET @Sql = CASE WHEN @rql IS NOT NULL THEN '   INSERT Into #tmpExport SELECT 1,
+            SET @Sql = CASE WHEN ISNULL(@rql,'')!='' THEN '   INSERT Into #tmpExport SELECT 1,
                                          NULL,
                                          CONCAT(' + @rql
                        + ''''')
