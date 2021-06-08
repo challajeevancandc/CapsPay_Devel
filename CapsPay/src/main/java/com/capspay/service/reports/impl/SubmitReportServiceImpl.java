@@ -1282,7 +1282,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		/******** Build the call *****/
 		String storedProcedure = report.getStoreProcedureName(); 
+		Logger.info("SubmitReportServiceImpl -> stored procedure name " + storedProcedure);
 		ReportEvent callSproc = new ReportEvent("'" + storedProcedure + "' CALL");
+		Logger.info("SubmitReportServiceImpl -> call sproc " + callSproc);
 		reportEvents.add(callSproc);
 		StringBuffer call = new StringBuffer();
 /*		call.append("{call ").append("CapsPay." + storedProcedure).append("(");*/
