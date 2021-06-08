@@ -214,32 +214,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'Created',
-				labelWidth : 170,
+				labelWidth : 60,
 				margin : '0 0 0 15',
-				width : '13%',
-				maxWidth : 145,
+				width : '20%',
+				maxWidth : 140,
 				reference : 'payDate',
 				name : 'payDate'
-			}, {
-				xtype : 'combo',
-				selectOnFocus : true,
-				fieldLabel : 'Location',
-				labelWidth : 65,
-				margin : '0 0 0 0',
-				width : 200,
-				//width : '17%',
-				valueField : 'projectLocationId',
-				displayField : 'locationCode',
-				queryMode : 'local',
-				forceSelection : true,
-				listConfig : {
-					minWidth : 150
-				},
-				bind : {
-					store : '{projectLocationComboList}'
-				},
-				reference : 'locationCmbExternal',
-				name : 'projectLocationId' // locationId
 			}, {
 				xtype : 'datefield',
 				fieldLabel : 'Submitted Date and Time',
@@ -331,6 +311,25 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				listeners : {
 					select : 'onShootDaysSelect'
 				}
+			}, {
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Location',
+				labelWidth : 60,
+				margin : '0 0 0 55',
+				width : 200,
+				valueField : 'projectLocationId',
+				displayField : 'locationCode',
+				queryMode : 'local',
+				forceSelection : true,
+				listConfig : {
+					minWidth : 150
+				},
+				bind : {
+					store : '{projectLocationComboList}'
+				},
+				reference : 'locationCmbExternal',
+				name : 'projectLocationId' // locationId
 			}, {
 				xtype : 'displayfield',
 				fieldLabel : 'blank',
