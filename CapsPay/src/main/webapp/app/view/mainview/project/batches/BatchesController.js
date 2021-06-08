@@ -97,8 +97,12 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			formValues.dueDate = batchesForm1.dueDate;
 			formValues.payDate = me.lookupReference('payDate').getValue();
 			formValues.isAllowPremiumOT = batchesForm1.isAllowPremiumOT;
-			if (me.lookupReference('locationCmb').getSelectedRecord() != undefined) {
+			isExternalUser = (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0;
+			if (me.lookupReference('locationCmb').getSelectedRecord() != undefined && isExternalUser == 0) {
 				formValues.locationId = me.lookupReference('locationCmb').getSelectedRecord().get('locationId');
+			}
+			if (me.lookupReference('locationCmbExternal').getSelectedRecord() != undefined && isExternalUser == 1) {
+				formValues.locationId = me.lookupReference('locationCmbExternal').getSelectedRecord().get('locationId');
 			}
 			formValues.projectId = headerProjectCombo.getValue();
 
@@ -1224,9 +1228,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		else {
 			formValues.arrivalTime = arrivalTime;			
 			}
-		var locationCmb = me.lookupReference('locationCmb');
+		var locationCmb = (Helper.isClientUser() || Helper.isExternalUser()) ? me.lookupReference('locationCmbExternal') : me.lookupReference('locationCmb');
 		if (locationCmb.getSelectedRecord() != undefined) {
 			formValues.locationId = locationCmb.getSelectedRecord().get('locationId');
+			formValues.projectLocationId = locationCmb.getSelectedRecord().get('projectLocationId');
 		}
 		formValues.projectId = headerProjectCombo.getValue();
 		formValues.batchIdTo = headerBatchCombo.getValue();
@@ -1273,7 +1278,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		
 		var txtDueDate = me.lookupReference('txtDueDate');
 		var batchTypeCmb = me.lookupReference('BatchTypeCmb');
-		var locationCmb = me.lookupReference('locationCmb');
+		var locationCmb = (Helper.isClientUser() || Helper.isExternalUser()) ? me.lookupReference('locationCmbExternal') : me.lookupReference('locationCmb');
 		var processingOfficeCmb = me.lookupReference('processingOfficeCmb');
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
