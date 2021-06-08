@@ -925,8 +925,3 @@ DROP TABLE #tmpkeys3
 IF OBJECT_ID('tempdb..#tDirectDeposit') IS NOT NULL
 DROP TABLE #tdirectdeposit
 END
-
--- Permissions
-
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_telemax3] TO [db_executor]
-GO
