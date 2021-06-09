@@ -218,6 +218,9 @@ public class Client implements Serializable {
 	
 	@Column(name = "Pay_Period_Start_Date")
 	private String payPeriodStartDate;
+	
+	@Column(name = "Is_AICP_Member")
+	private Integer isAICPMember;
 
 	public Integer getClientId() {
 		return clientId;
@@ -739,8 +742,18 @@ public class Client implements Serializable {
 	public void setPayPeriodStartDate(String payPeriodStartDate) {
 		this.payPeriodStartDate = payPeriodStartDate;
 	}
-	
 
+	public Integer getIsAICPMember() {
+		return isAICPMember;
+	}
+
+	public void setIsAICPMember(Integer isAICPMember) {
+		this.isAICPMember = isAICPMember;
+	}
+
+	
+	
+	
 	/*
 	 * public Integer getProjectCount() { return projectCount; }
 	 * 
