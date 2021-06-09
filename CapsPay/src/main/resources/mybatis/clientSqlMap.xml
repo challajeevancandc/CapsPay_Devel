@@ -83,6 +83,7 @@
 		                         AND ttl.client_id = t1.client_id
 		                  FOR XML PATH('')), 1, 1, '') AS trainingTrustLimitMetList,
 		            t1.Has_Pay_Period AS hasPayPeriod,
+		            t1.is_AICP_Member as isAICPMember,
 		            t1.Pay_Period_SOW AS payPeriodSOW,
 		            t1.Pay_Period_Start_Date AS payPeriodStartDate
           FROM      capspay.cl_client t1 WITH ( NOLOCK )

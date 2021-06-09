@@ -84,6 +84,7 @@ public class ClientDto implements Serializable {
 	private Integer hasPayPeriod;
 	private String payPeriodSOW;
 	private String payPeriodStartDate;
+	private Integer isAICPMember;
 
 	public Integer getClientId() {
 		return clientId;
@@ -685,4 +686,14 @@ public class ClientDto implements Serializable {
 	public void setPayPeriodStartDate(String payPeriodStartDate) {
 		this.payPeriodStartDate = payPeriodStartDate;
 	}
+
+	public Integer getIsAICPMember() {
+		return isAICPMember;
+	}
+
+	public void setIsAICPMember(Integer isAICPMember) {
+		this.isAICPMember = isAICPMember;
+	}
+
+	
 }
