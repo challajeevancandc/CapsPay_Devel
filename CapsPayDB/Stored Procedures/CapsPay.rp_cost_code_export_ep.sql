@@ -571,5 +571,3 @@ SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
   END 
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_ep] TO [db_executor]
-GO

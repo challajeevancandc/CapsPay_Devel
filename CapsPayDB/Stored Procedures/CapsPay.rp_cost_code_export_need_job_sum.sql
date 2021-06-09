@@ -513,5 +513,3 @@ EXEC [CapsPay].[rp_cost_code_export_need_job_sum] @P_Invoice_Number_From = '1000
   END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_need_job_sum] TO [db_executor]
-GO

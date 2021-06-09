@@ -773,7 +773,4 @@ END
     IF OBJECT_ID('tempdb..##oracle_invoice_summary') IS NOT NULL
       DROP TABLE ##oracle_invoice_summary
 END
-
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_exception_report_to_oracle_invoices] TO [db_executor]
 GO

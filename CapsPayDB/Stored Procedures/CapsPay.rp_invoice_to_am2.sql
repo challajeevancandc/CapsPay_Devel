@@ -550,7 +550,4 @@ GROUP BY eor_id,
       DROP TABLE   #tmpTotals
 	----------------------------------------------------------------------------------------------------
 END
-
-GO
-GRANT EXECUTE ON  [capspay].[rp_invoice_to_am2] TO [db_executor]
 GO

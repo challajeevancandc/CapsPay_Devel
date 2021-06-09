@@ -404,7 +404,3 @@ GO
 
   END 
 Go
-
-GRANT EXECUTE ON [capspay].[rp_ar_ach_debit_get_invoice_list] TO [db_executor]
-
-Go

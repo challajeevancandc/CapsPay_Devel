@@ -57,5 +57,3 @@ SELECT DATEPART(YEAR, GETDATE())
 END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[usp_mastertax_rts_main] TO [db_executor]
-GO

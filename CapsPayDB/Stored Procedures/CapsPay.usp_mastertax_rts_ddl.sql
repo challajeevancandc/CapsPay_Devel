@@ -617,5 +617,3 @@ AS
   END 
 
 GO
-GRANT EXECUTE ON  [CapsPay].[usp_mastertax_rts_ddl] TO [db_executor]
-GO
