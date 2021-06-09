@@ -2676,7 +2676,8 @@ AS
 				 w4_fed.Dependent_Amounts,
 				 w4_fed.Other_Income,
 				 w4_fed.Deductions,
-				 w4_fed.Is_Current_W4_Federal
+				 w4_fed.Is_Current_W4_Federal,
+				 clientEmp.Client_Employee_Alternate_Id
       INTO       #tmp_results
       FROM       #beakeys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #beakeys.timecard_header_id = Tch.timecard_header_id
@@ -2694,6 +2695,8 @@ AS
       INNER JOIN Capspay.Vw_Employee_Keys emp_keys ON emp_keys.project_employee_id = tch.project_employee_id
 	  INNER JOIN CapsPay.Eo_Eor_Employee_Master em_master ON em_master.Eor_Employee_Master_Id = emp_keys.Eor_Employee_Master_Id AND em_master.Is_Deleted = 0
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp_keys.eor_employee_id = Emp.eor_employee_id
+	  LEFT JOIN Capspay.Eo_Eor_Employee_Client clientEmp ON clientEmp.Client_Id = #beaagg.client_id
+					AND clientEmp.Is_Deleted = 0 AND clientEmp.Eor_Employee_Id = emp.Eor_Employee_Id
       INNER JOIN Capspay.Aa_Employee_Type emp_type ON Emp.employee_type_id = Emp_type.employee_type_id
       LEFT JOIN  Capspay.Eo_Eor_Loan_Out_Corp loan_out ON Emp.eor_loan_out_corp_id = Loan_out.eor_loan_out_corp_id
                                                           AND Emp_type.employee_type_id = 2
@@ -2854,7 +2857,8 @@ AS
 			 Dependent_Amounts,
 			 Other_Income,
 			 Deductions,
-			 Is_Current_W4_Federal
+			 Is_Current_W4_Federal,
+			 Client_Employee_Alternate_Id
       INTO   #tmp_pre_results
       FROM   #tmp_results
 
@@ -3001,7 +3005,8 @@ AS
 			 Dependent_Amounts,
 			 Other_Income,
 			 Deductions,
-			 Is_Current_W4_Federal
+			 Is_Current_W4_Federal,
+			 Client_Employee_Alternate_Id
       FROM   #tmp_pre_results
       GROUP  BY
         eor_name,
@@ -3106,7 +3111,8 @@ AS
 		Dependent_Amounts,
 		Other_Income,
 		Deductions,
-		Is_Current_W4_Federal
+		Is_Current_W4_Federal,
+		Client_Employee_Alternate_Id
       ORDER  BY
         sort_by_aggregate,
         employee_name,
