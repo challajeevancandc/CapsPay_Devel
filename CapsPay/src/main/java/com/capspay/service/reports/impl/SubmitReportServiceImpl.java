@@ -57,6 +57,10 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -1395,10 +1399,35 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			bfw = new BufferedWriter(new FileWriter(new File(baseDir, printFile)));
 			ReportEvent fileWrite = new ReportEvent("Writing to File " + printFile);
 			reportEvents.add(fileWrite);
-
-			while (rs.next()) {
-				bfw.write("CSV".equalsIgnoreCase(reportFormat) ? removeTrailingSpaces(rs.getString(1)) : rs.getString(1));
-				bfw.write("\r\n");
+			try {
+				if("XLSX".equalsIgnoreCase(reportFormat) && rs != null){
+					XSSFWorkbook workbook = new XSSFWorkbook();
+					XSSFSheet sheet = workbook.createSheet(uniqueFilename);
+					int rowCount = 0;
+					int colCount =rs.getMetaData().getColumnCount();
+					Row header = sheet.createRow(0);
+					for(int i=0;i<colCount;i++) {
+						header.createCell(i).setCellValue(rs.getMetaData().getColumnName(i+1));
+					}
+					while (rs.next()) {
+						Row dataRow = sheet.createRow(++rowCount);
+						for(int j=0;j<colCount;j++) {
+							dataRow.createCell(j).setCellValue(rs.getString(j+1));
+						}
+					}
+					FileOutputStream out = new FileOutputStream(
+							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+printFile));
+					workbook.write(out);
+					workbook.close();
+				}
+				else {
+					while (rs.next()) {
+						bfw.write("CSV".equalsIgnoreCase(reportFormat) ? removeTrailingSpaces(rs.getString(1)) : rs.getString(1));
+						bfw.write("\r\n");
+					}
+				}
+			} catch (Exception e) {
+				e.printStackTrace();
 			}
 			fileWrite.setEndTime();
 			buildStart.setEndTime();
