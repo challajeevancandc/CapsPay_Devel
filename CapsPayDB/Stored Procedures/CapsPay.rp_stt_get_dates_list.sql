@@ -41,5 +41,3 @@ VALUES(@vDateIncrement)
 END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_stt_get_dates_list] TO [db_executor]
-GO

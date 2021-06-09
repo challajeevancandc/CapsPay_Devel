@@ -539,5 +539,3 @@ AS
   END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_psl3_xl] TO [db_executor]
-GO

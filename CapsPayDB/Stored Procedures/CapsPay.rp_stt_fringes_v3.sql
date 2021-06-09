@@ -433,7 +433,4 @@ CALL rp_stt_fringes_v3(
    OR (@idbatch_from IS NOT NULL AND @idbatch_from = @idbatch_to)))	
 		
 END
-
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_stt_fringes_v3] TO [db_executor]
 GO

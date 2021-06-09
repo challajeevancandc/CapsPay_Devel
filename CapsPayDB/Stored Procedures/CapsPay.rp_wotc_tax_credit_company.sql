@@ -635,7 +635,3 @@ DECLARE @P_Office TINYINT
 END;
 
 Go
-
-GRANT EXECUTE ON [Capspay].[rp_wotc_tax_credit_company] TO [db_executor]
-
-Go 

@@ -839,7 +839,3 @@ AS
   END
 
 Go
-
-GRANT EXECUTE ON [capspay].[rp_cost_code_export_caviar] TO [db_executor]
-
-Go 

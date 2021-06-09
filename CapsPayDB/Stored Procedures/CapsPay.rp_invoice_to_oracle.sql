@@ -5184,5 +5184,3 @@ BEGIN
   ----------------------------------------------------------------------------------------------------
 END
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_ap_interface_to_oracle] TO [db_executor]
-GO

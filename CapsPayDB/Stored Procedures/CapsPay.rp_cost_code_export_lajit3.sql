@@ -601,5 +601,3 @@ ELSE
 END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_lajit3] TO [db_executor]
-GO

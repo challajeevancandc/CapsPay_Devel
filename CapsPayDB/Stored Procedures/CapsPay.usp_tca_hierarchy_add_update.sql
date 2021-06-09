@@ -68,7 +68,3 @@ BEGIN
 END
 
 GO
-
-GRANT EXECUTE ON [capspay].[usp_TCA_Hierarchy_add_update] TO [db_executor]
-
-Go 

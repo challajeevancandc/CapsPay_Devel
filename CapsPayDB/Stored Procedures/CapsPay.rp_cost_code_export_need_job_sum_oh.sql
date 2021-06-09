@@ -573,5 +573,3 @@ AS
   END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_need_job_sum_oh] TO [db_executor]
-GO

@@ -687,7 +687,4 @@ AS
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
   END
-
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_ultrawin] TO [db_executor]
 GO

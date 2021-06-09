@@ -548,8 +548,5 @@ GO
       IF OBJECT_ID('tempdb..#tmp_project_id') IS NOT NULL
         DROP TABLE #tmp_project_id
 
-  END 
-
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_dga_vacation] TO [db_executor]
+  END
 GO

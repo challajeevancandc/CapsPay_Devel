@@ -2454,9 +2454,4 @@ AS
         DROP TABLE #tmp_project_id
   ----------------------------------------------------------------------------------------------------
   END
-
 GO
-
-GRANT EXECUTE ON [CapsPay].[rp_monthly_union_export_summary] TO [db_executor]
-
-GO 

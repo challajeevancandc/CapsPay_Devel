@@ -326,5 +326,3 @@ AS
   END 
 
 GO
-GRANT EXECUTE ON  [CapsPay].[usp_mastertax_rts_ny_sui_wages_ytd] TO [db_executor]
-GO
