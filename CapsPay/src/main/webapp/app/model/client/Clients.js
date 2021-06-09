@@ -237,5 +237,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'hasPayPeriod',
 		type : 'int'
+	},{
+		name : 'isAICPMember',
+		type : 'int'
 	}]
 });
