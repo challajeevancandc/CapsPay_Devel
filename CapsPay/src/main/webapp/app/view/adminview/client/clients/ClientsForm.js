@@ -406,15 +406,44 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					}
 				}
 			},{
-				xtype : 'checkbox',
-				fieldLabel : 'Has Pay Period',
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : 'hasPayPeriod',
-				reference : 'hasPayPeriod',
-				listeners : {
-					click : 'onHasPayPeriodChecked'
-				}
+
+				xtype : 'container',
+				width : '100%',
+				maxWidth : 470,
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 140,
+					width : '50%'
+				},
+				items : [{
+					xtype : 'checkbox',
+					fieldLabel : 'Has Pay Period',
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'hasPayPeriod',
+					reference : 'hasPayPeriod',
+					listeners : {
+						click : 'onHasPayPeriodChecked'
+					}
+				},
+				// #11507 new AICP_Member field
+				{
+					xtype : 'checkbox',
+					fieldLabel : 'AICP Member',
+					inputValue : 1,
+					uncheckedValue : 0,
+					flex : 1,
+					margin : '0 0 0 30',
+					name : 'isAICPMember',
+					reference : 'isAICPMember',
+					listeners : {
+					click : 'onAICPMemberChecked'
+					}
+				}]
 			},{
 				xtype : 'combo',
 				selectOnFocus : true,

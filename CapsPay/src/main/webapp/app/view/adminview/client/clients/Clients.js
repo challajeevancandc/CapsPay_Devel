@@ -354,6 +354,10 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'Has Pay Period',
 			hidden : true,
 			dataIndex : 'hasPayPeriod'
+		},{
+			text : 'AICP Member',
+			hidden : true,
+			dataIndex : 'isAICPMember'			
 		}],
 		bind : {
 			store : '{clientList}'
