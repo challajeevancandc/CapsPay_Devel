@@ -1911,6 +1911,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								clientBatchEntryAuditName = "Client Batch Entry Audit Features";
 							}
 							
+							if (report.getReportName().contains("Alternate ID")) {
+								clientBatchEntryAuditName = "Client Batch Entry Audit Alternate ID";
+							}
+							
 							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = gtnCalculationService.getAutomatedReportByName(clientBatchEntryAuditName);
 							clientBatchEntryAuditReport.setIsBatchCopies(report.getIsBatchCopies());
 							clientBatchEntryAuditReport.setIsEditCopies(report.getIsEditCopies());
