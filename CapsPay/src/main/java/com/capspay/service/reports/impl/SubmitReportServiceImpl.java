@@ -1934,27 +1934,25 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						
 						if (batchEntryAuditReports.size() > 0) {
-							ReportGroupAutomationDetailDto report = batchEntryAuditReports.get(0);
-							String clientBatchEntryAuditName = "Client Batch Entry Audit";
-							
-							if (report.getReportName().contains("Features")) {
-								clientBatchEntryAuditName = "Client Batch Entry Audit Features";
+							String clientBatchEntryAuditName = null;
+							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = null;
+							for (int i = 0; i < batchEntryAuditReports.size(); i++) {
+								ReportGroupAutomationDetailDto report = batchEntryAuditReports.get(i);
+								if (report.getReportName().contains("Client Batch Entry")) {
+									clientBatchEntryAuditName = report.getReportName();
+									clientBatchEntryAuditReport = getClientBatchEntryAuditReport(clientBatchEntryAuditName,report);
+								}
 							}
-							
-							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = gtnCalculationService.getAutomatedReportByName(clientBatchEntryAuditName);
-							clientBatchEntryAuditReport.setIsBatchCopies(report.getIsBatchCopies());
-							clientBatchEntryAuditReport.setIsEditCopies(report.getIsEditCopies());
-							clientBatchEntryAuditReport.setIsGroupEditCopies(report.getIsGroupEditCopies());
-							clientBatchEntryAuditReport.setIsGroupInvoiceCopies(report.getIsGroupInvoiceCopies());
-							clientBatchEntryAuditReport.setIsInvoiceCopies(report.getIsInvoiceCopies());
-							clientBatchEntryAuditReport.setProjectId(report.getProjectId());
-							clientBatchEntryAuditReport.setProjectName(report.getProjectName());
-							clientBatchEntryAuditReport.setIsRunByCPJN(report.getIsRunByCPJN());
-							clientBatchEntryAuditReport.setIsRunByInvoice(report.getIsRunByInvoice());
-							clientBatchEntryAuditReport.setReportOrder(report.getReportOrder());
-							batchEntryAuditReports.add(clientBatchEntryAuditReport);
+							if(clientBatchEntryAuditReport != null) {
+								batchEntryAuditReports.add(clientBatchEntryAuditReport);
+							}
+							else {
+								ReportGroupAutomationDetailDto report = batchEntryAuditReports.get(0);
+								clientBatchEntryAuditName = "Client Batch Entry Audit";
+								clientBatchEntryAuditReport = getClientBatchEntryAuditReport(clientBatchEntryAuditName,report);
+								batchEntryAuditReports.add(clientBatchEntryAuditReport);
+							}
 						}
-						
 						// Sanity check
 						if (invoiceGroupReports.size() == 0) {
 							String msg = "No Edit copies are configured for idProject " + projectId + " - reportGroupId " + reportGroupId;
@@ -2187,6 +2185,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return preInvoiceAudit;
 	}
 	
+	private ReportGroupAutomationDetailDto getClientBatchEntryAuditReport(String clientBatchEntryAuditName, ReportGroupAutomationDetailDto report) {
+		ReportGroupAutomationDetailDto clientBatchEntryAuditReport = gtnCalculationService.getAutomatedReportByName(clientBatchEntryAuditName);
+		clientBatchEntryAuditReport.setIsBatchCopies(report.getIsBatchCopies());
+		clientBatchEntryAuditReport.setIsEditCopies(report.getIsEditCopies());
+		clientBatchEntryAuditReport.setIsGroupEditCopies(report.getIsGroupEditCopies());
+		clientBatchEntryAuditReport.setIsGroupInvoiceCopies(report.getIsGroupInvoiceCopies());
+		clientBatchEntryAuditReport.setIsInvoiceCopies(report.getIsInvoiceCopies());
+		clientBatchEntryAuditReport.setProjectId(report.getProjectId());
+		clientBatchEntryAuditReport.setProjectName(report.getProjectName());
+		clientBatchEntryAuditReport.setIsRunByCPJN(report.getIsRunByCPJN());
+		clientBatchEntryAuditReport.setIsRunByInvoice(report.getIsRunByInvoice());
+		clientBatchEntryAuditReport.setReportOrder(report.getReportOrder());
+		return clientBatchEntryAuditReport;
+	}
+
 	@Override
 	public void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception {
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
