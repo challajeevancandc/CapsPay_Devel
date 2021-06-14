@@ -251,7 +251,10 @@ public class GtnController  extends ErrorHandlingController {
 	PreInvoiceAuditDto finalizeInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
 		logger.info("GtnController -> finalizeInvoiceGroup");
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
-		submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+		String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		if (queueStatus != null && queueStatus.equals("true")) {
+			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.INVOICE);
+		}
 		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return invoiceGroupDto;
 	}

@@ -7,7 +7,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	alias : 'controller.main-eor-invoice-viewctrl',
 	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage', 'CapsPay.view.mainview.eor.invoicing.RegenerateReportWindow', 'CapsPay.view.mainview.eor.invoicing.CheckNumberWindow',
 			'CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindow', 'CapsPay.view.mainview.eor.invoicing.printreport.PrintReportWindow'],
-
+	isFinalize : 0,
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {
 			var me = this;
@@ -544,7 +544,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'processCenterName' : '* - ALL OFFICES'
 				});
 				me.lookupReference('cmbInvoiceOffice').setValue(Helper.getLoginData().officeId);
-				me.fetchInvoiceList();
+				me.fetchInvoiceList(isFinalize);
 			}
 			// disable the buttons
 			me.enableDisablebuttons(null);
@@ -1705,7 +1705,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	onInvoiceSearchBtnClick : function(btn) {
 		// Add search button click code
-		this.fetchInvoiceList();
+		this.fetchInvoiceList(0);
 	},
 
 	onShowErrorWarningsBtnClick : function(btn) {
@@ -1738,7 +1738,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	onEnterClick : function(button, e, options) {
 		var me = this;
 		if (e.getKey() == e.ENTER) {
-			me.fetchInvoiceList();
+			me.fetchInvoiceList(0);
 		}
 	},
 	onRefreshBtnClick : function(btn) {
@@ -1750,11 +1750,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		me.lookupReference('invoiceGroup').reset();
 		me.lookupReference('fromPayDate').reset();
 		me.lookupReference('toPayDate').reset();
-		me.fetchInvoiceList();
+		me.fetchInvoiceList(0);
 	},
 
-	fetchInvoiceList : function() {
+	fetchInvoiceList : function(isFinalize) {
 		var me = this;
+		if(isFinalize != undefined && me.isFinalize == 0){
+			 me.isFinalize = isFinalize;
+		}
+		if(isFinalize == undefined && me.isFinalize == 1){
+			isFinalize = me.isFinalize;
+		}
 		me.enableDisablebuttons(null);
 		var currentForm = me.lookupReference('panelInvoiceSearch').getValues();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
@@ -1775,6 +1781,23 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		if(invoiceListStore != null && invoiceListStore != undefined){
 			if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
+				if(isFinalize != null && isFinalize != undefined){
+					invoiceListStore.getProxy().setExtraParams({
+						'eorId' : eorId,
+						'invoiceGroupId' : null,
+						'invoiceNumber' : null,
+						'batchId' :  null,
+						'officeId' : null,
+						'clientId' : null,
+						'projectId' : null,
+						'batchType' : null,
+						'status' : null,
+						'showActive' : 1,
+						'loginUserId' : Helper.getLoginUserId(),
+						'searchStartDate' : null,
+						'searchEndDate' : null
+					});
+				}else{
 				invoiceListStore.getProxy().setExtraParams({
 					'eorId' : eorId,
 					'invoiceGroupId' : currentForm.invoiceGroupId > 0 ? currentForm.invoiceGroupId : null,
@@ -1789,7 +1812,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
 					'searchStartDate' : currentForm.fromPayDate,
 					'searchEndDate' : currentForm.toPayDate
-				});
+					});
+				}
 				invoiceListStore.loadPage(1);
 			} else {
 				invoiceListStore.removeAll();
