@@ -59,7 +59,20 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Guarantee_Hours] [decimal] (5,2) NULL,
 [Guarantee_Days] [smallint] NULL,
 [Rate_Units] [varchar] (3) NULL,
-[Bump] [decimal] (20, 2) NULL
+[Bump] [decimal] (20, 2) NULL,
+[Tk2_Val] [varchar] (20) NULL,
+[Tk3_Val] [varchar] (20) NULL,
+[Tk4_Val] [varchar] (20) NULL,
+[Tk5_Val] [varchar] (20) NULL,
+[Tk6_Val] [varchar] (20) NULL,
+[Tk7_Val] [varchar] (20) NULL,
+[Tk8_Val] [varchar] (20) NULL,
+[Tk9_Val] [varchar] (20) NULL,
+[Tk10_Val] [varchar] (20) NULL,
+[Is_Reimbursement] [bit] NULL,
+[Is_Expense] [bit] NULL,
+[Schedule_Occupation_Id] [int] NULL,
+[Parent_Id] [bigint] null
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] ADD CONSTRAINT [PK__Vi_Inter__70E15BF3302FB361] PRIMARY KEY CLUSTERED  ([Interface_Timecard_Id]) ON [PRIMARY]
