@@ -1242,7 +1242,3 @@ AS
   END
 
 Go
-
-GRANT EXECUTE ON [CapsPay].[rp_scale_wage_union] TO [db_executor]
-
-Go 

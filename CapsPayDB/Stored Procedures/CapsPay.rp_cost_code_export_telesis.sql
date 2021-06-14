@@ -765,10 +765,4 @@ SELECT data_record FROM #tExport ORDER BY record_order, rec_id;
    IF object_id('tempdb..#tWorking') IS NOT NULL
       DROP TABLE   #tWorking
 END
-
-
-
-
-GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_telesis] TO [db_executor]
 GO

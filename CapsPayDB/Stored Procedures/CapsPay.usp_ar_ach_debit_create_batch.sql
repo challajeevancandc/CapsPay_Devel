@@ -109,5 +109,3 @@ BEGIN
 	RETURN @id;
 END
 GO
-GRANT EXECUTE ON [CapsPay].[usp_ar_ach_debit_create_batch] TO [db_executor]
-Go 

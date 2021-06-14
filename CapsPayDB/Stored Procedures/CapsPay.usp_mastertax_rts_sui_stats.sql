@@ -1011,5 +1011,3 @@ AS
   END 
 
 GO
-GRANT EXECUTE ON  [CapsPay].[usp_mastertax_rts_sui_stats] TO [db_executor]
-GO

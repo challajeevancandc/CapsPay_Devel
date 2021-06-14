@@ -1326,7 +1326,3 @@ EXEC CapsPay.rp_union_xls
   END
 
 Go
-
-GRANT EXECUTE ON [CapsPay].[rp_union_xls] TO [db_executor]
-
-Go 

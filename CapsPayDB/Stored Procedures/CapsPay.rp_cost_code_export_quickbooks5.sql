@@ -598,5 +598,3 @@ AS
   END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_quickbooks5] TO [db_executor]
-GO

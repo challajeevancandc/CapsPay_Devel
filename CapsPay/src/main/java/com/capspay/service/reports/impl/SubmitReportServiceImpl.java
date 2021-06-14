@@ -319,8 +319,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (exportDirectory == null || exportDirectory.isEmpty()) {
 			exportDirectory = environment.getProperty("FILESERVER_OUTPATH"); // "/var/tmp";
 		}
-		Path p = Paths.get(exportDirectory);
-		exportDirectory =  p.getFileName().toString();
+		//Removed in #11512 ticket
+		/*Path p = Paths.get(exportDirectory);
+		exportDirectory =  p.getFileName().toString();*/
 		File eorExportDirectory = new File(exportDirectory);
 		parameters.remove("eorExportDir");
 

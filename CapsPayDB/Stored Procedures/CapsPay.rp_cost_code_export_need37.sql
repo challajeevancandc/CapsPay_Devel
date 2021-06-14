@@ -392,5 +392,3 @@ AS
   END
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_need37] TO [db_executor]
-GO

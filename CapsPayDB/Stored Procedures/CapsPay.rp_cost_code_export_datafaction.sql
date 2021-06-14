@@ -469,5 +469,3 @@ AS
 
 
 GO
-GRANT EXECUTE ON  [CapsPay].[rp_cost_code_export_datafaction] TO [db_executor]
-GO
