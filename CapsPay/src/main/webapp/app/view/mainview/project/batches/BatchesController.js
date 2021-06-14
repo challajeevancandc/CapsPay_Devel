@@ -937,6 +937,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			
 			me.currentForm.loadRecord(selectedRecord);
 			
+			if (isExternalUser == 0){
+				me.lookupReference('locationCmb').setValue(selectedRecord.getData().projectLocationId);
+			}
+			
 			if(selectedRecord.getData().arrivalTime){
 					me.lookupReference('txtArrivalTime').setValue(selectedRecord.getData().arrivalTime);
 			}
