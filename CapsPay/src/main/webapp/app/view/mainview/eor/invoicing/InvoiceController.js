@@ -1781,7 +1781,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		if(invoiceListStore != null && invoiceListStore != undefined){
 			if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
-				if(isFinalize != null && isFinalize != undefined){
+				if(isFinalize != null && isFinalize != undefined  && isFinalize == 1){
 					invoiceListStore.getProxy().setExtraParams({
 						'eorId' : eorId,
 						'invoiceGroupId' : null,
