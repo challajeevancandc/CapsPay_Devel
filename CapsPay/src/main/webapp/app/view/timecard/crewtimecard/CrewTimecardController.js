@@ -532,7 +532,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (Helper.isClientUser()) {
 			me.lookupReference('ndbTimeOutColumn').setHidden(true);
 			me.lookupReference('ndbTimeInColumn').setHidden(true);
-			me.lookupReference('ndbColumn').setHidden(false);
+			me.lookupReference('ndbColumn').setHidden(true);
 		}
 		me.lookupReference('meal1GraceColumn').setHidden(true);
 		if (Helper.isVenue(Helper.getClientType(), Helper.getTimecardType())) {
@@ -924,18 +924,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}
 	
 			if (Helper.isClientUser() && isCommercialClient) {
-				gridTopButtonBar.add([graceButton, walkingButton,
-					{
-					xtype : 'button',
-					text : 'NDB',
-					reference : 'ndbButton',
-					enableToggle : true,
-					listeners : {
-						toggle : function() {
-							me.showHideNDBColumns(false, skipRetainCheck);
-							}
-						}
-					}]);
+				gridTopButtonBar.add([graceButton, walkingButton]);
 			}
 	
 			if (isInternalUser || !isCommercialClient) {
@@ -4089,7 +4078,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		}
 	},
 	
-	isRetainColumnsChecked : function() {
+	isRetainColumnsChecked: function() {
 		var me = this;
 			retainColumnCheckBox = me.lookupReference('retainColumnCheckBox');			
 			
@@ -4353,13 +4342,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (Helper.isClientUser()) {
 			ndbTimeOutColumn.setHidden(true);
 			ndbTimeInColumn.setHidden(true);
-			
-			if(ndbColumn.isHidden()){
-				ndbColumn.setHidden(true);
-			}else{
-				ndbColumn.setHidden(false);
-			}
-			
+			ndbColumn.setHidden(true);
 		}
 	},
 	showHideMeal1GraceColumns : function(showGrace, skipRetainCheck) {

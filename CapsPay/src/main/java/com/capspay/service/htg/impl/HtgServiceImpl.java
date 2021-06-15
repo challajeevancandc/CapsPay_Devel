@@ -1685,11 +1685,10 @@ public class HtgServiceImpl implements HtgService
 			tch.setIsSucces(1);
 			tch.getMessageList().add(new MessageDto(0, "NDB DOES NOT HAVE START AND END TIMES AND HAS BEEN IGNORED ON " + sdfShort.format(gDate)));
 		}
-		
-		/*if (tch.getIsClientUser() != null && tch.getIsClientUser() == 1 && tch.getTimecardType().equals("CREW") && tcd.getIsNdb() == 1 && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0) {
+		if (tch.getIsClientUser() != null && tch.getIsClientUser() == 1 && tch.getTimecardType().equals("CREW") && tcd.getIsNdb() == 1 && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) == 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0) {
 			tch.setIsSucces(1);
 			tch.getMessageList().add(new MessageDto(0, "NDB In/Out times are not entered " ));
-		}*/
+		}
 		
 		for (HtgDayPunchData punchData : dayPunchDataList) {
 			isSecondHalfMP = punchData.getIsSecondHalfMP();
