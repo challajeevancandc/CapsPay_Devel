@@ -550,11 +550,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'processCenterName' : '* - ALL OFFICES'
 				});
 				me.lookupReference('cmbInvoiceOffice').setValue(Helper.getLoginData().officeId);
-				me.fetchInvoiceList(isFinalize);
+				me.fetchInvoiceList(0);
 			}
 			// disable the buttons
 			me.enableDisablebuttons(null);
 		});
+		me.getStore('invoiceList');
 		
 	},
 	populateCheckPrinter : function() {
