@@ -1884,8 +1884,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 				}
-				/*if (stateGrossDto.getStateCode().equals("39")) {
-					//To calculate Norton Barberton JEDZ Tax
+				if (stateGrossDto.getStateCode().equals("39")) {
+					/*//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
@@ -1901,8 +1901,59 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
+							Money.zero());*/
+					//To calculate : Austin Center JEDD Tax
+					ste.setJurisdictionData("39-000-0000-JEDD-064", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
 							Money.zero());
-				}*/
+					//To calculate Milford JEDD VII Tax
+					ste.setJurisdictionData("39-000-0000-JEDD-133", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+					//To calculate Evans Farm JEDD Tax
+					ste.setJurisdictionData("39-000-0000-JEDD-134", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}
 
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
 				//ste.setWages(stateGrossDto.getStateCode() + TAX_CODE_SIT, WageType.REGULAR, new Hours(stateGrossDto.getStateHours()), new Money(stateGrossDto.getStateWages()), Money.zero(), Money.zero(), Money.zero());
@@ -1992,8 +2043,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 				}
-				/*if (stateGrossDto.getStateCode().equals("39")) {
-					//To calculate Norton Barberton JEDZ Tax
+				if (stateGrossDto.getStateCode().equals("39")) {
+					/*//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
@@ -2009,8 +2060,59 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
+							Money.zero());*/
+					//To calculate : Austin Center JEDD Tax
+					ste.setJurisdictionData("39-000-0000-JEDD-064", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
 							Money.zero());
-				}*/
+					//To calculate Milford JEDD VII Tax
+					ste.setJurisdictionData("39-000-0000-JEDD-133", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+					//To calculate Evans Farm JEDD Tax
+					ste.setJurisdictionData("39-000-0000-JEDD-134", 
+							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}
 				
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
 				
