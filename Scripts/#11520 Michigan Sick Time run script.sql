@@ -125,16 +125,17 @@ EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL,
                                                @P_Rerun_Start_Date = '01/01/2019',
                                                @P_Rerun_End_Date = '12/31/2019',
                                                @P_Is_Delete_Data = 1;
-
+GO
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL,
                                                @P_Rerun_Start_Date = '01/01/2020',
                                                @P_Rerun_End_Date = '12/31/2020',
                                                @P_Is_Delete_Data = 0;
-
+GO
 EXEC CapsPay.usp_sick_time_process_data_repair @P_Invoice_Group_Ids = NULL,
                                                @P_Rerun_Start_Date = '01/01/2021',
                                                @P_Rerun_End_Date = @endDate,
                                                @P_Is_Delete_Data = 0;
+GO
 
 
 INSERT INTO CapsPay.Sick_Time_Accrual_Caps_Weekly_Data
@@ -379,25 +380,40 @@ SELECT     Client_Sick_Time_Pool_Id,
 FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data
 WHERE rule_id=@sickruleid;
 
-Select distinct IIF(cl.eor_id=1,'CAPS','PAI') as EOR,cl.am_customer_num as Am_Customer_Num,right(empm.ssn,4) as last4SSN,empm.First_Name,empm.Last_Name,
-			sp.Total_Worked_Hours as WorkedHours,
-			sp.Total_Sick_Time_Availble As SickTimeAccrued,
-			sp.Total_Sick_Time_Taken As SickTimeTaken,
-			sp.Is_Eligible As IsEligible
-From CapsPay.Sick_Time_Accrual_Processed_Data sp
-INNER JOIN CapsPay.Eo_Eor_Employee emp on sp.eor_employee_id=emp.eor_employee_id and emp.is_deleted=0
-INNER JOIN CapsPay.Eo_Eor_Employee_Master empm on empm.Eor_Employee_Master_Id=emp.Eor_Employee_Master_Id
-INNER JOIN CapsPay.Cl_Client cl on cl.client_id=sp.client_id
-Where sp.work_state='MI' and cl.client_sick_time_pool_id is null;
+SELECT DISTINCT IIF(emp.Eor_Id = 1, 'CAPS', 'PAI') AS EOR,
+       clsickpool.Am_Customer_Num AS Am_Customer_Num,
+       RIGHT(empm.SSN, 4) AS Last4SSN,       
+       empm.Last_Name,
+       empm.First_Name,
+       sp.Total_Worked_Hours AS ApplicableHoursWorked,
+       sp.Total_Sick_Time_Availble AS HoursAccrued,
+       sp.Total_Sick_Time_Taken AS HoursTaken,
+       (sp.Total_Sick_Time_Availble - sp.Total_Sick_Time_Taken) AS AvailableBalance
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+    JOIN CapsPay.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = sp.Eor_Employee_Id
+           AND emp.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm
+        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+           AND empm.Is_Deleted = 0
+JOIN CapsPay.Cl_Client clsickpool ON clsickpool.Client_Id = sp.Client_Id AND clsickpool.Is_Deleted=0
+		   WHERE sp.Work_State='MI'
 
-Select distinct IIF(cl.eor_id=1,'CAPS','PAI') as EOR,sickpool.Pool_Name,right(empm.ssn,4) as last4SSN,empm.First_Name,empm.Last_Name,
-			sp.Total_Worked_Hours as WorkedHours,
-			sp.Total_Sick_Time_Availble As SickTimeAccrued,
-			sp.Total_Sick_Time_Taken As SickTimeTaken,
-			sp.Is_Eligible As IsEligible
-From CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
-INNER JOIN CapsPay.Eo_Eor_Employee emp on sp.eor_employee_id=emp.eor_employee_id and emp.is_deleted=0
-INNER JOIN CapsPay.Eo_Eor_Employee_Master empm on empm.Eor_Employee_Master_Id=emp.Eor_Employee_Master_Id
-INNER JOIN CapsPay.Cl_Client cl on cl.Client_Sick_Time_Pool_Id=sp.Client_Sick_Time_Pool_Id
-INNER JOIN CapsPay.Cl_Client_Sick_Time_Pool sickpool on sickpool.Client_Sick_Time_Pool_Id=sp.Client_Sick_Time_Pool_Id
-Where sp.work_state='MI' and cl.client_sick_time_pool_id is not null;
+SELECT DISTINCT IIF(emp.Eor_Id = 1, 'CAPS', 'PAI') AS EOR,
+       clsickpool.Pool_Name AS Am_Customer_Num,
+       RIGHT(empm.SSN, 4) AS Last4SSN,       
+       empm.Last_Name,
+       empm.First_Name,
+       sp.Total_Worked_Hours AS ApplicableHoursWorked,
+       sp.Total_Sick_Time_Availble AS HoursAccrued,
+       sp.Total_Sick_Time_Taken AS HoursTaken,
+       (sp.Total_Sick_Time_Availble - sp.Total_Sick_Time_Taken) AS AvailableBalance
+FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
+    JOIN CapsPay.Eo_Eor_Employee emp
+        ON emp.Eor_Employee_Id = sp.Eor_Employee_Id
+           AND emp.Is_Deleted = 0
+    JOIN CapsPay.Eo_Eor_Employee_Master empm
+        ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+           AND empm.Is_Deleted = 0
+JOIN CapsPay.Cl_Client_Sick_Time_Pool clsickpool ON clsickpool.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id AND clsickpool.Is_Deleted=0
+		   WHERE sp.Work_State='MI';
