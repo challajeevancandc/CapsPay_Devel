@@ -86,7 +86,7 @@ AS
                                                            AND ifed.is_deleted = 0)
                          GROUP BY
                            iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
-						   WHERE fed.Is_Current_W4_Federal=1
+						   WHERE fed.Is_Current_W4_Federal=0
 						   AND fed.Is_Deleted=0 AND fed.Is_Deleted=0)
                 SELECT *
                 FROM   eor_employee_w4_fed;
