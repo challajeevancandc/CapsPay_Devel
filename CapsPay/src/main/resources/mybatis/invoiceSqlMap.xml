@@ -375,4 +375,7 @@
                                     ) ; 
 	
 	</update>
+	<select id="getFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
+		EXEC CapsPay.usp_process_funds_receive #{currentDate};
+	</select>
 </mapper>

@@ -447,5 +447,12 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	public void updateFundsReceivedInvoices(List<Long> achMatchedInvoiceList) {
 		sessionTemplate.update("invoiceSqlMap.updateFundsReceivedInvoices", achMatchedInvoiceList);
 	}
+
+	@Override
+	public List<FundsReceiveDto> getFundsReceiveInvoiceList(Date date) {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("currentDate", date);
+		return sessionTemplate.selectList("invoiceSqlMap.getFundsReceiveInvoiceList", parameters);
+	}
 	
 }
