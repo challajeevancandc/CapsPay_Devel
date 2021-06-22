@@ -15,4 +15,6 @@ public interface ScheduleErrorLogDao {
 
 	public void saveFmsData(ScheduleErrorLog fmsErrorLog, Map<String, String> params);
 
+	public void saveErrorLogData(ScheduleErrorLog autoFundsErrorLog, Map<String, String> params);
+
 }
