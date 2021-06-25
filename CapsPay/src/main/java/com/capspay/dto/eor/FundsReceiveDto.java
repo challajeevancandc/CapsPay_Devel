@@ -1,21 +1,25 @@
 package com.capspay.dto.eor;
 
+import java.math.BigDecimal;
+
 public class FundsReceiveDto {
 	
-	String invoiceNumber;
-	String amount;
-	long invoiceGroupId;
+	private String invoiceNum;
+	private BigDecimal amount;
+	private long invoiceGroupId;
+	private BigDecimal invoiceAmount;
+	private Integer amtMatched;
 	
-	public String getInvoiceNumber() {
-		return invoiceNumber;
+	public String getInvoiceNum() {
+		return invoiceNum;
 	}
-	public void setInvoiceNumber(String invoiceNumber) {
-		this.invoiceNumber = invoiceNumber;
+	public void setInvoiceNum(String invoiceNum) {
+		this.invoiceNum = invoiceNum;
 	}
-	public String getAmount() {
+	public BigDecimal getAmount() {
 		return amount;
 	}
-	public void setAmount(String amount) {
+	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
 	public long getInvoiceGroupId() {
@@ -23,6 +27,18 @@ public class FundsReceiveDto {
 	}
 	public void setInvoiceGroupId(long invoiceGroupId) {
 		this.invoiceGroupId = invoiceGroupId;
+	}
+	public BigDecimal getInvoiceAmount() {
+		return invoiceAmount;
+	}
+	public void setInvoiceAmount(BigDecimal invoiceAmount) {
+		this.invoiceAmount = invoiceAmount;
+	}
+	public Integer getAmtMatched() {
+		return amtMatched;
+	}
+	public void setAmtMatched(Integer amtMatched) {
+		this.amtMatched = amtMatched;
 	}
 
 }

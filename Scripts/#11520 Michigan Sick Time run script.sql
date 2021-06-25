@@ -114,7 +114,7 @@ FROM #tmp_impcated_gross_ids;
 IF OBJECT_ID('tempdb..#yeprocess') IS NOT NULL
     DROP TABLE #yeprocess;
 
-SELECT 0 AS yeprocess
+SELECT 1 AS yeprocess
 INTO #yeprocess;
 
 PRINT 'start date';

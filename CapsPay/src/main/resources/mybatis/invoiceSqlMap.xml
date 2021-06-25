@@ -348,31 +348,8 @@
 		     where status != 'Errored'
 		     AND invoice_group_id=  #{invoiceGroupId}
 	</insert>
-	<select id="getInvoiceAmounts" parameterType="java.util.List" resultType="com.capspay.dto.eor.FundsReceiveDto">
-		SELECT  inv.Invoice_Num as invoiceNumber,
-		        inv.Invoice_Balance as amount,
-		        inv.Invoice_Group_Id as invoiceGroupId
-		FROM    Capspay.Pr_Invoice inv WITH (NOLOCK)                                             
-		WHERE   inv.is_deleted = 0
-				AND inv.Credit_Terms in ('COD ACH','COD EFT')
-		        AND inv.Invoice_Num IN 
-		         	<foreach item="invoiceNumber" index="index" collection="list" open="(" separator="," close=")">
-				          #{invoiceNumber}
-				    </foreach>
-	</select>
-	<update id="updateFundsReceivedInvoices" parameterType="java.util.List">
-		UPDATE Capspay.Pr_Invoice_Group
-		SET    is_ach_debit_approved = 1,
-		       ach_debit_approve_date = GETDATE()
-		WHERE  invoice_group_id IN 
-		(SELECT invg.Invoice_Group_Id FROM CapsPay.Pr_Invoice_Group invg 
-									JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = invg.Invoice_Group_Id AND inv.Is_Deleted = 0
-									WHERE invg.is_deleted = 0
-									and inv.Invoice_Num IN 
-									<foreach item="invoiceNumber" index="index" collection="list" open="(" separator="," close=")">
-								          #{invoiceNumber}
-								    </foreach>
-                                    ) ; 
 	
-	</update>
+	<select id="getFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
+		EXEC CapsPay.usp_process_funds_receive #{currentDate};
+	</select>
 </mapper>
