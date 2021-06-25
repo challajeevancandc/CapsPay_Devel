@@ -49,10 +49,4 @@ public class ScheduleErrorLogDaoImpl implements ScheduleErrorLogDao {
 		this.sessionTemplate = sessionTemplate;
 	}
 
-	@Override
-	public void saveErrorLogData(ScheduleErrorLog autoFundsErrorLog, Map<String, String> params) {
-		System.out.println("Entry into saveErrorLogData ");
-		sessionTemplate.insert("reportSqlMap.saveScheduleErrorLog", params);		
-	}
-
 }

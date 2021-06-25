@@ -57,6 +57,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
+import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -185,9 +186,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Autowired
 	ScheduleErrorLogDao fmsErrorLogDao;
-	
-	@Autowired
-	ScheduleErrorLogDao scheduleErrorLogDao;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 	private  static String crystalSchema;
@@ -3392,14 +3390,5 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		zos.closeEntry();
 		fis.close();
-	}
-
-	@Override
-	public void saveErrorLogData(ScheduleErrorLog autoFundsErrorLog, String autoFundsRecInvScheduleJob) {
-		Map<String, String> params = new HashMap<String, String>();
-		params.put("keyValue", autoFundsErrorLog.getKeyValue());
-		params.put("errorMessage", autoFundsErrorLog.getErrorMessage());
-		params.put("scheduleJobName", autoFundsRecInvScheduleJob);
-		scheduleErrorLogDao.saveErrorLogData(autoFundsErrorLog, params);
 	}
 }

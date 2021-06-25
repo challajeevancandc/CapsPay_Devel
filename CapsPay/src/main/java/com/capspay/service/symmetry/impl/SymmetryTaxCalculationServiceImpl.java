@@ -335,7 +335,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 					}
 				} else if (locationStateCode.equals("25")) { //to get Massachusetts PFLI Tax for Employee and Employer
-					ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, gtnData.getExemptW4Swt().get("25"));
+					ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
 					ste.getMassachusettsPFML();
 				}
 			}
@@ -731,7 +731,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		ste.getWashingtonPFML();
 		
 		if (stateCode.equals("25")) {
-			ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, gtnData.getExemptW4Swt().get("25"));
+			ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
 			ste.getMassachusettsPFML();
 		}
 		
@@ -1885,7 +1885,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 				if (stateGrossDto.getStateCode().equals("39")) {
-					//To calculate Norton Barberton JEDZ Tax
+					/*//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
@@ -1901,7 +1901,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
-							Money.zero());
+							Money.zero());*/
 					//To calculate : Austin Center JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-064", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
@@ -2044,7 +2044,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 				if (stateGrossDto.getStateCode().equals("39")) {
-					//To calculate Norton Barberton JEDZ Tax
+					/*//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
@@ -2060,7 +2060,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
-							Money.zero());
+							Money.zero());*/
 					//To calculate : Austin Center JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-064", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,

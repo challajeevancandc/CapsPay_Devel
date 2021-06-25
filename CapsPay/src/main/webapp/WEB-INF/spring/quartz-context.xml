@@ -112,10 +112,10 @@
         <property name="jobDetail" ref="invoicePacketJobDetails" />
         <property name="cronExpression" value="0 0 0/1 1/1 * ? *" />
     </bean>
-    <!-- Run the job every Week day 6:30 PM -->
+    
     <bean id="cronTriggerFundsReceived"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="fundsReceiveJobDetails" />
-        <property name="cronExpression" value="0 30 18 ? * MON-FRI *" />
+        <property name="cronExpression" value="0 0 0/1 1/1 * ? *" />
     </bean>
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">

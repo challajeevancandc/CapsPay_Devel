@@ -20,9 +20,6 @@ public class ScheduleErrorLog implements Serializable {
 	// This category from INVOICE reports
 	public static final String INVOICE_REPORTS_CATEGORY_TYPE="FMS_Invoice_Upload";
 	
-	// Auto Funds Receive Schedule
-	public static final String AUTO_FUNDS_REC_INV_SCHEDULE_JOB="Auto_Funds_Receive";
-	
 	/**
 	 * 
 	 */

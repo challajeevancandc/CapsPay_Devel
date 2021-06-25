@@ -26,8 +26,8 @@ AS
 	  /*
 
 DECLARE @RC int
-DECLARE @P_Invoice_Number_From varchar(50)=1000968103
-DECLARE @P_Invoice_Number_To varchar(50)=1000968103
+DECLARE @P_Invoice_Number_From varchar(50)=1000933934
+DECLARE @P_Invoice_Number_To varchar(50)=1000933934
 DECLARE @P_Rpt_Format varchar(50)='XLSX'
 DECLARE @P_User_Id bigint=707
 DECLARE @P_Eor_Id bigint=1
@@ -104,9 +104,9 @@ GO
            earnings_amount           DECIMAL(18, 2) DEFAULT 0,
            check_number              INT,
            check_date                DATE,
-           employee_address1         VARCHAR(50),
-           employee_address2         VARCHAR(50),
-           employee_city             VARCHAR(50),
+           employee_address1         VARCHAR(40),
+           employee_address2         VARCHAR(40),
+           employee_city             VARCHAR(30),
            employee_state            VARCHAR(2),
            employee_zip              VARCHAR(10),
            fica                      DECIMAL(18, 2) DEFAULT 0,
@@ -126,7 +126,7 @@ GO
            net_pay                   DECIMAL(18, 2),
            record_number             BIGINT,
            has_direct_deposit        BIGINT,
-           payment_description       VARCHAR(50),
+           payment_description       VARCHAR(40),
            ee_phone1                 VARCHAR(20)
         )
 
@@ -319,7 +319,7 @@ GO
       SET    check_week_ending_date = DATEADD(Dd, 7 - (DATEPART(Dw, check_date)), check_date);
 
       ALTER TABLE #tworking
-        ADD payment_description VARCHAR(50);
+        ADD payment_description VARCHAR(40);
 
       UPDATE #tworking
       SET    payment_description = pt.description
@@ -687,7 +687,7 @@ GO
              MAX(net_pay) net_pay,
              MAX(record_number) AS record_number,
              MAX(has_direct_deposit) AS has_direct_deposit,
-             SPACE(50) AS payment_description,
+             SPACE(35) AS payment_description,
              SPACE(15) AS ee_phone1,
              MAX(record_type) AS record_type,
              tk1_val_fringe,
@@ -827,7 +827,7 @@ GO
 			[CapsPay].rpad(CONVERT(VARCHAR, isnull(#tresultfinal.earnings_units, 0)), 6, ' '), 
 			[CapsPay].rpad(isnull(' ', ''), 6, ' '), 
 			RTRIM([CapsPay].rpad(isnull(#tresultfinal.ocdesc, ''), 45, ' ')), 
-			RTRIM([CapsPay].rpad(isnull(#tresultfinal.payment_description, ''), 50, ' ')),
+			RTRIM([CapsPay].rpad(isnull(#tresultfinal.payment_description, ''), 45, ' ')),
 			RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_address1, ''), 50, ' ')), 
 			RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_address2, ''), 50, ' ')), 
 			RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_city, ''), 50, ' ')), 
@@ -1158,7 +1158,7 @@ record_order
   #tresultfinal.earnings_units, 0)), 6, ' '), @Field_Delimiter, [CapsPay].rpad(isnull(' ', ''), 6, ' '), @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(
   [CapsPay].rpad(isnull(#tresultfinal.ocdesc, ''), 45, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(
   [CapsPay].rpad(isnull(
-  #tresultfinal.payment_description, ''), 50, ' ')),
+  #tresultfinal.payment_description, ''), 45, ' ')),
   @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_address1, ''), 50, ' ')), @Str_Field_Delimiter_Fbeginend,
   @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_address2, ''), 50, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter,
   @Str_Field_Delimiter_Fbeginend, RTRIM([CapsPay].rpad(isnull(#tresultfinal.employee_city, ''), 50, ' ')), @Str_Field_Delimiter_Fbeginend, @Field_Delimiter, @Str_Field_Delimiter_Fbeginend, RTRIM(

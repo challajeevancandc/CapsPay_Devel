@@ -79,6 +79,4 @@ public interface SubmitReportService {
 	List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs);
 	
 	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception;
-
-	void saveErrorLogData(ScheduleErrorLog autoFundsErrorLog, String autoFundsRecInvScheduleJob);
 }
