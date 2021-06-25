@@ -57,7 +57,7 @@ VALUES (  '39-000-0000-JEDD-064',        -- Tax_Type - varchar(50)
     ),
 	(  '39-000-0000-JEDD-133',        -- Tax_Type - varchar(50)
          'Milford JEDD VII',        -- Description - varchar(255)
-         @max_symmetry_id+1,         -- Symmetry_Id - bigint
+         @max_symmetry_id+2,         -- Symmetry_Id - bigint
          NULL,        -- Overhead_Type - varchar(10)
          NULL,        -- Overhead_Type_Cc - varchar(10)
          NULL,        -- Overhead_Type_Uf - varchar(10)
