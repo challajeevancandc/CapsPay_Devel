@@ -313,7 +313,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					// (int numberEmployees, Rate employerElectedPercentage, Money
 					// employerElectedAmt, Money ytdWH, Money wagesYTD, boolean autoAdjust, boolean
 					// isExempt)
-					ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+					ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, false);
 					ste.getWashingtonPFML();
 				} else if (locationStateCode.equals("54")) {
 					// West Virginia Municipal Occupation Fee
@@ -335,7 +335,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						
 					}
 				} else if (locationStateCode.equals("25")) { //to get Massachusetts PFLI Tax for Employee and Employer
-					ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+					ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, false);
 					ste.getMassachusettsPFML();
 				}
 			}
@@ -727,11 +727,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			nonResCertificate = true;
 		}
 		
-		ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+		ste.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, false);
 		ste.getWashingtonPFML();
 		
 		if (stateCode.equals("25")) {
-			ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, gtnData.getIsExemptLocal() == 1);
+			ste.setMassachusettsPFML(1000, 1000, new Rate(0), new Rate(0), Money.zero(), Money.zero(), false, false);
 			ste.getMassachusettsPFML();
 		}
 		
