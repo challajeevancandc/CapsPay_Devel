@@ -85,6 +85,7 @@ public class ClientDto implements Serializable {
 	private String payPeriodSOW;
 	private String payPeriodStartDate;
 	private Integer isAICPMember;
+	private Integer isOnboardedToStudioPlus;
 
 	public Integer getClientId() {
 		return clientId;
@@ -693,6 +694,14 @@ public class ClientDto implements Serializable {
 
 	public void setIsAICPMember(Integer isAICPMember) {
 		this.isAICPMember = isAICPMember;
+	}
+
+	public Integer getIsOnboardedToStudioPlus() {
+		return isOnboardedToStudioPlus;
+	}
+
+	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}
 
 	

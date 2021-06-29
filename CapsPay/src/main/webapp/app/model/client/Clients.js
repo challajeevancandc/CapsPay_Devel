@@ -240,5 +240,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isAICPMember',
 		type : 'int'
+	},{
+		name : 'isOnboardedToStudioPlus',
+		type : 'int'
 	}]
 });
