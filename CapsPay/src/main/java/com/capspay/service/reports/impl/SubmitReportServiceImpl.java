@@ -57,7 +57,6 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringEscapeUtils;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.exception.ExceptionUtils;
-import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -185,7 +184,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	ProjectDao projectDao;
 	
 	@Autowired
-	ScheduleErrorLogDao fmsErrorLogDao;
+	ScheduleErrorLogDao scheduleErrorLogDao;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 	private  static String crystalSchema;
@@ -3300,14 +3299,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return submitReportDao.fetchFileReferenceIdByCheckNumber(checkNumber, eorEmployeeId);
 	}
 	
+	
 	@Override
-	public void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob) {
+	public void saveErrorLogData(ScheduleErrorLog fmsErrorLog, String scheduleJob) {
 		Map<String, String> params = new HashMap<String, String>();
 		params.put("keyValue", fmsErrorLog.getKeyValue());
 		params.put("errorMessage", fmsErrorLog.getErrorMessage());
 		params.put("scheduleJobName", scheduleJob);
-		fmsErrorLogDao.saveFmsData(fmsErrorLog, params);
+		scheduleErrorLogDao.saveErrorLogData(fmsErrorLog, params);
 	}
+	 
 	
 	@Override
 	public int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit) {

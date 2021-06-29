@@ -30,7 +30,7 @@ public interface EorDao {
 
 	List<CheckstubFmsDto> fetchCheckstubEmpDetailsByCheck(String checkNumber);
 	
-	int fetchCheckstubIntervalDetails(String interval, String scheduleJob);
+	int fetchScheduleJobIntervalDetails(String interval, String scheduleJob);
 	
 	void updateW2PeriodLastWorkDate(EorDto eorDto);
 }

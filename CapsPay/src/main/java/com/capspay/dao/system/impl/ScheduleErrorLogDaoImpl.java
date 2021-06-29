@@ -34,12 +34,14 @@ public class ScheduleErrorLogDaoImpl implements ScheduleErrorLogDao {
 	@Autowired
 	private SqlSessionTemplate sessionTemplate;
 	
-	@Override
-	public void saveFmsData(ScheduleErrorLog fmsErrorLog, Map<String, String> params) {
-		System.out.println("Entry into saveFmsData ");
-		Integer inserted = sessionTemplate.insert("reportSqlMap.saveScheduleErrorLog", params);
-		
-	}
+	
+	  @Override 
+	  public void saveErrorLogData(ScheduleErrorLog fmsErrorLog, Map<String, String> params) { 
+	  logger.error("Entry into saveScheduleErrorLogData ");
+	  sessionTemplate.insert("reportSqlMap.saveScheduleErrorLog", params);
+	  
+	  }
+	 
 	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;

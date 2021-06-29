@@ -13,6 +13,6 @@ import com.capspay.model.system.ScheduleErrorLog;
  */
 public interface ScheduleErrorLogDao {
 
-	public void saveFmsData(ScheduleErrorLog fmsErrorLog, Map<String, String> params);
+	public void saveErrorLogData(ScheduleErrorLog scheduleErrorLog, Map<String, String> params);
 
 }

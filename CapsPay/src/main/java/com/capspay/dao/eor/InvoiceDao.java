@@ -80,5 +80,6 @@ public interface InvoiceDao {
 	public List<FundsReceiveDto> getInvoiceAmounts(List<Long> achInvoiceList);
 
 	public void updateFundsReceivedInvoices(List<Long> achMatchedInvoiceList);
-	
+
+	public List<FundsReceiveDto> getFundsReceiveInvoiceList(Date date, Long scheduleUser);	
 }

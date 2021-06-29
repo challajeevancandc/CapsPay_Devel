@@ -70,7 +70,7 @@ public interface SubmitReportService {
 
 	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
 
-	void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob);
+	void saveErrorLogData(ScheduleErrorLog scheduleErrorLog, String scheduleJob);
 
 	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception;
 
@@ -79,4 +79,5 @@ public interface SubmitReportService {
 	List<String> getFilesByInvoiceIds(List<PrintJobDto> printJobs);
 	
 	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception;
+
 }
