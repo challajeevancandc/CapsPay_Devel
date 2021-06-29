@@ -34,7 +34,7 @@ public class ScheduleCheckstubLogDaoImpl implements ScheduleCheckstubLogDao {
 	
 	@Override
 	public void saveFmsData(ScheduleCheckstubLog fmsErrorLog) {
-		System.out.println("Entry into saveFmsData ");
+		logger.info("Entry into saveFmsData ");
 		fmsErrorLog = entityManager.merge(fmsErrorLog);
 	}
 	

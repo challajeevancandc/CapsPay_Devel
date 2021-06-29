@@ -63,18 +63,22 @@ public class AutomateFundsReceivedInvoicesService {
 		try {
 			int isCheckIntervalEnabled = 0;
 			String scheduleStatus = environment.getProperty("AUTO_FUNDS_REC_INV_JOB");
+
+			String capsPayScheduler = environment.getProperty("CAPSPAY_SCHEDULER");
 			String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 			logger.info("Entry into Automate Funds Receive Invoices process  scheduleStatus : " + scheduleStatus);
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				String scheduleJob = ScheduleErrorLog.AUTO_FUNDS_REC_INV_SCHEDULE_JOB;
-				isCheckIntervalEnabled = eorDao.fetchCheckstubIntervalDetails(interval,scheduleJob);
+
+				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			}
 			if(isCheckIntervalEnabled == 1) {
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 				Date date = new Date();
 				logger.info("Started process for Automate Funds Receive Invoices " + format.format(date));
 				logger.info("Started Fetching Matched/UnMatched List from the Database " + format.format(date));
-				List<FundsReceiveDto> invoiceList = invoiceDao.getFundsReceiveInvoiceList(new Date());
+
+				List<FundsReceiveDto> invoiceList = invoiceDao.getFundsReceiveInvoiceList(new Date(),Long.valueOf(capsPayScheduler));
 				logger.info("Completed Fetching Matched/UnMatched List from the Database " + format.format(date));
 				List<FundsReceiveDto> matchedList = new ArrayList<FundsReceiveDto>();
 				List<FundsReceiveDto> unMatchedList = new ArrayList<FundsReceiveDto>();

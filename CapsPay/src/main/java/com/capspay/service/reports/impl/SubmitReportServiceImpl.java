@@ -185,9 +185,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	ProjectDao projectDao;
 	
 	@Autowired
-	ScheduleErrorLogDao fmsErrorLogDao;
-	
-	@Autowired
 	ScheduleErrorLogDao scheduleErrorLogDao;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
@@ -3303,14 +3300,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		return submitReportDao.fetchFileReferenceIdByCheckNumber(checkNumber, eorEmployeeId);
 	}
 	
+	
 	@Override
-	public void saveFmsData(ScheduleErrorLog fmsErrorLog, String scheduleJob) {
+	public void saveErrorLogData(ScheduleErrorLog fmsErrorLog, String scheduleJob) {
 		Map<String, String> params = new HashMap<String, String>();
 		params.put("keyValue", fmsErrorLog.getKeyValue());
 		params.put("errorMessage", fmsErrorLog.getErrorMessage());
 		params.put("scheduleJobName", scheduleJob);
-		fmsErrorLogDao.saveFmsData(fmsErrorLog, params);
+		scheduleErrorLogDao.saveErrorLogData(fmsErrorLog, params);
 	}
+	 
 	
 	@Override
 	public int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit) {

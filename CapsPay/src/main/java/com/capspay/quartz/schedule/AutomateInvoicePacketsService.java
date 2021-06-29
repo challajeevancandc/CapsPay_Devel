@@ -89,7 +89,7 @@ public class AutomateInvoicePacketsService {
 			String scheduleStatus = environment.getProperty("INVOICE_SCHEDULE_JOB");
 			if (scheduleStatus != null && scheduleStatus.equals("true")) {
 				
-				isCheckIntervalEnabled = eorDao.fetchCheckstubIntervalDetails(interval,scheduleJob);
+				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			} 
 			String environmentName = "";
 			if (isCheckIntervalEnabled == 0) {
@@ -140,7 +140,7 @@ public class AutomateInvoicePacketsService {
 						fmsErrorLog.setErrorMessage(e.getMessage());
 						fmsErrorLog.setDeleted(0);
 						fmsErrorLog.setUpdateDatetime(new Date());
-						submitReportService.saveFmsData(fmsErrorLog, scheduleJob);
+						submitReportService.saveErrorLogData(fmsErrorLog, scheduleJob);
 					}
 				}
 			}

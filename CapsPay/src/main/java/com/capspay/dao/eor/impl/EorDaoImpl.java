@@ -119,12 +119,12 @@ public class EorDaoImpl implements EorDao {
 	}
 
 	@Override
-	public int fetchCheckstubIntervalDetails(String interval,String scheduleJob) {
-		logger.info("EorDaoImpl -> fetchCheckstubIntervalDetails");
+	public int fetchScheduleJobIntervalDetails(String interval,String scheduleJob) {
+		logger.info("EorDaoImpl -> fetchScheduleJobIntervalDetails");
 		Map<String, Object> map = new HashMap<String, Object>();
 		map.put("interval", interval);
 		map.put("scheduleJob", scheduleJob);
-		Integer flag = sessionTemplate.selectOne("eorSqlMap.fetchCheckstubIntervalDetails", map);
+		Integer flag = sessionTemplate.selectOne("eorSqlMap.fetchScheduleJobIntervalDetails", map);
 		if(flag!=null && flag==1) {
 			return flag;
 		}else {
