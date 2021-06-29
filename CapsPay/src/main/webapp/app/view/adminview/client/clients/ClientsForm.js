@@ -381,30 +381,56 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				labelWidth : 140,
 				inputValue : 1,
 				uncheckedValue : 0,
-				width : '20%',
 				reference : 'isAllowSpecialCharacterTKValues',
 				name : 'isAllowSpecialCharacterTKValues'
 			},{
-				xtype : 'combo',
-				fieldLabel : 'Training Trust Limit Met',
-				labelWidth : 140,
-				selectOnFocus : true,
-				valueField : 'trainingTrustLimitMet',
-				multiSelect : true,
-				displayField : 'trainingTrustLimitMet',
-				queryMode : 'local',
-				bind : {
-					store : '{trainingTrustLimitMetList}'
+				xtype : 'container',
+				width : '100%',
+				maxWidth : 470,
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
 				},
-				name : 'trainingTrustLimitMet',
-				reference : 'trainingTrustLimitMetCmb',
-				maxWidth : 225,
-				listConfig : {
-					minWidth : 80,
-					getInnerTpl : function() {
-						return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {trainingTrustLimitMet} </div>';
+				defaults : {
+					labelWidth : 140,
+					width : '50%'
+				},
+				items : [{
+					xtype : 'combo',
+					fieldLabel : 'Training Trust Limit Met',
+					labelWidth : 140,
+					selectOnFocus : true,
+					valueField : 'trainingTrustLimitMet',
+					multiSelect : true,
+					displayField : 'trainingTrustLimitMet',
+					queryMode : 'local',
+					bind : {
+						store : '{trainingTrustLimitMetList}'
+					},
+					name : 'trainingTrustLimitMet',
+					reference : 'trainingTrustLimitMetCmb',
+					maxWidth : 225,
+					listConfig : {
+						minWidth : 80,
+						getInnerTpl : function() {
+							return '<div class="x-combo-list-item"><img src="' + Ext.BLANK_IMAGE_URL + '" class="chkCombo-default-icon chkCombo" /> {trainingTrustLimitMet} </div>';
+						}
 					}
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'Onboarded to Studio Plus',
+					inputValue : 1,
+					uncheckedValue : 0,
+					flex : 1,
+					margin : '0 0 0 20',
+					name : 'isOnboardedToStudioPlus',
+					reference : 'isOnboardedToStudioPlus',
+					listeners : {
+					click : 'onOnboardedToStudioPlusChecked'
 				}
+			}]
+				
 			},{
 
 				xtype : 'container',
@@ -437,7 +463,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					inputValue : 1,
 					uncheckedValue : 0,
 					flex : 1,
-					margin : '0 0 0 30',
+					margin : '0 0 0 20',
 					name : 'isAICPMember',
 					reference : 'isAICPMember',
 					listeners : {
