@@ -25,6 +25,7 @@ import javax.servlet.http.HttpSession;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.poi.util.IOUtils;
+import org.json.simple.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -65,6 +66,7 @@ import com.capspay.utils.PrintType;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.google.gson.annotations.JsonAdapter;
 
 @RestController
 public class GtnController  extends ErrorHandlingController {
@@ -638,6 +640,7 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	String uploadFile(Integer invoiceGroupId,Integer eorId,String type) throws Exception {
 		logger.info("InvoiceController -> uploadFile");
+		JSONObject jsonVo = new JSONObject();
 		if(invoiceGroupId == null) {
 			throw new Exception("Invalid request");
 		}	
@@ -660,10 +663,19 @@ public class GtnController  extends ErrorHandlingController {
 				preInvoiceAuditDtos.get(0).setType(UploadTypeEnum.valueOf(type));
 				preInvoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
 			}
+			
+			jsonVo.put("status", "Success");
+			jsonVo.put("msg", "Reports uploaded successfully");
+			
 		} catch (Exception e) {
-			throw new Exception("Error while uploading file");
+			jsonVo.put("status", "Error Uploading File");
+			jsonVo.put("msg", e.getMessage());
+			throw new Exception("Error while uploading file"+"\n"+e.getMessage());
 		}
-		return "{'success': true, 'msg': 'File uploaded successfully'}";
+		finally {
+			return jsonVo.toJSONString();
+		}
+		
 	}
 	
 	

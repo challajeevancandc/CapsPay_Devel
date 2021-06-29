@@ -31,7 +31,7 @@ public class StudioPlusOrganizationService {
 			//Call authentication API
 			String token   = fileDataVO.getStudioPlusToken();
 			
-			if(fileDataVO.getStudioPlusToken() == null) {
+			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 			}
 
@@ -67,19 +67,22 @@ public class StudioPlusOrganizationService {
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
 		Request request  = new Request();
 		Input input = new Input();
-		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
-		input.setClientId(clientId);
+		/* - Legacy fields -		
 		input.setProductionCompanyName(fileDataVO.getClientName());
-		input.setProductionCompanyMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId());
-		input.setProjectMlId(input.getProductionCompanyMlId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
-		input.setProjectName(fileDataVO.getProjectName());
-		/*Location location = new Location();
+		input.setProductionCompanyMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()); 
+		Location location = new Location();
 		location.setLocationId(input.getProjectMlId()+"|1");
 		location.setName("Edits");
 		Location locationA = new Location();
 		locationA.setLocationId(input.getProjectMlId()+"|2");
 		locationA.setName("Invoices");
-		input.setLocation(Arrays.asList(location, locationA));*/
+		input.setLocation(Arrays.asList(location, locationA));
+		*/
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setClientId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()); 
+		input.setProjectMlId(input.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
+		input.setProjectName(fileDataVO.getProjectName());
+		
 		request.setInput(input);
 		return request;
 	}

@@ -122,4 +122,7 @@ public class ApplicationConstants {
 	public static final String FMS_DUPLICATE_OR_ERROR="Two units with same name can not be created in same level";
 	public static final String CRYPTO_ALGORITHM_AES = "AES";
 	public static final String SFTP_HOST_KEY="StrictHostKeyChecking";
+	public static final String STUDIO_PLUS_INVOICE_TYPE_AUDIT = "Audit";
+	public static final String STUDIO_PLUS_INVOICE_TYPE_NORMAL = "Normal";
+		
 }
