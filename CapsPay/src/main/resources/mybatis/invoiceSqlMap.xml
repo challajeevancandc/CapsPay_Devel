@@ -309,7 +309,7 @@
 		     AND invoice_group_id=  #{invoiceGroupId}
 	</insert>
 	
-	<select id="getFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
-		EXEC CapsPay.usp_process_funds_receive #{currentDate},#{scheduleUser};
+	<select id="processFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
+		EXEC CapsPay.usp_process_funds_receive #{currentDate},#{userId};
 	</select>
 </mapper>

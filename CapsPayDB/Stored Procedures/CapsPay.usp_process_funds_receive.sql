@@ -1,5 +1,5 @@
 CREATE Procedure CapsPay.usp_process_funds_receive
-(@P_Date DATE,@P_ScheduleUser BIGINT)
+(@P_Date DATE,@P_User_Id BIGINT)
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -31,7 +31,7 @@ BEGIN
 			UPDATE ig
 			SET    is_ach_debit_approved = 1,
 			       ach_debit_approve_date = GETDATE(),
-				   ig.ACH_Debit_Approve_By = @P_ScheduleUser
+				   ig.ACH_Debit_Approve_By = @P_User_Id
 			From CapsPay.Pr_Invoice_Group ig
 			INNER JOIN #fundsReceiveInvoices fri on fri.invoiceGroupId=ig.Invoice_Group_Id
 			WHERE  fri.amtMatched=1
