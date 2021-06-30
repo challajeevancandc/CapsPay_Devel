@@ -1,10 +1,13 @@
 package com.capspay.service.eor.impl;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.io.FilenameUtils;
@@ -135,6 +138,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setType(preInvoiceAuditDto.getType());
 			fileDetailsVo.setStudioPlusRequest(true);
 			
+			
 			// Start of reports upload
 			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 				
@@ -230,6 +234,12 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser parser = new JSONParser();
+		Calendar cal = Calendar.getInstance();
+		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+		String weekEnding = null;
+		String day = null;
+		
+		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId()); //filedatavo do not have it ?
 			if(clientDetails != null && !clientDetails.isEmpty()) {
@@ -291,6 +301,19 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			if(obj.get("INVOICE_TYPE")!=null) {
 				map.put(obj.get("INVOICE_TYPE").toString(), 
 						preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE ? ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL : ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
+			}
+			if(obj.get("WEEK_ENDING")!=null) {
+				try {
+					cal.setTime(ft.parse(preInvoiceAuditDto.getPayDate()));
+				} catch (java.text.ParseException e) {
+					e.printStackTrace();
+				}
+				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK)  :  6 );
+				day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
+				weekEnding = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+"")+day; //Month starts from 0
+				
+				map.put(obj.get("WEEK_ENDING").toString(), weekEnding);
+				
 			}
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
