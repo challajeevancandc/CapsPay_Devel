@@ -154,10 +154,10 @@ public class CreateOrgServiceV2 {
 			return createOrgResponse.getId();
 		} else {
 			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
-			
+			LOGGER.error(responseVO.getError().getMessage());
 			if(responseVO != null && responseVO.getError() != null && responseVO.getError().getMessage() != null 
 					&& responseVO.getError().getMessage().contains(ApplicationConstants.FMS_DUPLICATE_OR_ERROR)) {
-				LOGGER.error(responseVO.getError().getMessage());
+				
 				//Updating Missing orgid on CapsPay
 				return this.updateMissingOrganizationInfoInCapsPay(externalId, isClient, token, displayName); // -1 implementation ?
 			}
