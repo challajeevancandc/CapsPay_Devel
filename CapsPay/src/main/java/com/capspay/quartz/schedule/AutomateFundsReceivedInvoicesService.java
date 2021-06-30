@@ -75,7 +75,7 @@ public class AutomateFundsReceivedInvoicesService {
 				Date date = new Date();
 				logger.info("Started process for Automate Funds Receive Invoices " + format.format(date));
 				logger.info("Started Fetching Matched/UnMatched List from the Database " + format.format(date));
-				List<FundsReceiveDto> invoiceList = invoiceDao.getFundsReceiveInvoiceList(new Date(),Long.valueOf(capsPayScheduler));
+				List<FundsReceiveDto> invoiceList = invoiceDao.processFundsReceiveInvoiceList(new Date(),Long.valueOf(capsPayScheduler));
 				logger.info("Completed Fetching Matched/UnMatched List from the Database " + format.format(date));
 				List<FundsReceiveDto> matchedList = new ArrayList<FundsReceiveDto>();
 				List<FundsReceiveDto> unMatchedList = new ArrayList<FundsReceiveDto>();

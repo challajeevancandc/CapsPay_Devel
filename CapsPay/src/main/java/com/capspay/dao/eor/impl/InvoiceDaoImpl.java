@@ -449,11 +449,11 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public List<FundsReceiveDto> getFundsReceiveInvoiceList(Date date, Long schedulerUser) {
+	public List<FundsReceiveDto> processFundsReceiveInvoiceList(Date date, Long schedulerUser) {
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("currentDate", date);
-		parameters.put("schedulerUser", schedulerUser);
-		return sessionTemplate.selectList("invoiceSqlMap.getFundsReceiveInvoiceList", parameters);
+		parameters.put("userId", schedulerUser);
+		return sessionTemplate.selectList("invoiceSqlMap.processFundsReceiveInvoiceList", parameters);
 	}
 	
 }
