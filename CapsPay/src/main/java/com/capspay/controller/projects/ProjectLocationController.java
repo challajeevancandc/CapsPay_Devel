@@ -74,10 +74,10 @@ public class ProjectLocationController extends ErrorHandlingController {
 
 	@RequestMapping(value = "/projectLocationController/getProjectLocationComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId) throws Exception {
+	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId, Integer isExternalUser) throws Exception {
 		logger.info("ProjectLocationController -> getProjectLocationComboList");
 		List<ProjectLocationComboDto> projectLocationComboList = new ArrayList<ProjectLocationComboDto>();
-		projectLocationComboList = this.projectLocationService.getProjectLocationComboList(projectId);
+		projectLocationComboList = this.projectLocationService.getProjectLocationComboList(projectId,isExternalUser);
 		return projectLocationComboList;
 	}
 	

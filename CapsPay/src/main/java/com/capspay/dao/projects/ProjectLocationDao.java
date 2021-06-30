@@ -19,7 +19,7 @@ public interface ProjectLocationDao {
 
 	Integer checkIsExistingZip(Integer projectId, String zip, Integer projectLocationId);
 
-	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId);
+	List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId, Integer isExternalUser);
 
 	List<ProjectLocationDto> getProjectWorkLocationComboList(Integer projectId, Integer isExternalUser);
 

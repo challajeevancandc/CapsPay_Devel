@@ -312,7 +312,8 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		// to load project location combo
 		if (projectCmb.getValue()) {
 			projectLocationStore.getProxy().setExtraParams({
-				'projectId' : projectCmb.getValue()
+				'projectId' : projectCmb.getValue(),
+				'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 :0
 			});
 			projectLocationStore.load();
 			projectLocationStore.load(function(records, operation, success) {
@@ -1266,6 +1267,9 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var me = this;
 		var maxDate = new Date();
 		var minDate = new Date();
+		me.currentForm = me.lookupReference('batchesForm');
+		var batchesForm1 = me.lookupReference('batchesForm1').getValues();
+		var batchLocation = batchesForm1.projectLocationId;
 		//var workStartDate = new Date(me.lookupReference('txtWorkStartDate').getValue());
 		var arrivalTime = me.lookupReference('txtArrivalTime').getRawValue();
 		var trailingZero = "0";
@@ -1287,7 +1291,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var txtArrivalDate = me.lookupReference('txtArrivalDate');
 		var payrollSourceCmb = me.lookupReference('payrollSourceCmb');
 		var txtArrivalTime = me.lookupReference('txtArrivalTime');
-		var timestamp = new Date(new Date());
+		var timestamp = new Date(new Date());	
 		if (!Helper.isClientUser()) {
 			if (txtDueDate.getRawValue().length < 10) {
 				Helper.showMessage('Error', 'You must enter a due date for the batch as MM/DD/YYYY', null, Ext.MessageBox.ERROR);
@@ -1332,6 +1336,13 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			if (Ext.isEmpty(payrollSourceCmb.getValue())) {
 				Helper.showMessage('Error', 'You must select a payroll source', null, Ext.MessageBox.ERROR);
 				payrollSourceCmb.focus();
+				return false;
+			}
+		}
+		else {
+			if (batchLocation == null || batchLocation == ""){
+				Helper.showMessage('Error', 'You must select a default work-location for the batch', null, Ext.MessageBox.ERROR);
+				locationCmbExternal.focus();
 				return false;
 			}
 		}
