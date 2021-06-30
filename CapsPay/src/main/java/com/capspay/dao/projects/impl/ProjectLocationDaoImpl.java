@@ -100,9 +100,12 @@ public class ProjectLocationDaoImpl implements ProjectLocationDao {
 	}
 	
 	@Override
-	public List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId) {
+	public List<ProjectLocationComboDto> getProjectLocationComboList(Integer projectId, Integer isExternalUser) {
 		logger.info("ProjectLocationDaoImpl -> getProjectLocationComboList");
-		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationComboList", projectId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("isExternalUser", isExternalUser);
+		return sessionTemplate.selectList("projectLocationSqlMap.getProjectLocationComboList", params);
 	}
 	
 	@Override

@@ -214,7 +214,7 @@
                 
 	</select>
 	
-	<select id="getProjectLocationComboList" parameterType="java.lang.Integer" resultType="com.capspay.dto.combo.ProjectLocationComboDto">
+	<select id="getProjectLocationComboList" parameterType="java.util.Map" resultType="com.capspay.dto.combo.ProjectLocationComboDto">
 		SELECT  t1.project_location_id AS projectLocationId,
 		        CONCAT(t2.loc_code, ' - ' ,t1.zip) AS locationCode,
 		        t2.loc_name AS locationName,
@@ -231,6 +231,7 @@
 		        INNER JOIN capspay.su_location t2 WITH (NOLOCK) ON t1.location_id = t2.location_id
 		WHERE   t1.is_deleted = 0
 		        AND t1.project_id = #{projectId}
+		        AND (#{isExternalUser} = 0 OR ISNULL(t2.Is_Hide_On_External,0)=0)
 		ORDER BY t2.loc_code,
 		        t2.loc_name;
 	</select>
