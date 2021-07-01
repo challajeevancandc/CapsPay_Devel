@@ -103,7 +103,7 @@
         value="#{T(org.quartz.CronTrigger).MISFIRE_INSTRUCTION_FIRE_ONCE_NOW}"/>
     </bean>
    
- <bean id="cronTriggerEvery4hours"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+   <bean id="cronTriggerEvery4hours"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="checkStubJobDetails" />
         <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
     </bean>
@@ -112,11 +112,10 @@
         <property name="jobDetail" ref="invoicePacketJobDetails" />
         <property name="cronExpression" value="0 0 0/1 1/1 * ? *" />
     </bean>
-    
-	<!-- Run the job every Week day 6:30 PM -->
+		<!-- Run the job every 1 hour -->
     <bean id="cronTriggerFundsReceived"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="fundsReceiveJobDetails" />
-        <property name="cronExpression" value="0 30 18 ? * MON-FRI *" />
+        <property name="cronExpression" value="0 0 0/1 1/1 * ? *" />
     </bean>
     <!-- Scheduler factory bean to glue together jobDetails and triggers to Configure Quartz Scheduler -->
     <bean  class="org.springframework.scheduling.quartz.SchedulerFactoryBean">
