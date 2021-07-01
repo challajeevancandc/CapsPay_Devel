@@ -167,9 +167,9 @@ public class VenueInterfaceUtilServiceImpl implements VenueInterfaceUtilService 
 				}
 			}
 		}
-		
+		int isExternalUser = 0;
 		//Project Location	
-		List<ProjectLocationComboDto> projectLocations = projectLocationDao.getProjectLocationComboList(job.getProjectRow().getProjectId(),0);
+		List<ProjectLocationComboDto> projectLocations = projectLocationDao.getProjectLocationComboList(job.getProjectRow().getProjectId(),isExternalUser);
 		// Create a map for duplicate states using state+zip as the key
 		Map<String, Map<String, ProjectLocationComboDto>> workLocations = new HashMap<String, Map<String, ProjectLocationComboDto>>();
 		for (ProjectLocationComboDto row : projectLocations) {
