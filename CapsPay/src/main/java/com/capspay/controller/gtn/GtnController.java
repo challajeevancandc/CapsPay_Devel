@@ -66,7 +66,6 @@ import com.capspay.utils.PrintType;
 import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.google.gson.annotations.JsonAdapter;
 
 @RestController
 public class GtnController  extends ErrorHandlingController {
