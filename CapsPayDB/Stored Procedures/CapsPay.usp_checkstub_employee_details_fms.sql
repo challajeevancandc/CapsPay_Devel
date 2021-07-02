@@ -1,4 +1,5 @@
 CREATE PROCEDURE CapsPay.usp_checkstub_employee_details_fms @P_Check_Number BIGINT, @P_SSN VARCHAR(20), @P_Start_Date DATE, @P_End_Date DATE--, @P_Report_Id TINYINT --1 - Caps Pay, 2 - FMS
+WITH RECOMPILE  
 AS
   BEGIN
       SET NOCOUNT ON;
