@@ -90,6 +90,28 @@ public class ClientFees implements Serializable {
 	
 	@Column(name = "Rebate_Rate", precision = 16, scale = 4)
 	private BigDecimal rebateRate;
+	
+	@Column(name = "Is_Tech_Fee")
+	private int isTechFee;
+	
+	@Column(name = "Tech_Fee_Rate", precision = 16, scale = 4)
+	private BigDecimal techFeeRate;
+
+	public int getIsTechFee() {
+		return isTechFee;
+	}
+
+	public void setIsTechFee(int isTechFee) {
+		this.isTechFee = isTechFee;
+	}
+
+	public BigDecimal getTechFeeRate() {
+		return techFeeRate;
+	}
+
+	public void setTechFeeRate(BigDecimal techFeeRate) {
+		this.techFeeRate = techFeeRate;
+	}
 
 	public Integer getClientFeeId() {
 		return clientFeeId;
