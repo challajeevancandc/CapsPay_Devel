@@ -97,5 +97,11 @@ Ext.define('CapsPay.model.client.ClientFee', {
 	}, {
 		name : 'rebateRate',
 		type : 'float'
+	},{
+		name : 'isTechFee',
+		type : 'int'
+	},{
+		name : 'techFeeRate',
+		type : 'float'
 	}]
 });

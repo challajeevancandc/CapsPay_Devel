@@ -118,6 +118,32 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				decimalPrecision : 4,
 				maxValue : 9999999,
 				maxLength : 16
+			},  {
+				xtype : 'checkbox',
+				fieldLabel : 'Tech Fee',
+				width : '90%',
+				checked : false,
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isTechFee',
+				reference : 'defaultCheckBoxField'},
+				{
+				xtype : 'numberfield',
+				fieldLabel : 'Tech Fee Rate',
+				width : '90%',
+				maxWidth : 250,
+				name : 'techFeeRate',
+				reference : 'txtTechFeeRate',
+				value : '',
+				hideTrigger : true,
+				keyNavEnabled : false,
+				mouseWheelEnabled : false,
+				allowNegative : false,
+				allowDecimals : true,
+				decimalSeparator : '.',
+				decimalPrecision : 4,
+				maxValue : 9999999,
+				maxLength : 16
 			}]
 		}, {
 			columnWidth : 0.5,

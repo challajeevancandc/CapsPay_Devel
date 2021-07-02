@@ -60,6 +60,18 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFee', {
 			minWidth : 300,
 			hidden : true,
 			dataIndex : 'isDefault'
+		},{
+			text : 'Is Tech Fee',
+			minWidth : 50,
+			hidden : true,
+			dataIndex : 'isTechFee'
+		}, {
+			text : 'Tech Fee Rate',
+			minWidth : 100,
+			flex : 1,
+			hidden : true,
+			dataIndex : 'techFeeRate',
+			renderer : Ext.util.Format.numberRenderer('0.000000')
 		}, {
 			text : 'Create Datetime',
 			minWidth : 100,
