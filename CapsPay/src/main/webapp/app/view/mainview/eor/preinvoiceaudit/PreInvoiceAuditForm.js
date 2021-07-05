@@ -42,7 +42,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		xtype : 'displayfield',
 		fieldLabel : 'Approved UserId',
 		width : '100%',
-		maxWidth : 200,
+		maxWidth : 220,
 		reference : 'approvedUserId',
 		hidden : true
 	},{
