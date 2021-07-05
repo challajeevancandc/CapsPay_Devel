@@ -69,6 +69,9 @@ public class AutomateFundsReceivedInvoicesService {
 			if(scheduleStatus != null && scheduleStatus.equals("true")) {
 				String scheduleJob = ScheduleErrorLog.AUTO_FUNDS_REC_INV_SCHEDULE_JOB;
 				isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+				if (isCheckIntervalEnabled == 0) {
+					logger.info("Auto Funds Receive Job Schedule is not enabled for the Interval : " + interval);
+				}
 			}
 			if(isCheckIntervalEnabled == 1) {
 				SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
@@ -102,11 +105,13 @@ public class AutomateFundsReceivedInvoicesService {
 					int rowCount = 0;
 					Row header = sheet.createRow(0);
 					header.createCell(0).setCellValue("InvoiceNumber");
-					header.createCell(1).setCellValue("Amount");
+					header.createCell(1).setCellValue("AR uploaded InvoiceAmount");
+					header.createCell(2).setCellValue("InvoiceAmount in CapsPay");
 					for (FundsReceiveDto rowData : unMatchedList) {
 						Row dataRow = sheet.createRow(++rowCount);
 						dataRow.createCell(0).setCellValue(rowData.getInvoiceNum());
 						dataRow.createCell(1).setCellValue(rowData.getAmount().doubleValue());
+						dataRow.createCell(2).setCellValue(rowData.getInvoiceAmount().doubleValue());
 					}
 					FileOutputStream out = new FileOutputStream(
 							new File(environment.getProperty("FILESERVER_OUTPATH")+"/"+filename));
@@ -161,11 +166,11 @@ public class AutomateFundsReceivedInvoicesService {
 		Date date = new Date();
 		StringBuilder message = new StringBuilder();
 		message.append("Hi,\n\n"
-				).append("Please Find the Unprocessed invoice List as of "+format.format(date)+"\n\n");
+				).append("Please find attached unprocessed invoice list as of "+format.format(date)+".\n\n");
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String environmentName = resource.getString("serverEnvironment");
 		if(environmentName != null && (!"PROD".equals(environmentName))){
-			subject = "Auto Funds Receive: Unprocessed Invoices  in "+environmentName;
+			subject = "Auto Funds Receive: Unprocessed Invoices in "+environmentName;
 			toAddresses = environment.getProperty("NON_PROD_EMAILS");
 		}
 		else {
