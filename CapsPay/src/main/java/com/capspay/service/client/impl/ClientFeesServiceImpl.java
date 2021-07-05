@@ -60,6 +60,9 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			} else {
 				clientFees.setUpdateCount(clientFeesDto.getUpdateCount() + 1);
 			}
+			if(clientFees.getIsTechFee()==0) {
+				clientFees.setTechFeeRate(null);
+			}
 			//Save/Update
 			if (clientFees.getNotBeforePayDate() == null || clientFees.getNotBeforePayDate().toString().equals(ApplicationConstants.EMPTY_STRING)) {
 				clientFees.setNotBeforePayDate("1900-01-01");

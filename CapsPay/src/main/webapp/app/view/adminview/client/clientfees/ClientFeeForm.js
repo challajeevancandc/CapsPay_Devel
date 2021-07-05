@@ -126,7 +126,11 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isTechFee',
-				reference : 'defaultCheckBoxField'},
+				reference : 'techFeeFlag',
+				listeners : {
+						click : 'onTechFeeFlagChecked'
+					}
+},
 				{
 				xtype : 'numberfield',
 				fieldLabel : 'Tech Fee Rate',
@@ -143,8 +147,10 @@ Ext.define('CapsPay.view.adminview.client.clientfees.ClientFeeForm', {
 				decimalSeparator : '.',
 				decimalPrecision : 4,
 				maxValue : 9999999,
-				maxLength : 16
-			}]
+				maxLength : 16,
+				bind:{
+				disabled : '{!techFeeFlag.checked}'
+			}}]
 		}, {
 			columnWidth : 0.5,
 			maxWidth : 550,
