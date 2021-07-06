@@ -36,7 +36,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Fee]
 [Limit] [decimal] (16, 2) NULL,
 [Am_Customer_Num] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Rebate_Rate] [decimal] (16, 4) NULL,
-[Is_Tech_Fee] [bit] NULL,
+[Is_Tech_Fee] [bit] NOT NULL CONSTRAINT [DF_Cl_Client_Fee_Is_Tech_Fee] DEFAULT ((0)),
 [Tech_Fee_Rate] [decimal] (16,4) NULL
 ) ON [PRIMARY]
 GO
