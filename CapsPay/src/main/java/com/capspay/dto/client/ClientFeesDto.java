@@ -46,22 +46,6 @@ public class ClientFeesDto implements Serializable {
 		return clientFeeId;
 	}
 
-	public int getIsTechFee() {
-		return isTechFee;
-	}
-
-	public void setIsTechFee(int isClientFee) {
-		this.isTechFee = isClientFee;
-	}
-
-	public BigDecimal getTechFeeRate() {
-		return techFeeRate;
-	}
-
-	public void setClientFeeRate(BigDecimal clientFeeRate) {
-		this.techFeeRate = clientFeeRate;
-	}
-
 	public void setClientFeeId(Integer clientFeeId) {
 		this.clientFeeId = clientFeeId;
 	}
@@ -280,6 +264,22 @@ public class ClientFeesDto implements Serializable {
 
 	public void setRebateRate(BigDecimal rebateRate) {
 		this.rebateRate = rebateRate;
+	}
+
+	public int getIsTechFee() {
+		return isTechFee;
+	}
+
+	public void setIsTechFee(int isTechFee) {
+		this.isTechFee = isTechFee;
+	}
+
+	public BigDecimal getTechFeeRate() {
+		return techFeeRate;
+	}
+
+	public void setTechFeeRate(BigDecimal techFeeRate) {
+		this.techFeeRate = techFeeRate;
 	}
 
 }
