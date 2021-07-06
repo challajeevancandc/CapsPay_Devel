@@ -3394,12 +3394,4 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		fis.close();
 	}
 
-	@Override
-	public void saveErrorLogData(ScheduleErrorLog autoFundsErrorLog, String autoFundsRecInvScheduleJob) {
-		Map<String, String> params = new HashMap<String, String>();
-		params.put("keyValue", autoFundsErrorLog.getKeyValue());
-		params.put("errorMessage", autoFundsErrorLog.getErrorMessage());
-		params.put("scheduleJobName", autoFundsRecInvScheduleJob);
-		scheduleErrorLogDao.saveErrorLogData(autoFundsErrorLog, params);
-	}
 }
