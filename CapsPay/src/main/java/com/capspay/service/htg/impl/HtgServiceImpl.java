@@ -1724,7 +1724,7 @@ public class HtgServiceImpl implements HtgService
 								else {
 									temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 								}
-								if (!tch.getTimecardType().equals("1DSAG")) {
+								if (!tch.getTimecardType().equals("1DSAG")) {    
 									hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
 								} 
 							} else if (!tch.getTimecardType().equals("1DSAG")) { 
@@ -1734,6 +1734,12 @@ public class HtgServiceImpl implements HtgService
 							tch.setIsSucces(1);
 							tch.getMessageList().add(new MessageDto(0, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
 						}
+					}
+					
+					if(tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
+							&& tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) <= 0) {
+						
+						hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut()));
 					}
 					
 				} 
@@ -1844,12 +1850,18 @@ public class HtgServiceImpl implements HtgService
 							else {
 								temp = tcd.getNdbTimeIn().subtract(tcd.getTimeIn());
 							}
-							if (!tch.getTimecardType().equals("1DSAG")) {
+							if (!tch.getTimecardType().equals("1DSAG")) { 
 								hoursSincePriorMeal = hoursSincePriorMeal.subtract(temp);
-							} 
+							}
 						} 
 						else if (!tch.getTimecardType().equals("1DSAG")) { 
 							hoursSincePriorMeal = BigDecimal.ZERO; 
+						}
+						
+						if(tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
+								&& tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) <= 0) {
+							
+							hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut()));
 						}
 					} 
 				} else  {
@@ -2572,13 +2584,7 @@ public class HtgServiceImpl implements HtgService
 				punchData.setIsGuaranteedWork(1);
 				punchData.setStartTime(tempIn);
 				punchData.setEndTime(tcd.getMeal1TimeOut());
-				if (tch.getTimecardType() != null && "1DSAG".equalsIgnoreCase(tch.getTimecardType())
-						&& tcd.getIsNdb() == 1 && tcd.getNdbTimeIn() != null
-						&& tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0) {
-					punchData.setPunchTime(tcd.getMeal1TimeOut().subtract(tcd.getNdbTimeIn()));
-				} else {
-					punchData.setPunchTime(tcd.getMeal1TimeOut().subtract(tempIn));
-				}
+				punchData.setPunchTime(tcd.getMeal1TimeOut().subtract(tempIn));
 				punchData.setPunchType(punchType);
 				
 				runningTotalTime = runningTotalTime.add(punchData.getPunchTime());
