@@ -1714,7 +1714,8 @@ public class HtgServiceImpl implements HtgService
 						
 						if (tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0
 								|| mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0
-								|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
+								|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0
+								|| tcd.getNdbTimeOut().subtract(tcd.getNdbTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
 							
 							if (tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0) {
 								//When NDB "In Time" specified, then reduce time
@@ -1730,17 +1731,20 @@ public class HtgServiceImpl implements HtgService
 							} else if (!tch.getTimecardType().equals("1DSAG")) { 
 								hoursSincePriorMeal = BigDecimal.ZERO; 
 							}
+							if(tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
+									&& tcd.getNdbTimeOut().subtract(tcd.getNdbTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) <= 0
+									&& tcd.getNdbTimeIn().compareTo(tcd.getMeal1TimeOut()) < 0) {
+								
+								hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut()));
+							}
 						} else {
 							tch.setIsSucces(1);
 							tch.getMessageList().add(new MessageDto(0, "NDB does not occur within permitted interval (" + mpRule.getNdbCutoffInterval() + ") and has been ignored on " + sdfShort.format(gDate)));
 						}
+						
 					}
 					
-					if(tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
-							&& tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) <= 0) {
-						
-						hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut()));
-					}
+					
 					
 				} 
 				
@@ -1839,7 +1843,8 @@ public class HtgServiceImpl implements HtgService
 				//If Non-Deductible Breakfast entered, adjust hours 
 				if (tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) == 0
 						|| mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0
-						|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0) {
+						|| tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0
+						|| tcd.getNdbTimeOut().subtract(tcd.getNdbTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) <= 0) {
 					
 					if (tcd.getIsNdb() == 1) {
 						//When NDB "In Time" specified, then reduce time
@@ -1859,7 +1864,8 @@ public class HtgServiceImpl implements HtgService
 						}
 						
 						if(tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
-								&& tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) <= 0) {
+								&& tcd.getNdbTimeOut().subtract(tcd.getNdbTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) <= 0
+								&& tcd.getNdbTimeIn().compareTo(tcd.getTimeIn()) > 0) {
 							
 							hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getNdbTimeOut()));
 						}
