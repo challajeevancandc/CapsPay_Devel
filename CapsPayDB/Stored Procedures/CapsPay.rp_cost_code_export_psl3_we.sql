@@ -3,18 +3,43 @@ GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_psl3_we] @P_Invoice_Number_From VARCHAR(50),
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_psl3_we] 
+(
+													  @P_Invoice_Number_From VARCHAR(50),
                                                       @P_Invoice_Number_To   VARCHAR(50),
                                                       @P_Rpt_Format          VARCHAR(50),
                                                       @P_User_Id             BIGINT,
                                                       @P_Eor_Id              BIGINT
-AS
+)
+ AS
     SPROC:
 
-  BEGIN
+BEGIN
       DECLARE @Swgv_Field_Delimiter VARCHAR(8000)
       DECLARE @Swgv_Rcount VARCHAR(8000)
 	  DECLARE @P_Field_Delimiter VARCHAR(8000);
+	  
+/*
+
+DECLARE @RC int
+DECLARE @P_Invoice_Number_From varchar(50)=1000991578
+DECLARE @P_Invoice_Number_To varchar(50)=1000991578
+DECLARE @P_Rpt_Format varchar(50)='CSV'
+DECLARE @P_User_Id bigint=707
+DECLARE @P_Eor_Id bigint=1
+
+
+EXECUTE @RC = [CapsPay].[rp_cost_code_export_psl3_we] 
+   @P_Invoice_Number_From
+  ,@P_Invoice_Number_To
+  ,@P_Rpt_Format
+  ,@P_User_Id
+  ,@P_Eor_Id
+
+*/
+
+
+
 
 	  DECLARE
 		@Field_Delimiter               VARCHAR(256),
@@ -34,98 +59,8 @@ AS
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
 
-      CREATE TABLE #tresult
-        (
-           record_type                 VARCHAR(50),
-           invoice_number              VARCHAR(255),
-           work_date                   DATE,
-           tk1_val                     VARCHAR(20),
-           tk1_val_fringe              VARCHAR(20),
-           tk1                         VARCHAR(20),
-           employee_name               VARCHAR(100),
-           employee_number             VARCHAR(15),
-           transaction_amount          DECIMAL(18, 2),
-           check_date                  DATE,
-           week_ending_date            DATE,
-           check_date_thursday_of_week DATE,
-           cvouchno                    VARCHAR(10),
-           lcdigits                    VARCHAR(10),
-           segment1                    VARCHAR(10),
-           batch_description           VARCHAR(255),
-           pcaccount                   VARCHAR(20),
-           series                    VARCHAR(20),
-           location                  VARCHAR(20),
-           setcode                   VARCHAR(20),
-		   Insurance                 VARCHAR(20),
-		   ff1column                 VARCHAR(20),
-           ff2column                 VARCHAR(20),
-		   ff3column                 VARCHAR(20),
-		   ff4column                 VARCHAR(20),
-		   f1099					 VARCHAR(20)
-        )
-
-      CREATE TABLE #tresultfinal
-        (
-           invoice_number       VARCHAR(255),
-           employee_name        VARCHAR(100),
-           transaction_amount   DECIMAL(18, 2),
-           trans_amt_last_digit VARCHAR(1),
-           psl_amount           VARCHAR(20),
-           max_work_date        DATE,
-           week_ending_date     DATE,
-		   pcaccount            VARCHAR(20),
-		   series               VARCHAR(20),
-           location             VARCHAR(20),
-           setcode              VARCHAR(20),
-		   Insurance          VARCHAR(20),
-		   ff1column          VARCHAR(20),
-           ff2column          VARCHAR(20),
-		   ff3column          VARCHAR(20),
-		   ff4column          VARCHAR(20),
-		   f1099              VARCHAR(20),
-		   record_type		   VARCHAR(50)
-        )
-
-      CREATE TABLE #texport
-        (
-           rec_id       BIGINT IDENTITY NOT NULL,
-           record_order INT,
-           data_record  VARCHAR(1000),
-           PRIMARY KEY(rec_id)
-        )
-
-      -- We need this here because when running report, crystal does a database verify
-      -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @P_Eor_Id IS NULL
-        BEGIN
-            SELECT data_record
-            FROM   #texport
-            ORDER  BY
-              record_order,
-              rec_id
-
-            RETURN
-        END
-
-		/* output will be either CSV or tab delimited text */
-
-   IF UPPER(@P_Rpt_Format) IN ('ABC', 'CSV', 'ABD')
-	   BEGIN
-		  SET @P_Field_Delimiter = ',';
-		  SET @Str_Field_Delimiter_Fbeginend = '"';
-		  SET @Str_Field_Delimiter_Fterm = '",';
-		  SET @Str_Field_Delimiter_Rterm = '"';
-	   END
-   ELSE
-	   BEGIN
-		  SET @P_Field_Delimiter = CHAR(9)
-		  SET @Field_Delimiter = 'CHAR(9)';
-		  SET @Str_Field_Delimiter_Fbeginend = '';
-		  SET @Str_Field_Delimiter_Fterm = '';
-		  SET @Str_Field_Delimiter_Rterm = '';
-	   END
-
-
+      IF OBJECT_ID('tempdb..#tTrackingKeySet') IS NOT NULL
+        DROP TABLE #tTrackingKeySet
 
       CREATE TABLE #tworking
         (
@@ -245,6 +180,18 @@ AS
            idoverhead_type           BIGINT,
            overhead_type             VARCHAR(10),
            overhead_type_description VARCHAR(40),
+		   tk1_name                  VARCHAR(20),
+		   tk2_name                  VARCHAR(20),
+		   tk3_name                  VARCHAR(20),
+		   tk4_name                  VARCHAR(20),
+		   tk5_name                  VARCHAR(20),
+		   tk6_name                  VARCHAR(20),
+		   tk7_name                  VARCHAR(20),
+		   tk8_name                  VARCHAR(20),
+		   tk9_name                  VARCHAR(20),
+		   tk10_name                 VARCHAR(20),
+		   pay_type_description		 VARCHAR(50),
+		   is_separate_record        SMALLINT
            PRIMARY KEY(recid)
         )
 
@@ -260,6 +207,127 @@ AS
       CREATE INDEX Idx_tworking_idinvoicegroup
         ON #tworking (idinvoice_group)
 
+      CREATE TABLE #tresult
+        (
+           record_type                 VARCHAR(50),
+           invoice_number              VARCHAR(255),
+           work_date                   DATE,
+           tk1_val                     VARCHAR(20),
+           tk1_val_fringe              VARCHAR(20),
+           tk1                         VARCHAR(20),
+           employee_name               VARCHAR(100),
+           employee_number             VARCHAR(15),
+           transaction_amount          DECIMAL(18, 2),
+           check_date                  DATE,
+           week_ending_date            DATE,
+           check_date_thursday_of_week DATE,
+           cvouchno                    VARCHAR(10),
+           lcdigits                    VARCHAR(10),
+           segment1                    VARCHAR(10),
+           batch_description           VARCHAR(255),
+           pcaccount                   VARCHAR(20),
+           series                    VARCHAR(20),
+           location                  VARCHAR(20),
+           setcode                   VARCHAR(20),
+		   Insurance                 VARCHAR(20),
+		   ff1column                 VARCHAR(20),
+           ff2column                 VARCHAR(20),
+		   ff3column                 VARCHAR(20),
+		   ff4column                 VARCHAR(20),
+		   f1099					 VARCHAR(20),
+		   tk1_name                  VARCHAR(20),
+		   tk2_name                  VARCHAR(20),
+		   tk3_name                  VARCHAR(20),
+		   tk4_name                  VARCHAR(20),
+		   tk5_name                  VARCHAR(20),
+		   tk6_name                  VARCHAR(20),
+		   tk7_name                  VARCHAR(20),
+		   tk8_name                  VARCHAR(20),
+		   tk9_name                  VARCHAR(20),
+		   tk10_name                 VARCHAR(20),
+		   pay_type_description		 VARCHAR(50),
+           fringe_code               VARCHAR(100),
+           overhead_type             VARCHAR(10),
+           overhead_type_description VARCHAR(40),
+		   is_separate_record        SMALLINT
+        )
+
+      CREATE TABLE #tresultfinal
+        (
+           invoice_number       VARCHAR(255),
+           employee_name        VARCHAR(100),
+           transaction_amount   DECIMAL(18, 2),
+           trans_amt_last_digit VARCHAR(1),
+           psl_amount           VARCHAR(20),
+           max_work_date        DATE,
+           week_ending_date     DATE,
+		   pcaccount            VARCHAR(20),
+		   series               VARCHAR(20),
+           location             VARCHAR(20),
+           setcode              VARCHAR(20),
+		   Insurance          VARCHAR(20),
+		   ff1column          VARCHAR(20),
+           ff2column          VARCHAR(20),
+		   ff3column          VARCHAR(20),
+		   ff4column          VARCHAR(20),
+		   f1099              VARCHAR(20),
+		   record_type		   VARCHAR(50),
+		   tk1_name                  VARCHAR(20),
+		   tk2_name                  VARCHAR(20),
+		   tk3_name                  VARCHAR(20),
+		   tk4_name                  VARCHAR(20),
+		   tk5_name                  VARCHAR(20),
+		   tk6_name                  VARCHAR(20),
+		   tk7_name                  VARCHAR(20),
+		   tk8_name                  VARCHAR(20),
+		   tk9_name                  VARCHAR(20),
+		   tk10_name                 VARCHAR(20),
+		   pay_type_description		 VARCHAR(50),
+		   is_separate_record        SMALLINT
+        )
+
+      CREATE TABLE #texport
+        (
+           rec_id       BIGINT IDENTITY NOT NULL,
+           record_order INT,
+           data_record  VARCHAR(1000),
+           PRIMARY KEY(rec_id)
+        )
+
+      -- We need this here because when running report, crystal does a database verify
+      -- with all NULL parameters and it takes a long time if this code isn't here
+      IF @P_Eor_Id IS NULL
+        BEGIN
+            SELECT data_record
+            FROM   #texport
+            ORDER  BY
+              record_order,
+              rec_id
+
+            RETURN
+        END
+
+		/* output will be either CSV or tab delimited text */
+
+   IF UPPER(@P_Rpt_Format) IN ('ABC', 'CSV', 'ABD')
+	   BEGIN
+		  SET @P_Field_Delimiter = ',';
+		  SET @Str_Field_Delimiter_Fbeginend = '"';
+		  SET @Str_Field_Delimiter_Fterm = '",';
+		  SET @Str_Field_Delimiter_Rterm = '"';
+	   END
+   ELSE
+	   BEGIN
+		  SET @P_Field_Delimiter = CHAR(9)
+		  SET @Field_Delimiter = 'CHAR(9)';
+		  SET @Str_Field_Delimiter_Fbeginend = '';
+		  SET @Str_Field_Delimiter_Fterm = '';
+		  SET @Str_Field_Delimiter_Rterm = '';
+	   END
+
+
+
+
       EXECUTE [CapsPay].rp_stt_cost_code_export
         NULL,
         NULL,
@@ -274,9 +342,102 @@ AS
         @P_Eor_Id;
 
 
-	  UPDATE #tworking SET overhead_type = LEFT(ISNULL(overhead_type_description, SPACE(10)), 10) WHERE LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
-	  UPDATE #tworking SET overhead_type = 'EARNINGS' WHERE record_type = 'Earnings' AND  LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
-	  UPDATE #tworking SET overhead_type = LEFT(ISNULL(fringe_code, SPACE(4)), 10) WHERE record_type = 'Fringe' AND LEN(RTRIM(ISNULL(overhead_type, ''))) = 0;
+		UPDATE #tworking SET overhead_type = LEFT(ISNULL(overhead_type_description, SPACE(10)), 10) WHERE LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
+		UPDATE #tworking SET overhead_type = 'EARNINGS' WHERE record_type = 'Earnings' AND  LEN(RTRIM(ISNULL(overhead_type, ''))) = 0
+		UPDATE #tworking SET overhead_type = LEFT(ISNULL(fringe_code, SPACE(4)), 10) WHERE record_type = 'Fringe' AND LEN(RTRIM(ISNULL(overhead_type, ''))) = 0;
+		UPDATE t
+		SET t.pay_type_description = pt.Description
+		FROM #tworking t
+		JOIN capspay.Pr_Pay_Type pt
+		on t.idpay_type = pt.Pay_Type_Id
+		and t.idpay_type IS NOT NULL
+		and record_type = 'EARNINGS';
+		UPDATE #tworking SET is_separate_record = 0;
+		UPDATE #tworking SET is_separate_record = 1 WHERE pay_type_description like '%COVID%' or pay_type_description like '%meal%pen%';
+
+select ts.invoice_number, ts.client_id, ts.tracking_key_set_id, tk.Tk1_Name, tk.Tk2_Name, tk.Tk3_Name, tk.Tk4_Name, tk.Tk5_Name, tk.Tk6_Name, tk.Tk7_Name, tk.Tk8_Name, tk.Tk9_Name, tk.Tk10_Name
+INTO #tTrackingKeySet
+from
+(
+select invoice_number, client_id, coalesce(case when tksp = 0 then null else tksp end, tksc) as tracking_key_set_id
+from
+(
+	select DISTINCT k.invoice_number, cli.client_id as client_id, tk.Tracking_Key_Set_Id tksc, tk.Set_Name as set_name_c, tk2.Tracking_Key_Set_Id tksp, tk2.Set_Name as set_name_p
+	from #tworking k
+	JOIN capspay.cl_client cli
+	on  k.idclient = cli.client_id
+	and cli.is_deleted = 0
+	JOIN capspay.cl_project proj
+	on proj.project_id = k.idproject
+	AND proj.is_deleted = 0
+	left join capspay.Su_Tracking_Key_Set tk
+	on tk.Tracking_Key_Set_Id = COALESCE(cli.tracking_key_set_id, 0)
+	and cli.is_deleted = 0
+	and tk.is_deleted = 0
+	left join capspay.Su_Tracking_Key_Set tk2
+	on tk2.Tracking_Key_Set_Id = COALESCE(proj.tracking_key_set_id, 0)
+	and proj.is_deleted = 0
+	and tk2.is_deleted = 0
+) tks
+) ts
+join capspay.Su_Tracking_Key_Set tk on ts.tracking_key_set_id = tk.Tracking_Key_Set_Id
+
+
+
+
+
+	  update w
+	  set w.tk1_name = tks.Tk1_Name,
+	  w.tk2_name = tks.Tk2_Name,
+	  w.tk3_name = tks.Tk3_Name,
+	  w.tk4_name = tks.Tk4_Name,
+	  w.tk5_name = tks.Tk5_Name,
+	  w.tk6_name = tks.Tk6_Name,
+	  w.tk7_name = tks.Tk7_Name,
+	  w.tk8_name = tks.Tk8_Name,
+	  w.tk9_name = tks.Tk9_Name,
+	  w.tk10_name = tks.Tk10_Name
+	  from #tworking w
+	  join #tTrackingKeySet tks
+	  on w.idclient = tks.client_id
+
+
+/*
+select * from #tworking
+select * from #tresultfinal
+
+
+select  tks.*
+from
+capspay.Su_Tracking_Key_Set tks
+join
+(
+select invoice_number, client_id, coalesce(case when tksp = 0 then null else tksp end, tksc) as tracking_key_set_id
+from
+(
+	select DISTINCT k.invoice_number, cli.client_id as client_id, tk.Tracking_Key_Set_Id tksc, tk.Set_Name as set_name_c, tk2.Tracking_Key_Set_Id tksp, tk2.Set_Name as set_name_p
+	from #tworking k
+	JOIN capspay.cl_client cli
+	on  k.idclient = cli.client_id
+	and cli.is_deleted = 0
+	JOIN capspay.cl_project proj
+	on proj.project_id = k.idproject
+	AND proj.is_deleted = 0
+	left join capspay.Su_Tracking_Key_Set tk
+	on tk.Tracking_Key_Set_Id = COALESCE(cli.tracking_key_set_id, 0)
+	and cli.is_deleted = 0
+	and tk.is_deleted = 0
+	left join capspay.Su_Tracking_Key_Set tk2
+	on tk2.Tracking_Key_Set_Id = COALESCE(proj.tracking_key_set_id, 0)
+	and proj.is_deleted = 0
+	and tk2.is_deleted = 0
+) tracking_key_set
+) ts
+on tks.tracking_key_set_id = ts.tracking_key_set_id
+--	select * from capspay.su_tracking_key_set where tracking_key_set_id = 19
+
+*/
+
 
       INSERT INTO #tresult
                   (record_type,
@@ -304,7 +465,23 @@ AS
 				   ff2column,
 				   ff3column,
 				   ff4column,
-				   f1099)
+				   f1099,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 pay_type_description,
+				 fringe_code,
+			     overhead_type,
+                 overhead_type_description,
+				 is_separate_record
+				 )
       SELECT     record_type,
                  invoice_number,
                  work_date,
@@ -343,30 +520,212 @@ AS
                       '000'
                   END) AS segment1,
                  Pa_Batch.batch_description,
-                 LEFT((CASE
+                 CASE WHEN tk1_name = 'ACCOUNT' THEN                  LEFT((CASE
                          WHEN record_type = 'earnings' THEN
                            tk1_val
                          ELSE
                            tk1_val_fringe
-                       END), 14) AS pcaccount,
-                 tk2_val as series,
-                 tk3_val AS lcLocation,
-                 tk4_val AS setcode,
-				 tk5_val as insurance,
-				 tk6_val as ff1column,
-				 tk7_val as ff2column,
-				 tk8_val as ff3column,
-				 tk9_val as ff4column,
-				 tk10_val as f1099
+                       END), 14)
+					  WHEN tk2_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk2_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk3_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk3_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk4_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk4_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk5_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk5_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk6_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk6_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk7_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk7_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk8_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk8_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk9_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk9_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  WHEN tk10_name = 'ACCOUNT' THEN                  LEFT((CASE
+                         WHEN record_type = 'earnings' THEN
+                           tk10_val
+                         ELSE
+                           tk1_val_fringe
+                       END), 14)
+					  ELSE '' END AS pcaccount,
+                 CASE WHEN tk1_name = 'SERIES' THEN tk1_val
+					  WHEN tk2_name = 'SERIES' THEN tk2_val
+					  WHEN tk3_name = 'SERIES' THEN tk3_val
+					  WHEN tk4_name = 'SERIES' THEN tk4_val
+					  WHEN tk5_name = 'SERIES' THEN tk5_val
+					  WHEN tk6_name = 'SERIES' THEN tk6_val
+					  WHEN tk7_name = 'SERIES' THEN tk7_val
+					  WHEN tk8_name = 'SERIES' THEN tk8_val
+					  WHEN tk9_name = 'SERIES' THEN tk9_val
+					  WHEN tk10_name = 'SERIES' THEN tk10_val
+					  ELSE '' END AS series,
+                 CASE WHEN tk1_name = 'LOCATION' THEN tk1_val
+					  WHEN tk2_name = 'LOCATION' THEN tk2_val
+					  WHEN tk3_name = 'LOCATION' THEN tk3_val
+					  WHEN tk4_name = 'LOCATION' THEN tk4_val
+					  WHEN tk5_name = 'LOCATION' THEN tk5_val
+					  WHEN tk6_name = 'LOCATION' THEN tk6_val
+					  WHEN tk7_name = 'LOCATION' THEN tk7_val
+					  WHEN tk8_name = 'LOCATION' THEN tk8_val
+					  WHEN tk9_name = 'LOCATION' THEN tk9_val
+					  WHEN tk10_name = 'LOCATION' THEN tk10_val
+					  ELSE '' END AS lcLocation,
+                 CASE WHEN tk1_name = 'SET' THEN tk1_val
+					  WHEN tk2_name = 'SET' THEN tk2_val
+					  WHEN tk3_name = 'SET' THEN tk3_val
+					  WHEN tk4_name = 'SET' THEN tk4_val
+					  WHEN tk5_name = 'SET' THEN tk5_val
+					  WHEN tk6_name = 'SET' THEN tk6_val
+					  WHEN tk7_name = 'SET' THEN tk7_val
+					  WHEN tk8_name = 'SET' THEN tk8_val
+					  WHEN tk9_name = 'SET' THEN tk9_val
+					  WHEN tk10_name = 'SET' THEN tk10_val
+					  ELSE '' END AS setcode,
+                 CASE WHEN tk1_name = 'INSURANCE' THEN tk1_val
+				      WHEN tk2_name = 'INSURANCE' THEN tk2_val
+					  WHEN tk3_name = 'INSURANCE' THEN tk3_val
+					  WHEN tk4_name = 'INSURANCE' THEN tk4_val
+					  WHEN tk5_name = 'INSURANCE' THEN tk5_val
+					  WHEN tk6_name = 'INSURANCE' THEN tk6_val
+					  WHEN tk7_name = 'INSURANCE' THEN tk7_val
+					  WHEN tk8_name = 'INSURANCE' THEN tk8_val
+					  WHEN tk9_name = 'INSURANCE' THEN tk9_val
+					  WHEN tk10_name = 'INSURANCE' THEN tk10_val
+					  ELSE '' END AS insurance,
+                 CASE WHEN tk1_name = 'FF1' THEN tk1_val
+					  WHEN tk2_name = 'FF1' THEN tk2_val
+					  WHEN tk3_name = 'FF1' THEN tk3_val
+					  WHEN tk4_name = 'FF1' THEN tk4_val
+					  WHEN tk5_name = 'FF1' THEN tk5_val
+					  WHEN tk6_name = 'FF1' THEN tk6_val
+					  WHEN tk7_name = 'FF1' THEN tk7_val
+					  WHEN tk8_name = 'FF1' THEN tk8_val
+					  WHEN tk9_name = 'FF1' THEN tk9_val
+					  WHEN tk10_name = 'FF1' THEN tk10_val
+					  ELSE '' END AS ff1column,
+                 CASE WHEN tK1_name = 'FF2' THEN tk1_val
+					  WHEN tk2_name = 'FF2' THEN tk2_val
+					  WHEN tk3_name = 'FF2' THEN tk3_val
+					  WHEN tk4_name = 'FF2' THEN tk4_val
+					  WHEN tk5_name = 'FF2' THEN tk5_val
+					  WHEN tk6_name = 'FF2' THEN tk6_val
+					  WHEN tk7_name = 'FF2' THEN tk7_val
+					  WHEN tk8_name = 'FF2' THEN tk8_val
+					  WHEN tk9_name = 'FF2' THEN tk9_val
+					  WHEN tk10_name = 'FF2' THEN tk10_val
+					  ELSE '' END AS  ff2column,
+                 CASE WHEN tk1_name = 'FF3' THEN tk1_val
+					  WHEN tk2_name = 'FF3' THEN tk2_val
+					  WHEN tk3_name = 'FF3' THEN tk3_val
+					  WHEN tk4_name = 'FF3' THEN tk4_val
+					  WHEN tk5_name = 'FF3' THEN tk5_val
+					  WHEN tk6_name = 'FF3' THEN tk6_val
+					  WHEN tk7_name = 'FF3' THEN tk7_val
+					  WHEN tk8_name = 'FF3' THEN tk8_val
+					  WHEN tk9_name = 'FF3' THEN tk9_val
+					  WHEN tk10_name = 'FF3' THEN tk10_val
+					  ELSE '' END AS  ff3column,
+                 CASE WHEN tk1_name = 'FF4' THEN tk1_val
+					  WHEN tk2_name = 'FF4' THEN tk2_val
+					  WHEN tk3_name = 'FF4' THEN tk3_val
+					  WHEN tk4_name = 'FF4' THEN tk4_val
+					  WHEN tk5_name = 'FF4' THEN tk5_val
+					  WHEN tk6_name = 'FF4' THEN tk6_val
+					  WHEN tk7_name = 'FF4' THEN tk7_val
+					  WHEN tk8_name = 'FF4' THEN tk8_val
+					  WHEN tk9_name = 'FF4' THEN tk9_val
+					  WHEN tk10_name = 'FF4' THEN tk10_val
+					  ELSE '' END AS  ff4column,
+                 CASE WHEN tk1_name IN ('TAX', '1099') THEN tk1_val
+					  WHEN tk2_name IN ('TAX', '1099') THEN tk2_val
+					  WHEN tk3_name IN ('TAX', '1099') THEN tk3_val
+					  WHEN tk4_name IN ('TAX', '1099') THEN tk4_val
+					  WHEN tk5_name IN ('TAX', '1099') THEN tk5_val
+					  WHEN tk6_name IN ('TAX', '1099') THEN tk6_val
+					  WHEN tk7_name IN ('TAX', '1099') THEN tk7_val
+					  WHEN tk8_name IN ('TAX', '1099') THEN tk8_val
+					  WHEN tk9_name IN ('TAX', '1099') THEN tk9_val
+					  WHEN tk10_name IN ('TAX', '1099') THEN tk10_val
+					  ELSE '' END AS  f1099,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 pay_type_description,
+				 fringe_code,
+			     overhead_type,
+                 overhead_type_description,
+				 is_separate_record
       FROM       #tworking tWorking
-      INNER JOIN Pa_Batch ON Pa_Batch.batch_id = tWorking.idbatch
+      INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = tWorking.idbatch
                              AND Pa_Batch.is_deleted = 0
-      LEFT JOIN  Cl_Client ON Cl_Client.client_id = tWorking.idclient
+      LEFT JOIN  Capspay.Cl_Client ON Cl_Client.client_id = tWorking.idclient
                               AND Cl_Client.is_deleted = 0
-      LEFT JOIN  Eo_Eor_Employee ON Eo_Eor_Employee.eor_employee_id = tWorking.ideor_employee
+      LEFT JOIN  Capspay.Eo_Eor_Employee ON Eo_Eor_Employee.eor_employee_id = tWorking.ideor_employee
                                     AND Eo_Eor_Employee.is_deleted = 0
-      LEFT JOIN  Eo_Eor_Employee_Master ON Eo_Eor_Employee.eor_employee_master_id = Eo_Eor_Employee_Master.eor_employee_master_id
+      LEFT JOIN  Capspay.Eo_Eor_Employee_Master ON Eo_Eor_Employee.eor_employee_master_id = Eo_Eor_Employee_Master.eor_employee_master_id
                                            AND Eo_Eor_Employee_Master.is_deleted = 0;
+
+	  UPDATE r
+	  SET ff1column = '9'
+	  FROM #tresult r
+	  WHERE ISNULL(ff1column, '') = ''
+	  AND pay_type_description like '%meal%penal%';
+
+
+	  UPDATE r
+	  SET ff3column = 'C2'
+	  FROM #tresult r
+	  WHERE ISNULL(ff3column, '') = ''
+	  AND pay_type_description like '%COVID%';
+
+
+	  UPDATE r
+	  SET ff2column = 'NQ'
+	  FROM #tresult r
+	  WHERE ISNULL(overhead_type, '') = 'HAND'
+	  AND fringe_code not like '%pos%';
+	  
+-- select * from #tresult;
 
       INSERT INTO #tresultfinal
                   (invoice_number,
@@ -386,7 +745,18 @@ AS
 				   ff3column,
 				   ff4column,
 				   f1099,
-				   record_type)
+				   record_type,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record)
       SELECT invoice_number,
              employee_name,
              SUM(transaction_amount) AS transaction_amount,
@@ -404,7 +774,18 @@ AS
 			 ff3column,
 			 ff4column,
 			 f1099,
-			 record_type
+			 record_type,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record
       FROM   #tresult
       WHERE  isnull(record_type, '') = 'earnings'
       GROUP  BY
@@ -421,7 +802,18 @@ AS
         ff2column,
 		ff3column,
 		ff4column,
-		f1099
+		f1099,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record
 
       INSERT INTO #tresultfinal
                   (invoice_number,
@@ -440,7 +832,18 @@ AS
                    ff2column,
 				   ff3column,
 				   ff4column,
-				   record_type)
+				   record_type,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record)
       SELECT invoice_number,
              employee_name,
              SUM(transaction_amount) AS transaction_amount,
@@ -457,7 +860,18 @@ AS
 			 ff2column,
 			 ff3column,
 			 ff4column,
-			 record_type
+			 record_type,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record
       FROM   #tresult
       WHERE  isnull(record_type, '') <> 'earnings'
       GROUP  BY
@@ -474,10 +888,18 @@ AS
         ff2column,
 		ff3column,
 		ff4column,
-		f1099
-
-
-
+		f1099,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record
 
 /* clearing accounts */
 
@@ -499,7 +921,18 @@ AS
 				   ff3column,
 				   ff4column,
 				   f1099,
-				   record_type)
+				   record_type,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record)
       SELECT invoice_number,
              CONCAT('Clr', ' ', invoice_number, ' ', 'LABOR') as employee_name,
              -SUM(ISNULL(transaction_amount, 0)) AS transaction_amount,
@@ -517,7 +950,18 @@ AS
 			 ''  AS ff3column,
 			 '' AS ff4column,
 			 '' AS f1099,
-			 'CLR_LABOR' AS record_type
+			 'CLR_LABOR' AS record_type,
+				 MAX(tk1_name),
+				 MAX(tk2_name),
+				 MAX(tk3_name),
+				 MAX(tk4_name),
+				 MAX(tk5_name),
+				 MAX(tk6_name),
+				 MAX(tk7_name),
+				 MAX(tk8_name),
+				 MAX(tk9_name),
+				 MAX(tk10_name),
+				 1
       FROM   #tresult
       WHERE  isnull(record_type, '') = 'earnings'
       GROUP  BY
@@ -541,7 +985,18 @@ AS
 				   ff3column,
 				   ff4column,
 				   f1099,
-				   record_type)
+				   record_type,
+				 tk1_name,
+				 tk2_name,
+				 tk3_name,
+				 tk4_name,
+				 tk5_name,
+				 tk6_name,
+				 tk7_name,
+				 tk8_name,
+				 tk9_name,
+				 tk10_name,
+				 is_separate_record)
       SELECT invoice_number,
              CONCAT('Clr', ' ', invoice_number, ' ', 'FRINGE') as employee_name,
              -SUM(ISNULL(transaction_amount, 0)) AS transaction_amount,
@@ -559,7 +1014,18 @@ AS
 			 ''  AS ff3column,
 			 '' AS ff4column,
 			 '' AS f1099,
-			 'CLR_FRINGE' AS record_type
+			 'CLR_FRINGE' AS record_type,
+				 MAX(tk1_name),
+				 MAX(tk2_name),
+				 MAX(tk3_name),
+				 MAX(tk4_name),
+				 MAX(tk5_name),
+				 MAX(tk6_name),
+				 MAX(tk7_name),
+				 MAX(tk8_name),
+				 MAX(tk9_name),
+				 MAX(tk10_name),
+				 1
       FROM   #tresult
       WHERE  isnull(record_type, '') != 'earnings'
       GROUP  BY
@@ -651,7 +1117,6 @@ AS
         record_order,
         rec_id
 
-
       --Clearing temp table---
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
@@ -664,7 +1129,10 @@ AS
 
       IF OBJECT_ID('tempdb..#tWorking') IS NOT NULL
         DROP TABLE #tworking
+
+      IF OBJECT_ID('tempdb..#tTrackingKeySet') IS NOT NULL
+        DROP TABLE #tTrackingKeySet
   --Clearing end---
-  END
+END
 
 GO
