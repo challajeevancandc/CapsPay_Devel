@@ -102,9 +102,9 @@ public class AutomateFundsReceivedInvoicesService {
 				}
 				if(!unMatchedList.isEmpty()) {
 					logger.info("Started Generating file for unmatched invoice List data " + format.format(date));
-					String filename = "fundsReceiveUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xlsx" ;
+					String filename = "fundsReceivedUnmatchedList"+"_"+DateUtil.getCurrentDateByFormat("yyyy_MM_dd_hh_mm_ss")+".xlsx" ;
 					XSSFWorkbook workbook = new XSSFWorkbook();
-					XSSFSheet sheet = workbook.createSheet("fundsReceiveUnmatchedList");
+					XSSFSheet sheet = workbook.createSheet("fundsReceivedUnmatchedList");
 					int rowCount = 0;
 					Row header = sheet.createRow(0);
 					header.createCell(0).setCellValue("InvoiceNumber");
@@ -173,11 +173,11 @@ public class AutomateFundsReceivedInvoicesService {
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String environmentName = resource.getString("serverEnvironment");
 		if(environmentName != null && (!"PROD".equals(environmentName))){
-			subject = "Auto Funds Receive: Unprocessed Invoices in "+environmentName;
+			subject = "Auto Funds Received: Unprocessed Invoices in "+environmentName;
 			toAddresses = environment.getProperty("NON_PROD_EMAILS");
 		}
 		else {
-			subject = "Auto Funds Receive: Unprocessed Invoices ";
+			subject = "Auto Funds Received: Unprocessed Invoices ";
 			toAddresses = environment.getProperty("AUTO_FUNDS_REC_INV_EMAIL");
 		}
 
