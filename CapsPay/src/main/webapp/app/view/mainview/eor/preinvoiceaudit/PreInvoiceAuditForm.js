@@ -65,6 +65,17 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		name : 'checkPrintDate'
 	
 	},{
+				xtype : 'checkbox',
+				fieldLabel : 'Auto Mode',
+				width : '10%',
+				maxWidth: 150,
+				checked : true,
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isAutoMode',
+				reference : 'isAutoMode'
+			
+			},{
 		xtype : 'button',
 		text : 'Save Auto',
 		maxWidth : 100,

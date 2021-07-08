@@ -317,14 +317,15 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		}
 	}
 	
-	public int updateInvoiceGroup(String invoiceGroupIds, Date date, String approvalStatus, Integer userId) throws Exception {
+	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
 		logger.info("PreInvoiceAuditDaoImpl -> updateInvoiceGroup");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupIds", invoiceGroupIds);
-		params.put("date", date);
+		params.put("checkPrintDate", checkPrintDate);
 		params.put("approvalStatus",approvalStatus);
 		params.put("userId", userId);
-		return sessionTemplate.update("PreInvoiceAuditSqlMap.updateCheckPrintDate", params);
+		params.put("isAutoMode", isAutoMode);
+		return sessionTemplate.update("preInvoiceAuditSqlMap.updateCheckPrintDate", params);
 	}
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;

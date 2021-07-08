@@ -71,19 +71,17 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/preInvoiceAuditController/saveAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String addAutoSave(@RequestParam("checkPrintDate") String checkPrintDate, @RequestParam("approvalStatus") String approvalStatus,  @RequestParam("InvoiceGroups") String invoiceGroupIds, @RequestParam("userId") Integer userId) throws Exception {
+	String saveAutoFields(@RequestParam("checkPrintDate") String checkprintDate, @RequestParam("approvalStatus") String approvalStatus,  @RequestParam("invoiceGroups") String invoiceGroupIds, @RequestParam("userId") Integer userId, @RequestParam("isAutoMode") Boolean isAutoMode ) throws Exception {
 		logger.info("preInvoiceAuditController -> checkACHDebitConfirmForSelectedInvoices");
-		if (invoiceGroupIds == null) {
-			throw new Exception("Invoice id is required");
-		}
-		if (checkPrintDate == null && approvalStatus == null) {
-			throw new Exception("Check Print Date or approval Status is required");
+		
+		if (invoiceGroupIds == null && checkprintDate == null && approvalStatus == null) {
+			throw new Exception("Invoice group or Check Print Date or approval Status is required");
 		}
 
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Date date = formatter.parse(checkPrintDate);
-		this.validateDate(date);
-		preInvoiceAuditService.updateInvoiceGroup(invoiceGroupIds, date,approvalStatus, userId);
+		Date checkPrintDate = formatter.parse(checkprintDate);
+		this.validateDate(checkPrintDate);
+		preInvoiceAuditService.updateInvoiceGroup(invoiceGroupIds, checkPrintDate, approvalStatus, userId, isAutoMode);
 		return "Success";
 	}
 	private void validateDate(Date date) throws Exception {
