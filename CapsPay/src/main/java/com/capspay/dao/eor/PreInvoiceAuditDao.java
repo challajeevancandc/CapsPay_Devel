@@ -1,5 +1,6 @@
 package com.capspay.dao.eor;
 
+import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.common.NoteDto;
@@ -59,4 +60,6 @@ public interface PreInvoiceAuditDao {
 	List<PreInvoiceAuditDto> getInvoiceDataForReport(Long invoiceGroupId) throws Exception;
 	
 	Integer checkInvoiceGroupLocked(Long invoiceGroupId);
+	
+	public int updateInvoiceGroup(String invoiceGroupIds, Date date, String approvalStatus, Integer userId) throws Exception;
 }

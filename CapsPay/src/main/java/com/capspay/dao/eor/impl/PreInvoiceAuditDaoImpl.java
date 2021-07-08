@@ -2,6 +2,7 @@ package com.capspay.dao.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -316,6 +317,15 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		}
 	}
 	
+	public int updateInvoiceGroup(String invoiceGroupIds, Date date, String approvalStatus, Integer userId) throws Exception {
+		logger.info("PreInvoiceAuditDaoImpl -> updateInvoiceGroup");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupIds", invoiceGroupIds);
+		params.put("date", date);
+		params.put("approvalStatus",approvalStatus);
+		params.put("userId", userId);
+		return sessionTemplate.update("PreInvoiceAuditSqlMap.updateCheckPrintDate", params);
+	}
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
