@@ -142,6 +142,32 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 					reference : 'btnShowErrorWarnings',
 					handler : 'onShowErrorWarningsBtnClick'
 				},{
+	    xtype : 'combo',
+		selectOnFocus : true,
+		fieldLabel : 'Approval Status',
+		valueField : 'approvalStatus',
+		displayField : 'approvalStatusDescpription',
+		queryMode : 'local',
+		maxWidth : 250,
+		bind : {
+		store : '{approvalStatusComboList}'
+				},
+					reference : 'cmbApprovalStatus',
+					name : 'approvalStatus'
+	},{
+		xtype : 'datefield',
+		fieldLabel : 'Check Print Date',
+		allowBlank : false,
+		width : '25%',
+		maxWidth : 100,
+		maxLength : 10,
+		format : Helper.getDefaultDateFormat(),
+		minValue : new Date(),
+		value : new Date(),
+		reference : 'checkPrintDate',
+		name : 'checkPrintDate'
+	
+	},{
 					xtype : 'displayfield',
 					fieldLabel : 'Approved UserId',
 					reference : 'approvedUserId',

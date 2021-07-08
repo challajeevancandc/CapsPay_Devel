@@ -180,4 +180,14 @@
 				AND Status = 'Processed'
 		        AND Is_Deleted = 0;
 	</select>
+	<update id="updateCheckPrintDate" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET    check_print_date = #{date},
+		       approval_status=#{approvalStatus},
+		       Updated_By = #{userId}
+		WHERE  invoice_group_id IN (${invoiceGroupIds})
+		       AND is_deleted = 0 
+	
+	</update>
+	
 </mapper>

@@ -46,6 +46,20 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditModel', {
 				"statusName" : "Errored"
 			}]
 		},
+		approvalStatusComboList : {
+			fields : ['approvalStatus', 'approvalStatusDescpription'],
+			data : [{
+				"approvalStatus" : "Client-Approved",
+				"approvalStatusDescpription" : "Client Approved"
+			}, {
+				"approvalStatus" : "No-Approval-Required",
+				"approvalStatusDescpription" : "No Approval Required"
+			}, {
+				"approvalStatus" : "Invoice-Only",
+				"approvalStatusDescpription" : "Invoice Only"
+			}, 
+			]
+		},
 		batchTypesList : {
 			fields : ['batchType', 'batchTypeName'],
 			data : [{

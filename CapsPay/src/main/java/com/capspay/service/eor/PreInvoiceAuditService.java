@@ -1,5 +1,6 @@
 package com.capspay.service.eor;
 
+import java.util.Date;
 import java.util.List;
 
 import com.capspay.dto.common.NoteDto;
@@ -46,4 +47,5 @@ public interface PreInvoiceAuditService {
 
 	PreInvoiceAuditDto performRerunGtnProcessFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId,
 			Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception;
+	public void updateInvoiceGroup(String invoiceGroupIds , Date date,String approvalStatus, Integer userId)throws Exception;
 }

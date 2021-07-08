@@ -245,6 +245,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnExportReports').enable();
 			me.lookupReference('btnUploadCBEA').enable();
 			me.lookupReference('btnUploadPreInvoice').enable();	
+			me.lookupReference('btnSaveAuto').enable();
 		} else {
 			me.lookupReference('btnShowErrorWarnings').disable();
 			me.lookupReference('btnUpdateDueDate').disable();
@@ -263,7 +264,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('approvedDate').hide();
 			me.lookupReference('btnExportReports').disable();
 			me.lookupReference('btnUploadCBEA').disable();
-			me.lookupReference('btnUploadPreInvoice').disable();	
+			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnSaveAuto').disable()	
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
@@ -631,9 +633,55 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			});
 		}
 	},
+	
 	reloadGrid : function(grid, form) {
 		grid.getStore().load();
 	},
+onSaveAutoClick : function() {
+        var me = this;
+        var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+        var checkPrintDate = me.lookupReference('checkPrintDate').getValue();
+		var approvalStatus = me.lookupReference('approvalStatus').getValue();
+        if((checkPrintDate == null || checkPrintDate == "" )&& (approvalStatus == null || approvalStatus == "") ){
+            Ext.Msg.alert('Error', "please enter check print date");
+            return;
+        }
+        var preinvoiceGroupList = "";
+        for (var i = 0; i < selectedRecord.length; i++ ) {
+            if (preInvoiceGroupList.length > 1){
+                preInvoiceGroupList += ',';
+                }
+            preInvoiceGroupList += selectedRecord[i].get('invoiceGroupId');
+        }
+        Helper.showProgressWin('Saving...', 'Please wait...');
+        Ext.Ajax.setTimeout(6000000);
+        Ext.Ajax.request({
+            url : 'preinvoiceController/saveAutoFields',
+            headers : {
+                "Accept" : "application/json"
+            },
+            method : 'POST',
+            jsonData: true,
+            params: {
+                'checkPrintDate' : checkPrintDate,
+				'approvalStatus' : approvalStatus,
+                'preInvoiceGroupList' : preInvoiceGroupList,
+                'userId' : Helper.getLoginUserId()
+            },
+            success : function(response) {
+                //Ext.Msg.alert('Message', response.responseText);
+               // me.onRefreshBtnClick();
+                me.lookupReference('btnSaveAuto').disable();
+                Ext.MessageBox.hide();
+                view.destroy();
+            },
+            failure : function(response) {
+                if (response.responseText) {
+                    Ext.Msg.alert('Error', response.responseText);
+                }
+            }
+        });
+    },
 
 	onReRunInvoiceBtnClick : function(btn) {
 		var me = this;
