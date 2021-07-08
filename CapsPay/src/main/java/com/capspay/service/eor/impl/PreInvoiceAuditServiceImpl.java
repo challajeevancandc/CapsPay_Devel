@@ -159,8 +159,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			throw e;
 		}
 	}
-	public void updateInvoiceGroup(String invoiceGroupIds , Date date, String approvalStatus, Integer userId) throws Exception {
-		invoiceDao.updateInvoiceGroup(invoiceGroupIds, date, userId);
+	public void updateInvoiceGroup(String invoiceGroupIds , Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
+		preInvoiceAuditDao.updateInvoiceGroup(invoiceGroupIds, checkPrintDate,approvalStatus, userId, isAutoMode);
 	}
 	@Override
 	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception {

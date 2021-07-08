@@ -641,22 +641,23 @@ onSaveAutoClick : function() {
         var me = this;
         var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
         var checkPrintDate = me.lookupReference('checkPrintDate').getValue();
-		var approvalStatus = me.lookupReference('approvalStatus').getValue();
+		var approvalStatus = me.lookupReference('cmbApprovalStatus').getValue();
+		var isAutoMode = me.lookupReference('isAutoMode').getValue();
         if((checkPrintDate == null || checkPrintDate == "" )&& (approvalStatus == null || approvalStatus == "") ){
             Ext.Msg.alert('Error', "please enter check print date");
             return;
         }
-        var preinvoiceGroupList = "";
+        var invoiceGroups = "";
         for (var i = 0; i < selectedRecord.length; i++ ) {
-            if (preInvoiceGroupList.length > 1){
-                preInvoiceGroupList += ',';
+            if (invoiceGroups.length > 1){
+                invoiceGroups += ',';
                 }
-            preInvoiceGroupList += selectedRecord[i].get('invoiceGroupId');
+            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
         }
         Helper.showProgressWin('Saving...', 'Please wait...');
         Ext.Ajax.setTimeout(6000000);
         Ext.Ajax.request({
-            url : 'preinvoiceController/saveAutoFields',
+            url : 'preInvoiceAuditController/saveAutoFields',
             headers : {
                 "Accept" : "application/json"
             },
@@ -665,7 +666,8 @@ onSaveAutoClick : function() {
             params: {
                 'checkPrintDate' : checkPrintDate,
 				'approvalStatus' : approvalStatus,
-                'preInvoiceGroupList' : preInvoiceGroupList,
+                'invoiceGroups' : invoiceGroups,
+                'isAutoMode' : isAutoMode,
                 'userId' : Helper.getLoginUserId()
             },
             success : function(response) {

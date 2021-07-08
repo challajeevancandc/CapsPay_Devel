@@ -47,5 +47,6 @@ public interface PreInvoiceAuditService {
 
 	PreInvoiceAuditDto performRerunGtnProcessFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId,
 			Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception;
-	public void updateInvoiceGroup(String invoiceGroupIds , Date date,String approvalStatus, Integer userId)throws Exception;
-}
+	public void updateInvoiceGroup(String invoiceGroupIds , Date date,String approvalStatus, Integer userId, Boolean isAutoMode)throws Exception;
+
+	}
