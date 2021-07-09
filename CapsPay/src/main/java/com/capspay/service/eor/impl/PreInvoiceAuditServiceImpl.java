@@ -583,15 +583,18 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (auditDto.getStatus().equalsIgnoreCase(RUNNING)) {
 				result.setStatus(RUNNING);
 			} else {
-				gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 1);
+				String queueStatus = environment.getProperty("QUEUE_ENABLED");
+				if (queueStatus != null && queueStatus.equals("false")) {
+					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 1);
+				}
 				PreInvoiceAuditDto queueDto = new PreInvoiceAuditDto();
 				queueDto.setClientId(clientId);
 				queueDto.setUpdateUser(updateUser);
 				queueDto.setInvoiceGroupId(invoiceGroupId);
 				queueDto.setEorId(eorId);
 				queueDto.setPayDate(payDate);
-				String queueStatus = environment.getProperty("QUEUE_ENABLED");
 				if (queueStatus != null && queueStatus.equals("true")) {
+					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 1);
 					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.INVOICE.name());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
 					if (!status) {
