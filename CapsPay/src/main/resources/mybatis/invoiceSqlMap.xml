@@ -348,17 +348,6 @@
 		     where status != 'Errored'
 		     AND invoice_group_id=  #{invoiceGroupId}
 	</insert>
-	<update id="updateCheckPrintDate" parameterType="java.util.Map">
-		UPDATE CapsPay.Pr_Invoice_Group
-		SET    check_print_date = #{checkPrintDate},
-		       approval_status = #{approvalStatus},
-		       is_Auto_Mode = #{isAutoMode},
-		       Auto_Fields_Updated_On = GETDATE(),
-		       Auto_Fields_Updated_By = #{userId}
-		WHERE  invoice_group_id IN (${invoiceGroupIds})
-		       AND is_deleted = 0 
-	
-	</update>
 	
 	<select id="processFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
 		EXEC CapsPay.usp_process_funds_receive #{currentDate},#{userId};
