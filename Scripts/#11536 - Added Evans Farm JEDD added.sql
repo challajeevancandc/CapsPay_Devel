@@ -29,7 +29,7 @@ INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Updated_On,
                           Updated_By )
 VALUES (  '39-000-0000-JEDD-134',        -- Tax_Type - varchar(50)
-         'Evans Farm JEDD added',        -- Description - varchar(255)
+         'Evans Farm JEDD',        -- Description - varchar(255)
          @max_symmetry_id+1,         -- Symmetry_Id - bigint
          NULL,        -- Overhead_Type - varchar(10)
          NULL,        -- Overhead_Type_Cc - varchar(10)
