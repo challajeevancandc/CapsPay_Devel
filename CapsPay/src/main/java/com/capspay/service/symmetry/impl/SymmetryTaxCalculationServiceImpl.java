@@ -1885,9 +1885,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 				if (stateGrossDto.getStateCode().equals("39")) {
-					/*//To calculate Norton Barberton JEDZ Tax
+					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
-							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 							Money.zero(),
@@ -1901,10 +1901,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
-							Money.zero());*/
+							Money.zero());
 					//To calculate : Austin Center JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-064", 
-							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 							Money.zero(),
@@ -1921,7 +1921,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 					//To calculate Milford JEDD VII Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-133", 
-							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 							Money.zero(),
@@ -1938,6 +1938,25 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 					//To calculate Evans Farm JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-134", 
+							stateGrossDto.getStateGeoCode(),
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}
+				if (stateGrossDto.getStateCode().equals("21")) {
+					//To calculate Cumberland County - OLF
+					ste.setJurisdictionData("21-057-0000-OLF-000", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
@@ -2044,9 +2063,10 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 				if (stateGrossDto.getStateCode().equals("39")) {
-					/*//To calculate Norton Barberton JEDZ Tax
+					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
-							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 							Money.zero(),
@@ -2060,10 +2080,11 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
-							Money.zero());*/
+							Money.zero());
 					//To calculate : Austin Center JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-064", 
-							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 							Money.zero(),
@@ -2080,7 +2101,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 					//To calculate Milford JEDD VII Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-133", 
-							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 							Money.zero(),
@@ -2097,6 +2119,44 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 					//To calculate Evans Farm JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-134", 
+							//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							stateGrossDto.getStateGeoCode(),
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+					//To calculate Carrollton City Tax
+					ste.setJurisdictionData("39-000-1056769-CITY-000", 
+							//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+							"39-019-1056769",
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}
+				if (stateGrossDto.getStateCode().equals("21")) {
+					//To calculate Cumberland County - OLF
+					ste.setJurisdictionData("21-057-0000-OLF-000", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
