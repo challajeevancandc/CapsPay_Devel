@@ -47,6 +47,9 @@ public class PrintJobDto implements Serializable {
 	private String batchList;
 	private String invoiceList;
 	private String invoiceRptName;
+	private String checkPrintDate;
+	private int approvalStatus;
+	private int isAutoMode;
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -311,4 +314,29 @@ public class PrintJobDto implements Serializable {
 	public void setInvoiceRptName(String invoiceRptName) {
 		this.invoiceRptName = invoiceRptName;
 	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
+	}
+
+	public int getApprovalStatus() {
+		return approvalStatus;
+	}
+
+	public void setApprovalStatus(int approvalStatus) {
+		this.approvalStatus = approvalStatus;
+	}
+
+	public int getIsAutoMode() {
+		return isAutoMode;
+	}
+
+	public void setIsAutoMode(int isAutoMode) {
+		this.isAutoMode = isAutoMode;
+	}
+
 }
