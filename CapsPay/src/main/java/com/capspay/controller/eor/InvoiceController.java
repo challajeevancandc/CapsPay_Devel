@@ -233,20 +233,5 @@ public class InvoiceController extends ErrorHandlingController {
 		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
 		return invoiceGroupDto;
 	}
-	@RequestMapping(value = "/invoiceController/saveAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	String saveAutoFields(@RequestParam("checkPrintDate") String checkprintDate, @RequestParam("approvalStatus") String approvalStatus,  @RequestParam("invoiceGroups") String invoiceGroupIds, @RequestParam("userId") Integer userId, @RequestParam("isAutoMode") Boolean isAutoMode ) throws Exception {
-		logger.info("invoiceController -> checkACHDebitConfirmForSelectedInvoices");
-		
-		if (invoiceGroupIds == null && checkprintDate == null && approvalStatus == null) {
-			throw new Exception("Invoice group or Check Print Date or approval Status is required");
-		}
-
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Date checkPrintDate = formatter.parse(checkprintDate);
-		this.validateDate(checkPrintDate);
-		invoiceService.updateInvoiceGroupList(invoiceGroupIds, checkPrintDate, approvalStatus, userId, isAutoMode);
-		return "Success";
-	}
 	
 }
