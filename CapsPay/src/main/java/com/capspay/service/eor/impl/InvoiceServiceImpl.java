@@ -243,4 +243,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			throw e;
 		}
 	}
+	public void updateInvoiceGroupList(String invoiceGroupIds , Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
+	    invoiceDao.updateInvoiceGroupList(invoiceGroupIds, checkPrintDate,approvalStatus, userId, isAutoMode);
+	}
 }

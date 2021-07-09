@@ -168,6 +168,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		name : 'checkPrintDate'
 	
 	},{
+				xtype : 'checkbox',
+				fieldLabel : 'Auto Mode',
+				width : '8%',
+				maxWidth: 150,
+				checked : true,
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isAutoMode',
+				reference : 'isAutoMode'
+			
+			},{
+		xtype : 'button',
+		text : 'Save Auto',
+		maxWidth : 100,
+		maxLength : 10,
+		margin : '25 0 0 10',
+		disabled : true,
+		id : 'btnSaveAuto',
+		reference : 'btnInvSaveAuto',
+		handler : 'onSaveAutoClick'
+   },{
 					xtype : 'displayfield',
 					fieldLabel : 'Approved UserId',
 					reference : 'approvedUserId',
