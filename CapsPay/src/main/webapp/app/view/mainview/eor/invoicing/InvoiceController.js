@@ -608,7 +608,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('holdFromGLBtn').enable();
 			me.lookupReference('btnShowErrorWarnings').enable();
 			me.lookupReference('btnUploadInvoice').enable();
-			me.lookupReference('btnInvSaveAuto').enable();
 		} else {
 			me.lookupReference('btnUnFinalize').disable();
 			me.lookupReference('btnRegenerateReports').disable();
@@ -631,7 +630,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnAddDDEffectiveDate').disable();
 			me.lookupReference('achDebitBtnUnclick').disable();
 			me.lookupReference('btnUploadInvoice').disable();
-			me.lookupReference('btnInvSaveAuto').disable();
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
@@ -2130,54 +2128,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		};
 		me.uploadInvoice('gtnController/uploadFile', paramsObject);
 	},
-	onSaveAutoClick : function() {
-        var me = this;
-        var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
-        var checkPrintDate = me.lookupReference('checkPrintDate').getValue();
-		var approvalStatus = me.lookupReference('cmbApprovalStatus').getValue();
-		var isAutoMode = me.lookupReference('isAutoMode').getValue();
-        if((checkPrintDate == null || checkPrintDate == "" )&& (approvalStatus == null || approvalStatus == "") ){
-            Ext.Msg.alert('Error', "please enter check print date");
-            return;
-        }
-        var invoiceGroups = "";
-        for (var i = 0; i < selectedRecord.length; i++ ) {
-            if (invoiceGroups.length > 1){
-                invoiceGroups += ',';
-                }
-            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
-        }
-        Helper.showProgressWin('Saving...', 'Please wait...');
-        Ext.Ajax.setTimeout(6000000);
-        Ext.Ajax.request({
-            url : 'preInvoiceAuditController/saveAutoFields',
-            headers : {
-                "Accept" : "application/json"
-            },
-            method : 'POST',
-            jsonData: true,
-            params: {
-                'checkPrintDate' : checkPrintDate,
-				'approvalStatus' : approvalStatus,
-                'invoiceGroups' : invoiceGroups,
-                'isAutoMode' : isAutoMode,
-                'userId' : Helper.getLoginUserId()
-            },
-            success : function(response) {
-                //Ext.Msg.alert('Message', response.responseText);
-               // me.onRefreshBtnClick();
-                me.lookupReference('btnInvSaveAuto').disable();
-                Ext.MessageBox.hide();
-                view.destroy();
-            },
-            failure : function(response) {
-                if (response.responseText) {
-                    Ext.Msg.alert('Error', response.responseText);
-                }
-            }
-        });
-    },
-
 
 	uploadInvoice : function(serviceUrl, paramsObject) {
 		var me = this;

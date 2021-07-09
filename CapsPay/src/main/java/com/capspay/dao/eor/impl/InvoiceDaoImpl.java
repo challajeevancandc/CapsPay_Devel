@@ -447,16 +447,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	public void updateFundsReceivedInvoices(List<Long> achMatchedInvoiceList) {
 		sessionTemplate.update("invoiceSqlMap.updateFundsReceivedInvoices", achMatchedInvoiceList);
 	}
-	public int updateInvoiceGroupList(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
-		logger.info("invoiceDaoImpl -> updateInvoiceGroupList");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupIds", invoiceGroupIds);
-		params.put("checkPrintDate", checkPrintDate);
-		params.put("approvalStatus",approvalStatus);
-		params.put("userId", userId);
-		params.put("isAutoMode", isAutoMode);
-		return sessionTemplate.update("invoiceSqlMap.updateCheckPrintDate", params);
-	}
+
 	@Override
 	public List<FundsReceiveDto> processFundsReceiveInvoiceList(Date date, Long schedulerUser) {
 		Map<String, Object> parameters = new HashMap<String, Object>();

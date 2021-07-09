@@ -68,16 +68,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 				"statusName" : "Processed-cp(H)"
 			}]
 		},
-			approvalStatusComboList : {
+		approvalStatusComboList : {
 			fields : ['approvalStatus', 'approvalStatusDescpription'],
 			data : [{
-				"approvalStatus" : 1,
+				"approvalStatus" : "Client-Approved",
 				"approvalStatusDescpription" : "Client Approved"
 			}, {
-				"approvalStatus" : 2,
+				"approvalStatus" : "No-Approval-Required",
 				"approvalStatusDescpription" : "No Approval Required"
 			}, {
-				"approvalStatus" : 3,
+				"approvalStatus" : "Invoice-Only",
 				"approvalStatusDescpription" : "Invoice Only"
 			}, 
 			]

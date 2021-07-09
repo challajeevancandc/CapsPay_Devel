@@ -265,7 +265,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnExportReports').disable();
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
-			me.lookupReference('btnSaveAuto').disable();	
+			me.lookupReference('btnSaveAuto').disable()	
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
