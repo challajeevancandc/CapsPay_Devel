@@ -71,7 +71,7 @@ public interface SubmitReportService {
 
 	void saveErrorLogData(ScheduleErrorLog scheduleErrorLog, String scheduleJob);
 
-	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception;
+	void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser) throws Exception;
 	
 	int updateInvoiceReportName(PreInvoiceAuditDto preInvoiceAudit);
 
