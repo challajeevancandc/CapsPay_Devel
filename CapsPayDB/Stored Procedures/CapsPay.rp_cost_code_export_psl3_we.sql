@@ -191,7 +191,8 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_psl3_we]
 		   tk9_name                  VARCHAR(20),
 		   tk10_name                 VARCHAR(20),
 		   pay_type_description		 VARCHAR(50),
-		   is_separate_record        SMALLINT
+		   is_separate_record        SMALLINT,
+		   billing_rate              DECIMAL(20, 6),
            PRIMARY KEY(recid)
         )
 
@@ -249,6 +250,7 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_psl3_we]
            fringe_code               VARCHAR(100),
            overhead_type             VARCHAR(10),
            overhead_type_description VARCHAR(40),
+		   billing_rate              DECIMAL(20, 6),
 		   is_separate_record        SMALLINT
         )
 
@@ -354,6 +356,24 @@ EXECUTE @RC = [CapsPay].[rp_cost_code_export_psl3_we]
 		and record_type = 'EARNINGS';
 		UPDATE #tworking SET is_separate_record = 0;
 		UPDATE #tworking SET is_separate_record = 1 WHERE pay_type_description like '%COVID%' or pay_type_description like '%meal%pen%';
+		UPDATE t 
+		SET t.billing_rate = cf.rate
+		FROM #tworking t
+		JOIN 
+		(
+		SELECT cf.client_id, ft.fee_type_id, COALESCE(cf.Rate, ft.rate) rate
+		FROM capspay.Cf_Fee_Type ft
+		JOIN capspay.Cl_Client_Fee cf
+		on ft.Fee_Type_Id = cf.Fee_Type_Id
+		and ft.is_deleted = 0
+		and cf.is_deleted = 0
+		) cf
+		on t.idclient = cf.Client_Id
+		and t.idfee_type = cf.Fee_Type_Id;
+
+
+
+
 
 select ts.invoice_number, ts.client_id, ts.tracking_key_set_id, tk.Tk1_Name, tk.Tk2_Name, tk.Tk3_Name, tk.Tk4_Name, tk.Tk5_Name, tk.Tk6_Name, tk.Tk7_Name, tk.Tk8_Name, tk.Tk9_Name, tk.Tk10_Name
 INTO #tTrackingKeySet
@@ -480,6 +500,7 @@ on tks.tracking_key_set_id = ts.tracking_key_set_id
 				 fringe_code,
 			     overhead_type,
                  overhead_type_description,
+				 billing_rate,
 				 is_separate_record
 				 )
       SELECT     record_type,
@@ -694,6 +715,7 @@ on tks.tracking_key_set_id = ts.tracking_key_set_id
 				 fringe_code,
 			     overhead_type,
                  overhead_type_description,
+				 billing_rate,
 				 is_separate_record
       FROM       #tworking tWorking
       INNER JOIN Capspay.Pa_Batch ON Pa_Batch.batch_id = tWorking.idbatch
@@ -723,8 +745,10 @@ on tks.tracking_key_set_id = ts.tracking_key_set_id
 	  SET ff2column = 'NQ'
 	  FROM #tresult r
 	  WHERE ISNULL(overhead_type, '') = 'HAND'
-	  AND fringe_code not like '%pos%';
-	  
+	  AND fringe_code not like '%pos%'
+	  and r.billing_rate = 2.0;
+
+-- select * from #tworking;
 -- select * from #tresult;
 
       INSERT INTO #tresultfinal
