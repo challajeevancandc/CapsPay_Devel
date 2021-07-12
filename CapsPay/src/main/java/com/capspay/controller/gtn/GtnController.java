@@ -339,8 +339,7 @@ public class GtnController  extends ErrorHandlingController {
 			e.printStackTrace();
 			throw e;
 		}
-		return "success";
-	
+		return selectedId;
 	}
 	
 	

@@ -156,13 +156,11 @@ sendAjaxRequest : function(preInvoiceAuditList,selectedId) {
 		
 		success : function(response) {
 			try {
-//				var result = Ext.decode(response.responseText);
-				if (response.responseText == 'success') {
-					//As per the discussion with team and as part of message queue changes commented fetchInvoiceList 
 					if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
 						me.parentViewController.fetchInvoiceList();
+					}else{
+						me.parentViewController.updateInvoiceProcessStatus(response.responseText,0);
 					}
-				}
 			} catch (ex) {
 				// Hide the progress bar upon success of operation
 				Ext.MessageBox.hide();

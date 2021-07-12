@@ -1778,7 +1778,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('titleInfo').setText(textTitle.text);
 		}
 		if(invoiceListStore != null && invoiceListStore != undefined){
-			if (eorId > 0 && ((clienHeaderId != null && clienHeaderId > 0) || currentForm.isFromAllClients) && ((projectHeaderId != null && projectHeaderId > 0) || currentForm.isFromAllProjects)) {
+			if (eorId > 0) {
 				if(isFinalize != null && isFinalize != undefined  && isFinalize == 1){
 					invoiceListStore.getProxy().setExtraParams({
 						'eorId' : eorId,
