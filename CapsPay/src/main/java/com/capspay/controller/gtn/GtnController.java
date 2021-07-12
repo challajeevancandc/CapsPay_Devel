@@ -335,7 +335,7 @@ public class GtnController  extends ErrorHandlingController {
 			e.printStackTrace();
 			throw e;
 		}
-		return "success";
+		return selectedId;
 	}
 	
 	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
