@@ -1358,10 +1358,17 @@ AS
                    OVER(
                      PARTITION BY iif(oewd.client_sick_time_pool_id IS NOT NULL, oewd.client_sick_time_pool_id, oewd.client_id), oewd.eor_employee_id, oewd.work_state, oewd.city
                      ORDER BY oewd.work_end_date) AS rownum,
-                 oewd.*
+                 oewd.*,
+				 convert(date,null) as next_work_start_date
           INTO   #employee_work_days_final
           FROM   #employee_work_dys_fnl oewd
-
+		  ;with nextworkstartdate
+		  AS(Select *,
+				 LEAD(work_start_date)Over(Order by work_start_date) as next_work_start_date1
+		  From #employee_work_days_final)
+		  update empd set next_work_start_date=nxt.next_work_start_date1
+		  From #employee_work_days_final empd
+		  join nextworkstartdate nxt on nxt.rownum=empd.rownum;
           UPDATE Ed
           SET    ed.is_deleted = 1
           FROM   #employee_work_days_final ed
