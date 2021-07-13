@@ -151,6 +151,8 @@ public class ConsumerProcessService {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceCHK;
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
 		} 
 		return threadPoolExecutor;
 	}
