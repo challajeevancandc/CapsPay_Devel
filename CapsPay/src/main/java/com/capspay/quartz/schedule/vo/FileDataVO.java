@@ -68,6 +68,7 @@ public class FileDataVO {
 	private boolean isCostCodeUpload;
 	private String costCodeExportPath;
 	
+	
 	public String getFileName() {
 		return fileName;
 	}
@@ -399,4 +400,5 @@ public class FileDataVO {
 	public void setCostCodeExportPath(String costCodeExportPath) {
 		this.costCodeExportPath = costCodeExportPath;
 	}
+	
 }

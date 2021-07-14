@@ -59,6 +59,8 @@ import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.batch.TimecardService;
 
 import com.capspay.model.security.User;
+import com.capspay.quartz.schedule.vo.FMSDataVO;
+
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.quartz.schedule.vo.FileDataVO;
@@ -695,6 +697,8 @@ public class GtnController  extends ErrorHandlingController {
 	String uploadFile(Integer invoiceGroupId,Integer eorId,String type) throws Exception {
 		logger.info("InvoiceController -> uploadFile");
 		JSONObject jsonVo = new JSONObject();
+		Map<String, FMSDataVO> responseMap = null;
+		
 		if(invoiceGroupId == null) {
 			throw new Exception("Invalid request");
 		}	
@@ -715,10 +719,10 @@ public class GtnController  extends ErrorHandlingController {
 			}	 
 			if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 				preInvoiceAuditDtos.get(0).setType(UploadTypeEnum.valueOf(type));
-				preInvoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
+				responseMap = preInvoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
 			}
 			
-			jsonVo.put("status", "Success");
+			jsonVo.put("status", "Success" );
 			jsonVo.put("msg", "Reports uploaded successfully");
 			
 		} catch (Exception e) {

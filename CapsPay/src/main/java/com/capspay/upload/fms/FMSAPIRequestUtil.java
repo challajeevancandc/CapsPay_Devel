@@ -41,7 +41,6 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		//System.out.println("meta : " +  meta);
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
@@ -57,6 +56,35 @@ public class FMSAPIRequestUtil {
 		fMSUploadUtilVO.setHeaders(headers);
 		fMSUploadUtilVO.setURL(uriBuilder.build());
 		return fMSUploadUtilVO;
+	}
+	
+	public FMSUploadUtilVO prepareReportUploadRequest(File file, FileDataVO fileDataVO) throws URISyntaxException {
+		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
+		Map<String, String> headers = new HashMap<String,String>();
+		ContentType contentType = ContentType.create("application/pdf");
+		fileDataVO.setFileName(file.getName());
+		
+		MultipartEntityBuilder builder = MultipartEntityBuilder.create();
+		builder.setCharset(Consts.UTF_8);
+		builder.addBinaryBody("file", file, contentType, file.getName());
+		HttpEntity multipart = builder.build();
+		
+		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
+		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
+			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
+			.setParameter("fileState",environment.getProperty("FILE_STATE") )
+			.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
+			.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata())
+			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null ? null : String.valueOf(fileDataVO.getDestinationSourceId()))	
+			.addParameter("filekey", fileDataVO.getFileRefId());
+		
+		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		
+		fMSUploadUtilVO.setBody(multipart);
+		fMSUploadUtilVO.setHeaders(headers);
+		fMSUploadUtilVO.setURL(uriBuilder.build());
+		return fMSUploadUtilVO;
+
 	}
 
 }

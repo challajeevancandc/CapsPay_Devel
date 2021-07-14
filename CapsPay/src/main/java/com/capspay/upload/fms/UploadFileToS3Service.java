@@ -160,6 +160,7 @@ public class UploadFileToS3Service {
 		ObjectMapper objectMapper = new ObjectMapper(); 
 		objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 		File file =  null;
+		FMSUploadUtilVO fMSUploadUtilVO;
 
 		//Step 1 : Getting PreSigned URL from FMS 
 		GeneratePreSignedURLResponseVO getPreSignedURLResponseVO = this.uploadStep1API(token);
@@ -170,9 +171,10 @@ public class UploadFileToS3Service {
 				file = new File(fileDataVO.getCostCodeExportPath()+"CLIENTDISK", fileDataVO.getFileName());
 			} else {
 				file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
-				
 			}
+			//Uploading file to S3 bucket
 			boolean status = this.uploadFileToS3(getPreSignedURLResponseVO, file, fileDataVO);
+			
 			if(!status) {
 				LOGGER.error("File upload failed from S3");
 				return null;
@@ -180,16 +182,26 @@ public class UploadFileToS3Service {
 			fileDataVO.setFileName(file.getName());
 			fileDataVO.setFileRefId(getPreSignedURLResponseVO.getFileKey());
 			fileDataVO.setToken(token);
-			FMSUploadUtilVO fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
+			if(fileDataVO.isStudioPlusRequest()) {
+				fMSUploadUtilVO = fmsapiRequestUtil.prepareReportUploadRequest(file, fileDataVO);	
+			}else {
+				fMSUploadUtilVO = fmsapiRequestUtil.prepareCheckUploadRequest(file, fileDataVO);
+			}
+				
+			//Step 3 : Initiating Simple file upload
 			HttpResponse httpResponse =  HttpClientUtil.postAPI(fMSUploadUtilVO.getURL(), fMSUploadUtilVO.getBody(), fMSUploadUtilVO.getHeaders());
 
 			LOGGER.info( "upload status  : " + httpResponse.getStatusLine().getStatusCode());
 			if(httpResponse != null && httpResponse.getStatusLine().getStatusCode() == 200) {
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
+				//TODO need to edit for version id
+				String versionId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
-				return refId;
+				
+				return fileDataVO.isStudioPlusRequest() ? refId+"#"+versionId : refId;
 			}
+			
 		}
 		return null;
 	}
