@@ -22,7 +22,7 @@ BEGIN
 			INNER JOIN capspay.pr_invoice inv (NOLOCK) ON paid.Invoice_Id = inv.Invoice_Id AND inv.is_deleted = 0
 			INNER JOIN capspay.Pr_Invoice_Group ig (NOLOCK) ON inv.Invoice_Group_Id = ig.Invoice_Group_Id AND ig.is_deleted = 0
 		WHERE iba.Is_Deleted=0 
-			AND CONVERT(date, iba.Batch_Processed_On) = @P_Date
+			AND CONVERT(date, iba.Created_On) = @P_Date
 			AND inv.Credit_Terms in ('COD ACH') AND ISNULL(ig.is_ach_debit_approved,0)=0;
 
 		CREATE INDEX IX_#fundsReceiveInvoices_invoiceGroupId ON #fundsReceiveInvoices(invoiceGroupId) INCLUDE(amtMatched);
