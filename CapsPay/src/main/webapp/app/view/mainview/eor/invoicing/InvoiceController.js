@@ -1794,7 +1794,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						'batchType' : null,
 						'status' : null,
 						'showActive' : 1,
-						'loginUserId' : null,
+						'loginUserId' : Helper.getLoginUserId(),
 						'searchStartDate' : null,
 						'searchEndDate' : null
 					});

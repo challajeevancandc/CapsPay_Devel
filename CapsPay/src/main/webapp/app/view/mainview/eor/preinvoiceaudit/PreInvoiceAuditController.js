@@ -1219,6 +1219,7 @@ onSaveAutoClick : function() {
 		if (invoiceView != undefined && Helper.getLoginData().queueEnabled == true) {
 			var invoiceController = invoiceView.getController();
 			invoiceGroups = invoiceGroups + invoiceGroupId;
+			invoiceController.fetchInvoiceList(1);
 			invoiceController.updateInvoiceProcessStatus(invoiceGroups,0);
 		}
 		if (invoiceView != undefined && Helper.getLoginData().queueEnabled == false) {
