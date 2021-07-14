@@ -138,7 +138,6 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setType(preInvoiceAuditDto.getType());
 			fileDetailsVo.setStudioPlusRequest(true);
 			
-			
 			// Start of reports upload
 			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 				
@@ -171,6 +170,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
 				if (!resultFile.exists()) {
 					if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA) {
+						preInvoiceAuditDto.setClientBatchEntryRpName(fileName);
 						this.generateClientBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
 					}else {
 						PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
@@ -185,8 +185,12 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					responseMap = new HashMap<String, FMSDataVO>();
 				}
 				responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
-				return responseMap;
-			
+				if(responseMap.get("FMS-DATA").isUploadedtoFMS()) {
+					return responseMap;
+				}else {
+					throw new Exception("");
+				}
+				
 			}else {
 				logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
 				errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
@@ -195,7 +199,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			
 		} catch (Exception e) {
 			e.printStackTrace();
-			errorMsg = errorMsg.isEmpty() ? "Error while PROCESS " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id" +"\n" : errorMsg;
+			errorMsg = errorMsg.isEmpty() ? "Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id" +"\n" : errorMsg;
 			throw new Exception(errorMsg);
 		}
 	}
@@ -231,13 +235,14 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 
 	//TODO : add metadata 
-	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
+	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws Exception {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser parser = new JSONParser();
 		Calendar cal = Calendar.getInstance();
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		String weekEnding = null;
 		String day = null;
+		String month = null;
 		
 		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
@@ -308,10 +313,10 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				} catch (java.text.ParseException e) {
 					e.printStackTrace();
 				}
-				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK)  :  6 );
+				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
 				day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
-				weekEnding = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+"")+day; //Month starts from 0
-				
+				month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+""); //Month starts from 0
+				weekEnding = month +"-"+ day +"-"+  cal.get(cal.YEAR);
 				map.put(obj.get("WEEK_ENDING").toString(), weekEnding);
 				
 			}
