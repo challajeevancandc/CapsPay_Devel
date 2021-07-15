@@ -103,6 +103,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private boolean isPensionAdjustment;
 	private String costCodeRpName;
 	private UploadTypeEnum type;
+	private Long batchId;
 	
 	
 	public Integer getOfficeId() {
@@ -750,5 +751,13 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setType(UploadTypeEnum type) {
 		this.type = type;
+	}
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
 	}
 }

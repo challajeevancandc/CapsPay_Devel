@@ -191,6 +191,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setClientId(batchInfo.getClientId());
 			result.setEorId(batchInfo.getEorId());
 			result.setPayDate(payDate);
+			result.setBatchId(batchId);
 			
 			if (isPensionAdjustment != 1) {
 				if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
@@ -282,6 +283,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setClientId(batchInfo.getClientId());
 			result.setEorId(batchInfo.getEorId());
 			result.setPayDate(payDate);
+			result.setBatchId(batchId);
 			
 			if (isPensionAdjustment != 1) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = new PreInvoiceBatchDataVO();
