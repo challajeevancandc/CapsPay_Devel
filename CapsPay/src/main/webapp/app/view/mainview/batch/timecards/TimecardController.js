@@ -867,7 +867,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 					});
 					if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-							me.checkBatchProcessed(result.invoiceGroupId);
+							me.checkBatchProcessed(result.invoiceGroupId,result.batchId);
 						
 					}
 				} catch (ex) {
@@ -3371,10 +3371,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								if(result.pensionAdjustment && result.pensionAdjustment == 1) {
 									if (Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab() != undefined 
 											&& Ext.ComponentQuery.query('#centerTabPanelItemId')[0].getActiveTab().xtype != 'main-eor-invoice') {
-										me.checkBatchProcessed(result.invoiceGroupId);
+										me.checkBatchProcessed(result.invoiceGroupId,result.batchId);
 									}
 								} else {
-									me.checkBatchProcessed(result.invoiceGroupId);
+									me.checkBatchProcessed(result.invoiceGroupId,result.batchId);
 								}
 							}
 						} catch (ex) {
@@ -3545,7 +3545,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 	},
 	
-	checkBatchProcessed : function(invoiceGroupId){
+	checkBatchProcessed : function(invoiceGroupId,batchId){
 		var me = this;
 		try {
 			var data =Helper.getInvoicesStatus(invoiceGroupId);
@@ -3576,9 +3576,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						}
 						me.triggerStatus = false;
 						if (processState && processState==1) {
-							var timecardMsg = "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId;
+							var timecardMsg = "Batch(es) " + batchId + " are now Invoice Group " + invoiceGrpId;
 							if(invoiceStatus.toUpperCase().indexOf('ERRORED') != -1){
-								 timecardMsg = "Batch(es) " + Helper.getBatchId() + " are now Invoice Group " + invoiceGrpId + '.<br/>' + '<br/>' + " GTN has failed for Invoice Group " + invoiceGrpId + ". Click Show Errors to display failures.";
+								 timecardMsg = "Batch(es) " + batchId + " are now Invoice Group " + invoiceGrpId + '.<br/>' + '<br/>' + " GTN has failed for Invoice Group " + invoiceGrpId + ". Click Show Errors to display failures.";
 							}
 								Ext.Msg.show({
 									title : 'Info',
@@ -3600,7 +3600,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		
 		
 		setTimeout(function() {
-			me.checkBatchProcessed(invoiceGroupId);
+			me.checkBatchProcessed(invoiceGroupId,batchId);
 		}, 10000);
 
 	},

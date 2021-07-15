@@ -109,6 +109,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String clientBatchEntryRptName;
 	private String batchEntryRptName;
 
+	private Long batchId;
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -769,5 +770,12 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setBatchEntryRptName(String batchEntryRptName) {
 		this.batchEntryRptName = batchEntryRptName;
 	}
-	
+
+	public Long getBatchId() {
+		return batchId;
+	}
+
+	public void setBatchId(Long batchId) {
+		this.batchId = batchId;
+	}
 }
