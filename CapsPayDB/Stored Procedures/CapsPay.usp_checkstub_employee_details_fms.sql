@@ -148,6 +148,8 @@ AS
 					   ORDER BY payDate DESC
         END;
 
+		CREATE CLUSTERED INDEX IX_tempPaysheetId ON #tmp_results ([paysheetid]);
+
             UPDATE Rs
             SET    rs.workstartdate = a.work_start_date,
                    rs.workEndDate = a.work_end_date,
