@@ -1944,8 +1944,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
-						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
-						if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1){
+						selectRecord.set('invoiceGroupStatus', invoiceStatus);
+						if(ddEffectiveDate && invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');
 							
@@ -2007,7 +2007,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				}
 				
-				if(msg != "" && msg.length > 0 && iterationCount == 0){
+				if(msg != "" && msg.length > 0){
 					if(statusInvoice == "") {
 						msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
 					}
