@@ -1315,6 +1315,22 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<text><![CDATA[TO THE ORDER OF]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="5a5f5c23-d58b-4d7a-b58f-100ed571ea10" key="CheckVoidMessage" x="5" y="71" width="297" height="10">
+					<printWhenExpression><![CDATA[ !$F{is_paperless}]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<pen lineWidth="0.0"/>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textElement verticalAlignment="Top">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<text><![CDATA[Check VOID 180 Days From Date of Issue]]></text>
+			</staticText>
 		</band>
 		<band height="9"/>
 		<band height="13">
