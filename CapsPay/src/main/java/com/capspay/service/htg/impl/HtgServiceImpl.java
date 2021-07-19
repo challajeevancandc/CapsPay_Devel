@@ -1731,7 +1731,8 @@ public class HtgServiceImpl implements HtgService
 								hoursSincePriorMeal = BigDecimal.ZERO; 
 							}
 							if(tch.getTimecardType().equals("1DSAG") && tcd.getNdbTimeIn().compareTo(BigDecimal.ZERO) > 0 && tcd.getNdbTimeOut().compareTo(BigDecimal.ZERO) > 0
-									&& tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0 ){
+									&& (mpRule.getNdbCutoffInterval().compareTo(BigDecimal.ZERO) == 0 ||
+											tcd.getNdbTimeOut().subtract(tcd.getTimeIn()).compareTo(mpRule.getNdbCutoffInterval()) < 0 ) ){
 								
 								hoursSincePriorMeal = hoursSincePriorMeal.subtract(tcd.getNdbTimeIn().subtract(tcd.getTimeIn()));
 							}
