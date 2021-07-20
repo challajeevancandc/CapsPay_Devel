@@ -316,7 +316,16 @@ AS
 					 ISNULL(ig.Is_Invoice_Locked_For_ACH_Debit, 0) AS isInvoiceLockedForACHDebit,
 					 ig.Invoice_Rpt_Name as invoiceRptName,
 					 ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
-					 ig.batch_entry_rpt_name as batchEntryRptName
+					 ig.batch_entry_rpt_name as batchEntryRptName,
+					 case when ig.Approval_Status=1
+						Then 'Client Approved'
+						when ig.Approval_Status=2
+						Then 'No Approval Required'
+						when ig.Approval_Status=3
+						Then 'Invoice Only'
+						Else '' END as approvalStatus,
+					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
+					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0
