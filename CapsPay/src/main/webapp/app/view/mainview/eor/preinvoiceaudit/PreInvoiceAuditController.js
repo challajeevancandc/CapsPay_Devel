@@ -129,16 +129,19 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if(selectedData && selectedData.length > 1) {
 			me.enableDisablebuttons(null);
 			me.lookupReference('btnExportReports').enable();
+			me.lookupReference('btnSaveAuto').enable();
 		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
 			me.lookupReference('btnRegenerateReports').disable();
 			me.lookupReference('btnPreInvoiceDisplayReports').disable();
+			me.lookupReference('btnSaveAuto').disable();
 		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnSaveAuto').disable();
 		}
 	},
 	
@@ -219,7 +222,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var selectedData = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		if(selectedData && selectedData.length > 1) {
 			me.enableDisablebuttons(null);
-			me.lookupReference('btnExportReports').enable();
+			if (selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED'){
+				me.lookupReference('btnExportReports').enable();
+			}
 		}
 		
 		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
@@ -265,7 +270,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnExportReports').disable();
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
-			me.lookupReference('btnSaveAuto').disable()	
+			me.lookupReference('btnSaveAuto').disable();	
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
@@ -643,17 +648,80 @@ onSaveAutoClick : function() {
         var checkPrintDate = me.lookupReference('checkPrintDate').getValue();
 		var approvalStatus = me.lookupReference('cmbApprovalStatus').getValue();
 		var isAutoMode = me.lookupReference('isAutoMode').getValue();
-        if((checkPrintDate == null || checkPrintDate == "" )&& (approvalStatus == null || approvalStatus == "") ){
-            Ext.Msg.alert('Error', "please enter check print date");
+		var store = me.getStore('preInvoiceGroupList');
+		var index;
+		var approvalStatusDesc;
+		var checkPrintDateF;
+		var isAutoModeFlag;
+
+        if(checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
+        	if (checkPrintDate == null || checkPrintDate == ""){
+            Ext.Msg.alert('Error', "please enter Check Print Date");
+            }
+        	if (approvalStatus == null || approvalStatus == ""){
+            Ext.Msg.alert('Error', "please enter Approval Status");
+            }
             return;
         }
+        if (isAutoMode == 0 || isAutoMode == null){
+        	Ext.Msg.show({
+        		title : "Switching to Manual",
+        		msg : "Are you sure, you want to switch this invoice group in Manual Mode?",
+        		buttons : Ext.Msg.YESNO,
+        		icon : Ext.Msg.QUESTION,
+        		fn : function(btn){
+        			if (btn == 'no'){
+        				Return;
+        			}
+        		}
+        	});
+        	me.lookupReference('isAutoMode').disabled;
+        }
+		if (approvalStatus !=null){
+			if(approvalStatus == 1){
+				approvalStatusDesc = 'Client Approved';
+				}
+			else if (approvalStatus == 2){
+				approvalStatusDesc = 'No Approval Required';
+			}
+			else if (approvalStatus == 3){
+				approvalStatusDesc = 'Invoice Only';
+			}
+			else{
+				approvalStatusDesc = ""
+			}
+		}
+		if (checkPrintDate !=null){
+			checkPrintDateF = Ext.Date.format(checkPrintDate, 'Y-m-d');			
+		}
+		if (isAutoMode !=null){
+			isAutoModeFlag = isAutoMode == 1 ? 'Y' : 'N';
+		}
         var invoiceGroups = "";
         for (var i = 0; i < selectedRecord.length; i++ ) {
-            if (invoiceGroups.length > 1){
-                invoiceGroups += ',';
+          
+            if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
+            && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
+	            if (invoiceGroups.length > 1){
+                    invoiceGroups += ',';
                 }
-            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
+	            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
+	            index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
+				if(index >= 0) {
+					store.getAt(index).set('approvalStatus',approvalStatusDesc);
+					store.getAt(index).set('checkPrintDate',checkPrintDateF);
+					store.getAt(index).set('isAutoMode',isAutoModeFlag);
+					store.getAt(index).commit();
+				}
+			}
+			else{
+				var message = 'Errored/Running/Queue Status invoice groups are ignored saving Auto fields!'
+			}
         }
+
+		if (message != null){
+			Ext.Msg.alert('Message', message);
+		}
         Helper.showProgressWin('Saving...', 'Please wait...');
         Ext.Ajax.setTimeout(6000000);
         Ext.Ajax.request({
@@ -671,11 +739,11 @@ onSaveAutoClick : function() {
                 'userId' : Helper.getLoginUserId()
             },
             success : function(response) {
-                //Ext.Msg.alert('Message', response.responseText);
+                Ext.Msg.alert('Message', response.responseText);
                // me.onRefreshBtnClick();
                 me.lookupReference('btnSaveAuto').disable();
                 Ext.MessageBox.hide();
-                view.destroy();
+                //view.destroy();
             },
             failure : function(response) {
                 if (response.responseText) {
@@ -1219,8 +1287,7 @@ onSaveAutoClick : function() {
 		if (invoiceView != undefined && Helper.getLoginData().queueEnabled == true) {
 			var invoiceController = invoiceView.getController();
 			invoiceGroups = invoiceGroups + invoiceGroupId;
-			invoiceController.fetchInvoiceList(1);
-			invoiceController.updateInvoiceProcessStatus(invoiceGroups,0);
+            invoiceController.fetchInvoiceList(1);			invoiceController.updateInvoiceProcessStatus(invoiceGroups,0);
 		}
 		if (invoiceView != undefined && Helper.getLoginData().queueEnabled == false) {
 			var invoiceController = invoiceView.getController();
@@ -1377,7 +1444,7 @@ onSaveAutoClick : function() {
 					var invoiceGrpId = data[j].invoiceGroupId;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
-						var selectRecord = store.getAt(index);
+						//var selectRecord = store.getAt(index);
 						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
 						store.getAt(index).commit();
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
