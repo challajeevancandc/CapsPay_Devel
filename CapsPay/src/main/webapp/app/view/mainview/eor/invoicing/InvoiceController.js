@@ -168,8 +168,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('achDebitBtnUnclick').hide();
 				} else {
 					me.lookupReference('achDebitBtnUnclick').disable();
-					me.lookupReference('btnInvSaveAuto').disable();
-				}
+					}
 			}
 
 			var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
@@ -218,8 +217,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnInvSaveAuto').enable();
     					}
            		 			
-        		}
-				if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('ERRORED') != -1){
+        		if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('ERRORED') != -1){
 					me.lookupReference('btnRegenerateReports').disable();
 					me.lookupReference('btnInvoiceDisplayReports').disable();
 					me.lookupReference('btnInvSaveAuto').disable();
@@ -227,6 +225,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE" ||
 					selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING-CP(H)" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "RUNNING-CP") {
 					me.lookupReference('btnSaveAuto').disable();
+					me.lookupReference('btnInvSaveAuto').disable();
 				}
 			
 			}
