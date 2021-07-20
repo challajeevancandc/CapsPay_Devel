@@ -75,4 +75,5 @@ public interface InvoiceDao {
 	public List<FundsReceiveDto> processFundsReceiveInvoiceList(Date date, Long scheduleUser);
 
 	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds);
+	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception;
 }

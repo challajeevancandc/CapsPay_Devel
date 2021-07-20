@@ -35,4 +35,6 @@ public interface InvoiceService {
 
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds);
 
+	public void updateInvoiceGroup(String invoiceGroupIds , Date date,String approvalStatus, Integer userId, Boolean isAutoMode)throws Exception;
+
 }
