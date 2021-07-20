@@ -41,41 +41,40 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 	},{
 	    xtype : 'combo',
 		selectOnFocus : true,
+		allowBlank : false,
 		fieldLabel : 'Approval Status',
 		valueField : 'approvalStatus',
 		displayField : 'approvalStatusDescpription',
 		queryMode : 'local',
 		maxWidth : 250,
 		bind : {
-		store : '{approvalStatusComboList}'
-				},
-					reference : 'cmbApprovalStatus',
-					name : 'approvalStatus'
+		        store : '{approvalStatusComboList}'
+			   },
+		reference : 'cmbApprovalStatus',
+		name : 'approvalStatus'
 	},{
 		xtype : 'datefield',
 		fieldLabel : 'Check Print Date',
 		allowBlank : false,
 		width : '25%',
-		maxWidth : 210,
+		maxWidth : 200,
 		maxLength : 10,
 		format : Helper.getDefaultDateFormat(),
 		minValue : new Date(),
 		value : new Date(),
 		reference : 'checkPrintDate',
 		name : 'checkPrintDate'
-	
 	},{
-				xtype : 'checkbox',
-				fieldLabel : 'Auto Mode',
-				width : '10%',
-				maxWidth: 150,
-				checked : true,
-				inputValue : 1,
-				uncheckedValue : 0,
-				name : 'isAutoMode',
-				reference : 'isAutoMode'
-			
-			},{
+		xtype : 'checkbox',
+		fieldLabel : 'Auto Mode',
+		width : '10%',
+		maxWidth: 150,
+		checked : true,
+		inputValue : 1,
+		uncheckedValue : 0,
+		name : 'isAutoMode',
+		reference : 'isAutoMode'
+   },{
 		xtype : 'button',
 		text : 'Save Auto',
 		maxWidth : 100,
