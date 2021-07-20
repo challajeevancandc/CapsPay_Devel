@@ -728,6 +728,16 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				format : Helper.getDefaultDateFormat()
 			}
 		}, {
+			text : 'Approval Status',
+			width : 160,
+			hidden : false,
+			dataIndex : 'approvalStatus'
+		}, {
+			text : 'Check Print Date',
+			width : 110,
+			hidden : false,
+			dataIndex : 'checkPrintDate'
+		}, {
 			text : 'Notes',
 			width : 730,
 			hidden : false,
