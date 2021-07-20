@@ -250,4 +250,8 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	public String getFileRefIdByInvoiceGroupIds(String invoiceGroupIds) {
 		return invoiceDao.getFileRefIdByInvoiceGroupIds(invoiceGroupIds);
 	}
+	
+	public void updateInvoiceGroup(String invoiceGroupIds , Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
+		invoiceDao.updateInvoiceGroup(invoiceGroupIds, checkPrintDate,approvalStatus, userId, isAutoMode);
+	}
 }
