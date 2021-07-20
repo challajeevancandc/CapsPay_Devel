@@ -48,6 +48,15 @@ Ext.define('CapsPay.model.eor.Invoice', {
 		name : 'payDate',
 		type : 'string'
 	}, {
+		name : 'approvalStatus',
+		type : 'string'
+	}, {
+		name : 'checkPrintDate',
+		type : 'string'
+	}, {
+		name : 'isAutoMode',
+		type : 'string'
+	}, {
 		name : 'numberOfInvoices',
 		type : 'int'
 	}, {
