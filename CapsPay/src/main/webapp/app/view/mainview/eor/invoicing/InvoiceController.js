@@ -1935,6 +1935,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var totalNetAmount = null;
 				var statusInvoice = "";
 				var counter = 0;
+				var countProcessedInvoiceGroups = 0;
 				for(var j=0; j < data.length; j++) {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
@@ -1957,15 +1958,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		                        invoice.data.dueDate=dueDate;
 								store.insert(index, invoice);
 								if(processState != null && processState == 2 ) {
-									msg += 'Check Print has been submitted for ' + invoice.data.checksCount + ' Check(s): ' + invoice.data.fromCheckNumber + ' through ' + invoice.data.toCheckNumber + ' for Invoice Group #' + invoiceGrpId + '.<br/>';
-									
-									count += invoice.data.checksCount;
-									copies = copies+1;
-									totalNetAmount += invoice.data.netAmount;
-									if(firstCheck == null){
-										firstCheck = invoice.data.fromCheckNumber;
+									if(!(processedInvoices.indexOf(invoiceGrpId) !=-1)){
+										processedInvoices = processedInvoices + (countProcessedInvoiceGroups > 0 ? "," : "") + invoiceGrpId;
+										countProcessedInvoiceGroups++;
+										msg += 'Check Print has been submitted for ' + invoice.data.checksCount + ' Check(s): ' + invoice.data.fromCheckNumber + ' through ' + invoice.data.toCheckNumber + ' for Invoice Group #' + invoiceGrpId + '.<br/>';
+										count += invoice.data.checksCount;
+										copies = copies+1;
+										totalNetAmount += invoice.data.netAmount;
+										if(firstCheck == null){
+											firstCheck = invoice.data.fromCheckNumber;
+										}
+										lastCheck = invoice.data.toCheckNumber;
+										if(msg != "" && msg.length > 0){
+											if(statusInvoice == "") {
+												msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
+											}
+											Ext.Msg.show({
+												title : 'Printing',
+												msg : msg,
+												buttons : Ext.Msg.OK
+											});
+										}
 									}
-									lastCheck = invoice.data.toCheckNumber;
 								}
 							}
 							
@@ -2008,16 +2022,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				}
 				
-				if(msg != "" && msg.length > 0){
-					if(statusInvoice == "") {
-						msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
-					}
-					Ext.Msg.show({
-						title : 'Printing',
-						msg : msg,
-						buttons : Ext.Msg.OK
-					});
-				}
+				
 				if(counter == 0){
 					invoiceGroups = null;
 				}
