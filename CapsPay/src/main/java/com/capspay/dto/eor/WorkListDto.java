@@ -59,6 +59,8 @@ public class WorkListDto implements Serializable {
 	String clientApprovedOn;
 	String clientApprovedUpdatedOn;
 	int isClientApprovedModified;
+	String approvalStatus;
+	String checkPrintDate;
 
 	public Integer getEorId() {
 		return eorId;
@@ -466,6 +468,22 @@ public class WorkListDto implements Serializable {
 
 	public void setIsClientApprovedModified(int isClientApprovedModified) {
 		this.isClientApprovedModified = isClientApprovedModified;
+	}
+
+	public String getApprovalStatus() {
+		return approvalStatus;
+	}
+
+	public void setApprovalStatus(String approvalStatus) {
+		this.approvalStatus = approvalStatus;
+	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
 	}
 
 }
