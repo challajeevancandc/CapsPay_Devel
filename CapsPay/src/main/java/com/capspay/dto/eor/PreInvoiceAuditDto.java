@@ -103,8 +103,9 @@ public class PreInvoiceAuditDto implements Serializable {
 	private boolean isPensionAdjustment;
 	private String costCodeRpName;
 	private UploadTypeEnum type;
-	private Long batchId;
-	
+	private String approvalStatus;
+	private String checkPrintDate;
+	private String isAutoMode;
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -753,11 +754,28 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.type = type;
 	}
 
-	public Long getBatchId() {
-		return batchId;
+	public String getApprovalStatus() {
+		return approvalStatus;
 	}
 
-	public void setBatchId(Long batchId) {
-		this.batchId = batchId;
+	public void setApprovalStatus(String approvalStatus) {
+		this.approvalStatus = approvalStatus;
 	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
+	}
+
+	public String getIsAutoMode() {
+		return isAutoMode;
+	}
+
+	public void setIsAutoMode(String isAutoMode) {
+		this.isAutoMode = isAutoMode;
+	}
+	
 }
