@@ -12,6 +12,7 @@ CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id 
 AS
   BEGIN
       SET NOCOUNT ON;
+      SET TRANSACTION Isolation Level READ Uncommitted;
 
       DECLARE @V_Error INT
       DECLARE @V_Error_Msg NVARCHAR(4000)
