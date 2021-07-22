@@ -163,7 +163,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 				}
 				
-				fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); //is this required?
+				fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); //Flag for FMS to upload to Studio+
 				
 				//If files not available on Capspay-directory then below process will re-generate them
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
@@ -312,9 +312,12 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				} catch (java.text.ParseException e) {
 					e.printStackTrace();
 				}
+				//Calculate weekending date, cal.add(current date, No of days till weekend)
 				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
+				//extracting day & Month of date, 
 				day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
 				month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+""); //Month starts from 0
+				//building weekending date, in desired format mm-dd-yyyy
 				weekEnding = month +"-"+ day +"-"+  cal.get(cal.YEAR);
 				map.put(obj.get("WEEK_ENDING").toString(), weekEnding);
 				

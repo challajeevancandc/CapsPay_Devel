@@ -1,7 +1,9 @@
 package com.capspay.service.eor.impl;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -42,6 +44,9 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.FileUploadDestinationEnum;
+import com.capspay.utils.UploadTypeEnum;
+>>>>>>> 6cce2eaf07 ( #9929 - updated metadata for sent to gl upload process)
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.reports.ReportUtil;
@@ -329,6 +334,12 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	private FileDataVO prepareUploadMetaData(PreInvoiceAuditDto preInvoiceAuditDto, FileDataVO fileDataVO) throws ParseException {
 		Map<String, Object> map = new HashMap<>();
 		JSONParser parser = new JSONParser();
+		Calendar cal = Calendar.getInstance();
+		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+		String weekEnding = null;
+		String day = null;
+		String month = null;
+		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
 			List<ClientHeaderComboDto> clientDetails = clientDao.getClientDetailByClientId(preInvoiceAuditDto.getClientParentId());
 			if(clientDetails != null && !clientDetails.isEmpty()) {
@@ -386,6 +397,25 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			if(obj.get("CATEGORY_NAME") != null) {
 				map.put(obj.get("CATEGORY_NAME").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
+			}
+			if(obj.get("INVOICE_TYPE")!=null) {
+				map.put(obj.get("INVOICE_TYPE").toString(), ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL);
+			}
+			if(obj.get("WEEK_ENDING")!=null) {
+				try {
+					cal.setTime(ft.parse(preInvoiceAuditDto.getPayDate()));
+				} catch (java.text.ParseException e) {
+					e.printStackTrace();
+				}
+				//Calculate weekending date, cal.add(current date, No of days till weekend)
+				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
+				//extracting day & Month of date, 
+				day = cal.get(Calendar.DAY_OF_MONTH) < 10 ? "0"+cal.get(Calendar.DAY_OF_MONTH) : cal.get(Calendar.DAY_OF_MONTH)+"";
+				month = (cal.get(Calendar.MONTH)+1 < 10 ? "0"+(cal.get(Calendar.MONTH)+1) : (cal.get(Calendar.MONTH)+1)+""); //Month starts from 0
+				//building weekending date, in desired format mm-dd-yyyy
+				weekEnding = month +"-"+ day +"-"+  cal.get(cal.YEAR);
+				map.put(obj.get("WEEK_ENDING").toString(), weekEnding);
+				
 			}
 			
 		}
