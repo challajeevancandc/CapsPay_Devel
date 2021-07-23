@@ -67,6 +67,7 @@ public class FileDataVO {
 	private Integer destinationSourceId;
 	private boolean isCostCodeUpload;
 	private String costCodeExportPath;
+	private boolean isStudioPlusUserRequest;
 	
 	
 	public String getFileName() {
@@ -399,5 +400,12 @@ public class FileDataVO {
 	public void setCostCodeExportPath(String costCodeExportPath) {
 		this.costCodeExportPath = costCodeExportPath;
 	}
+	public boolean isStudioPlusUserRequest() {
+		return isStudioPlusUserRequest;
+	}
+	public void setStudioPlusUserRequest(boolean isStudioPlusUserRequest) {
+		this.isStudioPlusUserRequest = isStudioPlusUserRequest;
+	}
+	
 	
 }
