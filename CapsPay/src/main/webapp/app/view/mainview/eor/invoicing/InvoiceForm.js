@@ -35,7 +35,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 			maxWidth : 100,
 			maxLength : 10,
 			format : Helper.getDefaultDateFormat(),// 'm/d/Y',
-			value : Ext.util.Format.date(new Date(), 'm-d-Y'),
+			minValue : new Date(),
+		    value : new Date(),
 			name : 'payDate'
 			}, {
 			xtype : 'datefield',
@@ -157,13 +158,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
    	},{
 		     xtype : 'datefield',
 		     fieldLabel : 'Check Print Date',
-		     allowBlank : false,
+		     //allowBlank : false,
 		     width : '25%',
 		     maxWidth : 100,
 		     maxLength : 10,
 		     format : Helper.getDefaultDateFormat(),
-		     minValue : new Date(),
-		     value : new Date(),
+		     minValue : Helper.checkTimeBefore5pm(new Date()) ? new Date() : new Date()+1,
+		     //value : new Date(),
+            // minValue: Ext.Date.parse('12:00:00 AM', 'h:i:s A'),
+            // maxValue: Ext.Date.parse('5:00:00 PM', 'h:i:s P'),
 		     reference : 'checkPrintDate',
 		     name : 'checkPrintDate'
     },{
