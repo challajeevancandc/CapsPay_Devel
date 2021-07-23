@@ -212,8 +212,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var selectedData = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				if(selectedData && selectedData.length > 1) {
     				me.enableDisablebuttons(null);
-                 	if (selectedRecord.invoiceGroupStatus.toUpperCase() != 'ERRORED'){
-					me.lookupReference('btnExportReports').enable();
+                 	me.lookupReference('btnExportReports').enable();
+                 	me.lookupReference('btnPrintChecks').enable();
 					me.lookupReference('btnInvSaveAuto').enable();
     					}
            		 			
@@ -1956,6 +1956,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var statusInvoice = "";
 				var counter = 0;
 				var countProcessedInvoiceGroups = 0;
+				var invoiceGroupsArray = [];
 				for(var j=0; j < data.length; j++) {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
@@ -1980,6 +1981,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 									if(!(processedInvoices.indexOf(invoiceGrpId) !=-1)){
 										processedInvoices = processedInvoices + (countProcessedInvoiceGroups > 0 ? "," : "") + invoiceGrpId;
 										countProcessedInvoiceGroups++;
+										if(invoiceGroups.indexOf(",") != -1){
+	                                        invoiceGroupsArray = invoiceGroups.split(",");
+	                                        invoiceGroups = invoiceGroupsArray.filter(function(invoiceGrpId) {
+	                                        	  return processedInvoices.indexOf(invoiceGrpId.toString()) == -1;
+	                                        	});
+	                                        }
 										msg += 'Check Print has been submitted for ' + invoice.data.checksCount + ' Check(s): ' + invoice.data.fromCheckNumber + ' through ' + invoice.data.toCheckNumber + ' for Invoice Group #' + invoiceGrpId + '.<br/>';
 										count += invoice.data.checksCount;
 										copies = copies+1;
