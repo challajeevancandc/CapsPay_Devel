@@ -136,6 +136,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setType(preInvoiceAuditDto.getType());
 			fileDetailsVo.setStudioPlusRequest(true);
+			fileDetailsVo.setStudioPlusUserRequest(true);
 			
 			// Start of reports upload
 			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
@@ -145,6 +146,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 					if(createOrgResponse != null) {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+						//Flag for FMS to upload files to Studio+
+						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
 					}else {
 						logger.error("Error contacting Studio+");
 						errorMsg = errorMsg+"Error contacting Studio+";

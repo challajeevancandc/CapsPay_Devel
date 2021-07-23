@@ -199,7 +199,7 @@ public class UploadFileToS3Service {
 				String versionId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
 				
-				return fileDataVO.isStudioPlusRequest() ? refId+"#"+versionId : refId;
+				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}
 			
 		}

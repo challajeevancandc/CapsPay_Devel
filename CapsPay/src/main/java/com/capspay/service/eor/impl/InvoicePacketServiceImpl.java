@@ -118,6 +118,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap, ChannelSftp sftpChannel) throws Exception{
+		String errorMsg="";
 		try {
 			String prodJobServer = environment.getProperty("PROD_JOB_SERVER");
 			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
@@ -151,37 +152,40 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setClientName(projectInfoVO.getClientName());
 			fileDetailsVo.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
+			fileDetailsVo.setDestinationSourceId(null);
+			fileDetailsVo.setStudioPlusRequest(true);
+			
+			//Create Org structure on Studio+
+			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
+				
+				if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
+					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+					if(createOrgResponse != null) {
+						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
+					}else {
+						logger.error("Error contacting Studio+");
+						errorMsg = errorMsg+"Error contacting Studio+";
+						throw new Exception(errorMsg);
+					}
+				}
+			}else {
+				logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
+				errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
+			}
+			
+			//Create Org structure on FMS
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 			}
-			if((projectInfoVO.getIsStudioPlusFolderCreated() == null  || projectInfoVO.getIsStudioPlusFolderCreated() == 0)
-					|| (projectInfoVO.getIsStudioPlusClientFolderCreated() == null  || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0)) {
-				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
-				
-				// Updating FMS organization names
-				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
-				}
-				if(createOrgResponse != null) {
-					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-					if(projectInfoVO.getIsStudioPlusClientFolderCreated() == null || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0) {
-						projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId(), 1);
-					}
-				}
-				
-			}
-			
-			// Updating FMS organization names
-			if(projectInfoVO.getClientOrgId() != null && (projectInfoVO.getIsStudioPlusClientFolderCreated() == null || projectInfoVO.getIsStudioPlusClientFolderCreated() == 0) ) {
+			if(projectInfoVO.getClientOrgId() != null) {
 				createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
-				projectDao.updateStudioPlusOrgStatusForClient(fileDetailsVo.getClientId(), 1);
 			}
+			if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+				createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
+			}
+			
 
-			
-			if(fileDetailsVo.getProjectOrganizationId() == null) {
-				logger.info("Invalid Project org id");
-			}
-			
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
 				CommonUtil.checkFileExist(sftpChannel, fileName + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
 			}
@@ -199,27 +203,29 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			}
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
-			
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
 				CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName() + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
 			}
 			fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
+			
 			//If file not available in Generate reports it will go to submit reports process
 			if(!batchEntryResultFile.exists()) {
 				this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
-			}
-			fileDetailsVo.setIsInvoiceReport(true);
-			fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
-			if(responseMap == null) {
-				responseMap = new HashMap<String, FMSDataVO>();
 			}
 			
 			//Reading cost-code file from remote server
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
 				CommonUtil.checkFileExist(sftpChannel, costCodeFileName, fileDetailsVo.getCostCodeExportPath()+"CLIENTDISK");
 			}
+			
+			fileDetailsVo.setIsInvoiceReport(true);
+			fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+			if(responseMap == null) {
+				responseMap = new HashMap<String, FMSDataVO>();
+			}
+			//Start file Upload to FMS
 			responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 			try {
 				String status = environment.getProperty("PROD_JOB_SERVER");
@@ -237,12 +243,13 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				logger.error("Error while delete files");
 			}
 			
-			return responseMap;
 		} catch (Exception e) {
+			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id";
+			logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 			e.printStackTrace();
-			// TODO Need to handle failure reports
-			throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
+			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}
+		return responseMap;
 
 	}
 
