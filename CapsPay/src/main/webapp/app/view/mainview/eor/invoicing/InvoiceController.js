@@ -93,7 +93,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						&& invoiceGroupData.isAchDebit == 1 
 						&& invoiceGroupStatus != 'Sent to GL'
 						&& invoiceGroupData.isInvoiceLockedForACHDebit == 0
-						&& Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == true ) {
+						&& Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == true) {
 					achDebitBtnUnclick.enable();
 				} else {
 					if(Permission.getIsMasterAdmin()) {
@@ -324,7 +324,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						&& invoiceGroupData.isAchDebit == 1 
 						&& invoiceGroupStatus != 'Sent to GL'
 						&& invoiceGroupData.isInvoiceLockedForACHDebit == 0
-						&& Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == true ) {
+						&& Helper.checkTimeBefore430(invoiceGroupData.achDebitDate) == true
+	                 ) {
 					achDebitBtnUnclick.enable();
 				} else {
 					if(Permission.getIsMasterAdmin()) {
@@ -2003,7 +2004,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							
 						}
 						store.getAt(index).commit();
-						
+											
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 						   invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1) {
 							if(ddEffectiveDate && invoiceStatus.toUpperCase().indexOf('ERRORED') !== -1 && 
@@ -2167,16 +2168,23 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var checkPrintDateF;
 		var isAutoModeFlag;
 		
+	  
+		
        if(checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
-        	if (checkPrintDate == null || checkPrintDate == ""){
+        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  && approvalStatus == 2)){
             Ext.Msg.alert('Error', "please enter Check Print Date");
             }
+        
         	if (approvalStatus == null || approvalStatus == ""){
             Ext.Msg.alert('Error', "please enter Approval Status");
             }
             return;
         }
-        if (isAutoMode == 0 || isAutoMode == null){
+      if(checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==false){
+			 Ext.Msg.alert('Error', "Check Print Date is invalid");
+			return;
+		}
+      if (isAutoMode == 0 || isAutoMode == null){
         	Ext.Msg.show({
         		title : "Switching to Manual",
         		msg : "Are you sure, you want to switch this invoice group in Manual Mode?",
@@ -2212,8 +2220,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
         var invoiceGroups = "";
         for (var i = 0; i < selectedRecord.length; i++ ) {
-            
-            if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
+	        var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3){
+				 Ext.Msg.alert('Error', "Invalid approval status for COD credit terms batches");
+				return;
+			}
+			
+           if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
             && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
 	            if (invoiceGroups.length > 1){
                     invoiceGroups += ',';
