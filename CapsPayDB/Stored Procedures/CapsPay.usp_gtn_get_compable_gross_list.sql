@@ -304,7 +304,7 @@ AS
                                   AND ig.invoice_group_id = @P_Invoice_Group_Id
                                   AND ISNULL(tch.timecard_type_id, 0) != 5
 								  AND ISNULL(tcha.Is_Do_Not_ReCalculate_Workers_Comp, 0) = 0) AS a
-
+/*
           CREATE INDEX Ix_#tmp_gross_lines_timecard_header_id
             ON #tmp_gross_lines(timecard_header_id)
             INCLUDE(Work_state, Work_start_date, Geocode, Pay_type, Pay_rate, Multiplier, Schedule_occupation_id, Client_prod_job_num_id, Actual_work_hours, Pay_units, Pay_amount, Hourly_pay_rate,
@@ -323,6 +323,9 @@ AS
 
           CREATE INDEX Ix_#tmp_gross_lines_geocode
             ON #tmp_gross_lines(geocode)
+*/
+		CREATE NONCLUSTERED COLUMNSTORE INDEX [#tmp_gross_lines_all] ON #tmp_gross_lines
+					(Work_state, Work_start_date,project_location_id, Geocode, Pay_type, Pay_rate, Multiplier, Schedule_occupation_id, Client_prod_job_num_id, Actual_work_hours, Pay_units, Pay_amount, Hourly_pay_rate,Scale,Is_expense, Tk1_val, Tk2_val, Tk3_val, Tk4_val, Tk5_val, Tk6_val, Tk7_val, Tk8_val, Tk9_val, Tk10_val, Location_id)
 
           IF OBJECT_ID('tempdb..#tmp_compable_gross_list') IS NOT NULL
             DROP TABLE #tmp_compable_gross_list
