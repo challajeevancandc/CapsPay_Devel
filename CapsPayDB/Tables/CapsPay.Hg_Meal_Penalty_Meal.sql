@@ -4,7 +4,7 @@ CREATE TABLE [CapsPay].[Hg_Meal_Penalty_Meal]
 [Meal_Penalty_Detail_Id] [int] NULL,
 [Meal_Number] [int] NULL,
 [Meal_Intervals] [int] NULL,
-[Meal_Interval_1_Code] [varchar] (5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Meal_Interval_1_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Meal_Interval_1_Amt] [decimal] (9, 4) NULL,
 [Is_Meal_Interval_1_Pay_Hour] [bit] NULL,
 [Meal_Interval_2_Code] [varchar] (5) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,

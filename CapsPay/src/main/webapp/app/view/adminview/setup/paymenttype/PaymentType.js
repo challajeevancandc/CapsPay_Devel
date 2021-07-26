@@ -254,6 +254,15 @@ Ext.define('CapsPay.view.adminview.setup.paymenttype.PaymentType', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
+			text : 'Non-Discretionary',
+			minWidth : 120,
+			hidden : true,
+			dataIndex : 'isNonDiscretionary',
+			filterField : {
+				xtype : 'combobox',
+				store : [['=0', '0'], ['=1', '1']]
+			}
+		}, {
 			text : 'Show Hours',
 			minWidth : 100,
 			hidden : true,

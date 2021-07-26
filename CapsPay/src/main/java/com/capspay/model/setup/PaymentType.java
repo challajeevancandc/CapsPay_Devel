@@ -142,6 +142,8 @@ public class PaymentType implements Serializable {
 	@Column(name = "Is_SDI_Exempt")
 	private Integer isSDIExempt;
 	
+	@Column(name = "Is_Non_Discretionary")
+	private Integer isNonDiscretionary;
 	
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -455,4 +457,11 @@ public class PaymentType implements Serializable {
 		this.isSDIExempt = isSDIExempt;
 	}
 
+	public Integer getIsNonDiscretionary() {
+		return isNonDiscretionary;
+	}
+
+	public void setIsNonDiscretionary(Integer isNonDiscretionary) {
+		this.isNonDiscretionary = isNonDiscretionary;
+	}
 }
