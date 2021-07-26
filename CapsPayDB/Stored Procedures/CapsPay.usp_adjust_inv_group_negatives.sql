@@ -1,10 +1,9 @@
 SET ANSI_NULLS ON
-
 GO
 
 SET QUOTED_IDENTIFIER ON
-
 GO
+
 
 CREATE PROCEDURE [CapsPay].[usp_adjust_inv_group_negatives] @P_Invoice_Group_Id INT,
                                                             @P_User_Id          INT,
@@ -94,6 +93,21 @@ AS
                      AND pb.is_deleted = 0
                      AND ISNULL(tcha.is_negative_adjustment, 0) = 1
                      AND Inv.invoice_group_id = @P_Invoice_Group_Id
+		
+
+			CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tmp_neg_timecards ON #tmp_neg_timecards
+			(
+			timecard_header_id,
+			adjustment_type,
+			timecard_header_adjusted_from_id,
+			is_force_garnishments_refund,
+			is_check_reissue,
+			batch_id,
+			is_adjust_billing,
+			is_adjust_eor,
+			is_adjust_orig_geocode,
+			is_adjust_orig_fed_state_w4
+			)
 
           SELECT     DISTINCT
                      tch.timecard_header_id,
@@ -123,12 +137,16 @@ AS
                      AND pb.is_deleted = 0
                      AND ISNULL(tcha.is_negative_adjustment, 0) = 0
                      AND Inv.invoice_group_id = @P_Invoice_Group_Id
+			
+			CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_tmp_pos_timecards ON #tmp_pos_timecards
+		    (
+			timecard_header_id,
+			is_force_garnishments_refund,
+			timecard_header_adjusted_from_id,
+			adjustment_type,
+			is_check_reissue			
+			)
 
-          CREATE INDEX Ix_tmp_neg_timecards
-            ON #tmp_neg_timecards (timecard_header_id)
-
-          CREATE INDEX Ix_tmp_pos_timecards
-            ON #tmp_pos_timecards (timecard_header_id)
 
           UPDATE tcha
           SET    is_adjust_billing = zz.is_adjust_billing,
@@ -1237,3 +1255,6 @@ AS
       IF OBJECT_ID('tempdb..#zz_wrong_employee_net') IS NOT NULL
         DROP TABLE #zz_wrong_employee_net;
   END 
+GO
+
+
