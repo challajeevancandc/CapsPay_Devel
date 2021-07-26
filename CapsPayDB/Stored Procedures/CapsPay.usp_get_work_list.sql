@@ -127,7 +127,17 @@ AS
 				   pb.Updated_By AS updateUser,
 				   ISNULL(pb.Is_Client_Approved, 0) AS isClientApproved,
                    FORMAT(pb.Client_Approved_On, 'yyyy-MM-dd') AS clientApprovedOn,
-				   FORMAT(pb.Client_Approved_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS clientApprovedUpdatedOn
+				   FORMAT(pb.Client_Approved_Updated_On, 'yyyy-MM-dd HH:mm:ss') AS clientApprovedUpdatedOn,
+				   CASE WHEN ig.Approval_Status=1
+                        THEN 'Client Approved'
+                        WHEN ig.Approval_Status=2
+                        THEN 'No Approval Required'
+                        WHEN ig.Approval_Status=3
+                        Then 'Invoice Only'
+                        ELSE '' 
+						END as approvalStatus,
+						Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate
+					
             FROM   CapsPay.Pa_Batch pb
                    INNER JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id
                                                          AND proj.Is_Deleted = 0
@@ -272,7 +282,9 @@ AS
 			   '' AS userId,
 			   0 AS totalBatches,
 			   wlh.Work_List_History_Id AS workListHistoryId,
-			   '02-History' AS detailType
+			   '02-History' AS detailType,
+			   approvalStatus,
+			   checkPrintDate
 			    FROM CapsPay.Work_List_History wlh
 				JOIN worklist wls ON wlh.Batch_Id=wls.batchId
 				LEFT JOIN CapsPay.Sys_Security_User sys_mt ON sys_mt.Security_User_Id = wlh.Master_Filed_Updated_By
@@ -324,7 +336,10 @@ AS
 			   userId,
 			   totalBatches,
 			   workListHistoryId,
-			   detailType
+			   detailType,
+			   approvalStatus,
+			   checkPrintDate
+
 		FROM   worklistresults
 		UNION ALL
 		SELECT batchId,
@@ -372,7 +387,9 @@ AS
 			   userId,
 			   totalBatches,
 			   workListHistoryId,
-			   detailType
+			   detailType,
+			   approvalStatus,
+			   checkPrintDate
 		FROM   worklisthistory
 		UNION ALL
 		SELECT 0 AS batchId,
@@ -420,7 +437,9 @@ AS
 			   '' AS userId,
 			   COUNT(DISTINCT worklistresults.batchId) AS totalBatches,
 			   0 AS workListHistoryId,
-			   '03-Totals' AS detailType
+			   '03-Totals' AS detailType,
+			   '' As approvalStatus,
+			   '' As checkPrintDate
 		FROM   worklistresults
 		ORDER BY worklistresults.detailType ASC, worklistresults.batchId DESC, worklistresults.workListHistoryId DESC;
 		
