@@ -2424,6 +2424,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var batchStatus = timecardDetail.batchStatus;
 					me.batchStatus = timecardDetail.batchStatus;
 					me.processStatus = timecardDetail.processStatus;
+					if(timecardDetail.processStatus == "QUEUE"){
+						me.getTimecardList();
+					}
 					me.manageToolbarButtons1(timecardDetail.isEtcBatch, timecardDetail.batchType, batchStatus, timecardDetail.processStatus, timecardDetail.isChecksPrinted, headerBatchId, timecardDetail);
 					if (Helper.isClientUser()) {
 						if (me.lookupReference('batchAdjustedFromColumn')) {

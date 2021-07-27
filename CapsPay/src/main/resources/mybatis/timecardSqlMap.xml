@@ -92,7 +92,7 @@
 			                      ) THEN 'Internal-Only'
 			             WHEN t1.process_status = 'Running' THEN t1.process_status
 			             WHEN ig.is_finalized IS NULL THEN ''
-			             WHEN ig.status = 'Running' THEN ig.status
+			             WHEN ig.status = 'Running' OR ig.status='QUEUE' THEN ig.status
 			             ELSE 'Y'
 			        END AS processStatus,
 			        COALESCE(t1.due_date, '') AS dueDate,
