@@ -372,14 +372,14 @@ public class UploadAPIService {
 
 
 			// Uploading Batch entry audit file
-			String batchEntryAuditFileId = null;
-			try {
-				fileDataVO.setBatchEntryAuditMetadata(meta);
-				batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map);
-			}catch (Exception e) {
-				LOGGER.error("Error occurred while uploading Batch entry audit report");
-			}
-
+			 String batchEntryAuditFileId = null; 
+			 try {
+			 fileDataVO.setBatchEntryAuditMetadata(meta); 
+			 batchEntryAuditFileId = this.uploadBatchEntryAuditFile(token, fileDataVO, map); 
+			 }catch (Exception e)
+			  { LOGGER.error("Error occurred while uploading Batch entry audit report");
+			 }
+			 
 			// Uploading Cost Code Audit file
 			String costCodeAuditFileId = null;
 			try {
