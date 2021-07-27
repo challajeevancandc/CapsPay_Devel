@@ -158,16 +158,17 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			//Create Org structure on Studio+
 			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 				
-				if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
-					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
-					if(createOrgResponse != null) {
-						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
-					}else {
-						logger.error("Error contacting Studio+");
-						errorMsg = errorMsg+"Error contacting Studio+";
-						throw new Exception(errorMsg);
+				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+				if(createOrgResponse.getErrors() == null) {
+					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
+				}else {
+					errorMsg = errorMsg+"Error contacting Studio+";
+					logger.error(errorMsg);
+					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+						logger.error(createOrgResponse.getErrors()[i].getMessage());
 					}
+					throw new Exception(errorMsg);
 				}
 			}else {
 				logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
@@ -201,6 +202,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			} else {
 				logger.info("File exist in remote server");
 			}
+			
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
@@ -212,8 +214,9 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			//If file not available in Generate reports it will go to submit reports process
 			if(!batchEntryResultFile.exists()) {
-				this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
+			  this.generateBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto); 
 			}
+			 
 			
 			//Reading cost-code file from remote server
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {

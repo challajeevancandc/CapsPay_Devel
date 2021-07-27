@@ -4,18 +4,26 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class CreateOrgResponse {
 
-	@JsonProperty("API_createCapsOrgStructure")
-	private APICreateCapsOrgStructure aPICreateCapsOrgStructure;
+	@JsonProperty("data")
+	private APICreateCapsOrgStructure data;
+	@JsonProperty("errors")
+	private Error errors[];
 
-	@JsonProperty("API_createCapsOrgStructure")
-	public APICreateCapsOrgStructure getAPICreateCapsOrgStructure() {
-		return aPICreateCapsOrgStructure;
+	@JsonProperty("data")
+	
+	public APICreateCapsOrgStructure getData() { return data; } 
+	public void setData(APICreateCapsOrgStructure data) { this.data = data; }
+	 
+	
+	@JsonProperty("errors")
+	public Error[] getErrors() {
+		return errors;
 	}
-
-	public void setAPICreateCapsOrgStructure(APICreateCapsOrgStructure aPICreateCapsOrgStructure) {
-		this.aPICreateCapsOrgStructure = aPICreateCapsOrgStructure;
+	public void setErrors(Error[] errors) {
+		this.errors = errors;
 	}
-
+	
+	
 }
 
 class APICreateCapsOrgStructure {
@@ -29,4 +37,5 @@ class APICreateCapsOrgStructure {
 	public void setStudioProjectId(String studioProjectId) {
 		this.studioProjectId = studioProjectId;
 	}
+
 }

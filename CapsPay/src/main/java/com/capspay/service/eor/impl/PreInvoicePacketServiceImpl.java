@@ -142,60 +142,61 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 				
 				//Create Org structure on Studio+
-				if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
-					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
-					if(createOrgResponse != null) {
-						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-						//Flag for FMS to upload files to Studio+
-						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
-					}else {
-						logger.error("Error contacting Studio+");
-						errorMsg = errorMsg+"Error contacting Studio+";
-						throw new Exception(errorMsg);
+				//if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {}
+				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+				if(createOrgResponse.getErrors() == null) {
+					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+					//Flag for FMS to upload files to Studio+
+					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); 
+					
+					//Create Org structure on FMS
+					if(fileDetailsVo.getProjectOrganizationId() == null) {
+						fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 					}
-				}
-				
-				//Create Org structure on FMS
-				if(fileDetailsVo.getProjectOrganizationId() == null) {
-					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
-				}
-				if(projectInfoVO.getClientOrgId() != null) {
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
-				}
-				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
-					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
-				}
-				
-				fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal()); //Flag for FMS to upload to Studio+
-				
-				//If files not available on Capspay-directory then below process will re-generate them
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
-				if (!resultFile.exists()) {
-					if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA) {
-						preInvoiceAuditDto.setClientBatchEntryRpName(fileName);
-						this.generateClientBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
-					}else {
-						PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
-						submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
-						submitReportService.generateReports(preAuditDtoForReports, false);
+					if(projectInfoVO.getClientOrgId() != null) {
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
 					}
-				}
+					if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+						createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
+					}
+					
+					//If files not available on Capspay-directory then below process will re-generate them
+					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
+					if (!resultFile.exists()) {
+						if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA) {
+							preInvoiceAuditDto.setClientBatchEntryRpName(fileName);
+							this.generateClientBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
+						}else {
+							PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
+							submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
+							submitReportService.generateReports(preAuditDtoForReports, false);
+						}
+					}
+					
+					//Start file Upload to FMS
+					fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+					if(responseMap == null) {
+						responseMap = new HashMap<String, FMSDataVO>();
+					}
+					responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
+					if(responseMap.get("FMS-DATA").isUploadedtoFMS()) {
+						return responseMap;
+					}else {
+						throw new Exception("");
+					}
 				
-				//Start file Upload to FMS
-				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
-				if(responseMap == null) {
-					responseMap = new HashMap<String, FMSDataVO>();
-				}
-				responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
-				if(responseMap.get("FMS-DATA").isUploadedtoFMS()) {
-					return responseMap;
 				}else {
-					throw new Exception("");
+					errorMsg = errorMsg+"Error contacting Studio+";
+					logger.error(errorMsg);
+					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+						logger.error(createOrgResponse.getErrors()[i].getMessage());
+					}
+					throw new Exception(errorMsg);
 				}
 				
 			}else {
-				logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
-				errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
+				errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated" : errorMsg;
+				logger.error(errorMsg);
 				throw new Exception(errorMsg);
 			}	
 			
