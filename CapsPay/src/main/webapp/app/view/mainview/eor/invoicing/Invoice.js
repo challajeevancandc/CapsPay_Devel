@@ -547,6 +547,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 120,
 			dataIndex : 'achDebitNotes'
 		}, {
+			text : 'ACH Debit Approved',
+			width : 100,
+			hidden : true,
+			dataIndex : 'Isachdebitapproved'
+		}, {
 			text : 'Date Printed',
 			width : 120,
 			hidden : true,

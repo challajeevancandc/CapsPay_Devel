@@ -2170,18 +2170,23 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		
 	  
 		
-       if(checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
-        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  && approvalStatus == 2)){
-            Ext.Msg.alert('Error', "please enter Check Print Date");
+       if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
+        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
+            Ext.Msg.alert('Error', "Please Enter Check Print Date");
+            return;
             }
         
         	if (approvalStatus == null || approvalStatus == ""){
-            Ext.Msg.alert('Error', "please enter Approval Status");
-            }
+            Ext.Msg.alert('Error', "Please Enter Approval Status");
             return;
+			}
+            
         }
-      if(checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==false){
-			 Ext.Msg.alert('Error', "Check Print Date is invalid");
+      if (approvalStatus ==1){
+	        checkPrintDate = new Date();
+       }
+      if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==false){
+			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
 			return;
 		}
       if (isAutoMode == 0 || isAutoMode == null){
@@ -2221,9 +2226,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         var invoiceGroups = "";
         for (var i = 0; i < selectedRecord.length; i++ ) {
 	        var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3){
-				 Ext.Msg.alert('Error', "Invalid approval status for COD credit terms batches");
-				return;
+            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('Isachdebitapproved') == 0){
+				 Ext.Msg.alert('Error',  selectedRecord.length == 1 ? selectedRecord[i].get('invoiceGroupId') : '' + ' Invalid approval status for COD credit terms batches');
+			   	return;
 			}
 			
            if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
@@ -2265,15 +2270,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                 'userId' : Helper.getLoginUserId()
             },
             success : function(response) {
-                Ext.Msg.alert('Message', response.responseText);
+                Ext.Msg.alert('Message', 'Auto fields updated successfully!');
                // me.onRefreshBtnClick();
-                me.lookupReference('btnSaveAuto').disable();
+                me.lookupReference('btnInvSaveAuto').disable();
                 Ext.MessageBox.hide();
                 //view.destroy();
             },
             failure : function(response) {
                 if (response.responseText) {
-                    Ext.Msg.alert('Error', response.responseText);
+                    Ext.Msg.alert('Error', 'Failed to save Auto fileds.');
                 }
             }
         });
