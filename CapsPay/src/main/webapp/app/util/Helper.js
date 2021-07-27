@@ -916,7 +916,7 @@ checkTimeBefore5pm : function(dt) {
 	
 	var now = new Date();
 	var now1 = new Date(dt);
-		if(now1.getDate() == now.getDate() && now.getHours() < 16){
+		if(now1.getDate() == now.getDate() && now.getHours() < 17){
 			
 			return true;
 		
