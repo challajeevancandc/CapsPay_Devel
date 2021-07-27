@@ -654,15 +654,19 @@ onSaveAutoClick : function() {
 		var checkPrintDateF;
 		var isAutoModeFlag;
 
-        if(checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
-        	if (checkPrintDate == null || checkPrintDate == ""){
-            Ext.Msg.alert('Error', "please enter Check Print Date");
-            }
-        	if (approvalStatus == null || approvalStatus == ""){
-            Ext.Msg.alert('Error', "please enter Approval Status");
-            }
+        if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
+        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
+            Ext.Msg.alert('Error', "Please Enter Check Print Date");
             return;
+ 			}
+        	if (approvalStatus == null || approvalStatus == ""){
+            Ext.Msg.alert('Error', "Please Enter Approval Status");
+            return;
+			}
         }
+       if (approvalStatus ==1){
+	        checkPrintDate = new Date();
+       }
         if (isAutoMode == 0 || isAutoMode == null){
         	Ext.Msg.show({
         		title : "Switching to Manual",
@@ -699,6 +703,12 @@ onSaveAutoClick : function() {
 		}
         var invoiceGroups = "";
         for (var i = 0; i < selectedRecord.length; i++ ) {
+	
+	    var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('Isachdebitapproved') == 0){
+				 Ext.Msg.alert('Error',  selectedRecord.length == 1 ? selectedRecord[i].get('invoiceGroupId') : '' + ' Invalid approval status for COD credit terms batches');
+				return;
+			}
           
             if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
             && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
@@ -739,7 +749,7 @@ onSaveAutoClick : function() {
                 'userId' : Helper.getLoginUserId()
             },
             success : function(response) {
-                Ext.Msg.alert('Message', response.responseText);
+                Ext.Msg.alert('Message', 'Auto fields updated successfully!');
                // me.onRefreshBtnClick();
                 me.lookupReference('btnSaveAuto').disable();
                 Ext.MessageBox.hide();
@@ -747,7 +757,7 @@ onSaveAutoClick : function() {
             },
             failure : function(response) {
                 if (response.responseText) {
-                    Ext.Msg.alert('Error', response.responseText);
+                    Ext.Msg.alert('Error', 'Failed to save Auto fields.');
                 }
             }
         });

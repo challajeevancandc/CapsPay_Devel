@@ -391,7 +391,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			width : 80,
 			hidden : false,
 			dataIndex : 'warnings'
-		}, {
+		},  {
+			text : 'Credit Terms',
+			width : 150,
+			hidden : true,
+			dataIndex : 'creditTerms'
+		},  {
 			text : 'ACH Debit',
 			width : 100,
 			dataIndex : 'isAchDebit'
@@ -399,7 +404,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			text : 'ACH Debit Notes',
 			width : 120,
 			dataIndex : 'achDebitNotes'
-		}, {
+		},  {
+			text : 'ACH Debit Approved',
+			width : 100,
+			hidden : true,
+			dataIndex : 'Isachdebitapproved'
+		},  {
 			text : 'Invoice Locked For ACH Debit',
 			width : 120,
 			hidden : true,
