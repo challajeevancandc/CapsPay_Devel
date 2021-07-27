@@ -77,6 +77,9 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 		name : 'warnings',
 		type : 'int'
 	}, {
+		name : 'creditTerms',
+		type : 'string'
+	}, {
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {
