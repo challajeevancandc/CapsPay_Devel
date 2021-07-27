@@ -117,9 +117,6 @@ Ext.define('CapsPay.model.setup.PaymentType', {
 		name : 'isFicaAndMedExempt',
 		type : 'int'
 	}, {
-		name : 'isNonDiscretionary',
-		type : 'int'
-	},{
 		name : 'updateDatetime',
 		type : 'date',
 		convert : function(v, record) {

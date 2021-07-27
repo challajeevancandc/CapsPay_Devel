@@ -36,9 +36,6 @@ Ext.define('CapsPay.store.MpRuleInterval', {
 		}, {
 			"code" : "PAY3X",
 			"value" : "PAY3X"
-		}, {
-			"code" : "1XPREM",
-			"value" : "1XPREM"
 		}]
 	},
 

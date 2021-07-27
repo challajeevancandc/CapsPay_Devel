@@ -48,7 +48,6 @@ public class PaymentTypeDto implements Serializable {
 	private Integer isPtNonWorkedHours;
 	private Integer isFicaAndMedExempt;
 	private Integer isSDIExempt;
-	private Integer isNonDiscretionary;
 
 	public Integer getPaymentTypeId() {
 		return paymentTypeId;
@@ -368,13 +367,5 @@ public class PaymentTypeDto implements Serializable {
 
 	public void setIsSDIExempt(Integer isSDIExempt) {
 		this.isSDIExempt = isSDIExempt;
-	}
-
-	public Integer getIsNonDiscretionary() {
-		return isNonDiscretionary;
-	}
-
-	public void setIsNonDiscretionary(Integer isNonDiscretionary) {
-		this.isNonDiscretionary = isNonDiscretionary;
 	}
 }
