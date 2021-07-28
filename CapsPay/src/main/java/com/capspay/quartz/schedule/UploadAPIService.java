@@ -269,6 +269,7 @@ public class UploadAPIService {
 			fileDataVO.setDefaultOrganizationId(orgId);
 			fileDataVO.setTemplateId(environment.getProperty("TEMPLATE_ID"));
 			fileDataVO.setMetadata(meta);
+			
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
 
 			if(fileRefId != null) {
@@ -513,7 +514,7 @@ public class UploadAPIService {
 		
 		// convert metadata map to string
 		String metadataStr = this.prepareMetadata(metadataResponseVO, map);
-		fileDetails.setPreInvoiceAuditMetadata(metadataStr);
+		fileDetails.setMetadata(metadataStr);
 
 		String fileRefId = invoiceDao.getPreInvoiceFileRefIdByInvoiceGroupID(fileDetails.getInvoiceGroupId(),fileDetails.getType().name());
 		if(fileRefId != null && !(fileRefId.isEmpty())) {
@@ -571,7 +572,6 @@ public class UploadAPIService {
 				fileDataVO.setTemplateId(environment.getProperty("INVOICE_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 				fileDataVO.setDefaultOrganizationId(invOrgID);
-				fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 				fileDataVO.setFileName(fileDataVO.getCostCodeAuditFileName());
 				fileDataVO.setCostCodeUpload(true);
 				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
