@@ -74,7 +74,7 @@ public class FMSAPIRequestUtil {
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
 			.setParameter("fileState",environment.getProperty("FILE_STATE") )
 			.addParameter("templateId", environment.getProperty("INVOICE_TEMPLATE_ID"))
-			.addParameter("fileMetadata", fileDataVO.getPreInvoiceAuditMetadata())
+			.addParameter("fileMetadata", fileDataVO.getMetadata())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null ? null : String.valueOf(fileDataVO.getDestinationSourceId()))	
 			.addParameter("filekey", fileDataVO.getFileRefId());
 		
