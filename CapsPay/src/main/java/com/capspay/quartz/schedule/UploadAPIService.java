@@ -370,7 +370,15 @@ public class UploadAPIService {
 			fileDataVO.setMetadata(meta);
 			
 			String fileRefId = uploadFileToS3Service.upload(token, fileDataVO,  map);
-
+			
+			// Uploading Cost Code Audit file
+			String costCodeAuditFileId = null;
+			try {
+				fileDataVO.setCostCodeMetadata(meta);
+				costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
+			}catch (Exception e) {
+				LOGGER.error("Error occurred while uploading Cost Code report");
+			}
 
 			// Uploading Batch entry audit file
 			 String batchEntryAuditFileId = null; 
@@ -380,15 +388,8 @@ public class UploadAPIService {
 			 }catch (Exception e)
 			  { LOGGER.error("Error occurred while uploading Batch entry audit report");
 			 }
+			
 			 
-			// Uploading Cost Code Audit file
-			String costCodeAuditFileId = null;
-			try {
-				fileDataVO.setCostCodeMetadata(meta);
-				costCodeAuditFileId = this.uploadCostCodeAuditFile(token, fileDataVO, map);
-			}catch (Exception e) {
-				LOGGER.error("Error occurred while uploading Cost Code report");
-			}
 			if(fileRefId != null) {
 				// Call save file reference id in invoiceGroup table table
 				invoiceDao.updateInvoiceGroupForFMS(fileDataVO.getInvoiceGroupId(), fileRefId, batchEntryAuditFileId, costCodeAuditFileId);
@@ -458,14 +459,22 @@ public class UploadAPIService {
 
 	public  String uploadBatchEntryAuditFile(String token, FileDataVO fileDataVO, Map<String, Object> map) throws Exception {
 		LOGGER.info("Inside uploadBatchEntryAuditFile method ");
+		String fileRefId = null;
 		try {
 			if(fileDataVO.getBatchEntryAuditFileName() != null) {
 				fileDataVO.setTemplateId(environment.getProperty("BATCH_ENTRY_TEMPLATE_ID"));
 				String invOrgID = fileDataVO.getProjectOrganizationId() != null ? fileDataVO.getProjectOrganizationId()+"":environment.getProperty("INVOICE_ORGANIZATION_ID");
 				fileDataVO.setDefaultOrganizationId(invOrgID);
 				fileDataVO.setFileName(fileDataVO.getBatchEntryAuditFileName());
-				fileDataVO.setDestinationSourceId(null);
-				String fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
+				if(fileDataVO.getDestinationSourceId()!= null) {
+					int temp = fileDataVO.getDestinationSourceId();
+					fileDataVO.setDestinationSourceId(null);
+					fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
+					fileDataVO.setDestinationSourceId(temp);
+				}else {
+					fileRefId = uploadFileToS3Service.upload(token, fileDataVO, map);
+				}
+				
 				if(fileRefId != null) {
 					return fileRefId;
 				}
