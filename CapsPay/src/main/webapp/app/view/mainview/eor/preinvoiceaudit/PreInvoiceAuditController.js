@@ -637,6 +637,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 onSaveAutoClick : function() {
         var me = this;
         var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+        var selectedInvoiceGrp = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
         var checkPrintDate = me.lookupReference('checkPrintDate').getValue();
 		var approvalStatus = me.lookupReference('cmbApprovalStatus').getValue();
 		var isAutoMode = me.lookupReference('isAutoMode').getValue();
@@ -645,6 +646,16 @@ onSaveAutoClick : function() {
 		var approvalStatusDesc;
 		var checkPrintDateF;
 		var isAutoModeFlag;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var payDate = selectedInvoiceGrp.payDate;
+
+		var paramsObject = {
+			clientId : selectedInvoiceGrp.clientId,
+			invoiceGroupId : selectedInvoiceGrp.invoiceGroupId,
+			eorId : eorId,
+			updateUser : Helper.getLoginUserId(),
+			date : payDate
+		};
 
         if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
         	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
@@ -732,7 +743,7 @@ onSaveAutoClick : function() {
                 "Accept" : "application/json"
             },
             method : 'POST',
-            jsonData: true,
+            jsonData: paramsObject,
             params: {
                 'checkPrintDate' : checkPrintDate,
 				'approvalStatus' : approvalStatus,
@@ -742,7 +753,7 @@ onSaveAutoClick : function() {
             },
             success : function(response) {
                 Ext.Msg.alert('Message', 'Auto fields updated successfully!');
-               // me.onRefreshBtnClick();
+                me.onRefreshBtnClick();
                 me.lookupReference('btnSaveAuto').disable();
                 Ext.MessageBox.hide();
                 //view.destroy();

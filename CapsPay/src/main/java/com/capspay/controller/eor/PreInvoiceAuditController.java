@@ -9,6 +9,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -71,9 +72,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/preInvoiceAuditController/saveAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String saveAutoFields(@RequestParam("checkPrintDate") String checkPrintDate, @RequestParam("approvalStatus") String approvalStatus,  @RequestParam("invoiceGroups") String invoiceGroupIds, @RequestParam("userId") Integer userId, @RequestParam("isAutoMode") Boolean isAutoMode ) throws Exception {
-		logger.info("preInvoiceAuditController -> checkACHDebitConfirmForSelectedInvoices");
-		
+	String saveAutoFields(@RequestParam("checkPrintDate") String checkPrintDate, @RequestParam("approvalStatus") String approvalStatus,  @RequestParam("invoiceGroups") String invoiceGroupIds, @RequestParam("userId") Integer userId, @RequestParam("isAutoMode") Boolean isAutoMode, @RequestBody PreInvoiceAuditDto invoiceGroupDto ) throws Exception {
+		logger.info("preInvoiceAuditController -> saveAutoFields");
+		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		if (invoiceGroupIds == null && checkPrintDate == null && approvalStatus == null) {
 			throw new Exception("Invoice group or Check Print Date or approval Status is required");
 		}
@@ -85,6 +86,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		this.validateDate(chkPrintDate);
 		}
 		preInvoiceAuditService.updateInvoiceGroup(invoiceGroupIds, chkPrintDate, approvalStatus, userId, isAutoMode);
+		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
 		return "Success";
 	}
 	private void validateDate(Date date) throws Exception {
