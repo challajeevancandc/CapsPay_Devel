@@ -520,7 +520,10 @@ public class GtnController  extends ErrorHandlingController {
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
 		Map<String, Object> result = null;
 		if(invoiceStatus && isSent.intValue() == 1) {
-			result = getFMSUploadURL(invoiceGroupId);
+			result = submitReportService.getReportAuditIdByFuzzyNameForInv(invoiceNumber, batchNumber, invoiceGroupId);
+			if(result == null) {
+				result = getFMSUploadURL(invoiceGroupId);
+			}	
 		}
 		if (invoiceStatus && isSent != null && isSent == 1 && result != null) {
 			return result;
@@ -542,9 +545,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 		}
 	}
-	
-	
-	
+
 	private Map<String, Object> getFMSUploadURL(Integer invoiceGroupId) {
 		try {
 			String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
