@@ -3403,4 +3403,41 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		zos.closeEntry();
 		fis.close();
 	}
+
+	@Override
+	public Map<String, Object> getReportAuditIdByFuzzyNameForInv(String invoiceNumber, String batchNumber,
+			Integer invoiceGroupId)throws Exception {
+		String reportName = null;
+		if(invoiceNumber.contains(",")) {
+			invoiceNumber = invoiceNumber.split(",")[0].trim();
+		}
+		batchNumber = batchNumber.replace("*", "");
+		if(batchNumber.contains(",") || invoiceNumber.contains(",")) {
+			reportName =  ReportCollatedNameType.INVOICE.name()+"_"+invoiceNumber+"_"+invoiceGroupId;
+		} else {
+			reportName =  ReportCollatedNameType.INVOICE.name()+"_"+invoiceNumber+"_"+batchNumber;
+		}
+		Map<String, Object> map = new HashMap<String, Object>();
+		Integer auditId  = null;
+		String fuzzyName = "%"+reportName;
+		auditId = submitReportDao.getReportAuditIdByFuzzyName(fuzzyName);
+		System.out.println("Audit id : " +  auditId);
+		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId);
+		map = this.getReportNameByInvoiceGrp(dataFromDbForReport, invoiceGroupId, reportName, map);
+		String reportNameByInvoiceGrpName = (String) map.get("REPORT_NAME");
+		if(auditId == null) {
+			auditId = getReportAuditIdByFuzzyName(invoiceGroupId);
+		} 
+		map.put("AUDIT_ID", auditId);
+		map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+		if(reportNameByInvoiceGrpName.contains("%")) {
+			reportNameByInvoiceGrpName = reportNameByInvoiceGrpName.replace("%", "");
+		}
+		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
+		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+			map.put("AUDIT_ID", auditId);
+			map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+		}
+		return null;
+	}
 }

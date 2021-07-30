@@ -80,4 +80,7 @@ public interface SubmitReportService {
 	
 	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception;
 
+	Map<String, Object> getReportAuditIdByFuzzyNameForInv(String invoiceNumber, String batchNumber,
+			Integer invoiceGroupId) throws Exception;
+
 }
