@@ -379,6 +379,15 @@ SELECT     Client_Sick_Time_Pool_Id,
 FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data
 WHERE rule_id=@sickruleid;
 
+
+update CapsPay.Sick_Time_Accrual_Processed_History_Data set is_eligible=1 where eor_employee_id in (1729288) and work_state='MI' and client_id=12739
+
+update CapsPay.Sick_Time_Accrual_Processed_Data set prev_year_sick_time_available=-86.857142,is_eligible=1 where eor_employee_id in (1757649) and work_state='MI' and client_id=12739
+
+update CapsPay.Sick_Time_Accrual_Processed_History_Data set prev_year_sick_time_available=-86.857142,is_eligible=1 where eor_employee_id in (1757649) and work_state='MI' and client_id=12739
+
+
+
 Select distinct IIF(cl.eor_id=1,'CAPS','PAI') as EOR,cl.am_customer_num as Am_Customer_Num,right(empm.ssn,4) as last4SSN,empm.First_Name,empm.Last_Name,
 			sp.Total_Worked_Hours as WorkedHours,
 			sp.Total_Sick_Time_Availble As SickTimeAccrued,
