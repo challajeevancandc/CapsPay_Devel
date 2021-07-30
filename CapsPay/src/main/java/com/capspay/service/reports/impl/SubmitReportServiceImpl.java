@@ -3418,8 +3418,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if(auditId == null) {
 			auditId = getReportAuditIdByFuzzyName(invoiceGroupId);
 		} 
-		map.put("AUDIT_ID", auditId);
-		map.put("REPORT_NAME", reportNameByInvoiceGrpName);
 		if(reportNameByInvoiceGrpName.contains("%")) {
 			reportNameByInvoiceGrpName = reportNameByInvoiceGrpName.replace("%", "");
 		}
@@ -3427,7 +3425,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
 			map.put("AUDIT_ID", auditId);
 			map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+			return map;
+		}else {
+			return null;
 		}
-		return null;
 	}
 }
