@@ -74,7 +74,7 @@
 	<select id="getBatchEntryAuditRowByFuzzyName" parameterType="java.lang.String" resultType="java.lang.Integer">
 		SELECT report_audit_id AS reportAuditId
         FROM   Capspay.Rp_Report_Audit WITH ( Nolock )
-        WHERE  file_name LIKE #{value}
+        WHERE  file_name = #{value}
                AND remove_datetime IS NULL
                AND file_ext = 'pdf'
         ORDER  BY

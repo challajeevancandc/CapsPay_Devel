@@ -807,9 +807,23 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	onBatchEntryAuditReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		var reportNameValue = "";
+		if(btn.text == "Batch Entry Audit" && selectedRecord.batchEntryRptName != null){
+			reportNameValue = selectedRecord.batchEntryRptName;
+		}else if(btn.text == "Client Batch Entry Audit" && selectedRecord.clientBatchEntryRptName != null){
+			reportNameValue = selectedRecord.clientBatchEntryRptName;
+		}else{
+			reportNameValue = btn.text;
+		}
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING"
+			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE"
+			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "ERRORED"	) {
+			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
+			return;
+		}
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
-			reportName : btn.text,
+			reportName : reportNameValue,
 			invoiceNumber : selectedRecord.invoiceList
 		};
 

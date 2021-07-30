@@ -105,8 +105,10 @@ public class PreInvoiceAuditDto implements Serializable {
 	private boolean isAutomated;
 	private int processState;
 	private boolean isPensionAdjustment;
-	
-	
+	private String invoiceRptName;
+	private String clientBatchEntryRptName;
+	private String batchEntryRptName;
+
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -743,6 +745,29 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setPensionAdjustment(boolean isPensionAdjustment) {
 		this.isPensionAdjustment = isPensionAdjustment;
 	}
-	
+
+	public String getInvoiceRptName() {
+		return invoiceRptName;
+	}
+
+	public void setInvoiceRptName(String invoiceRptName) {
+		this.invoiceRptName = invoiceRptName;
+	}
+
+	public String getClientBatchEntryRptName() {
+		return clientBatchEntryRptName;
+	}
+
+	public void setClientBatchEntryRptName(String clientBatchEntryRptName) {
+		this.clientBatchEntryRptName = clientBatchEntryRptName;
+	}
+
+	public String getBatchEntryRptName() {
+		return batchEntryRptName;
+	}
+
+	public void setBatchEntryRptName(String batchEntryRptName) {
+		this.batchEntryRptName = batchEntryRptName;
+	}
 	
 }

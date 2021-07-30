@@ -2862,9 +2862,15 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public ReportAuditDto getBatchEntryAuditDataByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
-		System.out.println("SubmitReportServiceImpl -> displayBatchEntryAuditReport");
-		String fuzzyName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
-		fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
+		System.out.println("SubmitReportServiceImpl -> displayBatchEntryAuditReport");	
+		String fuzzyName = null;
+		if(reportName.equalsIgnoreCase("Batch Entry Audit")  || reportName.equalsIgnoreCase("Client Batch Entry Audit")) {
+			fuzzyName = reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
+			fuzzyName = fuzzyName +"_edit_"+invoiceGroupId;
+		}else
+		{
+			fuzzyName = reportName;
+		}
 		Integer auditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
 		PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
 		//fuzzyName = fuzzyName.replace("%", "");
@@ -2882,29 +2888,34 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		if(invoiceNumber.contains(",")) {
 			invoiceNumber = invoiceNumber.split(",")[0];
 		}
-		String fuzzyName = reportName.contains("Client") ? "%_CLIENTAUDIT_"+invoiceNumber+"%" : "%_BATCHAUDIT_"+invoiceNumber+"%" ;
+		String fuzzyName = null;
+		if(reportName.equalsIgnoreCase("Batch Entry Audit")  || reportName.equalsIgnoreCase("Client Batch Entry Audit")) {
+			fuzzyName = getGroupFilenameForBatchEntry(reportName, invoiceGroupId.toString(), null);
+		}else
+		{
+			fuzzyName = reportName;
+		}
 		
 		Integer batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(fuzzyName);
-		
 		// For old reports changes
 		//PreInvoiceAuditDto dataFromDbForReport = this.getPreInvoiceAuditInfoByInvoiceGrp(invoiceGroupId.intValue());
-		String reportNameByInvoiceGrpName = getGroupFilenameForBatchEntry(reportName, invoiceGroupId.toString(), null);
+		//String reportNameByInvoiceGrpName = getGroupFilenameForBatchEntry(reportName, invoiceGroupId.toString(), null);
 		Map<String, Object> map = new HashMap<String, Object>();
-		if(reportNameByInvoiceGrpName.length() > 200) {
+		if(fuzzyName.length() > 200) {
 			System.out.println("Old format file name more than 200 chars");
 			String dataName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
-			reportNameByInvoiceGrpName = getGroupFilename(dataName, String.valueOf(invoiceGroupId), null);
+			fuzzyName = getGroupFilename(dataName, String.valueOf(invoiceGroupId), null);
 			
 			batchEntryAuditId = submitReportDao.getBatchEntryAuditRowByFuzzyName(dataName + "%");
-			map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+			map.put("REPORT_NAME", fuzzyName);
 			map.put("REPORT_LENGTH_EXCEEDED", "TRUE");
 		} else {
-			map.put("REPORT_NAME", reportNameByInvoiceGrpName);
+			map.put("REPORT_NAME", fuzzyName);
 		}
 		if(batchEntryAuditId == null) {
 			batchEntryAuditId = getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
 		} 
-		this.checkFileExistOrNot(reportNameByInvoiceGrpName, invoiceGroupId.intValue(), null);
+		this.checkFileExistOrNot(fuzzyName, invoiceGroupId.intValue(), null);
 		map.put("AUDIT_ID", batchEntryAuditId);
 		
 		return map;

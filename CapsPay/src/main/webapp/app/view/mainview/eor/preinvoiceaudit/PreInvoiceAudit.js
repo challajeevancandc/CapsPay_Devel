@@ -389,6 +389,21 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			width : 120,
 			hidden : true,
 			dataIndex : 'isInvoiceLockedForACHDebit'
+		}, {
+			text : 'Invoice Report Name',
+			width : 60,
+			hidden : true,
+			dataIndex : 'invoiceRptName'
+		}, {
+			text : 'Client Batch Entry Report Name',
+			minWidth : 200,
+			hidden : true,
+			dataIndex : 'clientBatchEntryRptName'
+		},{
+			text : 'Batch Entry Report Name',
+			minWidth : 200,
+			hidden : true,
+			dataIndex : 'batchEntryRptName'
 		}],
 		bind : {
 			store : '{preInvoiceGroupList}'
