@@ -994,7 +994,14 @@ onSaveAutoClick : function() {
 	onBatchEntryAuditReportBtnClick : function(btn) {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
-		
+		var reportNameValue = "";
+		if(btn.text == "Batch Entry Audit" && selectedRecord.batchEntryRptName != null){
+			reportNameValue = selectedRecord.batchEntryRptName;
+		}else if(btn.text == "Client Batch Entry Audit" && selectedRecord.clientBatchEntryRptName != null){
+			reportNameValue = selectedRecord.clientBatchEntryRptName;
+		}else{
+			reportNameValue = btn.text;
+		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING"
 			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE"
 			|| selectedRecord.invoiceGroupStatus.toUpperCase() == "ERRORED"	) {
@@ -1003,7 +1010,7 @@ onSaveAutoClick : function() {
 		}
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
-			reportName : btn.text,
+			reportName : reportNameValue,
 			invoiceNumber : selectedRecord.invoiceList
 		};
 

@@ -103,12 +103,6 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						nonExecutiveInvoiceGrp = nonExecutiveInvoiceGrp + STR_COMMA_SPACE + invoice.getInvoiceGroupId();
 					}
 				}
-				PreInvoiceAuditDto preInvoiceAuditDto = new PreInvoiceAuditDto();
-				preInvoiceAuditDto.setInvoiceGroupId(invoice.getInvoiceGroupId());
-				preInvoiceAuditDto.setInvoiceRpName(null);
-				preInvoiceAuditDto.setClientBatchEntryRpName(null);
-				preInvoiceAuditDto.setBatchEntryRpName(null);
-				submitReportService.updateInvoiceReportName(preInvoiceAuditDto);
 			}
 			
 			result = invoiceDao.unFinalizeInvoice(executiveInvoiceGrp, nonExecutiveInvoiceGrp, unfinalizeInvoiceList.get(0).getUserId());

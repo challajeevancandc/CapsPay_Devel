@@ -344,7 +344,10 @@ AS
 						Then 'Invoice Only'
 						Else '' END as approvalStatus,
 					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
-					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode
+					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode,
+					 ig.Invoice_Rpt_Name as invoiceRptName,
+					 ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
+					 ig.batch_entry_rpt_name as batchEntryRptName
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0
