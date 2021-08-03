@@ -1509,11 +1509,22 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		// write code here to display report
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection()[0].data;
+		var reportNameValue = "";
+		if(selectedRecord.invoiceRptName != null){
+			reportNameValue = selectedRecord.invoiceRptName;
+		}else{
+			reportNameValue = "Invoice Report";
+		}
+		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
+			return;
+		}
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
 			invoiceNumber :  selectedRecord.invoiceList,
 			batchNumber : selectedRecord.batchList,
-			isFinalized : 1
+			isFinalized : 1,
+			reportName : reportNameValue
 		};
 
 		me.sendAjaxRequestForReportAuditId('gtnController/getReportAuditIdByFuzzyName', paramsObject);
@@ -1530,19 +1541,17 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			success : function(response) {
 				try {
 					var json = Ext.util.JSON.decode(response.responseText)
-					var result =json.AUDIT_ID;
 					var fmsresult = json.url;
-					
+					var reportStrName = json.REPORT_NAME;
 					if(fmsresult){
 						me.sendAjaxRequestforDisplayReportInvoice(fmsresult);
 					}
 					
-					if (result) {
+					if (reportStrName) {
 						if(json.REPORT_LENGTH_EXCEEDED != null && json.REPORT_LENGTH_EXCEEDED == 'TRUE') {
 							Ext.Msg.alert('Status', 'File name has exceeded the maximum character limit');
 						}
 						var param = {
-							auditReportId : result,
 							userId : Helper.getLoginUserId(),
 							reportName : json.REPORT_NAME
 						};

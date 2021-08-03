@@ -24,7 +24,7 @@ public interface SubmitReportService {
 
 	Map<String, String> buildReport(Map<String, String> parameters) throws Exception;
 
-	File displayReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
+	File displayReport(String tcReportName, Integer userId, HttpServletResponse response);
 	
 	File displaySubmitReport(String tcReportName, Integer auditReportId, Integer userId, HttpServletResponse response);
 
@@ -50,13 +50,13 @@ public interface SubmitReportService {
 
 	public void updateDDEffectiveDateInInvoiceGroup(Long invoiceGroupId) throws Exception;
 
-	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String reportName, Integer invoiceGroupId) throws Exception;
+	public Map<String, Object> getReportAuditIdByFuzzyNameForPreinvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId, String reportName) throws Exception;
 
-	public Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId) throws Exception;
+	public Map<String, Object> getReportAuditIdByFuzzyNameForInvoice(String invoiceNumber, String batchNumber, Integer invoiceGroupId, String reportName) throws Exception;
 
-	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName, String invoiceNumber)throws Exception;
+	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName)throws Exception;
 
-	public File displayReportNew(String tcReportName, Integer auditReportId, Integer userId, String reportName,
+	public File displayReportNew(String tcReportName, Integer userId, String reportName,
 			HttpServletResponse response);
 
 	public boolean IsAdjustmentsConsolidatedInvoiceData(Integer invoiceGrpId) throws Exception;
@@ -79,7 +79,9 @@ public interface SubmitReportService {
 	
 	String zipAllReportFiles(boolean isPreinvoice, String userId, List<String> files) throws Exception;
 
-	Map<String, Object> getReportAuditIdByFuzzyNameForInv(String invoiceNumber, String batchNumber,
-			Integer invoiceGroupId) throws Exception;
+	Map<String, Object> checkReportFileExistOrNot(String invoiceNumber, String batchNumber,
+			Integer invoiceGroupId, String reportName) throws Exception;
+
+	Map<String, Object> prepareReportNameForConsolidate(Integer invoiceGroupId) throws Exception;
 
 }

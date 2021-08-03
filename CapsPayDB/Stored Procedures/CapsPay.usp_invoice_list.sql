@@ -472,7 +472,8 @@ AS
                               AND @Is_Fms_Request = 1 THEN proj.Job_Number
                          ELSE NULL
                      END AS jobId,
-					 ISNULL(checkDate.checkDate,ig.Pay_Date) AS checkDate
+					 ISNULL(checkDate.checkDate,ig.Pay_Date) AS checkDate,
+					 ig.Invoice_Rpt_Name as invoiceRptName
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
