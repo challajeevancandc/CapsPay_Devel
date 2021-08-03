@@ -44,7 +44,6 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.dto.reports.ReportAuditDto;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.queue.CommonProducer;
@@ -341,22 +340,18 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(produces = "application/pdf", value = "/gtnController/displayReport", method = RequestMethod.GET)
 	@ResponseBody
-	public FileSystemResource displayReport(Integer auditReportId, Integer userId, String reportName, HttpServletResponse response) throws Exception {
+	public FileSystemResource displayReport(Integer userId, String reportName, HttpServletResponse response) throws Exception {
 		logger.info("GtnController -> displayReport " + reportName);
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
 		if(reportName != null && !reportName.isEmpty()) {
 			reportName = sanitizePathTraversal(reportName);
 		}
-		if(auditReportId != null) {
-			String auditReportIdTemp = sanitizePathTraversal(auditReportId.toString());
-			auditReportId =  Integer.parseInt(auditReportIdTemp);
-		}
 		File report = null;
 		if(reportName != null && !reportName.isEmpty()) {
-			 report = submitReportService.displayReportNew(null, auditReportId, userId, reportName, response);
+			 report = submitReportService.displayReportNew(null, userId, reportName, response);
 		} else {
-			 report = submitReportService.displayReport(null, auditReportId, userId, response);
+			 report = submitReportService.displayReport(null, userId, response);
 		}
 		return new FileSystemResource(report);
 	}
@@ -482,11 +477,11 @@ public class GtnController  extends ErrorHandlingController {
 			// Get report Id
 			job.setPrintType(PrintType.REPORT);
 			
-			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId());
+			Map<String, Object> map = submitReportService.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),null);
 			Integer auditReportId = (Integer) map.get("AUDIT_ID");
 			//Integer auditReportId = submitReportService.getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
 			if (auditReportId != null && auditReportId != 0) {
-				File reportFile = submitReportService.displayReport(null, auditReportId, job.getUserId(), response);
+				File reportFile = submitReportService.displayReport(null, job.getUserId(), response);
 				logger.info("Report file name :::::::::::   " + reportFile.getName());
 				if (reportFile != null && reportFile.canRead()) {
 					checkPrintService.printInvoiceReprots(job, reportFile);
@@ -499,7 +494,7 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/getReportAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized) throws Exception {
+	public Map<String, Object> getReportAuditIdByFuzzyName(Integer invoiceGroupId, String invoiceNumber, String batchNumber, Integer isFinalized, String reportName ) throws Exception {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
@@ -511,7 +506,7 @@ public class GtnController  extends ErrorHandlingController {
 		Integer isSent = invoiceDao.checkSentToGLOrNot(invoiceGroupId.longValue());
 		Map<String, Object> result = null;
 		if(invoiceStatus && isSent.intValue() == 1) {
-			result = submitReportService.getReportAuditIdByFuzzyNameForInv(invoiceNumber, batchNumber, invoiceGroupId);
+			result = submitReportService.checkReportFileExistOrNot(invoiceNumber, batchNumber, invoiceGroupId, reportName);
 			if(result == null) {
 				result = getFMSUploadURL(invoiceGroupId);
 			}	
@@ -521,18 +516,20 @@ public class GtnController  extends ErrorHandlingController {
 		} else {
 			boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId);
 			if(isConsolidatedAdjustment) {
-				ReportAuditDto reportAuditDto = submitReportService.getReportAuditDataByFuzzyName(invoiceGroupId);
 				Map<String, Object> map = new HashMap<String, Object>();
-				map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
-				map.put("REPORT_NAME", "");
-				return map;
+				if(reportName.equalsIgnoreCase("Pre Invoice Audit") || reportName.equalsIgnoreCase("Invoice Report")){
+					return submitReportService.prepareReportNameForConsolidate(invoiceGroupId);
+				}else {
+					map.put("REPORT_NAME", reportName);
+					return map;
+				}
 			}
 			if (isFinalized == 0) {
 				return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber,
-						invoiceGroupId);
+						invoiceGroupId,reportName);
 			} else {
 				return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber,
-						invoiceGroupId);
+						invoiceGroupId,reportName);
 			}
 		}
 	}
@@ -572,33 +569,29 @@ public class GtnController  extends ErrorHandlingController {
 		}
 	}
 
-	
 	@RequestMapping(value = "/gtnController/getBatchEntryAuditIdByFuzzyName", method = RequestMethod.GET)
 	@ResponseBody
-	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName, String invoiceNumber) throws Exception {
+	public Map<String, Object> getBatchEntryAuditIdByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
 		logger.info("SubmitReportController -> displayBatchEntryAuditReport");
 		reportName = escapeHtml(reportName);
 		reportName = unescapeHtml(reportName);
-		invoiceNumber = escapeHtml(invoiceNumber);
 		String invGroupId = sanitizePathTraversal(invoiceGroupId.toString());
 		invoiceGroupId =  Long.parseLong(invGroupId);
 		boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(invoiceGroupId.intValue());
 		if(isConsolidatedAdjustment) {
-			ReportAuditDto reportAuditDto = submitReportService.getBatchEntryAuditDataByFuzzyName(invoiceGroupId, reportName);
 			Map<String, Object> map = new HashMap<String, Object>();
-			map.put("AUDIT_ID", reportAuditDto.getReportAuditId());
-			map.put("REPORT_NAME", "");
-			return map;
+			if(reportName.equalsIgnoreCase("Batch Entry Audit") || reportName.equalsIgnoreCase("Client Batch Entry Audit")){
+				return submitReportService.prepareReportNameForConsolidate(invoiceGroupId.intValue());
+			}else {
+				map.put("REPORT_NAME", reportName);
+				return map;
+			}
 		} else {
-			//Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
-			Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
+			Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName);
 			return batchEntryAuditIdMap;
 		}
-		
 	}
-	
-	
-	
+		
 	@RequestMapping(value = "/gtnController/approveOrPreinvoice", method = RequestMethod.GET)
 	@ResponseBody
 	public PreInvoiceAuditDto approveOrPreinvoiceBatchTimecards(Long batchId, String action, Integer userId) throws Exception {

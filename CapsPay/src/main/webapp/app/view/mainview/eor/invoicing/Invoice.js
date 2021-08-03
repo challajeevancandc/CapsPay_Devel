@@ -566,6 +566,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 120,
 			hidden : true,
 			dataIndex : 'isInvoiceLockedForACHDebit'
+		}, {
+			text : 'Invoice Report Name',
+			width : 60,
+			hidden : true,
+			dataIndex : 'invoiceRptName'
 		}],
 		bind : {
 			store : '{invoiceList}'

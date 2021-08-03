@@ -292,9 +292,9 @@ public class SubmitReportController extends ErrorHandlingController {
 			return map;
 		}
 		if(isFinalized == 0 ) {
-			return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber, invoiceGroupId);
+			return submitReportService.getReportAuditIdByFuzzyNameForPreinvoice(invoiceNumber, batchNumber, invoiceGroupId,null);
 		} else {
-			return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber, invoiceGroupId);
+			return submitReportService.getReportAuditIdByFuzzyNameForInvoice(invoiceNumber, batchNumber, invoiceGroupId,null);
 		}
 	}
 
@@ -316,8 +316,7 @@ public class SubmitReportController extends ErrorHandlingController {
 			map.put("REPORT_NAME", "");
 			return map;
 		} else {
-			//Integer batchEntryAuditId = submitReportService.getBatchEntryAuditIdByFuzzyName(invoiceGroupId, reportName);
-			Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName, invoiceNumber);
+			Map<String, Object> batchEntryAuditIdMap = submitReportService.getBatchEntryAuditIdByFuzzyNameNew(invoiceGroupId, reportName);
 			return batchEntryAuditIdMap;
 		}
 		

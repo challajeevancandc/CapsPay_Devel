@@ -473,7 +473,8 @@ AS
                      END AS jobId,
 					 ISNULL(checkDate.checkDate,ig.Pay_Date) AS checkDate,
 					 inv.Invoice_Num AS invoiceNumber,
-					 ig.Eor_Id AS eorId
+					 ig.Eor_Id AS eorId,
+					 ig.Invoice_Rpt_Name as invoiceRptName
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0

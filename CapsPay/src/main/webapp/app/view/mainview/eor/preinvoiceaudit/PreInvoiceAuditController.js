@@ -1062,11 +1062,18 @@ onSaveAutoClick : function() {
 			Helper.showMessage('', "Invoice Group status is "+ selectedRecord.invoiceGroupStatus +" and unable to generate reports.", btn, Ext.Msg.ALERT);
 			return;
 		}
+		var reportNameValue = "";
+		if(selectedRecord.invoiceRptName != null){
+			reportNameValue = selectedRecord.invoiceRptName;
+		}else{
+			reportNameValue = "Pre Invoice Audit";
+		}
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
 			invoiceNumber :  selectedRecord.invoiceList,
 			batchNumber : selectedRecord.batchList,
-			isFinalized : 0
+			isFinalized : 0,
+			reportName : reportNameValue
 		};
 
 		me.sendAjaxRequestForReportAuditId('gtnController/getReportAuditIdByFuzzyName', paramsObject);
@@ -1084,14 +1091,12 @@ onSaveAutoClick : function() {
 			success : function(response) {
 				try {
 					var json = Ext.util.JSON.decode(response.responseText)
-					var result =json.AUDIT_ID;
 					var reportStrName = json.REPORT_NAME;
-					if (result) {
+					if (reportStrName) {
 						if(json.REPORT_LENGTH_EXCEEDED != null && json.REPORT_LENGTH_EXCEEDED == 'TRUE') {
 							Ext.Msg.alert('Status', 'File name has exceeded the maximum character limit');
 						}
 						var param = {
-							auditReportId : result,
 							userId : Helper.getLoginUserId(),
 							reportName : json.REPORT_NAME
 						};
