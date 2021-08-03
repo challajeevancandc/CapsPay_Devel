@@ -1,1 +1,1 @@
-update CapsPay.Schedule_Interval_Mapping set is_enabled=1 where schedule_interval_id in (17,19,35,37,39,41) and Schedule_Job_Id=2 and Is_Enabled=0
+update CapsPay.Schedule_Interval_Mapping set is_enabled=1 where schedule_interval_id = 17 and Schedule_Job_Id=2 and Is_Enabled=0
