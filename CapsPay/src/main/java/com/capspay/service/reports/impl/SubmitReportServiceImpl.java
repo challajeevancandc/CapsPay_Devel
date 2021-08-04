@@ -2741,7 +2741,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			System.out.println("File not exist *******************" + resultFile);
 			List<PreInvoiceAuditDto> dataFromDbForReports1 = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
 			if(!dataFromDbForReports1.isEmpty()) {
-				preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), false);
+				preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), true);
 			}
 		}
 		return preInvoiceAuditDto;
