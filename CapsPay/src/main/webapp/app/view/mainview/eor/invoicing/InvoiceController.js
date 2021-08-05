@@ -1431,6 +1431,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			jobs.batchType = selectedRecord[i].get('batchType');
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
+			if(selectedRecord[i].get('invoiceRptName') != null){
+				jobs.invoiceRptName = selectedRecord[i].get('invoiceRptName');
+			}else{
+				jobs.invoiceRptName = "Invoice Report";
+			}
 			printJobs.push(jobs);
 		}
 

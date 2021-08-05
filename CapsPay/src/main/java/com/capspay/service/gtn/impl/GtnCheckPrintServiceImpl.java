@@ -450,7 +450,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 	
 	@Override
-	public void printInvoiceReprots(PrintJobDto job, File reportFile)  throws Exception {
+	public void printInvoiceReports(PrintJobDto job, File reportFile)  throws Exception {
 	
 		logger.info("printCheckReport - Started");
 		try {
