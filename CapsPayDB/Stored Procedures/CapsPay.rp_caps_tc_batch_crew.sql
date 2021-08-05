@@ -266,12 +266,12 @@ fringe_PF As
                       ISNULL(hire_loc.hire_location_name, '') AS uj_name,
                       loc.loc_code,
 					  IIF(loc_cnt.num_locs>1, 'Multiple', concat(loc.loc_name, '-', proj_loc.zip)) AS Has_Expense,
-                      /*CASE
+                      CASE
                         WHEN loc_cnt.num_locs > 1 THEN
                           'Multiple'
                         ELSE
                           concat(loc.loc_name, '-', proj_loc.zip)
-                      END AS loc_name,*/
+                      END AS loc_name,
                       loc.loc_state,
                       COALESCE(tch.pay_rate, occ.pay_rate) AS pay_rate,
                       COALESCE(tch.rate_units, occ.rate_units) AS rate_units,
