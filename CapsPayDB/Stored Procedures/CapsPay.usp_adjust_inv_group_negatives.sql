@@ -49,19 +49,24 @@ AS
             END
 
           --DELETE previous deductions
+		  ;with prevDeductions
+		  AS
+		  (Select distinct tcd.timecard_deduction_id
+		    FROM   CapsPay.Tc_Timecard_Deduction tcd
+            JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
+                                                AND tch.is_deleted = 0
+            LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                    AND tcha.is_deleted = 0
+            JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
+                                            AND ps.is_deleted = 0
+			WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
+					AND tcd.is_deleted = 0
+					AND tcd.is_one_time_deduction = 1
+					AND tcd.note LIKE '%System Generated%')
           UPDATE tcd
           SET    Is_Deleted = 1
           FROM   CapsPay.Tc_Timecard_Deduction tcd
-                 JOIN CapsPay.Tc_Timecard_Header tch ON tch.timecard_header_id = tcd.timecard_header_id
-                                                        AND tch.is_deleted = 0
-                 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                         AND tcha.is_deleted = 0
-                 JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
-                                                 AND ps.is_deleted = 0
-          WHERE  ps.invoice_group_id = @P_Invoice_Group_Id
-                 AND tcd.is_deleted = 0
-                 AND tcd.is_one_time_deduction = 1
-                 AND tcd.note LIKE '%System Generated%'
+                 JOIN prevDeductions prevded on tcd.Timecard_Deduction_Id=prevded.Timecard_Deduction_Id
 
           --
           -- temp fix for HRC wiping out is_adjust_EOR and is_adjust_billing flags on PC
@@ -147,13 +152,14 @@ AS
 			is_check_reissue			
 			)
 
-
-          UPDATE tcha
-          SET    is_adjust_billing = zz.is_adjust_billing,
-                 is_adjust_eor = zz.is_adjust_eor,
-                 is_adjust_orig_geocode = zz.is_adjust_orig_geocode,
-                 is_adjust_orig_fed_state_w4 = zz.is_adjust_orig_fed_state_w4
-          FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
+		 ;with adjustmentFields
+		 AS
+		 (  Select tcha.Timecard_Header_Adjustment_Id,
+		           zz.is_adjust_billing,
+				   zz.is_adjust_eor,
+				   zz.is_adjust_orig_geocode,
+				   zz.is_adjust_orig_fed_state_w4
+			FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
                  INNER JOIN Capspay.Tc_Timecard_Header tch ON tcha.timecard_header_id = tch.timecard_header_id
                                                               AND tch.is_deleted = 0
                  INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
@@ -162,15 +168,21 @@ AS
                                                       AND inv.invoice_group_id = @P_Invoice_Group_Id
                  INNER JOIN #tmp_neg_timecards zz ON tch.timecard_header_adjusted_from_id = zz.timecard_header_adjusted_from_id
                                                      AND tch.is_deleted = 0
-                                                     AND ISNULL(tcha.is_negative_adjustment, 0) = 0
+                                                     AND ISNULL(tcha.is_negative_adjustment, 0) = 0)
+          UPDATE tcha
+          SET    is_adjust_billing = adjfields.is_adjust_billing,
+                 is_adjust_eor = adjfields.is_adjust_eor,
+                 is_adjust_orig_geocode = adjfields.is_adjust_orig_geocode,
+                 is_adjust_orig_fed_state_w4 = adjfields.is_adjust_orig_fed_state_w4
+          FROM   Capspay.Tc_Timecard_Header_Adjustment tcha
+                 INNER JOIN adjustmentFields adjfields on tcha.Timecard_Header_Adjustment_Id=adjfields.Timecard_Header_Adjustment_Id
 
           SET @P_Message = ''
 
           -- timecard_billing for neg rows
-          UPDATE Capspay.Tc_Timecard_Billing_Tax
-          SET    is_deleted = 1
-          FROM   Capspay.Tc_Timecard_Billing_Tax tcb
-                 INNER JOIN(SELECT          DISTINCT
+		  ;with sel
+		  AS
+		  (SELECT          DISTINCT
                                             tch.timecard_header_id AS Timecard_Header_Id_old,
                                             tch_neg.timecard_header_id AS Timecard_Header_Id_neg
                             FROM            #tmp_neg_timecards zz
@@ -181,7 +193,17 @@ AS
                             LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha_neg ON tcha_neg.timecard_header_id = tch_neg.timecard_header_id
                                                                                               AND tcha_neg.is_deleted = 0
                             WHERE           ISNULL(tcha_neg.is_adjust_billing, 0) = 1
-                                            AND ISNULL(tcha_neg.void_type, '') != 'REISSUE_CHECK') sel ON sel.timecard_header_id_neg = tcb.timecard_header_id
+                                            AND ISNULL(tcha_neg.void_type, '') != 'REISSUE_CHECK'),
+		  selbillingTaxIds
+		  AS
+		  (Select distinct tax.Timecard_Billing_Tax_Id
+		   From sel
+		   INNER JOIN CapsPay.Tc_Timecard_Billing_Tax tax on sel.Timecard_Header_Id_neg=tax.Timecard_Billing_Tax_Id)
+
+          UPDATE Capspay.Tc_Timecard_Billing_Tax
+          SET    is_deleted = 1
+          FROM   Capspay.Tc_Timecard_Billing_Tax tcb
+                 INNER JOIN selbillingTaxIds ON selbillingTaxIds.Timecard_Billing_Tax_Id = tcb.Timecard_Billing_Tax_Id
           WHERE  tcb.is_deleted = 0
 
           SELECT          DISTINCT
@@ -486,6 +508,29 @@ AS
           INNER JOIN #tmp_adjust_billing_neg_timecards sel ON sel.timecard_header_id_old = tcb.timecard_header_id
           WHERE      tcb.is_deleted = 0
 
+		  ;with selPaySheets
+		  AS
+		  (SELECT     DISTINCT
+                                tch.pay_sheet_id,
+                                tch_old.pay_sheet_id AS pay_sheet_id_old,
+                                MAX(tch.timecard_header_id) AS Timecard_Header_Id,
+                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old
+                     FROM       #tmp_neg_timecards zz
+                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
+                                                                  AND tch.is_deleted = 0
+                     LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+                                                                              AND tcha.is_deleted = 0
+                     INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                           AND ps.is_deleted = 0
+                     INNER JOIN Capspay.Tc_Timecard_Header tch_old ON tch_old.timecard_header_id = zz.timecard_header_adjusted_from_id
+                                                                      AND tch_old.is_deleted = 0
+                     WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
+                                AND tch.is_deleted = 0
+                                AND ISNULL(tcha.is_negative_adjustment, 0) = 1
+                                AND ISNULL(tcha.is_void_check, 0) = 1
+                     GROUP      BY
+                      tch.pay_sheet_id,
+                      tch_old.pay_sheet_id)
           -- ps_payment for void check
           INSERT INTO Capspay.Ps_Payment
                       (pay_sheet_id,
@@ -535,27 +580,7 @@ AS
                                                 AND ps.is_deleted = 0
           INNER JOIN Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
                                                     AND ig.is_deleted = 0
-          INNER JOIN(SELECT     DISTINCT
-                                tch.pay_sheet_id,
-                                tch_old.pay_sheet_id AS pay_sheet_id_old,
-                                MAX(tch.timecard_header_id) AS Timecard_Header_Id,
-                                MAX(tch_old.timecard_header_id) AS Timecard_Header_Id_old
-                     FROM       #tmp_neg_timecards zz
-                     INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = zz.timecard_header_id
-                                                                  AND tch.is_deleted = 0
-                     LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
-                                                                              AND tcha.is_deleted = 0
-                     INNER JOIN Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                           AND ps.is_deleted = 0
-                     INNER JOIN Capspay.Tc_Timecard_Header tch_old ON tch_old.timecard_header_id = zz.timecard_header_adjusted_from_id
-                                                                      AND tch_old.is_deleted = 0
-                     WHERE      ps.invoice_group_id = @P_Invoice_Group_Id
-                                AND tch.is_deleted = 0
-                                AND ISNULL(tcha.is_negative_adjustment, 0) = 1
-                                AND ISNULL(tcha.is_void_check, 0) = 1
-                     GROUP      BY
-                      tch.pay_sheet_id,
-                      tch_old.pay_sheet_id) sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
+          INNER JOIN selPaySheets sel ON sel.pay_sheet_id_old = pmt.pay_sheet_id
           WHERE      pmt.is_deleted = 0
                      AND ISNULL(pmt.payment_status, '') = ''
 
