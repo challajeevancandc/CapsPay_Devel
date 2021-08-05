@@ -1481,8 +1481,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 
 	@Override
-	public File displayReport(String tcReportName, Integer userId, HttpServletResponse response) {
-		logger.info("GtnController -> displayReport" + tcReportName);
+	public File displayReport(String reportName, Integer userId, HttpServletResponse response) {
+		logger.info("GtnController -> displayReport" + reportName);
 		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
 		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
 		File resultFile = null;
@@ -1490,17 +1490,16 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		try {
 			
-			if(tcReportName != null) {
-				inputFilename = tcReportName;
-				auditRow.setFileName(tcReportName.substring(0, tcReportName.indexOf(ApplicationConstants.STR_PERIOD)));
+			if(reportName.startsWith("caps_tc_batch")) {
+				inputFilename = reportName;
+				auditRow.setFileName(reportName.substring(0, reportName.indexOf(ApplicationConstants.STR_PERIOD)));
 				auditRow.setFileExt("jprint");
 			}else {
-				inputFilename = tcReportName;
+				inputFilename = reportName;
 				auditRow.setFileExt("pdf");
 			}
 			
 			logger.info("inputFilename ::  " + inputFilename);
-			// Streams the export directly to the client.
 
 			// Export all .jprint files to PDF if they don't already exist
 			if (auditRow.getFileExt().equals("jprint")) {
@@ -1516,7 +1515,8 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			} else {
 				String contentDisposition = "attachment";
-				resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename);
+				resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename+ ".pdf");
+				
 				if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
 
 					// Set the ContentType
@@ -2851,12 +2851,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String userName = printJobs.get(0).getUserName();
 		for (PrintJobDto job : printJobs) {
 			Map<String, Object> map = null;
+			
 			if(isPreInvoice != null && isPreInvoice == true) {
-				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(), null);
+				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 			} else {
-				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),null);
+				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 			}
-				File reportFile = displayReport(null, 4756, response);
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
 				File clientAuditReportFile = null;
 				File clientBatchEntryAuditReportFile = null;
 				
@@ -2936,17 +2937,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		for (PrintJobDto job : printJobs) {
-			//Integer auditReportId = getReportAuditIdByFuzzyName((int)job.getInvoiceGroupId());
 			Map<String, Object> map = null;
 			if(isPreInvoice != null && isPreInvoice == true) {
-				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),null);
+				map = this.getReportAuditIdByFuzzyNameForPreinvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 			} else {
-				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),null);
+				map = this.getReportAuditIdByFuzzyNameForInvoice(job.getInvoiceList(), job.getBatchList(), (int)job.getInvoiceGroupId(),job.getInvoiceRptName());
 			}
 			
-			Integer auditReportId = (Integer) map.get("AUDIT_ID");
-			if (auditReportId != null && auditReportId !=0) {
-				File reportFile = displayReport(null, 4756, response);
+				File reportFile = displayReport(map.get("REPORT_NAME").toString(), job.getUserId(), response);
 				File clientBatchEntryAuditReportFile = null;
 				File batchAuditReportFile = null;
 				if(isPreInvoice != null && isPreInvoice) {
@@ -2997,7 +2995,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						message.append("\n\t ").append(batchEntryAttachementDto.getFileName());
 					}
 				}
-			}
 		}
 		
 		if (fileList != null && !fileList.isEmpty()) {
@@ -3264,7 +3261,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameFromDB + ".pdf");
 				// If report not found in directory generating again
 				if (!resultFile.exists()) {
-					this.getReportAuditIdByFuzzyNameForInvoice(printJobDto.getInvoiceList(), printJobDto.getBatchList(), (int)printJobDto.getInvoiceGroupId(), null);
+					this.getReportAuditIdByFuzzyNameForInvoice(printJobDto.getInvoiceList(), printJobDto.getBatchList(), (int)printJobDto.getInvoiceGroupId(), printJobDto.getInvoiceRptName());
 					
 					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameFromDB + ".pdf");
 				}

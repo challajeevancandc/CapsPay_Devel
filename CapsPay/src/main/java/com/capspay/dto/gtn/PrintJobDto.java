@@ -46,6 +46,7 @@ public class PrintJobDto implements Serializable {
 	private String ddEffectiveDate;
 	private String batchList;
 	private String invoiceList;
+	private String invoiceRptName;
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -303,4 +304,11 @@ public class PrintJobDto implements Serializable {
 		this.invoiceList = invoiceList;
 	}
 
+	public String getInvoiceRptName() {
+		return invoiceRptName;
+	}
+
+	public void setInvoiceRptName(String invoiceRptName) {
+		this.invoiceRptName = invoiceRptName;
+	}
 }
