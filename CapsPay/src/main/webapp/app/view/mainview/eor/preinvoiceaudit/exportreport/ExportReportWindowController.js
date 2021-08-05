@@ -91,6 +91,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportW
 			}
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
+			if(selectedRecord[i].get('invoiceRptName') != null){
+				jobs.invoiceRptName = selectedRecord[i].get('invoiceRptName');
+			}else{
+				jobs.invoiceRptName = "Pre Invoice Audit";
+			}
+			
 			printJobs.push(jobs);
 		}
 		return printJobs;

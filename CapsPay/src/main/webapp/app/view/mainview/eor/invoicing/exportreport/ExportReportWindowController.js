@@ -42,6 +42,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			jobs.userName = Helper.getLoginData().userId;
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
+			if(selectedRecord[i].get('invoiceRptName') != null){
+				jobs.invoiceRptName = selectedRecord[i].get('invoiceRptName');
+			}else{
+				jobs.invoiceRptName = "Invoice Report";
+			}
 			printJobs.push(jobs);
 		}
 		
@@ -115,6 +120,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			jobs.userName = Helper.getLoginData().email;
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
+			if(selectedRecord[i].get('invoiceRptName') != null){
+				jobs.invoiceRptName = selectedRecord[i].get('invoiceRptName');
+			}else{
+				jobs.invoiceRptName = "Invoice Report";
+			}
 			printJobs.push(jobs);
 		}
 		me.getView().destroy();
@@ -186,6 +196,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.exportreport.ExportReportWindowC
 			jobs.userName = Helper.getLoginData().email;
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
+			if(selectedRecord[i].get('invoiceRptName') != null){
+				jobs.invoiceRptName = selectedRecord[i].get('invoiceRptName');
+			}else{
+				jobs.invoiceRptName = "Invoice Report";
+			}
 			printJobs.push(jobs);
 		}
 		me.getView().destroy();
