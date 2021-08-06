@@ -160,12 +160,20 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				responseMap = new HashMap<String, FMSDataVO>();
 			}
 			responseMap = UploadAPIService.uploadCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
-			
-			if(batchEntryResultFile.exists()) {
-				batchEntryResultFile.delete();
-			}
-			if(resultFile.exists()) {
-				resultFile.delete();
+			try {
+				String status = environment.getProperty("PROD_JOB_SERVER");
+				logger.info("Status " + status);
+				if(status != null && status.equals("Y")) {
+					logger.info("before deleting all files");
+					if(batchEntryResultFile.exists()) {
+						batchEntryResultFile.delete();
+					}
+					if(resultFile.exists()) {
+						resultFile.delete();
+					}
+				}
+			} catch (Exception e) {
+				logger.error("Error while delete files");
 			}
 			
 			return responseMap;
