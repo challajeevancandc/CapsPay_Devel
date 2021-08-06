@@ -1,10 +1,13 @@
-SET QUOTED_IDENTIFIER ON
-GO
 SET ANSI_NULLS ON
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_get_federal_withholding_certificate_list] @P_Eor_Employee_Id        INT,
-                                                                              @P_Effective_Date         VARCHAR(30),
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_federal_withholding_certificate_list]  @P_Eor_Employee_Id        INT ,
+																			  @P_Invoice_Group_Id		INT ,
+                                                                              @P_Effective_Date         VARCHAR(30) ,
                                                                               @P_Address_Effective_Date VARCHAR(30)
 AS
   BEGIN
@@ -15,6 +18,7 @@ AS
           IF @P_Eor_Employee_Id IS NULL
               OR @P_Effective_Date IS NULL
               OR @P_Address_Effective_Date IS NULL
+			  OR @P_Invoice_group_Id IS NULL
             RETURN;
 
           SET @P_Effective_Date = @P_Effective_Date + ' 23:59:59'
@@ -26,13 +30,16 @@ AS
 		DROP TABLE #emp_fed_id;
 
 		CREATE TABLE #emp_fed_id
-		(Eor_Employee_W4_Fed_Id BIGINT);
+		(Eor_Employee_W4_Fed_Id BIGINT,
+		 Eor_Employee_Id BIGINT,
+		 Effective_Date VARCHAR(30));
 
-		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id)
-		EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,NULL,@P_Eor_Employee_Id,@P_Effective_Date;
+		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id,Effective_Date)
+		EXEC CapsPay.usp_eor_employee_w4_fed_details @P_Invoice_Group_Id,NULL,NULL,@P_Effective_Date;
 
 
-          SELECT          emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
+          SELECT         emp_w4_fed.eor_employee_id AS eorEmployeeId, 
+						 emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
                           CASE
                             WHEN emp_w4_fed.is_fwt_exempt = 1
                                  AND COALESCE(emp_w4_fed.exempt_expiry, '2100-01-01') < @P_Effective_Date THEN
@@ -99,4 +106,17 @@ AS
       END Catch
   END
 
+  /*
+  For Testing
+
+DECLARE 					    @P_Eor_Employee_Id        INT = 1629786,
+								@P_Invoice_Group_Id		INT = 725149,
+                                @P_Effective_Date         VARCHAR(30) = '07-28-2021',
+                                @P_Address_Effective_Date VARCHAR(30) = '07-28-2021'
+
+EXEC [CapsPay].[usp_gtn_get_federal_withholding_certificate_list]  @P_Eor_Employee_Id, @P_Invoice_Group_Id ,@P_Effective_Date ,@P_Address_Effective_Date
+
+  */
 GO
+
+
