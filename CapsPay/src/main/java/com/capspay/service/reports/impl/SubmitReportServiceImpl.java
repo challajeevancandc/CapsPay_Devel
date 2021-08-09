@@ -3314,9 +3314,11 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 	@Override
 	public Map<String, Object> checkReportFileExistOrNot(String invoiceNumber, String batchNumber,
-			Integer invoiceGroupId, String type)throws Exception {
+			Integer invoiceGroupId, String reportName)throws Exception {
 		Map<String, Object> map = new HashMap<String, Object>();
-		String reportName = this.prepareReportNameByType(type, invoiceGroupId.toString());
+		if(reportName != null && reportName.equalsIgnoreCase("Invoice Report")) {
+			this.prepareReportNameByType(reportName, invoiceGroupId.toString());
+		}
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName+ ".pdf");
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
 			map.put("REPORT_NAME", reportName);
