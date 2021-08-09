@@ -28,7 +28,7 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
     WorkListDao workListDao;
     
     @Override
-	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId, Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, String updatedBy, Integer clientParentId) throws Exception {
+	public List<WorkListDto> getWorkListDetails(Integer eorId, Integer clientId, Integer projectId, Long batchId, Integer clientTypeId, Integer projectTypeId, Integer officeId, Integer coordinatorUserId, String batchStatus, String fromDueDate, String toDueDate, Integer updatedBy, Integer clientParentId) throws Exception {
 		logger.info("WorkListServiceImpl -> getWorkList");
 		List<WorkListDto> workListDto = new ArrayList<WorkListDto>();
 		try {
