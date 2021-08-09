@@ -139,7 +139,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					},
 					name : 'projectId'
 				}, {
-					xtype : 'textfield',
+					xtype : 'combo',
 					selectOnFocus : true,
 					fieldLabel : 'Last Updated By',
 					labelWidth : 61,
@@ -147,6 +147,9 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					reference : 'lastUpdatedBy',
 					displayField : 'userId',
 					queryMode : 'local',
+					bind : {
+						store : '{batchesLastUpdatedByList}'
+					},
 					name : 'updateUser'
 				}]
 			}, {
