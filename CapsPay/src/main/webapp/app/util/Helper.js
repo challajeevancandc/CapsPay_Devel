@@ -47,6 +47,7 @@ Ext.define('CapsPay.util.Helper', {
 		clientId : 0,
 		projectId : 0,
 		batchId : 0,
+		updateUser : 0,
 		batchType : null,
 		trackingKeySetId : 0,
 		contractType : '',

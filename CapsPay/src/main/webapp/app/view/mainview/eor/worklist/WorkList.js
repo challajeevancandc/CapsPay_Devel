@@ -144,11 +144,18 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					fieldLabel : 'Last Updated By',
 					labelWidth : 61,
 					valueField : 'updateUser',
+					itemId : 'lastUpdatedBy',
 					reference : 'lastUpdatedBy',
 					displayField : 'userId',
+					listConfig : {
+						minWidth :5
+					},
 					queryMode : 'local',
 					bind : {
 						store : '{batchesLastUpdatedByList}'
+					},
+					listeners : {
+						specialkey : 'onLastUpdatedByEnter' 
 					},
 					name : 'updateUser'
 				}]
