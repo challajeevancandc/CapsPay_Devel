@@ -217,6 +217,14 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		me.lookupReference('projectType').clearValue();
 	},
 	
+	onLastUpdatedByEnter : function(field, e){
+		var me = this;
+		if(e.getKey() == e.ENTER){
+			Helper.setLastUpdatedBy(0);
+			me.lookupReference(lastUpdatedBy).setValue(0);
+			}
+			
+	},
 	refreshClientList : function(isEnter) {
 		var me = this;
 		var eorCombo = Ext.ComponentQuery.query('#headerEorComboItemId')[0];

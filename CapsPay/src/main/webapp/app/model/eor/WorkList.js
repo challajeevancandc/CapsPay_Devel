@@ -37,6 +37,12 @@ Ext.define('CapsPay.model.eor.WorkList', {
 		name : 'coordinatorName',
 		type : 'string'
 	}, {
+	    name : 'updateUser ',
+	    type :  'int'
+	}, {
+		name : 'userId',
+		type : 'string'
+	}, {
 		name : 'dueDate',
 		type : 'string'
 	}, {
