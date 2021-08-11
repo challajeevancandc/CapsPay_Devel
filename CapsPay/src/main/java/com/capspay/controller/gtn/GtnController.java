@@ -696,6 +696,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			return fileName;
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw new Exception("Error while uploading file");
 		}
 	}

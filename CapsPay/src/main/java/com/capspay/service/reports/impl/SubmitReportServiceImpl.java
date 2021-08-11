@@ -3255,17 +3255,26 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		List<String> files = new ArrayList<String>();
 		for (PrintJobDto printJobDto : printJobs) {
 			try {
-				String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(printJobDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
-				
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameFromDB + ".pdf");
+				String reportName = printJobDto.getInvoiceRptName();
+				if(reportName.equalsIgnoreCase("Invoice Report")) {
+					reportName = this.prepareReportNameByType(reportName, String.valueOf(printJobDto.getInvoiceGroupId()));
+				}
+				if(reportName.equalsIgnoreCase("Pre Invoice Audit")) {
+					reportName = this.prepareReportNameByType(reportName, String.valueOf(printJobDto.getInvoiceGroupId()));
+				}
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName + ".pdf");
 				// If report not found in directory generating again
 				if (!resultFile.exists()) {
-					this.getReportAuditIdByFuzzyNameForInvoice(printJobDto.getInvoiceList(), printJobDto.getBatchList(), (int)printJobDto.getInvoiceGroupId(), printJobDto.getInvoiceRptName());
-					
-					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameFromDB + ".pdf");
+					PreInvoiceAuditDto  preInvoiceAuditDto = null;
+					List<PreInvoiceAuditDto> dataFromDbForReports1 = preInvoiceAuditDao.getInvoiceDataForReport(printJobDto.getInvoiceGroupId());
+					if(!dataFromDbForReports1.isEmpty()) {
+						preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), true);
+					}
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), preInvoiceAuditDto.getInvoiceRpName() + ".pdf");
 				}
 				files.add(resultFile.getName());
 			} catch (Exception e) {
+				e.printStackTrace();
 				logger.error("Error while generating/fetching file");
 			}			
 		}
