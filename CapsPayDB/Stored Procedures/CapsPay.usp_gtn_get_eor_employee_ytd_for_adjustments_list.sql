@@ -4,7 +4,6 @@ SET ANSI_NULLS ON
 GO
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_eor_employee_ytd_for_adjustments_list] @P_Eor_Id           TINYINT,
                                                                                @P_Invoice_Group_Id BIGINT,
-                                                                               @P_Eor_Employee_Id  INT,
                                                                                @P_Pay_Date         DATE
 AS
   BEGIN
@@ -14,7 +13,6 @@ AS
       BEGIN Try
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL
-              OR @P_Eor_Employee_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
 
@@ -25,9 +23,15 @@ AS
                      @V_Client_Billing_Pool_Id = cl.client_billing_pool_id
           FROM       Capspay.Pr_Invoice_Group ig
           INNER JOIN Capspay.Cl_Client cl ON cl.client_id = ig.client_id
-                                             AND ig.invoice_group_id = @P_Invoice_Group_Id
+                                             AND ig.invoice_group_id = @P_Invoice_Group_Id;
 
-          SELECT          eor_tax.tax_type_id AS idTaxType,
+          ;with empList
+		  AS
+		  (Select distinct eor_employee_id
+		   From CapsPay.Ps_Pay_Sheet ps
+		   Where ps.Invoice_Group_Id=@P_Invoice_Group_Id)
+		  SELECT         ps.eor_employee_id as eorEmployeeId, 
+						 eor_tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
                           eor_tax.is_employee_tax AS isEmployeeTax,
                           eor_tax.country,
@@ -36,14 +40,14 @@ AS
                           SUM(eor_tax.amount) AS amount,
                           SUM(eor_tax.amount_calculated_on) AS calculatedOn,
                           SUM(eor_tax.taxable_amount) AS taxable
-          FROM            Capspay.Ps_Eor_Tax eor_tax
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = eor_tax.timecard_header_id
-                                                            AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+          FROM            empList
+		  INNER JOIN Capspay.Ps_Pay_Sheet ps on empList.Eor_Employee_Id=ps.Eor_Employee_Id
+          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
+          INNER JOIN      Capspay.Ps_Eor_Tax eor_tax ON tch.timecard_header_id = eor_tax.timecard_header_id
+                                                            AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
                                                          AND ig.is_finalized = 1
@@ -60,12 +64,14 @@ AS
             eor_tax.is_employee_tax,
             eor_tax.country,
             eor_tax.[state],
-            eor_tax.geocode
+            eor_tax.geocode,
+			ps.eor_employee_id
           UNION ALL
           -- 
           -- >>> All FUTA related taxes from Billing <<<
           -- 
-          SELECT          tcb_tax.tax_type_id AS idTaxType,
+          SELECT          ps.eor_employee_id as eorEmployeeId,
+						  tcb_tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
                           0 AS isEmployeeTax,
                           tcb_tax.country,
@@ -75,14 +81,14 @@ AS
                                          OR isnull(futa_credit_red.rate, 0.00) = 0.00, tcb_tax.amount, tcb_tax.amount_billed_on * futa_credit_red.rate)), 2) AS amount,
                           SUM(tcb_tax.amount_billed_on) AS calculatedOn,
                           SUM(COALESCE(tcb_tax.taxable_amount, tcb_tax.amount_billed_on)) AS taxable
-          FROM            Capspay.Tc_Timecard_Billing_Tax tcb_tax
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tcb_tax.timecard_header_id = tch.timecard_header_id
-                                                            AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+          FROM            empList
+		  INNER JOIN Capspay.Ps_Pay_Sheet ps on empList.Eor_Employee_Id=ps.Eor_Employee_Id
+          INNER JOIN      Capspay.Tc_Timecard_Header tch  ON tch.pay_sheet_id = ps.pay_sheet_id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
+          INNER JOIN      Capspay.Tc_Timecard_Billing_Tax tcb_tax ON tcb_tax.timecard_header_id = tch.timecard_header_id
+                                                            AND tch.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
                                                          AND ig.is_finalized = 1
@@ -110,8 +116,10 @@ AS
             tcb_tax.tax_type_id,
             iif(tax_type.is_fed = 1, '', iif(tcb_tax.work_state > '', tcb_tax.work_state, tcb_tax.[state])),
             tax_type.tax_type,
-            tcb_tax.country
+            tcb_tax.country,
+			ps.eor_employee_id
           ORDER           BY
+		    eorEmployeeId,
             idtaxtype,
             country,
             state,

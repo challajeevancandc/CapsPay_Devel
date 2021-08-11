@@ -20,7 +20,6 @@ AS
       BEGIN Try
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL
-              OR @P_Eor_Employee_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
 
@@ -49,7 +48,6 @@ AS
 
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL
-              OR @P_Eor_Employee_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
 
@@ -62,6 +60,12 @@ AS
           LEFT OUTER JOIN Capspay.Cl_Client_Type cl_type ON cl_type.client_type_id = cl.client_type_id
                                                             AND cl_type.is_deleted = 0;
 
+
+		;with eorEmployeesList
+		AS
+		(Select distinct ps.eor_employee_id
+		 From CapsPay.ps_pay_sheet ps
+	     Where ps.invoice_group_id=@P_Invoice_Group_Id)
           SELECT          tax.tax_type_id AS taxTypeId,
                           tax_type.tax_type AS taxType,
                           tax.is_employee_tax AS isEmployeeTax,
@@ -69,14 +73,17 @@ AS
                           tax.country AS country,
                           tax.[state] AS state,
                           tax.geocode AS geocode,
+						  ps.eor_employee_id as eorEmployeeId,
                           SUM(tax.amount) AS amount,
                           SUM(tax.amount_calculated_on) AS calculatedOn,
                           SUM(tax.taxable_amount) AS taxable
           FROM            Capspay.Ps_Eor_Tax tax
           INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = tax.timecard_header_id
                                                             AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+          INNER JOIN eorEmployeesList emplist on emplist.Eor_Employee_Id=tch.Eor_Employee_Id
+		  INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+		  and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
+                                                     --AND ps.eor_employee_id = @P_Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
@@ -107,7 +114,8 @@ AS
             tax.is_supplemental_pay,
             tax.country,
             tax.[state],
-            tax.geocode
+            tax.geocode,
+			ps.eor_employee_id
           UNION ALL
           SELECT          tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
@@ -124,6 +132,7 @@ AS
                           END AS [state],
                           --tax.state,
                           '00-000-0000' AS geocode,
+						  ps.eor_employee_id,
                           ROUND(SUM(CASE
                                       WHEN tax_type.tax_type = '00-000-0000-ER_FUTA-000'
                                             OR COALESCE(futacr.rate, 0.00) = 0.00 THEN
@@ -137,10 +146,11 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ----Ticket --2997 - Updated Joins
           ON tax.timecard_header_id = tch.timecard_header_id
              AND tch.is_deleted = 0
+			 INNER JOIN eorEmployeesList emplist on emplist.Eor_Employee_Id=tch.Eor_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+													 and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
@@ -189,7 +199,8 @@ AS
                 tax.work_state
               ELSE
                 tax.[state]
-            END
+            END,
+			ps.eor_employee_id
           UNION ALL
           SELECT          tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
@@ -205,6 +216,7 @@ AS
                               tax.[state]
                           END AS [state],
                           '00-000-0000' AS geocode,
+						  ps.eor_employee_id,
                           ROUND(SUM(CASE
                                       WHEN tax_type.tax_type = '00-000-0000-ER_FUTA-000'
                                             OR COALESCE(futacr.rate, 0.00) = 0.00 THEN
@@ -220,8 +232,10 @@ AS
              AND tch.is_deleted = 0
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+          INNER JOIN eorEmployeesList emplist on emplist.Eor_Employee_Id=tch.Eor_Employee_Id
+		  INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                     --AND ps.eor_employee_id = @P_Eor_Employee_Id
+													 and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@P_Pay_Date)
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
@@ -273,7 +287,8 @@ AS
                 tax.state
             END,
             tax_type.tax_type,
-            tax.country
+            tax.country,
+			ps.eor_employee_id
           UNION ALL
           SELECT          tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
@@ -290,6 +305,7 @@ AS
                           END AS state,
                           --tax.state,
                           '00-000-0000' AS geocode,
+						  ps.eor_employee_id,
                           CASE
                             WHEN tax_type.tax_type = '00-000-0000-ER_FUTA-000'
                                   OR COALESCE(MAX(futacr.rate), 0.00) = 0.00 THEN
@@ -303,10 +319,11 @@ AS
           INNER JOIN      Capspay.Tc_Timecard_Header tch ----Ticket --2997 - Updated Joins
           ON tax.timecard_header_id = tch.timecard_header_id
              AND tch.is_deleted = 0
+		  INNER JOIN eorEmployeesList emplist on tch.Eor_Employee_Id=emplist.Eor_Employee_Id
           LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
                                                                         AND tcha.is_deleted = 0
           INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+													 and ps.Eor_Employee_Id=emplist.Eor_Employee_Id
                                                      AND SUBSTRING(CAST(ps.pay_year_month AS VARCHAR), 1, 4) = YEAR(@P_Pay_Date)
                                                      AND ps.pay_date <= @P_Pay_Date
                                                      AND ps.is_deleted = 0
@@ -343,7 +360,8 @@ AS
                 tax.state
             END,
             tax_type.tax_type,
-            tax.country
+            tax.country,
+			ps.eor_employee_id
           ORDER           BY
             taxtypeid,
             country,

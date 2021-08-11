@@ -5,18 +5,16 @@ SET QUOTED_IDENTIFIER ON
 GO
 
 
-CREATE PROCEDURE [CapsPay].[usp_gtn_get_federal_withholding_certificate_list]  @P_Eor_Employee_Id        INT ,
-																			  @P_Invoice_Group_Id		INT ,
-                                                                              @P_Effective_Date         VARCHAR(30) ,
-                                                                              @P_Address_Effective_Date VARCHAR(30)
+CREATE PROCEDURE [CapsPay].[usp_gtn_get_federal_withholding_certificate_list]  @P_Invoice_Group_Id		BIGINT ,
+                                                                               @P_Effective_Date         VARCHAR(30) ,
+                                                                               @P_Address_Effective_Date VARCHAR(30)
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 
       BEGIN Try
-          IF @P_Eor_Employee_Id IS NULL
-              OR @P_Effective_Date IS NULL
+          IF  @P_Effective_Date IS NULL
               OR @P_Address_Effective_Date IS NULL
 			  OR @P_Invoice_group_Id IS NULL
             RETURN;
@@ -37,6 +35,11 @@ AS
 		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id,Effective_Date)
 		EXEC CapsPay.usp_eor_employee_w4_fed_details @P_Invoice_Group_Id,NULL,NULL,@P_Effective_Date;
 
+		;with empList
+		AS
+		(Select distinct ps.eor_employee_id
+		 From CapsPay.Ps_Pay_Sheet ps
+		 Where ps.Invoice_Group_Id = @P_Invoice_Group_Id)
 
           SELECT         emp_w4_fed.eor_employee_id AS eorEmployeeId, 
 						 emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
@@ -85,16 +88,17 @@ AS
                           COALESCE(tax_states.state_num, COALESCE(res_tax_states.state_num, '00')) AS suiState,
                           emp_w4_fed.effective_date AS effectiveDate,
                           COALESCE(emp_w4_fed.is_current_w4_federal, 0) AS isCurrentW4Federal
-          FROM            Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed
+          FROM            empList
+		  INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed on empList.eor_employee_id=emp_w4_fed.eor_employee_id
           LEFT OUTER JOIN Capspay.Pr_Tax_States tax_states ON emp_w4_fed.sui_state = tax_states.state_code
-          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_perm_addr ON emp_perm_addr.eor_employee_id = @P_Eor_Employee_Id
+          LEFT OUTER JOIN Capspay.Eo_Eor_Employee_Address emp_perm_addr ON emp_perm_addr.eor_employee_id = empList.Eor_Employee_Id
                                                                            AND emp_perm_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_States res_tax_states ON emp_perm_addr.[state] = res_tax_states.state_code
           INNER JOIN      #emp_fed_id x1 ON emp_w4_fed.eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id
           INNER JOIN      (SELECT TOP(1) iemp_perm_addr.eor_employee_address_id
-                           FROM   Capspay.Eo_Eor_Employee_Address iemp_perm_addr
-                           WHERE  iemp_perm_addr.eor_employee_id = @P_Eor_Employee_Id
-                                  AND iemp_perm_addr.addr_type = 'P'
+                           FROM   empList
+						   INNER JOIN Capspay.Eo_Eor_Employee_Address iemp_perm_addr on empList.Eor_Employee_Id=iemp_perm_addr.Eor_Employee_Id
+                           WHERE  iemp_perm_addr.addr_type = 'P'
                                   AND iemp_perm_addr.is_deleted = 0
                                   AND CAST(iemp_perm_addr.effective_date AS DATE) <= @P_Address_Effective_Date
                            ORDER  BY
@@ -105,18 +109,6 @@ AS
           THROW;
       END Catch
   END
-
-  /*
-  For Testing
-
-DECLARE 					    @P_Eor_Employee_Id        INT = 1629786,
-								@P_Invoice_Group_Id		INT = 725149,
-                                @P_Effective_Date         VARCHAR(30) = '07-28-2021',
-                                @P_Address_Effective_Date VARCHAR(30) = '07-28-2021'
-
-EXEC [CapsPay].[usp_gtn_get_federal_withholding_certificate_list]  @P_Eor_Employee_Id, @P_Invoice_Group_Id ,@P_Effective_Date ,@P_Address_Effective_Date
-
-  */
 GO
 
 
