@@ -109,7 +109,7 @@
 	</select>
 	
 	<select id="getEorEmployeeYtdForAdjustmentList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-		EXEC CapsPay.usp_gtn_get_eor_employee_ytd_for_adjustments_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+		EXEC CapsPay.usp_gtn_get_eor_employee_ytd_for_adjustments_list #{eorId}, #{invoiceGroupId}, #{payDate};
 	</select>
 	
 	<select id="getEorEmployeeQtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
