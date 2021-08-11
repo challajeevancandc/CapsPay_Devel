@@ -292,9 +292,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				preInvoiceBatchDataVO.setIsPensionAdjustment(isPensionAdjustment);
 				preInvoiceBatchDataVO.setUpdatedUser(updateUser);
 				String queueStatus = environment.getProperty("QUEUE_ENABLED");
-				if (queueStatus != null && queueStatus.equals("true")) {
-					gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);
-					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.GTN.name());
+				if (queueStatus != null && queueStatus.equals("true")) {// dulpicate check
+					gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.QUEUE);		//sp
+					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.GTN.name()); //sp
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceBatchDataVO), ApplicationConstants.QUEUE_TYPE_GTN, Priority.NORMAL, String.valueOf(preInvoiceBatchDataVO.getBatchInfo().getInvoiceGroupId()));
 					if (!status) {
 						this.runAfterGtnProcessFromConsumer(batchInfo, result, updateUser);
@@ -341,9 +341,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			gtnService.createPaySheetsW4StateByInvoiceGroup(invoiceGroupId, updateUser, payDate);
 			if ("Adjustment".equalsIgnoreCase(batchInfo.getBatchType())) {
 				try {
-					gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);
+					gtnService.createNegativesForAdjustments(invoiceGroupId, updateUser);	//sp
 					
-					if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
+					if (!batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) { //irrelavant
 //						gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
 					}
 				} catch (Exception e) {
@@ -354,11 +354,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
 			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
-				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));
+				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));		//main job
 			} else {
 				if (batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 					// Create offsetting deduction and recoup
-					gtnService.processVoidAdjustments(invoiceGroupId, updateUser, batchInfo.getVoidType(), batchInfo.getIsNetReturned());
+					gtnService.processVoidAdjustments(invoiceGroupId, updateUser, batchInfo.getVoidType(), batchInfo.getIsNetReturned()); //sp
 				}
 				result.setStatus(PROCESSED);
 			}
@@ -387,7 +387,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		
 		if (result.getStatus().equals(PROCESSED))
-		gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
+			gtnService.updateFirstPreInvoicedDateByInvoiceGroupId(batchInfo.getInvoiceGroupId());
 	
 
 	}
@@ -649,25 +649,25 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 			logger.info("Starting GTN process for invoice group " + invoiceGroupId);
 			// Update timecards By InvoiceGroupId
-			gtnService.updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);
+			gtnService.updateTimecardsWithPaySheetId(invoiceGroupId, updateUser);		//sp
 			
 			logger.info("pre-gtn stored procedure is started for invoice group " + invoiceGroupId);
-			int returnCode = gtnService.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
+			int returnCode = gtnService.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized); //sp
 			
 			if (returnCode < 0 ) {
 				throw new Exception("PRE GTN Error");
 			}
 
 			// Delete Fees, EOR/Billing Taxes, Workers Comp, Billable Deductions
-			gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
+			gtnService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);			//sp
 			
 			// delete GTN deductions
-			gtnService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);
+			gtnService.deleteTimecardDeductionsByInvoiceGroup(invoiceGroupId, updateUser);		//sp
 			
-			String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
+			String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);				// sql query
 			//insert Positive taxes for CUSTOM_CREDIT_DEBIT based on flags
 			if (StringUtils.isNotBlank(adjustmentType) && adjustmentType.equalsIgnoreCase("CUSTOM_CREDIT_DEBIT")) {
-				gtnService.createPositivesForCustomCreditDebitAdjustments(invoiceGroupId, updateUser);
+				gtnService.createPositivesForCustomCreditDebitAdjustments(invoiceGroupId, updateUser);	//sp
 			}
 			
 			// Calculate new deductions

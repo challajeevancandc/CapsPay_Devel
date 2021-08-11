@@ -17,6 +17,7 @@ public class GtnYtdTaxGrossDto implements Serializable {
 	private BigDecimal amount = BigDecimal.ZERO;
 	private BigDecimal calculatedOn = BigDecimal.ZERO;
 	private BigDecimal taxable = BigDecimal.ZERO;
+	private Integer eorEmployeeId;
 
 	public Integer getTaxTypeId() {
 		return taxTypeId;
@@ -96,6 +97,14 @@ public class GtnYtdTaxGrossDto implements Serializable {
 
 	public void setTaxable(BigDecimal taxable) {
 		this.taxable = taxable;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 }

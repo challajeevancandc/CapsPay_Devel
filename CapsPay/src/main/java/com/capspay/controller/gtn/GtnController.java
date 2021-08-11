@@ -592,7 +592,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public PreInvoiceAuditDto approveOrPreinvoiceBatchTimecards(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveOrPreinvoice");
-		String batchStatus = timecardService.getBatchStatus(batchId);
+		String batchStatus = timecardService.getBatchStatus(batchId); // batchdto
 		List<String> errors = null;
 		if(batchStatus != null && batchStatus.equals("Approved")) {
 			logger.info("Batch already approved skipping Approve process");
@@ -602,7 +602,7 @@ public class GtnController  extends ErrorHandlingController {
 		PreInvoiceAuditDto preInvoice = null;
 		if(errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
 			int isPensionAdjustment = 0;
-			isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId);
+			isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId); // list for flag
 			
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
 			if (queueStatus != null && queueStatus.equals("true")) {

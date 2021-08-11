@@ -100,9 +100,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeYtdList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
+		params.put("eorEmployeeId", null);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeYtdList", params);
 	}
 	
@@ -111,9 +111,9 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeYtdForAdjustmentList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
+		//params.put("eorEmployeeId", null);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeYtdForAdjustmentList", params);
 	}
 	
@@ -122,7 +122,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeMtdList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", eorEmployeeId);
+		//params.put("eorEmployeeId", eorEmployeeId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeMtdList", params);
@@ -186,20 +186,26 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public List<GtnStateW4Dto> getStateW4Info(final Integer eorEmployeeId, final String stateCode, final String payDate) {
+	public List<GtnStateW4Dto> getStateW4Info(final Long invoiceGroupId, String stateCode, final String payDate) {
 		logger.info("GtnCalculationDaoImpl -> getStateW4Info");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		params.put("stateCode", stateCode);
+		if(stateCode.equals("")) {
+			params.put("stateCode", null);
+		}else {
+			params.put("stateCode", stateCode);
+		}
+		
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getStateW4Info", params);
 	}
 	
 	@Override
-	public List<GtnFederalWhCertificateDto> getFedW4Info(final Integer eorEmployeeId, final String effectiveDate, final String effectiveAddressDate) {
+	public List<GtnFederalWhCertificateDto> getFedW4Info(final Long invoiceGroupId, final String effectiveDate, final String effectiveAddressDate) {
 		logger.info("GtnCalculationDaoImpl -> getFedW4Info");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorEmployeeId", eorEmployeeId);
+		//params.put("eorEmployeeId", eorEmployeeId);
+		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("effectiveDate", effectiveDate);
 		params.put("effectiveAddressDate", effectiveAddressDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getFedW4Info", params);

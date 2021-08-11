@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -32,6 +33,7 @@ import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
 import com.capspay.dto.gtn.GtnPsDeductionDto;
 import com.capspay.dto.gtn.GtnPsPaymentDto;
+import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
@@ -610,6 +612,14 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		Map<Integer, List<AdjustmentDto>> eorTaxes = new HashMap<Integer, List<AdjustmentDto>>();
 		Map<Integer, List<AdjustmentDto>> billingTaxes = new HashMap<Integer, List<AdjustmentDto>>();
 		
+		
+		//gtnEorTaxData.setInvoiceGroupId(invoiceGroupId);
+		
+		
+		//List<GtnYtdTaxGrossDto> EmployeesYtdGross = gtnCalculationService.loadEmployeesYtdGross(gtnEorTaxData, false);gt
+		
+		List<GtnYtdTaxGrossDto> employeeYtdGross = null;
+		
 		boolean isModifiedBillingTax = false;
 		boolean isModifiedErTax = false;
 		try {
@@ -617,6 +627,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 			if (adjustments != null && adjustments.size() > 0) {
 				AdjustmentDto firstRecord = adjustments.get(0);
 				int previousEorEmployeeId = firstRecord.getEorEmployeeId();
+				
 				GtnGrossData gtnEorTaxData = new GtnGrossData();
 				GtnGrossData gtnBillingTaxData = new GtnGrossData();
 				
@@ -630,7 +641,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				gtnBillingTaxData.setInvoiceGroupId(invoiceGroupId);
 				gtnBillingTaxData.setPayDate(DateUtil.getCurrentDate());
 				
-				gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);	
+				//gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);
+				List<GtnYtdTaxGrossDto> AdjustmentEmployeesYtdGross = gtnCalculationService.loadEmployeesYtdGross(gtnEorTaxData, true);	
+				int empId = gtnEorTaxData.getEorEmployeeId();
+				employeeYtdGross = AdjustmentEmployeesYtdGross.stream().filter(emp -> emp.getEorEmployeeId()==empId)
+															.collect(Collectors.toList());
+				gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, employeeYtdGross);
 				gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, true);	
 				
 				eorTaxes.put(firstRecord.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
@@ -654,7 +670,12 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 						gtnBillingTaxData.setInvoiceGroupId(invoiceGroupId);
 						gtnBillingTaxData.setPayDate(DateUtil.getCurrentDate());
 						
-						gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);	
+						//gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);
+						int employeeId = gtnEorTaxData.getEorEmployeeId();
+						employeeYtdGross = AdjustmentEmployeesYtdGross.stream().filter(emp -> emp.getEorEmployeeId()==employeeId)
+																	.collect(Collectors.toList());
+						gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, employeeYtdGross);
+						
 						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, true);	
 						
 						eorTaxes.put(adjustment.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
