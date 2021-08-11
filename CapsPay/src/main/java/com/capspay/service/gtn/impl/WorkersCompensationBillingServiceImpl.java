@@ -44,7 +44,7 @@ public class WorkersCompensationBillingServiceImpl implements WorkersCompensatio
 		BigDecimal employeeCalculatedOn = BigDecimal.ZERO;
 		BillingDto billingDto = new BillingDto();
 		EorTaxDto eorTaxDto = new EorTaxDto();
-		compableGrossList = gtnCalculationService.getCompableGrossList(invoiceGroupId);
+		compableGrossList = gtnCalculationService.getCompableGrossList(invoiceGroupId); 		//sp
 		Integer currentEmployeeId = 0;
 		int currentWorkWeek = 0;
 		String currentWorkState = ApplicationConstants.EMPTY_STRING;

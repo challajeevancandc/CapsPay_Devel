@@ -553,7 +553,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 			
 			if (employeeGarnishmentCredits != null && !employeeGarnishmentCredits.isEmpty()) {
 				// insert garnishments credits and update ps_paysheet and ps_payment
-				gtnService.processGarnishmentCredits(invoiceGroupId, employeeGarnishmentCredits);
+				gtnService.processGarnishmentCredits(invoiceGroupId, employeeGarnishmentCredits); //cant be done in single call done previously
 			}
 			logger.info("processEmployeeGarnishments - completed");
 			return true;

@@ -14,6 +14,7 @@ public class GtnStateW4Dto implements Serializable {
 	private String stateW4EffectiveDate;
 	private String w4Source;
 	private String uTaxId;
+	private Integer eorEmployeeId;
 
 	public String getState() {
 		return state;
@@ -69,6 +70,14 @@ public class GtnStateW4Dto implements Serializable {
 
 	public void setuTaxId(String uTaxId) {
 		this.uTaxId = uTaxId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 }

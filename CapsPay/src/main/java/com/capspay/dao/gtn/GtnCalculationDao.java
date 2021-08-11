@@ -60,13 +60,13 @@ public interface GtnCalculationDao {
 
 	List<GtnYtdTaxGrossDto> getEorEmployeeCurrentPeriodList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate, String payFrequency, Integer payPeriod);
 
-	List<GtnStateW4Dto> getStateW4Info(Integer eorEmployeeId, String stateCode, String payDate);
+	List<GtnStateW4Dto> getStateW4Info(Long invoiceGropId, String stateCode, String payDate);
 	
 	void updateEorEmployeePermanentAddress(EorEmployeePermanentAddressDto employeePermanentAddressDto);
 	
 	void saveOrUpdateEorTaxes(EorTax eorTax);
 	
-	List<GtnFederalWhCertificateDto> getFedW4Info(Integer eorEmployeeId, String effectiveDate, String effectiveAddressDate);
+	List<GtnFederalWhCertificateDto> getFedW4Info(Long invoiceGrpId, String effectiveDate, String effectiveAddressDate);
 	
 	Integer getInvoicesInInvoiceGroup(Long invoiceGroupId);
 	
