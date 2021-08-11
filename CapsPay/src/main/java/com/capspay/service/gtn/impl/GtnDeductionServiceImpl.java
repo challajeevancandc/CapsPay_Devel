@@ -241,7 +241,7 @@ public class GtnDeductionServiceImpl extends DeductionHelperService implements G
 						deductionDto.setIsGTN(true);
 						deductionDto.setDeductionDate(payDate);
 						deductionDto.setUpdateUser(updateUser);
-						List <GtnDeductionDto> deductionList = saveOrUpdateTimecardDeductions(deductionDto);
+						List <GtnDeductionDto> deductionList = saveOrUpdateTimecardDeductions(deductionDto);	//sp
 						
 						if (deductionList != null && !deductionList.isEmpty()) {
 							employeeDeductions.put(deductionDto.getEorEmployeeId(), deductionList);

@@ -12,6 +12,7 @@ import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnFcrData;
+import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGarnishmentDto;
 import com.capspay.dto.gtn.GtnGarnishmentRecoupDto;
 import com.capspay.dto.gtn.GtnGarnishmentWorkPeriod;
@@ -20,6 +21,8 @@ import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
 import com.capspay.dto.gtn.GtnOhioJeddDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnReissuePaymentDto;
+import com.capspay.dto.gtn.GtnStateW4Dto;
+import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.dto.reports.ReportAuditDto;
@@ -35,17 +38,23 @@ public interface GtnCalculationService {
 
 	List<TaxableGrossDto> getTaxableGrossList(Long invoiceGroupId, String type);
 
-	void loadEorEmployeeYtdGross(GtnGrossData gtnData, boolean isAdjustment);
+	void loadEorEmployeeYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> ytdGrossList);
+	
+	List<GtnYtdTaxGrossDto> loadEmployeesYtdGross(GtnGrossData gtnData, boolean isAdjustment);
 
-	void loadEorEmployeeQtdGross(GtnGrossData gtnData);
+	List<GtnYtdTaxGrossDto> loadEmployeesQtdGross(GtnGrossData gtnData); 
+	
+	void loadEorEmployeeQtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> qtdGrossList);
 
-	void loadEorEmployeeMtdGross(GtnGrossData gtnData);
+	List<GtnYtdTaxGrossDto> loadEmployeesMtdGross(GtnGrossData gtnData);
+	
+	void loadEorEmployeeMtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> ytdGrossList);
 
 	void loadEorEmployeeCurrentPeriodList(GtnGrossData gtnData);
 
-	boolean loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) throws Exception;
+	boolean loadEmployeeInfo(GtnGrossData gtnData,List<GtnFederalWhCertificateDto> empcertificateList, boolean isBilling, List<GtnStateW4Dto> empStateW4List) throws Exception;
 
-	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state) throws Exception;
+	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state, List<GtnStateW4Dto> empStateW4List) throws Exception;
 	
 	void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment);
 

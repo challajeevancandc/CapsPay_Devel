@@ -116,7 +116,7 @@
 		EXEC CapsPay.usp_gtn_get_eor_employee_qtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
 	</select>
 	<select id="getEorEmployeeMtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-		EXEC CapsPay.usp_gtn_get_eor_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+		EXEC CapsPay.usp_gtn_get_eor_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{payDate};
 	</select>
 	
 	<select id="getEorEmployeeCurrentPeriodList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
@@ -171,11 +171,11 @@
 	</select>
 	
 	<select id="getStateW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnStateW4Dto">
-		EXEC CapsPay.usp_gtn_get_state_withholding_certificate_by_state_list #{eorEmployeeId}, #{stateCode}, #{payDate};
+		EXEC CapsPay.usp_gtn_get_state_withholding_certificate_by_state_list #{invoiceGroupId}, #{stateCode}, #{payDate};
 	</select>
 	
 	<select id="getFedW4Info" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnFederalWhCertificateDto">
-		EXEC CapsPay.usp_gtn_get_federal_withholding_certificate_list #{eorEmployeeId}, #{effectiveDate}, #{effectiveAddressDate};
+		EXEC CapsPay.usp_gtn_get_federal_withholding_certificate_list #{invoiceGroupId}, #{effectiveDate}, #{effectiveAddressDate};
 	</select>
 	
 	<select id="getInvoicesInInvoiceGroup" resultType="java.lang.Integer" parameterType="java.lang.Long">

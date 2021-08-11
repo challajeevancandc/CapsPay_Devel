@@ -343,7 +343,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         				
 					}
 					
-					if (net.compareTo(BigDecimal.ZERO) < 0) {
+					if (net.compareTo(BigDecimal.ZERO) < 0) { //satisfying multiple conditions possible ?
 						
 						if (ADJUSTMENT_TYPE_WRONG_EMPLOYEE.equalsIgnoreCase(prevAdjustmentType) && VOID_TYPE_CHECK_CASHED.equalsIgnoreCase(prevVoidType) && prevIsVoidCheck == 0) {
 							savedCashedNet = net;
@@ -578,7 +578,7 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
         			
         			// SAVE PS_EOR_TAX Tables (FIT & SIT) 
         			if (modifiedTaxList != null && !modifiedTaxList.isEmpty()) {
-        				gtnService.updatePsEorTaxes(modifiedTaxList);
+        				gtnService.updatePsEorTaxes(modifiedTaxList);   //can be done here at final.
         			}
         			
             	}
@@ -594,6 +594,8 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	public boolean processReissuePayments(Long invoiceGroupId, Integer updateUser, int isFinalized) throws Exception {
 		logger.info("processReissuePayments - started");
 		List<GtnReissuePaymentDto> reissuePayments = gtnCalculationService.getReissueEmployeeDetails(invoiceGroupId);
+		
+		// checkpayments method out of for loop
 		
 		// Take latest information from eor employee
 		if (reissuePayments != null && !reissuePayments.isEmpty()) {
@@ -623,13 +625,13 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 			employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber, paySheetId, PAYMENT_TYPE_CHECK, BigDecimal.ZERO, BigDecimal.ZERO, 0, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, EMPTY_STRING, updateUser, isFinalized));
 		} else {
 			List<GtnEmployeePaymentDto> employeeBankAccounts = gtnCalculationService.getEorEmployeePaymentList(invoiceGroupId, eorEmployeeId);
-			boolean liveCheckOnly = gtnCalculationService.getBatchLiveChecksOnlyStatus(invoiceGroupId);
+			boolean liveCheckOnly = gtnCalculationService.getBatchLiveChecksOnlyStatus(invoiceGroupId); // move out of for loop
 			BigDecimal net = totalNet;
 			if (employeeBankAccounts != null && !employeeBankAccounts.isEmpty() && !liveCheckOnly) {
 				// Eor employee has Payment set up 
 				for (GtnEmployeePaymentDto gtnEmployeePaymentDto : employeeBankAccounts) {
 					
-					if (net.compareTo(BigDecimal.ZERO) > 0) {
+					if (net.compareTo(BigDecimal.ZERO) > 0) {//redundant check
 						
 						if (gtnEmployeePaymentDto.getLimitAmount().compareTo(BigDecimal.ZERO) > 0 && net.compareTo(gtnEmployeePaymentDto.getLimitAmount()) >= 0) {
 							employeeCheckInfo.add(GtnServiceHelper.saveToPaymentDto(paymentNumber++, paySheetId, PAYMENT_TYPE_DD, gtnEmployeePaymentDto.getLimitAmount(), gtnEmployeePaymentDto.getLimitAmount(), 

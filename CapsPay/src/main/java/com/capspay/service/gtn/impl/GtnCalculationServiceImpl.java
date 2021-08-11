@@ -135,10 +135,6 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("loadEmployeeAddress - Started");
 		String originalPayDate = effectiveDate;
 		
-		if (gtnData.getIsAdjustOrigFedStateW4() == 1 || gtnData.getIsAdjustOrigGeocode() == 1) {
-			gtnData.setOrigW4PayDate(gtnCalculationDao.getOriginalPayDate(gtnData.getInvoiceGroupId()));
-		}
-		
 		// During adjustment implementation, get original batch pay date
 		if (gtnData.getIsAdjustOrigGeocode() == 1) {
 			//Loading Employee Address rows based on Original Pay Date
@@ -267,14 +263,8 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadEorEmployeeYtdGross(GtnGrossData gtnData, boolean isAdjustment) {
+	public void loadEorEmployeeYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> ytdGrossList) {
 		logger.info("loadEorEmployeeYtdGross Started");
-		List<GtnYtdTaxGrossDto> ytdGrossList = null;
-		if (isAdjustment) {
-			ytdGrossList = gtnCalculationDao.getEorEmployeeYtdForAdjustmentList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-		} else {
-			ytdGrossList = gtnCalculationDao.getEorEmployeeYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-		}
 		if (ytdGrossList != null && !ytdGrossList.isEmpty()) {
 			for (GtnYtdTaxGrossDto ytdGross : ytdGrossList) {
 				if (!(ytdGross.getIsSupplemental() == 1 && !ytdGross.getTaxType().equals(TAX_CODE_FIT)
@@ -288,10 +278,29 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadEorEmployeeQtdGross(GtnGrossData gtnData) {
+	public List<GtnYtdTaxGrossDto> loadEmployeesYtdGross(GtnGrossData gtnData, boolean isAdjustment) {
+		logger.info("loadEorEmployeesYtdGross Started");
+		List<GtnYtdTaxGrossDto> ytdGrossList = null;
+		if (isAdjustment) {
+			ytdGrossList = gtnCalculationDao.getEorEmployeeYtdForAdjustmentList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		} else {
+			ytdGrossList = gtnCalculationDao.getEorEmployeeYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+		}
+		
+		logger.info("loadEorEmployeesYtdGross Completed");
+		return ytdGrossList;
+		
+	}
+	
+	@Override
+	public List<GtnYtdTaxGrossDto> loadEmployeesQtdGross(GtnGrossData gtnData) {
 		logger.info("loadEorEmployeeQtdGross Started");
 		List<GtnYtdTaxGrossDto> qtdGrossList = gtnCalculationDao.getEorEmployeeQtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-		
+		return qtdGrossList;
+	}
+	
+	@Override
+	public void loadEorEmployeeQtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> qtdGrossList){
 		if (qtdGrossList != null && !qtdGrossList.isEmpty()) {
 			addQtdGrossForEmployee(gtnData, qtdGrossList);
 		}
@@ -299,11 +308,15 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadEorEmployeeMtdGross(GtnGrossData gtnData) {
+	public List<GtnYtdTaxGrossDto> loadEmployeesMtdGross(GtnGrossData gtnData) {
 		List<GtnYtdTaxGrossDto> mtdGrossList = gtnCalculationDao.getEorEmployeeMtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-		
-		if (mtdGrossList != null && !mtdGrossList.isEmpty()) {
-			addMtdGrossForEmployee(gtnData, mtdGrossList);
+		return mtdGrossList;
+	}
+	
+	@Override
+	public void loadEorEmployeeMtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> empMtdGrossList) {
+		if (empMtdGrossList != null && empMtdGrossList.isEmpty()) {
+			addMtdGrossForEmployee(gtnData, empMtdGrossList);
 		}
 	}
 	
@@ -325,17 +338,17 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode, final String state) throws Exception {
+	public void loadStateW4Info(GtnGrossData gtnData, final String stateCode, final String state, List<GtnStateW4Dto> empStateW4List) throws Exception {
 		logger.info("loadStateW4Info - Started");
 		int year = 0;
 		if (stateHasSwt(stateCode)) {
-			List<GtnStateW4Dto> stateW4List = null;
+			List<GtnStateW4Dto> stateW4List = empStateW4List;
 			
 			if (gtnData.getIsAdjustOrigFedStateW4() == 1 && StringUtils.isNotBlank(gtnData.getOrigW4PayDate())) {
-				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getOrigW4PayDate());
+				//stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getOrigW4PayDate());
 				year = DateUtil.getYear(gtnData.getOrigW4PayDate());
 			} else {
-				stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getPayDate());
+				//stateW4List = gtnCalculationDao.getStateW4Info(gtnData.getEorEmployeeId(), state, gtnData.getPayDate());
 				year = DateUtil.getYear(gtnData.getPayDate());
 			}
 			//Add 2020_W4 param with default value FALSE for ND state when Pay date is 2019
@@ -403,10 +416,9 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public boolean loadEmployeeInfo(GtnGrossData gtnData, boolean isBilling) throws Exception {
+	public boolean loadEmployeeInfo(GtnGrossData gtnData,List<GtnFederalWhCertificateDto> certificateList, boolean isBilling, List<GtnStateW4Dto> empStateW4List) throws Exception {
 		logger.info("loadEmployeeInfo - Started");
 		
-		List<GtnFederalWhCertificateDto> certificateList = null;
 		if (gtnData.getIsAdjustOrigFedStateW4() == 1) {
 			
 			if (gtnData.getOrigW4PayDate().compareTo(ApplicationConstants.EMPTY_SPACE) <= 0) {
@@ -415,7 +427,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			}
 		} 
 		String effectiveAddressDate = StringUtils.isNotBlank(gtnData.getOrigAddressPayDate()) ? gtnData.getOrigAddressPayDate() : gtnData.getPayDate();
-		certificateList = gtnCalculationDao.getFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate(), effectiveAddressDate);
+		//certificateList = gtnCalculationDao.getFedW4Info(gtnData.getEorEmployeeId(), gtnData.getPayDate(), gtnData.getInvoiceGroupId(), effectiveAddressDate);
 		
 		if (certificateList != null && !certificateList.isEmpty()) {
 			
@@ -475,7 +487,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnData.getStateW4InfoList().put("00", currentFedW4List);
 			logger.info("loadCurrentFederalW4Info - Completed");
 		}
-		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState());
+		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState(), empStateW4List); // can be moved out of loop
 		logger.info("loadEmployeeInfo - Completed");
 		return true;
 	}

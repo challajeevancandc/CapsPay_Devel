@@ -7,6 +7,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -20,8 +21,11 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
+import com.capspay.dto.gtn.GtnFederalWhCertificateDto;
 import com.capspay.dto.gtn.GtnGrossData;
 import com.capspay.dto.gtn.GtnNonSymmetryTaxDataDto;
+import com.capspay.dto.gtn.GtnStateW4Dto;
+import com.capspay.dto.gtn.GtnYtdTaxGrossDto;
 import com.capspay.dto.gtn.MtdLocalTaxLimitData;
 import com.capspay.dto.gtn.TaxableGrossDto;
 import com.capspay.service.gtn.GtnBillingTaxService;
@@ -94,6 +98,34 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING);
 				
 				GtnGrossData gtnData = null;
+				
+				GtnGrossData gtnDataDto = new GtnGrossData();
+				gtnDataDto.setInvoiceGroupId(invoiceGroupId);
+				gtnDataDto.setEorId(eorId);
+				gtnDataDto.setPayDate(payDate);
+				gtnDataDto.setEorEmployeeId(null);
+				gtnDataDto.setOrigAddressPayDate(payDate);
+				
+				List<GtnYtdTaxGrossDto> employeesmtdGrossList = gtnCalculationService.loadEmployeesMtdGross(gtnDataDto);
+				List<GtnYtdTaxGrossDto> empMtdGrossList = null;
+				
+				String effectiveAddressDate = StringUtils.isNotBlank(gtnDataDto.getOrigAddressPayDate()) ? gtnDataDto.getOrigAddressPayDate() : gtnDataDto.getPayDate();
+				List<GtnFederalWhCertificateDto> certificatesList = gtnCalculationDao.getFedW4Info(gtnDataDto.getInvoiceGroupId(), gtnDataDto.getPayDate(), effectiveAddressDate);
+				List<GtnFederalWhCertificateDto> empcertificateList = null;
+				
+				String originalW4Paydate = "";
+				if(grossRow.getIsAdjustOrigFedStateW4()==1 || grossRow.getIsAdjustOrigGeocode()==1) {
+					originalW4Paydate = gtnCalculationDao.getOriginalPayDate(gtnDataDto.getInvoiceGroupId());
+				}
+				
+				List<GtnStateW4Dto> employeesStateW4List = null;
+				if (grossRow.getIsAdjustOrigFedStateW4() == 1 && StringUtils.isNotBlank(gtnDataDto.getOrigW4PayDate())) {
+					employeesStateW4List = gtnCalculationDao.getStateW4Info(gtnDataDto.getInvoiceGroupId(), "", gtnDataDto.getOrigW4PayDate());
+				} else {
+					employeesStateW4List = gtnCalculationDao.getStateW4Info(gtnDataDto.getInvoiceGroupId(), "", gtnDataDto.getPayDate());
+				}
+				List<GtnStateW4Dto> empStateW4List = null;	
+						
 				while (grossRow != null) {
 					
 					//logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
@@ -232,8 +264,14 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					} else {
 						
 						/*gtnCalculationService.loadEmployeeInfo(gtnData, true);*/
-						
-						if (!gtnCalculationService.loadEmployeeInfo(gtnData, true)) {
+						int eorEmployeeId = gtnData.getEorEmployeeId();
+						empcertificateList = certificatesList.stream()
+															.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
+															.collect(Collectors.toList());
+						empStateW4List = employeesStateW4List.stream()
+															.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
+															.collect(Collectors.toList());
+						if (!gtnCalculationService.loadEmployeeInfo(gtnData, empcertificateList, false, empStateW4List)) {
 							return false;
 						}
 						
@@ -255,7 +293,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
 						
 						//Load EOR Employee MTDs - need for Denver taxes
-						gtnCalculationService.loadEorEmployeeMtdGross(gtnData);
+						//gtnCalculationService.loadEorEmployeeMtdGross(gtnData);
+						empMtdGrossList = employeesmtdGrossList.stream()
+								.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
+								.collect(Collectors.toList());		
+						gtnCalculationService.loadEorEmployeeMtdGross(gtnData, empMtdGrossList);
 						
 						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
 						
@@ -302,8 +344,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 								
 								if (!savedWorkState.equals(grossRow.getWorkState()) && !gtnData.getResState().equals(grossRow.getWorkState())) {
 									//Load State W-4 Info, if required
-									gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState());
-			        				savedWorkState = grossRow.getWorkState();
+									empStateW4List = employeesStateW4List.stream()
+											.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
+											.collect(Collectors.toList());
+									gtnCalculationService.loadStateW4Info(gtnData, grossRow.getWorkGeoCode().substring(0, 2), grossRow.getWorkState(), empStateW4List);
+									savedWorkState = grossRow.getWorkState();
 								}
 								
 								gtnData.setTimecardHeaderId(grossRow.getTimecardHeaderId());
