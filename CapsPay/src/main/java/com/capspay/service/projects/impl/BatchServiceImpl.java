@@ -22,7 +22,7 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.security.UserDto;
+import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -353,10 +353,10 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public List<UserDto> getBatchesLastUpdatedByComboList(Integer eorId) throws Exception {
+	public List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) throws Exception {
 		logger.info("BatchServiceImpl -> getBatchesLastUpdatedByComboList");
 		try {
-			List<UserDto> userComboDtoList = batchDao.getBatchesLastUpdatedByComboList(eorId);
+			List<BatchLastUpdatedByDto> userComboDtoList = batchDao.getBatchesLastUpdatedByComboList(updatedBy);
 			return userComboDtoList;
 		} catch(Exception e) {
 			throw e;
