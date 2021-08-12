@@ -18,7 +18,7 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.security.UserDto;
+import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.service.projects.BatchService;
 
 @RestController
@@ -159,11 +159,11 @@ public class BatchController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/batchController/getBatchesLastUpdatedByComboList", method = RequestMethod.GET)
 	public @ResponseBody
-	List<UserDto> getBatchesLastUpdatedByComboList(Integer eorId) throws Exception {
+	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) throws Exception {
 		logger.info("BatchController -> getBatchesLastUpdatedByComboList");
-		List<UserDto> userComboDtoList = new ArrayList<UserDto>();
+		List<BatchLastUpdatedByDto> userComboDtoList = new ArrayList<BatchLastUpdatedByDto>();
 		try {
-			userComboDtoList = this.batchService.getBatchesLastUpdatedByComboList(eorId);
+			userComboDtoList = this.batchService.getBatchesLastUpdatedByComboList(updatedBy);
 		} catch (Exception e) {
 			throw e;
 		}

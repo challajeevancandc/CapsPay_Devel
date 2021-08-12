@@ -20,7 +20,7 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.security.UserDto;
+import com.capspay.dto.projects.BatchLastUpdatedByDto;
 import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 
@@ -243,11 +243,11 @@ public class BatchDaoImpl implements BatchDao {
 	}
 	
 	@Override
-	public List<UserDto> getBatchesLastUpdatedByComboList(Integer eorId) {
+	public List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) {
 		logger.info("BatchDaoImpl -> getBatchesLastUpdatedByComboList");
-		List<UserDto> userDtoList = new ArrayList<UserDto>();
+		List<BatchLastUpdatedByDto> userDtoList = new ArrayList<BatchLastUpdatedByDto>();
 		try {
-			userDtoList = sessionTemplate.selectList("batchSqlMap.getBatchesLastUpdatedByComboList", eorId);
+			userDtoList = sessionTemplate.selectList("batchSqlMap.getBatchesLastUpdatedByComboList", updatedBy);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

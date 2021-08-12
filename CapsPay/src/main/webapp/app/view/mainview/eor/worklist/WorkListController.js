@@ -25,7 +25,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			}
 		});
 		me.getCoordinatorList();
-		me.getBatchesLastUpdatedByList();
+	//	me.getBatchesLastUpdatedByList();
 		me.enableOrDisableGridColumns();
 		me.getClientParentList(eorCmb.getValue());
 		if (!Permission.isUserAuthorized('BatchCoverSheet', null)) {
@@ -219,11 +219,22 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	
 	onLastUpdatedByEnter : function(field, e){
 		var me = this;
-		if(e.getKey() == e.ENTER){
-			Helper.setLastUpdatedBy(0);
-			me.lookupReference(lastUpdatedBy).setValue(0);
+	    var lastUpdatedBy = field.getValue();
+
+		if(e.getKey() == e.ENTER && lastUpdatedBy.length >= 3){
+		var store = me.getStore('batchesLastUpdatedByList');
+		store.getProxy().setExtraParams({
+			'updatedBy' : lastUpdatedBy
+		});
+		store.load(function(records, opertaion, success){
+			if(success) {
+				field.expand();
 			}
 			
+		});
+			
+		}
+		
 	},
 	refreshClientList : function(isEnter) {
 		var me = this;
@@ -374,7 +385,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 	onRefreshBtnClick : function() {
 		var me = this;
 		me.getCoordinatorList();
-		me.getBatchesLastUpdatedByList();
+	  //me.getBatchesLastUpdatedByList();
 		me.getStore('workListDetails').load(function(records, operation, success) {
 			if (success) {
 				if (me.getStore('workListDetails').getCount() < 1) {
@@ -598,11 +609,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 		}
 	},
 	
-	getBatchesLastUpdatedByList : function() {
+	getBatchesLastUpdatedByList : function(lastUpdatedBy) {
 		var me = this;
 		var store = me.getStore('batchesLastUpdatedByList');
 		store.getProxy().setExtraParams({
-			'eorId' : Helper.getEorId()
+			'updatedBy' : lastUpdatedBy
 		});
 		store.load();
 	},

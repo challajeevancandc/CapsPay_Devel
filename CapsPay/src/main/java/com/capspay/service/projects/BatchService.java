@@ -7,7 +7,7 @@ import com.capspay.dto.combo.BatchHeaderComboDto;
 import com.capspay.dto.combo.PayrollSourceDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.projects.BatchDto;
-import com.capspay.dto.security.UserDto;
+import com.capspay.dto.projects.BatchLastUpdatedByDto;
 
 public interface BatchService {
 
@@ -29,5 +29,5 @@ public interface BatchService {
 	
 	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId) throws Exception;
 	
-	List<UserDto> getBatchesLastUpdatedByComboList(Integer eorId) throws Exception;
+	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) throws Exception;
 }
