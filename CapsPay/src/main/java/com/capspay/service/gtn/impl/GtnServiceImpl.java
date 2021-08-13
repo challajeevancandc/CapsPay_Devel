@@ -647,7 +647,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				employeeYtdGross = AdjustmentEmployeesYtdGross.stream().filter(emp -> emp.getEorEmployeeId()==empId)
 															.collect(Collectors.toList());
 				gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, employeeYtdGross);
-				gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, true);	
+				gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, AdjustmentEmployeesYtdGross);	
 				
 				eorTaxes.put(firstRecord.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
 				billingTaxes.put(firstRecord.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
@@ -676,7 +676,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 																	.collect(Collectors.toList());
 						gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, employeeYtdGross);
 						
-						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, true);	
+						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, AdjustmentEmployeesYtdGross);
 						
 						eorTaxes.put(adjustment.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
 						billingTaxes.put(adjustment.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
