@@ -5,7 +5,6 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_employee_ytd_for_adjustments_list] @P_Eor_Id           TINYINT,
                                                                                    @P_Invoice_Group_Id BIGINT,
-                                                                                   @P_Eor_Employee_Id  INT,
                                                                                    @P_Pay_Date         DATE
 AS
   BEGIN
@@ -19,7 +18,6 @@ AS
       BEGIN Try
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL
-              OR @P_Eor_Employee_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
 
@@ -47,21 +45,28 @@ AS
               OR YEAR(@V_Pay_Date) = YEAR(GETDATE())
             SET @V_Pay_Date = @P_Pay_Date;
 
-          SELECT          tax.tax_type_id AS idTaxType,
+		  ;with empList
+		  AS
+		  (Select eor_employee_id
+		   From CapsPay.Ps_Pay_Sheet ps
+		   Where ps.Invoice_Group_Id=@P_Invoice_Group_Id)
+
+          SELECT          empList.Eor_Employee_Id as eorEmployeeId,
+						  tax.tax_type_id AS idTaxType,
                           tax_type.tax_type AS taxType,
                           tax.country,
                           iif(tax_type.is_fed = 1, '', iif(tax.work_state > '', tax.work_state, tax.[state])) AS [state],
                           SUM(tax.amount) AS amount,
                           SUM(tax.amount_billed_on) AS calculatedOn,
                           SUM(isnull(tax.taxable_amount, tax.amount_billed_on)) AS taxable
-          FROM            Capspay.Tc_Timecard_Billing_Tax tax
-          INNER JOIN      Capspay.Tc_Timecard_Header tch ON tax.timecard_header_id = tch.timecard_header_id
-                                                            AND tch.is_deleted = 0
-          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON tch.pay_sheet_id = ps.pay_sheet_id
-                                                     AND ps.eor_employee_id = @P_Eor_Employee_Id
+          FROM            empList
+          INNER JOIN      Capspay.Ps_Pay_Sheet ps ON empList.Eor_Employee_Id=ps.Eor_Employee_Id
                                                      AND ps.pay_year = YEAR(@V_Pay_Date)
                                                      AND ps.pay_date <= @V_Pay_Date
                                                      AND ps.is_deleted = 0
+		  INNER JOIN      Capspay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+                                                            AND tch.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Billing_Tax tax on tax.timecard_header_id = tch.timecard_header_id and tax.Is_Deleted=0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ps.invoice_group_id = ig.invoice_group_id
                                                          AND ig.eor_id = @P_Eor_Id
                                                          AND ig.is_finalized = 1 ----Ticket --2723 - Don't include Negative rows from current Invoice Group
@@ -84,13 +89,15 @@ AS
                                 OR (@V_Client_Billing_Pool_Id = billing_pool.client_billing_pool_id
                                     AND cl.is_wage_base_per_client = 0))
           GROUP           BY
-            tax.tax_type_id,
+            empList.Eor_Employee_Id,
+			tax.tax_type_id,
             tax_type.[description],
             iif(tax_type.is_fed = 1, '', iif(tax.work_state > '', tax.work_state, tax.[state])),
             tax_type.tax_type,
             tax.country
           ORDER           BY
-            tax.tax_type_id,
+            empList.Eor_Employee_Id,
+			tax.tax_type_id,
             tax_type.[description],
             country,
             [state]
