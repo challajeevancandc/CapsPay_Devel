@@ -56,11 +56,11 @@ public interface GtnCalculationService {
 
 	void loadStateW4Info(GtnGrossData gtnData, String stateCode, String state, List<GtnStateW4Dto> empStateW4List) throws Exception;
 	
-	void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment);
+	void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> billingYtdGrossList);
 
-	void loadEorEmployeeBillingQtdGross(GtnGrossData gtnData);
+	void loadEorEmployeeBillingQtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> billingQtdGrossList);
 
-	void loadEorEmployeeBillingMtdGross(GtnGrossData gtnData);
+	void loadEorEmployeeBillingMtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> billingMtdGrossList);
 
 	void loadBillingEmployeeCurrentPeriodList(GtnGrossData gtnData);
 	
@@ -152,4 +152,10 @@ public interface GtnCalculationService {
 	boolean getBatchLiveChecksOnlyStatus(Long invoiceGroupId) throws Exception;
 
 	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
+
+	public List<GtnYtdTaxGrossDto> loadEmployeesBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment);
+
+	public List<GtnYtdTaxGrossDto> loadEmployeesBillingQtdGross(GtnGrossData gtnData);
+
+	public List<GtnYtdTaxGrossDto> loadEmployeesBillingMtdGross(GtnGrossData gtnData);
 }

@@ -106,8 +106,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				gtnDataDto.setEorEmployeeId(null);
 				gtnDataDto.setOrigAddressPayDate(payDate);
 				
-				List<GtnYtdTaxGrossDto> employeesmtdGrossList = gtnCalculationService.loadEmployeesMtdGross(gtnDataDto);
+				List<GtnYtdTaxGrossDto> employeesYtdGrossList = gtnCalculationService.loadEmployeesBillingYtdGross(gtnData, false);
+				List<GtnYtdTaxGrossDto> empYtdGrossList = null;
+				
+				List<GtnYtdTaxGrossDto> employeesQtdGrossList = gtnCalculationService.loadEmployeesBillingQtdGross(gtnData);
+				List<GtnYtdTaxGrossDto> empQtdGrossList = null;
+				
+				List<GtnYtdTaxGrossDto> employeesMtdGrossList = gtnCalculationService.loadEmployeesMtdGross(gtnDataDto);
 				List<GtnYtdTaxGrossDto> empMtdGrossList = null;
+				
+				List<GtnYtdTaxGrossDto> employeesBillingMtdGrossList = gtnCalculationService.loadEmployeesBillingMtdGross(gtnData);
+				List<GtnYtdTaxGrossDto> empBillingMtdGrossList = null;
 				
 				String effectiveAddressDate = StringUtils.isNotBlank(gtnDataDto.getOrigAddressPayDate()) ? gtnDataDto.getOrigAddressPayDate() : gtnDataDto.getPayDate();
 				List<GtnFederalWhCertificateDto> certificatesList = gtnCalculationDao.getFedW4Info(gtnDataDto.getInvoiceGroupId(), gtnDataDto.getPayDate(), effectiveAddressDate);
@@ -174,6 +183,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setIsAdjustOrigGeocode(grossRow.getIsAdjustOrigGeocode());
 					gtnData.setIsAdjustOrigFedStateW4(grossRow.getIsAdjustOrigFedStateW4());
 					
+					int eorEmployeeId = gtnData.getEorEmployeeId();
 					// Load deductions
 					gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
 					
@@ -264,7 +274,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					} else {
 						
 						/*gtnCalculationService.loadEmployeeInfo(gtnData, true);*/
-						int eorEmployeeId = gtnData.getEorEmployeeId();
+					
 						empcertificateList = certificatesList.stream()
 															.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
 															.collect(Collectors.toList());
@@ -284,20 +294,36 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						gtnData.setWorkEndDate(grossRow.getWorkEndDate());
 						
 						// Load YTD for employee
-						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnData, false);
+					//    gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnData, false);
+						
+						empYtdGrossList = employeesYtdGrossList.stream()
+								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
+								.collect(Collectors.toList());
+						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnData, empYtdGrossList);
 						
 						// Load QTD for employee
-						gtnCalculationService.loadEorEmployeeBillingQtdGross(gtnData); 
+					// gtnCalculationService.loadEorEmployeeBillingQtdGross(gtnData); 
+						empQtdGrossList = employeesQtdGrossList.stream()
+								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
+								.collect(Collectors.toList());
+						gtnCalculationService.loadEorEmployeeBillingQtdGross(gtnData, empQtdGrossList);
 						
 						// load MTD for employee
-						gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
+                   //gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
 						
 						//Load EOR Employee MTDs - need for Denver taxes
 						//gtnCalculationService.loadEorEmployeeMtdGross(gtnData);
-						empMtdGrossList = employeesmtdGrossList.stream()
-								.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
+						empMtdGrossList = employeesMtdGrossList.stream()
+								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
 								.collect(Collectors.toList());		
 						gtnCalculationService.loadEorEmployeeMtdGross(gtnData, empMtdGrossList);
+						
+						empBillingMtdGrossList = employeesBillingMtdGrossList.stream()
+								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
+								.collect(Collectors.toList());
+						
+						gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData, empBillingMtdGrossList);
+						
 						
 						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
 						
