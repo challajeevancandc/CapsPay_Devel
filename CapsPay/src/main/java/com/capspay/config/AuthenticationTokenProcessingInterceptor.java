@@ -128,9 +128,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/auth")){
 				boolean status = this.getCokie(request);
 				if(status == false) {
+					//System.out.println("Session timeout");
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
 				} else {
+					//System.out.println("Going for the checkAuthorizationGtnRpt ");
 					return checkAuthorizationGtnRpt(request);
 				}
 			
@@ -164,7 +166,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					try {
 						userService.updateRedisDataBySecurable(userDto);
 					} catch (Exception e) {
-						System.out.println("Error occurred while updating roles");
+						//System.out.println("Error occurred while updating roles");
 					}
 					
 				});
@@ -248,11 +250,13 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						statusForAuth = userService.checkAuthorizationFromDB(userId, shortURL);
 					}
 					if(statusForAuth != null && statusForAuth == false) {
+						//System.out.println("statusForAuth " + statusForAuth);
 						return false;
 					}
 				}
 			}
 		}
+		//System.out.println("status " + status);
 		return status;
 	}
 
