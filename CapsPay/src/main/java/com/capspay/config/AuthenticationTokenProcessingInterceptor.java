@@ -56,7 +56,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 			String sessionToken = (String) request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
-			//System.out.println("tokenTime :: " + tokenTime);
 			if(sessionToken != null) {
 				isSecured = true;
 			}
@@ -64,7 +63,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			String securedToken = request.getHeader("securedtoken");
 
 			if(sessionToken == null ) {
-				//System.out.println("CapsPay session fail session id null");
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			} 
@@ -101,7 +99,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 						validRequest = true;
 					} else {
-						//System.out.println("****************Session expired for timeout******************");
 						request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 						request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
 						validRequest = false;
@@ -110,13 +107,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 			// If token is not exists, it is un-authorized request.
 			if (!isSecured) {
-				//System.out.println("User not authorize this API");
 				response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 				return false;
 			}
 			// check token expire
 			if (!validRequest) {
-				//System.out.println("Request is not a valid one");
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
 			}
@@ -128,11 +123,9 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/auth")){
 				boolean status = this.getCokie(request);
 				if(status == false) {
-					//System.out.println("Session timeout");
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
 				} else {
-					//System.out.println("Going for the checkAuthorizationGtnRpt ");
 					return checkAuthorizationGtnRpt(request);
 				}
 			
@@ -166,7 +159,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					try {
 						userService.updateRedisDataBySecurable(userDto);
 					} catch (Exception e) {
-						//System.out.println("Error occurred while updating roles");
 					}
 					
 				});
@@ -224,9 +216,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					}
 				}
 			}
-			//	System.out.println(builder.toString());
 		}
-		//System.out.println("Cookie not found");
 		return status;
 	}
 	
@@ -250,13 +240,11 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						statusForAuth = userService.checkAuthorizationFromDB(userId, shortURL);
 					}
 					if(statusForAuth != null && statusForAuth == false) {
-						//System.out.println("statusForAuth " + statusForAuth);
 						return false;
 					}
 				}
 			}
 		}
-		//System.out.println("status " + status);
 		return status;
 	}
 
@@ -289,7 +277,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			SimpleDateFormat formatter =new SimpleDateFormat("E MMM dd yyyy HH:mm:ss");  
 			date = formatter.parse(dateStr);
 			long minutes = com.capspay.utils.DateUtil.differenceTwoDatesInMinutes(new Date(), date);
-			//System.out.println(minutes);
 			if(minutes >= 240) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
