@@ -263,17 +263,11 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public void loadEorEmployeeYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> ytdGrossList) {
+	public void loadEorEmployeeYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> empYtdGrossList) {
 		logger.info("loadEorEmployeeYtdGross Started");
-		if (ytdGrossList != null && !ytdGrossList.isEmpty()) {
-			for (GtnYtdTaxGrossDto ytdGross : ytdGrossList) {
-				if (!(ytdGross.getIsSupplemental() == 1 && !ytdGross.getTaxType().equals(TAX_CODE_FIT)
-					  && !ytdGross.getTaxType().contains(TAX_CODE_SIT))) {
-					GtnServiceHelper.addYtdGrossForEmployee(gtnData, ytdGross);
-					
+		if (empYtdGrossList != null && !empYtdGrossList.isEmpty()) {
+			addYtdGrossForEmployee(gtnData, empYtdGrossList);
 				}
-			}
-		}
 		logger.info("loadEorEmployeeYtdGross Completed");
 	}
 	
@@ -492,6 +486,19 @@ import com.symmetry.ste.FederalFilingStatus;
 		return true;
 	}
 	
+	private void addYtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> ytdGrossList) {
+		for (GtnYtdTaxGrossDto ytdGross : ytdGrossList) {
+			GtnGrossYtdData  grossYtdData = new  GtnGrossYtdData();
+			grossYtdData.setTaxable(ytdGross.getTaxable());
+			grossYtdData.setCalculatedOn(ytdGross.getCalculatedOn());
+			grossYtdData.setTaxes(ytdGross.getAmount());
+			grossYtdData.setTaxCode(ytdGross.getTaxType());
+			
+			gtnData.getQtdStateTaxGross().put(ytdGross.getTaxType(), grossYtdData);
+		
+		}
+	}
+	
 	private void addQtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> qtdGrossList) {
 		for (GtnYtdTaxGrossDto qtdGross : qtdGrossList) {
 			GtnGrossYtdData  grossQtdData = new  GtnGrossYtdData();
@@ -602,46 +609,58 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 
 	@Override
-	public void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment) {
-		logger.info("loadEorEmployeeBillingYtdGross - Started");
-		List<GtnYtdTaxGrossDto> billingYtdGrossList = null;
-		if (isAdjustment) {
-			billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdForAdjustmentList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-		} else {
-			billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-		}
-		
-		if (billingYtdGrossList != null && !billingYtdGrossList.isEmpty()) {
-			for (GtnYtdTaxGrossDto billingYtdGross : billingYtdGrossList) {
-				if (!(billingYtdGross.getIsSupplemental() == 1 && !billingYtdGross.getTaxType().equals(TAX_CODE_FIT) && !billingYtdGross.getTaxType().contains(TAX_CODE_SIT))) {
-					GtnServiceHelper.addYtdGrossForEmployee(gtnData, billingYtdGross);
+	public List<GtnYtdTaxGrossDto> loadEmployeesBillingYtdGross(GtnGrossData gtnData, boolean isAdjustment) {
+	logger.info("loadEorEmployeeBillingYtdGross - Started");
+	List<GtnYtdTaxGrossDto> billingYtdGrossList = null;
+	if (isAdjustment) {
+	billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdForAdjustmentList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+	} else {
+	billingYtdGrossList = gtnCalculationDao.getEorEmployeeBillingYtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+	}
+	logger.info("loadEorEmployeeBillingYtdGross - Completed");
+	return billingYtdGrossList;
+	}
+
+	 @Override
+	public void loadEorEmployeeBillingYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> billingYtdGrossList) {
+		 if (billingYtdGrossList != null && !billingYtdGrossList.isEmpty()) {
+				for (GtnYtdTaxGrossDto billingYtdGross : billingYtdGrossList) {
+					if (!(billingYtdGross.getIsSupplemental() == 1 && !billingYtdGross.getTaxType().equals(TAX_CODE_FIT) && !billingYtdGross.getTaxType().contains(TAX_CODE_SIT))) {
+				         GtnServiceHelper.addYtdGrossForEmployee(gtnData, billingYtdGross);
+				       }
 				}
-			}
-		}
-		logger.info("loadEorEmployeeBillingYtdGross - Completed");
+		  }
+	
 	}
-
-	@Override
-	public void loadEorEmployeeBillingQtdGross(GtnGrossData gtnData) {
-		logger.info("loadEorEmployeeBillingQtdGross - Started");
-		List<GtnYtdTaxGrossDto> billingQtdGrossList = gtnCalculationDao.getEorEmployeeBillingQtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
 		
-		if (billingQtdGrossList != null && !billingQtdGrossList.isEmpty()) {
-			addQtdGrossForEmployee(gtnData, billingQtdGrossList);
-		}
-		logger.info("loadEorEmployeeBillingQtdGross - Completed");
+	 @Override
+	public List<GtnYtdTaxGrossDto> loadEmployeesBillingQtdGross(GtnGrossData gtnData){
+	logger.info("loadEorEmployeeBillingQtdGross - Started");
+	List<GtnYtdTaxGrossDto> billingQtdGrossList = gtnCalculationDao.getEorEmployeeBillingQtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
+	logger.info("loadEorEmployeeBillingQtdGross - Completed");
+	return billingQtdGrossList;
+	}
+	 @Override
+	public void loadEorEmployeeBillingQtdGross(GtnGrossData gtnData,  List<GtnYtdTaxGrossDto> billingQtdGrossList) {
+		 if (billingQtdGrossList != null && !billingQtdGrossList.isEmpty()) {
+				addQtdGrossForEmployee(gtnData, billingQtdGrossList);
+		 }
+	
 	}
 
-	@Override
-	public void loadEorEmployeeBillingMtdGross(GtnGrossData gtnData) {
+	@Override 
+	public List<GtnYtdTaxGrossDto> loadEmployeesBillingMtdGross(GtnGrossData gtnData){
 		logger.info("loadEorEmployeeBillingMtdGross - Started");
-
 		List<GtnYtdTaxGrossDto> billingMtdGrossList = gtnCalculationDao.getEorEmployeeBillingMtdList(gtnData.getEorId(), gtnData.getInvoiceGroupId(), gtnData.getEorEmployeeId(), gtnData.getPayDate());
-
-		if (billingMtdGrossList != null && !billingMtdGrossList.isEmpty()) {
+		logger.info("loadEorEmployeeBillingMtdGross - Completed");
+		return billingMtdGrossList;
+	}
+	
+	public void loadEorEmployeeBillingMtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> billingMtdGrossList) {
+	if (billingMtdGrossList != null && !billingMtdGrossList.isEmpty()) {
 			addMtdGrossForEmployee(gtnData, billingMtdGrossList);
 		}
-		logger.info("loadEorEmployeeBillingMtdGross - Completed");
+		
 	}
 
 	@Override
