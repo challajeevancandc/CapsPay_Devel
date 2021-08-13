@@ -135,4 +135,16 @@ public class FmsController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeData", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		try {
+			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
+			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+			return eorEmployeeDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
