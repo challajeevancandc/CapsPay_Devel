@@ -421,7 +421,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 								gtnData.setWcCode(grossRow.getWcCode());
 								
 								// Load current period for employee
-								gtnCalculationService.loadEorEmployeeCurrentPeriodList(gtnData);
+								gtnCalculationService.loadEorEmployeeCurrentPeriodList(gtnData); 		//sp
 							
 								if (!grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_USA) && !grossRow.getWorkCountry().equalsIgnoreCase(GtnConstants.CNTRY_US)) {
 									//For work outside the US, substitute US Resident address

@@ -106,17 +106,17 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				gtnDataDto.setEorEmployeeId(null);
 				gtnDataDto.setOrigAddressPayDate(payDate);
 				
-				List<GtnYtdTaxGrossDto> employeesYtdGrossList = gtnCalculationService.loadEmployeesBillingYtdGross(gtnData, false);
+				List<GtnYtdTaxGrossDto> employeesYtdGrossList = gtnCalculationService.loadEmployeesBillingYtdGross(gtnDataDto, false);
 				List<GtnYtdTaxGrossDto> empYtdGrossList = null;
 				
-				List<GtnYtdTaxGrossDto> employeesQtdGrossList = gtnCalculationService.loadEmployeesBillingQtdGross(gtnData);
+				List<GtnYtdTaxGrossDto> employeesQtdGrossList = gtnCalculationService.loadEmployeesBillingQtdGross(gtnDataDto);
 				List<GtnYtdTaxGrossDto> empQtdGrossList = null;
 				
-				List<GtnYtdTaxGrossDto> employeesMtdGrossList = gtnCalculationService.loadEmployeesMtdGross(gtnDataDto);
-				List<GtnYtdTaxGrossDto> empMtdGrossList = null;
-				
-				List<GtnYtdTaxGrossDto> employeesBillingMtdGrossList = gtnCalculationService.loadEmployeesBillingMtdGross(gtnData);
+				List<GtnYtdTaxGrossDto> employeesBillingMtdGrossList = gtnCalculationService.loadEmployeesBillingMtdGross(gtnDataDto);
 				List<GtnYtdTaxGrossDto> empBillingMtdGrossList = null;
+				
+				List<GtnYtdTaxGrossDto> employeesEorMtdGrossList = gtnCalculationService.loadEmployeesMtdGross(gtnDataDto);
+				List<GtnYtdTaxGrossDto> empEorMtdGrossList = null;
 				
 				String effectiveAddressDate = StringUtils.isNotBlank(gtnDataDto.getOrigAddressPayDate()) ? gtnDataDto.getOrigAddressPayDate() : gtnDataDto.getPayDate();
 				List<GtnFederalWhCertificateDto> certificatesList = gtnCalculationDao.getFedW4Info(gtnDataDto.getInvoiceGroupId(), gtnDataDto.getPayDate(), effectiveAddressDate);
@@ -294,11 +294,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						gtnData.setWorkEndDate(grossRow.getWorkEndDate());
 						
 						// Load YTD for employee
-					//    gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnData, false);
-						
-						empYtdGrossList = employeesYtdGrossList.stream()
-								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
-								.collect(Collectors.toList());
+						//gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnData, false);
+						empYtdGrossList =  employeesYtdGrossList.stream()
+																.filter(e -> e.getEorEmployeeId()==eorEmployeeId)
+																.collect(Collectors.toList());
 						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnData, empYtdGrossList);
 						
 						// Load QTD for employee
@@ -309,20 +308,20 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 						gtnCalculationService.loadEorEmployeeBillingQtdGross(gtnData, empQtdGrossList);
 						
 						// load MTD for employee
-                   //gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
-						
-						//Load EOR Employee MTDs - need for Denver taxes
-						//gtnCalculationService.loadEorEmployeeMtdGross(gtnData);
-						empMtdGrossList = employeesMtdGrossList.stream()
-								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
-								.collect(Collectors.toList());		
-						gtnCalculationService.loadEorEmployeeMtdGross(gtnData, empMtdGrossList);
-						
+						//gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData);
 						empBillingMtdGrossList = employeesBillingMtdGrossList.stream()
 								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
 								.collect(Collectors.toList());
-						
 						gtnCalculationService.loadEorEmployeeBillingMtdGross(gtnData, empBillingMtdGrossList);
+						
+						//Load EOR Employee MTDs - need for Denver taxes
+						//gtnCalculationService.loadEorEmployeeMtdGross(gtnData);
+						empEorMtdGrossList = employeesEorMtdGrossList.stream()
+								.filter(e -> e.getEorEmployeeId() == eorEmployeeId)
+								.collect(Collectors.toList());		
+						gtnCalculationService.loadEorEmployeeMtdGross(gtnData, empEorMtdGrossList);
+						
+						
 						
 						
 						gtnData.setIsForceSuiOnRes(grossRow.getIsForceSuiOnRes());
