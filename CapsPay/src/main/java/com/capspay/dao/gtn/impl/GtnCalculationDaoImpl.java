@@ -236,7 +236,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingYtdList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", eorEmployeeId);
+		//params.put("eorEmployeeId", eorEmployeeId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingYtdList", params);
@@ -247,7 +247,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingYtdForAdjustmentList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", eorEmployeeId);
+		//params.put("eorEmployeeId", eorEmployeeId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingYtdForAdjustmentList", params);
@@ -258,7 +258,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingQtdList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", eorEmployeeId);
+		//params.put("eorEmployeeId", eorEmployeeId);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingQtdList", params);
@@ -269,7 +269,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingMtdList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorEmployeeId", null);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingMtdList", params);
