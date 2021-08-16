@@ -1488,8 +1488,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		String inputFilename = null;
 		
 		try {
-			
-			if(reportName.startsWith("caps_tc_batch") || reportName.startsWith("caps_batch_audit")) {
+			if(reportName.startsWith("caps_tc_batch") || reportName.startsWith("caps_batch_audit") || reportName.startsWith("batch_entry_audit")) {
 				inputFilename = reportName;
 				auditRow.setFileName(reportName.substring(0, reportName.indexOf(ApplicationConstants.STR_PERIOD)));
 				auditRow.setFileExt("jprint");
