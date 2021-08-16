@@ -269,7 +269,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> getEorEmployeeBillingMtdList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("eorId", eorId);
-		params.put("eorEmployeeId", null);
+		//params.put("eorEmployeeId", null);
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorEmployeeBillingMtdList", params);
