@@ -619,6 +619,7 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		//List<GtnYtdTaxGrossDto> EmployeesYtdGross = gtnCalculationService.loadEmployeesYtdGross(gtnEorTaxData, false);gt
 		
 		List<GtnYtdTaxGrossDto> employeeYtdGross = null;
+		List<GtnYtdTaxGrossDto> employeeBillingYtdGross = null;
 		
 		boolean isModifiedBillingTax = false;
 		boolean isModifiedErTax = false;
@@ -641,11 +642,10 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 				gtnBillingTaxData.setInvoiceGroupId(invoiceGroupId);
 				gtnBillingTaxData.setPayDate(DateUtil.getCurrentDate());
 				
+				int empId = gtnEorTaxData.getEorEmployeeId();
 				//gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);
 				List<GtnYtdTaxGrossDto> AdjustmentEmployeesYtdGross = gtnCalculationService.loadEmployeesYtdGross(gtnEorTaxData, true);	
-				int empId = gtnEorTaxData.getEorEmployeeId();
-				employeeYtdGross = AdjustmentEmployeesYtdGross.stream().filter(emp -> emp.getEorEmployeeId()==empId)
-															.collect(Collectors.toList());
+				List<GtnYtdTaxGrossDto> AdjustmentEmployeesBillingYtdGross = gtnCalculationService.loadEmployeesBillingYtdGross(gtnBillingTaxData, true); 
 				gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, employeeYtdGross);
 				gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, AdjustmentEmployeesYtdGross);	
 				
@@ -670,13 +670,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 						gtnBillingTaxData.setInvoiceGroupId(invoiceGroupId);
 						gtnBillingTaxData.setPayDate(DateUtil.getCurrentDate());
 						
+						int employeeId = adjustment.getEorEmployeeId();
 						//gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, true);
-						int employeeId = gtnEorTaxData.getEorEmployeeId();
 						employeeYtdGross = AdjustmentEmployeesYtdGross.stream().filter(emp -> emp.getEorEmployeeId()==employeeId)
 																	.collect(Collectors.toList());
 						gtnCalculationService.loadEorEmployeeYtdGross(gtnEorTaxData, employeeYtdGross);
 						
-						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, AdjustmentEmployeesYtdGross);
+						//gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, true);
+						employeeBillingYtdGross = AdjustmentEmployeesBillingYtdGross.stream().filter(e -> e.getEorEmployeeId()==employeeId)
+																					.collect(Collectors.toList());
+						gtnCalculationService.loadEorEmployeeBillingYtdGross(gtnBillingTaxData, employeeBillingYtdGross);
 						
 						eorTaxes.put(adjustment.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
 						billingTaxes.put(adjustment.getEorEmployeeId(), new ArrayList<AdjustmentDto>());
