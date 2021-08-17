@@ -18,8 +18,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.EorEmployeeDataDto;
+import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
+import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.utils.ApplicationConstants;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class FmsController extends ErrorHandlingController {
@@ -139,10 +143,55 @@ public class FmsController extends ErrorHandlingController {
     public @ResponseBody
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
-			logger.info("EorEmployeeController -> saveOrUpdateEorEmployeeData");
+			logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+		try {
+			logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
+			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
+			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
+			
+			if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
+				boolean currentW4 = false;
+				int eorEmployeeId = 0;
+				String state = ApplicationConstants.EMPTY_STRING;
+				for (EorEmployeeW4StateParamDto stateW4Dto : eorEmployeeW4StateList) {
+					if ((stateW4Dto.getInternalParamName() != null && stateW4Dto.getInternalParamName().equals("2020_W4"))) {
+						if ((stateW4Dto.getParamValue() != null && stateW4Dto.getParamValue().equals("true"))) {
+							currentW4 = true;
+						}
+						state = stateW4Dto.getState();
+						eorEmployeeId = stateW4Dto.getEorEmployeeId();
+						break;
+					}
+				}
+				if (eorEmployeeId > 0 && !state.isEmpty()) {
+					this.eorEmployeeService.deleteEorEmployeeCurrentStateW4InternalParams(eorEmployeeId, state, currentW4);
+				}
+			}
+			return eorEmployeeW4StateList;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
+	
+	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
+    public @ResponseBody
+	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+		try {
+			logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
+			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
+			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
+			return eorEmployeeDeductionDto;
 		} catch (Exception e) {
 			throw e;
 		}
