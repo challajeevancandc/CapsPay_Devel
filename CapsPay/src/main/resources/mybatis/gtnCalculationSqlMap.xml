@@ -198,7 +198,7 @@
 	</select>
 	
 	<select id="getEorEmployeeBillingMtdList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
-		EXEC CapsPay.usp_gtn_get_billing_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
+		EXEC CapsPay.usp_gtn_get_billing_employee_mtd_list #{eorId}, #{invoiceGroupId}, #{payDate};
 	</select>
 	
 	<select id="getBillingEmployeeCurrentPeriodList" parameterType="java.util.Map" resultType="com.capspay.dto.gtn.GtnYtdTaxGrossDto">
