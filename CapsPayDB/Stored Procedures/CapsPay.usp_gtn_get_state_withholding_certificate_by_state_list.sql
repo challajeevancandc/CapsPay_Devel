@@ -36,7 +36,8 @@ AS
 		 Select distinct ps.eor_employee_id
 		 Into #empList
 		 From CapsPay.Ps_Pay_Sheet ps
-		 Where ps.Invoice_Group_Id = @P_Invoice_Group_Id;
+		 Where ps.Invoice_Group_Id = @P_Invoice_Group_Id
+		 AND ps.is_deleted=0;
 
 		 Create Index IX_#empList_eor_employee_id on #empList (eor_employee_id)
 

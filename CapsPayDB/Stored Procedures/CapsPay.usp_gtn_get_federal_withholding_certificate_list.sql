@@ -35,12 +35,25 @@ AS
 		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id,Effective_Date)
 		EXEC CapsPay.usp_eor_employee_w4_fed_details @P_Invoice_Group_Id,NULL,NULL,@P_Effective_Date;
 
+
 		;with empList
 		AS
 		(Select distinct ps.eor_employee_id
 		 From CapsPay.Ps_Pay_Sheet ps
-		 Where ps.Invoice_Group_Id = @P_Invoice_Group_Id)
+		 Where ps.Invoice_Group_Id = @P_Invoice_Group_Id
+		 AND ps.Is_Deleted=0),
+		 addressEff
+		 AS
+		 (SELECT empList.Eor_Employee_Id, max(iemp_perm_addr.eor_employee_address_id) as eor_employee_address_id
+                           FROM   empList
+						   INNER JOIN Capspay.Eo_Eor_Employee_Address iemp_perm_addr on empList.Eor_Employee_Id=iemp_perm_addr.Eor_Employee_Id
+                           WHERE  iemp_perm_addr.addr_type = 'P'
+                                  AND iemp_perm_addr.is_deleted = 0
+                                  AND CAST(iemp_perm_addr.effective_date AS DATE) <= @P_Address_Effective_Date
+						   Group By empList.Eor_Employee_Id)
 
+
+	
           SELECT         emp_w4_fed.eor_employee_id AS eorEmployeeId, 
 						 emp_w4_fed.eor_employee_w4_fed_id AS eorEmployeeW4FedId,
                           CASE
@@ -95,14 +108,8 @@ AS
                                                                            AND emp_perm_addr.is_deleted = 0
           LEFT OUTER JOIN Capspay.Pr_Tax_States res_tax_states ON emp_perm_addr.[state] = res_tax_states.state_code
           INNER JOIN      #emp_fed_id x1 ON emp_w4_fed.eor_employee_w4_fed_id = x1.eor_employee_w4_fed_id
-          INNER JOIN      (SELECT TOP(1) iemp_perm_addr.eor_employee_address_id
-                           FROM   empList
-						   INNER JOIN Capspay.Eo_Eor_Employee_Address iemp_perm_addr on empList.Eor_Employee_Id=iemp_perm_addr.Eor_Employee_Id
-                           WHERE  iemp_perm_addr.addr_type = 'P'
-                                  AND iemp_perm_addr.is_deleted = 0
-                                  AND CAST(iemp_perm_addr.effective_date AS DATE) <= @P_Address_Effective_Date
-                           ORDER  BY
-                            iemp_perm_addr.effective_date DESC) x2 ON emp_perm_addr.eor_employee_address_id = x2.eor_employee_address_id
+          INNER JOIN      addressEff x2 ON emp_perm_addr.eor_employee_address_id = x2.eor_employee_address_id
+							
       END Try
 
       BEGIN Catch
