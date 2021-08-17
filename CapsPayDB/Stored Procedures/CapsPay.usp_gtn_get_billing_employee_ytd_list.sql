@@ -51,7 +51,8 @@ AS
 		  AS
 		  (Select eor_employee_id
 		   From CapsPay.Ps_Pay_Sheet ps
-		   Where ps.Invoice_Group_Id=@P_Invoice_Group_Id)
+		   Where ps.Invoice_Group_Id=@P_Invoice_Group_Id
+		   AND ps.is_deleted=0)
 
           SELECT         empList.Eor_Employee_Id as eorEmployeeId, 
 						 tax.tax_type_id AS taxTypeId,
