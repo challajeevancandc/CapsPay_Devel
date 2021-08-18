@@ -90,7 +90,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			BillingFee billingFee = new BillingFee();
 			
 			//Load Client Payroll Weeks
-			clientPayrollWeeks =  gtnBillingDao.getClientPayrollWeeks(clientId); 
+			clientPayrollWeeks =  gtnBillingDao.getClientPayrollWeeks(clientId); // sp
 			
 			// get feesable Non Flat List 
 			feesableGrossNonFlatList = gtnBillingDao.getFeesableGrossNonFlatList(invoiceGroupId);
@@ -108,9 +108,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					gtnTimecardBillingDto = new GtnTimecardBillingDto();
 					
 					BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
-					
 					// Load YTD amounts for Employee
-					List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, gtnTimecardBillingListDto.getEorEmployeeId(), payDate);
+					List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
 					gtnTimecardBillingDto.setLastYtdFeeForEmployee(-1);
 					boolean isFirstRowForEmployee = true;
 					previousEorEmployeeId = gtnTimecardBillingDto.getEorEmployeeId();
@@ -655,7 +654,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				previousEorEmployeeId = gtnBillingFringeListDto.getEorEmployeeId();
 				
 				//				loadYTDsForFees
-				List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, gtnBillingFringeListDto.getEorEmployeeId(), payDate);
+				List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
 				
 				boolean isFirstRowForEmployee = true;
 				gtnBillingFringeDto.setLastYtdFeeForEmployee(-1);
@@ -975,7 +974,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		
 		feeTypeInvoiceFee = new HashMap<Integer, BigDecimal>();
 		//Load Client Payroll Weeks
-		clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId); 
+		clientPayrollWeeks =  this.gtnBillingDao.getClientPayrollWeeks(clientId);
 		
 		feesableTaxList = this.gtnBillingDao.getFeesableTaxList(invoiceGroupId);
 		

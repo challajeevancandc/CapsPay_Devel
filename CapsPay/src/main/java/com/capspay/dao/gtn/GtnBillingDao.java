@@ -13,7 +13,7 @@ public interface GtnBillingDao {
 	
 	public Integer getClientPayrollWeeks(Integer clientId);
 	
-	public List<GtnBillingFeeDto> getBillingFeesYTDList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate);
+	public List<GtnBillingFeeDto> getBillingFeesYTDList(Integer eorId, Long invoiceGroupId, String payDate);
 	
 	public BigDecimal getClientTotalGross(Integer clientId);
 	
