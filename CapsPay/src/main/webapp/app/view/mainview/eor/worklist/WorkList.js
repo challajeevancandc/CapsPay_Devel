@@ -147,7 +147,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 					itemId : 'lastUpdatedBy',
 					reference : 'lastUpdatedBy',
 					displayField : 'userId',
-					emptyText : 'Enter min 3 Chars',
+					emptyText : 'Enter minimum 3 Chars',
 					hideTrigger : true,
 					listConfig : {
 						minWidth :5
