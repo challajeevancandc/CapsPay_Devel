@@ -13,6 +13,7 @@ public class GtnBillingFeeDto implements Serializable {
 	private BigDecimal amount;
 	private BigDecimal amountBilledOn; // calculatedOn
 	private Integer wcCodeId;
+	private Integer eorEmployeeId;
 	
 
 	public Integer getFeeTypeId() {
@@ -61,6 +62,14 @@ public class GtnBillingFeeDto implements Serializable {
 
 	public void setWcCodeId(Integer wcCodeId) {
 		this.wcCodeId = wcCodeId;
+	}
+
+	public Integer getEorEmployeeId() {
+		return eorEmployeeId;
+	}
+
+	public void setEorEmployeeId(Integer eorEmployeeId) {
+		this.eorEmployeeId = eorEmployeeId;
 	}
 
 }

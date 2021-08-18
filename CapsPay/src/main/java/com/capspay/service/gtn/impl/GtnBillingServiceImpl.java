@@ -10,6 +10,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -989,6 +990,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			Iterator<GtnTimecardBillingDto> feesableTaxListIterator = feesableTaxList.iterator();	
 			taxBillingListDto = feesableTaxListIterator.next();
 			
+			List<GtnBillingFeeDto> employeesBillingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, taxBillingListDto.getEorEmployeeId(), payDate);
+			List<GtnBillingFeeDto> billingFeesYTDList = null;
+					
 			while (taxBillingListDto != null) {
 				
 				logger.info("===================================================");
@@ -1000,7 +1004,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				BeanUtils.copyProperties(taxBillingListDto, taxBillingDto);
 				
 //				loadYTDsForFees
-				List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, taxBillingListDto.getEorEmployeeId(), payDate);
+				int eorEmployeeId = taxBillingListDto.getEorEmployeeId();
+				billingFeesYTDList = employeesBillingFeesYTDList.stream().filter(e -> e.getEorEmployeeId()==eorEmployeeId)
+																	.collect(Collectors.toList());
 				
 				boolean isFirstRowForEmployee = true;
 				taxBillingDto.setLastYtdFeeForEmployee(-1);
@@ -1283,7 +1289,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
-						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, taxBillingDto.getFeesable(), taxBillingDto.getCalculatedOn());
+						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, taxBillingDto.getFeesable(), taxBillingDto.getCalculatedOn());//, taxBillingListDto.getEorEmployeeId());
 					}
 				}
 			}
@@ -1820,6 +1826,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		billingFeeDto.setFeeTypeId(feeTypeId);
 		billingFeeDto.setAmount(fee);
 		billingFeeDto.setAmountBilledOn(calculatedOn);
+		//billingFeeDto.setEorEomplyeeId(eorEomplyeeId);
 		
 		billingFeesYTDList.add(billingFeeDto);
 		logger.info("updateYTDFees Completed");
