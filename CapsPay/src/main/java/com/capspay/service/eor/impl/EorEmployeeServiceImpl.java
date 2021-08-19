@@ -1973,4 +1973,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
+
+	@Override
+	public List<EorEmployeeDirectDepositDto> getAllEorEmployeeDDDetailsBySSN(String ssn) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getAllEorEmployeeDDDetailsBySSN");
+		try {
+			List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto = eorEmployeeDao.getAllEorEmployeeDDDetailsBySSN(ssn);
+			return eorEmployeeDirectDepositDto;
+		} catch (Exception e) {
+			throw e;
+		}		
+	}
 }

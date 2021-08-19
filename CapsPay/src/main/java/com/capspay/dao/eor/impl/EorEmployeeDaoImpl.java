@@ -757,4 +757,10 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		List<String> ssnExists = sessionTemplate.selectList("eorEmployeeSqlMap.checkClientEmployeeAlternateIDExists", params);
 		return ssnExists;
     }
+
+	@Override
+	public List<EorEmployeeDirectDepositDto> getAllEorEmployeeDDDetailsBySSN(String sscn) {
+		logger.info("EorEmployeeDaoImpl -> getAllEorEmployeeDDDetailsBySSN");
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getAllEorEmployeeDDDetailsBySSN", sscn);
+	}
 }
