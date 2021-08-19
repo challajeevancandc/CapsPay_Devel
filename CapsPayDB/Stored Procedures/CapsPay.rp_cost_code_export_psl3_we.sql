@@ -19,27 +19,6 @@ BEGIN
       DECLARE @Swgv_Rcount VARCHAR(8000)
 	  DECLARE @P_Field_Delimiter VARCHAR(8000);
 	  
-/*
-
-DECLARE @RC int
-DECLARE @P_Invoice_Number_From varchar(50)=1000991578
-DECLARE @P_Invoice_Number_To varchar(50)=1000991578
-DECLARE @P_Rpt_Format varchar(50)='CSV'
-DECLARE @P_User_Id bigint=707
-DECLARE @P_Eor_Id bigint=1
-
-
-EXECUTE @RC = [CapsPay].[rp_cost_code_export_psl3_we] 
-   @P_Invoice_Number_From
-  ,@P_Invoice_Number_To
-  ,@P_Rpt_Format
-  ,@P_User_Id
-  ,@P_Eor_Id
-
-*/
-
-
-
 
 	  DECLARE
 		@Field_Delimiter               VARCHAR(256),
@@ -789,8 +768,8 @@ on tks.tracking_key_set_id = ts.tracking_key_set_id
              MAX(work_date) AS max_work_date,
              week_ending_date,
              pcaccount,
-             location,
              series,
+             location,
              setcode,
 			 Insurance,
 			 ff1column,
@@ -965,8 +944,8 @@ on tks.tracking_key_set_id = ts.tracking_key_set_id
              MAX(work_date) AS max_work_date,
              MAX(week_ending_date) AS week_ending_date,
              'L407-0000' AS pcaccount,
-             '0000' AS location,
              '0000' AS series,
+			 '0000' AS location,
              '0000' AS setcode,
 			 '' AS Insurance,
 			 '' AS ff1column,
@@ -1029,8 +1008,8 @@ on tks.tracking_key_set_id = ts.tracking_key_set_id
              MAX(work_date) AS max_work_date,
              MAX(week_ending_date) AS week_ending_date,
              'L408-0000' AS pcaccount,
-             '0000' AS location,
              '0000' AS series,
+			 '0000' AS location,
              '0000' AS setcode,
 			 '' AS Insurance,
 			 '' AS ff1column,
@@ -1141,6 +1120,9 @@ on tks.tracking_key_set_id = ts.tracking_key_set_id
         record_order,
         rec_id
 
+--		select * from #tworking
+--		select * from #tresult
+--		select * from #tresultfinal
       --Clearing temp table---
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
