@@ -28,5 +28,5 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Alloc] ADD CONSTRAINT [PK_Tc_Timecard_G
 GO
 --ALTER TABLE [CapsPay].[Tc_Timecard_Gross_Alloc] WITH NOCHECK ADD CONSTRAINT [FK_Tc_Timecard_Gross_Alloc_Timecard_Gross_Id_Tc_Timecard_Gross] FOREIGN KEY ([Timecard_Gross_Id]) REFERENCES [CapsPay].[Tc_Timecard_Gross] ([Timecard_Gross_Id])
 --GO
-CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Alloc_Timecard_Gross_Id ON [CapsPay].[Tc_Timecard_Gross_Alloc] ([Timecard_Gross_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX IX_Tc_Timecard_Gross_Alloc_Timecard_Gross_Id_Is_Deleted ON [CapsPay].[Tc_Timecard_Gross_Alloc] ([Timecard_Gross_Id], [Is_Deleted]) INCLUDE([Tk1_Val], [Tk2_Val],[Tk3_Val],[Tk4_Val],[Tk5_Val],[Tk6_Val],[Tk7_Val],[Tk8_Val],[Tk9_Val],[Tk10_Val],[Split_Type],[Calc_By],[Split_Units],[Split_Hours],[Split_Gross]) ON [PRIMARY] 
 GO
