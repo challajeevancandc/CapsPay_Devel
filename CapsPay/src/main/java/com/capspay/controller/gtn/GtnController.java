@@ -501,6 +501,7 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("SubmitReportController -> getPreInvoiceReport");
 		invoiceNumber = escapeHtml(invoiceNumber);
 		batchNumber = escapeHtml(batchNumber);
+		reportName = escapeHtml(reportName);
 		if(invoiceGroupId != null) {
 			String invoiceGroupIdTemp = sanitizePathTraversal(invoiceGroupId.toString());
 			invoiceGroupId =  Integer.parseInt(invoiceGroupIdTemp);
