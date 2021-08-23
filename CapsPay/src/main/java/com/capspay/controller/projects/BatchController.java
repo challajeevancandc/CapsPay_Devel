@@ -161,6 +161,7 @@ public class BatchController extends ErrorHandlingController {
 	public @ResponseBody
 	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) throws Exception {
 		logger.info("BatchController -> getBatchesLastUpdatedByComboList");
+		updatedBy = escapeHtml(updatedBy);
 		List<BatchLastUpdatedByDto> userComboDtoList = new ArrayList<BatchLastUpdatedByDto>();
 		try {
 			userComboDtoList = this.batchService.getBatchesLastUpdatedByComboList(updatedBy);
