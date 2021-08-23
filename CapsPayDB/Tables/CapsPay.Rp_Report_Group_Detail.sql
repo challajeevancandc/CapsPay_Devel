@@ -16,7 +16,7 @@ CREATE TABLE [CapsPay].[Rp_Report_Group_Detail]
 GO
 ALTER TABLE [CapsPay].[Rp_Report_Group_Detail] ADD CONSTRAINT [PK_Rp_Report_Group_Detail] PRIMARY KEY CLUSTERED  ([Report_Group_Detail_Id]) ON [PRIMARY]
 GO
-CREATE INDEX IX_Rp_Report_Group_Detail_Report_Group_Id_Report_Id_Is_Deleted ON CapsPay.Rp_Report_Group_Detail(Report_Group_Id,Report_Id,Is_Deleted) INCLUDE (Report_Group_Detail_Id) ON [PRIMARY]
+CREATE INDEX IX_Rp_Report_Group_Detail_Report_Group_Id_Report_Id_Is_Deleted ON CapsPay.Rp_Report_Group_Detail(Report_Group_Id,Report_Id,Is_Deleted) INCLUDE (Report_Group_Detail_Id, Report_Order, Is_Edit_Copies, Invoice_Copies, Is_Batch_Copies) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Rp_Report_Group_Detail] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Report_Group_Detail_Report_Group_Id_Rp_Report_Group] FOREIGN KEY ([Report_Group_Id]) REFERENCES [CapsPay].[Rp_Report_Group] ([Report_Group_Id])
 GO
