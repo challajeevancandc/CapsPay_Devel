@@ -305,6 +305,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public String generateInvoiceReports(@RequestBody List<PreInvoiceAuditDto> preInvoiceAuditList,String selectedId) throws Exception {	
 		logger.info("gtnController -> generateInvoiceReports");
+		selectedId = escapeHtml(selectedId);
 		preInvoiceAuditList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, preInvoiceAuditList);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		try {
