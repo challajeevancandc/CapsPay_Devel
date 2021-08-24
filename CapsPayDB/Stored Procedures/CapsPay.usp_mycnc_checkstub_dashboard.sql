@@ -15,8 +15,6 @@ AS
 	  Return;
 	  END;
 
-	  SET @V_Start_Date = ISNULL(@V_Start_Date,'01/01/2018');
-
 	  SET @V_End_Date = ISNULL(@V_End_Date,@V_Start_Date);
 	  
       IF OBJECT_ID('tempdb..#tmp_results') IS NOT NULL
@@ -32,7 +30,7 @@ AS
            projecttitle   VARCHAR(50),
            weekEndingDate DATE,
 		   workState      Varchar(10),
-		   country        Varchar(10)
+		   country        Varchar(15)
         );
 
             INSERT INTO #tmp_results
@@ -61,6 +59,8 @@ AS
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps WITH (INDEX (IX_Ps_Pay_Sheet_Ssn_Is_Deleted)) ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
             INNER JOIN CapsPay.Cl_Project AS proj ON ig.project_id = proj.project_id
+			INNER JOIN CapsPay.Pr_Invoice inv on inv.Invoice_Group_Id = ig.Invoice_Group_Id and inv.is_deleted=0
+			INNER JOIN CapsPay.Pa_Batch pb on pb.Invoice_Id = inv.Invoice_Id and pb.is_deleted=0
 			LEFT JOIN CapsPay.Ps_Pay_Sheet ops ON ops.Pay_Sheet_Reprint_Id = ps.Pay_Sheet_Id AND ops.Is_Deleted=0
             WHERE       ig.Is_Sent_To_Accounting = 1
                        AND ps.is_deleted = 0
@@ -71,6 +71,9 @@ AS
 					   AND ps.Check_Number IS NOT NULL
 					   AND ps.Ssn=@V_SSN
 					   AND (@V_Start_Date IS NULL OR ps.Pay_Date BETWEEN @V_Start_Date AND @V_End_Date)
+					   AND
+					   (CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
+					        WHEN pb.Batch_Type='Adjustment' AND ps.Net_Amount=0 THEN 0 ELSE 1 END) =1
 					   ORDER BY payDate DESC
 
 
@@ -82,7 +85,7 @@ AS
 		 work_end_date date,
 		 pay_amount decimal(20,6),
 		 workState Varchar(10),
-		 country Varchar(10),
+		 country Varchar(15),
 		 recordType Varchar(1))
 
 			  Insert Into #tmp_gross_details
@@ -186,7 +189,7 @@ AS
 
 		    UPDATE Res
 		    SET    res.workState = IIF(wsCount.workStateCount>1,'Multiple',tcg.workState),
-			       res.country = IIF(wcCount.workCountryCount>1,'Multiple',IIF(tcg.country='US','US','Intl.'))
+			       res.country = IIF(wcCount.workCountryCount>1,'Multiple',IIF(tcg.country='US','US','International'))
 		    FROM   #tmp_results res
 			    	 INNER JOIN (Select tcg.paysheetid,count(distinct workState) as workStateCount
 			    	 From #tmp_gross_details tcg 
