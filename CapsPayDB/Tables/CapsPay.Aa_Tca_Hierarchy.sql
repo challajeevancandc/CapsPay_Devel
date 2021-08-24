@@ -16,7 +16,9 @@ CREATE TABLE [CapsPay].[Aa_Tca_Hierarchy]
 [Producer_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__72B5C1BB] DEFAULT (''),
 [Producer_Number] [bigint] NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Produ__73A9E5F4] DEFAULT ((0)),
 [Major_Client_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Major__749E0A2D] DEFAULT (''),
-[Major_Client_Number] [bigint] NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Major__75922E66] DEFAULT ((0))
+[Major_Client_Number] [bigint] NOT NULL CONSTRAINT [DF__Aa_Tca_Hi__Major__75922E66] DEFAULT ((0)),
+[Org_Type] [varchar] (10),
+[Company_ID] [varchar] (10)
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Aa_Tca_Hierarchy] ADD CONSTRAINT [PK_TCA_Hierarchy] PRIMARY KEY CLUSTERED  ([tca_hierarchy_id]) ON [PRIMARY]
