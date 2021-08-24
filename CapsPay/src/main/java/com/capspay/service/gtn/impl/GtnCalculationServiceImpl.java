@@ -1312,5 +1312,19 @@ import com.symmetry.ste.FederalFilingStatus;
 		gtnCalculationDao.updateInvoiceProcesStatus(invoiceGroupId, status);
 		
 	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)
+			throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheckAndPayDateInPaysheet");
+		checkPrintingDao.updateInvoiceGroupsForCheckAndPayDateInPaysheet(checkPrintingDtos);
+		
+	}
+
+	@Override
+	public List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId) throws Exception {
+		return checkPrintingDao.getReportGroupDetailsByInvGrp(invoiceGroupId);
+	}
 }
 

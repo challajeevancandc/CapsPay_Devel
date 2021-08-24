@@ -33,6 +33,7 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 	private int isGroupInvoiceCopies;
 	
 	private String diskFormat;
+	private String status;
 
 	public Long getReportId() {
 		return reportId;
@@ -185,5 +186,12 @@ public class ReportGroupAutomationDetailDto implements Serializable {
 	public void setIsCrystal(int isCrystal) {
 		this.isCrystal = isCrystal;
 	}
-	
+
+	public String getStatus() {
+		return status;
+	}
+
+	public void setStatus(String status) {
+		this.status = status;
+	}
 }

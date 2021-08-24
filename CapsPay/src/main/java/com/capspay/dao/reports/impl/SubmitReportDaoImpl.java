@@ -348,6 +348,9 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		this.entityManager = entityManager;
 	}
 
-	
-
+	@Override
+	public void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups) {
+		logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOfficeDDEffectiveDate");
+		sessionTemplate.update("reportSqlMap.updateBatchInvoiceOfficeDDEffectiveDate", invoiceGroups);
+	}
 }

@@ -3391,4 +3391,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		map.put("REPORT_NAME", reportName);
 		return map;
 	}
+
+	@Override
+	public void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups) {
+		logger.info("SubmitReportServiceImpl -> updateBatchInvoiceOfficeDDEffectiveDate");
+		submitReportDao.updateBatchInvoiceOfficeDDEffectiveDate(invoiceGroups);
+		
+	}
+	
 }

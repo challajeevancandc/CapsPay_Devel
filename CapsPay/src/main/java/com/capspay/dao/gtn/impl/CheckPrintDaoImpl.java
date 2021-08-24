@@ -19,6 +19,7 @@ import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.PrinterAudit;
 
@@ -157,5 +158,19 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	public void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception {
 		logger.info("CheckPrintDaoImpl -> updatePayDateInPaySheet");
 		sessionTemplate.update("checkPrintSqlMap.updatePayDateInPaySheet", checkPrintingDtos);
+	}
+
+	@Override
+	public void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)
+			throws Exception {
+		logger.info("CheckPrintDaoImpl -> updateInvoiceGroupsForCheckAndPayDateInPaysheet");
+		sessionTemplate.update("checkPrintSqlMap.updateInvoiceGroupsForCheckAndPayDateInPaysheet", checkPrintingDtos);
+		
+	}
+
+	@Override
+	public List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId) throws Exception {
+		logger.info("CheckPrintDaoImpl -> getReportGroupDetailsByInvGrp");
+		return sessionTemplate.selectList("checkPrintSqlMap.getReportGroupDetailsByInvGrp", invoiceGroupId);		
 	}
 }

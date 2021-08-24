@@ -383,7 +383,7 @@ public class GtnController  extends ErrorHandlingController {
 	private List<PrintJobDto> printChecksWhenQueueFail(List<PrintJobDto> printJobs, String queueStatus) throws Exception{
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
-
+		List<Long> invoiceGroups = new ArrayList<Long>();
 		for (PrintJobDto printJobDto : printJobs) {
 			printJobDto.setPrintType(PrintType.CHECK);
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
@@ -401,20 +401,17 @@ public class GtnController  extends ErrorHandlingController {
 				invoiceData.setIsCheckReissue(job.getCheckReissue());
 				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
 				invoiceData.setEorId((int) job.getEorId());
+				invoiceGroups.add(job.getInvoiceGroupId());
 				try {
 					if (queueStatus != null && queueStatus.equals("true")) {
 						submitReportService.updateInvoiceStatusAsRunning(invoiceData.getInvoiceGroupId(), false, invoiceData.getUpdateUser(), ProcessTypeEnum.RPT);
 						boolean status=	gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceData), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(invoiceData.getInvoiceGroupId()));
 						if (!status)  {
-							submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
 							submitReportService.generateReports(invoiceData, true);
 						}
 					} else {
-						submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
 						submitReportService.generateReports(invoiceData, true);
 					}
-					
-					submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 				} catch (Exception e) {
 					e.printStackTrace();
 				}
@@ -429,11 +426,12 @@ public class GtnController  extends ErrorHandlingController {
 				}
 			}
 		}
+		if(!invoiceGroups.isEmpty()) {
+			submitReportService.updateBatchInvoiceOfficeDDEffectiveDate(invoiceGroups);
+		}
 		if(duplicateCheckNumberErrorMessage.length() > 0) {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
-
-		
 		return printJobs;
 	}
 	

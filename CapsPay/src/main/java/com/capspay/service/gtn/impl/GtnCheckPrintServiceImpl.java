@@ -91,7 +91,6 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
 	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) throws Exception {
 		logger.info("printChecks - Started");
-		long lastProjectId = 0;
 		Map<Long, GtnCheckPrintingDto>  checkPrintingMaps = new HashMap<Long, GtnCheckPrintingDto>();
 		List<GtnCheckPrintingDto> checkPrintingDtos = new ArrayList<GtnCheckPrintingDto>();
 		
@@ -105,35 +104,20 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		for (PrintJobDto job : jobs) {
 			if (job.getPrintType().equals(PrintType.CHECK)) {
 				long invoiceGroupId = job.getInvoiceGroupId();
-				GtnCheckPrintingDto checkPrintingDto = gtnCalculationService.getInvoiceGroupDetailsById(job.getInvoiceGroupId());
-				// check whether invoice group already processing or erroed
-				if (StringUtils.isNotBlank(checkPrintingDto.getStatus()) && (checkPrintingDto.getStatus().equals(GtnConstants.RUNNING) || checkPrintingDto.getStatus().equals(GtnConstants.ERRORED))) {
-					String errorMessage = "Invoice Group is " + checkPrintingDto.getStatus() + " and Checks can not be printed at this time.";
-					job.setErrorMessage(errorMessage);
-					logger.error(errorMessage);
-					processedJobs.add(job);
-					continue;
-				}
-				
-				job.setProjectId(checkPrintingDto.getProjectId());
-				if (lastProjectId != checkPrintingDto.getProjectId()) {
-					lastProjectId = checkPrintingDto.getProjectId();
-					Integer reportGroupId = gtnCalculationService.getReportGroupByProjectId(checkPrintingDto.getProjectId());
-					
-					// check check report is assigned to project or client
-					if (reportGroupId == null) {
+					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupDetailsByInvGrp(invoiceGroupId);
+					if(!automatedReports.isEmpty()) {
+						if (StringUtils.isNotBlank(automatedReports.get(0).getStatus()) && (automatedReports.get(0).getStatus().equals(GtnConstants.RUNNING) || automatedReports.get(0).getStatus().equals(GtnConstants.ERRORED))) { 
+							String errorMessage = "Invoice Group is " + automatedReports.get(0).getStatus() + " and Checks can not be printed at this time.";
+							job.setErrorMessage(errorMessage); logger.error(errorMessage);
+							processedJobs.add(job); 
+							continue; 
+						}
+					}else {
 						String errorMessage = "ERROR: Print Checks on Invoice Group " + invoiceGroupId + " has failed.  No Report Group found!";
-						job.setErrorMessage(errorMessage);
-						logger.error(errorMessage);
-						processedJobs.add(job);
-						continue;
-					} else {
-						job.setReportGroupId(reportGroupId);
+						job.setErrorMessage(errorMessage); logger.error(errorMessage);
+						processedJobs.add(job); 
+						continue; 
 					}
-					
-					// Get all automated report for the check prints
-					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupAutomationDetailList(checkPrintingDto.getProjectId(), reportGroupId);
-					
 					checkReports = new ArrayList<ReportGroupAutomationDetailDto>();
 					for (ReportGroupAutomationDetailDto report : automatedReports) {
 						if (report.getIsCheck() == 1) {
@@ -149,15 +133,16 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						logger.error(errorMessage);
 						continue;
 					}
-				}
 				
 				if (job.getIsReprintChecks() == 0 && DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) {
 					job.setPayDate(DateUtil.getCurrentDate());
 				}
-				
+				GtnCheckPrintingDto checkPrintingDto = new GtnCheckPrintingDto();
 				checkPrintingDto.setPayDate(job.getPayDate());
 				job.setReports(checkReports);
-
+				checkPrintingDto.setInvoiceGroupId(job.getInvoiceGroupId());
+				checkPrintingDto.setClientId(job.getClientId());
+				checkPrintingDto.setProjectId(job.getProjectId());
 				checkPrintingDto.setStatus(GtnConstants.RUNNING);
 				checkPrintingDto.setBankId(job.getBankId());
 				checkPrintingDto.setUpdateUser(job.getUserId());
@@ -184,10 +169,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			return processedJobs;
 		}
 		
-		// update invoice group status
-		gtnCalculationService.updateInvoiceGroupsForCheck(checkPrintingDtos);
-		//update pay sheet pay date
-		gtnCalculationService.updatePayDateInPaySheet(checkPrintingDtos);
+		// update invoice group status and pay sheet pay date
+		gtnCalculationService.updateInvoiceGroupsForCheckAndPayDateInPaysheet(checkPrintingDtos);
 		
 		if (!isReprintChecks) {
 			try {

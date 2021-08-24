@@ -62,4 +62,6 @@ public interface SubmitReportDao {
 	ReportAuditDto getReportAuditDataByFuzzyName(String fuzzyName);
 
 	String fetchFileReferenceIdByCheckNumber(String checkNumber, Integer eorEmployeeId);
+
+	void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups);
 }
