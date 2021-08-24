@@ -5,6 +5,7 @@ import java.util.List;
 import com.capspay.dto.eor.PaySheetDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
+import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.model.gtn.BankCheckNumberAudit;
 import com.capspay.model.gtn.PrinterAudit;
 

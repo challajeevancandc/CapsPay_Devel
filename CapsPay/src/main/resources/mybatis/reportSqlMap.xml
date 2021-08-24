@@ -263,7 +263,6 @@
 		                                          AND pb.Is_Deleted = 0
 		WHERE   invg.Invoice_Group_Id = #{invoiceGroupId};    
     </update>
-   
     
     <update id="updateDDEffectiveDate" parameterType="java.util.Map">
     	UPDATE CapsPay.Pr_Invoice_Group  SET dd_effective_date=FORMAT (DATEADD(day,1,GETDATE()), 'yyyy-MM-dd') WHERE Invoice_Group_Id=#{invoiceGroupId}
@@ -323,4 +322,19 @@
 		Where Unique_Id=#{messageId}
 		AND Status = #{status}
 </select>
+	<update id="updateBatchInvoiceOfficeDDEffectiveDate"
+		parameterType="java.util.List">
+		<foreach collection="list" item="invoiceGroupId" separator=";">
+			UPDATE invg
+			SET Invoice_Office_Id = pb.Invoice_Office_Id,
+			dd_effective_date=FORMAT (DATEADD(day,1,GETDATE()), 'yyyy-MM-dd')
+			FROM CapsPay.Pr_Invoice_Group invg
+			INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id =
+			invg.Invoice_Group_Id
+			AND inv.Is_Deleted = 0
+			INNER JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id
+			AND pb.Is_Deleted = 0
+			WHERE invg.Invoice_Group_Id = #{invoiceGroupId};
+		</foreach>
+	</update>
 </mapper>
