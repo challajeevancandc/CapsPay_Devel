@@ -22,9 +22,11 @@ import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
+import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
@@ -310,4 +312,28 @@ public class FmsController extends ErrorHandlingController {
 			throw e;
 		}
 	}
+	 @RequestMapping(value = "/fmsController/getEorEmployeeSearchByParams", method = RequestMethod.GET)
+	    public @ResponseBody
+		ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
+			logger.info("FMS Controller -> getEorEmployeeSearchByParams");
+			Integer totalRecords = 0;
+			try {
+				searchType = escapeHtml(searchType);
+				searchBy = escapeHtml(searchBy);
+				searchBy = escapeSQL(searchBy);
+				sortDirection = escapeHtml(sortDirection);
+				sortColumn = escapeHtml(sortColumn);
+				List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
+				EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
+				employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
+				eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
+				employeeSearchList.remove(employeeSearchList.size() - 1);
+				totalRecords = eorEmployeeSearchDto.getTotalCount();
+				ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
+				return responseEorEmployeeList;
+			} catch (Exception e) {
+				e.printStackTrace();
+				return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
+			}
+		}
 }
