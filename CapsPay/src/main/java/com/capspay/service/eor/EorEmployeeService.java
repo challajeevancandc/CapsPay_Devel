@@ -114,4 +114,6 @@ public interface EorEmployeeService {
 	String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber) throws Exception;
 	
 	List<EorEmployeeDirectDepositDto> getAllEorEmployeeDDDetailsBySSN(String ssn) throws Exception;
+	
+	String validateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception;
 }

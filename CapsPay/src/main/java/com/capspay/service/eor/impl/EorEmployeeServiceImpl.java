@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -23,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.EorEmployeeDao;
+import com.capspay.dto.combo.EmployeeTypeComboDto;
 import com.capspay.dto.combo.EorEmployeeI9DocumentCombo;
 import com.capspay.dto.combo.StateW4ComboDto;
 import com.capspay.dto.eor.CnCAddressDto;
@@ -62,6 +64,7 @@ import com.capspay.model.eor.EorEmployeeMinorTrustFund;
 import com.capspay.model.eor.EorEmployeePermanentAddress;
 import com.capspay.model.eor.EorEmployeeW4Federal;
 import com.capspay.model.eor.EorEmployeeW4State;
+import com.capspay.service.common.CommonService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.symmetry.SymmetryAddressVerificationService;
@@ -90,6 +93,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	@Autowired
 	EmailService emailService;
+	
+	@Autowired
+	CommonService commonService;
 
 	@Override
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
@@ -1983,5 +1989,143 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		} catch (Exception e) {
 			throw e;
 		}		
+	}
+	
+	@Override
+	public String validateEorEmployeeData(EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
+		String errorMsg = "";
+		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getSsn().trim())) {
+			errorMsg+= "'SSN' is a required field";		
+		}else {
+			if ((eorEmployeeDataDto.getSsn().length()!=9 && !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
+					|| eorEmployeeDataDto.getSsn() == "123-45-6789" || eorEmployeeDataDto.getSsn() == "123456789") {
+				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
+			}else if (eorEmployeeDataDto.getSsn().substring(0, 3) == "000" || eorEmployeeDataDto.getSsn().substring(0, 3) == "666") {
+				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
+			}else if (eorEmployeeDataDto.getSsn().substring(3, 5) == "00") {
+				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
+			}else if (eorEmployeeDataDto.getSsn().substring(5, 9) == "0000") {
+				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
+			}
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getFirstName().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
+		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$+", eorEmployeeDataDto.getFirstName().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getLastName().trim())){
+			errorMsg += errorMsg.length()>0 ? " | 'lastName' is a required field" : "'lastName' is a required field" ;
+		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getLastName().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getGender().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'Gender' is a required field" : "'Gender' is a required field" ;
+		}else if (!Pattern.matches("M|F|N", eorEmployeeDataDto.getGender().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'Gender' can accept only M or F or N" : "Gender' can accept only M or F or N" ;
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getCitizenStatus().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'citizenStatus' is a required field" : "'citizenStatus' is a required field" ;
+		}else {
+			if (!Pattern.matches("C|G|A|N", eorEmployeeDataDto.getCitizenStatus())) {
+				errorMsg += errorMsg.length()>0 ? " | 'Invalid 'citizenStatus'" : "Invalid 'citizenStatus'" ;
+			}else if ((eorEmployeeDataDto.getCitizenStatus() == "C" || eorEmployeeDataDto.getCitizenStatus() == "G") 
+						&& eorEmployeeDataDto.getEmployeeType() == "W2" && eorEmployeeDataDto.getEmployeeType() == "CORP") {
+				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp" : "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp";
+			}else if(eorEmployeeDataDto.getCitizenStatus()=="A" && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA...'" : "The only valid Employee Types for a Non-Res Alien start with 'NRA...'";
+			}
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getEmployeeStatus().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'employeeStatus' is a required field" : "'employeeStatus' is a required field" ;
+		}else if (!Pattern.matches("A|N|I|T|D", eorEmployeeDataDto.getEmployeeStatus().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | Ivalid 'employeeStatus' " : "Invalid 'employeeStatus'" ;
+		} 
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getEmployeeType().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'employeeType' is a required field" : "'employeeType' is a required field" ;		  
+		}else {
+			List<EmployeeTypeComboDto> lstEmpType = commonService.getEmployeeTypeComboList();
+			if(lstEmpType.stream().filter(emp ->!emp.getEmployeeType().equals(eorEmployeeDataDto.getEmployeeType()))
+					.collect(Collectors.toList()).size() >0) {
+				errorMsg += errorMsg.length()>0 ? " | Invalind 'employeeStatus'" : "Invalid 'employeeStatus'" ;
+			}else {
+				if (eorEmployeeDataDto.getEmployeeType().equals("W2") && eorEmployeeDataDto.getSsn().substring(0, 1) == "9") {
+					errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
+				}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isEmpty(eorEmployeeDataDto.getNraExpiryDate())) {
+					errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
+				}else if (eorEmployeeDataDto.getCitizenStatus()=="N" && eorEmployeeDataDto.getEmployeeType() != "CORP" && eorEmployeeDataDto.getEmployeeType()!="FOR") {
+					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'" : "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'";
+				}
+			}
+		}
+		
+		if(eorEmployeeDataDto.getIsPayToAgent()==1 && eorEmployeeDataDto.getAgentId()==null && eorEmployeeDataDto.getAgentId()==0) {
+				errorMsg += errorMsg.length()>0 ? " | Pay to Agent is selected so there must be a valid Agent Number" : "Pay to Agent is selected so there must be a valid Agent Number";
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getPayFrequency().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'payFrequency' is a required field" : "'payFrequency' is a required field" ;
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getpAddressLine1().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'pAddressLine1' is a required field" : "'pAddressLine1' is a required field" ;		  
+		}
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getpCity().trim())) {
+			errorMsg += errorMsg.length()>0 ? " | 'pCity' is a required field" : "'pCity' is a required field" ;		  
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getpCountry())) {
+			errorMsg += errorMsg.length()>0 ? " | 'pCountry' is a required field" : "'pCountry' is a required field" ;		  
+		}else {
+			if((eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="CA") 
+					&& StringUtils.isEmpty(eorEmployeeDataDto.getpState().trim())){
+				errorMsg += errorMsg.length()>0 ? " | 'pState' is a required field" : "'pState' is a required field" ;
+			}
+		}
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getpZip())) {
+			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		  
+		}else{
+			if(eorEmployeeDataDto.getpZip().length()<5 || !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip())){
+				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
+			}
+			if(!StringUtils.isEmpty(eorEmployeeDataDto.getpCountry()) && (eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="USA")
+					&& (Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
+				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
+			}
+		}
+		
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getEorHireDate())) {
+			errorMsg += errorMsg.length()>0 ? " | 'eorHireDate' is a required field" : "'eorHireDate' is a required field" ;		  
+		}
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getBirthDate())) {
+			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
+		}
+		try {
+			if(ft.parse(eorEmployeeDataDto.getBirthDate()).after(ft.parse(eorEmployeeDataDto.getEorHireDate()))) {
+				errorMsg += errorMsg.length()>0 ? " | Hire date should not be before Birth date" : "Hire date should not be before Birth date"; 
+			}
+		} catch (java.text.ParseException e) {
+			e.printStackTrace();
+		}	
+		if(!StringUtils.isEmpty(errorMsg)) {
+			throw new Exception(errorMsg);
+		}
+		return null;
+	}
+	
+	boolean isValidNumber(Integer x) {
+		Integer var = new Integer(x);
+		if(var!=null && var>0) {
+			return true;
+		}else {
+			return false;
+		}
 	}
 }
