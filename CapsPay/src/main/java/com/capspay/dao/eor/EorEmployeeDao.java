@@ -197,4 +197,7 @@ public interface EorEmployeeDao {
 	String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber);
 	
 	List<EorEmployeeDirectDepositDto> getAllEorEmployeeDDDetailsBySSN(String sscn);
-}
+
+	List<EorEmployeeDirectDepositDto> validateLastName(String lastName, Integer eorEmployeeId);
+
+	}

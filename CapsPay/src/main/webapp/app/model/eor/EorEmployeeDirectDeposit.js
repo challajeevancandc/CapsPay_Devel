@@ -53,6 +53,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeDirectDeposit', {
 		name : 'updateUser',
 		type : 'int'
 	}, {
+		name : 'lastName',
+		type : 'string'
+	}, {
 		name : 'createDatetime',
 		type : 'date',
 		convert : function(v, record) {

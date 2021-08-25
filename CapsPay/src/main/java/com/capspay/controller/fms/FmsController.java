@@ -1,5 +1,6 @@
 package com.capspay.controller.fms;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -36,7 +37,7 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
     private EorEmployeeService eorEmployeeService;
-	
+		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
 	EorEmployeeDataDto saveEorEmployeeDraftData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
@@ -170,12 +171,12 @@ public class FmsController extends ErrorHandlingController {
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeW4State", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	List<EorEmployeeW4StateParamDto> saveOrUpdateEorEmployeeW4State(@RequestBody List<EorEmployeeW4StateParamDto> eorEmployeeW4StateList) throws Exception {
+		
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeW4State");
 			eorEmployeeW4StateList = encodeClassList(new TypeReference<List<EorEmployeeW4StateParamDto>>() {}, eorEmployeeW4StateList);
 			eorEmployeeW4StateList = this.eorEmployeeService.saveOrUpdateEorEmployeeW4State(eorEmployeeW4StateList);
-			
-			if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
+	        if (eorEmployeeW4StateList != null && !eorEmployeeW4StateList.isEmpty()) {
 				boolean currentW4 = false;
 				int eorEmployeeId = 0;
 				String state = ApplicationConstants.EMPTY_STRING;
@@ -193,7 +194,7 @@ public class FmsController extends ErrorHandlingController {
 					this.eorEmployeeService.deleteEorEmployeeCurrentStateW4InternalParams(eorEmployeeId, state, currentW4);
 				}
 			}
-			return eorEmployeeW4StateList;
+	       	return eorEmployeeW4StateList;
 		} catch (Exception e) {
 			throw e;
 		}
@@ -201,12 +202,15 @@ public class FmsController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDeduction", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-	EorEmployeeDeductionDto saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+	String saveOrUpdateEorEmployeeDeduction(@RequestBody EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
+			String errorMessage = null;
+			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
-			return eorEmployeeDeductionDto;
+			errorMessage =  "Deduction Information Updated Successfully!";
+			return errorMessage;
 		} catch (Exception e) {
 			throw e;
 		}
@@ -218,6 +222,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 			String errorMessage = null;
+			this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto); 
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 				String sscn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), ddSortDto.getSsn());
 				if (!StringUtils.isEmpty(sscn)) {
@@ -265,6 +270,7 @@ public class FmsController extends ErrorHandlingController {
 						List<Integer> eorEmployeePaymentIds = entry.getValue();
 						Integer totalPercent = 0;
 						String splitBy = null;
+						BigDecimal limitBalance = new BigDecimal(0.00);
 						for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
 							EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
 							BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
@@ -297,7 +303,12 @@ public class FmsController extends ErrorHandlingController {
 						if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
 							throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
 						}
+						limitBalance = limitBalance.add(eorEmployeeDirectDepositDto.get(0).getLimitAmount());
+						if(limitBalance.compareTo(BigDecimal.ZERO) != 0 && splitBy.equals("F")) {
+							throw new Exception("Payment Error, The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.");
+						}
 					}
+					
 					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
 					errorMessage = "Direct Deposit information updated successfully";
 				} else {
