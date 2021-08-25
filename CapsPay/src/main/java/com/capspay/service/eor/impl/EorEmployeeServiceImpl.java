@@ -2085,7 +2085,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'pCity' is a required field" : "'pCity' is a required field" ;		  
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getpCountry())) {
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getpCountry().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pCountry' is a required field" : "'pCountry' is a required field" ;		  
 		}else {
 			if((eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="CA") 
@@ -2093,7 +2093,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | 'pState' is a required field" : "'pState' is a required field" ;
 			}
 		}
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getpZip())) {
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getpZip().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		  
 		}else{
 			if(eorEmployeeDataDto.getpZip().length()<5 || !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip())){
@@ -2105,14 +2105,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getEorHireDate())) {
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getEorHireDate().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'eorHireDate' is a required field" : "'eorHireDate' is a required field" ;		  
 		}
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getBirthDate())) {
+		if(StringUtils.isEmpty(eorEmployeeDataDto.getBirthDate().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}
 		try {
-			if(ft.parse(eorEmployeeDataDto.getBirthDate()).after(ft.parse(eorEmployeeDataDto.getEorHireDate()))) {
+			if(ft.parse(eorEmployeeDataDto.getBirthDate().trim()).after(ft.parse(eorEmployeeDataDto.getEorHireDate().trim()))) {
 				errorMsg += errorMsg.length()>0 ? " | Hire date should not be before Birth date" : "Hire date should not be before Birth date"; 
 			}
 		} catch (java.text.ParseException e) {
@@ -2233,8 +2233,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	        if((eorEmployeeDirectDepositDto.get(0).getLastName()) == null) {
 	        	errorMessage += errorMessage.length() > 2 ? " | 'Last Name' is a required field" : " 'Last Name' is a required field";
 	        }else {
-	        	String nameValidator = eorEmployeeDao.validateLastName(lastName, eorEmployeeId);
-	        	if(StringUtils.isEmpty(nameValidator) || !nameValidator.equals("1")) {
+	        	Integer nameValidator = eorEmployeeDao.validateLastName(lastName, eorEmployeeId);
+	        	if(nameValidator!=null && nameValidator==1) {
 		        	errorMessage += errorMessage.length() > 3 ? " | 'Last Name' entered does not match with 'Employee data'" : "'Last Name' entered does not match with 'Employee data'";
 	        	}
 			}
