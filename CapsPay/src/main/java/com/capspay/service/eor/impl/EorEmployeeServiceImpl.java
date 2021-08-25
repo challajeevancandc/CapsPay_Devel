@@ -15,6 +15,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import javax.swing.text.html.HTMLDocument.HTMLReader.IsindexAction;
+
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -2155,7 +2157,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		//Emergency contact validation
-		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty()) 
+		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty(), false) 
 				&& eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==0) {
 			if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().trim()) 
 					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim())
@@ -2180,7 +2182,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		
-		if(!isValidNumber(eorEmployeeDataDto.getUpdateUser())) {
+		if(!isValidNumber(eorEmployeeDataDto.getUpdateUser(), true)) {
 			errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 		}
 		
@@ -2190,16 +2192,27 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return null;
 	}
 	
-	boolean isValidNumber(Integer x) {
+	boolean isValidNumber(Integer x, boolean isZeroValid) {
 		Integer var = new Integer(x);
-		if(var!=null && var!=0) {
-			return true;
-		}else if (var != null) {
-			return true;
+		boolean status = false;
+		
+		if(isZeroValid) {
+			status = (var!=null && var!=0) ? true : false;
+		}else {
+			status = (var != null) ? true : false;
 		}
-		else {
-			return false;
+		return status;
+	}
+	
+	boolean isValidBigDecimal(BigDecimal bigDec, boolean isZeroValid) {
+		boolean status = false;
+		
+		if(isZeroValid) {
+			status = (bigDec!=null && bigDec.compareTo(BigDecimal.ZERO)!=0) ? true : false;
+		}else {
+			status = bigDec!=null ? true : false;
 		}
+		return status;
 	}
 	
 	public String validateEorEmployeeDirectDepositData(List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
