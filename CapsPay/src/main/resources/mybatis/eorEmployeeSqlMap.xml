@@ -11,7 +11,11 @@
     <select id="getEorEmployeeExternalSearch" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeSearchDto">
     	EXEC capspay.usp_employee_search_external #{SSN}, #{eorId}, #{clientId};
     </select>
-    
+    <select id="validateLastName" parameterType="java.util.Map" resultType="">
+       SELECT 1 FROM CapsPay.Eo_Eor_Employee ee WITH (NOLOCK)
+       JOIN   CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK) ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+       WHERE  ee.Eor_Employee_Id = #eoremployeeId AND em.Last_Name = #lastName AND ee.Is_Deleted = 0
+    </select>
    	<select id="getEorEmployeeMatchSSN" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeDto">        
         SELECT  t1.eor_id AS eorId,
                 t1.eor_employee_id AS eorEmployeeId,

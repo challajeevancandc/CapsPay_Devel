@@ -94,8 +94,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Autowired
 	EmailService emailService;
 	
+
 	@Autowired
 	CommonService commonService;
+
 
 	@Override
 	public List<EorEmployeeDto> getEorEmpolyeeSearchList(Integer eorId, String searchType, String sscn, String lastName,
@@ -2127,4 +2129,84 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			return false;
 		}
 	}
+	
+	public String validateEorEmployeeDirectDepositData(List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+		String lastName = eorEmployeeDirectDepositDto.get(0).getLastName();
+		Integer eorEmployeeId = eorEmployeeDirectDepositDto.get(0).getEorEmployeeId();
+		String errorMessage = "";
+		   try {
+	        if((eorEmployeeDirectDepositDto.get(0).getBankName()== null)) {
+	        	errorMessage = "'Bank Name' is a required field";
+	        }
+	        if((eorEmployeeDirectDepositDto.get(0).getBankRoute()) == null) {
+	        	errorMessage += errorMessage.length() > 0 ? " | 'Bank Route' is a required field" : " 'Bank Route' is a required field" ;
+	        }
+	        if((eorEmployeeDirectDepositDto.get(0).getBankAccount()) == null) {
+	        	errorMessage += errorMessage.length() > 1 ? " | 'Bank Account' is a required field" : " 'Bank Account' is a required field";
+	        }
+	        if((eorEmployeeDirectDepositDto.get(0).getLastName()) == null) {
+	        	errorMessage += errorMessage.length() > 2 ? " | 'Last Name' is a required field" : " 'Last Name' is a required field";
+	        }
+	        /*  if((eorEmployeeDirectDepositDto.get(0).getLastName()) != eorEmployeeDataDto.getLastName()){
+	        	errorMessage += errorMessage.length() > 3 ? " | 'Last Name' entered does not match with 'Employee data'" : "'Last Name' entered does not match with 'Employee data'";
+	        } */
+	       if((eorEmployeeDirectDepositDto.get(0).getLastName()) != null) {
+	    	   this.validateLastName(lastName , eorEmployeeId);
+	       }
+	        if(errorMessage.length()>0) {
+	        	throw new Exception(errorMessage);
+	        }
+	       
+		   }
+		   catch(Exception e) {
+			   throw e;
+		   }
+		   return null;
+	}
+	
+	public List<EorEmployeeDirectDepositDto> validateLastName(String lastName, Integer eorEmployeeId) {
+		List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto = eorEmployeeDao.validateLastName(lastName, eorEmployeeId);
+		  	return eorEmployeeDirectDepositDto;
+      }
+
+	@Override
+	public String validateEorEmployeeDeductions(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
+		String errorMessage = "";
+		try {
+			if(StringUtils.isEmpty(eorEmployeeDeductionDto.getDeductionType())) {
+				errorMessage = "'Deduction Type' is a required field";
+			}
+			if(StringUtils.isEmpty(eorEmployeeDeductionDto.getCalculateOn())) {
+				errorMessage += errorMessage.length()>0 ? " | 'Calculate On' is a required field" : " 'Calculate On' is a required field";
+			}
+			if(eorEmployeeDeductionDto.getNetCheckMinimum() == null) {
+				errorMessage += errorMessage.length()>1 ? " | 'Net Check Minimum' is a required field" : " 'Net Check Minimum' is a required field";
+			}
+			if(eorEmployeeDeductionDto.getCapLifetimeAmount() == null) {
+				errorMessage += errorMessage.length()>2 ? " | 'Cap Lifetime Amount' is a required field" : " 'Cap Lifetime Amount' is a required field";
+			}
+			if(eorEmployeeDeductionDto.getCapYtdAmount() == null) {
+				errorMessage += errorMessage.length()>3 ? " | 'Cap YTD Amount' is a required field" : " 'Cap YTD Amount' is a required field";
+			}
+			if(eorEmployeeDeductionDto.getCapMonthAmount() == null) {
+				errorMessage += errorMessage.length()>4  ? " | 'Cap Month Amount' is a required field" : " 'Cap Month Amount' is a required field";
+			}
+			if(eorEmployeeDeductionDto.getCapCheckAmount()  == null) {
+				errorMessage += errorMessage.length()>5  ? " | 'Cap Check Amount' is a required field" : " 'Cap Check Amount' is a required field";
+			}
+			if(eorEmployeeDeductionDto.getCapWorkPeriodAmount()  == null) {
+				errorMessage += errorMessage.length()>6  ? " | 'Cap Work Period Amount' is a required field" : " 'Cap Work Period Amount' is a required field";
+			}
+			
+			if(errorMessage.length()>0) {
+	        	throw new Exception(errorMessage);
+	        }
+	       
+		}
+		catch(Exception e) {
+			throw e;
+		}
+		return null;
+	}
+
 }

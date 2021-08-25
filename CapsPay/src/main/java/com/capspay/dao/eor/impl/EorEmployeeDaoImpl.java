@@ -763,4 +763,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		logger.info("EorEmployeeDaoImpl -> getAllEorEmployeeDDDetailsBySSN");
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getAllEorEmployeeDDDetailsBySSN", sscn);
 	}
+
+	@Override
+	public List<EorEmployeeDirectDepositDto> validateLastName(String lastName, Integer eorEmployeeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("lastName", lastName);
+		params.put("eorEmployeeId", eorEmployeeId);
+	    return sessionTemplate.selectList("eorEmployeeSqlMap.validateLastName",params);
+		
+	}
 }
