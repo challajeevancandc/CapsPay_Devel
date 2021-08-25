@@ -2097,7 +2097,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
 			}
 			if(!StringUtils.isEmpty(eorEmployeeDataDto.getpCountry()) && (eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="USA")
-					&& (Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
+					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
 				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
 			}
 		}
@@ -2114,7 +2114,76 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		} catch (java.text.ParseException e) {
 			e.printStackTrace();
-		}	
+		}
+		
+		//Validation for corp
+		if(!StringUtils.isEmpty(eorEmployeeDataDto.getEmployeeType().trim()) && eorEmployeeDataDto.getEmployeeType() != "CORP") {
+			if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId().trim())) {
+				errorMsg += errorMsg.length()>0 ? " | 'fedId' is a required field" : "'fedId' is a required field";
+			}else {
+				if(!Pattern.matches("^\\d{9}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
+					errorMsg += errorMsg.length()>0 ? " | The Federal Registration Id must be nine(9) digits" : "The Federal Registration Id must be nine(9) digits";
+				}
+			}
+			
+			if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName().trim())) {
+				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
+			}
+			
+			if(!StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry()) 
+					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "US" ) {
+				
+				if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim())
+						|| eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim().length()<5
+						|| !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim()) 
+						|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim())){
+					errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Cororation Zip code should be at least of 5 digits";
+				}
+				
+				if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "CA" 
+						&& StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getState().trim())) {
+					errorMsg += errorMsg.length()>0 ? " | Corporate state must not be blank" : "Corporate state must not be blank";
+				}
+			}
+			
+			/*if(isValidNumber(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()) 
+					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()==1
+					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getis){
+				
+			}*/
+			
+		}
+		
+		//Emergency contact validation
+		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty()) 
+				&& eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==0) {
+			if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().trim()) 
+					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim())
+							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim()))
+					&& eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().trim().length()<5) {
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
+			}
+			
+			if(!StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone().trim())
+					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone().trim())){
+						
+				errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
+			}
+		}
+		
+		
+		if(!isValidNumber(eorEmployeeDataDto.getUpdateUser())) {
+			errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
+		}
+		
 		if(!StringUtils.isEmpty(errorMsg)) {
 			throw new Exception(errorMsg);
 		}
@@ -2123,9 +2192,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	
 	boolean isValidNumber(Integer x) {
 		Integer var = new Integer(x);
-		if(var!=null && var>0) {
+		if(var!=null && var!=0) {
 			return true;
-		}else {
+		}else if (var != null) {
+			return true;
+		}
+		else {
 			return false;
 		}
 	}
@@ -2134,8 +2206,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String lastName = eorEmployeeDirectDepositDto.get(0).getLastName();
 		Integer eorEmployeeId = eorEmployeeDirectDepositDto.get(0).getEorEmployeeId();
 		String errorMessage = "";
-		   try {
-	        if((eorEmployeeDirectDepositDto.get(0).getBankName()== null)) {
+		  
+	        if(StringUtils.isEmpty(eorEmployeeDirectDepositDto.get(0).getBankName().trim())) {
 	        	errorMessage = "'Bank Name' is a required field";
 	        }
 	        if((eorEmployeeDirectDepositDto.get(0).getBankRoute()) == null) {
@@ -2146,28 +2218,20 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	        }
 	        if((eorEmployeeDirectDepositDto.get(0).getLastName()) == null) {
 	        	errorMessage += errorMessage.length() > 2 ? " | 'Last Name' is a required field" : " 'Last Name' is a required field";
-	        }
-	        /*  if((eorEmployeeDirectDepositDto.get(0).getLastName()) != eorEmployeeDataDto.getLastName()){
-	        	errorMessage += errorMessage.length() > 3 ? " | 'Last Name' entered does not match with 'Employee data'" : "'Last Name' entered does not match with 'Employee data'";
-	        } */
-	       if((eorEmployeeDirectDepositDto.get(0).getLastName()) != null) {
-	    	   this.validateLastName(lastName , eorEmployeeId);
-	       }
+	        }else {
+	        	String nameValidator = eorEmployeeDao.validateLastName(lastName, eorEmployeeId);
+	        	if(StringUtils.isEmpty(nameValidator) || !nameValidator.equals("1")) {
+		        	errorMessage += errorMessage.length() > 3 ? " | 'Last Name' entered does not match with 'Employee data'" : "'Last Name' entered does not match with 'Employee data'";
+	        	}
+			}
+	         
 	        if(errorMessage.length()>0) {
 	        	throw new Exception(errorMessage);
 	        }
 	       
-		   }
-		   catch(Exception e) {
-			   throw e;
-		   }
 		   return null;
 	}
 	
-	public List<EorEmployeeDirectDepositDto> validateLastName(String lastName, Integer eorEmployeeId) {
-		List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto = eorEmployeeDao.validateLastName(lastName, eorEmployeeId);
-		  	return eorEmployeeDirectDepositDto;
-      }
 
 	@Override
 	public String validateEorEmployeeDeductions(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
