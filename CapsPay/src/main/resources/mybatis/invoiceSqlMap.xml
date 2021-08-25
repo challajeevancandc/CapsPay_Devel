@@ -364,4 +364,12 @@
 	<select id="processFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
 		EXEC CapsPay.usp_process_funds_receive #{currentDate},#{userId};
 	</select>
+	
+		<select id="getInvoiceGroupsStatus" parameterType="java.util.Map" resultType="com.capspay.dto.eor.InvoiceGroupDto">
+		SELECT 
+			    status AS status
+		FROM    CapsPay.pr_invoice_group WITH (NOLOCK)
+		WHERE   invoice_group_id in (${invoiceGroupIds})
+		        AND is_deleted = 0; 	
+	</select>
 </mapper>

@@ -811,4 +811,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		params.put("status", status);
 		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceProcesStatus", params);
 	}
+
+	@Override
+	public void updateInvoiceGroupStatus(List<Long> invoiceGroupIds) {
+		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus");
+		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupsStatus", invoiceGroupIds);
+		
+	}
 }
