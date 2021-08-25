@@ -1,13 +1,16 @@
 SET QUOTED_IDENTIFIER ON
-GO
-SET ANSI_NULLS ON
+
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_media2] @P_Invoice_Number_From BIGINT,
+SET ANSI_NULLS ON
+
+GO
+
+CREATE PROCEDURE [CapsPay].[rp_cost_code_export_media2] (@P_Invoice_Number_From BIGINT,
                                                         @P_Invoice_Number_To   BIGINT,
                                                         @P_Rpt_Format          VARCHAR(50),
                                                         @P_User_Id             INT,
-                                                        @P_Eor_Id              TINYINT
+                                                        @P_Eor_Id              TINYINT)
 AS
   BEGIN
   /*
