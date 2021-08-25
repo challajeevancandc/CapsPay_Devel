@@ -198,6 +198,6 @@ public interface EorEmployeeDao {
 	
 	List<EorEmployeeDirectDepositDto> getAllEorEmployeeDDDetailsBySSN(String sscn);
 
-	List<EorEmployeeDirectDepositDto> validateLastName(String lastName, Integer eorEmployeeId);
+	String validateLastName(String lastName, Integer eorEmployeeId);
 
 	}

@@ -765,11 +765,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public List<EorEmployeeDirectDepositDto> validateLastName(String lastName, Integer eorEmployeeId) {
+	public String validateLastName(String lastName, Integer eorEmployeeId) {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("lastName", lastName);
 		params.put("eorEmployeeId", eorEmployeeId);
-	    return sessionTemplate.selectList("eorEmployeeSqlMap.validateLastName",params);
+	    return sessionTemplate.selectOne("eorEmployeeSqlMap.validateLastName",params);
 		
 	}
 }
