@@ -85,4 +85,9 @@ public interface SubmitReportService {
 
 	Map<String, Object> prepareReportNameForConsolidate(Integer invoiceGroupId) throws Exception;
 
+	void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups);
+
+	void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, boolean isAutomated, Integer updatedUser,
+			ProcessTypeEnum processTypeEnum) throws Exception;
+
 }

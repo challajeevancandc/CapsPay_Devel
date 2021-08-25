@@ -3393,4 +3393,33 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		map.put("REPORT_NAME", reportName);
 		return map;
 	}
+
+	@Override
+	public void updateBatchInvoiceOfficeDDEffectiveDate(List<Long> invoiceGroups) {
+		logger.info("SubmitReportServiceImpl -> updateBatchInvoiceOfficeDDEffectiveDate");
+		submitReportDao.updateBatchInvoiceOfficeDDEffectiveDate(invoiceGroups);
+		
+	}
+
+	@Override
+	public void updateInvoiceStatusAsRunning(List<Long> invoiceGroupIds, boolean isAutomated, Integer updatedUser,
+			ProcessTypeEnum processTypeEnum) throws Exception {
+		
+		List<InvoiceGroupDto> invoiceGroups = gtnCalculationService.getInvoiceGroupsStatus(StringUtils.join(invoiceGroupIds, ','));
+		for(InvoiceGroupDto invoiceGroup:invoiceGroups) {
+			if(invoiceGroup.getStatus().equals(GtnConstants.QUEUE) || invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
+				throw new Exception("Invoice is in running State in Queue");
+			}
+		}
+		// update invoice group status if it is generate report from the application
+		if (!isAutomated) {
+			for(long invoiceGroupId:invoiceGroupIds) {
+				gtnCalculationService.saveInvoiceLog(invoiceGroupId, updatedUser, processTypeEnum.name());
+			}
+			
+			gtnCalculationService.updateInvoiceGroupsStatus(invoiceGroupIds);
+		}
+		
+	}
+	
 }

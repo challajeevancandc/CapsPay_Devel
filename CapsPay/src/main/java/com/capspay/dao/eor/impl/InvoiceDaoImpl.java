@@ -400,6 +400,14 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		parameters.put("userId", schedulerUser);
 		return sessionTemplate.selectList("invoiceSqlMap.processFundsReceiveInvoiceList", parameters);
 	}
+
+	@Override
+	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) {
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupsStatus");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupIds", invoiceGroupIds);
+		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupsStatus", params);
+	}
 	
 	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
 		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");

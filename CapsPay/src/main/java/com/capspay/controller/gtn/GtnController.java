@@ -382,10 +382,14 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> printChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		if (queueStatus != null && queueStatus.equals("true")) {
+		List<Long> invoiceGroupIds = new ArrayList<Long>();
+		for (PrintJobDto printJobDto : printJobs) {
+			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
+		}
+		if (queueStatus != null && queueStatus.equals("true") && !(invoiceGroupIds.isEmpty())) {
+			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
 			for(PrintJobDto PrintJobDto : printJobs) {
 				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
-				submitReportService.updateInvoiceStatusAsRunning(PrintJobDto.getInvoiceGroupId(), false, PrintJobDto.getUserId(), ProcessTypeEnum.CHKPRINT);
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"");
 				if (!status) {
 					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
@@ -431,9 +435,9 @@ public class GtnController  extends ErrorHandlingController {
 		checkPrintService.updateChecksPrintedDate(invoiceGroupIds);
 		printJobs = checkPrintService.printChecks(printJobs);
 		logger.info("Re-generating Reports after checks printed");
-		int count = 0;
-		int copies = 0;
-		String msg= "";
+		if (queueStatus != null && queueStatus.equals("true")) {
+			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.RPT);
+		}
 		for (PrintJobDto job : printJobs) {
 			if(job.getErrorMessage() == null) {
 				msg += "Check Print has been submitted for " + job.getCountOfChecks() 
@@ -446,7 +450,6 @@ public class GtnController  extends ErrorHandlingController {
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
 				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
 				invoiceData.setReportGroupId((int) job.getReportGroupId());
 				invoiceData.setProjectId(job.getProjectId());
 				invoiceData.setIsCheckReissue(job.getCheckReissue());
@@ -454,7 +457,6 @@ public class GtnController  extends ErrorHandlingController {
 				invoiceData.setEorId((int) job.getEorId());
 				try {
 					if (queueStatus != null && queueStatus.equals("true")) {
-						submitReportService.updateInvoiceStatusAsRunning(invoiceData.getInvoiceGroupId(), false, invoiceData.getUpdateUser(), ProcessTypeEnum.RPT);
 						boolean status=	gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceData), ApplicationConstants.QUEUE_TYPE_RPT, Priority.LOW, String.valueOf(invoiceData.getInvoiceGroupId()));
 						if (!status)  {
 							submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());

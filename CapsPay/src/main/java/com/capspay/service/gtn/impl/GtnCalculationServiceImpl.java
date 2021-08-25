@@ -1326,5 +1326,32 @@ import com.symmetry.ste.FederalFilingStatus;
 		gtnCalculationDao.updateInvoiceProcesStatus(invoiceGroupId, status);
 		
 	}
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)
+			throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsForCheckAndPayDateInPaysheet");
+		checkPrintingDao.updateInvoiceGroupsForCheckAndPayDateInPaysheet(checkPrintingDtos);
+		
+	}
+
+	@Override
+	public List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId) throws Exception {
+		return checkPrintingDao.getReportGroupDetailsByInvGrp(invoiceGroupId);
+	}
+
+	@Override
+	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) throws Exception {
+		logger.info("getInvoiceGroupsStatus - invoiceGroupIds : " + invoiceGroupIds);
+		return invoiceDao.getInvoiceGroupsStatus(invoiceGroupIds);	
+	}
+
+	@Override
+	public void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception {
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsStatus");
+		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds);
+		
+	}
 }
 
