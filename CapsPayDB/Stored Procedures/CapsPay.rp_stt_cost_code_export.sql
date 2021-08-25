@@ -6,7 +6,7 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export] @P_Invoice_Group_Id_From BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export] (@P_Invoice_Group_Id_From BIGINT,
                                                      @P_Invoice_Group_Id_To   BIGINT,
                                                      @P_Invoice_Id_From       BIGINT,
                                                      @P_Invoice_Id_To         BIGINT,
@@ -16,7 +16,7 @@ CREATE PROCEDURE [CapsPay].[rp_stt_cost_code_export] @P_Invoice_Group_Id_From BI
                                                      @P_Batch_Id_To           BIGINT,
                                                      @P_Rpt_Format            VARCHAR(50),
                                                      @P_User_Id               INT,
-                                                     @P_Eor_Id                TINYINT
+                                                     @P_Eor_Id                TINYINT)
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -851,7 +851,8 @@ AS
         NULL,--@P_Invoice_Date_From        DATE,
         NULL,--@P_Invoice_Date_To          DATE,
         NULL,--@P_Check_Date_From          DATE,
-        NULL--@P_Check_Date_To            DATE
+        NULL,--@P_Check_Date_To            DATE
+		1
 
       EXECUTE [CapsPay].[rp_stt_fringes]
         @P_Eor_Id,--@P_Eor_Id                   TINYINT,
