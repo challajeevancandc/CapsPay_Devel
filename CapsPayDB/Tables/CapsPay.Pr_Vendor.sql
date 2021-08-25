@@ -15,7 +15,9 @@ CREATE TABLE [CapsPay].[Pr_Vendor]
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Pr_Vendor_Is_Deleted] DEFAULT ((0)),
 [Update_Count] [int] NULL CONSTRAINT [DF_Pr_Vendor_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
-[Updated_By] [int] NULL
+[Updated_By] [int] NULL,
+[Type] [varchar] (20) NULL,
+[Paygroup] [varchar] (20) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Vendor] ADD CONSTRAINT [PK_Pr_Vendor] PRIMARY KEY CLUSTERED  ([Pr_Vendor_Id]) ON [PRIMARY]
