@@ -6,6 +6,7 @@ import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 import java.math.BigDecimal;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
@@ -2189,7 +2190,27 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		}
 		
-		
+		// employee current w4 fed validations
+		 int birthYear = Integer.parseInt(eorEmployeeDataDto.getBirthDate().trim().substring(0,4));
+			int nowYear = LocalDate.now().getYear();
+			int age = nowYear - birthYear;
+			
+			if(age<=12 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equalsIgnoreCase("married")) {
+				if(!(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT Exempt (8233 on file)") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT & SSEC/Medi Exempt (8233 & Totalization Agreement on file)")
+						&& eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA Student visa - FWT @ 14% SSEC/MEDI/FUTA/SUTA/SDI Exempt") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("Foreigner - Only allowed for work outside US"))) {
+					errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Age is less than 12 so status must be single." :  "'W4 Federal Data Error', Age is less than 12 so status must be single.";
+				}
+			}
+			if(age<=18 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equalsIgnoreCase("married")) {
+				errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify." : "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify.";
+			}
+			if(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState()== 1) {
+				errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
+			}
+			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
+				errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." : "'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." ;
+			}
+
 		if(!isValidNumber(eorEmployeeDataDto.getUpdateUser(), true)) {
 			errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 		}
@@ -2286,30 +2307,38 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String errorMessage = "";
 		
 			if(StringUtils.isBlank(eorEmployeeDeductionDto.getDeductionType())) {
-				errorMessage = "'Deduction Type' is a required field";
+				errorMessage += "'Deduction Type' is a required field";
 			}
 			if(StringUtils.isBlank(eorEmployeeDeductionDto.getCalculateOn())) {
 				errorMessage += errorMessage.length()>0 ? " | 'Calculate On' is a required field" : " 'Calculate On' is a required field";
 			}
-			if(!isValidBigDecimal(eorEmployeeDeductionDto.getNetCheckMinimum(), false)) {
-				eorEmployeeDeductionDto.setNetCheckMinimum(BigDecimal.ZERO);
+			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidBigDecimal(eorEmployeeDeductionDto.getNetCheckMinimum(), false) || eorEmployeeDeductionDto.getNetCheckMinimum().compareTo(new BigDecimal("0.00")) !=0) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Net Check Minimum must be 0.00 if Zero Net Check is checked." :"'Deduction Error', Net Check Minimum must be 0.00 if Zero Net Check is checked.";
 			}
-			if(eorEmployeeDeductionDto.getCapLifetimeAmount() == null) {
-				errorMessage += errorMessage.length()>0? " | 'Cap Lifetime Amount' is a required field" : " 'Cap Lifetime Amount' is a required field";
+			if(!isValidBigDecimal(eorEmployeeDeductionDto.getCapLifetimeAmount(), false)) {
+				eorEmployeeDeductionDto.setCapLifetimeAmount(BigDecimal.ZERO);
 			}
-			if(eorEmployeeDeductionDto.getCapYtdAmount() == null) {
-				errorMessage += errorMessage.length()>0 ? " | 'Cap YTD Amount' is a required field" : " 'Cap YTD Amount' is a required field";
+			if(!isValidBigDecimal(eorEmployeeDeductionDto.getCapYtdAmount(), false)) {
+				eorEmployeeDeductionDto.setCapYtdAmount(BigDecimal.ZERO);
 			}
-			if(eorEmployeeDeductionDto.getCapMonthAmount() == null) {
-				errorMessage += errorMessage.length()>0  ? " | 'Cap Month Amount' is a required field" : " 'Cap Month Amount' is a required field";
+			if(!isValidBigDecimal(eorEmployeeDeductionDto.getCapMonthAmount(), false)) {
+				eorEmployeeDeductionDto.setCapMonthAmount(BigDecimal.ZERO);
 			}
-			if(eorEmployeeDeductionDto.getCapCheckAmount()  == null) {
-				errorMessage += errorMessage.length()>0  ? " | 'Cap Check Amount' is a required field" : " 'Cap Check Amount' is a required field";
+			if(!isValidBigDecimal(eorEmployeeDeductionDto.getCapCheckAmount(), false)) {
+				eorEmployeeDeductionDto.setCapCheckAmount(BigDecimal.ZERO);
 			}
-			if(eorEmployeeDeductionDto.getCapWorkPeriodAmount()  == null) {
-				errorMessage += errorMessage.length()>0  ? " | 'Cap Work Period Amount' is a required field" : " 'Cap Work Period Amount' is a required field";
+			if(!isValidBigDecimal(eorEmployeeDeductionDto.getCapWorkPeriodAmount(), false)) {
+				eorEmployeeDeductionDto.setCapWorkPeriodAmount(BigDecimal.ZERO);
 			}
-			
+			if(!StringUtils.isBlank(eorEmployeeDeductionDto.getBankAccount()) && StringUtils.isBlank(eorEmployeeDeductionDto.getBankRoute())) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Bank Route cannot be blank if Bank Account is not blank." : "'Deduction Error', Bank Route cannot be blank if Bank Account is not blank.";
+			}
+			if(!StringUtils.isBlank(eorEmployeeDeductionDto.getBankRoute()) && StringUtils.isBlank(eorEmployeeDeductionDto.getBankAccount())) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Bank Account cannot be blank if Bank Route is not blank." : " | 'Deduction Error', Bank Account cannot be blank if Bank Route is not blank.";
+			}
+			if(StringUtils.isBlank(eorEmployeeDeductionDto.getCalculateBy())) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Calculate By cannot be blank." : " | 'Deduction Error', Calculate By cannot be blank.";
+			}
 			if(errorMessage.length()>0) {
 	        	throw new Exception(errorMessage);
 	        }
