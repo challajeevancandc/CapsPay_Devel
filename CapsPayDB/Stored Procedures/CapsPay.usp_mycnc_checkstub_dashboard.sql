@@ -30,7 +30,9 @@ AS
            projecttitle   VARCHAR(50),
            weekEndingDate DATE,
 		   workState      Varchar(10),
-		   country        Varchar(15)
+		   workCountry    Varchar(15),
+		   checkStatus    Varchar(1),
+		   checkEffectiveDate DATE
         );
 
             INSERT INTO #tmp_results
@@ -43,7 +45,9 @@ AS
              projecttitle  ,
              weekEndingDate,
 			 workState     ,
-			 country)
+			 workCountry   ,
+			 checkStatus   ,
+			 checkEffectiveDate)
 
             SELECT     DISTINCT ps.pay_sheet_id,
 			           ps.check_number AS checkNumber,
@@ -54,7 +58,9 @@ AS
 					   proj.proj_name AS projectTitle,
 					   CONVERT(DATE, NULL) AS weekEndingDate,
 					   CONVERT(VARCHAR(10), NULL) AS workState,
-					   CONVERT(VARCHAR(10), NULL) AS country
+					   CONVERT(VARCHAR(10), NULL) AS workCountry,
+					   iif (pp.payment_status IS NULL , '', pp.payment_status) as checkStatus,
+					   ps.ECAD as checkEffectiveDate
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps WITH (INDEX (IX_Ps_Pay_Sheet_Ssn_Is_Deleted)) ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -85,7 +91,7 @@ AS
 		 work_end_date date,
 		 pay_amount decimal(20,6),
 		 workState Varchar(10),
-		 country Varchar(15),
+		 workCountry Varchar(15),
 		 recordType Varchar(1))
 
 			  Insert Into #tmp_gross_details
@@ -94,7 +100,7 @@ AS
 			   work_end_date,
 			   pay_amount,
 			   workState,
-			   country,
+			   workCountry,
 			   recordType)
 			  SELECT     tch.Pay_Sheet_Id,
 			             tcg.Work_Start_Date,
@@ -116,7 +122,7 @@ AS
 			   work_end_date,
 			   pay_amount,
 			   workState,
-			   country,
+			   workCountry,
 			   recordType)
 			  SELECT     tch.Pay_Sheet_Id,
 			             tce.expense_date,
@@ -139,7 +145,7 @@ AS
 			   work_end_date,
 			   pay_amount,
 			   workState,
-			   country,
+			   workCountry,
 			   recordType)
               SELECT     tch.pay_sheet_id,
 			             tco.Other_Pay_Date,
@@ -189,13 +195,13 @@ AS
 
 		    UPDATE Res
 		    SET    res.workState = IIF(wsCount.workStateCount>1,'Multiple',tcg.workState),
-			       res.country = IIF(wcCount.workCountryCount>1,'Multiple',IIF(tcg.country='US','US','International'))
+			       res.workCountry = IIF(wcCount.workCountryCount>1,'Multiple',IIF(tcg.workCountry='US','US','International'))
 		    FROM   #tmp_results res
 			    	 INNER JOIN (Select tcg.paysheetid,count(distinct workState) as workStateCount
 			    	 From #tmp_gross_details tcg 
 			    	 Group By tcg.paysheetid
 			    	 ) wsCount ON res.paysheetid = wsCount.paysheetid
-					 INNER JOIN (Select tcg.paysheetid,count(distinct country) as workCountryCount
+					 INNER JOIN (Select tcg.paysheetid,count(distinct workCountry) as workCountryCount
 			    	 From #tmp_gross_details tcg 
 			    	 Group By tcg.paysheetid
 			    	 ) wcCount ON res.paysheetid = wcCount.paysheetid
@@ -209,7 +215,9 @@ AS
 			 projecttitle,
 			 weekEndingDate,
 			 workState,
-			 country
+			 workCountry,
+			 checkStatus,
+			 checkEffectiveDate
       FROM   #tmp_results
 	  ORDER BY paydate DESC
 
