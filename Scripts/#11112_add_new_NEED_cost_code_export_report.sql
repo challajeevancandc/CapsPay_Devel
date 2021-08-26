@@ -3,6 +3,38 @@ DECLARE @Report_Id BigInt;
 -- TICKET #11112 add new Cost Code Export for NEED format
 --
 -- Deployment script:  copy parameters and options used in the Telemax3 format
+-- SELECT * FROM capspay.rp_report where is_deleted = 0 and report_code like '%need%'
+/*
+
+select cli.am_customer_num, client_id, client_name, external_client_id, cli.disk_format_id, df.disk_format
+from capspay.cl_client cli
+LEFT JOIN capspay.ax_disk_format df
+on cli.disk_format_id = df.disk_format_id
+where cli.is_deleted = 0 and  
+(client_name like 'arts%' -- 37
+or client_name like 'arcana acad%' 
+or client_name like 'astrow r%'
+or client_name like 'chromista%'
+or client_name like 'digital gi%'
+or client_name like 'dummy%' -- 8
+or client_name like 'farm leag%' -- 79
+or client_name like 'frame stor%' 
+or client_name like 'gunpowder%'
+or client_name like 'imperial wood%' -- 85
+or client_name like 'london all%' -- BLANK
+or client_name like 'loveboat%' -- BLANK
+or client_name like 'preymaker%' 
+or client_name like 'rocket fi%' -- 77
+or client_name like 'seeker%' -- 20
+or client_name like 'sibling riv%' -- BLANK
+or client_name like 'voyager%' -- BLANK
+or client_name like 'vella%' -- BLANK
+or client_name like 'we are walk%'
+or client_name like 'caruso%'
+or df.disk_format like '%SHWBIZ%'
+)
+
+*/
 
 UPDATE c
 SET External_Client_ID = 
