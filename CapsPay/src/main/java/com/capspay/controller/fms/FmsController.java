@@ -223,8 +223,9 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 			String errorMessage = null;
-			this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto); 
+			 
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
+				this.eorEmployeeService.validateEorEmployeeDirectDepositData(ddSortDto);
 				String sscn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), ddSortDto.getSsn());
 				if (!StringUtils.isEmpty(sscn)) {
 					errorMessage="Bank Account is already used with another SSN "+ sscn ;
