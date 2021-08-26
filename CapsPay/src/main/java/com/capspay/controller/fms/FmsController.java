@@ -23,6 +23,7 @@ import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
+import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.service.eor.EorEmployeeService;
@@ -345,6 +346,21 @@ public class FmsController extends ErrorHandlingController {
 			} catch (Exception e) {
 				e.printStackTrace();
 				return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
+			}
+		}
+	 
+	 @RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeMinorTrustFund", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody
+		EorEmployeeMinorTrustFundDto saveOrUpdateEorEmployeeMinorTrustFund(@RequestBody EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto)
+				throws Exception {
+			try {
+				logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
+				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
+				eorEmployeeMinorTrustFundDto = this.eorEmployeeService
+						.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+				return eorEmployeeMinorTrustFundDto;
+			} catch (Exception e) {
+				throw e;
 			}
 		}
 }
