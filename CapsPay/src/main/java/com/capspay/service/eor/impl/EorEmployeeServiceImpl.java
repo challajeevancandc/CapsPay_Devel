@@ -2000,7 +2000,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String errorMsg = "";
 		SimpleDateFormat ft = new SimpleDateFormat("yyyy-MM-dd");
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getSsn().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 			errorMsg+= "'SSN' is a required field";		
 		}else {
 			if ((eorEmployeeDataDto.getSsn().length()!=9 && !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
@@ -2015,25 +2015,25 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getFirstName().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getFirstName())) {
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' is a required field" : "'firstName' is a required field" ;
 		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$+", eorEmployeeDataDto.getFirstName().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'firstName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getLastName().trim())){
+		if(StringUtils.isBlank(eorEmployeeDataDto.getLastName())){
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' is a required field" : "'lastName' is a required field" ;
 		}else if (!Pattern.matches("^[-_a-zA-Z.\\-']+(\\s+[-_a-zA-Z.\\-']+)*$", eorEmployeeDataDto.getLastName().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" : "'lastName' can accept only characters A-Z , '-' , '.' and ' '  '''  '\"'" ;
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getGender().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' is a required field" : "'Gender' is a required field" ;
 		}else if (!Pattern.matches("M|F|N", eorEmployeeDataDto.getGender().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | 'Gender' can accept only M or F or N" : "Gender' can accept only M or F or N" ;
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getCitizenStatus().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())) {
 			errorMsg += errorMsg.length()>0 ? " | 'citizenStatus' is a required field" : "'citizenStatus' is a required field" ;
 		}else {
 			if (!Pattern.matches("C|G|A|N", eorEmployeeDataDto.getCitizenStatus())) {
@@ -2046,13 +2046,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getEmployeeStatus().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getEmployeeStatus())) {
 			errorMsg += errorMsg.length()>0 ? " | 'employeeStatus' is a required field" : "'employeeStatus' is a required field" ;
 		}else if (!Pattern.matches("A|N|I|T|D", eorEmployeeDataDto.getEmployeeStatus().trim())) {
 			errorMsg += errorMsg.length()>0 ? " | Ivalid 'employeeStatus' " : "Invalid 'employeeStatus'" ;
 		} 
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getEmployeeType().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType())) {
 			errorMsg += errorMsg.length()>0 ? " | 'employeeType' is a required field" : "'employeeType' is a required field" ;		  
 		}else {
 			List<EmployeeTypeComboDto> lstEmpType = commonService.getEmployeeTypeComboList();
@@ -2062,7 +2062,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}else {
 				if (eorEmployeeDataDto.getEmployeeType().equals("W2") && eorEmployeeDataDto.getSsn().substring(0, 1) == "9") {
 					errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
-				}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isEmpty(eorEmployeeDataDto.getNraExpiryDate())) {
+				}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 					errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
 				}else if (eorEmployeeDataDto.getCitizenStatus()=="N" && eorEmployeeDataDto.getEmployeeType() != "CORP" && eorEmployeeDataDto.getEmployeeType()!="FOR") {
 					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'" : "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'";
@@ -2074,45 +2074,45 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Pay to Agent is selected so there must be a valid Agent Number" : "Pay to Agent is selected so there must be a valid Agent Number";
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getPayFrequency().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getPayFrequency())) {
 			errorMsg += errorMsg.length()>0 ? " | 'payFrequency' is a required field" : "'payFrequency' is a required field" ;
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getpAddressLine1().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getpAddressLine1())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pAddressLine1' is a required field" : "'pAddressLine1' is a required field" ;		  
 		}
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getpCity().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getpCity())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pCity' is a required field" : "'pCity' is a required field" ;		  
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getpCountry().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getpCountry())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pCountry' is a required field" : "'pCountry' is a required field" ;		  
 		}else {
 			if((eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="CA") 
-					&& StringUtils.isEmpty(eorEmployeeDataDto.getpState().trim())){
+					&& StringUtils.isBlank(eorEmployeeDataDto.getpState())){
 				errorMsg += errorMsg.length()>0 ? " | 'pState' is a required field" : "'pState' is a required field" ;
 			}
 		}
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getpZip().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		  
 		}else{
 			if(eorEmployeeDataDto.getpZip().length()<5 || !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip())){
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
 			}
-			if(!StringUtils.isEmpty(eorEmployeeDataDto.getpCountry()) && (eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="USA")
+			if(!StringUtils.isBlank(eorEmployeeDataDto.getpCountry()) && (eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="USA")
 					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
 				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
 			}
 		}
 		
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getEorHireDate().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'eorHireDate' is a required field" : "'eorHireDate' is a required field" ;		  
 		}
-		if(StringUtils.isEmpty(eorEmployeeDataDto.getBirthDate().trim())) {
+		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}
 		try {
-			if(ft.parse(eorEmployeeDataDto.getBirthDate().trim()).after(ft.parse(eorEmployeeDataDto.getEorHireDate().trim()))) {
+			if(ft.parse(eorEmployeeDataDto.getBirthDate()).after(ft.parse(eorEmployeeDataDto.getEorHireDate()))) {
 				errorMsg += errorMsg.length()>0 ? " | Hire date should not be before Birth date" : "Hire date should not be before Birth date"; 
 			}
 		} catch (java.text.ParseException e) {
@@ -2120,34 +2120,41 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		//Validation for corp
-		if(!StringUtils.isEmpty(eorEmployeeDataDto.getEmployeeType().trim()) && eorEmployeeDataDto.getEmployeeType() != "CORP") {
-			if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId().trim())) {
-				errorMsg += errorMsg.length()>0 ? " | 'fedId' is a required field" : "'fedId' is a required field";
+		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType() != "CORP") {
+			
+			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
+				if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
+					errorMsg += errorMsg.length()>0 ? " | 'fedId' is a required field" : "'fedId' is a required field";
+				}else {
+					if(!Pattern.matches("^\\d{9}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
+						errorMsg += errorMsg.length()>0 ? " | The Federal Registration Id must be nine(9) digits" : "The Federal Registration Id must be nine(9) digits";
+					}
+				}
+				
+				if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName())) {
+					errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
+				}
+				
+				if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry()) 
+						&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "US" ) {
+					
+					if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())
+							|| eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length()<5
+							|| !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()) 
+							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())){
+						errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Cororation Zip code should be at least of 5 digits";
+					}
+					
+					if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "CA" 
+							&& StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getState())) {
+						errorMsg += errorMsg.length()>0 ? " | Corporate state must not be blank" : "Corporate state must not be blank";
+					}
+				}
+				
 			}else {
-				if(!Pattern.matches("^\\d{9}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
-					errorMsg += errorMsg.length()>0 ? " | The Federal Registration Id must be nine(9) digits" : "The Federal Registration Id must be nine(9) digits";
-				}
+				errorMsg += errorMsg.length()>0 ? " | Corporation data required when employee type is corp":"Corporation data required when employee type is corp";
 			}
 			
-			if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName().trim())) {
-				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
-			}
-			
-			if(!StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry()) 
-					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "US" ) {
-				
-				if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim())
-						|| eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim().length()<5
-						|| !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim()) 
-						|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim())){
-					errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Cororation Zip code should be at least of 5 digits";
-				}
-				
-				if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "CA" 
-						&& StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeCorporationDto().getState().trim())) {
-					errorMsg += errorMsg.length()>0 ? " | Corporate state must not be blank" : "Corporate state must not be blank";
-				}
-			}
 			
 			/*if(isValidNumber(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()) 
 					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()==1
@@ -2160,23 +2167,23 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		//Emergency contact validation
 		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty(), false) 
 				&& eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==0) {
-			if(StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().trim()) 
-					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim())
-							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().trim()))
-					&& eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().trim().length()<5) {
+			if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) 
+					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())
+							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()))
+					&& eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
 			}
 			
-			if(!StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone().trim())
-					|| !StringUtils.isEmpty(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone().trim())){
+			if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone())
+					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone())){
 						
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
 			}
@@ -2187,7 +2194,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 		}
 		
-		if(!StringUtils.isEmpty(errorMsg)) {
+		if(!StringUtils.isBlank(errorMsg)) {
 			throw new Exception(errorMsg);
 		}
 		return null;
@@ -2221,7 +2228,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		Integer eorEmployeeId = eorEmployeeDirectDepositDto.get(0).getEorEmployeeId();
 		String errorMessage = "";
 		  
-	        if(StringUtils.isEmpty(eorEmployeeDirectDepositDto.get(0).getBankName().trim())) {
+	        if(StringUtils.isBlank(eorEmployeeDirectDepositDto.get(0).getBankName())) {
 	        	errorMessage = "'Bank Name' is a required field";
 	        }
 	        if((eorEmployeeDirectDepositDto.get(0).getBankRoute()) == null) {
@@ -2251,10 +2258,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public String validateEorEmployeeDeductions(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception {
 		String errorMessage = "";
 		try {
-			if(StringUtils.isEmpty(eorEmployeeDeductionDto.getDeductionType())) {
+			if(StringUtils.isBlank(eorEmployeeDeductionDto.getDeductionType())) {
 				errorMessage = "'Deduction Type' is a required field";
 			}
-			if(StringUtils.isEmpty(eorEmployeeDeductionDto.getCalculateOn())) {
+			if(StringUtils.isBlank(eorEmployeeDeductionDto.getCalculateOn())) {
 				errorMessage += errorMessage.length()>0 ? " | 'Calculate On' is a required field" : " 'Calculate On' is a required field";
 			}
 			if(eorEmployeeDeductionDto.getNetCheckMinimum() == null) {
