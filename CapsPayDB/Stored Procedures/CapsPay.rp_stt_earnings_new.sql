@@ -687,7 +687,7 @@ AS
                                                  AND ps.is_deleted = 0
             INNER JOIN [CapsPay].Pr_Pay_Type pt ON Tcg.pay_type_id = pt.pay_type_id
             INNER JOIN [CapsPay].Aa_Eor eor ON ig.eor_id = eor.eor_id
-            LEFT JOIN  [CapsPay].Ax_Union_Local unlocla ON unlocal.union_local_id = Tcg.union_local_id
+            LEFT JOIN  [CapsPay].Ax_Union_Local unlocal ON unlocal.union_local_id = Tcg.union_local_id
             LEFT JOIN  [CapsPay].Hg_Contract cont ON cont.contract_id = Tcg.contract_id
             LEFT JOIN  [CapsPay].Ax_Office ofc ON ofc.office_id = COALESCE(ig.invoice_office_id, pb.invoice_office_id)
             LEFT JOIN  [CapsPay].Hg_Schedule_Occupation schedocc ON schedocc.schedule_occupation_id = Tcg.schedule_occupation_id
@@ -695,7 +695,7 @@ AS
                                                                                                            iif(isnull(pb.client_prod_job_num_id, 0) <> 0,
             pb.client_prod_job_num_id, iif(isnull(
                                                                                                            proj.client_prod_job_num_id, 0) <> 0, proj.client_prod_job_num_id, NULL)))
-            LEFT JOIN  [CapsPay].Aa_Signatory ON signt.signatory_number = proj.signatory_number
+            LEFT JOIN  [CapsPay].Aa_Signatory signt ON signt.signatory_number = proj.signatory_number
                                                  AND signt.eor_id = ig.eor_id
                                                  AND signt.is_deleted = 0
             LEFT JOIN  [CapsPay].Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
@@ -2330,8 +2330,8 @@ AS
             --INNER JOIN [CapsPay].Pa_Batch pb ON tch.batch_id = pb.batch_id
             --                                    AND tch.is_deleted = 0
             --                                    AND pb.is_deleted = 0
-            INNER JOIN [CapsPay].Cl_Project cp ON pb.project_id = cp.project_id
-            INNER JOIN [CapsPay].Cl_Client cc ON cp.client_id = cc.client_id
+            INNER JOIN [CapsPay].Cl_Project proj ON pb.project_id = proj.project_id
+            INNER JOIN [CapsPay].Cl_Client cl ON proj.client_id = cl.client_id
             --INNER JOIN [CapsPay].Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
             --                                       AND inv.is_deleted = 0
             --INNER JOIN [CapsPay].Pr_Invoice_Group invg ON inv.invoice_group_id = invg.invoice_group_id
@@ -2635,8 +2635,8 @@ AS
             --INNER JOIN [CapsPay].Pa_Batch pb ON tch.batch_id = pb.batch_id
             --                                    AND tch.is_deleted = 0
             --                                    AND pb.is_deleted = 0
-            INNER JOIN [CapsPay].Cl_Project cp ON pb.project_id = cp.project_id
-            INNER JOIN [CapsPay].Cl_Client cc ON cp.client_id = cc.client_id
+            INNER JOIN [CapsPay].Cl_Project proj ON pb.project_id = proj.project_id
+            INNER JOIN [CapsPay].Cl_Client cl ON cl.client_id = proj.client_id
             --INNER JOIN [CapsPay].Pr_Invoice inv ON pb.invoice_id = inv.invoice_id
             --                                       AND inv.is_deleted = 0
             --INNER JOIN [CapsPay].Pr_Invoice_Group invg ON inv.invoice_group_id = invg.invoice_group_id
