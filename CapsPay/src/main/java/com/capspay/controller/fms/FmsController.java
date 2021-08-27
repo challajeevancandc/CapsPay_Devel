@@ -151,7 +151,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-			eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
+			//eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 			
 			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!= null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() != null) {
 				EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
@@ -207,7 +207,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 			String errorMessage = null;
-			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
+			//this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			errorMessage =  "Deduction Information Updated Successfully!";
@@ -225,7 +225,7 @@ public class FmsController extends ErrorHandlingController {
 			String errorMessage = null;
 			 
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
-				this.eorEmployeeService.validateEorEmployeeDirectDepositData(ddSortDto);
+				//this.eorEmployeeService.validateEorEmployeeDirectDepositData(ddSortDto);
 				String sscn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), ddSortDto.getSsn());
 				if (!StringUtils.isEmpty(sscn)) {
 					errorMessage="Bank Account is already used with another SSN "+ sscn ;
@@ -357,8 +357,7 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
-				eorEmployeeMinorTrustFundDto = this.eorEmployeeService
-						.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
 				throw e;
