@@ -821,8 +821,9 @@ AS
         @P_Invoice_Date_From,
         @P_Invoice_Date_To,
         NULL, --@P_Check_Date_From
-        NULL  --@P_Check_Date_To
-
+        NULL,  --@P_Check_Date_To
+		@P_Is_Gtn_Process
+		
       EXEC [CapsPay].[rp_stt_fringes]
         @P_Eor_Id,
         @P_Invoice_Group_Id_From,
