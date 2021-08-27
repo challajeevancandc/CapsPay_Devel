@@ -2003,14 +2003,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 			errorMsg+= "'SSN' is a required field";		
 		}else {
-			if ((eorEmployeeDataDto.getSsn().length()!=9 && !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
-					|| eorEmployeeDataDto.getSsn() == "123-45-6789" || eorEmployeeDataDto.getSsn() == "123456789") {
+			if ((eorEmployeeDataDto.getSsn().length()!=9 || !Pattern.matches("\\d{9}", eorEmployeeDataDto.getSsn()))
+					|| eorEmployeeDataDto.getSsn().equals("123-45-6789")  || eorEmployeeDataDto.getSsn().equals("123456789")) {
 				errorMsg += errorMsg.length()>0 ? " | Invalid 'SSN'" : "Invalid 'SSN'" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(0, 3) == "000" || eorEmployeeDataDto.getSsn().substring(0, 3) == "666") {
+			}else if (eorEmployeeDataDto.getSsn().substring(0, 3).equals("000") || eorEmployeeDataDto.getSsn().substring(0, 3).equals("666")) {
 				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 000/666 at 1-3 position" : "'SSN' should not contain 000/666 at 1-3 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(3, 5) == "00") {
+			}else if (eorEmployeeDataDto.getSsn().substring(3, 5).equals("00")) {
 				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 00 at 4-5 position" : "'SSN' should not contain 00 at 4-5 position" ;
-			}else if (eorEmployeeDataDto.getSsn().substring(5, 9) == "0000") {
+			}else if (eorEmployeeDataDto.getSsn().substring(5, 9).equals("0000")){
 				errorMsg += errorMsg.length()>0 ? " | 'SSN' should not contain 0000 at 6-9 position" : "'SSN' should not contain 0000 at 6-9 position" ;
 			}
 		}
@@ -2048,29 +2048,37 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getEmployeeStatus())) {
 			errorMsg += errorMsg.length()>0 ? " | 'employeeStatus' is a required field" : "'employeeStatus' is a required field" ;
-		}else if (!Pattern.matches("A|N|I|T|D", eorEmployeeDataDto.getEmployeeStatus().trim())) {
-			errorMsg += errorMsg.length()>0 ? " | Ivalid 'employeeStatus' " : "Invalid 'employeeStatus'" ;
-		} 
+		}else if (!Pattern.matches("A|N|I|T|D", eorEmployeeDataDto.getEmployeeStatus().trim())) { 
+			errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus' " : "Invalid 'employeeStatus'" ;
+		}else if(Pattern.matches("T", eorEmployeeDataDto.getEmployeeStatus().trim())){
+			errorMsg += errorMsg.length()>0 ? " You must have a valid Term Date if Employee Status is 'Terminated'" : " You must have a valid Term Date if Employee Status is 'Terminated'" ;
+		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType())) {
 			errorMsg += errorMsg.length()>0 ? " | 'employeeType' is a required field" : "'employeeType' is a required field" ;		  
 		}else {
 			List<EmployeeTypeComboDto> lstEmpType = commonService.getEmployeeTypeComboList();
-			if(lstEmpType.stream().filter(emp ->!emp.getEmployeeType().equals(eorEmployeeDataDto.getEmployeeType()))
-					.collect(Collectors.toList()).size() >0) {
-				errorMsg += errorMsg.length()>0 ? " | Invalind 'employeeStatus'" : "Invalid 'employeeStatus'" ;
+			if(lstEmpType.stream().filter(emp -> emp.getEmployeeType().equals(eorEmployeeDataDto.getEmployeeType())) 
+					.collect(Collectors.toList()).size() == 0 ) {
+				errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus'" : "Invalid 'employeeStatus'" ;
 			}else {
-				if (eorEmployeeDataDto.getEmployeeType().equals("W2") && eorEmployeeDataDto.getSsn().substring(0, 1) == "9") {
+				if (eorEmployeeDataDto.getEmployeeType().equals("W2") && eorEmployeeDataDto.getSsn().startsWith("9")){
 					errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
-				}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+				}else if (!eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && !StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 					errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
-				}else if (eorEmployeeDataDto.getCitizenStatus()=="N" && eorEmployeeDataDto.getEmployeeType() != "CORP" && eorEmployeeDataDto.getEmployeeType()!="FOR") {
+				}else if((eorEmployeeDataDto.getCitizenStatus().equals("C") || eorEmployeeDataDto.getCitizenStatus().equals("G")) && !(eorEmployeeDataDto.getEmployeeType().equals("W2") || eorEmployeeDataDto.getEmployeeType().equals("CORP"))){
+					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp'" : "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp'";
+				}
+				else if (eorEmployeeDataDto.getCitizenStatus().equals("N") && !(eorEmployeeDataDto.getEmployeeType().equals("CORP") || eorEmployeeDataDto.getEmployeeType().equals("FOR"))) {
 					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'" : "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'";
+				}
+				else if (eorEmployeeDataDto.getCitizenStatus().equals("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA..." : "The only valid Employee Types for a Non-Res Alien start with 'NRA...";
 				}
 			}
 		}
 		
-		if(eorEmployeeDataDto.getIsPayToAgent()==1 && eorEmployeeDataDto.getAgentId()==null && eorEmployeeDataDto.getAgentId()==0) {
+		if(eorEmployeeDataDto.getIsPayToAgent()==1 && (eorEmployeeDataDto.getAgentId()==null || eorEmployeeDataDto.getAgentId()==0)) {
 				errorMsg += errorMsg.length()>0 ? " | Pay to Agent is selected so there must be a valid Agent Number" : "Pay to Agent is selected so there must be a valid Agent Number";
 		}
 		
@@ -2088,13 +2096,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpCountry())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pCountry' is a required field" : "'pCountry' is a required field" ;		  
 		}else {
-			if((eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="CA") 
-					&& StringUtils.isBlank(eorEmployeeDataDto.getpState())){
+			if((eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("CA"))
+							&& StringUtils.isBlank(eorEmployeeDataDto.getpState())){
 				errorMsg += errorMsg.length()>0 ? " | 'pState' is a required field" : "'pState' is a required field" ;
 			}
 		}
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
-			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		  
+			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		//2  
 		}else{
 			if(eorEmployeeDataDto.getpZip().length()<5 || !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip())){
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
@@ -2120,7 +2128,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		//Validation for corp
-		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType() != "CORP") {
+		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType() == "CORP") {
 			
 			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 				if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
@@ -2194,20 +2202,20 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			int nowYear = LocalDate.now().getYear();
 			int age = nowYear - birthYear;
 			
-			if(age<=12 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equalsIgnoreCase("married")) {
+			if(age<=12 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
 				if(!(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT Exempt (8233 on file)") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT & SSEC/Medi Exempt (8233 & Totalization Agreement on file)")
 						&& eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA Student visa - FWT @ 14% SSEC/MEDI/FUTA/SUTA/SDI Exempt") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("Foreigner - Only allowed for work outside US"))) {
-					errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Age is less than 12 so status must be single." :  "'W4 Federal Data Error', Age is less than 12 so status must be single.";
+					errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Age is less than 12 so status must be single." :  "'W4 Federal Data Error', Age is less than 12 so status must be single.";
 				}
 			}
-			if(age<=18 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equalsIgnoreCase("married")) {
-				errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify." : "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify.";
+			if(age<=18 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
+				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify." : "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify.";
 			}
 			if(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState()== 1) {
-				errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
+				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
 			}
 			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
-				errorMsg += errorMsg.length()>0 ? "'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." : "'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." ;
+				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." : "'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." ;
 			}
 
 		if(!isValidNumber(eorEmployeeDataDto.getUpdateUser(), true)) {
