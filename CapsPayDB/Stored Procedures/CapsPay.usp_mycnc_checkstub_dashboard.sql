@@ -32,7 +32,8 @@ AS
 		   workState      Varchar(10),
 		   workCountry    Varchar(15),
 		   checkStatus    Varchar(1),
-		   checkEffectiveDate DATE
+		   checkEffectiveDate DATE,
+		   fileRefId      Varchar(200)
         );
 
             INSERT INTO #tmp_results
@@ -47,7 +48,8 @@ AS
 			 workState     ,
 			 workCountry   ,
 			 checkStatus   ,
-			 checkEffectiveDate)
+			 checkEffectiveDate,
+			 fileRefId)
 
             SELECT     DISTINCT ps.pay_sheet_id,
 			           ps.check_number AS checkNumber,
@@ -60,7 +62,8 @@ AS
 					   CONVERT(VARCHAR(10), NULL) AS workState,
 					   CONVERT(VARCHAR(10), NULL) AS workCountry,
 					   iif (pp.payment_status IS NULL , '', pp.payment_status) as checkStatus,
-					   ps.ECAD as checkEffectiveDate
+					   ps.ECAD as checkEffectiveDate,
+					   ps.file_reference_id
             FROM       CapsPay.Pr_Invoice_Group ig
             INNER JOIN CapsPay.Ps_Pay_Sheet AS ps WITH (INDEX (IX_Ps_Pay_Sheet_Ssn_Is_Deleted)) ON ps.invoice_group_id = ig.invoice_group_id
             INNER JOIN CapsPay.Ps_Payment pp ON ps.pay_sheet_id = pp.pay_sheet_id
@@ -217,7 +220,8 @@ AS
 			 workState,
 			 workCountry,
 			 checkStatus,
-			 checkEffectiveDate
+			 checkEffectiveDate,
+			 fileRefId
       FROM   #tmp_results
 	  ORDER BY paydate DESC
 
