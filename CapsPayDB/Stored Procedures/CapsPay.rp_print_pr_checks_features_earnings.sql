@@ -1,7 +1,9 @@
 SET ANSI_NULLS ON
+
 GO
 
 SET QUOTED_IDENTIFIER ON
+
 GO
 
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
@@ -762,9 +764,6 @@ AS
       CREATE TABLE #tresultserf
         (
            id                   INT IDENTITY,
-		   invoice_group_id     BIGINT,
-		   pay_sheet_id			BIGINT,
-		   eor_employee_id      INT,
            work_start_date      DATE,
            work_end_date        DATE,
            union_number         VARCHAR(50),
@@ -799,78 +798,72 @@ AS
         );
 
       INSERT INTO #tresultserf
-      SELECT 
-	  		 ps.invoice_group_id ,
-			 ps.pay_sheet_id,		
-			 ps.eor_employee_id , 	
-			 MIN(twf.work_start_date) AS Work_start_date,
-             MAX(twf.work_end_date) AS Work_end_date,
-             twf.union_number,
-             twf.work_state,
-             twf.sort_order,
-             twf.earnings_description,
-             MAX(twf.tk1_name) AS Tk1_name,
-             MAX(twf.tk1_val) AS Tk1_val,
-             SUM(twf.units) AS Units,
-             SUM(twf.pen_units) AS Pen_units,
-             MAX(twf.rate) AS Rate,
-             twf.is_hide_rate,
-             SUM(twf.earnings_amount) AS Earnings_amount,
-             twf.is_accrual,
-             twf.pay_date,
-             twf.work_state1,
-             twf.city1,
-             twf.hours1,
-			 twf.accrued_hours1,
-             twf.work_state2,
-             twf.city2,
-             twf.hours2,
-             twf.accrued_hours2,
-			 twf.work_state3,
-             twf.city3,
-             twf.hours3,
-			 twf.accrued_hours3,
-			 twf.Is_Show_Last_Pay_Period_Balance1,
-			 twf.Is_Show_Last_Pay_Period_Balance2,
-			 twf.Is_Show_Last_Pay_Period_Balance3,
-			 twf.Is_Covid_Sick_Time
-      FROM   #tWorkingerfcons twf
-	  LEFT JOIN capspay.ps_pay_sheet ps ON ps.pay_sheet_id = twf.pay_sheet_id
+      SELECT MIN(work_start_date) AS Work_start_date,
+             MAX(work_end_date) AS Work_end_date,
+             union_number,
+             work_state,
+             sort_order,
+             earnings_description,
+             MAX(tk1_name) AS Tk1_name,
+             MAX(tk1_val) AS Tk1_val,
+             SUM(units) AS Units,
+             SUM(pen_units) AS Pen_units,
+             MAX(rate) AS Rate,
+             is_hide_rate,
+             SUM(earnings_amount) AS Earnings_amount,
+             is_accrual,
+             pay_date,
+             work_state1,
+             city1,
+             hours1,
+			 accrued_hours1,
+             work_state2,
+             city2,
+             hours2,
+             accrued_hours2,
+			 work_state3,
+             city3,
+             hours3,
+			 accrued_hours3,
+			 Is_Show_Last_Pay_Period_Balance1,
+			 Is_Show_Last_Pay_Period_Balance2,
+			 Is_Show_Last_Pay_Period_Balance3,
+			 Is_Covid_Sick_Time
+      FROM   #tWorkingerfcons
       GROUP  BY
-        twf.union_number,
-        twf.work_state,
-        twf.sort_order,
-        twf.earnings_description,
-        twf.is_hide_rate,
-        twf.consecutive_group_id,
-        twf.is_accrual,
-        twf.accrual_order,
-        twf.pay_date,
-        twf.work_state1,
-        twf.city1,
-        twf.hours1,
-		twf.accrued_hours1,
-        twf.work_state2,
-        twf.city2,
-        twf.hours2,
-        twf.accrued_hours2,
-		twf.work_state3,
-        twf.city3,
-        twf.hours3,
-		twf.accrued_hours3,
-		twf.Is_Show_Last_Pay_Period_Balance1,
-		twf.Is_Show_Last_Pay_Period_Balance2,
-		twf.Is_Show_Last_Pay_Period_Balance3,
-		twf.Is_Covid_Sick_Time,
-		twf.work_start_date
+        union_number,
+        work_state,
+        sort_order,
+        earnings_description,
+        is_hide_rate,
+        consecutive_group_id,
+        is_accrual,
+        accrual_order,
+        pay_date,
+             work_state1,
+             city1,
+             hours1,
+			 accrued_hours1,
+             work_state2,
+             city2,
+             hours2,
+             accrued_hours2,
+			 work_state3,
+             city3,
+             hours3,
+			 accrued_hours3,
+			 Is_Show_Last_Pay_Period_Balance1,
+			 Is_Show_Last_Pay_Period_Balance2,
+			 Is_Show_Last_Pay_Period_Balance3,
+			 Is_Covid_Sick_Time
       ORDER  BY
-        twf.is_accrual,
-        twf.accrual_order,
-        twf.work_start_date,
-        twf.is_hide_rate,
-        twf.sort_order,
-        twf.work_state1,
-		twf.Is_Covid_Sick_Time;
+        is_accrual,
+        accrual_order,
+        work_start_date,
+        is_hide_rate,
+        sort_order,
+        work_state1,
+		Is_Covid_Sick_Time;
 
       SET @V_Check_Page = (CASE
                              WHEN @P_Check_Page IS NULL
@@ -917,6 +910,4 @@ AS
   ----------------------------------------------------------------------------------------------------
   END;
 
-GO
-
-
+GO 
