@@ -357,7 +357,9 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
-				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+				eorEmployeeMinorTrustFundDto = this.eorEmployeeService
+						.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
 				throw e;
