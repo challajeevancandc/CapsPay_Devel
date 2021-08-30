@@ -22,12 +22,10 @@ CREATE PROCEDURE [CapsPay].[rp_transaction_audit_fees] @P_Client_Id             
                                                        @P_Eor_Id                 TINYINT,
                                                        @P_User_Id                INT,
 													   @P_Is_Gtn_Process         BIT
-WITH RECOMPILE
 AS
   BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
-
       DECLARE @Sql NVARCHAR(Max);
 
 	  SET @P_Is_Gtn_Process=ISNULL(@P_Is_Gtn_Process,0)
@@ -53,6 +51,24 @@ AS
             SET @P_User_Id = 8
         END
 
+		DECLARE @V_Client_Id              VARCHAR(MAX)=@P_Client_Id;
+        DECLARE @V_Project_Id             VARCHAR(MAX)=@P_Project_Id;
+        DECLARE @V_Client_Prod_Job_Num_Id VARCHAR(MAX)=@P_Client_Prod_Job_Num_Id;
+        DECLARE @V_Invoice_Group_Id_From  BIGINT=@P_Invoice_Group_Id_From;
+        DECLARE @V_Invoice_Group_Id_To    BIGINT=@P_Invoice_Group_Id_To;
+        DECLARE @V_Invoice_Num_From       BIGINT=@P_Invoice_Num_From;
+        DECLARE @V_Invoice_Num_To         BIGINT=@P_Invoice_Num_To;
+        DECLARE @V_Batch_Id_From          BIGINT=@P_Batch_Id_From;
+        DECLARE @V_Batch_Id_To            BIGINT=@P_Batch_Id_To;
+        DECLARE @V_Ssn_From               VARCHAR(10)=@P_Ssn_From;
+        DECLARE @V_Ssn_To                 VARCHAR(10)=@P_Ssn_To;
+        DECLARE @V_Invoice_Date_From      DATE=@P_Invoice_Date_From;
+        DECLARE @V_Invoice_Date_To        DATE=@P_Invoice_Date_To;
+        DECLARE @V_Aggregate_By           VARCHAR(50)=@P_Aggregate_By;
+        DECLARE @V_Eor_Id                 TINYINT=@P_Eor_Id;
+        DECLARE @V_User_Id                INT=@P_User_Id;
+		DECLARE @V_Is_Gtn_Process         BIT=@P_Is_Gtn_Process;
+
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
       IF OBJECT_ID('tempdb..#BEA2Tx') IS NOT NULL
@@ -76,7 +92,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_client_id Select '
-               + REPLACE(@P_Client_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@V_Client_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -87,7 +103,7 @@ AS
         )
 
       SET @Sql='INSERT INTO #tmp_project_id Select '
-               + REPLACE(@P_Project_Id, ',', ' UNION ALL Select ')
+               + REPLACE(@V_Project_Id, ',', ' UNION ALL Select ')
 
       EXEC sp_executesql
         @Sql
@@ -97,10 +113,10 @@ AS
            client_prod_job_num_id VARCHAR(15)
         )
 
-      IF @P_Client_Prod_Job_Num_Id != ''
+      IF @V_Client_Prod_Job_Num_Id != ''
         BEGIN
             SET @Sql='INSERT INTO #tmp_Client_Prod_Job_Num_Id Select '
-                     + REPLACE(@P_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
+                     + REPLACE(@V_Client_Prod_Job_Num_Id, ',', ' UNION ALL Select ')
 
             EXEC sp_executesql
               @Sql
@@ -108,7 +124,7 @@ AS
       ELSE
         BEGIN
             INSERT INTO #tmp_client_prod_job_num_id
-            SELECT @P_Client_Prod_Job_Num_Id
+            SELECT @V_Client_Prod_Job_Num_Id
         END
 
 		IF OBJECT_ID('tempdb..#bea2keys') IS NOT NULL
@@ -121,7 +137,7 @@ AS
          Batch_id BIGINT,
          timecard_header_id BIGINT)
 
-	  IF (@P_Is_Gtn_Process=0)
+	  IF (@V_Is_Gtn_Process=0)
 	  BEGIN
       --  Grab all the keys
 	  INSERT INTO       #bea2keys
@@ -147,33 +163,33 @@ AS
       INNER JOIN Capspay.Eo_Eor_Employee_Master emp_m ON emp_m.eor_employee_master_id = emp.eor_employee_master_id
                                                          AND emp_m.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Prod_Job_Num cliProd ON tch.client_prod_job_num_id = cliProd.client_prod_job_num_id
-      WHERE      cl.eor_id = @P_Eor_Id
-                 AND (@P_Batch_Id_From IS NULL
-                       OR (pb.batch_id >= @P_Batch_Id_From
-                           AND pb.batch_id <= @P_Batch_Id_To))
-                 AND (@P_Ssn_From IS NULL
-                       OR (emp_m.ssn >= @P_Ssn_From
-                           AND emp_m.ssn <= @P_Ssn_To))
-                 AND (@P_Client_Id IS NULL
+      WHERE      cl.eor_id = @V_Eor_Id
+                 AND (@V_Batch_Id_From IS NULL
+                       OR (pb.batch_id >= @V_Batch_Id_From
+                           AND pb.batch_id <= @V_Batch_Id_To))
+                 AND (@V_Ssn_From IS NULL
+                       OR (emp_m.ssn >= @V_Ssn_From
+                           AND emp_m.ssn <= @V_Ssn_To))
+                 AND (@V_Client_Id IS NULL
                        OR (Cl.client_id IN (SELECT *
                                             FROM   #tmp_client_id)))
-                 AND (@P_Project_Id IS NULL
+                 AND (@V_Project_Id IS NULL
                        OR (Proj.project_id IN (SELECT *
                                                FROM   #tmp_project_id)))
-                 AND (@P_Client_Prod_Job_Num_Id IS NULL
+                 AND (@V_Client_Prod_Job_Num_Id IS NULL
                        OR (cliProd.prod_job_num IN (SELECT *
                                                     FROM   #tmp_client_prod_job_num_id)))
-                 AND (@P_Invoice_Num_From IS NULL
-                       OR (inv.invoice_num >= isnull(@P_Invoice_Num_From, inv.invoice_num)
-                           AND inv.invoice_num <= isnull(@P_Invoice_Num_To, inv.invoice_num)))
-                 AND (@P_Invoice_Group_Id_From IS NULL
-                       OR (ig.invoice_group_id >= isnull(@P_Invoice_Group_Id_From, ig.invoice_group_id)
-                           AND ig.invoice_group_id <= isnull(@P_Invoice_Group_Id_To, ig.invoice_group_id)))
-                 AND (@P_Invoice_Date_From IS NULL
-                       OR (ig.pay_date >= isnull(@P_Invoice_Date_From, ig.pay_date)
-                           AND ig.pay_date <= isnull(@P_Invoice_Date_To, ig.pay_date)))
+                 AND (@V_Invoice_Num_From IS NULL
+                       OR (inv.invoice_num >= isnull(@V_Invoice_Num_From, inv.invoice_num)
+                           AND inv.invoice_num <= isnull(@V_Invoice_Num_To, inv.invoice_num)))
+                 AND (@V_Invoice_Group_Id_From IS NULL
+                       OR (ig.invoice_group_id >= isnull(@V_Invoice_Group_Id_From, ig.invoice_group_id)
+                           AND ig.invoice_group_id <= isnull(@V_Invoice_Group_Id_To, ig.invoice_group_id)))
+                 AND (@V_Invoice_Date_From IS NULL
+                       OR (ig.pay_date >= isnull(@V_Invoice_Date_From, ig.pay_date)
+                           AND ig.pay_date <= isnull(@V_Invoice_Date_To, ig.pay_date)))
                  AND pb.is_deleted = 0
-				 AND @P_Is_Gtn_Process=0
+				 AND @V_Is_Gtn_Process=0
 		END
 		ELSE
 		BEGIN
@@ -189,11 +205,11 @@ AS
 		  INNER JOIN Capspay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
 		  INNER JOIN Capspay.Tc_Timecard_Header tch ON tch.batch_id = pb.batch_id
 													   AND tch.is_deleted = 0
-		  WHERE      ig.eor_id = @P_Eor_Id
+		  WHERE      ig.eor_id = @V_Eor_Id
 					 AND ig.is_deleted = 0
-					 AND ig.invoice_group_id >= @P_Invoice_Group_Id_From
-					 AND ig.invoice_group_id <= @P_Invoice_Group_Id_To
-					 AND @P_Is_Gtn_Process=1
+					 AND ig.invoice_group_id >= @V_Invoice_Group_Id_From
+					 AND ig.invoice_group_id <= @V_Invoice_Group_Id_To
+					 AND @V_Is_Gtn_Process=1
 		END
 
       --  corresponding transactions (Pay, Ded and Garn)
