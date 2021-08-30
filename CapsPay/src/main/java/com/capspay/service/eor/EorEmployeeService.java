@@ -121,4 +121,6 @@ public interface EorEmployeeService {
 
 	String validateEorEmployeeDeductions(EorEmployeeDeductionDto eorEmployeeDeductionDto) throws Exception;
 
+	String validateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto);
+
 	}

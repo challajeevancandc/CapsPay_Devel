@@ -2297,7 +2297,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	        }else {
 				if(eorEmployeeDirectDepositDto.getSplitBy().equals("P") && (isValidNumber(eorEmployeeDirectDepositDto.getPercentAmount(), false)
 						|| eorEmployeeDirectDepositDto.getPercentAmount()==0)) {
-					errorMessage += errorMessage.length() > 0 ? " | Percentage Amount greater than 0":"Percentage Amount greater than 0";
+					errorMessage += errorMessage.length() > 0 ? " | Percentage Amount should be greater than 0":"Percentage Amount bhould be greater than 0";
 				}
 			}
 	         
@@ -2350,6 +2350,35 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	        	throw new Exception(errorMessage);
 	        }
 	    
+		return null;
+	}
+	
+	@Override
+	public String validateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) {
+		String errorMsg="";
+		if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getState())) {
+			errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - state is a required field" : "Minor Trust Fund Error - state is a required field";
+		}
+		
+		if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName())) {
+			
+			if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
+					&& !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
+				if(eorEmployeeMinorTrustFundDto.getZip().trim().length()<5) {
+					errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - Zip code should be at least of 5 digits" : "Minor Trust Fund Error - Zip code should be at least of 5 digits";
+				}
+				if(!Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
+						|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
+					errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - zip is not valid" : "Minor Trust Fund Error - zip is not valid";
+				} 
+			}else if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
+					|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
+				errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code" : "Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code";
+			}
+		}
+		
+		
+		
 		return null;
 	}
 
