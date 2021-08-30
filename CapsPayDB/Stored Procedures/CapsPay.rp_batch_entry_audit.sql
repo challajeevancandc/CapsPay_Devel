@@ -645,10 +645,12 @@ AS
 		IF OBJECT_ID('tempdb..#fedemployeelist') IS NOT NULL
 		DROP TABLE #fedemployeelist;
 
-		SELECT DISTINCT eor_employee_id,as_of_date, CONVERT(BIGINT,NULL) AS Eor_Employee_W4_Fed_Id
+		SELECT DISTINCT #beakeys.eor_employee_id,#beakeys.as_of_date, fed.Eor_Employee_W4_Fed_Id,fed.Effective_Date,fed.is_latest,fed.is_current_w4_federal
 			INTO #fedemployeelist
-		FROM #beakeys;
+		FROM #beakeys
+		INNER JOIN CapsPay.eo_eor_employee_w4_fed fed ON #beakeys.eor_employee_id = fed.eor_employee_id and fed.is_deleted=0
 
+		create index ix_#fedemployeelist on #fedemployeelist(eor_employee_id) include(as_of_date,Eor_Employee_W4_Fed_Id,Effective_Date,is_latest,is_current_w4_federal);
 		IF OBJECT_ID('tempdb..#emp_fed_id') IS NOT NULL
 		DROP TABLE #emp_fed_id
 
@@ -657,8 +659,74 @@ AS
 		 Eor_Employee_Id BIGINT,
 		 Effective_DATE DATE);
 
-		INSERT INTO #emp_fed_id(Eor_Employee_W4_Fed_Id,Eor_Employee_Id, Effective_DATE)
-		EXEC CapsPay.usp_eor_employee_w4_fed_details NULL,NULL,NULL,NULL;
+			;WITH eor_employee_w4_fed
+                     AS (SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM #fedemployeelist fed
+						 JOIN (
+						 SELECT     
+                                              iemp_w4_fed.eor_employee_id,
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
+                         FROM       #fedemployeelist iemp_w4_fed
+                         WHERE      CAST(iemp_w4_fed.effective_date AS DATE) <= iemp_w4_fed.as_of_date
+                                    AND YEAR(iemp_w4_fed.as_of_date) <= 2020
+                                    AND NOT EXISTS (SELECT 1
+                                                    FROM   #fedemployeelist ifed
+                                                    WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
+                                                           AND ifed.is_current_w4_federal = 1)
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
+						   WHERE fed.Is_Current_W4_Federal=0
+                         UNION all
+                         SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM #fedemployeelist fed
+						 JOIN (
+						 SELECT     
+                                              iemp_w4_fed.eor_employee_id,
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
+                         FROM       #fedemployeelist iemp_w4_fed
+                         WHERE      CAST(iemp_w4_fed.effective_date AS DATE) <= iemp_w4_fed.as_of_date
+                                    AND YEAR(iemp_w4_fed.as_of_date) < 2020
+                                    AND iemp_w4_fed.is_current_w4_federal = 0
+                                    AND iemp_w4_fed.is_latest = 1
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
+						   WHERE fed.Is_Current_W4_Federal=0
+                         UNION all
+                         SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM #fedemployeelist fed
+						 JOIN (
+						 SELECT     
+                                              iemp_w4_fed.eor_employee_id,
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
+                         FROM       #fedemployeelist iemp_w4_fed
+                         WHERE      CAST(iemp_w4_fed.effective_date AS DATE) <= iemp_w4_fed.as_of_date
+                                    AND YEAR(iemp_w4_fed.as_of_date) >= 2020
+                                    AND iemp_w4_fed.is_current_w4_federal = 1
+                                    AND iemp_w4_fed.is_latest = 1
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
+						   WHERE fed.Is_Current_W4_Federal=1
+                         UNION all
+                         SELECT fed.Eor_Employee_W4_Fed_Id,fed.Eor_Employee_Id,fed.Effective_Date
+					     FROM #fedemployeelist fed
+						 JOIN (
+						 SELECT     
+                                              iemp_w4_fed.eor_employee_id,
+                                              MAX(iemp_w4_fed.effective_date) AS effective_date
+                         FROM       #fedemployeelist iemp_w4_fed
+                         WHERE      CAST(iemp_w4_fed.effective_date AS DATE) <= iemp_w4_fed.as_of_date
+                                    AND YEAR(iemp_w4_fed.as_of_date) >= 2020
+                                    AND NOT EXISTS (SELECT 1
+                                                    FROM   #fedemployeelist ifed
+                                                    WHERE  ifed.eor_employee_id = iemp_w4_fed.eor_employee_id
+                                                           AND ifed.is_current_w4_federal = 1)
+                         GROUP BY
+                           iemp_w4_fed.eor_employee_id) AS maxeff ON maxeff.Eor_Employee_Id = fed.Eor_Employee_Id AND maxeff.Effective_Date = fed.Effective_Date
+						   WHERE fed.Is_Current_W4_Federal=0
+						   )
+                Insert Into #emp_fed_id
+				SELECT distinct *
+                FROM   eor_employee_w4_fed;
 
       SELECT gl.*,
              dense_rank()
