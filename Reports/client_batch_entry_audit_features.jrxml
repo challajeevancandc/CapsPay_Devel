@@ -4,7 +4,7 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="2.0"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="0"/>
+	<property name="ireport.y" value="192"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -87,7 +87,9 @@
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pIsGtnProcess" class="java.lang.Boolean"/>
+	<parameter name="pIsGtnProcess" class="java.lang.Boolean">
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
 	<parameter name="pReportId" class="java.lang.Integer"/>
 	<queryString>
 		<![CDATA[EXEC CapsPay.rp_batch_entry_audit
@@ -727,9 +729,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="pProject_from">
 						<subreportParameterExpression><![CDATA[($P{pAggregateBy}.equals("Project") ? $F{project_id} : $P{pProject_from})]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pIsGtnProcess">
-						<subreportParameterExpression><![CDATA[$P{pIsGtnProcess}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[(
     $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Invoice") ?
@@ -746,6 +745,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pIsGTNProcess">
+						<subreportParameterExpression><![CDATA[$P{pIsGtnProcess}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pInvoiceDate_to">
 						<subreportParameterExpression><![CDATA[$P{pInvoiceDate_to}]]></subreportParameterExpression>

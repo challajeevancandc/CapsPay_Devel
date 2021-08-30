@@ -745,9 +745,6 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					<subreportParameter name="pProject_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("Project") ? $F{project_id} : $P{pProject_from}]]></subreportParameterExpression>
 					</subreportParameter>
-					<subreportParameter name="pIsGtnProcess">
-						<subreportParameterExpression><![CDATA[$P{pIsGtnProcess}]]></subreportParameterExpression>
-					</subreportParameter>
 					<subreportParameter name="pInvoice_to">
 						<subreportParameterExpression><![CDATA[(
     $P{pAggregateBy} == null || $P{pAggregateBy}.equals("Invoice") ?
@@ -761,6 +758,9 @@ $F{Addr_City} + " " + $F{Addr_State} + " " + $F{Addr_Zip} + "<br>" +
 					</subreportParameter>
 					<subreportParameter name="pCPJob_from">
 						<subreportParameterExpression><![CDATA[$P{pAggregateBy}.equals("CPJN") ? $F{prod_job_num} : $P{pCPJob_from}]]></subreportParameterExpression>
+					</subreportParameter>
+					<subreportParameter name="pIsGTNProcess">
+						<subreportParameterExpression><![CDATA[$P{pIsGtnProcess}]]></subreportParameterExpression>
 					</subreportParameter>
 					<subreportParameter name="pSSN_to">
 						<subreportParameterExpression><![CDATA[$P{pSSN_to}]]></subreportParameterExpression>
