@@ -99,13 +99,13 @@ AS
       IF OBJECT_ID('tempdb..#tmp_client_prod_job_num_id') IS NOT NULL
         DROP TABLE #tmp_client_prod_job_num_id
 
-      -- IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
-        -- DROP TABLE #tmp_gross_lines
+      IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
+        DROP TABLE #tmp_gross_lines
 
-      -- SELECT *
-      -- INTO   #tmp_gross_lines
-      -- FROM   Capspay.Vw_Gross_Lines
-      -- WHERE  1 = 2
+      SELECT *
+      INTO   #tmp_gross_lines
+      FROM   Capspay.Vw_Gross_Lines
+      WHERE  1 = 2
 
       CREATE TABLE #tmp_client_id
         (
