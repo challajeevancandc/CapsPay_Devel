@@ -35,6 +35,7 @@ or df.disk_format like '%SHWBIZ%'
 )
 
 */
+-- Deployment script:  copy parameters and options used in the Telemax3 format
 
 UPDATE c
 SET External_Client_ID = 
