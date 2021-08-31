@@ -1110,4 +1110,11 @@
 		       AND emp.Status IN ('A','D')
 		       AND empm.SSN = #{ssn}
     </select>
+    
+    <select id="getBirthDate" parameterType="java.lang.Integer" resultType="java.lang.String">
+    	SELECT Birth_Date FROM CapsPay.Eo_Eor_Employee ee WITH (NOLOCK)
+        JOIN   CapsPay.Eo_Eor_Employee_Master em WITH (NOLOCK) 
+ 	    ON em.Eor_Employee_Master_Id = ee.Eor_Employee_Master_Id AND em.Is_Deleted = 0
+ 	    WHERE ee.Eor_Employee_Id=#{eorEmployeeId}
+    </select>
 </mapper>

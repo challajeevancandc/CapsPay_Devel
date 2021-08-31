@@ -349,6 +349,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
     
     @Override
+    public String getBirthDate(Integer eorEmployeeId) {
+    	logger.info("EorEmployeeDaoImpl -> getMinorTrustComboList");
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.getBirthDate", eorEmployeeId);
+    }
+    
+    @Override
 	public String checkMinorTrustFundBankAccountExistOrNot(Integer eorEmployeeMinorTrustFundId, String bankAccount, String sscnNumber) {
 		logger.info("EorEmployeeDaoImpl -> checkMinorTrustFundBankAccountExistOrNot");
 		if (eorEmployeeMinorTrustFundId == null ||  eorEmployeeMinorTrustFundId <= 0) {
