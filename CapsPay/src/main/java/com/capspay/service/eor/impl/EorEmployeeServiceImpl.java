@@ -2284,8 +2284,6 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	public String validateEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
-		String lastName = eorEmployeeDirectDepositDto.getLastName();
-		Integer eorEmployeeId = eorEmployeeDirectDepositDto.getEorEmployeeId();
 		String errorMessage = "";
 		int sum=0;
 		char[] bankRoute;
@@ -2294,11 +2292,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	        if(StringUtils.isBlank(eorEmployeeDirectDepositDto.getBankName())) {
 	        	errorMessage = "'Bank Name' is a required field";
 	        }
-	        if((eorEmployeeDirectDepositDto.getBankAccount()) == null) {
+	        if(StringUtils.isBlank(eorEmployeeDirectDepositDto.getBankAccount())) {
 	        	errorMessage += errorMessage.length() > 0 ? " | 'Bank Account' is a required field" : " 'Bank Account' is a required field";
 	        }
 	        
-	        if((eorEmployeeDirectDepositDto.getBankRoute()) == null) {
+	        if(StringUtils.isBlank(eorEmployeeDirectDepositDto.getBankRoute())) {
 	        	errorMessage += errorMessage.length() > 0 ? " | 'Bank Route' is a required field" : " 'Bank Route' is a required field" ;
 	        }else {
 	        	if(Pattern.matches("4|5|9", eorEmployeeDirectDepositDto.getBankRoute().substring(0, 1))) {
@@ -2315,21 +2313,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	        		errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number":"Invalid bank routing number";
 	        	}
 	        }
-	        
-	        if((eorEmployeeDirectDepositDto.getLastName()) == null) {
-	        	errorMessage += errorMessage.length() > 0 ? " | 'Last Name' is a required field" : " 'Last Name' is a required field";
-	        }else {
-	        	Integer nameValidator = eorEmployeeDao.validateLastName(lastName, eorEmployeeId);
-	        	if(nameValidator==null || nameValidator!=1) {
-		        	errorMessage += errorMessage.length() > 0 ? " | 'Last Name' entered does not match with 'Employee data'" : "'Last Name' entered does not match with 'Employee data'";
-	        	}
-			}
 	        if(StringUtils.isBlank(eorEmployeeDirectDepositDto.getSplitBy())) {
 	        	errorMessage += errorMessage.length() > 0 ? " | splitBy is a required field": "splitBy is a required field";
 	        }else {
-				if(eorEmployeeDirectDepositDto.getSplitBy().equals("P") && (isValidNumber(eorEmployeeDirectDepositDto.getPercentAmount(), false)
+				if(eorEmployeeDirectDepositDto.getSplitBy().equals("P") && (!(isValidNumber(eorEmployeeDirectDepositDto.getPercentAmount(), false))
 						|| eorEmployeeDirectDepositDto.getPercentAmount()==0)) {
-					errorMessage += errorMessage.length() > 0 ? " | Percentage Amount should be greater than 0":"Percentage Amount bhould be greater than 0";
+					errorMessage += errorMessage.length() > 0 ? " | Percentage Amount should be greater than 0":"Percentage Amount should be greater than 0";
 				}
 			}
 	         
