@@ -2039,10 +2039,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}else {
 			if (!Pattern.matches("C|G|A|N", eorEmployeeDataDto.getCitizenStatus())) {
 				errorMsg += errorMsg.length()>0 ? " | 'Invalid 'citizenStatus'" : "Invalid 'citizenStatus'" ;
-			}else if ((eorEmployeeDataDto.getCitizenStatus() == "C" || eorEmployeeDataDto.getCitizenStatus() == "G") 
-						&& eorEmployeeDataDto.getEmployeeType() == "W2" && eorEmployeeDataDto.getEmployeeType() == "CORP") {
+			}else if ((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
+						&& eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp" : "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp";
-			}else if(eorEmployeeDataDto.getCitizenStatus()=="A" && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+			}else if(eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
 				errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA...'" : "The only valid Employee Types for a Non-Res Alien start with 'NRA...'";
 			}
 		}
@@ -2051,8 +2051,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			errorMsg += errorMsg.length()>0 ? " | 'employeeStatus' is a required field" : "'employeeStatus' is a required field" ;
 		}else if (!Pattern.matches("A|N|I|T|D", eorEmployeeDataDto.getEmployeeStatus().trim())) { 
 			errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus' " : "Invalid 'employeeStatus'" ;
-		}else if(Pattern.matches("T", eorEmployeeDataDto.getEmployeeStatus().trim())){
-			errorMsg += errorMsg.length()>0 ? " You must have a valid Term Date if Employee Status is 'Terminated'" : " You must have a valid Term Date if Employee Status is 'Terminated'" ;
+		}else if(Pattern.matches("T", eorEmployeeDataDto.getEmployeeStatus().trim())){ //termdate
+			errorMsg += errorMsg.length()>0 ? " | You must have a valid Term Date if Employee Status is 'Terminated'" : " You must have a valid Term Date if Employee Status is 'Terminated'" ;
 		}
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType())) {
@@ -2063,17 +2063,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					.collect(Collectors.toList()).size() == 0 ) {
 				errorMsg += errorMsg.length()>0 ? " | Invalid 'employeeStatus'" : "Invalid 'employeeStatus'" ;
 			}else {
-				if (eorEmployeeDataDto.getEmployeeType().equals("W2") && eorEmployeeDataDto.getSsn().startsWith("9")){
+				if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getSsn().startsWith("9")){
 					errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
 				}else if (!eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && !StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 					errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
-				}else if((eorEmployeeDataDto.getCitizenStatus().equals("C") || eorEmployeeDataDto.getCitizenStatus().equals("G")) && !(eorEmployeeDataDto.getEmployeeType().equals("W2") || eorEmployeeDataDto.getEmployeeType().equals("CORP"))){
+				}else if((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
+						&& !(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") || eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP"))){
 					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp'" : "The only valid Employee Types for a Citizen or Green Card are 'W2' or 'Corp'";
 				}
-				else if (eorEmployeeDataDto.getCitizenStatus().equals("N") && !(eorEmployeeDataDto.getEmployeeType().equals("CORP") || eorEmployeeDataDto.getEmployeeType().equals("FOR"))) {
+				else if (eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("N") && !(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") 
+						|| eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("FOR"))) {
 					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'" : "The only valid Employee Types for a Non-Citizen is 'Corp' or 'Foreigner'";
 				}
-				else if (eorEmployeeDataDto.getCitizenStatus().equals("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
+				else if (eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("A") && !eorEmployeeDataDto.getEmployeeType().startsWith("NRA")) {
 					errorMsg += errorMsg.length()>0 ? " | The only valid Employee Types for a Non-Res Alien start with 'NRA..." : "The only valid Employee Types for a Non-Res Alien start with 'NRA...";
 				}
 			}
@@ -2108,7 +2110,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(eorEmployeeDataDto.getpZip().length()<5 || !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip())){
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
 			}
-			if(!StringUtils.isBlank(eorEmployeeDataDto.getpCountry()) && (eorEmployeeDataDto.getpCountry()=="US" || eorEmployeeDataDto.getpCountry()=="USA")
+			if(!StringUtils.isBlank(eorEmployeeDataDto.getpCountry()) 
+					&& (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US") || eorEmployeeDataDto.getpCountry().equalsIgnoreCase("USA"))
 					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
 				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
 			}
@@ -2129,7 +2132,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		//Validation for corp
-		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType() == "CORP") {
+		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 			
 			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
 				if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
@@ -2145,7 +2148,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				
 				if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry()) 
-						&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "US" ) {
+						&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("US") ) {
 					
 					if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())
 							|| eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length()<5
@@ -2154,7 +2157,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Cororation Zip code should be at least of 5 digits";
 					}
 					
-					if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry() == "CA" 
+					if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("CA") 
 							&& StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getState())) {
 						errorMsg += errorMsg.length()>0 ? " | Corporate state must not be blank" : "Corporate state must not be blank";
 					}
@@ -2199,9 +2202,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		// employee current w4 fed validations
-		 int birthYear = Integer.parseInt(eorEmployeeDataDto.getBirthDate().trim().substring(0,4));
+		int age=0;
+		if(!StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())){
+			int birthYear = Integer.parseInt(eorEmployeeDataDto.getBirthDate().trim().substring(0,4));
 			int nowYear = LocalDate.now().getYear();
-			int age = nowYear - birthYear;
+			age = nowYear - birthYear;
+		}
+			
 			
 			if(age<=12 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
 				if(!(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT Exempt (8233 on file)") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT & SSEC/Medi Exempt (8233 & Totalization Agreement on file)")
@@ -2250,6 +2257,31 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			status = bigDec!=null ? true : false;
 		}
 		return status;
+	}
+	
+	boolean isValidBankRoute(String bankRoute) {
+		int sum=0;
+		int bankRouting2Digit;
+		char[] bankRouteArr=bankRoute.toCharArray();
+		boolean status=false;
+		
+		if(Pattern.matches("4|5|9", bankRoute.substring(0, 1))) {
+    		status = false;
+    	}
+		
+		sum = 3*(Integer.parseInt(bankRouteArr[0]+"")+Integer.parseInt(bankRouteArr[3]+"")+Integer.parseInt(bankRouteArr[6]+""))+
+				7*(Integer.parseInt(bankRouteArr[1]+"")+Integer.parseInt(bankRouteArr[4]+"")+Integer.parseInt(bankRouteArr[7]+""))+
+				Integer.parseInt(bankRouteArr[2]+"")+Integer.parseInt(bankRouteArr[5]+"")+Integer.parseInt(bankRouteArr[8]+"");
+		
+    	bankRouting2Digit = Integer.parseInt(bankRoute.substring(0, 2));
+    	if(sum%10 != 0 || !((bankRouting2Digit >= 0 && bankRouting2Digit <= 12) || (bankRouting2Digit >= 21 && bankRouting2Digit <= 32) 
+    			|| (bankRouting2Digit >= 61 && bankRouting2Digit <= 72) || bankRouting2Digit == 80)) {
+    		status=false;
+    	}else {
+    		status=true;
+    	}
+    	sum=0;
+    	return status;
 	}
 	
 	public String validateEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto) throws Exception {
@@ -2347,6 +2379,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(StringUtils.isBlank(eorEmployeeDeductionDto.getCalculateBy())) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Calculate By cannot be blank." : " | 'Deduction Error', Calculate By cannot be blank.";
 			}
+			if(!isValidNumber(eorEmployeeDeductionDto.getUpdateUser(), true)) {
+				errorMessage += errorMessage.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
+			}
 			if(errorMessage.length()>0) {
 	        	throw new Exception(errorMessage);
 	        }
@@ -2355,30 +2390,98 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 	
 	@Override
-	public String validateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) {
+	public String validateEorEmployeeMinorTrustFund(EorEmployeeMinorTrustFundDto eorEmployeeMinorTrustFundDto) throws Exception {
 		String errorMsg="";
+		String birthDate="";
+		String []birthDateArr;
+		int birthYr=0, expYr=0;
+		String expDate="";
+		boolean isStateDup=false;
+		
 		if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getState())) {
 			errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - state is a required field" : "Minor Trust Fund Error - state is a required field";
-		}
-		
-		if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName())) {
+		}else {
+			List<MinorTrustFundComboDto> minorTrustInfoLst = getMinorTrustComboList();
 			
-			if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
-					&& !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
-				if(eorEmployeeMinorTrustFundDto.getZip().trim().length()<5) {
-					errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - Zip code should be at least of 5 digits" : "Minor Trust Fund Error - Zip code should be at least of 5 digits";
+			for(MinorTrustFundComboDto minortrustDto : minorTrustInfoLst) {
+				if(eorEmployeeMinorTrustFundDto.getState().toUpperCase().equals(minortrustDto.getState())) {
+					
+					errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - "+eorEmployeeMinorTrustFundDto.getState()+" already exists, dulicate state value is not allwoed" : 
+						"Minor Trust Fund Error - "+eorEmployeeMinorTrustFundDto.getState()+" already exists, dulicate state value is not allwoed";
+					isStateDup = true;
 				}
-				if(!Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
-						|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
-					errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - zip is not valid" : "Minor Trust Fund Error - zip is not valid";
-				} 
-			}else if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
-					|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
-				errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code" : "Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code";
+			}
+			if(!isStateDup) {
+				List<MinorTrustFundComboDto> selectedStateDetails = minorTrustInfoLst.stream()
+						.filter(e -> e.getState().equalsIgnoreCase(eorEmployeeMinorTrustFundDto.getState()))
+						.collect(Collectors.toList());
+				MinorTrustFundComboDto minortrustFundDto = selectedStateDetails.get(0);
+				
+				if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getExpiryDate())){
+					birthDate=this.eorEmployeeDao.getBirthDate(eorEmployeeMinorTrustFundDto.getEorEmployeeId());
+					birthDateArr = birthDate.split("-");
+					birthYr = Integer.parseInt(birthDateArr[0]);
+					expYr = birthYr+minortrustFundDto.getCutOffAge();
+					eorEmployeeMinorTrustFundDto.setExpiryDate(expYr+"-"+birthDateArr[1]+"-"+birthDateArr[2]);
+					}
+				if(isValidBigDecimal(eorEmployeeMinorTrustFundDto.getMinimumContract(), false)){
+					eorEmployeeMinorTrustFundDto.setMinimumContract(minortrustFundDto.getMinimumContractAmount());
+				}
+				if(isValidBigDecimal(eorEmployeeMinorTrustFundDto.getWithholdPercent(), false)){
+					eorEmployeeMinorTrustFundDto.setWithholdPercent(minortrustFundDto.getPercentage());
+				}
+				
+			}
+			
+			if(isValidNumber(eorEmployeeMinorTrustFundDto.getIsActive(), false)) {
+				eorEmployeeMinorTrustFundDto.setIsActive(1);
+			}
+			
+			if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName())) {
+				
+				if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
+						&& !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
+					if(eorEmployeeMinorTrustFundDto.getZip().trim().length()<5) {
+						errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Zip code should be at least of 5 digits" : "Minor Trust Fund Error - Zip code should be at least of 5 digits";
+					}
+					if(!Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
+							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
+						errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - zip is not valid" : "Minor Trust Fund Error - zip is not valid";
+					} 
+				}else if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
+						|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())
+						|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute())
+						){
+					errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code" : "Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code";
+				}
+				if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute())) {
+					errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Name, Route and Account number" : "'Minor Trust Fund Error' - Please enter Bank Name, Route and Account number";
+				}
+				if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute())) {
+					if(!isValidBankRoute(eorEmployeeMinorTrustFundDto.getBankRoute().trim())) {
+						errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Alert', Invalid bank routing number" : "'Minor Trust Fund Alert', Invalid bank routing number";
+		        	}
+				}
+			}
+			
+			if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod())){
+				errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Preferred payment method is a required field" : "Minor Trust Fund Error - Preferred payment method is a required field";
+			}else {
+				if(!eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod().equalsIgnoreCase("Check")
+						&& !eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod().equalsIgnoreCase("EFT")) {
+					errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Invalid 'Payment Method' value" : "Minor Trust Fund Error - Invalid 'Payment Method' value";
+				}
+			}
+			if(!isValidNumber(eorEmployeeMinorTrustFundDto.getUpdateUser(), true)) {
+				errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 			}
 		}
 		
 		
+		
+		if(errorMsg.length()>0) {
+			throw new Exception(errorMsg);
+		}
 		
 		return null;
 	}
