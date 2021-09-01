@@ -203,4 +203,6 @@ public interface EorEmployeeDao {
 	String getBirthDate(Integer eorEmployeeId);
     
 	Integer getValidZeroNet(Integer eorEmployeeDeductionId, Integer eorEmployeeId);
+
+	Integer getIs401KDeduction(Integer deductionTypeId);
 	}

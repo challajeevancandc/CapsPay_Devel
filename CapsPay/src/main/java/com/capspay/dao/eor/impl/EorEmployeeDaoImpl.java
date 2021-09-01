@@ -786,4 +786,9 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		return sessionTemplate.selectOne("eorEmployeeSqlMap.getValidZeroNet",params);
 	}
+
+	@Override
+	public Integer getIs401KDeduction(Integer deductionTypeId) {
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.getIs401KDeduction",deductionTypeId);
+	}
 }

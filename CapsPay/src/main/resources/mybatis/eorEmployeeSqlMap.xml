@@ -1120,4 +1120,9 @@
      <select id="getValidZeroNet" parameterType="java.util.Map" resultType="java.lang.Integer">
     	Select count(*) FROM CapsPay.Eo_Eor_Employee_Deduction with (NOLOCK) where Eor_Employee_Deduction_Id = 81228 and Eor_Employee_Id = 1818700  and Is_Deleted = 0
     </select>
+    <select id="getIs401KDeduction" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+    Select ISNULL(is_401k_deduction,0) as is401kDeduction
+    From capspay.pr_deduction_type
+    Where deduction_type_id = #{deductionTypeId} and is_deleted=0
+    </select>
 </mapper>
