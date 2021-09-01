@@ -151,7 +151,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-			//eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
+			eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 			
 			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!= null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() != null) {
 				EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
@@ -207,7 +207,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 			String errorMessage = null;
-			//this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
+			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			errorMessage =  "Deduction Information Updated Successfully!";
@@ -223,15 +223,20 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 			String errorMessage = null;
-			 
+				if(eorEmployeeDirectDepositDto.isEmpty()|| eorEmployeeDirectDepositDto.size() == 0) {
+					errorMessage="At Least one order of payment must be added to save Direct Deposit ";
+					return errorMessage;
+				} 
+			
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 				//this.eorEmployeeService.validateEorEmployeeDirectDepositData(ddSortDto);
 				String sscn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), ddSortDto.getSsn());
 				if (!StringUtils.isEmpty(sscn)) {
-					errorMessage="Bank Account is already used with another SSN "+ sscn ;
+					errorMessage="Bank Account is already used with another SSN"+sscn.replace(sscn.substring(0, 5), "XXX-XX-");
 					return errorMessage;
 				}
 			}
+			
 			
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 									
@@ -271,11 +276,13 @@ public class FmsController extends ErrorHandlingController {
 			            Map.Entry<Integer, List<Integer>> entry = itr.next();
 						List<Integer> eorEmployeePaymentIds = entry.getValue();
 						Integer totalPercent = 0;
-						String splitBy = null;
-						BigDecimal limitBalance = new BigDecimal(0.00);
+						String splitBy = sortEorEmployeeDirectDepositList.get(0).getSplitBy();
 						for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
 							EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
 							BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
+							if(!(splitBy.equalsIgnoreCase(eorEmployeeDirectDeposit.getSplitBy()))) {
+								throw new Exception("Only one method can be used to divide payments. Please select all Flat or all Percentage splits");
+							}
 							if (sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDeposit.getSplitBy().equals("P") && eorEmployeeDirectDeposit.getPercentAmount() == 0) {
 								eorEmployeeDirectDeposit.setPercentAmount(100);
 							}
@@ -305,9 +312,12 @@ public class FmsController extends ErrorHandlingController {
 						if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
 							throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
 						}
-						limitBalance = limitBalance.add(eorEmployeeDirectDepositDto.get(0).getLimitAmount());
-						if(limitBalance.compareTo(BigDecimal.ZERO) != 0 && splitBy.equals("F")) {
-							throw new Exception("Payment Error, The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.");
+						if(splitBy.equals("F")) {
+							if ((sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDepositDto.get(0).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
+									||(sortEorEmployeeDirectDepositList.size() == 2 && eorEmployeeDirectDepositDto.get(1).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
+									||(sortEorEmployeeDirectDepositList.size() == 3 && eorEmployeeDirectDepositDto.get(2).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)) {
+								throw new Exception("Payment Error, The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.");
+							}
 						}
 					}
 					
