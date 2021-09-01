@@ -1003,6 +1003,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			EorEmployeeDeduction eorEmployeeDeduction = new EorEmployeeDeduction();
 			// check for Concurrency Control
+			if(eorEmployeeDeductionDto.getUpdateCount() == null && !skipConcurrencyCheck) {
+			     throw new Exception("Update count should not be null");
+				
+			}
 			if (eorEmployeeDeductionDto.getEorEmployeeDeductionId() != null && eorEmployeeDeductionDto.getEorEmployeeDeductionId() > 0) {
 				eorEmployeeDeduction = getEntityById(EorEmployeeDeduction.class, eorEmployeeDeductionDto.getEorEmployeeDeductionId());
 				if (!skipConcurrencyCheck) {
@@ -1670,7 +1674,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
 					throw new Exception("Zip Code must not be blank");
 				}
-				if (eorEmployeeDataDto.getpZip().length() < 5 && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+				if (eorEmployeeDataDto.getpZip().length() < 6 && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
 					throw new Exception("Zip code should be at least of 5 digits");
 				}
 				boolean isGeoCodeSuccess = true;
@@ -2109,8 +2113,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		//2  
-		}else{
-			if(eorEmployeeDataDto.getpZip().length()<6 
+		}else if(eorEmployeeDataDto.getpZip().length() < 6 
 					|| (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip().split("-")[0]) :
 						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip()))){
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
@@ -2122,7 +2125,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					//&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip()) || !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getpZip()))) {
 				errorMsg += errorMsg.length()>0 ? " | Zip is not valid for "+eorEmployeeDataDto.getpCountry() : "Zip is not valid for "+eorEmployeeDataDto.getpCountry();
 			}
-		}
+		
 		
 		if(StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'eorHireDate' is a required field" : "'eorHireDate' is a required field" ;		  
@@ -2158,9 +2161,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("US") ) {
 					
 					if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())
-							|| eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length()<5
-							|| !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()) 
-							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())){
+							|| (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()) 
+							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()))
+							&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length() < 6){
 						errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Cororation Zip code should be at least of 5 digits";
 					}
 					
@@ -2187,22 +2190,22 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty(), false) 
 				&& eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==0) {
 			if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) 
-					&& (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())
-							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()))
-					&& eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5) {
+					|| (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())
+						|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()))
+					&& eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<6) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
 			}
 			
-			if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone())
-					|| !StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone())){
+			if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress1())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getAddress2())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCity())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getState())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getCountry())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getRelationship())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getHomephone())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getMobilephone())
+					|| StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getDayphone())){
 						
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact Name cannot be blank" : "Emergency contact Name cannot be blank";
 			}
@@ -2383,17 +2386,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(eorEmployeeDeductionDto.getIsRestrictToClient() == 1 && StringUtils.isBlank(eorEmployeeDeductionDto.getClientName())) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Restrict to client is checked and a clients needs to be selected" : "'Deduction Error', Restrict to client is checked and a clients needs to be selected";
 			}
-			if(eorEmployeeDeductionDto.getCalculateBy().equalsIgnoreCase("P") && eorEmployeeDeductionDto.getIsZeroNet() == 1 && eorEmployeeDeductionDto.getCalculateRate().compareTo(new BigDecimal("100.00")) > 1 ) {
+			if(eorEmployeeDeductionDto.getCalculateBy().equalsIgnoreCase("P") && eorEmployeeDeductionDto.getIsZeroNet() == 1 && eorEmployeeDeductionDto.getCalculateRate().compareTo(new BigDecimal("100.00")) != -1 ) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked." : "'Deduction Error', Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked.";
 			}
-		/*	if(eorEmployeeDeductionDto.getUnionLocalId() == 0) {
+			if(isValidNumber(eorEmployeeDeductionDto.getDeductionTypeId(), true) && !isValidNumber(eorEmployeeDeductionDto.getUnionLocalId(), true)) {
+				Integer isDeduction401k = this.eorEmployeeDao.getIs401KDeduction(eorEmployeeDeductionDto.getDeductionTypeId());
+				if(isDeduction401k ==1) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', For 401K a Union is required." :  " | 'Deduction Error', For 401K a Union is required.";
-			} */
-			
+			} 
+			}
 			if(!isValidNumber(eorEmployeeDeductionDto.getUpdateUser(), true)) {
 				errorMessage += errorMessage.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
 			}
-			if(eorEmployeeDeductionDto.getEorEmployeeDeductionId() != null) {
+			if(isValidNumber(eorEmployeeDeductionDto.getEorEmployeeDeductionId(), true)) {
 				   Integer  countDeductions = this.eorEmployeeDao.getValidZeroNet(eorEmployeeDeductionDto.getEorEmployeeDeductionId(), eorEmployeeDeductionDto.getEorEmployeeId());
 				if (countDeductions >= 1 && eorEmployeeDeductionDto.getIsZeroNet() == 1) {
 					errorMessage += errorMessage.length()>0 ? "Deduction Error', Only (1) one 'Zero Net' Deduction is allowed." :  "Deduction Error', Only (1) one 'Zero Net' Deduction is allowed.";
