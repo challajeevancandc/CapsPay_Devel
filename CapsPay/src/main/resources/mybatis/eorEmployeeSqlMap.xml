@@ -1120,9 +1120,49 @@
      <select id="getValidZeroNet" parameterType="java.util.Map" resultType="java.lang.Integer">
     	Select count(*) FROM CapsPay.Eo_Eor_Employee_Deduction with (NOLOCK) where Eor_Employee_Deduction_Id = 81228 and Eor_Employee_Id = 1818700  and Is_Deleted = 0
     </select>
+
     <select id="getIs401KDeduction" parameterType="java.lang.Integer" resultType="java.lang.Integer">
     Select ISNULL(is_401k_deduction,0) as is401kDeduction
     From capspay.pr_deduction_type
     Where deduction_type_id = #{deductionTypeId} and is_deleted=0
+	</select>
+    <select id="getFmsW4StateParamsList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FMSW4StateParamDto">
+		<![CDATA[SELECT    t0.internalparmname AS internalParamName,
+		          t0.listvalues AS listValues,
+		          t0.is_current_state_w4 AS isCurrentStateW4,
+		          COALESCE(t1.eor_employee_w4_state_id, '') AS eorEmployeeW4StateId,
+		          #{state} AS state,
+		          COALESCE(t1.value, t0.defaultvalue) AS paramValue,
+		          #{eorEmployeeId} AS eorEmployeeId,
+		          COALESCE(t1.is_deleted, '') AS deleted,
+		          #{userId}                   As updateUser
+		FROM      capspay.symmetry_taxes_state_parms AS t0
+		LEFT JOIN capspay.eo_eor_employee_w4_state t1 ON t0.stateabbrev = t1.[State]
+		                                         AND t0.internalparmname = t1.Internal_Param_Name
+		                                         AND t0.is_current_state_w4 = t1.is_current_state_w4
+		                                         AND t1.Eor_Employee_Id = #{eorEmployeeId}
+		                                         AND t1.Is_Deleted = 0
+		                                         AND t1.Effective_Date = #{effectiveDate}
+		LEFT JOIN capspay.sys_security_user t3 ON t3.Security_User_Id = t1.Updated_By
+		WHERE     t0.taxactivationdate <= GETDATE()
+		          AND t0.taxterminationdate >= GETDATE()
+		          AND t0.stateabbrev = #{state}
+		ORDER     BY
+		  t0.sortorder;]]>
+  	</select>
+  	 <select id="checkDirectDepositDuplicate" parameterType="java.util.Map" resultType="java.lang.Integer">
+    	SELECT Count(*)
+		FROM   CapsPay.Eo_Eor_Employee_Payment WITH (NOLOCK)
+		WHERE  Eor_Employee_Id = #{eorEmployeeId}
+		       AND Bank_Name = #{bankName}
+		       AND Bank_Route = #{bankRoute}
+		       AND Bank_Acct = #{bankAccount}
+		       AND Is_Deleted = 0 
     </select>
+    <select id="checkDirectDepositrecordsSize" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+   		SELECT Count(*)
+		FROM   CapsPay.Eo_Eor_Employee_Payment WITH (NOLOCK)
+		WHERE  Eor_Employee_Id = #{eorEmployeeId}
+		       AND Is_Deleted = 0 
+	</select>
 </mapper>
