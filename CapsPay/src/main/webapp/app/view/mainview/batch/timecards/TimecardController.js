@@ -3262,10 +3262,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		me.lookupReference('titleInfo').setText(textTitle + "<span class='required-cls'>< / RUNNING</span>");
 		me.lookupReference('bottomToolbar').setDisabled(true);
 
-		Ext.Ajax.setTimeout(360000);
+		Ext.Ajax.setTimeout(600000);
 		Ext.Ajax.request({
 			url : 'gtnController/approveOrPreinvoice',
-			timeout : 360000,
+			timeout : 600000,
 			method : 'GET',
 			params : paramsObject,
 			success : function(response) {
