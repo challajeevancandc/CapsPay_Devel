@@ -2348,7 +2348,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(StringUtils.isBlank(eorEmployeeDeductionDto.getCalculateOn())) {
 				errorMessage += errorMessage.length()>0 ? " | 'Calculate On' is a required field" : " 'Calculate On' is a required field";
 			}
-			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidBigDecimal(eorEmployeeDeductionDto.getNetCheckMinimum(), false) || eorEmployeeDeductionDto.getNetCheckMinimum().compareTo(new BigDecimal("0.00")) !=0) {
+			if(eorEmployeeDeductionDto.getIsZeroNet() == 1 && isValidBigDecimal(eorEmployeeDeductionDto.getNetCheckMinimum(), false) && eorEmployeeDeductionDto.getNetCheckMinimum().compareTo(new BigDecimal("0.00")) !=0) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Net Check Minimum must be 0.00 if Zero Net Check is checked." :"'Deduction Error', Net Check Minimum must be 0.00 if Zero Net Check is checked.";
 			}
 			if(!isValidBigDecimal(eorEmployeeDeductionDto.getCapLifetimeAmount(), false)) {
@@ -2375,8 +2375,31 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(StringUtils.isBlank(eorEmployeeDeductionDto.getCalculateBy())) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Calculate By cannot be blank." : " | 'Deduction Error', Calculate By cannot be blank.";
 			}
+			if(eorEmployeeDeductionDto.getIsActive() == 0) {
+				errorMessage += errorMessage.length()>0 ? "'Deduction Error', An Inactive Reason needs to be selected if Active is not checked!" : "'Deduction Error', An Inactive Reason needs to be selected if Active is not checked!";
+			}
+			if(eorEmployeeDeductionDto.getIsRestrictToClientParent() == 1 && eorEmployeeDeductionDto.getIsBillableDeduction() == 0) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Billable Deduction is required and a  clients needs to be selected" : "'Deduction Error', Billable Deduction is required and a clients needs to be selected";
+			}
+			if(eorEmployeeDeductionDto.getIsRestrictToClient() == 1 && StringUtils.isBlank(eorEmployeeDeductionDto.getClientName())) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Restrict to client is checked and a clients needs to be selected" : "'Deduction Error', Restrict to client is checked and a clients needs to be selected";
+			}
+			if(eorEmployeeDeductionDto.getCalculateBy().equalsIgnoreCase("P") && eorEmployeeDeductionDto.getIsZeroNet() == 1 && eorEmployeeDeductionDto.getCalculateRate().compareTo(new BigDecimal("100.00")) > 1 ) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked." : "'Deduction Error', Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked.";
+			}
+		/*	if(eorEmployeeDeductionDto.getUnionLocalId() == 0) {
+				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', For 401K a Union is required." :  " | 'Deduction Error', For 401K a Union is required.";
+			} */
+			
 			if(!isValidNumber(eorEmployeeDeductionDto.getUpdateUser(), true)) {
 				errorMessage += errorMessage.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
+			}
+			if(eorEmployeeDeductionDto.getEorEmployeeDeductionId() != null) {
+				   Integer  countDeductions = this.eorEmployeeDao.getValidZeroNet(eorEmployeeDeductionDto.getEorEmployeeDeductionId(), eorEmployeeDeductionDto.getEorEmployeeId());
+				if (countDeductions >= 1 && eorEmployeeDeductionDto.getIsZeroNet() == 1) {
+					errorMessage += errorMessage.length()>0 ? "Deduction Error', Only (1) one 'Zero Net' Deduction is allowed." :  "Deduction Error', Only (1) one 'Zero Net' Deduction is allowed.";
+
+					}
 			}
 			if(errorMessage.length()>0) {
 	        	throw new Exception(errorMessage);
