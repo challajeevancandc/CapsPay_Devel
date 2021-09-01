@@ -26,6 +26,7 @@ import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
+import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.ResponseList;
@@ -219,118 +220,17 @@ public class FmsController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/fmsController/saveOrUpdateEorEmployeeDD", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
-	String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
+    String saveOrUpdateEorEmployeeDD(@RequestBody List<EorEmployeeDirectDepositDto> eorEmployeeDirectDepositDto) throws Exception {
 		try {
 			logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
-			String errorMessage = null;
-				if(eorEmployeeDirectDepositDto.isEmpty()|| eorEmployeeDirectDepositDto.size() == 0) {
-					errorMessage="At Least one order of payment must be added to save Direct Deposit ";
-					return errorMessage;
-				} 
-			
-			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
-				//this.eorEmployeeService.validateEorEmployeeDirectDepositData(ddSortDto);
-				String sscn = eorEmployeeService.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), ddSortDto.getSsn());
-				if (!StringUtils.isEmpty(sscn)) {
-					errorMessage="Bank Account is already used with another SSN"+sscn.replace(sscn.substring(0, 5), "XXX-XX-");
-					return errorMessage;
-				}
-			}
-			
-			
-			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-									
-			List<EorEmployeeDirectDepositDto> sortEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
-			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
-				if (ddSortDto.getDeleted() == 0) {
-					sortEorEmployeeDirectDepositList.add(ddSortDto);
-				}
-			}
-			
-			//deleting all the DD records
-			eorEmployeeService.deleteEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto.get(0));
-			
-			if (!sortEorEmployeeDirectDepositList.isEmpty()) {
-				if (sortEorEmployeeDirectDepositList.size() > 3) {
-					throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payrments");
-				}
-				List<EorEmployeeDirectDepositDto> eorEmployeeDDDetails = eorEmployeeService.getAllEorEmployeeDDDetailsBySSN(ssn);
-				
-				if (!eorEmployeeDDDetails.isEmpty()) {
-					Map<Integer, List<Integer>> eorEmployeePaymentMap = new HashMap<Integer, List<Integer>>();
-					List<Integer> payId = null;
-					for (EorEmployeeDirectDepositDto directDepositDto : eorEmployeeDDDetails) {
-						if (eorEmployeePaymentMap.containsKey(directDepositDto.getEorEmployeeId())) {
-							payId = eorEmployeePaymentMap.get(directDepositDto.getEorEmployeeId());
-						} else {
-							payId = new ArrayList<Integer>();
-						}
-						payId.add(directDepositDto.getEorEmployeePaymentId());
-						eorEmployeePaymentMap.put(directDepositDto.getEorEmployeeId(), payId);
-					}
-					
-					List<EorEmployeeDirectDepositDto> fmsEorEmployeeDirectDepositList = new ArrayList<EorEmployeeDirectDepositDto>();
-					
-			        Iterator<Map.Entry<Integer, List<Integer>>> itr = eorEmployeePaymentMap.entrySet().iterator();
-					while (itr.hasNext()) {
-			            Map.Entry<Integer, List<Integer>> entry = itr.next();
-						List<Integer> eorEmployeePaymentIds = entry.getValue();
-						Integer totalPercent = 0;
-						String splitBy = sortEorEmployeeDirectDepositList.get(0).getSplitBy();
-						for (int i = 0; i < sortEorEmployeeDirectDepositList.size(); i++) {
-							EorEmployeeDirectDepositDto eorEmployeeDirectDeposit = new EorEmployeeDirectDepositDto();
-							BeanUtils.copyProperties(sortEorEmployeeDirectDepositList.get(i), eorEmployeeDirectDeposit);
-							if(!(splitBy.equalsIgnoreCase(eorEmployeeDirectDeposit.getSplitBy()))) {
-								throw new Exception("Only one method can be used to divide payments. Please select all Flat or all Percentage splits");
-							}
-							if (sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDeposit.getSplitBy().equals("P") && eorEmployeeDirectDeposit.getPercentAmount() == 0) {
-								eorEmployeeDirectDeposit.setPercentAmount(100);
-							}
-							eorEmployeeDirectDeposit.setEorEmployeeId(entry.getKey());
-							if (eorEmployeePaymentIds.size() == 3) {
-								eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
-							} else if (eorEmployeePaymentIds.size() == 2) {
-								if (i >= 2) {
-									eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
-								} else {
-									eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
-								}
-							} else if (eorEmployeePaymentIds.size() == 1) {
-								if (i >= 1) {
-									eorEmployeeDirectDeposit.setEorEmployeePaymentId(null);
-								} else {
-									eorEmployeeDirectDeposit.setEorEmployeePaymentId(eorEmployeePaymentIds.get(i));
-								}
-							}
-							if (eorEmployeeDirectDeposit.getSplitBy().equals("P")) {
-								splitBy = eorEmployeeDirectDeposit.getSplitBy();
-								totalPercent = totalPercent + eorEmployeeDirectDeposit.getPercentAmount();
-							}
-							eorEmployeeDirectDeposit.setIsFMSRequest(1);
-							fmsEorEmployeeDirectDepositList.add(eorEmployeeDirectDeposit);
-						}
-						if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
-							throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
-						}
-						if(splitBy.equals("F")) {
-							if ((sortEorEmployeeDirectDepositList.size() == 1 && eorEmployeeDirectDepositDto.get(0).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
-									||(sortEorEmployeeDirectDepositList.size() == 2 && eorEmployeeDirectDepositDto.get(1).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
-									||(sortEorEmployeeDirectDepositList.size() == 3 && eorEmployeeDirectDepositDto.get(2).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)) {
-								throw new Exception("Payment Error, The last payment must accept the available balance. Please indicate $0.00 amount for the last payment.");
-							}
-						}
-					}
-					
-					eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(fmsEorEmployeeDirectDepositList);
-					errorMessage = "Direct Deposit information updated successfully";
-				} else {
-					throw new Exception("Fail, Employee with SSN "+ssn.replace(ssn.substring(0, 5), "XXX-XX-")+" not found");
-				}
-			} else {
+			String errorMessage = "";
+			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
+			//errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
+			if(StringUtils.isEmpty(errorMessage)) {
+				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 				errorMessage = "Direct Deposit information updated successfully";
 			}
 			return errorMessage;
-					
 		} catch (Exception e) {
 			throw e;
 		}
@@ -370,6 +270,20 @@ public class FmsController extends ErrorHandlingController {
 				//eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
+			} catch (Exception e) {
+				throw e;
+			}
+		}
+	 
+	 @RequestMapping(value = "/fmsController/getW4StateParamsList", method = RequestMethod.GET)
+	    @ResponseBody
+		public List<FMSW4StateParamDto> getW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId, Integer userId) throws Exception {
+			logger.info("FMS Controller -> getW4StateParamsList");
+			try {
+				state = escapeHtml(state);
+				effectiveDate = escapeHtml(effectiveDate);
+				List<FMSW4StateParamDto> stateW4ParamList = eorEmployeeService.getFmsW4StateParamsList(state, effectiveDate, eorEmployeeId, userId);
+				return stateW4ParamList;
 			} catch (Exception e) {
 				throw e;
 			}

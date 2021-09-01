@@ -19,6 +19,7 @@ import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
+import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClient;
@@ -205,4 +206,9 @@ public interface EorEmployeeDao {
 	Integer getValidZeroNet(Integer eorEmployeeDeductionId, Integer eorEmployeeId);
 
 	Integer getIs401KDeduction(Integer deductionTypeId);
+	List<FMSW4StateParamDto> getFmsW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId,	Integer userId);
+
+	Integer checkDirectDepositDuplicate(String bankName, String bankRoute, String bankAccount, Integer eorEmployeeId);
+
+	Integer checkDirectDepositrecordsSize(Integer eorEmployeeId);
 	}

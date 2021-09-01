@@ -33,6 +33,7 @@ import com.capspay.dto.eor.EorEmployeeI9Dto;
 import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
+import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.eor.GarnishmentTypeDto;
 import com.capspay.dto.eor.MinorTrustFundComboDto;
 import com.capspay.model.eor.EorEmployeeClient;
@@ -790,5 +791,32 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	@Override
 	public Integer getIs401KDeduction(Integer deductionTypeId) {
 		return sessionTemplate.selectOne("eorEmployeeSqlMap.getIs401KDeduction",deductionTypeId);
+	}
+	
+	public List<FMSW4StateParamDto> getFmsW4StateParamsList(String state, String effectiveDate,
+			Integer eorEmployeeId, Integer userId) {
+		logger.info("EorEmployeeDaoImpl -> getFmsW4StateParamsList");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("state", state);
+		params.put("effectiveDate", effectiveDate);
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("userId", userId);
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getFmsW4StateParamsList", params);
+	}
+
+	@Override
+	public Integer checkDirectDepositDuplicate(String bankName, String bankRoute, String bankAccount,
+			Integer eorEmployeeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("bankName", bankName);
+		params.put("bankRoute", bankRoute);
+		params.put("bankAccount", bankAccount);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkDirectDepositDuplicate",params);
+	}
+
+	@Override
+	public Integer checkDirectDepositrecordsSize(Integer eorEmployeeId) {
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkDirectDepositrecordsSize",eorEmployeeId);
 	}
 }
