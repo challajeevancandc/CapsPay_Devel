@@ -201,5 +201,6 @@ public interface EorEmployeeDao {
 	Integer validateLastName(String lastName, Integer eorEmployeeId);
 	
 	String getBirthDate(Integer eorEmployeeId);
-
+    
+	Integer getValidZeroNet(Integer eorEmployeeDeductionId, Integer eorEmployeeId);
 	}

@@ -778,4 +778,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	    return sessionTemplate.selectOne("eorEmployeeSqlMap.validateLastName",params);
 		
 	}
+	
+	@Override
+	public Integer getValidZeroNet(Integer eorEmployeeDeductionId, Integer eorEmployeeId) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeDeductionId", eorEmployeeDeductionId);
+		params.put("eorEmployeeId", eorEmployeeId);
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.getValidZeroNet",params);
+	}
 }
