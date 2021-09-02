@@ -805,19 +805,30 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public Integer checkDirectDepositDuplicate(String bankName, String bankRoute, String bankAccount,
-			Integer eorEmployeeId) {
+	public void deleteEorEmployeeDirectDepositDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeDirectDepositDataByEorEmployeeId");
 		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("bankName", bankName);
-		params.put("bankRoute", bankRoute);
-		params.put("bankAccount", bankAccount);
+		params.put("updateUser", updateUser);
 		params.put("eorEmployeeId", eorEmployeeId);
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkDirectDepositDuplicate",params);
+		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeDirectDepositDataByEorEmployeeId", params);
 	}
 
 	@Override
-	public Integer checkDirectDepositrecordsSize(Integer eorEmployeeId) {
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkDirectDepositrecordsSize",eorEmployeeId);
+	public void deleteEorEmployeeDeductionDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeDeductionDataByEorEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("updateUser", updateUser);
+		params.put("eorEmployeeId", eorEmployeeId);
+		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeDeductionDataByEorEmployeeId", params);
+	}
+
+	@Override
+	public void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) {
+		logger.info("EorEmployeeDaoImpl -> deleteEorEmployeeMTFDataByEorEmployeeId");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("updateUser", updateUser);
+		params.put("eorEmployeeId", eorEmployeeId);
+		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeMTFDataByEorEmployeeId", params);
 	}
 
 	@Override
@@ -829,5 +840,6 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("bankRoute", bankRoute);
 		params.put("bankAccount", bankAccount);
 		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkMinorTrustFundDuplicate",params);
+
 	}
 }

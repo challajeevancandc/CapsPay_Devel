@@ -1150,21 +1150,6 @@
 		ORDER     BY
 		  t0.sortorder;]]>
   	</select>
-  	 <select id="checkDirectDepositDuplicate" parameterType="java.util.Map" resultType="java.lang.Integer">
-    	SELECT Count(*)
-		FROM   CapsPay.Eo_Eor_Employee_Payment WITH (NOLOCK)
-		WHERE  Eor_Employee_Id = #{eorEmployeeId}
-		       AND Bank_Name = #{bankName}
-		       AND Bank_Route = #{bankRoute}
-		       AND Bank_Acct = #{bankAccount}
-		       AND Is_Deleted = 0 
-    </select>
-    <select id="checkDirectDepositrecordsSize" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-   		SELECT Count(*)
-		FROM   CapsPay.Eo_Eor_Employee_Payment WITH (NOLOCK)
-		WHERE  Eor_Employee_Id = #{eorEmployeeId}
-		       AND Is_Deleted = 0 
-	</select>
 	<select id="checkMinorTrustFundDuplicate" parameterType="java.util.Map" resultType="java.lang.Integer">
 	    SELECT Count(*)
 		FROM   CapsPay.Eo_Eor_Employee_Minor_Trust_Fund WITH (NOLOCK)
@@ -1174,4 +1159,25 @@
 		       AND Bank_Account = #{bankAccount}
 		       AND Is_Deleted = 0 
 		</select>
+     <update id="deleteEorEmployeeDirectDepositDataByEorEmployeeId" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee_Payment
+		SET    is_deleted = 1,
+		       updated_by = #{updateUser},
+		       updated_on = GETDATE()
+		WHERE  Eor_Employee_Id = #{eorEmployeeId}; 
+    </update>
+     <update id="deleteEorEmployeeDeductionDataByEorEmployeeId" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee_Deduction
+		SET    is_deleted = 1,
+		       updated_by = #{updateUser},
+		       updated_on = GETDATE()
+		WHERE  Eor_Employee_Id = #{eorEmployeeId}; 
+    </update>
+     <update id="deleteEorEmployeeMTFDataByEorEmployeeId" parameterType="java.util.Map">
+    	UPDATE CapsPay.Eo_Eor_Employee_Minor_Trust_Fund
+		SET    is_deleted = 1,
+		       updated_by = #{updateUser},
+		       updated_on = GETDATE()
+		WHERE  Eor_Employee_Id = #{eorEmployeeId}; 
+    </update>
 </mapper>

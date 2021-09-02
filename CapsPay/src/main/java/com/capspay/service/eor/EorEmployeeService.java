@@ -126,4 +126,10 @@ public interface EorEmployeeService {
 
 	List<FMSW4StateParamDto> getFmsW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId, Integer userId) throws Exception;
 
+	void deleteEorEmployeeDirectDepositDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception;
+
+	void deleteEorEmployeeDeductionDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception;
+
+	void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception;
+
 	}

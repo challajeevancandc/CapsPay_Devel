@@ -208,9 +208,12 @@ public interface EorEmployeeDao {
 	Integer getIs401KDeduction(Integer deductionTypeId);
 	List<FMSW4StateParamDto> getFmsW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId,	Integer userId);
 
-	Integer checkDirectDepositDuplicate(String bankName, String bankRoute, String bankAccount, Integer eorEmployeeId);
-
-	Integer checkDirectDepositrecordsSize(Integer eorEmployeeId);
-
 	Integer checkMinorTrustFundDuplicate(Integer eorEmployeeId, String bankName, String bankRoute, String bankAccount);
+
+	void deleteEorEmployeeDirectDepositDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser);
+
+	void deleteEorEmployeeDeductionDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser);
+
+	void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser);
+
 	}

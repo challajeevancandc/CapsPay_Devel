@@ -2065,7 +2065,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(!StringUtils.isBlank(eorEmployeeDataDto.getSsn()) && !StringUtils.isBlank(eorEmployeeDataDto.getCitizenStatus())){
 					if (eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") && eorEmployeeDataDto.getSsn().startsWith("9")){
 						errorMsg += errorMsg.length()>0 ? " | 'W2 Employee cannot be saved with SSN starts with 9" : "W2 Employee cannot be saved with SSN starts with 9" ;
-					}else if (!eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+					}else if (eorEmployeeDataDto.getEmployeeType().startsWith("NRA") && StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
 						errorMsg += errorMsg.length()>0 ? " | 'NRA Expiry Date should be specified for NRA Employees" : "NRA Expiry Date should be specified for NRA Employees" ;
 					}else if((eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("C") || eorEmployeeDataDto.getCitizenStatus().equalsIgnoreCase("G")) 
 							&& !(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("W2") || eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP"))){
@@ -2302,26 +2302,20 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		} 
 		if (!eorEmployeeDirectDepositDto.isEmpty()) {
 			if (eorEmployeeDirectDepositDto.size() > 3) {
-				throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payrments");
+				throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payments");
 			}
 			ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
 			eorEmployeeDDDetails  = this.getAllEorEmployeeDDDetailsBySSN(ssn);
-			Integer ddCount = this.checkDirectDepositrecordsSize(eorEmployeeDirectDepositDto.get(0).getEorEmployeeId());
-			if(ddCount > 3) {
-				throw new Exception("Fail, CapsPay cannot allowed to save more than 3 order of payrments");
-			}
 		}
 		
 		String splitBy = eorEmployeeDirectDepositDto.get(0).getSplitBy();
+		String bankName = eorEmployeeDirectDepositDto.get(0).getBankName();
+		String bankRouteNum = eorEmployeeDirectDepositDto.get(0).getBankRoute();
+		String bankAccount = eorEmployeeDirectDepositDto.get(0).getBankAccount();
 		Integer totalPercent = 0;
 		if (!eorEmployeeDDDetails.isEmpty()) {
 			for (EorEmployeeDirectDepositDto ddSortDto : eorEmployeeDirectDepositDto) {
 				String sscn = this.checkDirectDepositBankAccountExistOrNot(ddSortDto.getEorEmployeePaymentId(), ddSortDto.getBankAccount(), ddSortDto.getSsn());
-				Integer ddDuplicateCount = this.checkDirectDepositDuplicate(ddSortDto.getBankName(), ddSortDto.getBankRoute(), ddSortDto.getBankAccount(), ddSortDto.getEorEmployeeId());
-				if(ddDuplicateCount > 0) {
-					errorMessage="An existing Payment with the same Bank Name, Bank Route and Bank Account exists and cannot be duplicated";
-					return errorMessage;
-				}
 				if (!StringUtils.isEmpty(sscn)) {
 					errorMessage="Bank Account is already used with another SSN"+sscn.replace(sscn.substring(0, 5), "XXX-XX-");
 					return errorMessage;
@@ -2348,6 +2342,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(Pattern.matches("4|5|9", ddSortDto.getBankRoute().substring(0, 1))) {
 						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
 					}
+					if(ddSortDto.getBankRoute().length() < 9) {
+						errorMessage += errorMessage.length() > 0 ? " | Invalid bank routing number" : "Invalid bank routing number";
+					}
 					sum=0;
 					bankRoute=ddSortDto.getBankRoute().toCharArray();
 					for(int i=0 ; i<bankRoute.length; i++) {
@@ -2370,6 +2367,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
 				throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
+			}
+			if((eorEmployeeDirectDepositDto.size() == 2 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankName()) || bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankRoute()) || bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankAccount())))
+				||(eorEmployeeDirectDepositDto.size() == 3 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankName()) || bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankRoute()) || bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankAccount())))){
+				throw new Exception("Payment with same Bank Name, Bank Route and Bank Account cannot be duplicated");
 			}
 			if(splitBy.equals("F")) {
 				if ((eorEmployeeDirectDepositDto.size() == 1 && eorEmployeeDirectDepositDto.get(0).getLimitAmount().compareTo(BigDecimal.ZERO) != 0)
@@ -2580,14 +2581,21 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw e;
 		}
 	}
-	
-	private Integer checkDirectDepositDuplicate(String bankName, String bankRoute, String bankAccount,
-			Integer eorEmployeeId) {
-		return eorEmployeeDao.checkDirectDepositDuplicate(bankName,bankRoute,bankAccount,eorEmployeeId);
-	}
-	
-	private Integer checkDirectDepositrecordsSize(Integer eorEmployeeId) {
-		return eorEmployeeDao.checkDirectDepositrecordsSize(eorEmployeeId);
+
+	@Override
+	public void deleteEorEmployeeDirectDepositDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser)
+			throws Exception {
+		eorEmployeeDao.deleteEorEmployeeDirectDepositDataByEorEmployeeId(eorEmployeeId,updateUser);
 	}
 
+	@Override
+	public void deleteEorEmployeeDeductionDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser)
+			throws Exception {
+		eorEmployeeDao.deleteEorEmployeeDeductionDataByEorEmployeeId(eorEmployeeId,updateUser);
+	}
+
+	@Override
+	public void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception {
+		eorEmployeeDao.deleteEorEmployeeMTFDataByEorEmployeeId(eorEmployeeId,updateUser);
+	}
 }
