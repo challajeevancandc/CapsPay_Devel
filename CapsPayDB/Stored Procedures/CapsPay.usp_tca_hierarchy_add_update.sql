@@ -2,7 +2,6 @@ SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
--- select * from capspay.aa_tca_hierarchy
 CREATE PROCEDURE [CapsPay].[usp_TCA_Hierarchy_add_update]
 (	
 			@CC_ProdCo [bigint],
@@ -15,7 +14,9 @@ CREATE PROCEDURE [CapsPay].[usp_TCA_Hierarchy_add_update]
             @Created_On datetime = NULL,
             @Is_Deleted bit = 0,
 		    @Updated_On datetime = NULL,
-		    @Updated_By int = 0
+		    @Updated_By int = 0,
+            @Org_Type [varchar] (10)=NULL,
+            @Company_ID [varchar] (10)=NULL
 )
 AS
 BEGIN
@@ -35,6 +36,8 @@ BEGIN
 				,[Producer_Number] = @Producer_Number
 				,[Major_Client_Name] = @Major_Client_Name
 				,[Major_Client_Number] = @Major_Client_Number
+				,[Org_Type] = ISNULL(@Org_Type, '')
+				,[Company_ID] = ISNULL(@Company_ID, '')
 		   WHERE cc_prodco = @CC_ProdCo
 			AND Is_Deleted = 0;
 
@@ -51,7 +54,9 @@ BEGIN
 						   ,[Producer_Name]
 						   ,[Producer_Number]
 						   ,[Major_Client_Name]
-						   ,[Major_Client_Number])
+						   ,[Major_Client_Number]
+						   ,[Org_Type]
+						   ,[Company_ID])
 					 VALUES
 						   (@CC_ProdCo
 						   ,@Source
@@ -63,7 +68,10 @@ BEGIN
 						   ,@Producer_Name 
 						   ,@Producer_Number
 						   ,@Major_Client_Name 
-						   ,@Major_Client_Number)
+						   ,@Major_Client_Number
+						   ,ISNULL(@Org_Type, '')
+						   ,ISNULL(@Company_ID, '')
+						   )
 				END
 END
 
