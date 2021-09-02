@@ -2158,8 +2158,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())
 							|| (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()) 
 							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()))
-							&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length() < 6){
-						errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Cororation Zip code should be at least of 5 digits";
+							&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length() < 5){
+						errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Corporate Zip code should be at least of 5 digits";
 					}
 					
 					if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("CA") 
