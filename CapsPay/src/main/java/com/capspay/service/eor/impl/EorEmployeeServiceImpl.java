@@ -2109,7 +2109,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		//2  
 		}else if(eorEmployeeDataDto.getpZip().length() < 5 
-					|| (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip().split("-")[0]) :
+					|| (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getpZip().split("-")[0]) :
 						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip()))){
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
 			}
@@ -2155,11 +2155,12 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry()) 
 						&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("US") ) {
 					
-					if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())
-							|| (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()) 
-							|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()))
-							&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length() < 5){
-						errorMsg += errorMsg.length()>0 ? " | Corporation Zip code should be at least of 5 digits" : "Corporate Zip code should be at least of 5 digits";
+					if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()) && 
+							(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length() < 5 
+								|| (eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().contains("-") ? 
+										!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().split("-")[0]) :
+											!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())))){
+							errorMsg += errorMsg.length()>0 ? " |  Corporation  Zip code should be at least of 5 digits" : " Corporation  Zip code should be at least of 5 digits";
 					}
 					
 					if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("CA") 
@@ -2184,10 +2185,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		//Emergency contact validation
 		if(isValidNumber(eorEmployeeDataDto.getIsEmergencyContactFormEmpty(), false) 
 				&& eorEmployeeDataDto.getIsEmergencyContactFormEmpty()==0) {
-			if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) 
-					|| (!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())
-						|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()))
-					&& eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<6) {
+			
+			if((!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip()) && eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().length()<5)
+					|| ((eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().contains("-") ? 
+							!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip().split("-")[0]) :
+								!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeEmergencyContactDto().getZip())))) {
 				errorMsg += errorMsg.length()>0 ? " | Emergency contact zip code should be at least of 5 digits" : "Emergency contact zip code should be at least of 5 digits";
 			}
 			
@@ -2515,11 +2517,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					
 					if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
 							&& !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
-						if(eorEmployeeMinorTrustFundDto.getZip().trim().length() < 5) {
+						if(eorEmployeeMinorTrustFundDto.getZip().trim().length() < 5 
+								|| (eorEmployeeMinorTrustFundDto.getZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
+										: !Pattern.matches("^\\d{5,}$", eorEmployeeMinorTrustFundDto.getZip().trim()))) {
 							errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Zip code should be at least of 5 digits" : "Minor Trust Fund Error - Zip code should be at least of 5 digits";
 						}
-						if(!Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
-								&& !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
+						if(eorEmployeeMinorTrustFundDto.getZip().contains("-") ? !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())
+								 : !Pattern.matches("^\\d{5,}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
 							errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - zip is not valid" : "Minor Trust Fund Error - zip is not valid";
 						} 
 					}else if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) 
