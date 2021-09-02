@@ -819,4 +819,15 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	public Integer checkDirectDepositrecordsSize(Integer eorEmployeeId) {
 		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkDirectDepositrecordsSize",eorEmployeeId);
 	}
+
+	@Override
+	public Integer checkMinorTrustFundDuplicate(Integer eorEmployeeId, String bankName, String bankRoute,
+			String bankAccount) {
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorEmployeeId", eorEmployeeId);
+		params.put("bankName", bankName);
+		params.put("bankRoute", bankRoute);
+		params.put("bankAccount", bankAccount);
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkMinorTrustFundDuplicate",params);
+	}
 }

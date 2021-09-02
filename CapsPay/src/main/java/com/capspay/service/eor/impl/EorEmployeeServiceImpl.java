@@ -1003,19 +1003,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			EorEmployeeDeduction eorEmployeeDeduction = new EorEmployeeDeduction();
 			// check for Concurrency Control
-			if(eorEmployeeDeductionDto.getUpdateCount() == null && !skipConcurrencyCheck) {
-			     throw new Exception("Update count should not be null");
-				
-			}
-			if (eorEmployeeDeductionDto.getEorEmployeeDeductionId() != null && eorEmployeeDeductionDto.getEorEmployeeDeductionId() > 0) {
+			
+		    if (eorEmployeeDeductionDto.getEorEmployeeDeductionId() != null && eorEmployeeDeductionDto.getEorEmployeeDeductionId() > 0) {
 				eorEmployeeDeduction = getEntityById(EorEmployeeDeduction.class, eorEmployeeDeductionDto.getEorEmployeeDeductionId());
-				if (!skipConcurrencyCheck) {
+				if (!skipConcurrencyCheck && eorEmployeeDeduction != null) {
 					checkConcurrencyControl(eorEmployeeDeduction.getUpdateCount(), eorEmployeeDeductionDto.getUpdateCount());
 				} else {
 					eorEmployeeDeductionDto.setUpdateCount(eorEmployeeDeduction.getUpdateCount());
 				}
 			}
-			
 			BeanUtils.copyProperties(eorEmployeeDeductionDto, eorEmployeeDeduction);
 			if (eorEmployeeDeduction.getEorEmployeeDeductionId() == null || eorEmployeeDeduction.getEorEmployeeDeductionId() <= 0) {
 				eorEmployeeDeduction.setEorEmployeeDeductionId(null);
@@ -2113,7 +2109,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		if(StringUtils.isBlank(eorEmployeeDataDto.getpZip())) {
 			errorMsg += errorMsg.length()>0 ? " | 'pZip' is a required field" : "'pZip' is a required field" ;		//2  
-		}else if(eorEmployeeDataDto.getpZip().length() < 6 
+		}else if(eorEmployeeDataDto.getpZip().length() < 5 
 					|| (eorEmployeeDataDto.getpZip().contains("-") ? !Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip().split("-")[0]) :
 						!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getpZip()))){
 				errorMsg += errorMsg.length()>0 ? " | Zip code should be at least of 5 digits" : "Zip code should be at least of 5 digits";
@@ -2442,7 +2438,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			if(isValidNumber(eorEmployeeDeductionDto.getDeductionTypeId(), true) && !isValidNumber(eorEmployeeDeductionDto.getUnionLocalId(), true)) {
 				Integer isDeduction401k = this.eorEmployeeDao.getIs401KDeduction(eorEmployeeDeductionDto.getDeductionTypeId());
-				if(isDeduction401k ==1) {
+				if(isDeduction401k == 0) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', For 401K a Union is required." :  " | 'Deduction Error', For 401K a Union is required.";
 			} 
 			}
@@ -2455,6 +2451,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					errorMessage += errorMessage.length()>0 ? "Deduction Error', Only (1) one 'Zero Net' Deduction is allowed." :  "Deduction Error', Only (1) one 'Zero Net' Deduction is allowed.";
 
 					}
+			}
+			if(eorEmployeeDeductionDto.getUpdateCount() == null) {
+			     eorEmployeeDeductionDto.setUpdateCount(0);
+				
 			}
 			if(errorMessage.length()>0) {
 	        	throw new Exception(errorMessage);
@@ -2508,16 +2508,18 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if(isValidNumber(eorEmployeeMinorTrustFundDto.getIsActive(), false)) {
 					eorEmployeeMinorTrustFundDto.setIsActive(1);
 				}
-				
-				if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName())) {
+				if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName())){
+					errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Name" : " 'Minor Trust Fund Error' - Please enter Bank Name ";
+				}
+				else {
 					
 					if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
 							&& !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
-						if(eorEmployeeMinorTrustFundDto.getZip().trim().length()<5) {
+						if(eorEmployeeMinorTrustFundDto.getZip().trim().length() < 5) {
 							errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Zip code should be at least of 5 digits" : "Minor Trust Fund Error - Zip code should be at least of 5 digits";
 						}
 						if(!Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
-								|| !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
+								&& !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
 							errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - zip is not valid" : "Minor Trust Fund Error - zip is not valid";
 						} 
 					}else if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) 
@@ -2525,7 +2527,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code" : "Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code";
 					}
 					if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute())) {
-						errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Name, Route and Account number" : "'Minor Trust Fund Error' - Please enter Bank Name, Route and Account number";
+						errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Route and Account number" : "'Minor Trust Fund Error' - Please enter Bank Route and Account number";
+					}
+					else {
+						Integer countTrustFundList = this.eorEmployeeDao.checkMinorTrustFundDuplicate(eorEmployeeMinorTrustFundDto.getEorEmployeeId(), eorEmployeeMinorTrustFundDto.getBankName(),
+								eorEmployeeMinorTrustFundDto.getBankRoute(), eorEmployeeMinorTrustFundDto.getBankAccount());
+						if (countTrustFundList > 0) {
+							errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error', Bank Name, Bank Account, Route and Account number already exists" :  "'Minor Trust Fund Error', Bank Name, Bank Account, Route and Account number already exists" ;
+						}
 					}
 					if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute())) {
 						if(!isValidBankRoute(eorEmployeeMinorTrustFundDto.getBankRoute().trim())) {
