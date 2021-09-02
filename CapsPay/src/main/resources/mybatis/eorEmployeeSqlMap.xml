@@ -1118,7 +1118,7 @@
  	    WHERE ee.Eor_Employee_Id=#{eorEmployeeId}
     </select>
      <select id="getValidZeroNet" parameterType="java.util.Map" resultType="java.lang.Integer">
-    	Select count(*) FROM CapsPay.Eo_Eor_Employee_Deduction with (NOLOCK) where Eor_Employee_Deduction_Id = 81228 and Eor_Employee_Id = 1818700  and Is_Deleted = 0
+    	Select count(*) FROM CapsPay.Eo_Eor_Employee_Deduction with (NOLOCK) where Eor_Employee_Deduction_Id = #{eorEmployeeDeductionId} and Eor_Employee_Id = #{eorEmployeeId}  and Is_Deleted = 0
     </select>
 
     <select id="getIs401KDeduction" parameterType="java.lang.Integer" resultType="java.lang.Integer">
@@ -1165,4 +1165,13 @@
 		WHERE  Eor_Employee_Id = #{eorEmployeeId}
 		       AND Is_Deleted = 0 
 	</select>
+	<select id="checkMinorTrustFundDuplicate" parameterType="java.util.Map" resultType="java.lang.Integer">
+	    SELECT Count(*)
+		FROM   CapsPay.Eo_Eor_Employee_Minor_Trust_Fund WITH (NOLOCK)
+		WHERE  Eor_Employee_Id = #{eorEmployeeId}
+		       AND Bank_Name = #{bankName}
+		       AND Bank_Route = #{bankRoute}
+		       AND Bank_Account = #{bankAccount}
+		       AND Is_Deleted = 0 
+		</select>
 </mapper>

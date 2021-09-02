@@ -211,4 +211,6 @@ public interface EorEmployeeDao {
 	Integer checkDirectDepositDuplicate(String bankName, String bankRoute, String bankAccount, Integer eorEmployeeId);
 
 	Integer checkDirectDepositrecordsSize(Integer eorEmployeeId);
+
+	Integer checkMinorTrustFundDuplicate(Integer eorEmployeeId, String bankName, String bankRoute, String bankAccount);
 	}

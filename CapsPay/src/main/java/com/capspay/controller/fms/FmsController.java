@@ -208,7 +208,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeDeduction");
 			String errorMessage = null;
-			//this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
+			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			errorMessage =  "Deduction Information Updated Successfully!";
@@ -267,7 +267,7 @@ public class FmsController extends ErrorHandlingController {
 			try {
 				logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
-				//eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
