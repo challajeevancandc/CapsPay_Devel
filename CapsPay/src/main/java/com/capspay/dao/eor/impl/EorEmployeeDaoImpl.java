@@ -830,16 +830,4 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeMTFDataByEorEmployeeId", params);
 	}
-
-	@Override
-	public Integer checkMinorTrustFundDuplicate(Integer eorEmployeeId, String bankName, String bankRoute,
-			String bankAccount) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorEmployeeId", eorEmployeeId);
-		params.put("bankName", bankName);
-		params.put("bankRoute", bankRoute);
-		params.put("bankAccount", bankAccount);
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkMinorTrustFundDuplicate",params);
-
-	}
 }

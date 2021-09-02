@@ -2229,7 +2229,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState()== 1) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
 			}
-			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1) {
+			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry())) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." : "'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." ;
 			}
 
@@ -2472,101 +2472,71 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		String birthDate="";
 		String []birthDateArr;
 		int birthYr=0, expYr=0;
-		String expDate="";
-		boolean isStateDup=false;
-		
+
 		if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getState())) {
 			errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - state is a required field" : "Minor Trust Fund Error - state is a required field";
 		}else {
 			List<MinorTrustFundComboDto> minorTrustInfoLst = getMinorTrustComboList();
-			List<EorEmployeeMinorTrustFundDto> selectedMTFLst = getEorEmployeeMinorTrustFundListByEorEmployeeId(eorEmployeeMinorTrustFundDto.getEorEmployeeId());
-			for(EorEmployeeMinorTrustFundDto MTFDto : selectedMTFLst) {
-				if(eorEmployeeMinorTrustFundDto.getState().toUpperCase().equals(MTFDto.getState())) {
-					
-					errorMsg += errorMsg.length()>0 ? "Minor Trust Fund Error - "+eorEmployeeMinorTrustFundDto.getState()+" already exists, dulicate state value is not allwoed" : 
-						"Minor Trust Fund Error - "+eorEmployeeMinorTrustFundDto.getState()+" already exists, dulicate state value is not allwoed";
-					isStateDup = true;
+			List<MinorTrustFundComboDto> selectedStateDetails = minorTrustInfoLst.stream()
+					.filter(e -> e.getState().equalsIgnoreCase(eorEmployeeMinorTrustFundDto.getState()))
+					.collect(Collectors.toList());
+			MinorTrustFundComboDto minortrustFundDto = selectedStateDetails.get(0);
+
+			if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getExpiryDate())){
+				birthDate=this.eorEmployeeDao.getBirthDate(eorEmployeeMinorTrustFundDto.getEorEmployeeId());
+				birthDateArr = birthDate.split("-");
+				birthYr = Integer.parseInt(birthDateArr[0]);
+				expYr = birthYr+minortrustFundDto.getCutOffAge();
+				eorEmployeeMinorTrustFundDto.setExpiryDate(expYr+"-"+birthDateArr[1]+"-"+birthDateArr[2]);
+			}
+			if(isValidBigDecimal(eorEmployeeMinorTrustFundDto.getMinimumContract(), false)){
+				eorEmployeeMinorTrustFundDto.setMinimumContract(minortrustFundDto.getMinimumContractAmount());
+			}
+			if(isValidBigDecimal(eorEmployeeMinorTrustFundDto.getWithholdPercent(), false)){
+				eorEmployeeMinorTrustFundDto.setWithholdPercent(minortrustFundDto.getPercentage());
+			}
+
+			if(isValidNumber(eorEmployeeMinorTrustFundDto.getIsActive(), false)) {
+				eorEmployeeMinorTrustFundDto.setIsActive(1);
+			}
+			if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount())){
+				if(!isValidBankRoute(eorEmployeeMinorTrustFundDto.getBankRoute().trim())) {
+					errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Alert', Invalid bank routing number" : "'Minor Trust Fund Alert', Invalid bank routing number";
+				}
+			}else if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName()) || !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute()) || !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount())){
+				errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Name" : " 'Minor Trust Fund Error' - Please enter Bank Name, Bank Route and Account number";
+			}
+			if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAddress()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity()) 
+					&& !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
+				if(eorEmployeeMinorTrustFundDto.getZip().trim().length() < 5) {
+					errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Zip code should be at least of 5 digits" : "Minor Trust Fund Error - Zip code should be at least of 5 digits";
+				}
+				if(!Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
+						&& !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
+					errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - zip is not valid" : "Minor Trust Fund Error - zip is not valid";
+				} 
+			}else if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAddress()) || !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity()) 
+					|| !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) || !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
+				errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Name" : " 'Minor Trust Fund Error' - Please enter Bank Address, City, State and Zip Code";
+			}
+
+			if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod())){
+				errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Preferred payment method is a required field" : "Minor Trust Fund Error - Preferred payment method is a required field";
+			}else {
+				if(!eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod().equalsIgnoreCase("Check")
+						&& !eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod().equalsIgnoreCase("EFT")) {
+					errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Invalid 'Payment Method' value" : "Minor Trust Fund Error - Invalid 'Payment Method' value";
 				}
 			}
-			if(!isStateDup) {
-				List<MinorTrustFundComboDto> selectedStateDetails = minorTrustInfoLst.stream()
-						.filter(e -> e.getState().equalsIgnoreCase(eorEmployeeMinorTrustFundDto.getState()))
-						.collect(Collectors.toList());
-				MinorTrustFundComboDto minortrustFundDto = selectedStateDetails.get(0);
-				
-				if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getExpiryDate())){
-					birthDate=this.eorEmployeeDao.getBirthDate(eorEmployeeMinorTrustFundDto.getEorEmployeeId());
-					birthDateArr = birthDate.split("-");
-					birthYr = Integer.parseInt(birthDateArr[0]);
-					expYr = birthYr+minortrustFundDto.getCutOffAge();
-					eorEmployeeMinorTrustFundDto.setExpiryDate(expYr+"-"+birthDateArr[1]+"-"+birthDateArr[2]);
-					}
-				if(isValidBigDecimal(eorEmployeeMinorTrustFundDto.getMinimumContract(), false)){
-					eorEmployeeMinorTrustFundDto.setMinimumContract(minortrustFundDto.getMinimumContractAmount());
-				}
-				if(isValidBigDecimal(eorEmployeeMinorTrustFundDto.getWithholdPercent(), false)){
-					eorEmployeeMinorTrustFundDto.setWithholdPercent(minortrustFundDto.getPercentage());
-				}
-				
-				if(isValidNumber(eorEmployeeMinorTrustFundDto.getIsActive(), false)) {
-					eorEmployeeMinorTrustFundDto.setIsActive(1);
-				}
-				if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankName())){
-					errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Name" : " 'Minor Trust Fund Error' - Please enter Bank Name ";
-				}
-				else {
-					
-					if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())
-							&& !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) && !StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
-						if(eorEmployeeMinorTrustFundDto.getZip().trim().length() < 5 
-								|| (eorEmployeeMinorTrustFundDto.getZip().contains("-") ? !Pattern.matches("^\\d{5}$", eorEmployeeMinorTrustFundDto.getZip().trim())
-										: !Pattern.matches("^\\d{5,}$", eorEmployeeMinorTrustFundDto.getZip().trim()))) {
-							errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Zip code should be at least of 5 digits" : "Minor Trust Fund Error - Zip code should be at least of 5 digits";
-						}
-						if(eorEmployeeMinorTrustFundDto.getZip().contains("-") ? !Pattern.matches("^\\d{5}-\\d{4}$", eorEmployeeMinorTrustFundDto.getZip().trim())
-								 : !Pattern.matches("^\\d{5,}$", eorEmployeeMinorTrustFundDto.getZip().trim())) {
-							errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - zip is not valid" : "Minor Trust Fund Error - zip is not valid";
-						} 
-					}else if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankCity())|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankState()) 
-							|| StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getZip())){
-						errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code" : "Minor Trust Fund Error - Please enter Bank Address, City, State and Zip Code";
-					}
-					if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankAccount()) || StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute())) {
-						errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error' - Please enter Bank Route and Account number" : "'Minor Trust Fund Error' - Please enter Bank Route and Account number";
-					}
-					else {
-						Integer countTrustFundList = this.eorEmployeeDao.checkMinorTrustFundDuplicate(eorEmployeeMinorTrustFundDto.getEorEmployeeId(), eorEmployeeMinorTrustFundDto.getBankName(),
-								eorEmployeeMinorTrustFundDto.getBankRoute(), eorEmployeeMinorTrustFundDto.getBankAccount());
-						if (countTrustFundList > 0) {
-							errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Error', Bank Name, Bank Account, Route and Account number already exists" :  "'Minor Trust Fund Error', Bank Name, Bank Account, Route and Account number already exists" ;
-						}
-					}
-					if(!StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getBankRoute())) {
-						if(!isValidBankRoute(eorEmployeeMinorTrustFundDto.getBankRoute().trim())) {
-							errorMsg += errorMsg.length()>0 ? "| 'Minor Trust Fund Alert', Invalid bank routing number" : "'Minor Trust Fund Alert', Invalid bank routing number";
-			        	}
-					}
-				}
-				
-				if(StringUtils.isBlank(eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod())){
-					errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Preferred payment method is a required field" : "Minor Trust Fund Error - Preferred payment method is a required field";
-				}else {
-					if(!eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod().equalsIgnoreCase("Check")
-							&& !eorEmployeeMinorTrustFundDto.getPreferredPaymentMethod().equalsIgnoreCase("EFT")) {
-						errorMsg += errorMsg.length()>0 ? "| Minor Trust Fund Error - Invalid 'Payment Method' value" : "Minor Trust Fund Error - Invalid 'Payment Method' value";
-					}
-				}
-				if(!isValidNumber(eorEmployeeMinorTrustFundDto.getUpdateUser(), true)) {
-					errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
-				}
-			}
-				
-			}
-		
+			if(!isValidNumber(eorEmployeeMinorTrustFundDto.getUpdateUser(), true)) {
+				errorMsg += errorMsg.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";
+			}				
+		}
+
 		if(errorMsg.length()>0) {
 			throw new Exception(errorMsg);
 		}
-		
+
 		return null;
 	}
 
