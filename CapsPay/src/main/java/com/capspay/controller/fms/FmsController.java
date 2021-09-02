@@ -152,7 +152,7 @@ public class FmsController extends ErrorHandlingController {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeData");
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-			//eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
+			eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 			
 			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!= null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() != null) {
 				EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
@@ -162,6 +162,12 @@ public class FmsController extends ErrorHandlingController {
 				else if(corporationDto != null){
 					eorEmployeeDataDto.setEorEmployeeCorporationDto(corporationDto);
 				}
+			}
+			if(eorEmployeeDataDto.getEorEmployeeMasterId() == null || eorEmployeeDataDto.getEorEmployeeMasterId() < 1) {
+				eorEmployeeService.deleteEorEmployeeData(eorEmployeeDataDto.getEorEmployeeId(),eorEmployeeDataDto.getUpdateCount(),eorEmployeeDataDto.getUpdateUser());
+			}
+			if(eorEmployeeDataDto.getUpdateCount() == null) {
+				eorEmployeeDataDto.setUpdateCount(0);
 			}
 			eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 			return eorEmployeeDataDto;
@@ -210,6 +216,9 @@ public class FmsController extends ErrorHandlingController {
 			String errorMessage = null;
 			this.eorEmployeeService.validateEorEmployeeDeductions(eorEmployeeDeductionDto); 
 			eorEmployeeDeductionDto = encodeClass(EorEmployeeDeductionDto.class, eorEmployeeDeductionDto);
+			if(eorEmployeeDeductionDto.getEorEmployeeDeductionId() == null || eorEmployeeDeductionDto.getEorEmployeeDeductionId() < 1) {
+				eorEmployeeService.deleteEorEmployeeDeductionDataByEorEmployeeId(eorEmployeeDeductionDto.getEorEmployeeId(),eorEmployeeDeductionDto.getUpdateUser());
+			}
 			eorEmployeeDeductionDto = this.eorEmployeeService.saveOrUpdateEorEmployeeDeduction(eorEmployeeDeductionDto);
 			errorMessage =  "Deduction Information Updated Successfully!";
 			return errorMessage;
@@ -225,8 +234,11 @@ public class FmsController extends ErrorHandlingController {
 			logger.info("FmsController -> saveOrUpdateEorEmployeeDD");
 			String errorMessage = "";
 			eorEmployeeDirectDepositDto = encodeClassList(new TypeReference<List<EorEmployeeDirectDepositDto>>(){}, eorEmployeeDirectDepositDto);
-			//errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
+			errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
 			if(StringUtils.isEmpty(errorMessage)) {
+				if(eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() == null || eorEmployeeDirectDepositDto.get(0).getEorEmployeePaymentId() < 1) {
+					eorEmployeeService.deleteEorEmployeeDirectDepositDataByEorEmployeeId(eorEmployeeDirectDepositDto.get(0).getEorEmployeeId(),eorEmployeeDirectDepositDto.get(0).getUpdateUser());
+				}
 				eorEmployeeService.saveOrUpdateEorEmployeeDirectDeposit(eorEmployeeDirectDepositDto);
 				errorMessage = "Direct Deposit information updated successfully";
 			}
@@ -268,6 +280,9 @@ public class FmsController extends ErrorHandlingController {
 				logger.info("FMS Controller -> saveOrUpdateEorEmployeeMinorTrustFund");
 				eorEmployeeMinorTrustFundDto = encodeClass(EorEmployeeMinorTrustFundDto.class, eorEmployeeMinorTrustFundDto);
 				eorEmployeeService.validateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
+				if(eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() == null || eorEmployeeMinorTrustFundDto.getEorEmployeeMinorTrustFundId() < 1) {
+					eorEmployeeService.deleteEorEmployeeMTFDataByEorEmployeeId(eorEmployeeMinorTrustFundDto.getEorEmployeeId(),eorEmployeeMinorTrustFundDto.getUpdateUser());
+				}
 				eorEmployeeMinorTrustFundDto = this.eorEmployeeService.saveOrUpdateEorEmployeeMinorTrustFund(eorEmployeeMinorTrustFundDto);
 				return eorEmployeeMinorTrustFundDto;
 			} catch (Exception e) {
