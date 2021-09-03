@@ -142,6 +142,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var selectedData = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		if(selectedData && selectedData.length > 1) {
 			me.enableDisablebuttons(null);
+			me.lookupReference('btnUploadPreInvoice').enable();
 			me.lookupReference('btnExportReports').enable();
 			me.lookupReference('btnSaveAuto').enable();
 		}
@@ -1669,7 +1670,8 @@ onSaveAutoClick : function() {
 	
 	onUploadReportBtnClick : function(btn) {
 		var me = this;
-		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		//var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
+		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var type = btn.reference;
 		if(type == 'btnUploadPreInvoice'){
@@ -1679,13 +1681,32 @@ onSaveAutoClick : function() {
 		} else{
 			type = 'CLIENTBEA'
 		}
-		Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
-		var paramsObject = {
-			invoiceGroupId : selectedRecord.invoiceGroupId,
-			eorId          : eorId,
-			type		   : type
-		};
-		me.uploadFile('gtnController/uploadFile', paramsObject);
+		var invoiceGroupIds="";
+		for(var i=0; i<selectedRecord.length; i++){
+			
+			if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase()== "PROCESSED"){
+				if(i==0){
+					invoiceGroupIds+=selectedRecord[i].get('invoiceGroupId');
+				}else{
+					invoiceGroupIds+="-"+selectedRecord[i].get('invoiceGroupId');
+				}
+			}else{
+				Ext.Msg.alert('Warning', 'File upload can only be performed on Processed records. Discarding Invoice group ID - '+selectedRecord[i].get('invoiceGroupId'));
+			}
+			
+		}
+		if(selectedRecord.length < 10){
+			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+			var paramsObject = {
+				invoiceGroupIds : invoiceGroupIds,
+				eorId          : eorId,
+				type		   : type
+			};
+			me.uploadFile('gtnController/uploadFile', paramsObject);
+		}else{
+			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 records in a single go');
+		}
+		
 	},
 
 	uploadFile : function(serviceUrl, paramsObject) {

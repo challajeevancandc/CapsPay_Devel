@@ -40,6 +40,8 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
+import com.capspay.upload.studioplus.vo.FileUploadFinishResponse;
+import com.capspay.upload.studioplus.vo.FileUploadReadyResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
@@ -104,6 +106,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
 		String errorMsg="";
+		boolean status=false;
 		try {
 			String reportNameFromDB = null;
 			String fileName = null;
@@ -173,20 +176,32 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 						}
 					}
 					
-					//Start file Upload to FMS
+					//Start file Upload to Studio+ 
 					fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
 					if(responseMap == null) {
 						responseMap = new HashMap<String, FMSDataVO>();
 					}
-					responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
-					if(responseMap.get("FMS-DATA").isUploadedtoFMS()) {
+					//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
+					
+					FileUploadReadyResponse fileUploadReadyResponse = studioPlusOrganizationService.fileUploadReady(fileDetailsVo);
+					if(fileUploadReadyResponse.getErrors() != null) {
+						FileUploadFinishResponse fileUploadFinishResponse = studioPlusOrganizationService.prepareFileUploadFinishRequest(fileUploadReadyResponse.getData().getUploadUrl(), 
+								fileUploadReadyResponse.getData().getFileKey(), fileDetailsVo);	
+						status = fileUploadFinishResponse.getErrors()==null ? true : false;
+					}
+					fileDetailsVo.setFileUploadedtoStudioPlus(status);
+					FMSDataVO fmsDataVO = new FMSDataVO();
+					fmsDataVO.setUploadedtoFMS(status);
+					
+					if(fileDetailsVo.isFileUploadedtoStudioPlus()) {
+						responseMap.put("FMS-DATA", fmsDataVO);
 						return responseMap;
 					}else {
 						throw new Exception("");
 					}
 				
 				}else {
-					errorMsg = errorMsg+"Error contacting Studio+";
+					errorMsg = errorMsg+"Error contacting Studio+ for Invoice group ID "+preInvoiceAuditDto.getInvoiceGroupId();
 					logger.error(errorMsg);
 					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
 						logger.error(createOrgResponse.getErrors()[i].getMessage());
@@ -195,14 +210,14 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				}
 				
 			}else {
-				errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated" : errorMsg;
+				errorMsg = errorMsg.isEmpty() ? errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated for Invoice group ID "+ preInvoiceAuditDto.getInvoiceGroupId(): errorMsg;
 				logger.error(errorMsg);
 				throw new Exception(errorMsg);
 			}	
 			
 		} catch (Exception e) {
 			e.printStackTrace();
-			errorMsg = errorMsg.isEmpty() ? "Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id" +"\n" : errorMsg;
+			errorMsg = errorMsg.isEmpty() ? "Error Processing Invoice group id " + preInvoiceAuditDto.getInvoiceGroupId() +"\n" : errorMsg;
 			throw new Exception(errorMsg);
 		}
 	}

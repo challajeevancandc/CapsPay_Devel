@@ -68,6 +68,7 @@ public class FileDataVO {
 	private boolean isCostCodeUpload;
 	private String costCodeExportPath;
 	private boolean isStudioPlusUserRequest;
+	private boolean isFileUploadedtoStudioPlus;
 	
 	
 	public String getFileName() {
@@ -406,6 +407,12 @@ public class FileDataVO {
 	}
 	public void setStudioPlusUserRequest(boolean isStudioPlusUserRequest) {
 		this.isStudioPlusUserRequest = isStudioPlusUserRequest;
+	}
+	public boolean isFileUploadedtoStudioPlus() {
+		return isFileUploadedtoStudioPlus;
+	}
+	public void setFileUploadedtoStudioPlus(boolean isFileUploadedtoStudioPlus) {
+		this.isFileUploadedtoStudioPlus = isFileUploadedtoStudioPlus;
 	}
 	
 	
