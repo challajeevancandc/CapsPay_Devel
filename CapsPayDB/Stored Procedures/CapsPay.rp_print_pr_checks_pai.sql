@@ -24,7 +24,8 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_pai] @P_Eor_Id                TIN
                                                     @P_Order_By              VARCHAR(50),
                                                     @P_Show_Dd_Details       BIT,
                                                     @P_Is_Check_Stub         BIT = 0,
-                                                    @P_Is_Features_Checks    SMALLINT = 0
+                                                    @P_Is_Features_Checks    SMALLINT = 0,
+													@P_Is_GTN				 BIT
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -288,11 +289,8 @@ AS
 		   non_worked_hours              DECIMAL(9,2)
         );
 
-      CREATE INDEX Idx_tworking_pay_sheet_id
-        ON #tworking ( pay_sheet_id );
-
-      CREATE INDEX Idx_tworking_ps_payment_id
-        ON #tworking ( ps_payment_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX Idx_tworking_pay_sheet_id
+        ON #tworking ( pay_sheet_id,ps_payment_id );
 
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
@@ -443,11 +441,8 @@ AS
            ytd_deduction_amount     DECIMAL(18, 2)
         );
 
-      CREATE INDEX Ix_#tmp_deduction_working_pay_sheet_id
-        ON #tmp_deduction_working ( pay_sheet_id );
-
-      CREATE INDEX Ix_#tmp_deduction_working_ps_payment_id
-        ON #tmp_deduction_working ( ps_payment_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX  Ix_#tmp_deduction_working_pay_sheet_id
+        ON #tmp_deduction_working ( pay_sheet_id,ps_payment_id );
 
       CREATE TABLE #tmp_earnings_working
         (
@@ -468,11 +463,8 @@ AS
            is_features          SMALLINT
         );
 
-      CREATE INDEX Ix_#tmp_earnings_working_pay_sheet_id
-        ON #tmp_earnings_working ( pay_sheet_id );
-
-      CREATE INDEX Ix_#tmp_earnings_working_ps_payment_id
-        ON #tmp_earnings_working ( ps_payment_id );
+      CREATE  NONCLUSTERED COLUMNSTORE INDEX Ix_#tmp_earnings_working_pay_sheet_id
+        ON #tmp_earnings_working ( pay_sheet_id,ps_payment_id );
 
       CREATE TABLE #tmp_fringe_working
         (
@@ -487,11 +479,8 @@ AS
            is_display_employer_contributions BIT
         );
 
-      CREATE INDEX Ix_#tmp_fringe_working_pay_sheet_id
-        ON #tmp_fringe_working ( pay_sheet_id );
-
-      CREATE INDEX Ix_#tmp_fringe_working_ps_payment_id
-        ON #tmp_fringe_working ( ps_payment_id );
+      CREATE  NONCLUSTERED COLUMNSTORE INDEX Ix_#tmp_fringe_working_pay_sheet_id
+        ON #tmp_fringe_working ( pay_sheet_id ,ps_payment_id);
 
       CREATE TABLE #tmp_filter_pr_invoice_group
         (
@@ -508,11 +497,8 @@ AS
            separate_expense_check_flag INT
         );
 
-      CREATE INDEX Ix_#tmp_separate_exp_chk_flag_pay_sheet_id
-        ON #tmp_separate_exp_chk_flag ( pay_sheet_id );
-
-      CREATE INDEX Ix_#tmp_separate_exp_chk_flag_ps_payment_id
-        ON #tmp_separate_exp_chk_flag ( ps_payment_id );
+      CREATE  NONCLUSTERED COLUMNSTORE INDEX Ix_#tmp_separate_exp_chk_flag_pay_sheet_id
+        ON #tmp_separate_exp_chk_flag ( pay_sheet_id,ps_payment_id );
 
       CREATE TABLE #tmp_cur_fed_taxable
         (
@@ -544,6 +530,12 @@ AS
             WHERE      @P_Check_Number_To = pp.check_number
                        AND pp.is_deleted = 0;
         END;
+/* Else case to accomodate new variable @P_Is_Gtn */	
+		ELSE IF @P_Is_Gtn=1
+		BEGIN
+		INSERT INTO #tmp_filter_pr_invoice_group
+                        (invoice_group_id) values(@P_Invoice_Group_Id_From);
+		END	
       ELSE
         BEGIN
             INSERT INTO #tmp_filter_pr_invoice_group
@@ -694,11 +686,9 @@ AS
            is_features      SMALLINT
         );
 
-      CREATE INDEX Ix_#min_batch_batch_id
-        ON #min_batch ( batch_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_#min_batch_batch_id
+        ON #min_batch ( batch_id,pay_sheet_id );
 
-      CREATE INDEX Ix_#min_batch_pay_sheet_id
-        ON #min_batch ( pay_sheet_id );
 
       CREATE TABLE #cur_grs
         (
@@ -1219,17 +1209,8 @@ AS
 		FROM   #tmp_emp_paysheet_gross empgross
 			   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = empgross.pay_sheet_id 
 
-      CREATE INDEX Ix_pay_sheet_id_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( pay_sheet_id );
-
-      CREATE INDEX Ix_eor_employee_id_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( eor_employee_id );
-
-      CREATE INDEX Ix_invoice_group_id_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( invoice_group_id );
-
-      CREATE INDEX Ix_finalized_year_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( finalized_year );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_pay_sheet_id_tmp_emp_paysheet_gross
+        ON #tmp_emp_paysheet_gross ( pay_sheet_id,eor_employee_id,invoice_group_id,finalized_year );
 
       --All ytd pay sheets of the current pay sheet employees
       IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
@@ -2358,11 +2339,8 @@ AS
            pay_sheet_reprint_id BIGINT
         );
 
-      CREATE INDEX Idx_#tmp_working_pay_sheets_pay_sheet_id
-        ON #tmp_working_pay_sheets ( pay_sheet_id );
-
-      CREATE INDEX Idx_#tmp_working_pay_sheets_pay_sheet_reprint_id
-        ON #tmp_working_pay_sheets ( pay_sheet_reprint_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX  Idx_#tmp_working_pay_sheets_pay_sheet_id
+        ON #tmp_working_pay_sheets ( pay_sheet_id,pay_sheet_reprint_id );
 
       INSERT #tmp_working_pay_sheets
       SELECT DISTINCT
@@ -2948,7 +2926,51 @@ AS
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
         );
 
-      IF (@P_Is_Features_Checks = 0)
+	  IF (@P_Is_GTN = 1)
+	  BEGIN
+                        INSERT INTO #tearnings
+                                    (id,
+                                     work_start_date,
+                                     work_end_date,
+                                     union_number,
+                                     work_state,
+                                     earnings_description,
+                                     tk1_name,
+                                     tk1_val,
+                                     units,
+                                     pen_units,
+                                     rate,
+                                     earnings_amount,
+                                     is_hide_rate,
+                                     is_accrual,
+                                     pay_date,
+                                     work_state1,
+                                     city1,
+                                     hours1,
+									 accrued_hours1,
+                                     work_state2,
+                                     city2,
+                                     hours2,
+									 accrued_hours2,
+                                     work_state3,
+                                     city3,
+                                     hours3,
+									 accrued_hours3,
+									 isShowLastPPBalance1,
+									 isShowLastPPBalance2,
+									 isShowLastPPBalance3,
+									 Is_Covid_Sick_Time,
+									 paysheetid
+									 )
+                        EXEC CapsPay.rp_print_pr_checks_earnings
+                          @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
+						  @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
+                          @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
+                          @P_Void_Status = 0,-- int
+                          @P_Return_Rows = 10000,-- bigint
+                          @P_Check_Page = 1; -- bigint
+	  END
+      ELSE IF (@P_Is_Features_Checks = 0)
         BEGIN
             WHILE (@elist <= (SELECT COUNT(*)
                               FROM   #paysheetlistforearningrows))
@@ -2994,9 +3016,11 @@ AS
 									 isShowLastPPBalance1,
 									 isShowLastPPBalance2,
 									 isShowLastPPBalance3,
-									 Is_Covid_Sick_Time
+									 Is_Covid_Sick_Time,
+									 paysheetid
 									 )
                         EXEC CapsPay.rp_print_pr_checks_earnings
+						  @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
                           @P_Void_Status = 0,-- int
@@ -3024,6 +3048,26 @@ AS
 
       SET @elist = 1;
 
+	  If (@P_Is_GTN = 1)
+	  BEGIN
+            INSERT INTO #tresultdedrows
+                        (sort_order,
+                         pay_sheet_id,
+                         deduction_description,
+                         current_deduction_amount,
+                         ytd_deduction_amount)
+            EXEC CapsPay.rp_print_pr_checks_deductions
+              @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
+			  @P_Pay_Sheet_Id = NULL,
+              @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,
+              @P_Void_Status = 0,
+              @P_Return_Rows = 100000,
+              @P_Check_Page = 1,
+              @P_Column = 1,
+              @P_Display_Deductions = 1;
+	  END
+	  ELSE
+	  BEGIN
       WHILE (@elist <= (SELECT COUNT(*)
                         FROM   #paysheetlistforearningrows where void_status = 0))
         BEGIN
@@ -3042,7 +3086,8 @@ AS
                          current_deduction_amount,
                          ytd_deduction_amount)
             EXEC CapsPay.rp_print_pr_checks_deductions
-              @P_Pay_Sheet_Id = @earn_pay_sheet_id,
+              @P_Invoice_Group_Id = NULL,
+			  @P_Pay_Sheet_Id = @earn_pay_sheet_id,
               @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,
               @P_Void_Status = 0,
               @P_Return_Rows = 100000,
@@ -3052,6 +3097,7 @@ AS
 
             SET @elist = @elist + 1;
         END;
+		END
 
       UPDATE Tp
       SET    tp.deduction_rows = a.dedcount

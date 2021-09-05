@@ -6,7 +6,8 @@ SET QUOTED_IDENTIFIER ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Pay_Sheet_Id              BIGINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_features_earnings] (@P_Invoice_Group_ID	       BIGINT,
+															       @P_Pay_Sheet_Id              BIGINT,
                                                                    @P_Is_Separate_Expense_Check BIT,
                                                                    @P_Void_Status               INT,
                                                                    @P_Return_Rows               BIGINT,
@@ -16,10 +17,17 @@ AS
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
-      DECLARE @V_Check_Page INT;
-      DECLARE @V_Return_Rows INT;
+      --DECLARE @V_Check_Page INT;
+      --DECLARE @V_Return_Rows INT;
       DECLARE @V_Offset INT;
       DECLARE @V_Sql NVARCHAR(4000);
+
+	  DECLARE @V_Invoice_Group_ID	       BIGINT = @P_Invoice_Group_ID;
+	  DECLARE @V_Pay_Sheet_Id              BIGINT = @P_Pay_Sheet_Id;
+      DECLARE @V_Is_Separate_Expense_Check BIT	  = @P_Is_Separate_Expense_Check;
+      DECLARE @V_Void_Status               INT	  = @P_Void_Status;
+      DECLARE @V_Return_Rows               BIGINT = @P_Return_Rows;
+      DECLARE @V_Check_Page                BIGINT = @P_Check_Page;
 
       ----------------------------------------------------------------------------------------------------
       -- Temp tables
@@ -51,9 +59,35 @@ AS
         DROP TABLE #tresultserf;
 
       ----------------------------------------------------------------------------------------------------
-      SELECT *
-      INTO   #tmp_gross_lineserf
-      FROM   (
+		CREATE TABLE #tmp_gross_lineserf
+		 (
+		 [timecard_gross_id] bigint,
+		 [pay_type] varchar(20) NULL,
+		 [Timecard_Expense_Id] int NULL,
+		 [batch_id] bigint NULL,
+		 [pay_type_id] int NULL,
+		 [location_id] smallint,
+		 project_location_id INT,
+		 [timecard_header_id] bigint,
+		 [is_expense] bit NULL,
+		 [is_taxable] bit NULL,
+		 [union_id] varchar(20) NULL,
+		 [occ_desc] varchar(255) NULL,
+		 [Work_Start_Date] date NULL,
+		 [Work_End_Date] date NULL,
+		 [work_state] varchar(20) NULL,
+		 [tk1_val] varchar(20) NULL,
+		 [calc_rate] decimal(16, 6) NULL,
+		 [pay_units] decimal(9, 2) NULL,
+		 [pay_amount] decimal(20, 6) NULL,
+		 [pension_hours] decimal(9, 2) NULL,
+		 [scale] decimal(16, 4) NULL,
+		 [pay_sheet_id] bigint NULL,
+		 [is_hide_rate] bit
+		 );
+      --SELECT *
+      INSERT INTO   #tmp_gross_lineserf
+      --FROM   (
              --Gross
              SELECT          tcg.timecard_gross_id,
                              tcg.pay_type,
@@ -78,7 +112,8 @@ AS
                              tcg.scale,
                              tch.pay_sheet_id,
                              tcg.is_hide_rate
-             FROM            Capspay.Tc_Timecard_Header tch ( NOLOCK )
+             FROM            CapsPay.Ps_Pay_Sheet ps
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Day tcd ON tcd.timecard_header_id = tch.timecard_header_id
                                                             AND tcd.is_deleted = 0
              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
@@ -96,8 +131,9 @@ AS
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
              WHERE           tch.is_deleted = 0
-                             AND tch.pay_sheet_id = @P_Pay_Sheet_Id
-             UNION ALL
+                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
+							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
+             INSERT INTO   #tmp_gross_lineserf
              SELECT          tcg.timecard_gross_id,
                              tcg.pay_type,
                              NULL AS Timecard_Expense_Id,
@@ -121,7 +157,8 @@ AS
                              tcg.scale,
                              tch.pay_sheet_id,
                              tcg.is_hide_rate
-             FROM            Capspay.Tc_Timecard_Header tch ( NOLOCK )
+             FROM            CapsPay.Ps_Pay_Sheet ps
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Timecard_Gross tcg ( NOLOCK ) ON tcg.timecard_header_id = tch.timecard_header_id
                                                                          AND tcg.is_deleted = 0
              INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = COALESCE(tcg.occupation_id, tch.occupation_id)
@@ -137,9 +174,10 @@ AS
                                                                                 AND tch_tk.is_deleted = 0
              WHERE           tch.is_deleted = 0
                              AND tcg.timecard_day_id IS NULL
-                             AND tch.pay_sheet_id = @P_Pay_Sheet_Id
+                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
+							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
              --Expenses
-             UNION ALL
+             INSERT INTO   #tmp_gross_lineserf
              SELECT          NULL AS timecard_gross_id,
                              exp_def.am_pay_code,
                              tce.timecard_expense_id,
@@ -163,7 +201,8 @@ AS
                              scale AS scale,
                              tch.pay_sheet_id,
                              0 AS is_hide_rate
-             FROM            Capspay.Tc_Timecard_Header tch ( NOLOCK )
+             FROM            CapsPay.Ps_Pay_Sheet ps
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
              INNER JOIN      Capspay.Tc_Expense tce ( NOLOCK ) ON tce.timecard_header_id = tch.timecard_header_id
                                                                   AND tce.is_deleted = 0
              INNER JOIN      Capspay.Cl_Project_Location proj_loc ( NOLOCK ) ON proj_loc.project_location_id = ISNULL(tce.project_location_id, tch.project_location_id)
@@ -179,10 +218,11 @@ AS
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
              WHERE           tch.is_deleted = 0
-                             AND tch.pay_sheet_id = @P_Pay_Sheet_Id
+                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
+							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
                              AND ISNULL(tch.timecard_type_id, 0) != 5
               --Other Pay
-              UNION ALL
+              INSERT INTO   #tmp_gross_lineserf
               SELECT          NULL AS timecard_gross_id,
                               other_pay_def.am_pay_code AS Pay_type,
                               NULL AS Timecard_Expense_Id,
@@ -206,7 +246,8 @@ AS
                               scale AS scale,
                               tch.pay_sheet_id,
                               0 AS is_hide_rate
-              FROM            Capspay.Tc_Timecard_Header tch ( NOLOCK )
+             FROM            CapsPay.Ps_Pay_Sheet ps
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
               INNER JOIN      Capspay.Tc_Other_Pay tco ( NOLOCK ) ON tco.timecard_header_id = tch.timecard_header_id
                                                                      AND tco.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON occ.occupation_id = tch.occupation_id
@@ -222,8 +263,9 @@ AS
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                  AND tch_tk.is_deleted = 0
               WHERE           tch.is_deleted = 0
-                              AND tch.pay_sheet_id = @P_Pay_Sheet_Id
-                              AND ISNULL(tch.timecard_type_id, 0) != 5) AS a;
+                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
+							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
+                              AND ISNULL(tch.timecard_type_id, 0) != 5--) AS a;
 
       CREATE INDEX Ix_#tmp_gross_lineserf_batch_id
         ON #tmp_gross_lineserf ( batch_id );
@@ -251,7 +293,8 @@ AS
 		   taken_hours	   DECIMAL(8,2),
            row_num             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
-		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
+		   pay_sheet_id INT
         );
 
       CREATE TABLE #taccrual2
@@ -265,7 +308,8 @@ AS
 		   total_accrued_hours DECIMAL(8,2),
            rule_id             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
-		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
+		   pay_sheet_id INT
         )
 
       CREATE TABLE #tWorkingerf
@@ -335,7 +379,8 @@ AS
            consecutive_group_calc_id INT,
            prev_work_end_date        DATE,
            work_start_date           DATE,
-           is_exempt                 BIT
+           is_exempt                 BIT,
+		   pay_sheet_id int
         );
 
       CREATE TABLE #tWorkingerfcons
@@ -386,7 +431,7 @@ AS
 
       -- We need this here because when running report, crystal does a database verify
       -- with all NULL parameters and it takes a long time if this code isn't here
-      IF @P_Pay_Sheet_Id IS NULL
+      IF (@V_Pay_Sheet_Id IS NULL AND @V_Invoice_Group_ID is null)
         BEGIN
             SELECT work_start_date,
                    work_end_date,
@@ -483,17 +528,16 @@ AS
                                                                  AND Ploc.zip BETWEEN Szip.zip_from AND Szip.zip_to
 																 AND szip.is_deleted=0
       LEFT JOIN  Capspay.Tc_Timecard_Header_Adjustment Tcha ON Tcha.timecard_header_id = Tcg.timecard_header_id
-      WHERE      (@P_Pay_Sheet_Id = tcg.pay_sheet_id)
-                 AND (@P_Void_Status IS NULL
-                       OR @P_Void_Status = ISNULL(tcha.is_void_check, 0))
-                 AND (@P_Is_Separate_Expense_Check IS NULL
-                       OR (@P_Is_Separate_Expense_Check = 1
+      WHERE      (@V_Void_Status IS NULL
+                       OR @V_Void_Status = ISNULL(tcha.is_void_check, 0))
+                 AND (@V_Is_Separate_Expense_Check IS NULL
+                       OR (@V_Is_Separate_Expense_Check = 1
                            AND (exp_def.is_allow_pay_sep_check = 1
                                 AND tcg.is_taxable = 0))
-                       OR (@P_Is_Separate_Expense_Check = 0
+                       OR (@V_Is_Separate_Expense_Check = 0
                            AND NOT (exp_def.is_allow_pay_sep_check = 1
                                     AND tcg.is_taxable = 0))
-                       OR (@P_Is_Separate_Expense_Check = 0
+                       OR (@V_Is_Separate_Expense_Check = 0
                            AND exp_def.is_allow_pay_sep_check IS NULL));
 
       IF EXISTS (SELECT 1
@@ -541,7 +585,8 @@ AS
              consecutive_group_id,
              prev_work_end_date,
              work_start_date,
-             1 AS is_exempt
+             1 AS is_exempt,
+			 pay_sheet_id
       FROM   (SELECT DENSE_RANK()
                        OVER (
                          ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
@@ -633,11 +678,11 @@ AS
 
 		DROP TABLE IF EXISTS #tworking1;
 
-		SELECT DISTINCT work_state,city
+		SELECT DISTINCT work_state,city,pay_sheet_id
 		INTO #tworking1
 		FROM #tWorkingerft;
 
-	EXEC CapsPay.usp_checkstub_sick_balance @P_Pay_Sheet_Id;
+	EXEC CapsPay.usp_checkstub_sick_balance @V_Pay_Sheet_Id, @V_Invoice_Group_ID;
 
       INSERT INTO #taccrual
                   (employee_accrual_id,
@@ -646,14 +691,16 @@ AS
                    hours,
                    accrued_hours,
 				   Is_Show_Last_Pay_Period_Balance,
-				   Is_Covid_Sick_Time)
+				   Is_Covid_Sick_Time,
+				   pay_sheet_id)
       SELECT employee_accrual_id,
              work_state,
              city,
             hours,
              accrued_hours,
 			 Is_Show_Last_Pay_Period_Balance,
-			 Is_Covid_Sick_Time
+			 Is_Covid_Sick_Time,
+			 pay_sheet_id
       FROM   #taccrual2
       ORDER  BY
         work_state
@@ -665,18 +712,24 @@ AS
                  FROM   #taccrual)
         BEGIN
             INSERT INTO #tWorkingerfcons
-                        (is_accrual)
-            SELECT 1
+                        (is_accrual,pay_sheet_id)
+            SELECT 1,ps.pay_sheet_id
+			From CapsPay.ps_pay_sheet ps
+			Where (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.invoice_group_id = @V_Invoice_Group_ID)
             UNION ALL
-            SELECT 1;
+            SELECT 1,ps.pay_sheet_id
+			From CapsPay.ps_pay_sheet ps
+			Where (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.invoice_group_id = @V_Invoice_Group_ID)
 
             INSERT INTO #tWorkingerfcons
                         (is_accrual,
-                         pay_date)
+                         pay_date,
+						 pay_sheet_id)
             SELECT 1,
-                   pay_date
-            FROM   Capspay.Ps_Pay_Sheet
-            WHERE  pay_sheet_id = @P_Pay_Sheet_Id;
+                   pay_date,pay_sheet_id
+            FROM   Capspay.Ps_Pay_Sheet ps
+            WHERE  (@V_Pay_Sheet_Id is null or ps.pay_sheet_id = @V_Pay_Sheet_Id)
+			AND (@V_Invoice_Group_ID is null or ps.Invoice_Group_Id = @V_Invoice_Group_ID);
         END;
 
       INSERT INTO #tWorkingerfcons
@@ -696,7 +749,8 @@ AS
                    hours3,
 				   accrued_hours3,
 				   Is_Show_Last_Pay_Period_Balance3,
-				   Is_Covid_Sick_Time)
+				   Is_Covid_Sick_Time,
+				   pay_sheet_id)
       SELECT          1,
                       A1.work_state,
                       A1.city,
@@ -713,7 +767,8 @@ AS
                       A3.hours,
 					  a3.accrued_hours,
 					  a3.Is_Show_Last_Pay_Period_Balance,
-					  a1.Is_Covid_Sick_Time
+					  a1.Is_Covid_Sick_Time,
+					  a1.pay_sheet_id
       FROM            #taccrual a1
       LEFT OUTER JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
                                       AND A1.row_num = A2.row_num - 1
@@ -740,7 +795,8 @@ AS
                    hours3,
 				   accrued_hours3,
 				   Is_Show_Last_Pay_Period_Balance3,
-				   Is_Covid_Sick_Time)
+				   Is_Covid_Sick_Time,
+				   pay_sheet_id)
       SELECT          1,
                       A1.work_state,
                       A1.city,
@@ -757,7 +813,8 @@ AS
                       0 AS hours,
 					  0 AS accrued_hours,
 					  0 AS Is_Show_Last_Pay_Period_Balance,
-					  a1.Is_Covid_Sick_Time
+					  a1.Is_Covid_Sick_Time,
+					  a1.pay_sheet_id
       FROM            #taccrual a1
       WHERE           ISNULL(a1.Is_Covid_Sick_Time,0)=1;
 
@@ -794,7 +851,8 @@ AS
 		   isShowLastPPBalance1 BIT DEFAULT ((0)),
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
 		   isShowLastPPBalance3 BIT DEFAULT ((0)),
-		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
+		   pay_sheet_id INT
         );
 
       INSERT INTO #tresultserf
@@ -828,7 +886,8 @@ AS
 			 Is_Show_Last_Pay_Period_Balance1,
 			 Is_Show_Last_Pay_Period_Balance2,
 			 Is_Show_Last_Pay_Period_Balance3,
-			 Is_Covid_Sick_Time
+			 Is_Covid_Sick_Time,
+			 pay_sheet_id
       FROM   #tWorkingerfcons
       GROUP  BY
         union_number,
@@ -855,8 +914,9 @@ AS
 			 Is_Show_Last_Pay_Period_Balance1,
 			 Is_Show_Last_Pay_Period_Balance2,
 			 Is_Show_Last_Pay_Period_Balance3,
-			 Is_Covid_Sick_Time
-      ORDER  BY
+			 Is_Covid_Sick_Time,
+			 pay_sheet_id
+      ORDER  BY pay_sheet_id,
         is_accrual,
         accrual_order,
         work_start_date,
@@ -866,17 +926,17 @@ AS
 		Is_Covid_Sick_Time;
 
       SET @V_Check_Page = (CASE
-                             WHEN @P_Check_Page IS NULL
-                                   OR @P_Check_Page < 1 THEN
+                             WHEN @V_Check_Page IS NULL
+                                   OR @V_Check_Page < 1 THEN
                                1
                              ELSE
-                               @P_Check_Page
+                               @V_Check_Page
                            END);
       SET @V_Return_Rows = (CASE
-                              WHEN @P_Return_Rows IS NULL THEN
+                              WHEN @V_Return_Rows IS NULL THEN
                                 1000
                               ELSE
-                                @P_Return_Rows
+                                @V_Return_Rows
                             END);
       SET @V_Offset = ((@V_Check_Page - 1) * @V_Return_Rows);
       SET @V_Sql = CONCAT('Select * From #tresultserf Order By id OFFSET ', @V_Offset, ' ROWS FETCH NEXT ', @V_Return_Rows, ' ROWS ONLY');
