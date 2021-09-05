@@ -10,6 +10,7 @@ CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_venue] (@P_Batch_Id           BIGIN
                                                      @P_Timecard_Header_Id BIGINT = NULL,
                                                      @P_Only_Flagged       BIT = 0,
                                                      @P_Only_Having_Notes  BIT = 0)
+WITH RECOMPILE
 AS
   BEGIN
       SET Nocount ON;
@@ -172,8 +173,7 @@ AS
                                       AND LEN(RTRIM(LTRIM(st.comment))) > 0
                                       AND (@P_Timecard_Header_Id IS NULL
                                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
-                                      AND (@P_Batch_Id IS NULL
-                                            OR tch.batch_id = @P_Batch_Id)
+                                      AND (tch.batch_id = @P_Batch_Id)
                                GROUP  BY
                                 st.parent_key) AS max_text_id ON max_text_id.text_id = st.text_id
                                                                  AND max_text_id.parent_key = st.parent_key) txt ON txt.timecard_header_id = tch.timecard_header_id
@@ -300,8 +300,7 @@ AS
                        FROM       Capspay.Tc_Timecard_Header tch
                        INNER JOIN Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
                                                                  AND 0 = tcd.is_deleted
-                       WHERE      (@P_Batch_Id IS NULL
-                                    OR tch.batch_id = @P_Batch_Id)
+                       WHERE      (tch.batch_id = @P_Batch_Id)
                                   AND (@P_Timecard_Header_Id IS NULL
                                         OR tch.timecard_header_id = @P_Timecard_Header_Id)
                                   AND tch.is_deleted = 0
@@ -451,8 +450,7 @@ AS
                        FROM       Capspay.Tc_Timecard_Header tch
                        INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                                    AND 0 = tcg.is_deleted
-                       WHERE      (@P_Batch_Id IS NULL
-                                    OR tch.batch_id = @P_Batch_Id)
+                       WHERE      (tch.batch_id = @P_Batch_Id)
                                   AND (@P_Timecard_Header_Id IS NULL
                                         OR tch.timecard_header_id = @P_Timecard_Header_Id)
                                   AND tch.is_deleted = 0
@@ -489,8 +487,7 @@ AS
                                               AND CH.is_deleted = 0
       LEFT JOIN       Capspay.Ax_Office NY ON NY.office_id = 3 --office_abrev'NY'
                                               AND NY.is_deleted = 0
-      WHERE           (@P_Batch_Id IS NULL
-                        OR tch.batch_id = @P_Batch_Id)
+      WHERE           (pb.batch_id = @P_Batch_Id)
                       AND (@P_Timecard_Header_Id IS NULL
                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
                       AND tch.is_deleted = 0
