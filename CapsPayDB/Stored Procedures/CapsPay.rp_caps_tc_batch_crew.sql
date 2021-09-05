@@ -3,10 +3,11 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE  PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
                                                     @P_Timecard_Header_Id BIGINT = NULL,
                                                     @P_Only_Flagged       BIT = 0,
                                                     @P_Only_Having_Notes  BIT = 0)
+WITH RECOMPILE
 AS
   BEGIN
       SET Nocount ON;
@@ -16,10 +17,10 @@ AS
 	  As(SELECT     tch.timecard_header_id AS loc_cnttimecard_header_id,
                                   COUNT(DISTINCT tcd.location_id) AS num_locs
                        FROM       Capspay.Tc_Timecard_Header tch
-                       INNER JOIN Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
+                       INNER JOIN CapsPay.Pa_Batch pb on tch.Batch_Id=pb.Batch_Id and pb.Is_Deleted=0
+					   INNER JOIN Capspay.Tc_Timecard_Day tcd ON tch.timecard_header_id = tcd.timecard_header_id
                                                                  AND 0 = tcd.is_deleted
-                       WHERE      (@P_Batch_Id IS NULL
-                                    OR tch.batch_id = @P_Batch_Id)
+                       WHERE      (pb.batch_id = @P_Batch_Id)
                                   AND (@P_Timecard_Header_Id IS NULL
                                         OR tch.timecard_header_id = @P_Timecard_Header_Id)
                                   AND tch.is_deleted = 0
@@ -33,13 +34,13 @@ AS
                                FROM   Capspay.Su_Text st
                                JOIN   Capspay.Tc_Timecard_Header tch ON st.parent_key = tch.timecard_header_id
                                                                         AND tch.is_deleted = 0
-                               WHERE  st.is_deleted = 0
+							  INNER JOIN CapsPay.Pa_Batch pb on tch.Batch_Id=pb.Batch_Id and pb.Is_Deleted=0
+							   WHERE  st.is_deleted = 0
                                       AND (parent_table = 'TCH')
                                       AND LEN(TRIM(st.comment))> 0
                                       AND (@P_Timecard_Header_Id IS NULL
                                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
-                                      AND (@P_Batch_Id IS NULL
-                                            OR tch.batch_id = @P_Batch_Id)
+                                      AND (pb.batch_id = @P_Batch_Id)
                                GROUP  BY
                                 st.parent_key),
 	  txt As
@@ -59,13 +60,14 @@ exp_agg As(SELECT     iif(NOT(expense_code = 'KIT'
                                                   ISNULL(tce.tk1_val, '') AS AICP_Code,
                                                   SUM(isnull(tce.expense_amount, 0)) AS Expense_Amount,
                                                   NULL AS prev_value
-                                       FROM       Capspay.Tc_Timecard_Header tch
+									FROM       Capspay.Tc_Timecard_Header tch
+									   INNER JOIN CapsPay.Pa_Batch pb on tch.Batch_Id=pb.Batch_Id and pb.Is_Deleted=0
                                        INNER JOIN Capspay.Tc_Expense tce ON tch.timecard_header_id = tce.timecard_header_id
                                                                             AND 0 = tce.is_deleted
                                        INNER JOIN Capspay.As_Expense_Definition exp_def ON tce.expense_definition_id = exp_def.expense_definition_id
                                                                                            AND 0 = exp_def.is_deleted
                                        WHERE      tch.is_deleted = 0
-                                                  AND tch.batch_id = @P_Batch_Id
+                                                  AND pb.batch_id = @P_Batch_Id
 												  AND (@P_Timecard_Header_Id IS NULL OR
 												       tch.timecard_header_id=@P_Timecard_Header_Id)
                                        GROUP      BY
@@ -200,11 +202,11 @@ fringe_PF As
                                         concat('.', ISNULL(tcg.tk5_val, ''))
                                         END) AS fringe_costcode_PF,
                                   SUM(tcg.g_gross) AS fringe_gross_PF
-                       FROM       Capspay.Tc_Timecard_Header tch
+					FROM       Capspay.Tc_Timecard_Header tch
+                       INNER JOIN CapsPay.Pa_Batch pb on tch.Batch_Id=pb.Batch_Id and pb.Is_Deleted=0
                        INNER JOIN Capspay.Tc_Timecard_Gross tcg ON tch.timecard_header_id = tcg.timecard_header_id
                                                                    AND 0 = tcg.is_deleted
-                       WHERE      (@P_Batch_Id IS NULL
-                                    OR tch.batch_id = @P_Batch_Id)
+                       WHERE      (pb.batch_id = @P_Batch_Id)
                                   AND (@P_Timecard_Header_Id IS NULL
                                         OR tch.timecard_header_id = @P_Timecard_Header_Id)
                                   AND tch.is_deleted = 0
@@ -386,8 +388,7 @@ fringe_PF As
                                               AND CH.is_deleted = 0
       LEFT JOIN       Capspay.Ax_Office NY ON NY.office_id = 3 --office_abrev='NY'
                                               AND NY.is_deleted = 0
-      WHERE           (@P_Batch_Id IS NULL
-                        OR tch.batch_id = @P_Batch_Id)
+      WHERE           (pb.batch_id = @P_Batch_Id)
                       AND (@P_Timecard_Header_Id IS NULL
                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
                       AND tch.is_deleted = 0
