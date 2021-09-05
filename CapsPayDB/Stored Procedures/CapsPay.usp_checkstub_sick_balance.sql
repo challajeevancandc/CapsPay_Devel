@@ -1,12 +1,14 @@
 CREATE PROCEDURE CapsPay.usp_checkstub_sick_balance
-(@P_Pay_Sheet_Id BIGINT)
-WITH recompile
+(@P_Pay_Sheet_Id BIGINT,
+ @P_Invoice_Group_ID BIGINT)
 AS
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
 BEGIN
-
+	
+	DECLARE @V_Pay_Sheet_Id BIGINT = @P_Pay_Sheet_Id;
+	DECLARE @V_Invoice_Group_ID BIGINT = @P_Invoice_Group_ID;
 
     DROP TABLE IF EXISTS #accrued_hours;
 
@@ -28,7 +30,8 @@ BEGIN
         last_paid_date DATE NULL,
         last_run_date DATE NULL,
         is_pool BIT
-            DEFAULT ((0))
+            DEFAULT ((0)),
+			pay_sheet_id int
     );
 
     INSERT INTO #accrued_hours
@@ -43,14 +46,16 @@ BEGIN
            psph.prev_year_sick_time_available,
            psph.Last_Paid_Date,
            psph.Last_Run_Date,
-           0 AS is_pool
+           0 AS is_pool,
+		   c.pay_sheet_id
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data psph
         JOIN
         (
             SELECT isph.Client_Id,
                    isph.Eor_Employee_Id,
                    isph.rule_id,
-                   MAX(isph.Processeed_History_Id) AS Processeed_History_Id
+                   MAX(isph.Processeed_History_Id) AS Processeed_History_Id,
+				   b.pay_sheet_id as pay_sheet_id
             FROM CapsPay.Sick_Time_Accrual_Processed_History_Data isph
                 JOIN
                 (
@@ -58,7 +63,8 @@ BEGIN
                            sph.Eor_Employee_Id,
                            sph.rule_id,
                            sph.Last_Paid_Date AS Last_Paid_Date,
-                           a.Last_Run_Date AS Last_Run_Date
+                           a.Last_Run_Date AS Last_Run_Date,
+						   a.pay_sheet_id
                     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sph
                         JOIN
                         (
@@ -66,7 +72,8 @@ BEGIN
                                    ps.Eor_Employee_Id,
                                    sp.rule_id,
                                    MAX(sp.Last_Run_Date) AS Last_Run_Date,
-                                   MAX(sp.Processeed_History_Id) AS Processeed_History_Id
+                                   MAX(sp.Processeed_History_Id) AS Processeed_History_Id,
+								   ps.pay_sheet_id as pay_sheet_id
                             FROM CapsPay.Sick_Time_Accrual_Processed_History_Data sp
                                 JOIN CapsPay.Ps_Pay_Sheet ps
                                     ON ps.Eor_Employee_Id = sp.Eor_Employee_Id
@@ -86,12 +93,14 @@ BEGIN
                                 JOIN CapsPay.Cl_Client cl
                                     ON cl.Client_Id = proj.Client_Id
                                        AND cl.Is_Deleted = 0
-                            WHERE ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
+                            WHERE (ps.Pay_Sheet_Id = @V_Pay_Sheet_Id
+							OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
                                   AND cl.Client_Id = sp.Client_Id
                                   AND sp.Last_Paid_Date < ps.Pay_Date
                             GROUP BY sp.Client_Id,
                                      ps.Eor_Employee_Id,
-                                     sp.rule_id
+                                     sp.rule_id,
+									 ps.pay_sheet_id
                         ) AS a
                             ON a.Processeed_History_Id = sph.Processeed_History_Id
                 ) AS b
@@ -101,7 +110,8 @@ BEGIN
                        AND b.Last_Paid_Date > isph.Last_Paid_Date
             GROUP BY isph.Client_Id,
                      isph.Eor_Employee_Id,
-                     isph.rule_id
+                     isph.rule_id,
+					 b.pay_sheet_id
         ) AS c
             ON c.Processeed_History_Id = psph.Processeed_History_Id;
 
@@ -118,14 +128,16 @@ BEGIN
            psph.prev_year_sick_time_available,
            psph.Last_Paid_Date,
            psph.Last_Run_Date,
-           1 AS is_pool
+           1 AS is_pool,
+		   c.pay_sheet_id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data psph
         JOIN
         (
             SELECT isph.Client_Sick_Time_Pool_Id,
                    isph.Eor_Employee_Id,
                    isph.rule_id,
-                   MAX(isph.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id
+                   MAX(isph.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
+				   b.pay_sheet_id as pay_sheet_id
             FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data isph
                 JOIN
                 (
@@ -133,7 +145,8 @@ BEGIN
                            sph.Eor_Employee_Id,
                            sph.rule_id,
                            sph.Last_Paid_Date AS Last_Paid_Date,
-                           a.Last_Run_Date AS Last_Run_Date
+                           a.Last_Run_Date AS Last_Run_Date,
+						   a.pay_sheet_id
                     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data sph
                         JOIN
                         (
@@ -141,7 +154,8 @@ BEGIN
                                    ps.Eor_Employee_Id,
                                    sp.rule_id,
                                    MAX(sp.Last_Run_Date) AS Last_Run_Date,
-                                   MAX(sp.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id
+                                   MAX(sp.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
+								   ps.pay_sheet_id as pay_sheet_id
                             FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data sp
                                 JOIN CapsPay.Ps_Pay_Sheet ps
                                     ON ps.Eor_Employee_Id = sp.Eor_Employee_Id
@@ -161,12 +175,14 @@ BEGIN
                                 JOIN CapsPay.Cl_Client cl
                                     ON cl.Client_Id = proj.Client_Id
                                        AND cl.Is_Deleted = 0
-                            WHERE ps.Pay_Sheet_Id = @P_Pay_Sheet_Id
+                            WHERE (ps.Pay_Sheet_Id = @V_Pay_Sheet_Id
+							OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
                                   AND cl.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                                   AND sp.Last_Paid_Date < ps.Pay_Date
                             GROUP BY sp.Client_Sick_Time_Pool_Id,
                                      ps.Eor_Employee_Id,
-                                     sp.rule_id
+                                     sp.rule_id,
+									 ps.pay_sheet_id
                         ) AS a
                             ON a.Pool_Processeed_History_Id = sph.Pool_Processeed_History_Id
                 ) AS b
@@ -176,7 +192,8 @@ BEGIN
                        AND b.Last_Paid_Date > isph.Last_Paid_Date
             GROUP BY isph.Client_Sick_Time_Pool_Id,
                      isph.Eor_Employee_Id,
-                     isph.rule_id
+                     isph.rule_id,
+					 b.pay_sheet_id
         ) AS c
             ON c.Pool_Processeed_History_Id = psph.Pool_Processeed_History_Id;
 
@@ -191,7 +208,8 @@ BEGIN
         rule_id,
 		total_accrued_hours,
 		Is_Show_Last_Pay_Period_Balance,
-		Is_Covid_Sick_Time
+		Is_Covid_Sick_Time,
+		pay_sheet_id
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -250,7 +268,8 @@ BEGIN
               ) AS total_accrued_hours,
 		   MAX(CONVERT(TINYINT,CASE WHEN csr.Client_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN ISNULL(csr.Is_Show_Last_Pay_Period_Balance,0)
 		        ELSE ISNULL(sick.Is_Show_Last_Pay_Period_Balance,0) END)) AS Is_Show_Last_Pay_Period_Balance,
-				0
+				0,
+				t1.pay_sheet_id
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -260,7 +279,8 @@ BEGIN
                    stapd.City,
                    MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
                    MAX(stapd.Last_Paid_Date) AS Last_paid_date,
-                   MAX(stapd.Last_Worked_Date) AS Last_Worked_Date
+                   MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
+				   sheet.pay_sheet_id
             FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
                 INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule
                     ON sickrule.Rule_Id = stapd.rule_id
@@ -293,13 +313,15 @@ BEGIN
                                       FROM   #tworking1)
                       OR Stapd.city = '')
                   AND cl.Client_Id = stapd.Client_Id
-                  AND sheet.Pay_Sheet_Id = @P_Pay_Sheet_Id
+                  AND (sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
+							OR sheet.Invoice_Group_Id = @V_Invoice_Group_ID)
                   AND stapd.Last_Paid_Date < sheet.Pay_Date
             GROUP BY sheet.Eor_Employee_Id,
                      ig.Client_Id,
                      Work_State,
                      stapd.City,
-                     stapd.rule_id
+                     stapd.rule_id,
+					 sheet.pay_sheet_id
         ) t1
             ON t1.Employee_accrual_id = stapd.Processeed_History_Id
                AND stapd.Is_Eligible = 1
@@ -340,7 +362,8 @@ BEGIN
 		  AND ISNULL(stapd.Is_Covid_Sick_Time,0)=0
     GROUP BY stapd.Work_State,
              stapd.City,
-             stapd.rule_id;
+             stapd.rule_id,
+			 t1.pay_sheet_id;
 
     INSERT INTO #taccrual2
     (
@@ -353,7 +376,8 @@ BEGIN
         rule_id,
 		total_accrued_hours,
 		Is_Show_Last_Pay_Period_Balance,
-		Is_Covid_Sick_Time
+		Is_Covid_Sick_Time,
+		pay_sheet_id
     )
     SELECT MAX(stapd.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
            stapd.Work_State,
@@ -403,7 +427,8 @@ BEGIN
               ) AS total_accrued_hours,
 		   MAX(CONVERT(TINYINT,CASE WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL THEN ISNULL(poolclrule.Is_Show_Last_Pay_Period_Balance,0)
 		        ELSE ISNULL(sick.Is_Show_Last_Pay_Period_Balance,0) END)) AS Is_Show_Last_Pay_Period_Balance,
-				0
+				0,
+				t1.pay_sheet_id
     FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -413,7 +438,8 @@ BEGIN
                    stapd.City,
                    MAX(stapd.Pool_Processeed_History_Id) AS Pool_Processeed_History_Id,
                    MAX(stapd.Last_Paid_Date) AS Last_paid_date,
-                   MAX(stapd.Last_Worked_Date) AS Last_Worked_Date
+                   MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
+				   sheet.pay_sheet_id
             FROM CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data stapd
                 INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule
                     ON sickrule.Rule_Id = stapd.rule_id
@@ -446,13 +472,15 @@ BEGIN
                                       FROM   #tworking1)
                       OR Stapd.city = '')
                   AND cl.Client_Sick_Time_Pool_Id = stapd.Client_Sick_Time_Pool_Id
-                  AND sheet.Pay_Sheet_Id = @P_Pay_Sheet_Id
+                  AND (sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
+							OR sheet.Invoice_Group_Id = @V_Invoice_Group_ID)
                   AND stapd.Last_Paid_Date < sheet.Pay_Date
             GROUP BY sheet.Eor_Employee_Id,
                      stapd.Client_Sick_Time_Pool_Id,
                      Work_State,
                      stapd.City,
-                     stapd.rule_id
+                     stapd.rule_id,
+					 sheet.pay_sheet_id
         ) t1
             ON t1.Pool_Processeed_History_Id = stapd.Pool_Processeed_History_Id
                AND stapd.Is_Eligible = 1
@@ -487,7 +515,8 @@ BEGIN
           )
     GROUP BY stapd.Work_State,
              stapd.City,
-             stapd.rule_id;
+             stapd.rule_id,
+			 t1.pay_sheet_id;
 
 /*---- Covid Sick Time balances---------------------*/
     INSERT INTO #taccrual2
@@ -501,7 +530,8 @@ BEGIN
         rule_id,
 		total_accrued_hours,
 		Is_Show_Last_Pay_Period_Balance,
-		Is_Covid_Sick_Time
+		Is_Covid_Sick_Time,
+		pay_sheet_id
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -515,7 +545,8 @@ BEGIN
            SUM(stapd.Total_Sick_Time_Availble
               ) AS total_accrued_hours,
 		   0 AS Is_Show_Last_Pay_Period_Balance,
-				1
+				1,
+				t1.pay_sheet_id
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -525,7 +556,8 @@ BEGIN
                    stapd.City,
                    MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
                    MAX(stapd.Last_Paid_Date) AS Last_paid_date,
-                   MAX(stapd.Last_Worked_Date) AS Last_Worked_Date
+                   MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
+				   sheet.pay_sheet_id
             FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
                 INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule
                     ON sickrule.Rule_Id = stapd.rule_id
@@ -559,12 +591,14 @@ BEGIN
                                       FROM   #tworking1)
                       OR Stapd.city = '')
                   AND cl.Am_Customer_Num = stapd.Am_Customer_Num
-                  AND sheet.Pay_Sheet_Id = @P_Pay_Sheet_Id
+                  AND (sheet.Pay_Sheet_Id = @V_Pay_Sheet_Id
+							OR sheet.Invoice_Group_Id = @V_Invoice_Group_ID)
                   AND stapd.Last_Paid_Date < sheet.Pay_Date
             GROUP BY sheet.Eor_Employee_Id,
                      stapd.Am_Customer_Num,
                      Work_State,
-                     stapd.City
+                     stapd.City,
+					 sheet.pay_sheet_id
         ) t1
             ON t1.Employee_accrual_id = stapd.Processeed_History_Id
                AND stapd.Is_Eligible = 1 AND stapd.Is_Covid_Sick_Time=1
@@ -581,5 +615,6 @@ BEGIN
 		  AND ISNULL(stapd.Is_Covid_Sick_Time,0)=1
     GROUP BY stapd.Work_State,
              stapd.City,
-             stapd.rule_id;
+             stapd.rule_id,
+			 t1.pay_sheet_id;
 END;

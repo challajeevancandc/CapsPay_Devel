@@ -1,8 +1,16 @@
-CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT,
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]@P_Eor_Id                TINYINT, 
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
-                                                @P_Invoice_Group_Id_From BIGINT,
-                                                @P_Invoice_Group_Id_To   BIGINT,
+                                                @P_Invoice_Group_Id_From BIGINT, 
+                                                @P_Invoice_Group_Id_To   BIGINT, 
                                                 @P_Batch_Id_From         BIGINT,
                                                 @P_Batch_Id_To           BIGINT,
                                                 @P_Ssn_From              VARCHAR(10),
@@ -13,12 +21,13 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks] @P_Eor_Id                TINYINT
                                                 @P_Check_Date_To         DATE,
                                                 @P_Print_Check           BIT = 1,
                                                 @P_Display_Deductions    BIT = 1,-- Used for pDeductionsDisplay parameter in subreport stored procedure
-                                                @P_Is_Sent_To_Gl_Only    VARCHAR(5),
-                                                @P_Order_By              VARCHAR(50),
+                                                @P_Is_Sent_To_Gl_Only    VARCHAR(5), 
+                                                @P_Order_By              VARCHAR(50), 
                                                 @P_Show_Dd_Details       BIT,
                                                 @P_Is_Check_Stub         BIT = 0,
                                                 @P_Is_Features_Checks    SMALLINT = 0,
-                                                @P_Is_Bmp                BIT = 0
+                                                @P_Is_Bmp                BIT = 0,
+												@P_Is_Gtn				 Bit=0
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -291,11 +300,8 @@ AS
 		   proj_customer_name                 VARCHAR(100),
         );
 
-      CREATE INDEX Idx_tworking_pay_sheet_id
-        ON #tworking ( pay_sheet_id );
-
-      CREATE INDEX Idx_tworking_ps_payment_id
-        ON #tworking ( ps_payment_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX Idx_tworking_pay_sheet_id
+        ON #tworking ( pay_sheet_id,ps_payment_id );
 
       CREATE TABLE #tmp_client_id
         (
@@ -443,11 +449,8 @@ AS
            ytd_deduction_amount     DECIMAL(18, 2)
         );
 
-      CREATE INDEX Ix_#tmp_deduction_working_pay_sheet_id
-        ON #tmp_deduction_working ( pay_sheet_id );
-
-      CREATE INDEX Ix_#tmp_deduction_working_ps_payment_id
-        ON #tmp_deduction_working ( ps_payment_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX  Ix_#tmp_deduction_working_pay_sheet_id
+        ON #tmp_deduction_working ( pay_sheet_id,ps_payment_id );
 
       CREATE TABLE #tmp_earnings_working
         (
@@ -468,11 +471,8 @@ AS
            is_features          SMALLINT		   
         );
 
-      CREATE INDEX Ix_#tmp_earnings_working_pay_sheet_id
-        ON #tmp_earnings_working ( pay_sheet_id );
-
-      CREATE INDEX Ix_#tmp_earnings_working_ps_payment_id
-        ON #tmp_earnings_working ( ps_payment_id );
+      CREATE  NONCLUSTERED COLUMNSTORE INDEX Ix_#tmp_earnings_working_pay_sheet_id
+        ON #tmp_earnings_working ( pay_sheet_id,ps_payment_id );
 
       CREATE TABLE #tmp_fringe_working
         (
@@ -487,11 +487,9 @@ AS
            is_display_employer_contributions BIT
         );
 
-      CREATE INDEX Ix_#tmp_fringe_working_pay_sheet_id
-        ON #tmp_fringe_working ( pay_sheet_id );
+      CREATE  NONCLUSTERED COLUMNSTORE INDEX Ix_#tmp_fringe_working_pay_sheet_id
+        ON #tmp_fringe_working ( pay_sheet_id ,ps_payment_id);
 
-      CREATE INDEX Ix_#tmp_fringe_working_ps_payment_id
-        ON #tmp_fringe_working ( ps_payment_id );
 
       CREATE TABLE #tmp_filter_pr_invoice_group
         (
@@ -508,11 +506,9 @@ AS
            separate_expense_check_flag INT
         );
 
-      CREATE INDEX Ix_#tmp_separate_exp_chk_flag_pay_sheet_id
-        ON #tmp_separate_exp_chk_flag ( pay_sheet_id );
+      CREATE  NONCLUSTERED COLUMNSTORE INDEX Ix_#tmp_separate_exp_chk_flag_pay_sheet_id
+        ON #tmp_separate_exp_chk_flag ( pay_sheet_id,ps_payment_id );
 
-      CREATE INDEX Ix_#tmp_separate_exp_chk_flag_ps_payment_id
-        ON #tmp_separate_exp_chk_flag ( ps_payment_id );
 
       CREATE TABLE #tmp_cur_fed_taxable
         (
@@ -544,6 +540,13 @@ AS
             WHERE      @P_Check_Number_To = pp.check_number
                        AND pp.is_deleted = 0;
         END;
+/* Else case to accomodate new variable @P_Is_Gtn */	
+		ELSE IF @P_Is_Gtn=1
+		BEGIN
+		INSERT INTO #tmp_filter_pr_invoice_group
+                        (invoice_group_id) values(@P_Invoice_Group_Id_From);
+		END			 
+
       ELSE
         BEGIN
             INSERT INTO #tmp_filter_pr_invoice_group
@@ -605,6 +608,23 @@ AS
       INNER JOIN #tmp_filter_pr_invoice_group filt ON ps.invoice_group_id = filt.invoice_group_id
                                                       AND ps.is_deleted = 0;
 
+-- IF EXISTS( SELECT          ps.pay_sheet_reprint_id
+--             FROM            CapsPay.Ps_Pay_Sheet ps
+--             INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ps.pay_sheet_id
+--                                                                        AND ps.is_deleted = 0
+--             LEFT OUTER JOIN #tmp_filter_ps_pay_sheet_master filt_ps_reprint ON filt_ps_reprint.pay_sheet_id = ps.pay_sheet_reprint_id
+--             WHERE           ps.pay_sheet_reprint_id IS NOT NULL
+--                             AND filt_ps_reprint.pay_sheet_id IS NULL)
+-- BEGIN
+--   INSERT INTO #tmp_filter_ps_pay_sheet_master
+--             SELECT          ps.pay_sheet_reprint_id
+--             FROM            CapsPay.Ps_Pay_Sheet ps
+--             INNER JOIN      #tmp_filter_ps_pay_sheet_master filt_ps ON filt_ps.pay_sheet_id = ps.pay_sheet_id
+--                                                                        AND ps.is_deleted = 0
+--             LEFT OUTER JOIN #tmp_filter_ps_pay_sheet_master filt_ps_reprint ON filt_ps_reprint.pay_sheet_id = ps.pay_sheet_reprint_id
+--             WHERE           ps.pay_sheet_reprint_id IS NOT NULL
+--                             AND filt_ps_reprint.pay_sheet_id IS NULL;
+-- END												  
       -- We need to add Pay_Sheet_Reprint_Id fields to the pay_sheet_id filter
       WHILE (@V_Is_Pay_Sheet_Reprint_Id > 0)
         BEGIN
@@ -694,11 +714,9 @@ AS
            is_features      SMALLINT
         );
 
-      CREATE INDEX Ix_#min_batch_batch_id
-        ON #min_batch ( batch_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_#min_batch_batch_id
+        ON #min_batch ( batch_id,pay_sheet_id );
 
-      CREATE INDEX Ix_#min_batch_pay_sheet_id
-        ON #min_batch ( pay_sheet_id );
 
       CREATE TABLE #cur_grs
         (
@@ -1221,17 +1239,9 @@ AS
 			   JOIN CapsPay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = empgross.pay_sheet_id 
 
 
-      CREATE INDEX Ix_pay_sheet_id_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( pay_sheet_id );
-
-      CREATE INDEX Ix_eor_employee_id_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( eor_employee_id );
-
-      CREATE INDEX Ix_invoice_group_id_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( invoice_group_id );
-
-      CREATE INDEX Ix_finalized_year_tmp_emp_paysheet_gross
-        ON #tmp_emp_paysheet_gross ( finalized_year );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX Ix_pay_sheet_id_tmp_emp_paysheet_gross
+        ON #tmp_emp_paysheet_gross ( pay_sheet_id,eor_employee_id,invoice_group_id,finalized_year );
+ 															  
 
       --All ytd pay sheets of the current pay sheet employees
       SELECT pay_sheet_id,
@@ -1332,7 +1342,7 @@ AS
 
       CREATE INDEX Ix_#tmp_gross_ytd_lines_ps_pay_sheet_id
         ON #tmp_gross_ytd_lines_ps ( pay_sheet_id );
-
+																							 
       INSERT #ytd_grs
       SELECT     emp_ps.pay_sheet_id,
                  emp_ps.finalized_date,
@@ -1347,7 +1357,7 @@ AS
                                                 AND ig.is_finalized = 1
                                                 AND ig.is_checks_printed = 1
       INNER JOIN #tmp_emp_paysheet_gross emp_ps ON emp_ps.eor_employee_id = ps.eor_employee_id
-                                                   AND emp_ps.pay_date >= ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year
+                                                         AND emp_ps.pay_date >= ps.pay_date -- Need to deal with the year end checks that are cut at year end for the following calender year																																																																																																									   
                                                    AND emp_ps.finalized_date >= ig.finalized_date
                                                    AND emp_ps.finalized_year = YEAR(ig.finalized_date)
       WHERE      emp_ps.pay_sheet_id <> ps.pay_sheet_id
@@ -1375,18 +1385,6 @@ AS
       INNER JOIN CapsPay.Pr_Invoice_Group ig ON ig.invoice_group_id = ps.invoice_group_id
       WHERE      ig.is_deleted = 0
                  AND ps.is_deleted = 0;
-
-      CREATE INDEX Ix_pay_sheet_id_tmp_emp_paysheet_tax
-        ON #tmp_emp_paysheet_gross ( pay_sheet_id );
-
-      CREATE INDEX Ix_eor_employee_id_tmp_emp_paysheet_tax
-        ON #tmp_emp_paysheet_gross ( eor_employee_id );
-
-      CREATE INDEX Ix_invoice_group_id_tmp_emp_paysheet_tax
-        ON #tmp_emp_paysheet_gross ( invoice_group_id );
-
-      CREATE INDEX Ix_finalized_year_tmp_emp_paysheet_tax
-        ON #tmp_emp_paysheet_gross ( finalized_year );
 
       INSERT #ytd_tax
       SELECT          ps.pay_sheet_id,
@@ -2318,7 +2316,7 @@ AS
         ON #zz_ig_employee_state_w4 ( eor_employee_id, state, info_date );
 
       EXECUTE CapsPay.rp_get_allowances_for_states_records WITH recompile;
-	  
+
       UPDATE t1
       SET    t1.state_allowance = #zz_Ig_Employee_State_W4.w4_value
       FROM   #tworking t1
@@ -2481,11 +2479,8 @@ AS
            pay_sheet_reprint_id BIGINT
         );
 
-      CREATE INDEX Idx_#tmp_working_pay_sheets_pay_sheet_id
-        ON #tmp_working_pay_sheets ( pay_sheet_id );
-
-      CREATE INDEX Idx_#tmp_working_pay_sheets_pay_sheet_reprint_id
-        ON #tmp_working_pay_sheets ( pay_sheet_reprint_id );
+      CREATE NONCLUSTERED COLUMNSTORE INDEX  Idx_#tmp_working_pay_sheets_pay_sheet_id
+        ON #tmp_working_pay_sheets ( pay_sheet_id,pay_sheet_reprint_id );
 
       INSERT #tmp_working_pay_sheets
       SELECT DISTINCT
@@ -2995,7 +2990,7 @@ AS
         DROP TABLE #tresultdedrows;
 
       CREATE TABLE #tresultdedrows
-        (
+        (						  
            sort_order               DECIMAL(5, 2),
            pay_sheet_id             BIGINT,
            deduction_description    VARCHAR(100),
@@ -3028,8 +3023,8 @@ AS
 
       CREATE TABLE #bmpfeaturesearnings
         (
-           id                   INT,
-           work_start_date      DATE,
+           id                   INT,				 	 
+		   work_start_date      DATE,
            work_end_date        DATE,
            union_number         VARCHAR(50),
            work_state           VARCHAR(20),
@@ -3066,7 +3061,7 @@ AS
 
       CREATE TABLE #nonbmpearnings
         (
-           id                   INT IDENTITY,
+           id                   INT IDENTITY,			
            work_start_date      DATE,
            work_end_date        DATE,
            union_number         VARCHAR(50),
@@ -3107,184 +3102,305 @@ AS
       DECLARE @earn_return_rows SMALLINT;
       DECLARE @earn_check_page INT;
 
-      IF (@P_Is_Bmp = 1
-           OR @P_Is_Features_Checks = 1)
+	    IF (@p_Is_Gtn=1)
         BEGIN
-            WHILE (@elist <= (SELECT COUNT(*)
-                              FROM   #paysheetlistforearningrows))
-              BEGIN
-                  SELECT @earn_pay_sheet_id = pay_sheet_id,
-                         @earn_is_sep_exp_check = separate_expense_check_flag,
-                         @earn_void_status = @earn_void_status,
-                         @earn_return_rows = @earn_return_rows,
-                         @earn_check_page = check_page
-                  FROM   #paysheetlistforearningrows
-                  WHERE  rownum = @elist;
-
                   IF (@P_Is_Bmp = 1)
-                    BEGIN
+                    BEGIN	
                         INSERT INTO #bmpfeaturesearnings
-                                    (id,
-                                     work_start_date,
-                                     work_end_date,
-                                     union_number,
-                                     work_state,
-                                     sort_order,
-                                     earnings_description,
-                                     tk1_name,
-                                     tk1_val,
-                                     units,
-                                     pen_units,
-                                     rate,
-                                     is_hide_rate,
-                                     earnings_amount,
-                                     is_accrual,
-                                     pay_date,
-                                     work_state1,
-                                     city1,
-                                     hours1,
-									 accrued_hours1,
-                                     work_state2,
-                                     city2,
-                                     hours2,
-									 accrued_hours2,
-                                     work_state3,
-                                     city3,
-                                     hours3,
-									 accrued_hours3,
-									 isShowLastPPBalance1,
-									 isShowLastPPBalance2,
-									 isShowLastPPBalance3,
-									 Pay_Year,
-									 Is_Covid_Sick_Time)
+                                    (
+									id,
+									work_start_date,
+                                    work_end_date,
+                                    union_number,
+                                    work_state,
+                                    sort_order,
+                                    earnings_description,
+                                    tk1_name,
+                                    tk1_val,
+                                    units,
+                                    pen_units,
+                                    rate,
+                                    is_hide_rate,
+                                    earnings_amount,
+                                    is_accrual,
+                                    pay_date,
+                                    work_state1,
+                                    city1,
+                                    hours1,
+									accrued_hours1,
+                                    work_state2,
+                                    city2,
+                                    hours2,
+									accrued_hours2,
+                                    work_state3,
+                                    city3,
+                                    hours3,
+									accrued_hours3,
+									isShowLastPPBalance1,
+									isShowLastPPBalance2,
+									isShowLastPPBalance3,
+									Pay_Year,
+									Is_Covid_Sick_Time,
+									paysheetid
+									)
+
                         EXEC CapsPay.rp_print_pr_checks_earnings_bmp
-                          @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
-                          @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
+						  @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
+                          @P_Pay_Sheet_Id = NULL,-- bigint
+                          @P_Is_Separate_Expense_Check = NULL,-- bit
                           @P_Void_Status = 0,-- int
                           @P_Return_Rows = 10000,-- bigint
-                          @P_Check_Page = 1
-						  WITH recompile; -- bigint
-                    END;
-                  ELSE
-                    BEGIN
-                        INSERT INTO #bmpfeaturesearnings
-                                    (id,
-                                     work_start_date,
-                                     work_end_date,
-                                     union_number,
-                                     work_state,
-                                     sort_order,
-                                     earnings_description,
-                                     tk1_name,
-                                     tk1_val,
-                                     units,
-                                     pen_units,
-                                     rate,
-                                     is_hide_rate,
-                                     earnings_amount,
-                                     is_accrual,
-                                     pay_date,
-                                     work_state1,
-                                     city1,
-                                     hours1,
-									 accrued_hours1,
-                                     work_state2,
-                                     city2,
-                                     hours2,
-									 accrued_hours2,
-                                     work_state3,
-                                     city3,
-                                     hours3,
-									 accrued_hours3,
-									 isShowLastPPBalance1,
-									 isShowLastPPBalance2,
-									 isShowLastPPBalance3,
-									 Is_Covid_Sick_Time)
-                        EXEC CapsPay.rp_print_pr_checks_features_earnings
-                          @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
-                          @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
-                          @P_Void_Status = 0,-- int
-                          @P_Return_Rows = 10000,-- bigint
-                          @P_Check_Page = 1
-						  WITH recompile; -- bigint
-                    END;
-
-                  UPDATE #bmpfeaturesearnings
-                  SET    paysheetid = @earn_pay_sheet_id
-                  WHERE  paysheetid IS NULL;
-
-                  SET @elist = @elist + 1;
-              END;
-        END
-      ELSE
+                          @P_Check_Page = NULL;
+					END
+				ELSE IF (@P_Is_Features_Checks = 1)
+				BEGIN
+					    INSERT INTO #bmpfeaturesearnings
+                                (	id,
+                                    work_start_date,
+                                    work_end_date,
+                                    union_number,
+                                    work_state,
+                                    sort_order,
+                                    earnings_description,
+                                    tk1_name,
+                                    tk1_val,
+                                    units,
+                                    pen_units,
+                                    rate,
+                                    is_hide_rate,
+                                    earnings_amount,
+                                    is_accrual,
+                                    pay_date,
+                                    work_state1,
+                                    city1,
+                                    hours1,
+									accrued_hours1,
+                                    work_state2,
+                                    city2,
+                                    hours2,
+									accrued_hours2,
+                                    work_state3,
+                                    city3,
+                                    hours3,
+									accrued_hours3,
+									isShowLastPPBalance1,
+									isShowLastPPBalance2,
+									isShowLastPPBalance3,
+									Is_Covid_Sick_Time,
+									paysheetid
+									)
+                    EXEC CapsPay.rp_print_pr_checks_features_earnings
+                        @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
+						@P_Pay_Sheet_Id = NULL,-- bigint
+                        @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
+                        @P_Void_Status = 0,-- int
+                        @P_Return_Rows = 10000,-- bigint
+                        @P_Check_Page = 1;
+				END
+				ELSE
+				BEGIN
+					  INSERT INTO #nonbmpearnings
+                                (	id,
+                                    work_start_date,
+                                    work_end_date,
+                                    union_number,
+                                    work_state,
+                                    earnings_description,
+                                    tk1_name,
+                                    tk1_val,
+                                    units,
+                                    pen_units,
+                                    rate,
+                                    earnings_amount,
+                                    is_hide_rate,
+                                    is_accrual,
+                                    pay_date,
+                                    work_state1,
+                                    city1,
+                                    hours1,
+									accrued_hours1,
+                                    work_state2,
+                                    city2,
+                                    hours2,
+									accrued_hours2,
+                                    work_state3,
+                                    city3,
+                                    hours3,
+									accrued_hours3,
+									isShowLastPPBalance1,
+									isShowLastPPBalance2,
+									isShowLastPPBalance3,
+									Is_Covid_Sick_Time,
+									paysheetid)
+                    EXEC CapsPay.rp_print_pr_checks_earnings
+                        @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
+						@P_Pay_Sheet_Id = NULL,-- bigint
+                        @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
+                        @P_Void_Status = 0,-- int
+                        @P_Return_Rows = 10000,-- bigint
+                        @P_Check_Page = 1
+				END
+			END
+		ELSE
+		BEGIN
+        WHILE (@elist <= (SELECT COUNT(*)
+                            FROM   #paysheetlistforearningrows))
         BEGIN
-            WHILE (@elist <= (SELECT COUNT(*)
-                              FROM   #paysheetlistforearningrows))
-              BEGIN
-                  SELECT @earn_pay_sheet_id = pay_sheet_id,
-                         @earn_is_sep_exp_check = separate_expense_check_flag,
-                         @earn_void_status = @earn_void_status,
-                         @earn_return_rows = @earn_return_rows,
-                         @earn_check_page = check_page
-                  FROM   #paysheetlistforearningrows
-                  WHERE  rownum = @elist;
+                SELECT @earn_pay_sheet_id = pay_sheet_id,
+                        @earn_is_sep_exp_check = separate_expense_check_flag,
+                        @earn_void_status = @earn_void_status,
+                        @earn_return_rows = @earn_return_rows,
+                        @earn_check_page = check_page
+                FROM   #paysheetlistforearningrows
+                WHERE  rownum = @elist;
 
-                  --PRINT 'earnings'
-                  --PRINT @elist
-                  IF (@P_Is_Bmp = 0)
-                    BEGIN
-                        INSERT INTO #nonbmpearnings
-                                    (id,
-                                     work_start_date,
-                                     work_end_date,
-                                     union_number,
-                                     work_state,
-                                     earnings_description,
-                                     tk1_name,
-                                     tk1_val,
-                                     units,
-                                     pen_units,
-                                     rate,
-                                     earnings_amount,
-                                     is_hide_rate,
-                                     is_accrual,
-                                     pay_date,
-                                     work_state1,
-                                     city1,
-                                     hours1,
-									 accrued_hours1,
-                                     work_state2,
-                                     city2,
-                                     hours2,
-									 accrued_hours2,
-                                     work_state3,
-                                     city3,
-                                     hours3,
-									 accrued_hours3,
-									 isShowLastPPBalance1,
-									 isShowLastPPBalance2,
-									 isShowLastPPBalance3,
-									 Is_Covid_Sick_Time)
-                        EXEC CapsPay.rp_print_pr_checks_earnings
-                          @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
-                          @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
-                          @P_Void_Status = 0,-- int
-                          @P_Return_Rows = 10000,-- bigint
-                          @P_Check_Page = 1
-						  WITH recompile; -- bigint
-                    END
+                IF (@P_Is_Bmp = 1)
+                BEGIN				 
+                    INSERT INTO #bmpfeaturesearnings
+                                (	id,
+									work_start_date,
+                                    work_end_date,
+                                    union_number,
+                                    work_state,
+                                    sort_order,
+                                    earnings_description,
+                                    tk1_name,
+                                    tk1_val,
+                                    units,
+                                    pen_units,
+                                    rate,
+                                    is_hide_rate,
+                                    earnings_amount,
+                                    is_accrual,
+                                    pay_date,
+                                    work_state1,
+                                    city1,
+                                    hours1,
+									accrued_hours1,
+                                    work_state2,
+                                    city2,
+                                    hours2,
+									accrued_hours2,
+                                    work_state3,
+                                    city3,
+                                    hours3,
+									accrued_hours3,
+									isShowLastPPBalance1,
+									isShowLastPPBalance2,
+									isShowLastPPBalance3,
+									Pay_Year,
+									Is_Covid_Sick_Time,
+									paysheetid)
 
-                  UPDATE #nonbmpearnings
-                  SET    paysheetid = @earn_pay_sheet_id
-                  WHERE  paysheetid IS NULL;
 
-                  SET @elist = @elist + 1;
+                    EXEC CapsPay.rp_print_pr_checks_earnings_bmp
+						@P_Invoice_Group_ID = NULL, --bigint
+                        @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
+                        @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
+                        @P_Void_Status = 0,-- int
+                        @P_Return_Rows = 10000,-- bigint
+                        @P_Check_Page = 1
+						--WITH recompile; -- bigint
+                END;
+                ELSE IF (@P_Is_Bmp = 1 AND @P_Is_Features_Checks = 1 )
+                BEGIN
+                    INSERT INTO #bmpfeaturesearnings
+                                (	id,
+                                    work_start_date,
+                                    work_end_date,
+                                    union_number,
+                                    work_state,
+                                    sort_order,
+                                    earnings_description,
+                                    tk1_name,
+                                    tk1_val,
+                                    units,
+                                    pen_units,
+                                    rate,
+                                    is_hide_rate,
+                                    earnings_amount,
+                                    is_accrual,
+                                    pay_date,
+                                    work_state1,
+                                    city1,
+                                    hours1,
+									accrued_hours1,
+                                    work_state2,
+                                    city2,
+                                    hours2,
+									accrued_hours2,
+                                    work_state3,
+                                    city3,
+                                    hours3,
+									accrued_hours3,
+									isShowLastPPBalance1,
+									isShowLastPPBalance2,
+									isShowLastPPBalance3,
+									Is_Covid_Sick_Time,
+									paysheetid)
+                    EXEC CapsPay.rp_print_pr_checks_features_earnings
+					    @P_Invoice_Group_ID = NULL, --bigint
+                        @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
+                        @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
+                        @P_Void_Status = 0,-- int
+                        @P_Return_Rows = 10000,-- bigint
+                        @P_Check_Page = 1
+						--WITH recompile; -- bigint
+                END;
+			ELSE
+                BEGIN
+                    INSERT INTO #nonbmpearnings
+                                (	id,
+                                    work_start_date,
+                                    work_end_date,
+                                    union_number,
+                                    work_state,
+                                    earnings_description,
+                                    tk1_name,
+                                    tk1_val,
+                                    units,
+                                    pen_units,
+                                    rate,
+                                    earnings_amount,
+                                    is_hide_rate,
+                                    is_accrual,
+                                    pay_date,
+                                    work_state1,
+                                    city1,
+                                    hours1,
+									accrued_hours1,
+                                    work_state2,
+                                    city2,
+                                    hours2,
+									accrued_hours2,
+                                    work_state3,
+                                    city3,
+                                    hours3,
+									accrued_hours3,
+									isShowLastPPBalance1,
+									isShowLastPPBalance2,
+									isShowLastPPBalance3,
+									Is_Covid_Sick_Time,
+									paysheetid)
+                    EXEC CapsPay.rp_print_pr_checks_earnings
+                        @P_Invoice_Group_ID = NULL, --bigint
+						@P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
+                        @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
+                        @P_Void_Status = 0,-- int
+                        @P_Return_Rows = 10000,-- bigint
+                        @P_Check_Page = 1
+						--WITH recompile; -- bigint						   
+				END
+            END;
+					UPDATE #bmpfeaturesearnings
+					SET    paysheetid = @earn_pay_sheet_id
+					WHERE  paysheetid IS NULL;
 
-                  PRINT @elist
-
-                  PRINT @earn_pay_sheet_id
-              END
-        END;
+					UPDATE #nonbmpearnings
+					SET    paysheetid = @earn_pay_sheet_id
+					WHERE  paysheetid IS NULL;
+		SET @elist = @elist + 1;
+    END;
 
       UPDATE Tp
       SET    tp.earnings_rows = a.er
@@ -3310,9 +3426,33 @@ AS
 
       SET @elist = 1;
 
-      WHILE (@elist <= (SELECT COUNT(*)
-                        FROM   #paysheetlistforearningrows where void_status = 0))
+																		 
+-- deductions
+      IF @p_Is_Gtn=1
         BEGIN
+            INSERT INTO #tresultdedrows
+                        (sort_order,
+                         pay_sheet_id,
+                         deduction_description,
+                         current_deduction_amount,
+                         ytd_deduction_amount)
+            EXEC CapsPay.rp_print_pr_checks_deductions
+			  @P_Invoice_Group_ID = @p_invoice_group_id_From,
+              @P_Pay_Sheet_Id = NULL,
+              @P_Is_Separate_Expense_Check = NULL,
+              @P_Void_Status = 0,
+              @P_Return_Rows = 100000,
+              @P_Check_Page = 1,
+              @P_Column = 1,
+              @P_Display_Deductions = 1
+			  --WITH recompile;
+
+            SET @elist = @elist + 1;
+        END;
+		ELSE
+		 WHILE (@elist <= (SELECT COUNT(*)
+                        FROM   #paysheetlistforearningrows where void_status = 0))
+			BEGIN
             SELECT @earn_pay_sheet_id = pay_sheet_id,
                    @earn_is_sep_exp_check = separate_expense_check_flag,
                    @earn_void_status = @earn_void_status,
@@ -3321,13 +3461,14 @@ AS
             FROM   #paysheetlistforearningrows
             WHERE  rownum = @elist;
 
-            INSERT INTO #tresultdedrows
+            INSERT INTO #tresultdedrows						 
                         (sort_order,
                          pay_sheet_id,
                          deduction_description,
                          current_deduction_amount,
                          ytd_deduction_amount)
             EXEC CapsPay.rp_print_pr_checks_deductions
+			  @P_Invoice_Group_ID = NULL,
               @P_Pay_Sheet_Id = @earn_pay_sheet_id,
               @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,
               @P_Void_Status = 0,
@@ -3335,10 +3476,9 @@ AS
               @P_Check_Page = 1,
               @P_Column = 1,
               @P_Display_Deductions = 1
-			  WITH recompile;
-
-            SET @elist = @elist + 1;
-        END;
+			  --WITH recompile;
+			  SET @elist = @elist + 1;
+			  END																	  
 
       UPDATE Tp
       SET    tp.deduction_rows = a.dedcount
@@ -4992,7 +5132,7 @@ AS
                                        FROM   #tworking i
                                        WHERE  i.check_number = #tworking.check_number)
 
-				  ORDER  BY #tworking.payment_type OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY 
+				  ORDER  BY #tworking.payment_type OFFSET 0 ROWS FETCH NEXT 1 ROW ONLY ;
                   SET @I = @I - 1;
               END;
 
@@ -5088,7 +5228,7 @@ AS
 													  AND tch.is_deleted = 0
 			   JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
 																  AND tcha.is_deleted = 0
-		WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR' 
+		WHERE  tcha.adjustment_type = 'REISSUE_CHECK_PRIOR';
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 BEGIN
@@ -5541,6 +5681,10 @@ END
 
       IF OBJECT_ID('tempdb..#tmp_gross_ytd_lines_ps') IS NOT NULL
         DROP TABLE #tmp_gross_ytd_lines_ps;
+
+	 IF OBJECT_ID('tempdb..#results') IS NOT NULL
+        DROP TABLE #results;
+		
   ----------------------------------------------------------------------------------------------------
   END;
 
