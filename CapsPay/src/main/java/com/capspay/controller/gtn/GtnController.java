@@ -633,21 +633,46 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/uploadFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String uploadFile(Integer invoiceGroupId,Integer eorId,String type) throws Exception {
+	String uploadFile(String invoiceGroupIds,Integer eorId,String type) throws Exception {
 		logger.info("InvoiceController -> uploadFile");
-		JSONObject jsonVo = new JSONObject();
-		Map<String, FMSDataVO> responseMap = null;
+		Integer invoiceGroupId;
+		String [] invoiceGroupIdArr = null;
+		JSONObject result = new JSONObject();
+		result.put("status", "Status for File Upload");
+		result.put("msg", "");
 		
-		if(invoiceGroupId == null) {
-			throw new Exception("Invalid request");
-		}	
-		try { 
-			List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
+		if(invoiceGroupIds.contains("-")) {
+			invoiceGroupIdArr = invoiceGroupIds.split("-");
+		}else {
+			invoiceGroupId = Integer.parseInt(invoiceGroupIds.trim());
+		}
 		
+		for(String id : invoiceGroupIdArr) {
+			
+			if(StringUtils.isBlank(id)) {
+				throw new Exception("Invalid request");
+			}else {
+				invoiceGroupId = Integer.parseInt(id);
+			}
 			if(type == null) {
 				throw new Exception("Invalid request");
 			}
 			
+			JSONObject res=uploadFile(invoiceGroupId, eorId, type);
+			//System.lineSeparator()	
+			result.put("msg", result.get("msg")+"</br>"+res.get("msg")+"");
+		}
+		return result.toJSONString();
+	}
+	
+	JSONObject uploadFile(Integer invoiceGroupId,Integer eorId,String type) throws Exception {
+		JSONObject jsonVo = new JSONObject();
+		Map<String, FMSDataVO> responseMap = null;
+		int count=0;
+		try {
+			
+			List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
+		
 			if(type.equalsIgnoreCase(UploadTypeEnum.INVOICE.name())) {
 				 preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), 
 						null, null,null, null, null, null, null, 1, null, null, null, 0, 400, 1);
@@ -662,17 +687,16 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			
 			jsonVo.put("status", "Success" );
-			jsonVo.put("msg", "Reports uploaded successfully");
+			jsonVo.put("msg", "Reports uploaded successfully for "+invoiceGroupId);
 			
 		} catch (Exception e) {
-			jsonVo.put("status", "Error Uploading File");
+			jsonVo.put("status", "Error Uploading File for "+invoiceGroupId);
 			jsonVo.put("msg", e.getMessage());
 			throw new Exception("Error while uploading file"+"\n"+e.getMessage());
 		}
 		finally {
-			return jsonVo.toJSONString();
+			return jsonVo;
 		}
-		
 	}
 	
 	
