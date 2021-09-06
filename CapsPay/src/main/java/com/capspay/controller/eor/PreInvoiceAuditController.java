@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -22,6 +21,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.utils.ResponseList;
+import com.fasterxml.jackson.core.type.TypeReference;
 
 @RestController
 public class PreInvoiceAuditController extends ErrorHandlingController {
@@ -72,21 +72,22 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/preInvoiceAuditController/saveAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String saveAutoFields(@RequestParam("checkPrintDate") String checkPrintDate, @RequestParam("approvalStatus") String approvalStatus,  @RequestParam("invoiceGroups") String invoiceGroupIds, @RequestParam("userId") Integer userId, @RequestParam("isAutoMode") Boolean isAutoMode, @RequestBody PreInvoiceAuditDto invoiceGroupDto ) throws Exception {
+	String saveAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
 		logger.info("preInvoiceAuditController -> saveAutoFields");
-		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
-		if (invoiceGroupIds == null && checkPrintDate == null && approvalStatus == null) {
-			throw new Exception("Invoice group or Check Print Date or approval Status is required");
+		invoiceGroups = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, invoiceGroups);
+		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroups) {
+			if (invoiceGroupDto.getInvoiceGroupId() == null && invoiceGroupDto.getCheckPrintDate() == null && invoiceGroupDto.getApprovalStatus() == null) {
+				throw new Exception("Invoice group or Check Print Date or approval Status is required");
+			}
 		}
-
+		
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		Date chkPrintDate = null;
-		if(checkPrintDate != null && checkPrintDate != "") {
-		chkPrintDate = formatter.parse(checkPrintDate);
+		if(invoiceGroups.get(0).getCheckPrintDate() != null && invoiceGroups.get(0).getCheckPrintDate() != "") {
+		chkPrintDate = formatter.parse(invoiceGroups.get(0).getCheckPrintDate());
 		this.validateDate(chkPrintDate);
 		}
-		preInvoiceAuditService.updateInvoiceGroup(invoiceGroupIds, chkPrintDate, approvalStatus, userId, isAutoMode);
-		invoiceGroupDto = preInvoiceAuditService.finalizeInvoiceGroup(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate());
+		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroups);
 		return "Success";
 	}
 	private void validateDate(Date date) throws Exception {

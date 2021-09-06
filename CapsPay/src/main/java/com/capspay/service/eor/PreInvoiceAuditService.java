@@ -42,11 +42,13 @@ public interface PreInvoiceAuditService {
 	void runAfterGtnProcessFromConsumer(GtnBatchInfoDto batchInfo, PreInvoiceAuditDto result, Integer updateUser)
 			throws Exception;
 
-	void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate)
+	void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, String approvalStatus)
 			throws Exception;
 
 	PreInvoiceAuditDto performRerunGtnProcessFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId,
 			Integer updateUser, String payDate, String batchList, String invoiceList) throws Exception;
 	public void updateInvoiceGroup(String invoiceGroupIds , Date date,String approvalStatus, Integer userId, Boolean isAutoMode)throws Exception;
+
+	void updateInvoiceGroupAutoSave(List<PreInvoiceAuditDto> invoiceGroups) throws Exception;
 
 	}
