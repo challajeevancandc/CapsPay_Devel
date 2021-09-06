@@ -112,8 +112,10 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Long batchId;
 	private String approvalStatus;
 	private String checkPrintDate;
-	private String isAutoMode;
+	private boolean isAutoMode;
 	private Long batchId;
+	private String invoiceGroups;
+	private String invoiceDate;
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -798,11 +800,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.checkPrintDate = checkPrintDate;
 	}
 
-	public String getIsAutoMode() {
+	public boolean isAutoMode() {
 		return isAutoMode;
 	}
 
-	public void setIsAutoMode(String isAutoMode) {
+	public void setAutoMode(boolean isAutoMode) {
 		this.isAutoMode = isAutoMode;
 	}
 
@@ -813,5 +815,20 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setBatchId(Long batchId) {
 		this.batchId = batchId;
 	}
-	
+
+	public String getInvoiceGroups() {
+		return invoiceGroups;
+	}
+
+	public void setInvoiceGroups(String invoiceGroups) {
+		this.invoiceGroups = invoiceGroups;
+	}
+
+	public String getInvoiceDate() {
+		return invoiceDate;
+	}
+
+	public void setInvoiceDate(String invoiceDate) {
+		this.invoiceDate = invoiceDate;
+	}
 }
