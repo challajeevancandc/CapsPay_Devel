@@ -93,6 +93,12 @@ public class TimecardController extends ErrorHandlingController {
 		try {
 			filter = escapeHtml(filter);
 			filter = unescapeHtml(filter);
+			lastName = escapeHtml(lastName);
+			lastName = unescapeHtml(lastName);
+			sortColumn = escapeHtml(sortColumn);
+			sortColumn = unescapeHtml(sortColumn);
+			sortOrder = escapeHtml(sortOrder);
+			sortOrder = unescapeHtml(sortOrder); 
 			List<TimecardDto> timecardsList = new ArrayList<TimecardDto>();
 			TimecardDto timecardDto = new TimecardDto();
 			timecardsList = timecardService.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filter);
