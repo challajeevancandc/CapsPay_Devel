@@ -18,7 +18,8 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
                                                 @P_Show_Dd_Details       BIT,
                                                 @P_Is_Check_Stub         BIT = 0,
                                                 @P_Is_Features_Checks    SMALLINT = 0,
-                                                @P_Is_Bmp                BIT = 0
+                                                @P_Is_Bmp                BIT = 0,
+												@P_Is_GTN				 BIT = 0
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -178,7 +179,8 @@ EXECUTE CapsPay.rp_print_pr_checks
     @P_Show_Dd_Details, -- bit
     @P_Is_Check_Stub, -- bit
     @P_Is_Features_Checks, -- smallint
-    @P_Is_Bmp; -- bit;
+    @P_Is_Bmp,
+	@P_Is_GTN; -- bit;
 
 UPDATE #tworking_pp
 SET pay_period_start=DATEADD(DAY,(-1*DATEPART(WEEKDAY,pay_period_start))+1,pay_period_start),
