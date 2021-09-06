@@ -10,8 +10,12 @@
 	<parameter name="pcheck_page" class="java.lang.Integer"/>
 	<parameter name="pCheckType" class="java.lang.String"/>
 	<parameter name="pseparate_expense_check_flag" class="java.lang.Integer"/>
+	<parameter name="pInvoiceGroupId" class="java.lang.Long">
+		<parameterDescription><![CDATA[Invoice Group]]></parameterDescription>
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_BMP $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 15, $P{pcheck_page}]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_BMP $P{pInvoiceGroupId},$P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 15, $P{pcheck_page} ]]>
 	</queryString>
 	<field name="work_start_date" class="java.sql.Date"/>
 	<field name="work_end_date" class="java.sql.Date"/>

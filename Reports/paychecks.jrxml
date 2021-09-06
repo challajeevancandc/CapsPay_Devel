@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="241"/>
+	<property name="ireport.y" value="288"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -62,8 +62,16 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckStub" class="java.lang.String" isForPrompting="false"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean">
+		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pShowDDDetails" class="java.lang.Boolean" isForPrompting="false">
+		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, $P{pCheckStub}, 0, 0]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy},$P{pShowDDDetails}, $P{pCheckStub}, 0, 0, $P{pIsGTN}]]>
 	</queryString>
 	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="finalized_date" class="java.sql.Timestamp"/>
@@ -665,6 +673,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
+				</subreportParameter>
 				<subreportParameter name="pcolumn">
 					<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
 				</subreportParameter>
@@ -693,6 +704,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</subreportParameter>
 				<subreportParameter name="pcolumn">
 					<subreportParameterExpression><![CDATA[2]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_deductions.jasper"]]></subreportExpression>
@@ -939,14 +953,17 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportParameter name="pvoid_status">
 					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
 				</subreportParameter>
-				<subreportParameter name="pis_reissue_prior_year_check">
-					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
-				</subreportParameter>
 				<subreportParameter name="pCheckType">
 					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
 				</subreportParameter>
+				<subreportParameter name="pis_reissue_prior_year_check">
+					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
+				</subreportParameter>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_new.jasper"]]></subreportExpression>
@@ -1311,7 +1328,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</staticText>
 			<staticText>
 				<reportElement uuid="a3b36074-e3df-449e-8d40-08efe30e93ad" key="CheckVoidMessage" x="5" y="71" width="297" height="10">
-					<printWhenExpression><![CDATA[ !$F{is_paperless}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$F{is_paperless}]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<pen lineWidth="0.0"/>
