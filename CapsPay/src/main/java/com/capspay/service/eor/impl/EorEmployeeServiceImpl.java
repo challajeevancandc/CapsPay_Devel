@@ -831,7 +831,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeCorporation.setCountry(eorEmployeeDataDto.getMailingCountry());
 						eorEmployeeCorporation.setZip(eorEmployeeDataDto.getMailingZip());
 					}
-
+                        
 					if (eorEmployeeCorporation.getEorEmployeeCorporationId() == null || eorEmployeeCorporation.getEorEmployeeCorporationId() <= 0) {
 						Integer id;
 						List<EorEmployeeCorporationDto> existingCorp = this.eorEmployeeDao.getEorEmployeeCorpByTIN(eorEmployeeCorporation.getFedId());
@@ -864,7 +864,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					}
 					
 					BeanUtils.copyProperties(eorEmployeeCorporation, eorEmployeeDataDto.getEorEmployeeCorporationDto());
-
+                      
 					// Corp State
 					if (eorEmployeeDataDto.getEorEmployeeCorporationId() != null) {
 						if (eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList() != null
@@ -2174,12 +2174,11 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Corporation data required when employee type is corp":"Corporation data required when employee type is corp";
 			}
 			
-			
-			/*if(isValidNumber(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()) 
-					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()==1
-					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getis){
+			if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()==1
+					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == 0){
 				
-			}*/
+				errorMsg += errorMsg.length()>0 ? "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'" : "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'";
+			}
 			
 		}
 		
@@ -2440,10 +2439,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked." : "'Deduction Error', Amount/Percentage cannot be 100 or more when the Calculate By is Percentage and Zero Net Check is checked.";
 			}
 			if(isValidNumber(eorEmployeeDeductionDto.getDeductionTypeId(), true) && !isValidNumber(eorEmployeeDeductionDto.getUnionLocalId(), true)) {
-				Integer isDeduction401k = this.eorEmployeeDao.getIs401KDeduction(eorEmployeeDeductionDto.getDeductionTypeId());
-				if(isDeduction401k == 0) {
+				Boolean isDeduction401k = this.eorEmployeeDao.checkIs401KDeduction(eorEmployeeDeductionDto.getDeductionTypeId());
+				Boolean isBillableDeduction = this.eorEmployeeDao.checkIsBillableDeduction(eorEmployeeDeductionDto.getDeductionTypeId());
+				if(isDeduction401k) {
 				errorMessage += errorMessage.length()>0 ? " | 'Deduction Error', For 401K a Union is required." :  " | 'Deduction Error', For 401K a Union is required.";
 			} 
+				if(isBillableDeduction) {
+					errorMessage += errorMessage.length()>0 ? " | Billable Deduction is required and  a client needs to be selected." :  " Billable Deduction is required and  a client needs to be selected.";
+				}
 			}
 			if(!isValidNumber(eorEmployeeDeductionDto.getUpdateUser(), true)) {
 				errorMessage += errorMessage.length()>0 ? " | 'updateUser' is a required field, please update with relavant user ID" : "'updateUser' is a required field, please update with relavant user ID";

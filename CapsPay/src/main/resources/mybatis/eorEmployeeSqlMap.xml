@@ -1121,11 +1121,18 @@
     	Select count(*) FROM CapsPay.Eo_Eor_Employee_Deduction with (NOLOCK) where Eor_Employee_Deduction_Id = #{eorEmployeeDeductionId} and Eor_Employee_Id = #{eorEmployeeId}  and Is_Deleted = 0
     </select>
 
-    <select id="getIs401KDeduction" parameterType="java.lang.Integer" resultType="java.lang.Integer">
-    Select ISNULL(is_401k_deduction,0) as is401kDeduction
-    From capspay.pr_deduction_type
-    Where deduction_type_id = #{deductionTypeId} and is_deleted=0
+    <select id="checkIs401KDeduction" parameterType="java.lang.Integer" resultType="java.lang.Boolean">
+        Select ISNULL(is_401k_deduction,0) as is401kDeduction
+        From capspay.pr_deduction_type
+        Where deduction_type_id = #{deductionTypeId} and is_deleted=0
 	</select>
+	
+	<select id="checkIsBillableDeduction" parameterType="java.lang.Integer" resultType="java.lang.Boolean">
+	    Select ISNULL(is_401k_deduction,0) as is401kDeduction,ISNULL(is_billable_deduction,0) as isBillableDeduction
+        From capspay.pr_deduction_type
+        Where deduction_type_id = #{deductionTypeId} and is_deleted=0
+	</select>
+	
     <select id="getFmsW4StateParamsList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FMSW4StateParamDto">
 		<![CDATA[SELECT    t0.internalparmname AS internalParamName,
 		          t0.listvalues AS listValues,

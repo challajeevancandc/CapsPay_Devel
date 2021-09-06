@@ -205,7 +205,10 @@ public interface EorEmployeeDao {
     
 	Integer getValidZeroNet(Integer eorEmployeeDeductionId, Integer eorEmployeeId);
 
-	Integer getIs401KDeduction(Integer deductionTypeId);
+	Boolean checkIs401KDeduction(Integer deductionTypeId);
+	
+	Boolean checkIsBillableDeduction(Integer deductionTypeId);
+	
 	List<FMSW4StateParamDto> getFmsW4StateParamsList(String state, String effectiveDate, Integer eorEmployeeId,	Integer userId);
 
 	void deleteEorEmployeeDirectDepositDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser);
