@@ -789,10 +789,13 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public Integer getIs401KDeduction(Integer deductionTypeId) {
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.getIs401KDeduction",deductionTypeId);
+	public Boolean checkIs401KDeduction(Integer deductionTypeId) {
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkIs401KDeduction",deductionTypeId);
 	}
-	
+	@Override
+	public Boolean checkIsBillableDeduction(Integer deductionTypeId) {
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.checkIsBillableDeduction",deductionTypeId);
+	}
 	public List<FMSW4StateParamDto> getFmsW4StateParamsList(String state, String effectiveDate,
 			Integer eorEmployeeId, Integer userId) {
 		logger.info("EorEmployeeDaoImpl -> getFmsW4StateParamsList");
@@ -830,4 +833,5 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("eorEmployeeId", eorEmployeeId);
 		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeMTFDataByEorEmployeeId", params);
 	}
+
 }
