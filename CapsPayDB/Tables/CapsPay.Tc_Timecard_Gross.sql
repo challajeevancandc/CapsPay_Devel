@@ -267,7 +267,7 @@ ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_Benefit_Hourly_Scale_Rate]  DEFAULT ((0)) FOR [Benefit_Hourly_Scale_Rate]
 GO
-ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_Hourly_Scale_Rate]  DEFAULT ((0)) FOR [Is_Hide_Rate]
+ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_Is_Hide_Rate]  DEFAULT ((0)) FOR [Is_Hide_Rate]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Gross] ADD  CONSTRAINT [DF_Tc_Timecard_Gross_Is_Override_Sick_Time_Hours]  DEFAULT ((0)) FOR [Is_Override_Sick_Time_Hours]
 GO
