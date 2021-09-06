@@ -607,6 +607,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("uniqFilename", uniqueFilename);
 		parameters.put("fileExt", "jprint");
 		parameters.put("pIsGtnProcess", "false");
+		parameters.put("pIsGTN", "false");
 
 		// Default fileExt is PDF
 		String reportFormatParameter = parameters.remove("reportFormat");
@@ -881,6 +882,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("uniqFilename", uniqueFilename);
 		parameters.put("fileExt", "pdf");
 		parameters.put("pIsGtnProcess", "false");
+		parameters.put("pIsGTN", "false");
 		
 		Map<String, String> tempParams = new HashMap<String, String>();
 		Iterator<String> paramIterator = parameters.keySet().iterator();
@@ -2274,6 +2276,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("reportName", reportName);
 		parameters.put("reportId", report.getReportId() + EMPTY_STRING);
 		parameters.put("pIsGtnProcess", "true");
+		parameters.put("pIsGTN", "true");
 		parameters.put("idCrystal", "0");
 		parameters.put("fileExt", "jprint");
 		ReportAuditDto auditRowDto = AuditReportUtil.buildInitialAuditRow(parameters);
@@ -2444,6 +2447,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		parameters.put("reportName", reportName);
 		parameters.put("reportId", report.getReportId() + EMPTY_STRING);
 		parameters.put("pIsGtnProcess", "true");
+		parameters.put("pIsGTN", "true");
 		parameters.put("idCrystal", "1");
 		parameters.put("fileExt", "pdf");
 		ReportAuditDto auditRowDto = AuditReportUtil.buildInitialAuditRow(parameters);

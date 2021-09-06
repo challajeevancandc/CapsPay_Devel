@@ -62,8 +62,16 @@
 		<defaultValueExpression><![CDATA[null]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckStub" class="java.lang.String"/>
+	<parameter name="pIsGTN" class="java.lang.Boolean">
+		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
+	<parameter name="pShowDDDetails" class="java.lang.Boolean" isForPrompting="false">
+		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
+		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy}, 0, $P{pCheckStub}, 0]]>
+		<![CDATA[EXEC capspay.rp_print_pr_checks $P{peor}, $P{pUserId}, $P{pClient_from}, $P{pInvoiceGroup_from}, $P{pInvoiceGroup_to}, $P{pBatch_from}, $P{pBatch_to}, $P{pSSN_from}, $P{pSSN_to}, $P{pCheckNumber_from}, $P{pCheckNumber_to}, $P{pCheckDate_from}, $P{pCheckDate_to}, $P{pPrintCheck}, $P{pRadioButton}, $P{pSentToGLOnly},  $P{pOrderBy},$P{pShowDDDetails}, $P{pCheckStub}, 0, 0, $P{pIsGTN}]]>
 	</queryString>
 	<field name="idinvoice_group" class="java.lang.Long"/>
 	<field name="finalized_date" class="java.sql.Timestamp"/>
@@ -664,6 +672,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
 				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
+				</subreportParameter>
 				<subreportParameter name="pcolumn">
 					<subreportParameterExpression><![CDATA[1]]></subreportParameterExpression>
 				</subreportParameter>
@@ -689,6 +700,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</subreportParameter>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="pcolumn">
 					<subreportParameterExpression><![CDATA[2]]></subreportParameterExpression>
@@ -938,14 +952,17 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportParameter name="pvoid_status">
 					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
 				</subreportParameter>
-				<subreportParameter name="pis_reissue_prior_year_check">
-					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
-				</subreportParameter>
 				<subreportParameter name="pCheckType">
 					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
 				</subreportParameter>
+				<subreportParameter name="pis_reissue_prior_year_check">
+					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
+				</subreportParameter>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pInvoiceGroupId">
+					<subreportParameterExpression><![CDATA[]]></subreportParameterExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_aeg.jasper"]]></subreportExpression>
@@ -1296,7 +1313,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</staticText>
 			<staticText>
 				<reportElement uuid="dfe4efe6-5372-414f-9c35-872c07dff9d2" key="CheckVoidMessage" x="5" y="71" width="297" height="10">
-					<printWhenExpression><![CDATA[ !$F{is_paperless}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[!$F{is_paperless}]]></printWhenExpression>
 				</reportElement>
 				<box>
 					<pen lineWidth="0.0"/>
