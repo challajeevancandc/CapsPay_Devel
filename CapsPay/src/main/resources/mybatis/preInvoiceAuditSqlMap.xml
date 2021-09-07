@@ -188,7 +188,7 @@
 		       Auto_Fields_Updated_On = GETDATE(),
 		       Auto_Fields_Updated_By = #{userId}
 		WHERE  invoice_group_id IN (${invoiceGroupIds})
-		       AND is_deleted = 0 
+		       AND is_deleted = 0 ;
 	
 	</update>
 		

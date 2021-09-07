@@ -84,8 +84,8 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		Date chkPrintDate = null;
 		if(invoiceGroups.get(0).getCheckPrintDate() != null && invoiceGroups.get(0).getCheckPrintDate() != "") {
-		chkPrintDate = formatter.parse(invoiceGroups.get(0).getCheckPrintDate());
-		this.validateDate(chkPrintDate);
+			chkPrintDate = formatter.parse(invoiceGroups.get(0).getCheckPrintDate());
+			this.validateDate(chkPrintDate);
 		}
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroups);
 		return "Success";
