@@ -837,19 +837,22 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 
 	@Override
 	public void updateInvoiceGroupAutoSave(List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
-		
-		preInvoiceAuditDao.updateInvoiceGroup(invoiceGroups.get(0).getInvoiceGroups(), new SimpleDateFormat("dd/MM/yyyy").parse(invoiceGroups.get(0).getCheckPrintDate()),invoiceGroups.get(0).getApprovalStatus(), invoiceGroups.get(0).getUpdateUser(), invoiceGroups.get(0).isAutoMode());
-		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		List<Long> invGroupIds = new ArrayList<Long>();
 		String[] arrOfStr = invoiceGroups.get(0).getInvoiceGroups().split(",") ;
+		String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		boolean isAutoMode = invoiceGroups.get(0).getIsAutoMode().equalsIgnoreCase("Y") ? true : false;
+		
+		preInvoiceAuditDao.updateInvoiceGroup(invoiceGroups.get(0).getInvoiceGroups(), new SimpleDateFormat("yyyy-mm-dd").parse(invoiceGroups.get(0).getCheckPrintDate()),
+				invoiceGroups.get(0).getApprovalStatus(), invoiceGroups.get(0).getUpdateUser(), isAutoMode);
+		
 		for(String invGroupId : arrOfStr) {
 			invGroupIds.add(Long.parseLong(invGroupId));
 		}
 		if (queueStatus != null && queueStatus.equals("true")) {
 			submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroups.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
+			
 			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
-				List<PreInvoiceAuditDto> queueDto = Arrays.asList(preInvoiceAuditDto);
-				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
+				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 				if (!status) {
 					this.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto.getApprovalStatus());
 				}

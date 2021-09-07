@@ -105,7 +105,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private UploadTypeEnum type;
 	private String approvalStatus;
 	private String checkPrintDate;
-	private boolean isAutoMode;
+	private String isAutoMode;
 	private Long batchId;
 	private String invoiceRptName;
 	private String clientBatchEntryRptName;
@@ -776,11 +776,11 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.checkPrintDate = checkPrintDate;
 	}
 
-	public boolean isAutoMode() {
+	public String getIsAutoMode() {
 		return isAutoMode;
 	}
 
-	public void setAutoMode(boolean isAutoMode) {
+	public void setIsAutoMode(String isAutoMode) {
 		this.isAutoMode = isAutoMode;
 	}
 

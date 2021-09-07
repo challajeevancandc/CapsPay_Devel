@@ -322,7 +322,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupIds", invoiceGroupIds);
 		params.put("checkPrintDate", checkPrintDate);
-		params.put("approvalStatus",approvalStatus);
+		params.put("approvalStatus", approvalStatus);
 		params.put("userId", userId);
 		params.put("isAutoMode", isAutoMode);
 		return sessionTemplate.update("preInvoiceAuditSqlMap.updateCheckPrintDate", params);
