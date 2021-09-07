@@ -653,7 +653,7 @@ AS
       IF EXISTS(SELECT 1
                 FROM   #taccrual)
         BEGIN
-            INSERT INTO #tWorkingerfcons
+            INSERT INTO #tWorking1
                         (is_accrual,pay_sheet_id)
             SELECT 1,ps.pay_sheet_id
 			From CapsPay.ps_pay_sheet ps
