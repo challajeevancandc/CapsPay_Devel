@@ -131,8 +131,7 @@ AS
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
              WHERE           tch.is_deleted = 0
-                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
-							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
+                             AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_Id)
              INSERT INTO   #tmp_gross_lineserf
              SELECT          tcg.timecard_gross_id,
                              tcg.pay_type,
@@ -174,8 +173,7 @@ AS
                                                                                 AND tch_tk.is_deleted = 0
              WHERE           tch.is_deleted = 0
                              AND tcg.timecard_day_id IS NULL
-                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
-							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
+                             AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_Id)
              --Expenses
              INSERT INTO   #tmp_gross_lineserf
              SELECT          NULL AS timecard_gross_id,
@@ -218,8 +216,7 @@ AS
              LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                 AND tch_tk.is_deleted = 0
              WHERE           tch.is_deleted = 0
-                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
-							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
+                             AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_Id)
                              AND ISNULL(tch.timecard_type_id, 0) != 5
               --Other Pay
               INSERT INTO   #tmp_gross_lineserf
@@ -263,8 +260,7 @@ AS
               LEFT OUTER JOIN Capspay.Tc_Timecard_Header_Tk tch_tk ( NOLOCK ) ON tch_tk.timecard_header_id = tch.timecard_header_id
                                                                                  AND tch_tk.is_deleted = 0
               WHERE           tch.is_deleted = 0
-                             AND (@V_Pay_Sheet_Id is null OR ps.pay_sheet_id = @V_Pay_Sheet_Id)
-							 AND (@V_Invoice_Group_Id is null OR ps.pay_sheet_id = @V_Invoice_Group_Id)
+                              AND (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.Invoice_Group_Id = @V_Invoice_Group_Id)
                               AND ISNULL(tch.timecard_type_id, 0) != 5--) AS a;
 
       CREATE INDEX Ix_#tmp_gross_lineserf_batch_id
