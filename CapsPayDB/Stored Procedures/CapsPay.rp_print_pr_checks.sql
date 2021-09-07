@@ -3347,7 +3347,7 @@ AS
                         @P_Check_Page = 1
 						--WITH recompile; -- bigint
                 END;
-			ELSE
+				ELSE
                 BEGIN
                     INSERT INTO #nonbmpearnings
                                 (	id,
@@ -3391,7 +3391,7 @@ AS
                         @P_Check_Page = 1
 						--WITH recompile; -- bigint						   
 				END
-            END;
+            
 					UPDATE #bmpfeaturesearnings
 					SET    paysheetid = @earn_pay_sheet_id
 					WHERE  paysheetid IS NULL;
@@ -3399,7 +3399,8 @@ AS
 					UPDATE #nonbmpearnings
 					SET    paysheetid = @earn_pay_sheet_id
 					WHERE  paysheetid IS NULL;
-		SET @elist = @elist + 1;
+		SET @elist = @elist + 1;			
+			END;
     END;
 
       UPDATE Tp
