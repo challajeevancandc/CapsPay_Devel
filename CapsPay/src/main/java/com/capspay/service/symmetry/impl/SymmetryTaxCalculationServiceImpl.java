@@ -1884,8 +1884,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero());
 				}
 				if (stateGrossDto.getStateCode().equals("39")) {
-
-					/*//To calculate Norton Barberton JEDZ Tax
+					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
@@ -1901,7 +1900,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
-							Money.zero());*/
+							Money.zero());
 					//To calculate : Austin Center JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-064", 
 							stateGrossDto.getStateGeoCode(),
@@ -1919,7 +1918,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
-
 					//To calculate Milford JEDD VII Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-133", 
 							stateGrossDto.getStateGeoCode(),
@@ -2182,9 +2180,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 				}
-
 				if (stateGrossDto.getStateCode().equals("39")) {
-					/*//To calculate Norton Barberton JEDZ Tax
+					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							stateGrossDto.getStateGeoCode(),
@@ -2201,7 +2198,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero(), 
 							new Rate(0), 
-							Money.zero());*/
+							Money.zero());
 					//To calculate : Austin Center JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-064", 
 							stateGrossDto.getStateGeoCode(),
@@ -2219,7 +2216,6 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
-
 					//To calculate Milford JEDD VII Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-133", 
 							stateGrossDto.getStateGeoCode(),
