@@ -676,6 +676,10 @@ onSaveAutoClick : function() {
        if (approvalStatus ==1){
 	        checkPrintDate = new Date();
        }
+       if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==false){
+			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
+			return;
+		}
        if (isAutoMode == 0 || isAutoMode == null){
         	Ext.Msg.show({
         		title : "Switching to Manual",
@@ -746,7 +750,7 @@ onSaveAutoClick : function() {
 	    	    		jobs.updateUser = Helper.getLoginUserId(),
 	    	    		jobs.date = payDate,
 	    	    		jobs.checkPrintDate = checkPrintDate,
-	    	    		jobs.approvalStatus = approvalStatusDesc,
+	    	    		jobs.approvalStatus = approvalStatus,
 	    	    		jobs.invoiceGroups = invoiceGroups,
 	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',    			
 	    	    		invoiceGroupList.push(jobs);
