@@ -612,10 +612,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	}
 	
 	@Override
-	public void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, String approveStatus) throws Exception {
+	public void runInvoiceFromQueue(Integer clientId, Long invoiceGroupId, Integer eorId, Integer updateUser, String payDate, PreInvoiceAuditDto preInvoiceAuditDto) throws Exception {
 		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
+		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
 		} else {
@@ -631,13 +632,19 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		}
 		
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
+		
 		if(!StringUtils.isBlank(approveStatus) && (approveStatus.equalsIgnoreCase("Client Approved") || approveStatus.equalsIgnoreCase("No Approval Required"))) {
 			PrintJobDto printJobDto = new PrintJobDto();
+			List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 			printJobDto.setInvoiceGroupId(invoiceGroupId);
 			printJobDto.setClientId(clientId);
 			printJobDto.setEorId(eorId);
 			printJobDto.setPayDate(payDate);
-			gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobDto), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
+			printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
+			printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
+			printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
+			printJobLst.add(printJobDto);
+			gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
 		}
 	}
 	
@@ -854,12 +861,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 				if (!status) {
-					this.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto.getApprovalStatus());
+					this.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
 				}
 			}			
 		} else {
 			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
-				this.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto.getApprovalStatus());
+				this.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
 			}
 		}
 		

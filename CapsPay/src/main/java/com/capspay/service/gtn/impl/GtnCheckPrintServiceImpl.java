@@ -329,6 +329,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkPrintDao.revertCheckNumbersAssignment(checkNumberDto.getInvoiceGroupId(), checkNumberDto.getLockUser());
 			throw new Exception(job.getErrorMessage());
 		}
+		//if not auto check print.
 		printCheckReport(job, checkPrintParams, checkNumberDto);
 		logger.info("printCheckJob - Completed");
 	}
@@ -360,18 +361,23 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					if (job.getIsReprintChecks() == 0) {
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart");
 					}
-					
-					printerService.printJob(job, reportFile);
-					
-					if (job.getIsReprintChecks() == 0) {
-						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd");
-					}
-					logger.info("printing job");
-					if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
+					// automode check and allow below method.
+					if(job.getIsAutoMode().equalsIgnoreCase("Y")) {
+						//update inv grp table - flag
 						isErrored = false;
-						gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
+					}else {
+						printerService.printJob(job, reportFile);
+						
+						if (job.getIsReprintChecks() == 0) {
+							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd");
+						}
+						logger.info("printing job");
+						if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
+							isErrored = false;
+							gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
+						}	
 					}
-
+					
 				} else {
 					isErrored = false;
 					gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
@@ -391,42 +397,46 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				job.setErrorMessage(e.toString());
 				throw new RuntimeException(e);
 			} finally {
-				PrinterAudit printerAudit = new PrinterAudit();
-				printerAudit.setError(isErrored);
-				if (isErrored) {
-					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-					printerAudit.setErrorMessage(job.getErrorMessage());
-				} else if (job.getIsReprintChecks() == 1) {
-					try {
-						// If isReprintchecks the status needs to be changed back to Processed
-						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
-				}
-
-				if (job.getIsReprintChecks() == 1) {
-					printerAudit.setErrorMessage("REPRINT CHECKS : " + (new Date()).toString() + " " + printerAudit.getErrorMessage());
-				}
-				printerAudit.setPrinterName(job.getPrinter().getPrinterName());
-				printerAudit.setReportAuditId((int) job.getReportAuditId());
-				printerAudit.setInvoiceGroupId(job.getInvoiceGroupId());
-				printerAudit.setOfficeId(job.getOfficeId());
-				printerAudit.setFileName(EMPTY_STRING);
-				printerAudit.setReportNameId(job.getReportName());
-				printerAudit.setReportType(job.getPrintType().name());
-				printerAudit.setUpdatedBy(job.getUserId());
+				if(job.getIsAutoMode().equalsIgnoreCase("Y")) {
 				
-				if (printerAudit.getInvoiceGroupId() == null || printerAudit.getInvoiceGroupId() == 0) {
-					printerAudit.setInvoiceGroupId(null);
+					PrinterAudit printerAudit = new PrinterAudit();
+					printerAudit.setError(isErrored);
+					if (isErrored) {
+						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+						printerAudit.setErrorMessage(job.getErrorMessage());
+					} else if (job.getIsReprintChecks() == 1) {
+						try {
+							// If isReprintchecks the status needs to be changed back to Processed
+							gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
+					}
+
+					if (job.getIsReprintChecks() == 1) {
+						printerAudit.setErrorMessage("REPRINT CHECKS : " + (new Date()).toString() + " " + printerAudit.getErrorMessage());
+					}
+					printerAudit.setPrinterName(job.getPrinter().getPrinterName());
+					printerAudit.setReportAuditId((int) job.getReportAuditId());
+					printerAudit.setInvoiceGroupId(job.getInvoiceGroupId());
+					printerAudit.setOfficeId(job.getOfficeId());
+					printerAudit.setFileName(EMPTY_STRING);
+					printerAudit.setReportNameId(job.getReportName());
+					printerAudit.setReportType(job.getPrintType().name());
+					printerAudit.setUpdatedBy(job.getUserId());
+					
+					if (printerAudit.getInvoiceGroupId() == null || printerAudit.getInvoiceGroupId() == 0) {
+						printerAudit.setInvoiceGroupId(null);
+					}
+					if (printerAudit.getOfficeId() == null || printerAudit.getOfficeId() == 0) {
+						printerAudit.setOfficeId(null);
+					}
+					if (printerAudit.getReportAuditId() == null || printerAudit.getReportAuditId() == 0) {
+						printerAudit.setReportAuditId(null);
+					}
+					checkPrintDao.insertPrinterAudit(printerAudit);
 				}
-				if (printerAudit.getOfficeId() == null || printerAudit.getOfficeId() == 0) {
-					printerAudit.setOfficeId(null);
-				}
-				if (printerAudit.getReportAuditId() == null || printerAudit.getReportAuditId() == 0) {
-					printerAudit.setReportAuditId(null);
-				}
-				checkPrintDao.insertPrinterAudit(printerAudit);
+				
 			}
 		}
 		logger.info("printCheckReport - Completed");
@@ -461,7 +471,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	}
 	private File buildJasperCheckPdf(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
 		logger.info("buildJasperCheckPDF - Started");
-		String outputFilename = "." + UUID.randomUUID().toString();
+		String outputFilename = "." + UUID.randomUUID().toString(); // inv grp id
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
 		fileServerTmpPath = fileServerTmpPath != null && !fileServerTmpPath.isEmpty() ? fileServerTmpPath : "/var/tmp/";
 		File outputFile = new File(fileServerOutPath, outputFilename + ".pdf");
