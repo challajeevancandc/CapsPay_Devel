@@ -59,7 +59,8 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Check_Print_Date] [Date] NULL,
 [Is_Auto_Mode] [Bit] NULL,
 [Auto_Fields_Updated_On] DateTime NULL,
-[Auto_Fields_Updated_By] int NULL
+[Auto_Fields_Updated_By] int NULL,
+[Is_Ready_To_Print] BIT null
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
