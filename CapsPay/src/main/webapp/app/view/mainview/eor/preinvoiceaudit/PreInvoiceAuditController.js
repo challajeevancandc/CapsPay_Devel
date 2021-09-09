@@ -650,6 +650,8 @@ onSaveAutoClick : function() {
 		var payDate = selectedInvoiceGrp.payDate;
         var invoiceGroups = "";
         var invoiceGroupList = [];
+        var status;
+        var message=[];
         
 
         if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
@@ -703,64 +705,86 @@ onSaveAutoClick : function() {
 		 for (var i = 0; i < selectedRecord.length; i++ ) {
 	        	var jobs = {};
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
-		    var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-	            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('Isachdebitapproved') == 0){
-					 Ext.Msg.alert('Error',  selectedRecord.length == 1 ? selectedRecord[i].get('invoiceGroupId') : '' + ' Invalid approval status for COD credit terms batches');
-					return;
-				}
-	          
-	            if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
-	            && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
-		            if (invoiceGroups.length > 1){
-	                    invoiceGroups += ',';
-	                }
-		            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
-		            index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
-					if(index >= 0) {
-						store.getAt(index).set('approvalStatus',approvalStatusDesc);
-						store.getAt(index).set('checkPrintDate',checkPrintDateF);
-						store.getAt(index).set('isAutoMode',isAutoModeFlag);
-						store.getAt(index).commit();
-					}
-				}
-				else{
-					var message = 'Errored/Running/Queue Status invoice groups are ignored saving Auto fields!'
-				}
-	        	jobs = currentForm;
-	    		jobs.eorId = Helper.getEorId();
-	    		jobs.clientId = selectedRecord[i].get('clientId');
-	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
-	    		jobs.updateUser = Helper.getLoginUserId(),
-	    		jobs.date = payDate,
-	    		jobs.checkPrintDate = checkPrintDate,
-	    		jobs.approvalStatus = approvalStatus,
-	    		jobs.invoiceGroups = invoiceGroups,
-	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',    			
-	    		invoiceGroupList.push(jobs);
+	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+	        	
+	            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+	            	status='Error';
+					message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
+	            	
+				}else {
+					
+					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
+	    	            && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
+	    		            if (invoiceGroups.length > 1){
+	    	                    invoiceGroups += ',';
+	    	                }
+	    		            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
+	    		            index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
+	    					if(index >= 0) {
+	    						store.getAt(index).set('approvalStatus',approvalStatusDesc);
+	    						store.getAt(index).set('checkPrintDate',checkPrintDateF);
+	    						store.getAt(index).set('isAutoMode',isAutoModeFlag);
+	    						store.getAt(index).commit();
+	    					}
+	    				}
+	    				else{
+	    					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
+	    				}
+	    	        	jobs = currentForm;
+	    	    		jobs.eorId = Helper.getEorId();
+	    	    		jobs.clientId = selectedRecord[i].get('clientId');
+	    	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+	    	    		jobs.updateUser = Helper.getLoginUserId(),
+	    	    		jobs.date = payDate,
+	    	    		jobs.checkPrintDate = checkPrintDate,
+	    	    		jobs.approvalStatus = approvalStatusDesc,
+	    	    		jobs.invoiceGroups = invoiceGroups,
+	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',    			
+	    	    		invoiceGroupList.push(jobs);
+				}    
 	        }
-
-		if (message != null){
+		 
+		 if(message.length > 0){
+         	var conslodatedMsg='';
+         	var index;
+         	for (var i = 0; i < message.length; i++ ) {
+         		conslodatedMsg += message[i]+'</br>';
+         		index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+         		if(index > 0){
+         			invoiceGroupList.splice(index, 1);
+         		}         		
+         	}
+         	Ext.Msg.alert('Error',  conslodatedMsg);
+			return;
+         }
+		 
+	/*	if (message != null){
 			Ext.Msg.alert('Message', message);
+		}*/
+		 
+		if(invoiceGroupList.length>0){
+			Helper.showProgressWin('Saving...', 'Please wait...');
+	        Ext.Ajax.setTimeout(6000000);
+	        Ext.Ajax.request({
+	            url : 'preInvoiceAuditController/saveAutoFields',
+	            method : 'POST',
+	            jsonData: invoiceGroupList,
+	            success : function(response) {
+	                Ext.Msg.alert('Message', 'Auto fields updated successfully!');
+	                me.onRefreshBtnClick();
+	                me.lookupReference('btnSaveAuto').disable();
+	                Ext.MessageBox.hide();
+	                //view.destroy();
+	            },
+	            failure : function(response) {
+	                if (response.responseText) {
+	                    Ext.Msg.alert('Error', 'Failed to save Auto fields.');
+	                }
+	            }
+	        });
+			
 		}
-        Helper.showProgressWin('Saving...', 'Please wait...');
-        Ext.Ajax.setTimeout(6000000);
-        Ext.Ajax.request({
-            url : 'preInvoiceAuditController/saveAutoFields',
-            method : 'POST',
-            jsonData: invoiceGroupList,
-            success : function(response) {
-                Ext.Msg.alert('Message', 'Auto fields updated successfully!');
-                me.onRefreshBtnClick();
-                me.lookupReference('btnSaveAuto').disable();
-                Ext.MessageBox.hide();
-                //view.destroy();
-            },
-            failure : function(response) {
-                if (response.responseText) {
-                    Ext.Msg.alert('Error', 'Failed to save Auto fields.');
-                }
-            }
-        });
+        
     },
 
 	onReRunInvoiceBtnClick : function(btn) {
