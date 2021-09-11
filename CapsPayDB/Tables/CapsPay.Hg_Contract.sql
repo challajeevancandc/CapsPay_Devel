@@ -45,5 +45,9 @@ CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Active] ON [CapsPay].[Hg_Contract] 
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Deleted_Is_Display_Employer_Contributions] on [CapsPay].[Hg_Contract] ([Is_Deleted])  include ([Is_Display_Employer_Contributions]) WITH (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_hg_contract_is_deleted_contract_type_id] ON [CapsPay].[Hg_Contract] ([Is_Deleted], [Contract_Type_Id]) INCLUDE ([Is_Hide_Drive_Time], [Is_Hide_Unpaid_Travel]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Hg_Contract_Is_Deleted_Is_Active] ON [CapsPay].[Hg_Contract] ([Is_Deleted], [Is_Active]) INCLUDE ([Contract_Name], [Contract_Type_Id], [Is_Hide_Drive_Time]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Hg_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Contract_Contract_Type_Id_Hg_Contract_Type] FOREIGN KEY ([Contract_Type_Id]) REFERENCES [CapsPay].[Hg_Contract_Type] ([Contract_Type_Id])
 GO

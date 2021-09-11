@@ -26,6 +26,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Address]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_Address] ADD CONSTRAINT [PK_Eo_Eor_Employee_Address] PRIMARY KEY CLUSTERED  ([Eor_Employee_Address_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_eo_eor_employee_address_addr_type_country_is_deleted] ON [CapsPay].[Eo_Eor_Employee_Address] ([Addr_Type], [Country], [Is_Deleted]) INCLUDE ([Eor_Employee_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Eor_Employee_Id_Addr_Geocode] ON [CapsPay].[Eo_Eor_Employee_Address] ([Addr_Type], [Is_Deleted], [Eor_Employee_Id], [Addr_Geocode]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_Is_Deleted_Is_Latest_Effective_Date] ON [CapsPay].[Eo_Eor_Employee_Address] ([Addr_Type], [Is_Deleted], [Is_Latest], [Effective_Date]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Eor_Employee_Id], [State], [Zip]) ON [PRIMARY]
@@ -33,6 +35,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Addr_Type_State_Is_Deleted_Is_Latest_City] ON [CapsPay].[Eo_Eor_Employee_Address] ([Addr_Type], [State], [Is_Deleted], [Is_Latest], [City]) INCLUDE ([Eor_Employee_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_Eor_Employee_Id_Addr_Type] ON [CapsPay].[Eo_Eor_Employee_Address] ([Eor_Employee_Id], [Addr_Type]) INCLUDE ([Addr_Geocode], [Addr_Line_1], [Addr_Line_2], [City], [Country], [Effective_Date], [Is_Deleted], [Is_Latest], [Is_Mailing_Active], [Municipality_Code], [School_District_Code], [State], [Transit_District_Code], [Update_Count], [Updated_By], [Updated_On], [Zip]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [ix_eo_eor_employee_address_eor_employee_id_is_deleted_is_latest] ON [CapsPay].[Eo_Eor_Employee_Address] ([Eor_Employee_Id], [Is_Deleted], [Is_Latest]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Address_State] ON [CapsPay].[Eo_Eor_Employee_Address] ([State]) ON [PRIMARY]
 GO

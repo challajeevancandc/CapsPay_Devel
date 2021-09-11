@@ -29,6 +29,8 @@ CREATE TABLE [CapsPay].[Pa_Batch_Gross_Costcode_Mapping]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Gross_Costcode_Mapping] ADD CONSTRAINT [PK_Pa_Batch_Gross_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Batch_Gross_Costcode_Mapping_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Gross_Costcode_Mapping_Batch_Id_Is_Deleted_Contract_Id_Union_Contract_Id_Schedule_Id_Schedule_Occupation_Id_G_Mult] ON [CapsPay].[Pa_Batch_Gross_Costcode_Mapping] ([Batch_Id], [Is_Deleted], [Contract_Id], [Union_Contract_Id], [Schedule_Id], [Schedule_Occupation_Id], [G_Mult]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Pa_Batch_Gross_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Gross_Costcode_Mapping_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch_Gross_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Gross_Costcode_Mapping_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])

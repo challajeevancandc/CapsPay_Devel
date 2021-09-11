@@ -25,6 +25,8 @@ CREATE TABLE [CapsPay].[Em_Project_Employee_Expense]
 GO
 ALTER TABLE [CapsPay].[Em_Project_Employee_Expense] ADD CONSTRAINT [PK_Em_Project_Employee_Expense] PRIMARY KEY CLUSTERED  ([Project_Employee_Expense_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_em_project_employee_expense_project_employee_id_is_deleted_occupation_id] ON [CapsPay].[Em_Project_Employee_Expense] ([Project_Employee_Id], [Is_Deleted], [Occupation_Id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Em_Project_Employee_Expense] WITH NOCHECK ADD CONSTRAINT [FK_Em_Project_Employee_Expense_Expense_Definition_Id_As_Expense_Definition] FOREIGN KEY ([Expense_Definition_Id]) REFERENCES [CapsPay].[As_Expense_Definition] ([Expense_Definition_Id])
 GO
 ALTER TABLE [CapsPay].[Em_Project_Employee_Expense] WITH NOCHECK ADD CONSTRAINT [FK_Em_Project_Employee_Expense_Project_Employee_Id_Em_Project_Employee] FOREIGN KEY ([Project_Employee_Id]) REFERENCES [CapsPay].[Em_Project_Employee] ([Project_Employee_Id])

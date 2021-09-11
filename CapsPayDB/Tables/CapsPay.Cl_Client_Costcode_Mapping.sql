@@ -29,6 +29,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Costcode_Mapping]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] ADD CONSTRAINT [PK_Cl_Client_Costcode_Mapping] PRIMARY KEY CLUSTERED  ([Client_Costcode_Mapping_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Costcode_Mapping_Client_Id_Is_Deleted_Contract_Id_Union_Contract_Id_Schedule_Id_Schedule_Occupation_Id_G_Mult] ON [CapsPay].[Cl_Client_Costcode_Mapping] ([Client_Id], [Is_Deleted], [Contract_Id], [Union_Contract_Id], [Schedule_Id], [Schedule_Occupation_Id], [G_Mult]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Costcode_Mapping_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Costcode_Mapping] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Costcode_Mapping_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])

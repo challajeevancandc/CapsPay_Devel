@@ -206,6 +206,8 @@ CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Is_Deleted_Batch_Type] ON [CapsPay].[Pa_B
 GO
 CREATE NONCLUSTERED INDEX IX_Pa_Batch_Is_Deleted_Updated_By ON [CapsPay].[Pa_Batch] ([Is_Deleted],[Updated_By]) INCLUDE ([Project_Id],[Invoice_Id],[Batch_Type],[Batch_Status],[Is_Internal_Use],[Is_Etc_Batch])
 GO
+CREATE NONCLUSTERED INDEX [ix_pa_batch_is_etc_batch_updated_on] ON [CapsPay].[Pa_Batch] ([Is_Etc_Batch], [Updated_On]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Location_Id_Batch_Type_Work_Start_Date_Is_Internal_Use_Is_Deleted_Batch_Status] ON [CapsPay].[Pa_Batch] ([Location_Id], [Batch_Type], [Work_Start_Date], [Is_Internal_Use], [Is_Deleted], [Batch_Status]) INCLUDE ([Updated_By], [Batch_Description], [Batch_Id], [Project_Id], [Update_Count]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pa_Batch_Project_Id_Is_Deleted] ON [CapsPay].[Pa_Batch] ([Project_Id], [Is_Deleted]) INCLUDE ([Batch_Description], [Batch_Id], [Batch_Status], [Update_Count], [Updated_By], [Updated_On], [Work_Start_Date], [Office_Id], [Pay_Date], [Project_Location_Id], [Project_Special_Rule_Id], [Signatory_Account], [Signatory_Number], [Is_Reviewed], [Is_Suppress_Reg_Pay], [Is_Travel_At_Ot_Prem_Rate], [Is_Use_French_Hours], [Is_Waive_Mp], [Location_Id], [Is_Cfwt_Exempt], [Is_Default_On_Prod], [Is_Etc_Batch], [Is_Ignore_Premium_Ot], [Is_Ignore_Producers_Week], [Is_Internal_Use], [French_Hours_Day_6], [French_Hours_Day_7], [Invoice_Id], [Invoice_Office_Id], [Is_Allow_Premium_Ot], [Is_Allow_Walking_Meals], [Due_Date], [French_Hours_Day_1], [French_Hours_Day_2], [French_Hours_Day_3], [French_Hours_Day_4], [French_Hours_Day_5], [Batch_Type], [Check_Memo], [Check_Pay_Period_Override], [Client_Prod_Job_Num_Id], [Created_On], [Default_Work_Zone]) ON [PRIMARY]

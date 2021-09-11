@@ -36,6 +36,8 @@ CREATE TABLE [CapsPay].[Sys_Security_User]
 GO
 ALTER TABLE [CapsPay].[Sys_Security_User] ADD CONSTRAINT [PK_Sys_Security_User] PRIMARY KEY CLUSTERED  ([Security_User_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Active_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Active], [Is_Deleted]) INCLUDE ([Email], [User_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Sys_Security_User_Is_Client_Coordinator_Is_Deleted] ON [CapsPay].[Sys_Security_User] ([Is_Client_Coordinator], [Is_Deleted]) INCLUDE ([First_Name], [Last_Name], [Security_User_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [Ix_sys_security_user_is_deleted] ON [CapsPay].[Sys_Security_User] ([Is_Deleted]) INCLUDE ([Security_Question_1_Id], [Security_Question_2_Id], [Security_Question_3_Id], [Security_User_Id], [Updated_By], [User_Id]) ON [PRIMARY]

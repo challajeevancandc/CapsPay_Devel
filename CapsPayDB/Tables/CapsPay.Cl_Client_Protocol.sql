@@ -42,5 +42,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Protocol]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Protocol] ADD CONSTRAINT [PK_Cl_Client_Protocol] PRIMARY KEY CLUSTERED  ([Client_Protocol_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Protocol_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Protocol] ([Client_Id], [Is_Deleted]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Client_Protocol] ADD CONSTRAINT [FK_Cl_Client_Protocol_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO

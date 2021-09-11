@@ -33,6 +33,8 @@ CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Distant_Hourly_Scale_Rate_Is_Deleted
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Distant_Scale_Rate_Is_Deleted] ON [CapsPay].[Hg_Scale_Rate] ([Distant_Scale_Rate], [Is_Deleted]) INCLUDE ([Benefit_Hourly_Scale_Rate], [Contract_Type_Id], [Distant_Hourly_Scale_Ot_Rate], [Distant_Hourly_Scale_Rate], [Distant_Scale_Prod_Fee], [Effective_Date], [Hourly_Scale_Ot_Rate], [Hourly_Scale_Rate], [Import_Datetime], [Import_File_Name], [Is_Prod], [Rate_Units], [Scale_Prod_Fee], [Scale_Prod_Fee_Units], [Scale_Rate], [Scale_Rate_Id], [Schedule_Occupation_Id], [Update_Count], [Updated_By], [Updated_On], [Work_Zone]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Effective_Date] ON [CapsPay].[Hg_Scale_Rate] ([Effective_Date]) INCLUDE ([Schedule_Occupation_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Is_Deleted_Effective_Date] ON [CapsPay].[Hg_Scale_Rate] ([Is_Deleted], [Effective_Date]) INCLUDE ([Schedule_Occupation_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Hg_Scale_Rate_Schedule_Occupation_Id_Is_Deleted] ON [CapsPay].[Hg_Scale_Rate] ([Schedule_Occupation_Id], [Is_Deleted]) INCLUDE ([Benefit_Hourly_Scale_Rate], [Distant_Hourly_Scale_Ot_Rate], [Distant_Hourly_Scale_Rate], [Distant_Scale_Prod_Fee], [Distant_Scale_Rate], [Effective_Date], [Hourly_Scale_Ot_Rate], [Hourly_Scale_Rate], [Rate_Units], [Scale_Prod_Fee], [Scale_Prod_Fee_Units], [Scale_Rate], [Work_Zone]) ON [PRIMARY]
