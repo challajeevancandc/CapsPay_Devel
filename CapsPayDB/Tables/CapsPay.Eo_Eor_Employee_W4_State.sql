@@ -26,5 +26,7 @@ CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_Is_Deleted_Internal_Param
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_W4_State_State] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([State]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_eo_eor_employee_w4_state_state_internal_param_name_value_is_deleted] ON [CapsPay].[Eo_Eor_Employee_W4_State] ([State], [Internal_Param_Name], [Value], [Is_Deleted]) INCLUDE ([Eor_Employee_Id]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee_W4_State] WITH NOCHECK ADD CONSTRAINT [FK_Eo_Eor_Employee_W4_State_Eor_Employee_Id_Eo_Eor_Employee] FOREIGN KEY ([Eor_Employee_Id]) REFERENCES [CapsPay].[Eo_Eor_Employee] ([Eor_Employee_Id])
 GO

@@ -18,6 +18,10 @@ CREATE TABLE [CapsPay].[Cl_Client_Sui]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Sui] ADD CONSTRAINT [PK_Cl_Client_Sui] PRIMARY KEY CLUSTERED  ([Client_Sui_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Sui_Eor_Id_Client_Id_State_Year_Is_Deleted] ON [CapsPay].[Cl_Client_Sui] ([Eor_Id], [Client_Id], [State], [Year], [Is_Deleted]) INCLUDE ([Effective_Date], [Rate]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Sui_Eor_Id_Client_Id_Year_Is_Deleted_Effective_Date] ON [CapsPay].[Cl_Client_Sui] ([Eor_Id], [Client_Id], [Year], [Is_Deleted], [Effective_Date]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Client_Sui] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Sui_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Sui] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Sui_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])

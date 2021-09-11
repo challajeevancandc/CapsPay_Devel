@@ -12,6 +12,8 @@ CREATE TABLE [CapsPay].[Cl_Project_Contract]
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Contract] ADD CONSTRAINT [PK_Cl_Project_Contract] PRIMARY KEY CLUSTERED  ([Project_Contract_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_cl_project_contract_project_id_is_deleted] ON [CapsPay].[Cl_Project_Contract] ([Project_Id], [Is_Deleted]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Project_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Contract_Contract_Id_Hg_Contract] FOREIGN KEY ([Contract_Id]) REFERENCES [CapsPay].[Hg_Contract] ([Contract_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Project_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Project_Contract_Project_Id_Cl_Project] FOREIGN KEY ([Project_Id]) REFERENCES [CapsPay].[Cl_Project] ([Project_Id])

@@ -33,9 +33,13 @@ ALTER TABLE [CapsPay].[Pr_Tax_Type] ADD CONSTRAINT [PK_Pr_Tax_Type] PRIMARY KEY 
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Deleted] ON [CapsPay].[Pr_Tax_Type] ([Is_Deleted]) INCLUDE ([Description], [Is_Employer], [Sort_Order], [State], [Tax_Type], [Tax_Type_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Employer_Is_Exclude_Billing_Is_Deleted] ON [CapsPay].[Pr_Tax_Type] ([Is_Employer], [Is_Exclude_Billing], [Is_Deleted]) INCLUDE ([Description], [Tax_Type]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Employer_Is_Fed_Is_Deleted_Overhead_Type] ON [CapsPay].[Pr_Tax_Type] ([Is_Employer], [Is_Fed], [Is_Deleted], [Overhead_Type]) INCLUDE ([Tax_Type], [Tax_Type_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Employer_Is_Local_Is_Deleted] ON [CapsPay].[Pr_Tax_Type] ([Is_Employer], [Is_Local], [Is_Deleted]) INCLUDE ([Description], [State], [Tax_Type], [Tax_Type_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_Is_Exclude_Eor_Is_Deleted] ON [CapsPay].[Pr_Tax_Type] ([Is_Exclude_Eor], [Is_Deleted]) INCLUDE ([Description], [Tax_Type]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Type_State] ON [CapsPay].[Pr_Tax_Type] ([State]) INCLUDE ([Created_On], [Description], [Exp_Gl_Acct], [Is_Deleted], [Is_Employer], [Is_Exclude_Billing], [Is_Exclude_Eor], [Is_Fed], [Is_Local], [Is_Rate_Available], [Is_State], [Is_Symmetry], [Lia_Gl_Acct], [Mastertax_Code], [Overhead_Type], [Overhead_Type_Cc], [Overhead_Type_Uf], [Rev_Gl_Acct], [Sort_Order], [Symmetry_Id], [Tax_Type], [Tax_Type_Id], [Update_Count], [Updated_By], [Updated_On], [Wage_Base_Type]) ON [PRIMARY]
 GO

@@ -28,9 +28,11 @@ CREATE TABLE [CapsPay].[Rp_Submit_Report_Audit]
 GO
 ALTER TABLE [CapsPay].[Rp_Submit_Report_Audit] ADD CONSTRAINT [PK__Rp_Submi__CABD3412257B016A] PRIMARY KEY CLUSTERED  ([Report_Audit_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX IX_Rp_Submit_Report_Audit_Invoice_Group_Id ON [CapsPay].[Rp_Submit_Report_Audit] ([Invoice_Group_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Rp_Submit_Report_Audit_Batch_Id] ON [CapsPay].[Rp_Submit_Report_Audit] ([Batch_Id]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX IX_Rp_Submit_Report_Audit_Batch_Id ON [CapsPay].[Rp_Submit_Report_Audit] ([Batch_Id]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Rp_Submit_Report_Audit_Invoice_Group_Id] ON [CapsPay].[Rp_Submit_Report_Audit] ([Invoice_Group_Id]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Rp_Submit_Report_Audit_Security_User_Id_Is_User_Viewable_Remove_Datetime] ON [CapsPay].[Rp_Submit_Report_Audit] ([Security_User_Id], [Is_User_Viewable], [Remove_Datetime]) INCLUDE ([Batch_Id], [Created_On], [File_Ext], [File_Name], [Invoice_Group_Id], [Is_Crystal], [Report_Complete_Datetime], [Report_Name_Id], [Report_Params], [Report_Submit_Type]) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Rp_Submit_Report_Audit] WITH NOCHECK ADD CONSTRAINT [FK_Rp_Submit_Report_Audit_Batch_Id_Pa_Batch] FOREIGN KEY ([Batch_Id]) REFERENCES [CapsPay].[Pa_Batch] ([Batch_Id])
 GO

@@ -85,6 +85,8 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Billing_Pool_Id_Client_Id] ON [Ca
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Name] ON [CapsPay].[Cl_Client] ([Client_Name]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_cl_client_client_parent_id_is_deleted] ON [CapsPay].[Cl_Client] ([Client_Parent_Id], [Is_Deleted]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Client_Billing_Pool_Id_Is_Deleted] ON [CapsPay].[Cl_Client] ([Eor_Id], [Client_Billing_Pool_Id], [Is_Deleted]) INCLUDE ([Tracking_Key_Set_Id], [Am_Customer_Num], [Client_Id], [Client_Name]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Is_Active] ON [CapsPay].[Cl_Client] ([Eor_Id], [Is_Active]) INCLUDE ([Client_Parent_Id], [Is_Deleted], [Client_Name]) ON [PRIMARY]
@@ -104,6 +106,8 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Allow_Client_Use] ON [CapsPay].[Cl_Client] ([Is_Allow_Client_Use]) INCLUDE ([Client_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted] ON [CapsPay].[Cl_Client] ([Is_Deleted]) INCLUDE ([Am_Customer_Num], [Client_Id], [Client_Name], [Client_Parent_Id], [Eor_Id], [Time_Card_Sow]) ON [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_CC_ProdCo] ON [CapsPay].[Cl_Client] ([Is_Deleted], [CC_ProdCo]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Client_Type_Id] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Client_Type_Id]) INCLUDE ([Client_Name]) ON [PRIMARY]
 GO

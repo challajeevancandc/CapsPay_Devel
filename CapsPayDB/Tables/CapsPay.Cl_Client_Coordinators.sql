@@ -11,6 +11,8 @@ CREATE TABLE [CapsPay].[Cl_Client_Coordinators]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coordinators] ADD CONSTRAINT [PK_Cl_Client_Coordinators] PRIMARY KEY CLUSTERED  ([Coordinator_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_cl_client_coordinators_coordinator_user_id_is_deleted_coordinator_type] ON [CapsPay].[Cl_Client_Coordinators] ([Coordinator_User_Id], [Is_Deleted], [Coordinator_Type]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Client_Coordinators] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Coordinators_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Coordinators] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Coordinators_Coordinator_User_Id_Sys_Security_User] FOREIGN KEY ([Coordinator_User_Id]) REFERENCES [CapsPay].[Sys_Security_User] ([Security_User_Id])

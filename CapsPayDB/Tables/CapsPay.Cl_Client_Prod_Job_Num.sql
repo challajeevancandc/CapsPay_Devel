@@ -13,5 +13,7 @@ CREATE TABLE [CapsPay].[Cl_Client_Prod_Job_Num]
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Prod_Job_Num] ADD CONSTRAINT [PK_Cl_Client_Prod_Job_Num] PRIMARY KEY CLUSTERED  ([Client_Prod_Job_Num_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [ix_cl_client_prod_job_num_client_id_is_deleted] ON [CapsPay].[Cl_Client_Prod_Job_Num] ([Client_Id], [Is_Deleted]) INCLUDE ([Description], [Prod_Job_Num], [Updated_By]) ON [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Client_Prod_Job_Num] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Prod_Job_Num_Client_Id_Cl_Client] FOREIGN KEY ([Client_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
 GO
