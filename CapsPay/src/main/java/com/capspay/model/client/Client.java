@@ -224,7 +224,10 @@ public class Client implements Serializable {
 	
 	@Column(name = "Is_Studio_Plus_Folder_Created")
 	private Integer isOnboardedToStudioPlus;
-
+	
+	@Column(name = "Is_Self_Insured")
+	private Integer isSelfInsured;
+	
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -762,9 +765,13 @@ public class Client implements Serializable {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}
 
-	
-	
-	
+	public Integer getIsSelfInsured() {
+		return isSelfInsured;
+	}
+
+	public void setIsSelfInsured(Integer isSelfInsured) {
+		this.isSelfInsured = isSelfInsured;
+	}
 	/*
 	 * public Integer getProjectCount() { return projectCount; }
 	 * 

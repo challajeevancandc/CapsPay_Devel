@@ -339,6 +339,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					style : 'visibility : hidden',
 					submitValue : false,
 					flex : 1
+				}, {
+					xtype : 'checkbox',
+					labelWidth : 160,
+					width : 180,
+					labelAlign : 'right',
+					fieldLabel : 'Self Insured',
+					name : 'isSelfInsured'
 				}]
 			}, {
 				xtype : 'container',
