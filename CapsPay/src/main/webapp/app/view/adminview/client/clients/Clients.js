@@ -222,6 +222,12 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isAutoTimecardRefresh'
+		},{
+			text : 'Self Insured',
+			flex : 1,
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'isSelfInsured'
 		}, {
 			text : 'Send Check To Client',
 			minWidth : 150,

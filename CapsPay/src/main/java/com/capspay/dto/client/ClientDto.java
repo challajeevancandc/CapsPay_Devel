@@ -86,7 +86,8 @@ public class ClientDto implements Serializable {
 	private String payPeriodStartDate;
 	private Integer isAICPMember;
 	private Integer isOnboardedToStudioPlus;
-
+	private Integer isSelfInsured;
+	
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -702,6 +703,14 @@ public class ClientDto implements Serializable {
 
 	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
+	}
+
+	public Integer getIsSelfInsured() {
+		return isSelfInsured;
+	}
+
+	public void setIsSelfInsured(Integer isSelfInsured) {
+		this.isSelfInsured = isSelfInsured;
 	}
 
 	
