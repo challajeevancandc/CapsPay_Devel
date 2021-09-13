@@ -2981,13 +2981,13 @@ AS
 		   							 isShowLastPPBalance,
 									 paysheetid)
                         EXEC CapsPay.rp_print_pr_checks_earnings_AEGL47
-                          @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
-						  @P_Pay_Sheet_Id = NULL,-- bigint
+                          @P_Invoice_Group_Id = NULL,
+						  @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
                           @P_Void_Status = 0,-- int
                           @P_Return_Rows = 1000,-- bigint
                           @P_Check_Page = 1; -- bigint
-                    END;
+					END;
 
                   UPDATE #tearnings
                   SET    paysheetid = @earn_pay_sheet_id
