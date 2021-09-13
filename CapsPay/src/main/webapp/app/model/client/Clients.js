@@ -128,6 +128,9 @@ Ext.define('CapsPay.model.client.Clients', {
 	}, {
 		name : 'isAutoTimecardRefresh',
 		type : 'int'
+	},{
+		name : 'isSelfInsured',
+		type : 'int'
 	}, {
 		name : 'isUseShowMaint',
 		type : 'int'
