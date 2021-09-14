@@ -997,8 +997,24 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					readOnly : true,
 					reference : 'majorClientNameField',
 					name : 'majorClientName'
-				}
-			]
+				}]
+			},{
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 160,
+					width : '50%'
+				},
+				items : [{
+					xtype : 'datefield',
+					fieldLabel : 'Original Setup Date',
+					maxWidth : 270,
+					name : 'originalSetupDate'
+				}]
 			}]
 		}]
 	}]
