@@ -228,6 +228,9 @@ public class Client implements Serializable {
 	@Column(name = "Is_Self_Insured")
 	private Integer isSelfInsured;
 	
+	@Column(name = "Original_Setup_Date")
+	private String originalSetupDate;
+	
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -772,6 +775,15 @@ public class Client implements Serializable {
 	public void setIsSelfInsured(Integer isSelfInsured) {
 		this.isSelfInsured = isSelfInsured;
 	}
+
+	public String getOriginalSetupDate() {
+		return originalSetupDate;
+	}
+	
+	public void setOriginalSetupDate(String originalSetupDate) {
+		this.originalSetupDate = originalSetupDate;
+	}
+	
 	/*
 	 * public Integer getProjectCount() { return projectCount; }
 	 * 

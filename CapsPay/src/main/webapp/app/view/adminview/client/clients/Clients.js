@@ -228,6 +228,12 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			minWidth : 150,
 			hidden : true,
 			dataIndex : 'isSelfInsured'
+		},{
+			text : 'Original Setup Date',
+			flex : 1,
+			minWidth : 150,
+			hidden : true,
+			dataIndex : 'originalSetupDate'
 		}, {
 			text : 'Send Check To Client',
 			minWidth : 150,
