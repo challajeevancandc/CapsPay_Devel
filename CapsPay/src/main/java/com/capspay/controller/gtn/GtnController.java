@@ -121,6 +121,9 @@ public class GtnController  extends ErrorHandlingController {
 	GtnCalculationService gtnCalculationService;
 	
 	
+	@Autowired
+	GtnCheckPrintService gtnCheckPrintService;
+	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public PreInvoiceAuditDto rerunInvoiceGroup(@RequestBody PreInvoiceAuditDto invoiceGroupDto) throws Exception {
@@ -381,6 +384,17 @@ public class GtnController  extends ErrorHandlingController {
 			return this.printChecksWhenQueueFail(printJobs, queueStatus);
 		}
 		
+		return printJobs;
+	}
+	
+	@RequestMapping(value = "/gtnController/autoPrintChecks", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public List<PrintJobDto> autoPrintChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
+		logger.info("SubmitReportController -> AutoPrintChecks");
+		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
+		for(PrintJobDto printJob : printJobs) {
+			printJob = gtnCheckPrintService.printAutochecks(printJob);
+		}
 		return printJobs;
 	}
 	

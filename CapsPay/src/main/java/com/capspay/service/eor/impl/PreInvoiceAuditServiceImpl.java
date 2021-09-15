@@ -623,6 +623,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
+		String autoMode = preInvoiceAuditDto.getIsAutoMode();
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
 		} else {
@@ -639,7 +640,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
 		
-		if(!StringUtils.isBlank(approveStatus) && (approveStatus.equalsIgnoreCase("Client Approved") || approveStatus.equalsIgnoreCase("No Approval Required"))) {
+		if(!StringUtils.isBlank(approveStatus) && (approveStatus.equalsIgnoreCase("1") || approveStatus.equalsIgnoreCase("2")) && autoMode.equalsIgnoreCase("Y")) {
 			PrintJobDto printJobDto = new PrintJobDto();
 			List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 			printJobDto.setInvoiceGroupId(invoiceGroupId);
@@ -649,7 +650,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
 			printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
 			printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
+			printJobDto.setBankId(8);
 			printJobLst.add(printJobDto);
+			
 			gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
 		}
 	}

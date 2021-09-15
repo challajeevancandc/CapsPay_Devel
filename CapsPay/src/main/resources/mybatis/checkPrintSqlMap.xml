@@ -266,4 +266,65 @@
 			       AND #{ig.isReprintCheck} = 0
 		</foreach>
 	</update>
+	<update id="updateInvoiceGroupsForCheckAndPayDateInPaysheet"  parameterType="java.util.List">
+		<foreach collection="list" item="ig"  separator=";">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET status = #{ig.status}, updated_by = #{ig.updateUser}, 
+				pay_date = CASE WHEN #{ig.isReprintCheck} = 0 AND Is_Prior_Year_W2 = 0 THEN #{ig.payDate} ELSE pay_date END, 
+				bank_id = #{ig.bankId}
+			WHERE invoice_group_id = #{ig.invoiceGroupId}
+			
+			;WITH pyc
+			     AS (SELECT DISTINCT
+			                ps.invoice_group_id,
+			                1 AS is_py_reissue
+			         FROM   CapsPay.Ps_Pay_Sheet ps
+			         JOIN   CapsPay.Tc_Timecard_Header tch ON tch.pay_sheet_id = ps.pay_sheet_id
+			                                                  AND tch.is_deleted = 0
+			         JOIN   CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.timecard_header_id = tch.timecard_header_id
+			                                                              AND tcha.is_deleted = 0
+			         WHERE  ps.invoice_group_id = #{ig.invoiceGroupId}
+			                AND tcha.adjustment_type = 'REISSUE_CHECK_PRIOR')
+			
+			UPDATE ps
+			SET    ps.updated_by = #{ig.updateUser},
+			       ps.pay_date = #{ig.payDate},
+			       ps.pay_year = DATEPART(Yyyy, #{ig.payDate}),
+			       ps.Pay_Year_Month = concat(DATEPART(Yyyy, #{ig.payDate}), format(DATEPART(MONTH, #{ig.payDate}), '00')),
+			       ps.Pay_Period_D = DATEPART(Yyyy, #{ig.payDate}) * 1000 + DATEPART(Dd, #{ig.payDate}),
+			       ps.Pay_Period_W = DATEPART(Yyyy, #{ig.payDate}) * 100 + DATEPART(Wk, #{ig.payDate}),
+			       ps.Pay_Period_Bw = DATEPART(Yyyy, #{ig.payDate}) * 100 + FLOOR(DATEPART(Wk, #{ig.payDate}) / 2) + DATEPART(Wk, #{ig.payDate}) % 2,
+			       ps.Pay_Period_Sm = DATEPART(Yyyy, #{ig.payDate}) * 100 + CASE
+			                                                                WHEN DATEPART(Dd, #{ig.payDate}) <![CDATA[<=]]> 15 THEN
+			                                                                  ((DATEPART(Mm, #{ig.payDate}) * 2) - 1)
+			                                                                ELSE
+			                                                                  (DATEPART(Mm, #{ig.payDate}) * 2)
+			                                                              END,
+			       ps.Pay_Period_M = concat(DATEPART(Yyyy, #{ig.payDate}), DATEPART(MONTH, #{ig.payDate})),
+			       ps.Pay_Period_Q = DATEPART(Yyyy, #{ig.payDate}) * 100 + DATEPART(Qq, #{ig.payDate}),
+			       ps.Pay_Period_Sa = DATEPART(Yyyy, #{ig.payDate}) * 100 + CASE
+			                                                                WHEN DATEPART(Mm, #{ig.payDate}) <![CDATA[<]]> 7 THEN
+			                                                                  1
+			                                                                ELSE
+			                                                                  2
+			                                                              END
+			FROM   CapsPay.Ps_Pay_Sheet ps
+			       JOIN CapsPay.Pr_Invoice_Group inv ON inv.invoice_group_id = ps.invoice_group_id
+			                                            AND inv.is_deleted = 0
+			       LEFT JOIN pyc ON pyc.invoice_group_id = ps.invoice_group_id
+			WHERE  inv.invoice_group_id = #{ig.invoiceGroupId}
+			       AND (inv.is_prior_year_w2 = 0
+                		OR ISNULL(pyc.is_py_reissue, 0) = 1)
+			       AND #{ig.isReprintCheck} = 0
+		</foreach>
+	</update>
+	 <select id="getReportGroupDetailsByInvGrp" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
+				 EXEC capspay.usp_gtn_report_group_details_by_ig #{invoiceGroupId};
+	 </select>
+	 <update id="updateFlagForAutoChecksPrint" parameterType="java.util.Map">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET Is_Ready_To_Print = #{status}
+			WHERE Invoice_Group_Id = #{invoiceGroupId}
+	</update>
+	 
 </mapper>

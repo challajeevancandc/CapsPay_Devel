@@ -116,6 +116,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Long batchId;
 	private String invoiceGroups;
 	private String invoiceDate;
+	private Integer isReadyToPrint;
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -831,4 +832,13 @@ public class PreInvoiceAuditDto implements Serializable {
 	public void setInvoiceDate(String invoiceDate) {
 		this.invoiceDate = invoiceDate;
 	}
+
+	public Integer getIsReadyToPrint() {
+		return isReadyToPrint;
+	}
+
+	public void setIsReadyToPrint(Integer isReadyToPrint) {
+		this.isReadyToPrint = isReadyToPrint;
+	}
+	
 }

@@ -49,4 +49,10 @@ public interface CheckPrintDao {
 	void revertCheckNumbersAssignment(Long invoiceGroupId, int userId);
 	
 	void updatePayDateInPaySheet(List<GtnCheckPrintingDto> checkPrintingDtos) throws Exception;
+
+	void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)throws Exception;
+
+	List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId)throws Exception;
+	
+	void updateFlagForAutoChecksPrint(Long invoiceGroupId, boolean status);
 }

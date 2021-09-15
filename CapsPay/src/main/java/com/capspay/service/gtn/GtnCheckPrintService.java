@@ -15,4 +15,6 @@ public interface GtnCheckPrintService {
 
 	void printChecksFromQueue(List<PrintJobDto> printJobs) throws Exception;
 	
+	PrintJobDto printAutochecks(PrintJobDto job) throws Exception;
+	
 }
