@@ -17,6 +17,10 @@ import javax.persistence.Table;
  * 
  */
 
+/**
+ * @author mgaggutur
+ *
+ */
 @NamedQueries({
 	@NamedQuery(name = "Office.getOfficeList", 
 				            query = "SELECT f FROM Office f WHERE f.deleted = 0 ORDER BY f.officeAbbreviation")
@@ -84,6 +88,13 @@ public class Office implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Bank_Id")
+	private Integer bankId;
+	
+	/* @ManyToOne(fetch = FetchType.LAZY) 
+	 * @JoinColumn(name = "Bank_Id")
+	 * */
 
 	public Integer getOfficeId() {
 		return officeId;
@@ -227,6 +238,14 @@ public class Office implements Serializable {
 
 	public void setOfficeAbbreviation(String officeAbbreviation) {
 		this.officeAbbreviation = officeAbbreviation;
+	}
+
+	public Integer getBankId() {
+		return bankId;
+	}
+
+	public void setBankId(Integer bankId) {
+		this.bankId = bankId;
 	}
 
 }
