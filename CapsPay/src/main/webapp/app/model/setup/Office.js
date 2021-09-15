@@ -32,6 +32,9 @@ Ext.define('CapsPay.model.setup.Office', {
 		name : 'country',
 		type : 'string'
 	}, {
+		name : 'bankId',
+		type : 'int'
+	}, {
 		name : 'phone',
 		type : 'string'
 	}, {

@@ -58,6 +58,11 @@ Ext.define('CapsPay.view.adminview.setup.offices.Office', {
 				store : [['=0', '0'], ['=1', '1']]
 			}
 		}, {
+			text : 'Bank Account',
+			dataIndex : 'bankId',
+			hidden : true,
+			filterField : true
+		}, {
 			text : 'Line 1',
 			dataIndex : 'addressLine1',
 			filterField : true

@@ -33,7 +33,8 @@ public class OfficeDto implements Serializable {
 	private String processCenterName;
 	private Integer updateUser;
 	private Boolean success = false;
-
+	private Integer bankId;
+	
 	public Boolean getSuccess() {
 		return success;
 	}
@@ -194,4 +195,13 @@ public class OfficeDto implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getBankId() {
+		return bankId;
+	}
+
+	public void setBankId(Integer bankId) {
+		this.bankId = bankId;
+	}
+	
+	
 }
