@@ -2369,8 +2369,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			if (splitBy != null && splitBy.equals("P") && totalPercent != 100) {
 				throw new Exception("Fail, Check your percentages. Please make sure the percentage amounts add up to 100%");
 			}
-			if((eorEmployeeDirectDepositDto.size() == 2 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankName()) || bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankRoute()) || bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankAccount())))
-				||(eorEmployeeDirectDepositDto.size() == 3 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankName()) || bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankRoute()) || bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankAccount())))){
+			if((eorEmployeeDirectDepositDto.size() == 2 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankName()) && bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankRoute()) && bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(1).getBankAccount())))
+				||(eorEmployeeDirectDepositDto.size() == 3 && (bankName.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankName()) && bankRouteNum.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankRoute()) && bankAccount.equalsIgnoreCase(eorEmployeeDirectDepositDto.get(2).getBankAccount())))){
 				throw new Exception("Payment with same Bank Name, Bank Route and Bank Account cannot be duplicated");
 			}
 			if(splitBy.equals("F")) {
