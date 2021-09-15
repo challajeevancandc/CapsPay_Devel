@@ -54,4 +54,6 @@ public interface CheckPrintDao {
 	void updateInvoiceGroupsForCheckAndPayDateInPaysheet(List<GtnCheckPrintingDto> checkPrintingDtos)throws Exception;
 
 	List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId)throws Exception;
+	
+	void updateFlagForAutoChecksPrint(Long invoiceGroupId, boolean status);
 }

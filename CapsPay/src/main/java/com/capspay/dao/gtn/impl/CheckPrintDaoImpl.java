@@ -173,4 +173,13 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		logger.info("CheckPrintDaoImpl -> getReportGroupDetailsByInvGrp");
 		return sessionTemplate.selectList("checkPrintSqlMap.getReportGroupDetailsByInvGrp", invoiceGroupId);		
 	}
+	
+	@Override
+	public void updateFlagForAutoChecksPrint(Long invoiceGroupId, boolean status) {
+		logger.info("CheckPrintDaoImpl -> updatePayDateInPaySheet");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("status", status);
+		sessionTemplate.update("checkPrintSqlMap.updateFlagForAutoChecksPrint", params);
+	}
 }

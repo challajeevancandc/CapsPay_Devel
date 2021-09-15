@@ -52,6 +52,7 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
+import com.capspay.utils.ProcessTypeEnum;
 import com.capspay.utils.reports.InvalidPrinterException;
 import com.capspay.utils.reports.ReportUtil;
 
@@ -134,7 +135,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						continue;
 					}
 				
-				if (job.getIsReprintChecks() == 0 && DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) {
+				if (job.getIsReprintChecks() == 0 && DateUtil.parseDate(job.getPayDate()).before(DateUtil.getFullDate())) { //paydate changes
 					job.setPayDate(DateUtil.getCurrentDate());
 				}
 				GtnCheckPrintingDto checkPrintingDto = new GtnCheckPrintingDto();
@@ -302,7 +303,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		} else {
 			checkPrintParams.put("pInvoiceGroup_to", job.getInvoiceGroupId() + EMPTY_STRING);
 			checkPrintParams.put("pInvoiceGroup_from", job.getInvoiceGroupId() + EMPTY_STRING);
-			checkPrintParams.put("pPrinter", job.getPrinter().getPrinterName());
+			checkPrintParams.put("pPrinter", job.getPrinter()!=null ? job.getPrinter().getPrinterName() : null);
 			checkNumberDto.setInvoiceGroupId(job.getInvoiceGroupId());
 			checkNumberDto.setFirstCheckNumber(job.getFirstCheckNumber());
 			checkNumberDto.setNextCheckNumber(job.getFirstCheckNumber());
@@ -356,14 +357,14 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch())) {
 					logger.info("build check report started");
 					checkPrintParams.put("pPrintCheck", "true");
-					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath);
+					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
 					logger.info("build check report completed");
 					if (job.getIsReprintChecks() == 0) {
 						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart");
 					}
-					// automode check and allow below method.
+					
 					if(job.getIsAutoMode().equalsIgnoreCase("Y")) {
-						//update inv grp table - flag
+						checkPrintDao.updateFlagForAutoChecksPrint(job.getInvoiceGroupId(), true);
 						isErrored = false;
 					}else {
 						printerService.printJob(job, reportFile);
@@ -397,7 +398,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				job.setErrorMessage(e.toString());
 				throw new RuntimeException(e);
 			} finally {
-				if(job.getIsAutoMode().equalsIgnoreCase("Y")) {
+				if(!job.getIsAutoMode().equalsIgnoreCase("Y")) {
 				
 					PrinterAudit printerAudit = new PrinterAudit();
 					printerAudit.setError(isErrored);
@@ -442,6 +443,133 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		logger.info("printCheckReport - Completed");
 	}
 	
+	
+	@Override
+	public PrintJobDto printAutochecks(PrintJobDto job) throws Exception {
+		boolean isErrored = true;
+		String fileServerReportPath = environment.getProperty("FILESERVER_RPTPATH");
+		String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
+		String outputFilename = job.getInvoiceGroupId()+"_checks"+ ".pdf";
+		File checkFile = new File(fileServerOutPath, outputFilename);
+		
+		try {
+			printerService.printJob(job, checkFile);
+			
+			if (job.getIsReprintChecks() == 0) {
+				gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd");
+			}
+			logger.info("printing job");
+			if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
+				isErrored = false;
+				gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
+			}
+		
+		} catch (FileNotFoundException fnfe) {
+			String msg = "File for report '" + outputFilename + "' could not be found on the file system " + fileServerReportPath;
+			logger.error(msg);
+			job.setErrorMessage(msg);
+		} catch (InvalidPrinterException ipe) {
+			String msg = "The printer '" + job.getPrinter().getPrinterName() + "' could not be found in the list of printers for the system.";
+			logger.error(msg);
+			job.setErrorMessage(msg);
+		} catch (Exception e) {
+			logger.error(e.toString());
+			e.printStackTrace();
+			job.setErrorMessage(e.toString());
+			throw new RuntimeException(e);
+		} finally {
+			
+			PrinterAudit printerAudit = new PrinterAudit();
+			printerAudit.setError(isErrored);
+			if (isErrored) {
+				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+				printerAudit.setErrorMessage(job.getErrorMessage());
+			} else if (job.getIsReprintChecks() == 1) {
+				try {
+					// If isReprintchecks the status needs to be changed back to Processed
+					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.PROCESSED);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+
+			if (job.getIsReprintChecks() == 1) {
+				printerAudit.setErrorMessage("REPRINT CHECKS : " + (new Date()).toString() + " " + printerAudit.getErrorMessage());
+			}
+			printerAudit.setPrinterName(job.getPrinter().getPrinterName());
+			printerAudit.setReportAuditId((int) job.getReportAuditId());
+			printerAudit.setInvoiceGroupId(job.getInvoiceGroupId());
+			printerAudit.setOfficeId(job.getOfficeId());
+			printerAudit.setFileName(EMPTY_STRING);
+			printerAudit.setReportNameId(job.getReportName());
+			printerAudit.setReportType(job.getPrintType().name());
+			printerAudit.setUpdatedBy(job.getUserId());
+			
+			if (printerAudit.getInvoiceGroupId() == null || printerAudit.getInvoiceGroupId() == 0) {
+				printerAudit.setInvoiceGroupId(null);
+			}
+			if (printerAudit.getOfficeId() == null || printerAudit.getOfficeId() == 0) {
+				printerAudit.setOfficeId(null);
+			}
+			if (printerAudit.getReportAuditId() == null || printerAudit.getReportAuditId() == 0) {
+				printerAudit.setReportAuditId(null);
+			}
+			checkPrintDao.insertPrinterAudit(printerAudit);
+		}
+		
+		int count = 0;
+		int copies = 0;
+		String msg= "";
+		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
+		
+		gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+		if(job.getErrorMessage() == null) {
+			msg += "Check Print has been submitted for " + job.getCountOfChecks() 
+			+ " Check(s): " + job.getFirstCheckNumber() + " through "
+			+ job.getLastCheckNumber() + " for Invoice Group #" 
+			+ job.getInvoiceGroupId() + " \n";
+			count = job.getCountOfChecks();
+			copies = job.getCopies();
+		}
+		if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
+			PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
+			invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
+			invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
+			invoiceData.setReportGroupId((int) job.getReportGroupId());
+			invoiceData.setProjectId(job.getProjectId());
+			invoiceData.setIsCheckReissue(job.getCheckReissue());
+			invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
+			invoiceData.setEorId((int) job.getEorId());
+			try {
+				submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
+				submitReportService.generateReports(invoiceData, true);
+				//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+		else {
+			if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
+				if (duplicateCheckNumberErrorMessage.length() > 0) {
+					duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
+				} else {
+					duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
+				}
+			}
+		}
+	/*}
+} catch (Exception e) {
+	gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+}*/
+
+
+	if(duplicateCheckNumberErrorMessage.length() > 0) {
+		throw new Exception(duplicateCheckNumberErrorMessage.toString());
+	}
+		return job;
+		
+	}
+	
 	@Override
 	public void printInvoiceReports(PrintJobDto job, File reportFile)  throws Exception {
 	
@@ -469,9 +597,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		}
 		logger.info("printCheckReport - Completed");
 	}
-	private File buildJasperCheckPdf(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath) throws FileNotFoundException {
+	private File buildJasperCheckPdf(ReportGroupAutomationDetailDto report, Map<String, String> checkPrintParams, String fileServerReportPath, String fileServerOutPath, String invoiceGrpId) throws FileNotFoundException {
 		logger.info("buildJasperCheckPDF - Started");
-		String outputFilename = "." + UUID.randomUUID().toString(); // inv grp id
+		//String outputFilename = "." + UUID.randomUUID().toString(); // inv grp id
+		String outputFilename = invoiceGrpId+"_Checks"; // inv grp id
 		String fileServerTmpPath = environment.getProperty("FILESERVER_TMPPATH");
 		fileServerTmpPath = fileServerTmpPath != null && !fileServerTmpPath.isEmpty() ? fileServerTmpPath : "/var/tmp/";
 		File outputFile = new File(fileServerOutPath, outputFilename + ".pdf");

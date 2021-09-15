@@ -23,6 +23,8 @@ public class InvoiceSQSConsumer {
 	private ConsumerProcessService consumerProcessService;
 	
 	public void processConsumer() throws JMSException, InterruptedException {
+		System.out.println("****************************Inside inv listiner*****************************************");
+
 		Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
 		messageConsumer.setMessageListener(new JMSMessageListener(consumerProcessService));

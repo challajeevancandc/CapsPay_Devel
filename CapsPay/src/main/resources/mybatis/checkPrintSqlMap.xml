@@ -321,4 +321,10 @@
 	 <select id="getReportGroupDetailsByInvGrp" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.ReportGroupAutomationDetailDto">
 				 EXEC capspay.usp_gtn_report_group_details_by_ig #{invoiceGroupId};
 	 </select>
+	 <update id="updateFlagForAutoChecksPrint" parameterType="java.util.Map">
+			UPDATE CapsPay.Pr_Invoice_Group
+			SET Is_Ready_To_Print = #{status}
+			WHERE Invoice_Group_Id = #{invoiceGroupId}
+	</update>
+	 
 </mapper>

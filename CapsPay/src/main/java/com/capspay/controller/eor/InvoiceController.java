@@ -81,6 +81,7 @@ public class InvoiceController extends ErrorHandlingController {
 		}
 		ResponseList<List<PreInvoiceAuditDto>> response = new ResponseList<List<PreInvoiceAuditDto>>(invoiceList, totalRecords, true);
 		logger.info("InvoiceController -> getInvoiceList - END");
+		//response.getData().get(0).getIsReadyToPrint();
 		return response;
 	}
 

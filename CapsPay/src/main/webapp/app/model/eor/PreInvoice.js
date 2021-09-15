@@ -55,6 +55,9 @@ Ext.define('CapsPay.model.eor.PreInvoice', {
 	}, {
 		name : 'isAutoMode',
 		type : 'string'
+	}, {	
+		name : 'isReadyToPrint',
+		type : 'int'
 	}, {
 		name : 'numberOfInvoices',
 		type : 'int'

@@ -1159,11 +1159,29 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			jobs.batchList = selectedRecord[i].get('batchList');
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
 			printJobs.push(jobs);
-
-			if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED')) && (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'SENT TO GL')) {
-				Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print checks.', null, Ext.MessageBox.ALERT);
-				return;
+			
+			if(selectedRecord[i].get('isAutoMode') == 1 || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
+				
+				if(!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || selectedRecord[i].get('isAutoMode') != 1){
+					var autoMode = selectedRecord[i].get('isAutoMode') == 1 ? 'Y' : 'N';
+					Helper.showMessage('Alert',selectedRecord[i].get('invoiceGroupId')+" - Invoice Group status is '" +selectedRecord[i].get('invoiceGroupStatus')+
+							"' and Auto mode is '"+autoMode+"'. Hence, unable to Print checks.", null, Ext.MessageBox.ALERT);
+					return;
+				}
+				
+				var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+	            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+	            	Helper.showMessage('Alert',selectedRecord[i].get('invoiceGroupId')+' - Invalid approval status for COD credit terms batches');
+	            	return;
+				}
+				
+			}else{
+				if ((!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED')) && (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'SENT TO GL')) {
+					Helper.showMessage('Alert', 'Invoice Group status is ' + selectedRecord[i].get('invoiceGroupStatus') + ' and unable to Print checks.', null, Ext.MessageBox.ALERT);
+					return;
+				}
 			}
+			
 			if (selectedRecord[i].get('isChecksPrinted') == '1') {
 				if (!Permission.isUserAuthorized("InvoiceReprintChecks", null)) {
 					Helper.showMessage('Alert', 'Checks have already been printed for Invoice Group ' + selectedRecord[i].get('invoiceGroupId') + ' and you are not authorized to re-print checks.', null, Ext.MessageBox.ALERT);
@@ -1177,6 +1195,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				}
 			}
+
+			
 		}
 
 		if (!reprintChecks) { // get sort order if first-time
@@ -1196,34 +1216,41 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var paramsObject = {
 			invoiceGroupIds : invoiceGroups
 		};
-		Ext.Ajax.request({
-			url : 'invoiceController/checkACHDebitToConfirmOrNot',
-			timeout : 6000000,
-			method : 'POST',
-			params : paramsObject,
-			success : function(response) {
-				try {
-					var result = response.responseText;
-					if (result == 'OKAY TO PRINT CHECKS' && result != null) {
-						me.performPrintCheck(reprintChecks, printJobs, selectedRecord);
-					} else {
-						Helper.showMessage('Information', result, null, Ext.MessageBox.INFO);
-						return false;
+		
+		if(selectedRecord[0].get('isAutoMode') == 1){
+			me.performPrintCheck(reprintChecks, printJobs, selectedRecord);
+			
+		}else{
+			Ext.Ajax.request({
+				url : 'invoiceController/checkACHDebitToConfirmOrNot',
+				timeout : 6000000,
+				method : 'POST',
+				params : paramsObject,
+				success : function(response) {
+					try {
+						var result = response.responseText;
+						if (result == 'OKAY TO PRINT CHECKS' && result != null) {
+							me.performPrintCheck(reprintChecks, printJobs, selectedRecord);
+						} else {
+							Helper.showMessage('Information', result, null, Ext.MessageBox.INFO);
+							return false;
+						}
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
 					}
-				} catch (ex) {
-					// Hide the progress bar upon success of operation
-					Ext.MessageBox.hide();
-					if (ex.Message) {
-						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
 					}
 				}
-			},
-			failure : function(response) {
-				if (response.responseText) {
-					Ext.Msg.alert('Error', response.responseText);
-				}
-			}
-		});
+			});
+		}
+		
 	},
 	
 	performPrintCheck : function(reprintChecks, printJobs, selectedRecord) {
@@ -1246,6 +1273,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			});
 		} else {
 			var selectionRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+			var urlHolder;
 			// for update status to RUNNING
 			for (var i = 0; i < selectionRecord.length; i++ ) {
 				var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
@@ -1258,8 +1286,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
 			//}
 			me.enableDisablebuttons(null);
+			urlHolder = selectedRecord[0].get('isAutoMode') == 1 ? 'gtnController/autoPrintChecks' : 'gtnController/printChecks';
 			Ext.Ajax.request({
-				url : 'gtnController/printChecks',
+				url : urlHolder,
 				timeout : 1500000,
 				method : 'POST',
 				headers : {

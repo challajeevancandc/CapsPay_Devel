@@ -409,7 +409,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			width : 80,
 			hidden : false,
 			dataIndex : 'isAutoMode'
-		},  {
+		}, {
+			text : 'Ready to Print',
+			width : 100,
+			hidden : true,
+			dataIndex : 'isReadyToPrint'
+		}, {
 			text : 'DD Effective Date',
 			width : 85,
 			hidden : false,
