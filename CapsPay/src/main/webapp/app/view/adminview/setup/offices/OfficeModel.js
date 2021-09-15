@@ -34,6 +34,18 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeModel', {
 				}
 			}
 		},
+		bankAccountList : {
+			model : 'CapsPay.model.eor.BankAccount',
+			autoLoad : true,
+			proxy : {
+				type : 'ajax',
+				url : 'bankAccountController/getBankAccountComboList',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
+		},
 		// for State combo list
 		stateComboList : {
 			fields : ['state', 'iso', 'name'],

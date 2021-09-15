@@ -27,6 +27,7 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 		var me = this;
 		var stateStore = me.getStore('stateComboList');
 		stateStore.filter('iso', 'US');
+		me.populateBankAccount();
 	},
 	onCountrySelect : function(cmb, rec, eOpts) {
 		var me = this;
@@ -37,6 +38,15 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 			stateStore.filter('iso', countryCombo.getValue());
 		}
 	},
+	  populateBankAccount : function() {
+        var me = this;
+        var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+        var bankAccountStore = me.getStore('bankAccountList');
+        bankAccountStore.getProxy().setExtraParams({
+            'eorId' : eorId
+        });
+        bankAccountStore.load();
+    },
 	// Saving/Updating the form
 	onSaveBtnClick : function(btn) {
 		var me = this;
@@ -61,5 +71,6 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 		var me = this;
 		me.reloadGrid(me.lookupReference('officeGrid'), me.lookupReference('officeForm'));
 		me.getStore('stateComboList').filter('iso', 'US');
+		me.populateBankAccount();
 	}
 });
