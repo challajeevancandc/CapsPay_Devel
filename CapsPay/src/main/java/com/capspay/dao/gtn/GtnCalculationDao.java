@@ -6,6 +6,7 @@ import java.util.List;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
+import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
@@ -92,9 +93,9 @@ public interface GtnCalculationDao {
 
 	List<GtnTaxTypeDto> getEorTaxList();
 
-	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate);
+	List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
 
-	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate);
+	List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF);
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 
@@ -214,4 +215,6 @@ public interface GtnCalculationDao {
 	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
 
 	void updateInvoiceGroupStatus(List<Long> invoiceGroupIds);
+
+	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 }

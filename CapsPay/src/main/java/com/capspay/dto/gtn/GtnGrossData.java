@@ -350,6 +350,8 @@ public class GtnGrossData implements Serializable {
 	
 	private BigDecimal caSDIExemptWages = BigDecimal.ZERO;
 	
+	private BigDecimal handlingFee = BigDecimal.ZERO;
+	
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
 	}
@@ -2246,5 +2248,12 @@ public class GtnGrossData implements Serializable {
 	public void setCaSDIExemptWages(BigDecimal caSDIExemptWages) {
 		this.caSDIExemptWages = caSDIExemptWages;
 	}
-	
+
+	public BigDecimal getHandlingFee() {
+		return handlingFee;
+	}
+
+	public void setHandlingFee(BigDecimal handlingFee) {
+		this.handlingFee = handlingFee;
+	}
 }

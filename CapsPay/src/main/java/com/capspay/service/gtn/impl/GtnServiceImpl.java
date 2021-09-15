@@ -314,19 +314,19 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, int isCalcOnHF) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
 		saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes");
-		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
+		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, isCalcOnHF);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser,int isCalcOnHF) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
 		saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes");
-		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
+		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser,isCalcOnHF);
 	}
 	
 	@Override
@@ -1059,5 +1059,16 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 	public void taxReliefInsert(final Long invoiceGroupId, Integer updateUser) throws Exception {
 		logger.info("GtnServiceImpl -> taxReliefInsert");
 		gtnCalculationDao.taxReliefInsert(invoiceGroupId, updateUser);
+	}
+
+
+	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW) 
+	public boolean calculatedEorNonSymmetryTaxes(Integer eorId, Long invoiceGroupId, String payDate,
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData,
+			Integer updateUser) throws Exception {
+		logger.info("GtnServiceImpl -> calculatedEorNonSymmetryTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "calculatedEorNonSymmetryTaxes");
+		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 0);
 	}
 }

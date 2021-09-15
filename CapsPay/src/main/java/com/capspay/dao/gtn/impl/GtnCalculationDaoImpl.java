@@ -19,6 +19,7 @@ import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
+import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
@@ -146,22 +147,22 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
+	public List<GtnNonSymmetryTaxDataDto> getEorNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF) {
 		logger.info("GtnCalculationDaoImpl -> getEorNonSymmetryTaxList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		
+		params.put("isCalcOnHF", isCalcOnHF);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getEorNonSymmetryTaxList", params);
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate) {
+	public List<GtnNonSymmetryTaxDataDto> getBillingNonSymmetryTaxList(Long invoiceGroupId, String payDate, int isCalcOnHF) {
 		logger.info("GtnCalculationDaoImpl -> getBillingNonSymmetryTaxList");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("payDate", payDate);
-		
+		params.put("isCalcOnHF", isCalcOnHF);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.getNonSymmetryBillingTaxList", params);
 	}
 	
@@ -817,5 +818,11 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus");
 		sessionTemplate.update("gtnCalculationSqlMap.updateInvoiceGroupsStatus", invoiceGroupIds);
 		
+	}
+
+	@Override
+	public List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> getEmployeeHandlingFee");
+		return sessionTemplate.selectList("gtnCalculationSqlMap.getEmployeeHandlingFee", invoiceGroupId);
 	}
 }

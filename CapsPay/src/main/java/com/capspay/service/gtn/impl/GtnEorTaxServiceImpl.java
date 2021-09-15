@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dto.gtn.CanadaTaxsDto;
+import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -34,7 +35,6 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
-import com.capspay.utils.DateUtil;
 import com.capspay.utils.GtnConstants;
 import com.symmetry.ste.OptionType;
 import com.symmetry.ste.STEObjectPool;
@@ -64,7 +64,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate, Map<Integer, 
-			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
+			List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception {
 		logger.info("processEmployees - Started");
 		
 		STEPayrollCalculator ste = null;
@@ -87,11 +87,24 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			int prevWorkLocation = 0;
 			int firstWorkPeriod = 0;
 			
+			List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
+			
 			// Load FCR
 			List<GtnFcrData> eorFcrList = gtnCalculationService.getEorFcrList(payDate);
 			
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
+						
+			 for (TaxableGrossDto grossDto : grossList)
+		        {
+		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
+		            {
+		                if (hfDto.getEorEmployeeId() == grossDto.getEorEmployeeId())
+		                {
+		                	grossDto.setHandlingFee(hfDto.getAmount());
+		                }
+		            }
+		        }
 			
 			if (grossList != null && !grossList.isEmpty()) {
 				
@@ -109,8 +122,9 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 				//Set State Unemployment info
 				Map<String, BigDecimal> eorSutaRates = gtnCalculationService.getEorStateUnemploymentRates(eorId, invoiceGroupId, payDate);
 				
+				
 				// Load EOR non symmetry taxes
-				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR);
+				List<GtnNonSymmetryTaxDataDto> eorNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.EOR, isCalcOnHF);
 				
 				// Load YTD for employee
 				GtnGrossData gtnDataDto = new GtnGrossData();
@@ -150,10 +164,11 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					
 					//logger.info("EOR Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
-				  
+					
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
 					gtnData.setApplicableTaxList(eorTaxList);
 					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
+					gtnData.setHandlingFee(grossRow.getHandlingFee());
 					
 					grossRow.setEorId(eorId);
 					gtnData.setFcrList(eorFcrList);

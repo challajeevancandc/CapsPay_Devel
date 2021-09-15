@@ -71,10 +71,10 @@ public interface GtnService {
 	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
 
 	boolean calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception;
 
 	boolean calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception;
 
 	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
 
@@ -123,4 +123,8 @@ public interface GtnService {
 	int updateInvoiceGroupPayDate(final Long invoiceGroupId, final String payDate, Integer updateUser) throws Exception;
 	
 	void taxReliefInsert(Long invoiceGroupId, Integer updateUser) throws Exception;
+
+	boolean calculatedEorNonSymmetryTaxes(Integer eorId, Long invoiceGroupId, String payDate,
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData,
+			Integer updateUser) throws Exception;
 }

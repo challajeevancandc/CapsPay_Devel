@@ -78,6 +78,7 @@ public class TaxableGrossDto implements Serializable {
 	private BigDecimal nonTaxableFicaAndMediGrossValue = BigDecimal.ZERO;
 	private BigDecimal nonTaxableSDIGrossValue = BigDecimal.ZERO;
 	private BigDecimal sumCanadaTaxableAmount = BigDecimal.ZERO;
+	private BigDecimal handlingFee = BigDecimal.ZERO;
 
 	public Integer getIsWorkedHours() {
 		return isWorkedHours;
@@ -614,5 +615,13 @@ public class TaxableGrossDto implements Serializable {
 
 	public void setSumCanadaTaxableAmount(BigDecimal sumCanadaTaxableAmount) {
 		this.sumCanadaTaxableAmount = sumCanadaTaxableAmount;
+	}
+
+	public BigDecimal getHandlingFee() {
+		return handlingFee;
+	}
+
+	public void setHandlingFee(BigDecimal handlingFee) {
+		this.handlingFee = handlingFee;
 	}	
 }

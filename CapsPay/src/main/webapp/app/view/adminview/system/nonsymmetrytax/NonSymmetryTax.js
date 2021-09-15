@@ -219,6 +219,12 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTax', {
 			dataIndex : 'updateUser',
 			hidden : true,
 			width : 80
+		}, {
+			text : 'Calc On Handling Fee',
+			dataIndex : 'isCalcOnHandlingFee',
+			hidden : true,  
+			width : 150,
+			filterField : true
 		}],
 		region : 'center',
 		bind : {

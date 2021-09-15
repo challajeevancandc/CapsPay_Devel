@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
 import com.capspay.dto.gtn.GtnDeductionDto;
 import com.capspay.dto.gtn.GtnFcrData;
@@ -58,7 +59,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean processEmployees(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception {
 		logger.info("processEmployees Started");
 		
 		STEPayrollCalculator ste = null;
@@ -77,10 +78,23 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 			int prevWorkPeriod = 0;
 			Long prevTimecardHeaderId = 0L;
 			
+			List<EOREmployeeHandlingFeeDto> eorEmployeeHandlingFeeList = gtnCalculationService.getEmployeeHandlingFee(invoiceGroupId);
+			
 			List<GtnFcrData> billingFcrList = gtnCalculationService.getBillingFcrList(invoiceGroupId, payDate);
 			
 			// Load Taxable gross list
 			List<TaxableGrossDto> grossList = gtnCalculationService.getTaxableGrossList(invoiceGroupId, type);
+			
+			 for (TaxableGrossDto grossDto : grossList)
+		        {
+		            for (EOREmployeeHandlingFeeDto hfDto : eorEmployeeHandlingFeeList)
+		            {
+		                if (hfDto.getEorEmployeeId() == grossDto.getEorEmployeeId())
+		                {
+		                	grossDto.setHandlingFee(hfDto.getAmount());
+		                }
+		            }
+		        }
 			
 			if (grossList != null && !grossList.isEmpty()) {
 				
@@ -95,7 +109,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				Map<String, BigDecimal> billingSutaRates = gtnCalculationService.getBillingStateUnemploymentRates(eorId, grossRow.getClientId(), invoiceGroupId, payDate);
 				
 				// Load EOR non symmetry taxes
-				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING);
+				List<GtnNonSymmetryTaxDataDto> billingNonSymmetryTaxList = gtnCalculationService.getNonSymmetryTaxList(invoiceGroupId, payDate, GtnConstants.BILLING, isCalcOnHF);
 				
 				GtnGrossData gtnData = null;
 				
@@ -143,6 +157,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					gtnData.setApplicableTaxList(billingTaxList);
 					gtnData.setSutaRates(billingSutaRates);
 					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
+					gtnData.setHandlingFee(grossRow.getHandlingFee());
 					
 					gtnData.setFcrList(billingFcrList);
 					

@@ -8,6 +8,7 @@ import java.util.Map;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
+import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnCheckPrintingDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
@@ -72,7 +73,7 @@ public interface GtnCalculationService {
 
 	Map<String, String> getEorTaxes();
 
-	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type);
+	List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type, int isCalcOnHF);
 
 	List<CompableGrossDto> getCompableGrossList(Long invoiceGroupId);
 
@@ -166,4 +167,6 @@ public interface GtnCalculationService {
 	List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) throws Exception;
 
 	void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception;
+
+	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 }

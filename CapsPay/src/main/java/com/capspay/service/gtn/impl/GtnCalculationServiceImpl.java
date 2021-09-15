@@ -40,6 +40,7 @@ import com.capspay.dto.eor.EorEmployeePermanentAddressDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.CompableGrossDto;
+import com.capspay.dto.gtn.EOREmployeeHandlingFeeDto;
 import com.capspay.dto.gtn.GtnAddressDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnCalculatedTaxData;
@@ -742,12 +743,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
-	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type) {
+	public List<GtnNonSymmetryTaxDataDto> getNonSymmetryTaxList(Long invoiceGroupId, String payDate, String type, int isCalcOnHF) {
 		logger.info("getNonSymmetryTaxList - Started");
 		if (GtnConstants.EOR.equals(type)) {
-			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate);
+			return gtnCalculationDao.getEorNonSymmetryTaxList(invoiceGroupId, payDate, isCalcOnHF);
 		} 
-		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate);
+		return gtnCalculationDao.getBillingNonSymmetryTaxList(invoiceGroupId, payDate, isCalcOnHF);
 	}
 	
 	@Override
@@ -1338,6 +1339,12 @@ import com.symmetry.ste.FederalFilingStatus;
 		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupsStatus");
 		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupIds);
 		
+	}
+
+	@Override
+	public List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId) {
+		logger.info("getEmployeeHandlingFee");
+		return gtnCalculationDao.getEmployeeHandlingFee(invoiceGroupId);
 	}
 }
 
