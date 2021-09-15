@@ -198,7 +198,7 @@ AS
 
 		    UPDATE Res
 		    SET    res.workState = IIF(wsCount.workStateCount>1,'Multiple',tcg.workState),
-			       res.workCountry = IIF(wcCount.workCountryCount>1,'Multiple',IIF(tcg.workCountry='US','US','International'))
+			       res.workCountry = IIF(wcCount.workCountryCount>1,'Multiple',tcg.workCountry)
 		    FROM   #tmp_results res
 			    	 INNER JOIN (Select tcg.paysheetid,count(distinct workState) as workStateCount
 			    	 From #tmp_gross_details tcg 
