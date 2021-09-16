@@ -606,11 +606,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.INVOICE.name());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
 					if (!status) {
-						this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate, null);
+						this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate, queueDto);
 					}
 				} else {
 					//Running invoice process directly skipping Queue flow
-					this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate, null);
+					this.runInvoiceFromQueue(clientId, invoiceGroupId, eorId, updateUser, payDate, queueDto);
 				}
 			}
 		}
