@@ -517,57 +517,47 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkPrintDao.insertPrinterAudit(printerAudit);
 		}
 		
-		int count = 0;
-		int copies = 0;
-		String msg= "";
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		
 		gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
-		if(job.getErrorMessage() == null) {
-			msg += "Check Print has been submitted for " + job.getCountOfChecks() 
-			+ " Check(s): " + job.getFirstCheckNumber() + " through "
-			+ job.getLastCheckNumber() + " for Invoice Group #" 
-			+ job.getInvoiceGroupId() + " \n";
-			count = job.getCountOfChecks();
-			copies = job.getCopies();
-		}
-		if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
-			PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
-			invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-			invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
-			invoiceData.setReportGroupId((int) job.getReportGroupId());
-			invoiceData.setProjectId(job.getProjectId());
-			invoiceData.setIsCheckReissue(job.getCheckReissue());
-			invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
-			invoiceData.setEorId((int) job.getEorId());
-			try {
-				submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
-				submitReportService.generateReports(invoiceData, true);
-				//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-		}
-		else {
-			if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
-				if (duplicateCheckNumberErrorMessage.length() > 0) {
-					duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
-				} else {
-					duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
+		
+		try {
+			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
+				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
+				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
+				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
+				invoiceData.setReportGroupId((int) job.getReportGroupId());
+				invoiceData.setProjectId(job.getProjectId());
+				invoiceData.setIsCheckReissue(job.getCheckReissue());
+				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
+				invoiceData.setEorId((int) job.getEorId());
+				try {
+					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
+					submitReportService.generateReports(invoiceData, true);
+					//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
+				} catch (Exception e) {
+					e.printStackTrace();
 				}
 			}
+			else {
+				if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
+					if (duplicateCheckNumberErrorMessage.length() > 0) {
+						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
+					} else {
+						duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
+					}
+				}
+			}
+			
+		} catch (Exception e) {
+			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 		}
-	/*}
-} catch (Exception e) {
-	gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-}*/
 
-
-	if(duplicateCheckNumberErrorMessage.length() > 0) {
-		throw new Exception(duplicateCheckNumberErrorMessage.toString());
-	}
-		return job;
+		if(duplicateCheckNumberErrorMessage.length() > 0) {
+			throw new Exception(duplicateCheckNumberErrorMessage.toString());
+		}
 		
+		return job;	
 	}
 	
 	@Override
