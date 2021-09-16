@@ -7,12 +7,13 @@ package com.capspay.util.aws;
 import java.util.concurrent.Executors;
 
 import javax.jms.Connection;
-import javax.jms.Destination;
 import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import com.capspay.queue.rabbit.ConsumerProcessService;
+
+/*import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 
 import com.amazon.sqs.javamessaging.AmazonSQSMessagingClientWrapper;
@@ -23,7 +24,7 @@ import com.amazonaws.services.elasticbeanstalk.model.Queue;
 import com.amazonaws.services.sqs.AmazonSQS;
 import com.amazonaws.services.sqs.AmazonSQSClientBuilder;
 import com.capspay.queue.rabbit.ConsumerProcessService;
-import com.sun.xml.internal.bind.annotation.OverrideAnnotationOf;
+import com.sun.xml.internal.bind.annotation.OverrideAnnotationOf;*/
 /**	
  * This class is used to consume GTN (Invoicing and pre-invoice) requests
  * @author vyella
