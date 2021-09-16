@@ -1356,4 +1356,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="10"/>
 	</detail>
+	<summary>
+		<band height="20">
+			<printWhenExpression><![CDATA[$P{pPrintCheck}]]></printWhenExpression>
+		</band>
+	</summary>
 </jasperReport>
