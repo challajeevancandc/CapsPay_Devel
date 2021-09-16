@@ -4,8 +4,8 @@
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="648"/>
+	<property name="ireport.x" value="111"/>
+	<property name="ireport.y" value="336"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1338,4 +1338,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="10"/>
 	</detail>
+	<summary>
+		<band height="20">
+			<printWhenExpression><![CDATA[$P{pPrintCheck}]]></printWhenExpression>
+		</band>
+	</summary>
 </jasperReport>
