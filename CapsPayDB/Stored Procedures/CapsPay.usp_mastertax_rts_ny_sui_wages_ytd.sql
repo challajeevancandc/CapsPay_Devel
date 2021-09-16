@@ -84,9 +84,11 @@ AS
       SET @Month3_End = DATEADD(M, 2, @Month1_End);
       SET @Month3_End = DATEADD(Ms, -10, @Month3_End);
       SET @Month3 = MONTH(@Month3_Start);
-      SET @Month1_Start = concat(@Pay_Year, '-01-01 00:00:00');
-      SET @Month3_End = concat(@Pay_Year, '-12-31 23:59:59');
-      SET @Month12_End = concat(@Pay_Year, '-12-31 23:59:59');
+      -- SET @Month1_Start = concat(@Pay_Year, '-01-01 00:00:00');
+      -- SET @Month3_End = concat(@Pay_Year, '-12-31 23:59:59');
+      -- SET @Month12_End = concat(@Pay_Year, '-12-31 23:59:59');
+	  SET @Month1_Start = @P_Quarter_Start_Date;
+	  SET @Month12_End = @Month3_End;
 
       PRINT concat('110 starting now  : ', format(GETDATE(), 'yyyy-MM-dd HH:mm:ss'));
 
@@ -180,7 +182,7 @@ AS
                          WHERE      eor_tax.is_deleted = 0
                                     AND inv_grp.is_sent_to_accounting = 1
                                     AND taxType.mastertax_code = 'FIT                 '
-                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month12_End
+                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month3_End
                                     AND emp_type.employee_type != 'CORP'
                          GROUP      BY
                           inv_grp.eor_id,
@@ -217,7 +219,7 @@ AS
                          WHERE      eor_tax.is_deleted = 0
                                     AND inv_grp.is_sent_to_accounting = 1
                                     AND SUBSTRING(taxType.mastertax_code, 1, 5) = 'NYSIT'
-                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month12_End
+                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month3_End
                                     AND emp_type.employee_type != 'CORP'
                          GROUP      BY
                           inv_grp.eor_id,
@@ -257,7 +259,7 @@ AS
                          WHERE      eor_tax.is_deleted = 0
                                     AND inv_grp.is_sent_to_accounting = 1
                                     AND SUBSTRING(taxType.mastertax_code, 1, 5) = 'NYNYC'
-                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month12_End
+                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month3_End
                                     AND emp_type.employee_type != 'CORP'
                          GROUP      BY
                           inv_grp.eor_id,
@@ -296,7 +298,7 @@ AS
                          WHERE      eor_tax.is_deleted = 0
                                     AND inv_grp.is_sent_to_accounting = 1
                                     AND SUBSTRING(taxType.mastertax_code, 1, 5) = 'NYNYY'
-                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month12_End
+                                    AND sheet.pay_date BETWEEN @Month1_Start AND @Month3_End
                                     AND emp_type.employee_type != 'CORP'
                          GROUP      BY
                           inv_grp.eor_id,
@@ -324,5 +326,3 @@ AS
       IF OBJECT_ID('tempdb..#tmpKeys') IS NOT NULL
         DROP TABLE #tmpkeys
   END 
-
-GO
