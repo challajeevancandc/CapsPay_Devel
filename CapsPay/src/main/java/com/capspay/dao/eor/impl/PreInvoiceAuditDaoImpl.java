@@ -330,4 +330,13 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
 	}
+	
+	@Override
+	public Integer getBankIdForOfficeLoc(Integer officeId) {
+		logger.info("PreInvoiceAuditDaoImpl -> getBankIdForOfficeLoc");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("officeId", officeId);
+		Integer bankId = sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkInvoiceGroupLocked", parameters);
+		return bankId;
+	}
 }

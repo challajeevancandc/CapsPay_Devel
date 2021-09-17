@@ -62,4 +62,6 @@ public interface PreInvoiceAuditDao {
 	Integer checkInvoiceGroupLocked(Long invoiceGroupId);
 	
 	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception;
+	
+	public Integer getBankIdForOfficeLoc(Integer officeId);
 }

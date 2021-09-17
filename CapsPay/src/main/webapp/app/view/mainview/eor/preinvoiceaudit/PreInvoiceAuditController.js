@@ -743,7 +743,8 @@ onSaveAutoClick : function() {
 	    	    		jobs.checkPrintDate = checkPrintDate,
 	    	    		jobs.approvalStatus = approvalStatus,
 	    	    		jobs.invoiceGroups = invoiceGroups,
-	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',    			
+	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
+	    	    		jobs.officeId = me.lookupReference('cmbPreInvoiceOffice').getValue(),
 	    	    		invoiceGroupList.push(jobs);
 				}    
 	        }
