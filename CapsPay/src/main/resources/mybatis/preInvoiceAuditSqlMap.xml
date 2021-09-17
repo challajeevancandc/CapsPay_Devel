@@ -191,5 +191,10 @@
 		       AND is_deleted = 0 ;
 	
 	</update>
+	
+	<select id="getBankIdForOfficeLoc" parameterType="java.util.Map" resultType="java.lang.Integer">
+		SELECT Bank_Id FROM capspay.ax_office WITH (NOLOCK) 
+		WHERE office_id=#{officeId} AND is_deleted=0
+	</select>
 		
 </mapper>
