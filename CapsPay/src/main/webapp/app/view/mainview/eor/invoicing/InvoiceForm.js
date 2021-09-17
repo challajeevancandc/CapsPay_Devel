@@ -162,7 +162,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceForm', {
 		     maxWidth : 100,
 		     maxLength : 10,
 		     format : Helper.getDefaultDateFormat(),
-		     minValue : (new Date() < 12) ? new Date() : new Date()+1,
+		     minValue : new Date(),
 		     //value : new Date(),
             // minValue: Ext.Date.parse('12:00:00 AM', 'h:i:s A'),
             // maxValue: Ext.Date.parse('5:00:00 PM', 'h:i:s P'),
