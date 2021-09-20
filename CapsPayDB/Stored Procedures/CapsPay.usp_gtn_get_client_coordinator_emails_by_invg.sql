@@ -62,7 +62,8 @@ AS
 			              ORDER  BY Concat(', ', cl.Client_Name)
 			              FOR XML PATH('')), 1, 1, '') AS clientName,
 			              COUNT(DISTINCT cl.Client_Name) clientCount,
-						  COUNT(DISTINCT proj.Proj_Name) projCount
+						  COUNT(DISTINCT proj.Proj_Name) projCount,
+						  MAX(ig.Eor_Id) eorId
 							FROM   CapsPay.Pr_Invoice_Group ig
 			                     INNER JOIN CapsPay.Pr_Invoice inv
 			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
