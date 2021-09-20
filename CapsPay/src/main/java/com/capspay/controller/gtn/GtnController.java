@@ -10,8 +10,13 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UnsupportedEncodingException;
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +46,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
@@ -121,6 +127,10 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@Autowired
 	GtnCheckPrintService gtnCheckPrintService;
+	
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
+	
 	
 	@RequestMapping(value = "/gtnController/rerunInvoiceGroup", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
@@ -392,9 +402,14 @@ public class GtnController  extends ErrorHandlingController {
 	public List<PrintJobDto> autoPrintChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
 		logger.info("SubmitReportController -> AutoPrintChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
-		for(PrintJobDto printJob : printJobs) {
-			printJob = gtnCheckPrintService.printAutochecks(printJob);
+		
+		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT"))) {
+			for(PrintJobDto printJob : printJobs) {
+				printJob.setPrintType(PrintType.CHECK);
+				printJob = gtnCheckPrintService.printAutochecks(printJob);
+			}
 		}
+		
 		return printJobs;
 	}
 	
@@ -811,4 +826,126 @@ public class GtnController  extends ErrorHandlingController {
 		zos.closeEntry();
 		fis.close();
 	}
+	
+	@RequestMapping(value = "/gtnController/saveInvoiceAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String saveInvoiceAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
+		logger.info("invoiceController -> saveAutoFields");
+		String checkPrintDate = invoiceGroups.get(0).getCheckPrintDate();
+		String approvalStatus = invoiceGroups.get(0).getApprovalStatus(); 
+		String autoMode = invoiceGroups.get(0).getIsAutoMode();
+		
+		for(PreInvoiceAuditDto preInvoiceAuditDt : invoiceGroups) {
+			if ( checkPrintDate == null && approvalStatus == null) {
+				throw new Exception("Invoice group or Check Print Date or approval Status is required");
+			}
+		}
+
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		Date chkPrintDate = null;
+		if(checkPrintDate != null && checkPrintDate != "") {
+		chkPrintDate = formatter.parse(checkPrintDate);
+		this.validateDate(chkPrintDate);
+		}
+		
+		invoiceService.updateInvoiceGroup(invoiceGroups);
+		
+		//Inserting into checks print queue
+		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
+			
+			if(StringUtils.isNotEmpty(preInvoiceAuditDto.getStatus()) && preInvoiceAuditDto.getStatus().equalsIgnoreCase(PROCESSED) 
+					//&& result.getIsFinalized()==1 
+					&& !StringUtils.isBlank(approvalStatus) 
+					&& (approvalStatus.equalsIgnoreCase("1") || approvalStatus.equalsIgnoreCase("2"))
+					&& autoMode.equalsIgnoreCase("Y")) {
+				
+			
+					PrintJobDto printJobDto = new PrintJobDto();
+					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
+					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId());
+					printJobDto.setInvoiceGroupId(preInvoiceAuditDto.getInvoiceGroupId());
+					printJobDto.setClientId(preInvoiceAuditDto.getClientId());
+					printJobDto.setEorId(preInvoiceAuditDto.getEorId());
+					printJobDto.setPayDate(preInvoiceAuditDto.getPayDate());
+					printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
+					printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
+					printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
+					printJobDto.setBankId(bankId);
+					printJobDto.setUserId(preInvoiceAuditDto.getUpdateUser());
+					printJobLst.add(printJobDto);
+					
+					gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, preInvoiceAuditDto.getInvoiceGroupId()+"");
+				}
+			
+		}		
+		
+		return "Success";
+	}
+	
+	@RequestMapping(value = "/gtnController/savePreinvoiceAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String savePreinvoiceAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
+		logger.info("preInvoiceAuditController -> saveAutoFields");
+		invoiceGroups = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, invoiceGroups);
+		List<Long> invGroupIds = new ArrayList<Long>();
+		String[] arrOfStr = invoiceGroups.get(0).getInvoiceGroups().split(",") ;
+		String queueStatus = environment.getProperty("QUEUE_ENABLED");
+		boolean isAutoMode = invoiceGroups.get(0).getIsAutoMode().equalsIgnoreCase("Y") ? true : false;
+		LocalDate date = LocalDate.now();
+		
+		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroups) {
+			if (invoiceGroupDto.getInvoiceGroupId() == null && invoiceGroupDto.getCheckPrintDate() == null && invoiceGroupDto.getApprovalStatus() == null) {
+				throw new Exception("Invoice group or Check Print Date or approval Status is required");
+			}
+		}
+		
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		Date chkPrintDate = null;
+		if(invoiceGroups.get(0).getCheckPrintDate() != null && invoiceGroups.get(0).getCheckPrintDate() != "") {
+			chkPrintDate = formatter.parse(invoiceGroups.get(0).getCheckPrintDate());
+			this.validateDate(chkPrintDate);
+		}
+		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroups);
+		
+		for(String invGroupId : arrOfStr) {
+			invGroupIds.add(Long.parseLong(invGroupId));
+		}
+		
+		
+		if (queueStatus != null && queueStatus.equals("true")) {
+			submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroups.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
+			
+			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
+				if(date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
+					if (!status) {
+						preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
+					}
+				}
+			}			
+		} else {
+			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
+				if(date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+					preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
+				}
+			}
+		}
+		return "Success";
+	}
+	private void validateDate(Date date) throws Exception {
+		Date currentDate = new Date();
+		currentDate = removeTime(currentDate);
+		if(date.getTime() < currentDate.getTime()) {
+			throw new Exception("Selected date could not be less than current date");
+		}
+	}
+	public static Date removeTime(Date date) {    
+        Calendar cal = Calendar.getInstance();  
+        cal.setTime(date);  
+        cal.set(Calendar.HOUR_OF_DAY, 0);  
+        cal.set(Calendar.MINUTE, 0);  
+        cal.set(Calendar.SECOND, 0);  
+        cal.set(Calendar.MILLISECOND, 0);  
+        return cal.getTime(); 
+    }
 }

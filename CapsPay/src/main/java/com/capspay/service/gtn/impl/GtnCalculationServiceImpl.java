@@ -1252,6 +1252,13 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
+	public int setAutoChecksPrinted(final Long invoiceGroupId) {
+		logger.info("GtnCalculationServiceImpl -> setChecksPrinted");
+		return gtnCalculationDao.setAutoChecksPrinted(invoiceGroupId);
+	}
+	
+	@Override
 	public GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupDetailsById");
 		return checkPrintingDao.getInvoiceGroupDetailsById(invoiceGroupId);

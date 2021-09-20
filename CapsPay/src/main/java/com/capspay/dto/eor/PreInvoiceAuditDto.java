@@ -113,6 +113,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private String invoiceGroups;
 	private String invoiceDate;
 	private Integer isReadyToPrint;
+	private Integer bankId;
 	
 	public Integer getOfficeId() {
 		return officeId;
@@ -839,6 +840,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setIsReadyToPrint(Integer isReadyToPrint) {
 		this.isReadyToPrint = isReadyToPrint;
+	}
+
+	public Integer getBankId() {
+		return bankId;
+	}
+
+	public void setBankId(Integer bankId) {
+		this.bankId = bankId;
 	}
 	
 }

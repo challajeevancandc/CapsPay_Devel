@@ -169,4 +169,6 @@ public interface GtnCalculationService {
 	void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception;
 
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
+
+	int setAutoChecksPrinted(Long invoiceGroupId);
 }

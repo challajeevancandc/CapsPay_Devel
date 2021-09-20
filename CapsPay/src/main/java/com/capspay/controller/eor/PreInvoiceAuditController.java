@@ -70,42 +70,7 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		logger.info("PreInvoiceAuditController -> getMessagesOrWarnings");
 		return preInvoiceAuditService.getMessagesOrWarnings(invoiceGroupId);
 	}
-	@RequestMapping(value = "/preInvoiceAuditController/saveAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	String saveAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
-		logger.info("preInvoiceAuditController -> saveAutoFields");
-		invoiceGroups = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, invoiceGroups);
-		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroups) {
-			if (invoiceGroupDto.getInvoiceGroupId() == null && invoiceGroupDto.getCheckPrintDate() == null && invoiceGroupDto.getApprovalStatus() == null) {
-				throw new Exception("Invoice group or Check Print Date or approval Status is required");
-			}
-		}
-		
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Date chkPrintDate = null;
-		if(invoiceGroups.get(0).getCheckPrintDate() != null && invoiceGroups.get(0).getCheckPrintDate() != "") {
-			chkPrintDate = formatter.parse(invoiceGroups.get(0).getCheckPrintDate());
-			this.validateDate(chkPrintDate);
-		}
-		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroups);
-		return "Success";
-	}
-	private void validateDate(Date date) throws Exception {
-		Date currentDate = new Date();
-		currentDate = removeTime(currentDate);
-		if(date.getTime() < currentDate.getTime()) {
-			throw new Exception("Selected date could not be less than current date");
-		}
-	}
-	public static Date removeTime(Date date) {    
-        Calendar cal = Calendar.getInstance();  
-        cal.setTime(date);  
-        cal.set(Calendar.HOUR_OF_DAY, 0);  
-        cal.set(Calendar.MINUTE, 0);  
-        cal.set(Calendar.SECOND, 0);  
-        cal.set(Calendar.MILLISECOND, 0);  
-        return cal.getTime(); 
-    }
+	
 	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceNotes", method = RequestMethod.GET)
 	@ResponseBody
 	public List<NoteDto> getInvoiceNotes(Long invoiceGroupId) throws Exception {

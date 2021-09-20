@@ -3,6 +3,8 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
@@ -33,7 +35,6 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
-import com.capspay.utils.ProcessTypeEnum;
 
 
 @Transactional
@@ -58,12 +59,13 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	SubmitReportService submitReportService;
 	
 	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
+	
+	@Autowired
 	@Lazy
 	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
 	
-	@Autowired
-	PreInvoiceAuditDao preInvoiceAuditDao;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
@@ -289,7 +291,15 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		return invoiceDao.getFileRefIdByInvoiceGroupIds(invoiceGroupIds);
 	}
 	
-	public void updateInvoiceGroup(String invoiceGroupIds , Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
-		invoiceDao.updateInvoiceGroup(invoiceGroupIds, checkPrintDate,approvalStatus, userId, isAutoMode);
+	public void updateInvoiceGroup(List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
+		
+		boolean isAutoMode = invoiceGroups.get(0).getIsAutoMode().equalsIgnoreCase("Y") ? true : false;
+		String invGroupIds = invoiceGroups.get(0).getInvoiceGroups();
+		LocalDate date = LocalDate.now();
+		
+		invoiceDao.updateInvoiceGroup(invoiceGroups.get(0).getInvoiceGroups(), 
+				new SimpleDateFormat("yyyy-mm-dd").parse(invoiceGroups.get(0).getCheckPrintDate()),
+				invoiceGroups.get(0).getApprovalStatus(), invoiceGroups.get(0).getUpdateUser(), isAutoMode);
+	
 	}
 }

@@ -217,4 +217,6 @@ public interface GtnCalculationDao {
 	void updateInvoiceGroupStatus(List<Long> invoiceGroupIds);
 
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
+	
+	int setAutoChecksPrinted(final Long invoiceGroupId);
 }

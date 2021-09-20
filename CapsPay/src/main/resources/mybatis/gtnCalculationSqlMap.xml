@@ -658,6 +658,12 @@
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	 </update>
 	 
+	  <update id="setAutoChecksPrinted" parameterType="java.lang.Long">
+	 	UPDATE CapsPay.Pr_Invoice_Group
+		SET Is_Checks_Printed = 1, is_ready_to_print=0
+		WHERE Invoice_Group_Id = #{invoiceGroupId}
+	 </update>
+	 
 	 <select id="getReissueEmployeeDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnReissuePaymentDto">
 	 	SELECT 
 	 		sheet.Invoice_Group_Id AS invoiceGroupId,
