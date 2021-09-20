@@ -349,7 +349,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setEorEmployeeId(null);
 					eorEmployeeData.setUpdateCount(0);
-					eorEmployeeData.setSource("CapsPay");
+					if (eorEmployeeData.getSource() == null || eorEmployeeData.getSource() == "") {
+						eorEmployeeData.setSource("CapsPay");
+					}					
 					eorEmployeeData.setUpdateDatetime(new Date());
 					eorEmployeeData.setCreateDatetime(new Date());
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
