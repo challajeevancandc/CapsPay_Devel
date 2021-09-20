@@ -14,22 +14,32 @@ import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
 
+import org.apache.commons.lang.StringUtils;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.eor.FundsReceiveDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.FileAttachmentDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.model.system.ScheduleErrorLog;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 
@@ -57,7 +67,15 @@ public class AutomateFundsReceivedInvoicesService {
 	SubmitReportService submitReportService;
 
 	@Autowired
-	EorDao eorDao; 
+	EorDao eorDao;
+	
+	@Autowired
+	@Lazy
+	@Qualifier("snsSendMessage")
+	CommonProducer gtnProducer;
+	
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 
 	public String processFundsReceivedInvoicesAutomation() {
 		try {
@@ -97,6 +115,32 @@ public class AutomateFundsReceivedInvoicesService {
 					logger.info("Started Sending email to the respective co ordinator for Matched Invoice List " + format.format(date));
 					for (FundsReceiveDto frd : matchedList) {
 						invoiceService.sendFundRecMail(frd.getInvoiceGroupId());
+						try {
+							List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(1, frd.getInvoiceGroupId(), null, null, null, null, null, null, null, null, 0, 1, null, null);
+							String queueStatus = environment.getProperty("QUEUE_ENABLED");
+							if (queueStatus != null && queueStatus.equals("true") && !StringUtils.isBlank(preInvoiceAuditDtoList.get(0).getApprovalStatus())
+									&& (preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("1") || preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("2")) 
+									&& preInvoiceAuditDtoList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ) {
+								if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 0 ) {
+									gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDtoList), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDtoList.get(0).getInvoiceGroupId()+"");
+								} else if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 1) {
+									PrintJobDto printJobDto = new PrintJobDto();
+									List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
+									printJobDto.setInvoiceGroupId(frd.getInvoiceGroupId());
+									printJobDto.setClientId(preInvoiceAuditDtoList.get(0).getClientId());
+									printJobDto.setEorId(preInvoiceAuditDtoList.get(0).getEorId());
+									printJobDto.setPayDate(preInvoiceAuditDtoList.get(0).getPayDate());
+									printJobDto.setIsAutoMode(preInvoiceAuditDtoList.get(0).getIsAutoMode());
+									printJobDto.setApprovalStatus(preInvoiceAuditDtoList.get(0).getApprovalStatus());
+									printJobDto.setCheckPrintDate(preInvoiceAuditDtoList.get(0).getCheckPrintDate());
+									printJobDto.setBankId(8);
+									printJobLst.add(printJobDto);
+									gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, printJobDto.getInvoiceGroupId()+"");
+								}
+							} 
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
 					}
 					logger.info("Completed Sending email to the respective co ordinator for Matched Invoice List " + format.format(date));
 				}

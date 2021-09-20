@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -11,20 +12,28 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.eor.InvoiceBalanceDao;
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
+import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
+import com.capspay.queue.CommonProducer;
+import com.capspay.queue.Priority;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.CommonUtil;
 import com.capspay.utils.EmailService;
+import com.capspay.utils.ProcessTypeEnum;
 
 
 @Transactional
@@ -47,6 +56,14 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	
 	@Autowired
 	SubmitReportService submitReportService;
+	
+	@Autowired
+	@Lazy
+	@Qualifier("snsSendMessage")
+	CommonProducer gtnProducer;
+	
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
@@ -235,6 +252,33 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						message.append(" under Client: ").append(coordinator.getClientName());
 					}
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
+					try {
+						List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(coordinator.getEorId(), invoiceGroupId, null, null, null, null, null, null, null, null, 0, 1, null, null);
+						String queueStatus = environment.getProperty("QUEUE_ENABLED");
+						if (queueStatus != null && queueStatus.equals("true") && !StringUtils.isBlank(preInvoiceAuditDtoList.get(0).getApprovalStatus())
+								&& (preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("1") || preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("2")) 
+								&& preInvoiceAuditDtoList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ) {
+							if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 0 ) {
+								gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDtoList), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDtoList.get(0).getInvoiceGroupId()+"");
+							} else if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 1) {
+								PrintJobDto printJobDto = new PrintJobDto();
+								List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
+								Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDtoList.get(0).getOfficeId());
+								printJobDto.setInvoiceGroupId(invoiceGroupId);
+								printJobDto.setClientId(preInvoiceAuditDtoList.get(0).getClientId());
+								printJobDto.setEorId(preInvoiceAuditDtoList.get(0).getEorId());
+								printJobDto.setPayDate(preInvoiceAuditDtoList.get(0).getPayDate());
+								printJobDto.setIsAutoMode(preInvoiceAuditDtoList.get(0).getIsAutoMode());
+								printJobDto.setApprovalStatus(preInvoiceAuditDtoList.get(0).getApprovalStatus());
+								printJobDto.setCheckPrintDate(preInvoiceAuditDtoList.get(0).getCheckPrintDate());
+								printJobDto.setBankId(bankId);
+								printJobLst.add(printJobDto);
+								gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
+							}
+						} 
+					} catch (Exception e) {
+						e.printStackTrace();
+					}
 				}
 			}
 			return 1;

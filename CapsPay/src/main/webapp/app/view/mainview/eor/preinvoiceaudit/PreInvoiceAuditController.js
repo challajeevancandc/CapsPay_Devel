@@ -711,7 +711,7 @@ onSaveAutoClick : function() {
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
 	        	
-	            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+	            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 ){
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
 	            	
