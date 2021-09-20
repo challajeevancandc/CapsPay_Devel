@@ -474,7 +474,16 @@ AS
 					 ISNULL(checkDate.checkDate,ig.Pay_Date) AS checkDate,
 					 inv.Invoice_Num AS invoiceNumber,
 					 ig.Eor_Id AS eorId,
-					 ig.Invoice_Rpt_Name as invoiceRptName
+					 ig.Invoice_Rpt_Name as invoiceRptName,
+					 case when ig.Approval_Status=1
+						Then 'Client Approved'
+						when ig.Approval_Status=2
+						Then 'No Approval Required'
+						when ig.Approval_Status=3
+						Then 'Invoice Only'
+						Else '' END as approvalStatus,
+					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
+					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
