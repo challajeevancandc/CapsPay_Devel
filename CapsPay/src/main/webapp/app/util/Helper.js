@@ -915,14 +915,15 @@ Ext.define('CapsPay.util.Helper', {
 checkTimeBefore5pm : function(dt) {
 	
 	var now = new Date();
-	var now1 = new Date(dt);
-		if(now1.getDate() == now.getDate() && now.getHours() < 17){
-			
-			return true;
-		
-		}
-		
-		return false;
+    var psthours = now.toLocaleTimeString("en-US", {timeZone: "America/Los_Angeles"});
+    var selectedDate = new Date(dt);
+    var psthour = parseInt(psthours.substring(0,2));
+           if(selectedDate.getDate() == now.getDate() && psthour >= 17){  // today date && today time
+            return true;
+       
+        }
+       
+        return false;
 	
 	},	
 getInvoiceStatus : function(invoiceGroupId) {
