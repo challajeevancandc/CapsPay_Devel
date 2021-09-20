@@ -835,10 +835,8 @@ public class GtnController  extends ErrorHandlingController {
 		String approvalStatus = invoiceGroups.get(0).getApprovalStatus(); 
 		String autoMode = invoiceGroups.get(0).getIsAutoMode();
 		
-		for(PreInvoiceAuditDto preInvoiceAuditDt : invoiceGroups) {
-			if ( checkPrintDate == null && approvalStatus == null) {
-				throw new Exception("Invoice group or Check Print Date or approval Status is required");
-			}
+		if ( checkPrintDate == null && approvalStatus == null) {
+			throw new Exception("Invoice group or Check Print Date or approval Status is required");
 		}
 
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
