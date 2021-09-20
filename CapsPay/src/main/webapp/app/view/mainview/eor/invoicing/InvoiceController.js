@@ -2224,10 +2224,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             
         }
      
-     /* if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==false){
+      if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==true){
 			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
 			return;
-		}*/
+		}
       if (isAutoMode == 0 || isAutoMode == null){
         	Ext.Msg.show({
         		title : "Switching to Manual",
