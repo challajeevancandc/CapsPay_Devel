@@ -212,4 +212,8 @@ public interface GtnCalculationDao {
 	void updateEorEmployeeCheckAmount(Long invoiceGroupId, Integer eorEmployeeId, BigDecimal diffAmount);
 
 	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
+
+	void updateInvoiceGroupStatus(List<Long> invoiceGroupIds);
+    
+    int setAutoChecksPrinted(final Long invoiceGroupId);
 }

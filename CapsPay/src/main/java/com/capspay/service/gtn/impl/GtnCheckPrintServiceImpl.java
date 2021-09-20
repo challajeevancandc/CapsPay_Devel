@@ -478,9 +478,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			logger.info("printing job");
 			if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
 				isErrored = false;
-				gtnCalculationService.setChecksPrinted(job.getInvoiceGroupId());
+				// set the is_ready_to_print =0 , chekcs_printed=1., status=PROCESSED-CP
+				gtnCalculationService.setAutoChecksPrinted(job.getInvoiceGroupId());
 			}
-		
+			
 		} catch (FileNotFoundException fnfe) {
 			String msg = "File for report '" + outputFilename + "' could not be found on the file system " + fileServerReportPath;
 			logger.error(msg);
@@ -499,6 +500,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			PrinterAudit printerAudit = new PrinterAudit();
 			printerAudit.setError(isErrored);
 			if (isErrored) {
+				//Error implementation
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				printerAudit.setErrorMessage(job.getErrorMessage());
 			} else if (job.getIsReprintChecks() == 1) {
@@ -534,44 +536,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			checkPrintDao.insertPrinterAudit(printerAudit);
 		}
 		
-		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
-		
-		gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
-		
 		try {
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
-				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
-				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
-				invoiceData.setInvoiceGroupStatus(GtnConstants.PROCESSED);
-				invoiceData.setReportGroupId((int) job.getReportGroupId());
-				invoiceData.setProjectId(job.getProjectId());
-				invoiceData.setIsCheckReissue(job.getCheckReissue());
-				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
-				invoiceData.setEorId((int) job.getEorId());
-				try {
-					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
-					submitReportService.generateReports(invoiceData, true);
-					//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-			else {
-				if (job.getErrorMessage() != null && job.getErrorMessage().contains(GtnConstants.DUPLICATE)) {
-					if (duplicateCheckNumberErrorMessage.length() > 0) {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage()).append(" , ");
-					} else {
-						duplicateCheckNumberErrorMessage.append(job.getErrorMessage());
-					}
-				}
-			}
-			
+				gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+			}			
 		} catch (Exception e) {
 			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-		}
-
-		if(duplicateCheckNumberErrorMessage.length() > 0) {
-			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
 		
 		return job;	

@@ -145,4 +145,10 @@ public interface GtnCalculationService {
 
 	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
 
+
+	List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) throws Exception;
+
+	void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception;
+
+	int setAutoChecksPrinted(Long invoiceGroupId);
 }

@@ -76,11 +76,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 			}, {
 				"approvalStatus" : 2,
 				"approvalStatusDescpription" : "No Approval Required"
-			}, {
-				"approvalStatus" : 3,
-				"approvalStatusDescpription" : "Invoice Only"
-			}, 
-			]
+			}]
 		},
 		batchTypesList : {
 			fields : ['batchType', 'batchTypeName'],

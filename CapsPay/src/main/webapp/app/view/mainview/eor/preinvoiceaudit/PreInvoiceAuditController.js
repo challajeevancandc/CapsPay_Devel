@@ -664,14 +664,12 @@ onSaveAutoClick : function() {
             return;
 			}
         }
-       if (approvalStatus ==1){
-	        checkPrintDate = new Date();
-       }
 
        if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==false){
 			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
 			return;
 		}
+
        if (isAutoMode == 0 || isAutoMode == null){
         	Ext.Msg.show({
         		title : "Switching to Manual",
@@ -741,7 +739,7 @@ onSaveAutoClick : function() {
 	    	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 	    	    		jobs.updateUser = Helper.getLoginUserId(),
 	    	    		jobs.payDate = selectedRecord[i].get('payDate'),
-	    	    		jobs.checkPrintDate = checkPrintDate,
+	    	    		jobs.checkPrintDate = checkPrintDateF,
 	    	    		jobs.approvalStatus = approvalStatus,
 	    	    		jobs.invoiceGroups = invoiceGroups,
 	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
@@ -772,7 +770,7 @@ onSaveAutoClick : function() {
 			Helper.showProgressWin('Saving...', 'Please wait...');
 	        Ext.Ajax.setTimeout(6000000);
 	        Ext.Ajax.request({
-	            url : 'preInvoiceAuditController/saveAutoFields',
+	            url : 'gtnController/savePreinvoiceAutoFields',
 	            method : 'POST',
 	            jsonData: invoiceGroupList,
 	            success : function(response) {

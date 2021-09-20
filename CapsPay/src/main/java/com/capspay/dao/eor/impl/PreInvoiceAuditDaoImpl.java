@@ -336,7 +336,14 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		logger.info("PreInvoiceAuditDaoImpl -> getBankIdForOfficeLoc");
 		Map<String, Object> parameters = new HashMap<String, Object>();
 		parameters.put("officeId", officeId);
-		Integer bankId = sessionTemplate.selectOne("preInvoiceAuditSqlMap.checkInvoiceGroupLocked", parameters);
+		Integer bankId = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getBankIdForOfficeLoc", parameters);
 		return bankId;
+	}
+	
+	@Override
+	public List<PreInvoiceAuditDto> getAutoChecksList(){
+		logger.info("PreInvoiceAuditDaoImpl -> getAutoChecksList");
+		List<PreInvoiceAuditDto> autoChecksList = sessionTemplate.selectList("preInvoiceAuditSqlMap.getAutoChecksList");
+		return autoChecksList;
 	}
 }
