@@ -826,6 +826,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					maxWidth : 190
 				}, {
 					xtype : 'checkbox',
+					fieldLabel : 'Volume Based Rebate',
+					name : 'isVolumeBasedRebate',
+					inputValue : 1,
+					uncheckedValue : 0,
+					maxWidth : 190
+				},  {
+					xtype : 'checkbox',
 					fieldLabel : "Don't Bill FUTA CR",
 					name : 'isNoBillFutaCr',
 					inputValue : 1,
