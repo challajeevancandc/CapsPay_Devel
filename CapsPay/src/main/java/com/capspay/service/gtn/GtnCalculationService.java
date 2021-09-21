@@ -171,4 +171,6 @@ public interface GtnCalculationService {
 	List<EOREmployeeHandlingFeeDto> getEmployeeHandlingFee(Long invoiceGroupId);
 
 	int setAutoChecksPrinted(Long invoiceGroupId);
+
+	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
 }

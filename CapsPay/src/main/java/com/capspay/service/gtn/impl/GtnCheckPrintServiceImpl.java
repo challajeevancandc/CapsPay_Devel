@@ -449,7 +449,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		boolean isErrored = true;
 		String fileServerReportPath = environment.getProperty("FILESERVER_RPTPATH");
 		String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
-		String outputFilename = job.getInvoiceGroupId()+"_checks"+ ".pdf";
+		String outputFilename = job.getInvoiceGroupId()+"_Checks"+ ".pdf";
 		File checkFile = new File(fileServerOutPath, outputFilename);
 		
 		try {

@@ -482,6 +482,12 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	}
 	
 	@Override
+	public int updatetFlagsForSkipAutoChecksPrint(final Long invoiceGroupId) {
+		logger.info("GtnCalculationDaoImpl -> updatetFlagsForSkipAutoChecksPrint");
+		return sessionTemplate.update("gtnCalculationSqlMap.updatetFlagsForSkipAutoChecksPrint", invoiceGroupId);
+	}
+	
+	@Override
 	public String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser) {
 		logger.info("GtnCalculationDaoImpl -> reIssueChecks");
 		Map<String, Object> params = new HashMap<String, Object>();
