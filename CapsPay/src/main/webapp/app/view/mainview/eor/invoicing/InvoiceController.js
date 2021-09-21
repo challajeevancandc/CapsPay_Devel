@@ -1156,12 +1156,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			jobs.invoiceList = selectedRecord[i].get('invoiceList');
 			printJobs.push(jobs);
 			
-			if(selectedRecord[i].get('isAutoMode') == 1 || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
+			if(selectedRecord[i].get('isAutoMode').startsWith('Y') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
 				
-				if(!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || selectedRecord[i].get('isAutoMode') != 1){
+				if(!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
 					var autoMode = selectedRecord[i].get('isAutoMode') == 1 ? 'Y' : 'N';
 					Helper.showMessage('Alert',selectedRecord[i].get('invoiceGroupId')+" - Invoice Group status is '" +selectedRecord[i].get('invoiceGroupStatus')+
-							"' and Auto mode is '"+autoMode+"'. Hence, unable to Print checks.", null, Ext.MessageBox.ALERT);
+							"' and Auto mode is '"+selectedRecord[i].get('isAutoMode')+"'. Hence, unable to Print checks.", null, Ext.MessageBox.ALERT);
 					return;
 				}
 				
@@ -1213,7 +1213,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			invoiceGroupIds : invoiceGroups
 		};
 		
-		if(selectedRecord[0].get('isAutoMode') == 1){
+		if(selectedRecord[0].get('isAutoMode').startsWith('Y')){
 			me.performPrintCheck(reprintChecks, printJobs, selectedRecord);
 			
 		}else{
@@ -1282,7 +1282,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Helper.showMessage('Info', 'These Checks have been submitted for printing.', null, Ext.MessageBox.ALERT);
 			//}
 			me.enableDisablebuttons(null);
-			urlHolder = selectedRecord[0].get('isAutoMode') == 1 ? 'gtnController/autoPrintChecks' : 'gtnController/printChecks';
+			urlHolder = selectedRecord[0].get('isAutoMode').startsWith('Y') ? 'gtnController/autoPrintChecks' : 'gtnController/printChecks';
 			Ext.Ajax.request({
 				url : urlHolder,
 				timeout : 1500000,
@@ -2287,7 +2287,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     				else{
     					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
     				}
-    	        	jobs = currentForm;
+    	        	//jobs = currentForm;
     	    		jobs.eorId = Helper.getEorId();
     	    		jobs.clientId = selectedRecord[i].get('clientId');
     	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
@@ -2298,6 +2298,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     	    		jobs.invoiceGroups = invoiceGroups,
     	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
     	    		jobs.officeId = me.lookupReference('cmbInvoiceOffice').getValue(),
+    	    		jobs.status = selectedRecord[i].get('invoiceGroupStatus'),
     	    		invoiceGroupList.push(jobs);
 			}    
         }

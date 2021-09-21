@@ -774,11 +774,11 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/saveInvoiceAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String saveInvoiceAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
-		logger.info("invoiceController -> saveAutoFields");
-		String checkPrintDate = invoiceGroups.get(0).getCheckPrintDate();
-		String approvalStatus = invoiceGroups.get(0).getApprovalStatus(); 
-		String autoMode = invoiceGroups.get(0).getIsAutoMode();
+	String saveInvoiceAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroupList) throws Exception {
+		logger.info("gtnController -> saveInvoiceAutoFields");
+		String checkPrintDate = invoiceGroupList.get(0).getCheckPrintDate();
+		String approvalStatus = invoiceGroupList.get(0).getApprovalStatus(); 
+		String autoMode = invoiceGroupList.get(0).getIsAutoMode();
 		
 		for(PreInvoiceAuditDto preInvoiceAuditDt : invoiceGroups) {
 			if ( checkPrintDate == null && approvalStatus == null) {
@@ -793,10 +793,11 @@ public class GtnController  extends ErrorHandlingController {
 		this.validateDate(chkPrintDate);
 		}
 		
-		invoiceService.updateInvoiceGroup(invoiceGroups);
+		logger.info("gtnController -> saving Auto Fields");
+		invoiceService.updateInvoiceGroup(invoiceGroupList);
 		
 		//Inserting into checks print queue
-		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
+		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
 			if(StringUtils.isNotEmpty(preInvoiceAuditDto.getStatus()) && preInvoiceAuditDto.getStatus().equalsIgnoreCase(PROCESSED) 
 					//&& result.getIsFinalized()==1 
@@ -804,7 +805,7 @@ public class GtnController  extends ErrorHandlingController {
 					&& (approvalStatus.equalsIgnoreCase("1") || approvalStatus.equalsIgnoreCase("2"))
 					&& autoMode.equalsIgnoreCase("Y")) {
 				
-			
+					logger.info("gtnController -> setting up dto obj for chk print queue");
 					PrintJobDto printJobDto = new PrintJobDto();
 					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDto.getOfficeId());
@@ -819,7 +820,9 @@ public class GtnController  extends ErrorHandlingController {
 					printJobDto.setUserId(preInvoiceAuditDto.getUpdateUser());
 					printJobLst.add(printJobDto);
 					
+					logger.info("gtnController -> inserting into queue");
 					gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, preInvoiceAuditDto.getInvoiceGroupId()+"");
+					logger.info("gtnController -> after setting msg in the loop");
 				}
 			
 		}		
@@ -829,16 +832,16 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/savePreinvoiceAutoFields", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	String savePreinvoiceAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroups) throws Exception {
-		logger.info("preInvoiceAuditController -> saveAutoFields");
-		invoiceGroups = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, invoiceGroups);
+	String savePreinvoiceAutoFields(@RequestBody List<PreInvoiceAuditDto> invoiceGroupList) throws Exception {
+		logger.info("gtnController -> savePreinvoiceAutoFields");
+		invoiceGroupList = encodeClassList(new TypeReference<List<PreInvoiceAuditDto>>(){}, invoiceGroupList);
 		List<Long> invGroupIds = new ArrayList<Long>();
-		String[] arrOfStr = invoiceGroups.get(0).getInvoiceGroups().split(",") ;
+		String[] arrOfStr = invoiceGroupList.get(0).getInvoiceGroups().split(",") ;
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
-		boolean isAutoMode = invoiceGroups.get(0).getIsAutoMode().equalsIgnoreCase("Y") ? true : false;
+		boolean isAutoMode = invoiceGroupList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ? true : false;
 		LocalDate date = LocalDate.now();
 		
-		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroups) {
+		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
 			if (invoiceGroupDto.getInvoiceGroupId() == null && invoiceGroupDto.getCheckPrintDate() == null && invoiceGroupDto.getApprovalStatus() == null) {
 				throw new Exception("Invoice group or Check Print Date or approval Status is required");
 			}
@@ -846,30 +849,33 @@ public class GtnController  extends ErrorHandlingController {
 		
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		Date chkPrintDate = null;
-		if(invoiceGroups.get(0).getCheckPrintDate() != null && invoiceGroups.get(0).getCheckPrintDate() != "") {
-			chkPrintDate = formatter.parse(invoiceGroups.get(0).getCheckPrintDate());
+		if(invoiceGroupList.get(0).getCheckPrintDate() != null && invoiceGroupList.get(0).getCheckPrintDate() != "") {
+			chkPrintDate = formatter.parse(invoiceGroupList.get(0).getCheckPrintDate());
 			this.validateDate(chkPrintDate);
 		}
-		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroups);
-		
-		for(String invGroupId : arrOfStr) {
-			invGroupIds.add(Long.parseLong(invGroupId));
-		}
-		
+		logger.info("gtnController -> saving auto fields");
+		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
 		if (queueStatus != null && queueStatus.equals("true")) {
-			submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroups.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 			
-			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
-				if(date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
-					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
-					if (!status) {
-						preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
+			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
+				if(!(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && 
+						(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
+						&& preInvoiceAuditDto.getIsAchDebitApproved() == 0) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+					
+						logger.info("gtnController -> inside queue loop before updating status");
+						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
+						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
+						invGroupIds.clear();
+						boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
+						logger.info("gtnController -> after setting msg in the loop");
+						if (!status) {
+							preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
+						}
 					}
-				}
-			}			
+				}			
 		} else {
-			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroups) {
+			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 				if(date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
 					preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
 				}
