@@ -377,7 +377,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/printChecks", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public List<PrintJobDto> printChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
-		logger.info("SubmitReportController -> printChecks");
+		logger.info("gtnController -> printChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		if (queueStatus != null && queueStatus.equals("true")) {
@@ -400,7 +400,7 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/autoPrintChecks", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public List<PrintJobDto> autoPrintChecks(@RequestBody List<PrintJobDto> printJobs) throws Exception {
-		logger.info("SubmitReportController -> AutoPrintChecks");
+		logger.info("gtnController -> AutoPrintChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT"))) {
@@ -861,7 +861,7 @@ public class GtnController  extends ErrorHandlingController {
 			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 				if(!(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && 
 						(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
-						&& preInvoiceAuditDto.getIsAchDebitApproved() == 0) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+						&& preInvoiceAuditDto.getIsAchDebitApproved() == 1) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
 					
 						logger.info("gtnController -> inside queue loop before updating status");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
