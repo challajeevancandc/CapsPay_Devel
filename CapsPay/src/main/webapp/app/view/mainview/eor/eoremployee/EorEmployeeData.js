@@ -476,6 +476,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							maxLength : 2,
 							name : 'middleInitial',
 							tabIndex : 2
+						}, {
+							xtype: 'checkbox',
+							fieldLabel: 'W9 Received',
+							labelWidth : 80,
+							width : 100,
+							margin : '0 0 0 10',
+							inputValue : 1,
+							uncheckedValue : 0,
+							hidden : true,
+							reference : 'w9Received',
+							name : 'isW9Received'
 						}]
 					}, {
 						xtype : 'container',

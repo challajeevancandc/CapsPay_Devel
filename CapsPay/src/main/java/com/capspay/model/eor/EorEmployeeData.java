@@ -90,6 +90,9 @@ public class EorEmployeeData implements Serializable {
 	
 	@Column(name = "Is_Completed_I9_Received")
 	private Integer isCompletedI9Received;
+	
+	@Column(name = "Is_W9_Received")
+	private Integer isW9Received;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -283,4 +286,12 @@ public class EorEmployeeData implements Serializable {
 		this.isCompletedI9Received = isCompletedI9Received;
 	}
 
+	public Integer getIsW9Received() {
+		return isW9Received;
+	}
+
+	public void setIsW9Received(Integer isW9Received) {
+		this.isW9Received = isW9Received;
+	}
+	
 }

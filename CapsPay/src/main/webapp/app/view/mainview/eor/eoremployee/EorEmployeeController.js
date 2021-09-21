@@ -2247,6 +2247,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				if (me.lookupReference('isDirectDepositCb')) {
 					currentForm.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
 				}
+				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
 				this.showProgressWindow('Updating, please wait...', 'Updating...');
 
 				Ext.Ajax.request({
@@ -3218,6 +3219,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		} else {
 			dfNraExpiryDate.hide();
 			dfNraExpiryDate.setValue(null);
+		}
+		
+		var w9Received = me.lookupReference('w9Received');
+		if(cmb.getRawValue().startsWith("Corp")){
+			w9Received.show();
+		} else {
+			w9Received.hide();
+			w9Received.setValue(null);
 		}
 	},
 

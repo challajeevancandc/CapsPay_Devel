@@ -154,6 +154,8 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer projectId;
 	private Integer isEmergencyContactFormEmpty;
 	
+	private Integer isW9Received;
+	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
 	}
@@ -561,7 +563,7 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setClientEmployeeAlternateID(Integer clientEmployeeAlternateID) {
 		this.clientEmployeeAlternateID = clientEmployeeAlternateID;
 	}
-
+	
 	public Integer getpEorEmployeeAddressId() {
 		return pEorEmployeeAddressId;
 	}
@@ -1213,4 +1215,12 @@ public class EorEmployeeDataDto implements Serializable {
 		this.projectId = projectId;
 	}
 
+	public Integer getIsW9Received() {
+		return isW9Received;
+	}
+
+	public void setIsW9Received(Integer isW9Received) {
+		this.isW9Received = isW9Received;
+	}
+	
 }
