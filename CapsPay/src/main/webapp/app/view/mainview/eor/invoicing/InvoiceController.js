@@ -1159,7 +1159,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			if(selectedRecord[i].get('isAutoMode').startsWith('Y') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
 				
 				if(!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
-					var autoMode = selectedRecord[i].get('isAutoMode') == 1 ? 'Y' : 'N';
 					Helper.showMessage('Alert',selectedRecord[i].get('invoiceGroupId')+" - Invoice Group status is '" +selectedRecord[i].get('invoiceGroupStatus')+
 							"' and Auto mode is '"+selectedRecord[i].get('isAutoMode')+"'. Hence, unable to Print checks.", null, Ext.MessageBox.ALERT);
 					return;

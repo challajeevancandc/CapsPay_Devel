@@ -151,4 +151,6 @@ public interface GtnCalculationService {
 	void updateInvoiceGroupsStatus(List<Long> invoiceGroupIds) throws Exception;
 
 	int setAutoChecksPrinted(Long invoiceGroupId);
+
+	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
 }

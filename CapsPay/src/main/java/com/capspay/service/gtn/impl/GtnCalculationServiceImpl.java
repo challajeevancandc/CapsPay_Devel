@@ -1225,6 +1225,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	}
 	
 	@Override
+	public int updatetFlagsForSkipAutoChecksPrint(final Long invoiceGroupId) {
+		logger.info("GtnCalculationServiceImpl -> updatetFlagsForSkipAutoChecksPrint");
+		return gtnCalculationDao.updatetFlagsForSkipAutoChecksPrint(invoiceGroupId);
+	}
+	
+	@Override
 	public GtnCheckPrintingDto getInvoiceGroupDetailsById(Long invoiceGroupId) {
 		logger.info("GtnCalculationServiceImpl -> getInvoiceGroupDetailsById");
 		return checkPrintingDao.getInvoiceGroupDetailsById(invoiceGroupId);

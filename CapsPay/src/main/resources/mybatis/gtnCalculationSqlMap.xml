@@ -659,6 +659,11 @@
 		WHERE Invoice_Group_Id = #{invoiceGroupId}
 	 </update>
 	 
+	  <update id="updatetFlagsForSkipAutoChecksPrint" parameterType="java.lang.Long">
+	 	UPDATE capspay.pr_invoice_group SET Is_Checks_Printed=1, Check_Print_Date=convert(date,sysdatetime()), Is_Ready_To_Print=0
+		WHERE Invoice_Group_Id= #{invoiceGroupId}
+	 </update>
+	 
 	 <select id="getReissueEmployeeDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.gtn.GtnReissuePaymentDto">
 	 	SELECT 
 	 		sheet.Invoice_Group_Id AS invoiceGroupId,

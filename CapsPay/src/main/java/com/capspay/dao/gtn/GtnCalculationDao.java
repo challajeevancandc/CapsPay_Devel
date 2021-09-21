@@ -214,6 +214,8 @@ public interface GtnCalculationDao {
 	void updateInvoiceProcesStatus(Long invoiceGroupId, int status);
 
 	void updateInvoiceGroupStatus(List<Long> invoiceGroupIds);
-    
-    int setAutoChecksPrinted(final Long invoiceGroupId);
+	
+	int setAutoChecksPrinted(final Long invoiceGroupId);
+
+	int updatetFlagsForSkipAutoChecksPrint(Long invoiceGroupId);
 }

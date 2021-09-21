@@ -408,6 +408,10 @@ public class GtnController  extends ErrorHandlingController {
 				printJob.setPrintType(PrintType.CHECK);
 				printJob = gtnCheckPrintService.printAutochecks(printJob);
 			}
+		}else {
+			for(PrintJobDto printJob : printJobs) {
+				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(printJob.getInvoiceGroupId());
+			}
 		}
 		
 		return printJobs;
@@ -856,31 +860,39 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> saving auto fields");
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
-		if (queueStatus != null && queueStatus.equals("true")) {
+		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
-			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
-				if(!(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && 
-						(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
-						&& preInvoiceAuditDto.getIsAchDebitApproved() == 1) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+			if((!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && 
+					(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
+					&& preInvoiceAuditDto.getIsAchDebitApproved() == 1) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+				
+					logger.info("gtnController -> inside queue loop before updating status");
+					invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
+					submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
+					invGroupIds.clear();
+					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
+					logger.info("gtnController -> after setting msg in the loop");
+				/*
+				 * if (!status) {
+				 * preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(),
+				 * preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(),
+				 * preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(),
+				 * preInvoiceAuditDto); }
+				 */
+				}
+			}	
+		
+		/*if (queueStatus != null && queueStatus.equals("true")) {
+			
 					
-						logger.info("gtnController -> inside queue loop before updating status");
-						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
-						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
-						invGroupIds.clear();
-						boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
-						logger.info("gtnController -> after setting msg in the loop");
-						if (!status) {
-							preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
-						}
-					}
-				}			
 		} else {
 			for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 				if(date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
 					preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
 				}
 			}
-		}
+		}*/
+		
 		return "Success";
 	}
 	private void validateDate(Date date) throws Exception {
