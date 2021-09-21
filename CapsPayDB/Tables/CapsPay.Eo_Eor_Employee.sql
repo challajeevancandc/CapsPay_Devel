@@ -23,7 +23,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [Nra_Expiry_Date] [date] NULL,
 [Eor_Employee_Master_Id] [int] NULL,
 [Source] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Is_Completed_I9_Received] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_Is_Completed_I9_Received] DEFAULT ((0))
+[Is_Completed_I9_Received] [bit] NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_Is_Completed_I9_Received] DEFAULT ((0)),
+[Is_W9_Received] [bit] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED  ([Eor_Employee_Id]) ON [PRIMARY]

@@ -38,6 +38,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		name : 'middleInitial',
 		type : 'string'
 	}, {
+		name : 'isW9Received',
+		type : 'int'
+	}, {
 		name : 'gender',
 		type : 'string'
 	}, {
