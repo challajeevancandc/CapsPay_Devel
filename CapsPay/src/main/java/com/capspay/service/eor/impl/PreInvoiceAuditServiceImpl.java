@@ -620,9 +620,10 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
 		String autoMode = preInvoiceAuditDto.getIsAutoMode();
+		int isFinalized  = 1;
 		
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
-			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 1));
+			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
 		} else {
 			// undelete recoup Deductions
 			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
