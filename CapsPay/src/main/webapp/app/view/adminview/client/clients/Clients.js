@@ -390,7 +390,13 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 		header : false,
 		permissionType : 'ClClient',
 		reference : 'clientsForm'
-	}
+	}, { 
+			text : 'Is Volume Based Rebate',
+			minWidth : 150,
+			hidden : true,
+			align : 'center',
+			dataIndex : 'isVolumeBasedRebate'
+		},
 
 	]
 });
