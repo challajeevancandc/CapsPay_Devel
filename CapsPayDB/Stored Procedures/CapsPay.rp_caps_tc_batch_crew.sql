@@ -267,7 +267,6 @@ fringe_PF As
                       ISNULL(hire_loc.hire_location_code, '') AS uj_code,
                       ISNULL(hire_loc.hire_location_name, '') AS uj_name,
                       loc.loc_code,
-					  IIF(loc_cnt.num_locs>1, 'Multiple', concat(loc.loc_name, '-', proj_loc.zip)) AS Has_Expense,
                       CASE
                         WHEN loc_cnt.num_locs > 1 THEN
                           'Multiple'
