@@ -354,7 +354,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			
 			logger.info("fileServerOutPath  " + fileServerOutPath);
 			try {
-				if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch())) {
+				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()))) {
 					logger.info("build check report started");
 					checkPrintParams.put("pPrintCheck", "true");
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
