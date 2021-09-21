@@ -757,6 +757,18 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				name : 'notes',
 				height : 20,
 				maxLength : 200
+			}, 
+		}, 	{
+			text : 'Audit Sent Time',
+			width : 120,
+			hidden : false,
+			dataIndex : 'auditSentTime',
+			reference : 'auditSentTime',
+			editor : {
+				xtype : 'textareafield',
+				name : 'auditSentTime',
+				height : 20,
+				maxLength : 200
 			}
 		}],
 		bind : {
