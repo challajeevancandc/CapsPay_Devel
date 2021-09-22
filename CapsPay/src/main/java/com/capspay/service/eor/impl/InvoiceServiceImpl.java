@@ -297,8 +297,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		String invGroupIds = invoiceGroups.get(0).getInvoiceGroups();
 		LocalDate date = LocalDate.now();
 		
-		invoiceDao.updateInvoiceGroup(invoiceGroups.get(0).getInvoiceGroups(), 
-				new SimpleDateFormat("yyyy-mm-dd").parse(invoiceGroups.get(0).getCheckPrintDate()),
+		invoiceDao.updateInvoiceGroup(invGroupIds, new SimpleDateFormat("yyyy-MM-dd").parse(invoiceGroups.get(0).getCheckPrintDate()),
 				invoiceGroups.get(0).getApprovalStatus(), invoiceGroups.get(0).getUpdateUser(), isAutoMode);
 	
 	}

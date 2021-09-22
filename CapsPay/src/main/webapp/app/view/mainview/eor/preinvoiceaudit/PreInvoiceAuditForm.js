@@ -77,7 +77,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		inputValue : 1,
 		uncheckedValue : 0,
 		name : 'isAutoMode',
-		reference : 'isAutoMode'
+		reference : 'isAutoMode',
+		handler : 'onIsAutoModeSelect'
    },{
 		xtype : 'button',
 		text : 'Save Auto',
