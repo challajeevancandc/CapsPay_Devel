@@ -338,12 +338,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			dataIndex : 'payDate'
 		}, {
 			text : 'Approval Status',
-			width : 160,
+			width : 150,
 			hidden : false,
 			dataIndex : 'approvalStatus'
 		}, {
 			text : 'Check Print Date',
-			width : 110,
+			width : 100,
 			hidden : false,
 			dataIndex : 'checkPrintDate'
 		}, {
@@ -394,7 +394,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 		},  {
 			text : 'Credit Terms',
 			width : 150,
-			hidden : true,
+			hidden : false,
 			dataIndex : 'creditTerms'
 		},  {
 			text : 'ACH Debit',

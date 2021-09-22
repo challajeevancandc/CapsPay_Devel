@@ -710,7 +710,7 @@ onSaveAutoClick : function() {
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
 	        	
-	            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 ){
+	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 ){
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
 	            	
@@ -744,6 +744,8 @@ onSaveAutoClick : function() {
 	    	    		jobs.invoiceGroups = invoiceGroups,
 	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
 	    	    		jobs.officeId = me.lookupReference('cmbPreInvoiceOffice').getValue(),
+	    	    		jobs.creditTerms = creditTerms,
+	    	    		jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebit'),
 	    	    		invoiceGroupList.push(jobs);
 				}    
 	        }

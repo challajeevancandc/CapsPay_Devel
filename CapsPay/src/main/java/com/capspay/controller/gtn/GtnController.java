@@ -862,11 +862,22 @@ public class GtnController  extends ErrorHandlingController {
 		
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
-			if((!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && 
-					(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
-					&& preInvoiceAuditDto.getIsAchDebitApproved() == 1) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+			if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+					&& !((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
+					&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
+				/*
+				 * !(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) &&
+				 * date.toString().equals(preInvoiceAuditDto.getCheckPrintDate()) &&
+				 * (((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") ||
+				 * preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") ||
+				 * preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) &&
+				 * preInvoiceAuditDto.getIsAchDebitApproved() == 1) ||
+				 * !(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") ||
+				 * preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") ||
+				 * preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT"))) ) {
+				 */
 				
-					logger.info("gtnController -> inside queue loop before updating status");
+					logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 					invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 					submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 					invGroupIds.clear();
