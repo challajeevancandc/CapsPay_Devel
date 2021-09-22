@@ -2460,7 +2460,7 @@ AS
       WHERE     f.fringe_line_pay_to_employee = 0
                 AND (ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                       OR @P_Eor_Id = f.ideor)
-
+	 Create columnstore index IX_CS_#tworking on #tworking(ideor,tk1_val,idcost_group,idpay_card_gross_related,record_type); 
       UPDATE #tworking
       SET    idpay_type = #tworkingearningsclone.idpay_type,
              pay_type = #tworkingearningsclone.pay_type,
@@ -2796,7 +2796,7 @@ AS
                                                      AND Cl_Client_Billing_Contact.is_deleted = 0
       WHERE     (ISNULL(CONVERT(VARCHAR, @P_Eor_Id), '') = ''
                   OR @P_Eor_Id = b.ideor)
-
+	
       UPDATE #tworking
       SET    idcost_code = Cc_Cost_Code.cost_code_id,
              idcost_group = Cc_Cost_Group.cost_group_id,
