@@ -1122,7 +1122,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('cmbCheckPrinter').focus();
 			return;
 		}
-		if (me.lookupReference('cmbBankName').getValue() == null) {
+		if (me.lookupReference('cmbBankName').getValue() == null && !selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')) {
 			Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
 			me.lookupReference('cmbBankName').focus();
 			return;
