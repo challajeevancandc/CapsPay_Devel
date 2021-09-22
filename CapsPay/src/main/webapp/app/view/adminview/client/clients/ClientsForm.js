@@ -288,7 +288,20 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					store : '{costGroupComboList}'
 				},
 				maxWidth : 300
-			}, {
+			},{
+				xtype : 'container',
+				width : '100%',
+				maxWidth : 470,
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 140,
+					width : '50%'
+				},
+			items : [{
 				xtype : 'datefield',
 				fieldLabel : 'Start Of 1st WorkPeriod (blank or start of 2013)',
 				name : 'startOfWorkPeriod',
@@ -297,6 +310,20 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				minValue : '2013-12-25',
 				maxValue : '2014-01-08',
 				maxWidth : 250
+				}, {
+					xtype : 'textfield',
+					style : 'visibility : hidden',
+					submitValue : false,
+					flex : 1
+				}, {
+				xtype : 'checkbox',
+				labelWidth : 160,
+				width : 180,
+				labelAlign : 'right',
+				fieldLabel : 'Volume Based Rebate',
+				checked : true,
+				name : 'volumeBasedRebate' 
+			}], 
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -825,13 +852,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					uncheckedValue : 0,
 					maxWidth : 190
 				}, {
-					xtype : 'checkbox',
-					fieldLabel : 'Volume Based Rebate',
-					name : 'isVolumeBasedRebate',
-					inputValue : 1,
-					uncheckedValue : 0,
-					maxWidth : 190
-				},  {
 					xtype : 'checkbox',
 					fieldLabel : "Don't Bill FUTA CR",
 					name : 'isNoBillFutaCr',

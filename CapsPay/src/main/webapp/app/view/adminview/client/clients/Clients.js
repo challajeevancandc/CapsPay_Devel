@@ -370,6 +370,12 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			text : 'AICP Member',
 			hidden : true,
 			dataIndex : 'isAICPMember'			
+		}, { 
+	        text : 'Is Volume Based Rebate',
+		   // minWidth : 150,
+		    hidden : true,
+		    align : 'right',
+		    dataIndex : 'isVolumeBasedRebate'
 		}],
 		bind : {
 			store : '{clientList}'
@@ -390,13 +396,5 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 		header : false,
 		permissionType : 'ClClient',
 		reference : 'clientsForm'
-	}, { 
-			text : 'Is Volume Based Rebate',
-			minWidth : 150,
-			hidden : true,
-			align : 'center',
-			dataIndex : 'isVolumeBasedRebate'
-		},
-
-	]
+	}]
 });

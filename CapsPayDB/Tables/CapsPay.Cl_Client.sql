@@ -75,7 +75,8 @@ AKA_Name VARCHAR(100) NULL,
 [External_Id] INT NULL,
 [Is_Studio_Plus_Folder_Created] [bit] NULL,
 [Is_Self_Insured] [bit] NULL CONSTRAINT [DF__Cl_Client__Is_Self_Insured] DEFAULT ((0)),
-[Original_Setup_Date] [date] NULL
+[Original_Setup_Date] [date] NULL,
+[Is_Volume_Based_Rebate] [bit] NULL 
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
