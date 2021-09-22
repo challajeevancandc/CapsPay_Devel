@@ -1121,6 +1121,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			clientHireDate : record.clientHireDate,
 			termDate : record.termDate, // optional
 			middleInitial : record.middleInitial,
+			isW9Received : record.isW9Received,
 			employeeTypeId : record.employeeTypeId,
 			nraExpiryDate : record.nraExpiryDate, // optional
 			ethnicity : record.ethnicity,
@@ -3226,7 +3227,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			w9Received.show();
 		} else {
 			w9Received.hide();
-			w9Received.setValue(null);
 		}
 	},
 
