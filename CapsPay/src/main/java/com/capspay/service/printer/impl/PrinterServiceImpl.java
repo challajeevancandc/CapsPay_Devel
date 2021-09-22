@@ -61,7 +61,8 @@ public class PrinterServiceImpl implements PrinterService {
 			PrintService printService = null;
 
 			AttributeSet attributeSet = new HashAttributeSet();
-			attributeSet.add(new PrinterName(printerName, null));
+			//attributeSet.add(new PrinterName(printerName, null));
+			attributeSet.add(new PrinterName("Microsoft Print to PDF", null));
 			attributeSet.add(new Copies(copies));
 
 			DocFlavor docFlavor = DocFlavor.INPUT_STREAM.PDF;
@@ -69,7 +70,8 @@ public class PrinterServiceImpl implements PrinterService {
 			if (services.length > 0) {
 				printService = services[0];
 			} else {
-				printService = printServices.get(printerName);
+				//printService = printServices.get(printerName);
+				printService = printServices.get("Microsoft Print to PDF");
 				docFlavor = DocFlavor.INPUT_STREAM.AUTOSENSE;
 			}
 

@@ -249,5 +249,8 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isOnboardedToStudioPlus',
 		type : 'int'
+	},{
+		name : 'isVolumeBasedRebate',
+		type : 'int'
 	}]
 });

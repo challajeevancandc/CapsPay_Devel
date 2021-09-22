@@ -2175,8 +2175,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				errorMsg += errorMsg.length()>0 ? " | Corporation data required when employee type is corp":"Corporation data required when employee type is corp";
 			}
 			
-			if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()==1
-					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == 0){
+			if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress() != null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()==1
+					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() != null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == 0){
 				
 				errorMsg += errorMsg.length()>0 ? "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'" : "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'";
 			}
@@ -2217,19 +2217,19 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			age = nowYear - birthYear;
 		}
 			
-			if(age<=12 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
+			if(age<=12 && !StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalFilingStatus()) && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
 				if(!(eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT Exempt (8233 on file)") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA - FWT & SSEC/Medi Exempt (8233 & Totalization Agreement on file)")
 						&& eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("NRA Student visa - FWT @ 14% SSEC/MEDI/FUTA/SUTA/SDI Exempt") && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("Foreigner - Only allowed for work outside US"))) {
 					errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Age is less than 12 so status must be single." :  "'W4 Federal Data Error', Age is less than 12 so status must be single.";
 				}
 			}
-			if(age<=18 && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
+			if(age<=18 && !StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalFilingStatus()) && eorEmployeeDataDto.getCurrentW4FederalFilingStatus().equals("2")) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify." : "'W4 Federal Data Error', Maritial status is Married and employee age is less than 18, Please verify.";
 			}
-			if(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState()== 1) {
+			if(eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState() != null && eorEmployeeDataDto.getCurrentW4FederalIsSpecifySuiState()== 1) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked." : "'W4 Federal Data Error', Sui State must be a valid state if Specify Sui State is checked.";
 			}
-			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry())) {
+			if(eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() != null && eorEmployeeDataDto.getCurrentW4FederalIsFwtExempt() == 1 && StringUtils.isBlank(eorEmployeeDataDto.getCurrentW4FederalExemptExpiry())) {
 				errorMsg += errorMsg.length()>0 ? " | 'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." : "'W4 Federal Data Error', Exempt Expiry must be a valid date if Is FWT Exempt is checked." ;
 			}
 

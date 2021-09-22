@@ -851,7 +851,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 		logger.info("gtnController -> saving Auto Fields");
-		invoiceService.updateInvoiceGroup(invoiceGroupList);
+		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
 		
 		//Inserting into checks print queue
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
@@ -897,10 +897,20 @@ public class GtnController  extends ErrorHandlingController {
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		boolean isAutoMode = invoiceGroupList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ? true : false;
 		LocalDate date = LocalDate.now();
+		JSONObject jsonVo = new JSONObject();
 		
 		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
 			if (invoiceGroupDto.getInvoiceGroupId() == null && invoiceGroupDto.getCheckPrintDate() == null && invoiceGroupDto.getApprovalStatus() == null) {
 				throw new Exception("Invoice group or Check Print Date or approval Status is required");
+			}else if(StringUtils.isNotEmpty(invoiceGroupDto.getApprovalStatus())
+					&& (invoiceGroupDto.getApprovalStatus().equals("1") || invoiceGroupDto.getApprovalStatus().equals("2"))
+					&& invoiceGroupDto.getCheckPrintDate()== null){
+				throw new Exception(invoiceGroupDto.getInvoiceGroupId()+" - Check Print Date is required for selected Approval Status");
+			}else {
+				Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(invoiceGroupDto.getOfficeId());
+				if(bankId == null) {
+					throw new Exception(invoiceGroupDto.getInvoiceGroupId()+" - Bank is not mapped to selected reacord's office location");
+				}
 			}
 		}
 		
@@ -915,11 +925,11 @@ public class GtnController  extends ErrorHandlingController {
 		
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
-			if((!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && 
-					(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
-					&& preInvoiceAuditDto.getIsAchDebitApproved() == 1) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+			if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+					&& !((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
+							&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
 				
-					logger.info("gtnController -> inside queue loop before updating status");
+					logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 					invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 					submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 					invGroupIds.clear();
