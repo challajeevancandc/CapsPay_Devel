@@ -1169,7 +1169,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				
 				var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-	            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
 	            	Helper.showMessage('Alert',selectedRecord[i].get('invoiceGroupId')+' - Invalid approval status for COD credit terms batches');
 	            	return;
 				}
@@ -2265,7 +2265,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
         	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
         	
-            if((creditTerms == 'COD CHK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
             	status='Error';
 				message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
             	
