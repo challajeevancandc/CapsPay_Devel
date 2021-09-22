@@ -2190,6 +2190,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 	},
 	
+	onIsAutoModeSelect : function(){
+		var me = this;
+		var isAutoMode = me.lookupReference('isAutoMode').getValue();
+		if (isAutoMode == 1){
+			me.lookupReference('btnSaveAuto').enable();
+		}else{
+			me.lookupReference('btnSaveAuto').disable();
+		}
+		
+	},
 	onSaveAutoClick : function() {
         var me = this;
         var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
@@ -2206,135 +2216,140 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var invoiceGroupList = [];
 	    var message=[];
 		
-	  
-		
-       if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
-        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
-            Ext.Msg.alert('Error', "Please Enter Check Print Date");
-            return;
-            }
-        
-        	if (approvalStatus == null || approvalStatus == ""){
-            Ext.Msg.alert('Error', "Please Enter Approval Status");
-            return;
-			}
-            
-        }
-     
-      if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==true){
-			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
-			return;
-		}
-      if (isAutoMode == 0 || isAutoMode == null){
-        	Ext.Msg.show({
-        		title : "Switching to Manual",
-        		msg : "Are you sure, you want to switch this invoice group in Manual Mode?",
-        		buttons : Ext.Msg.YESNO,
-        		icon : Ext.Msg.QUESTION,
-        		fn : function(btn){
-        			if (btn == 'no'){
-        				Return;
-        			}
-        		}
-        	});
-        	me.lookupReference('isAutoMode').disabled;
-        }
-		if (approvalStatus !=null){
-			if(approvalStatus == 1){
-				approvalStatusDesc = 'Client Approved';
+	    
+	    if(isAutoMode == 1){
+	    	
+	    	if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
+	        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
+	            Ext.Msg.alert('Error', "Please Enter Check Print Date");
+	            return;
+	            }
+	        
+	        	if (approvalStatus == null || approvalStatus == ""){
+	            Ext.Msg.alert('Error', "Please Enter Approval Status");
+	            return;
 				}
-			else if (approvalStatus == 2){
-				approvalStatusDesc = 'No Approval Required';
+	            
+	        }
+	     
+	      if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==true){
+				 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
+				return;
 			}
-			else{
-				approvalStatusDesc = ""
+	      if (isAutoMode == 0 || isAutoMode == null){
+	        	Ext.Msg.show({
+	        		title : "Switching to Manual",
+	        		msg : "Are you sure, you want to switch this invoice group in Manual Mode?",
+	        		buttons : Ext.Msg.YESNO,
+	        		icon : Ext.Msg.QUESTION,
+	        		fn : function(btn){
+	        			if (btn == 'no'){
+	        				Return;
+	        			}
+	        		}
+	        	});
+	        	me.lookupReference('isAutoMode').disabled;
+	        }
+			if (approvalStatus !=null){
+				if(approvalStatus == 1){
+					approvalStatusDesc = 'Client Approved';
+					}
+				else if (approvalStatus == 2){
+					approvalStatusDesc = 'No Approval Required';
+				}
+				else{
+					approvalStatusDesc = ""
+				}
 			}
-		}
-		if (checkPrintDate !=null){
-			checkPrintDateF = Ext.Date.format(checkPrintDate, 'Y-m-d');			
-		}
-		if (isAutoMode !=null){
-			isAutoModeFlag = isAutoMode == 1 ? 'Y' : 'N';
-		}
-		
-		var invoiceGroups = "";
-		for (var i = 0; i < selectedRecord.length; i++ ) {
-        	var jobs = {};
-        	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
-        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-        	
-            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
-            	status='Error';
-				message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
-            	
-			}else {
-				
-				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
-    	            && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
-    		            if (invoiceGroups.length > 1){
-    	                    invoiceGroups += ',';
-    	                }
-    		            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
-    		            index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
-    					if(index >= 0) {
-    						store.getAt(index).set('approvalStatus',approvalStatusDesc);
-    						store.getAt(index).set('checkPrintDate',checkPrintDateF);
-    						store.getAt(index).set('isAutoMode',isAutoModeFlag);
-    						store.getAt(index).commit();
-    					}
-    				}
-    				else{
-    					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
-    				}
-    	        	//jobs = currentForm;
-    	    		jobs.eorId = Helper.getEorId();
-    	    		jobs.clientId = selectedRecord[i].get('clientId');
-    	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
-    	    		jobs.updateUser = Helper.getLoginUserId(),
-    	    		jobs.payDate = selectedRecord[i].get('payDate'),
-    	    		jobs.checkPrintDate = checkPrintDateF,
-    	    		jobs.approvalStatus = approvalStatus,
-    	    		jobs.invoiceGroups = invoiceGroups,
-    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
-    	    		jobs.officeId = me.lookupReference('cmbInvoiceOffice').getValue(),
-    	    		jobs.status = selectedRecord[i].get('invoiceGroupStatus'),
-    	    		invoiceGroupList.push(jobs);
-			}    
-        }
-	 
-		if(message.length > 0){
-			var conslodatedMsg='';
-			var index;
-			for (var i = 0; i < message.length; i++ ) {
-				conslodatedMsg += message[i]+'</br>';
-				index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
-				if(index > 0){
-					invoiceGroupList.splice(index, 1);
-				}         		
+			if (checkPrintDate !=null){
+				checkPrintDateF = Ext.Date.format(checkPrintDate, 'Y-m-d');			
 			}
-			Ext.Msg.alert('Error',  conslodatedMsg);
-			return;
-	 	}
-        
-        Helper.showProgressWin('Saving...', 'Please wait...');
-        Ext.Ajax.setTimeout(6000000);
-        Ext.Ajax.request({
-            url : 'gtnController/saveInvoiceAutoFields',
-            method : 'POST',
-            jsonData: invoiceGroupList,
-            success : function(response) {
-                Ext.Msg.alert('Message', 'Auto fields updated successfully!');
-               // me.onRefreshBtnClick();
-                me.lookupReference('btnInvSaveAuto').disable();
-                Ext.MessageBox.hide();
-                //view.destroy();
-            },
-            failure : function(response) {
-                if (response.responseText) {
-                    Ext.Msg.alert('Error', 'Failed to save Auto fileds.');
-                }
-            }
-        });
+			if (isAutoMode !=null){
+				isAutoModeFlag = isAutoMode == 1 ? 'Y' : 'N';
+			}
+			
+			var invoiceGroups = "";
+			for (var i = 0; i < selectedRecord.length; i++ ) {
+	        	var jobs = {};
+	        	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
+	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+	        	
+	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+	            	status='Error';
+					message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
+	            	
+				}else {
+					
+					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
+	    	            && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
+	    		            if (invoiceGroups.length > 1){
+	    	                    invoiceGroups += ',';
+	    	                }
+	    		            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
+	    		            index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
+	    					if(index >= 0) {
+	    						store.getAt(index).set('approvalStatus',approvalStatusDesc);
+	    						store.getAt(index).set('checkPrintDate',checkPrintDateF);
+	    						store.getAt(index).set('isAutoMode',isAutoModeFlag);
+	    						store.getAt(index).commit();
+	    					}
+	    				}
+	    				else{
+	    					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
+	    				}
+	    	        	//jobs = currentForm;
+	    	    		jobs.eorId = Helper.getEorId();
+	    	    		jobs.clientId = selectedRecord[i].get('clientId');
+	    	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+	    	    		jobs.updateUser = Helper.getLoginUserId(),
+	    	    		jobs.payDate = selectedRecord[i].get('payDate'),
+	    	    		jobs.checkPrintDate = checkPrintDateF,
+	    	    		jobs.approvalStatus = approvalStatus,
+	    	    		jobs.invoiceGroups = invoiceGroups,
+	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
+	    	    		jobs.officeId = me.lookupReference('cmbInvoiceOffice').getValue(),
+	    	    		jobs.status = selectedRecord[i].get('invoiceGroupStatus'),
+	    	    		invoiceGroupList.push(jobs);
+				}    
+	        }
+		 
+			if(message.length > 0){
+				var conslodatedMsg='';
+				var index;
+				for (var i = 0; i < message.length; i++ ) {
+					conslodatedMsg += message[i]+'</br>';
+					index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+					if(index > 0){
+						invoiceGroupList.splice(index, 1);
+					}         		
+				}
+				Ext.Msg.alert('Error',  conslodatedMsg);
+				return;
+		 	}
+	        
+	        Helper.showProgressWin('Saving...', 'Please wait...');
+	        Ext.Ajax.setTimeout(6000000);
+	        Ext.Ajax.request({
+	            url : 'gtnController/saveInvoiceAutoFields',
+	            method : 'POST',
+	            jsonData: invoiceGroupList,
+	            success : function(response) {
+	                Ext.Msg.alert('Message', 'Auto fields updated successfully!');
+	               // me.onRefreshBtnClick();
+	                me.lookupReference('btnInvSaveAuto').disable();
+	                Ext.MessageBox.hide();
+	                //view.destroy();
+	            },
+	            failure : function(response) {
+	                if (response.responseText) {
+	                    Ext.Msg.alert('Error', 'Failed to save Auto fileds.');
+	                }
+	            }
+	        });
+	    	
+	    }else{
+        	Ext.Msg.alert('Alert',  "Please select Auto Mode")
+        }   
     },
 	
 			onDateAfterRender: function(field, eOpts){
