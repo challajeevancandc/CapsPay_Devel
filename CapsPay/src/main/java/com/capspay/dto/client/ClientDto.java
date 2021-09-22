@@ -88,6 +88,7 @@ public class ClientDto implements Serializable {
 	private Integer isOnboardedToStudioPlus;
 	private Integer isSelfInsured;
 	private String originalSetupDate;
+	private Integer isVolumeBasedRebate;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -720,6 +721,14 @@ public class ClientDto implements Serializable {
 
 	public void setOriginalSetupDate(String originalSetupDate) {
 		this.originalSetupDate = originalSetupDate;
+	}
+
+	public Integer getIsVolumeBasedRebate() {
+		return isVolumeBasedRebate;
+	}
+
+	public void setIsVolumeBasedRebate(Integer isVolumeBasedRebate) {
+		this.isVolumeBasedRebate = isVolumeBasedRebate;
 	}
 
 }
