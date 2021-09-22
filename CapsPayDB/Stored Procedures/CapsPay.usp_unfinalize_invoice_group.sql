@@ -111,7 +111,13 @@ AS
 				 checks_printed_on= NULL,
 				 dd_effective_date = NULL,
 				 Process_Status = NULL,
-				 Invoice_Rpt_Name = NULL
+				 Invoice_Rpt_Name = NULL,
+				 Approval_Status=NULL,
+				 Check_Print_Date=NULL,
+				 Is_Auto_Mode=0,
+				 Auto_Fields_Updated_On=NULL,
+				 Auto_Fields_Updated_By=NULL,
+				 Is_Ready_To_Print=0
           FROM   Capspay.Pr_Invoice_Group ig
                  INNER JOIN #tmp_invoice_group_id tmp ON ig.invoice_group_id = tmp.invoice_group_id
           WHERE  is_finalized = 1
