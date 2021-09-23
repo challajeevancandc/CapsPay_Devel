@@ -544,7 +544,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		} else if (auditDto.getIsFinalized() == 1) {
 			result.setStatus("Finalized");
 		} else {
-			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
+			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 0);
 			
 			if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 				result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, 0));
@@ -604,7 +604,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				queueDto.setEorId(eorId);
 				queueDto.setPayDate(payDate);
 				if (queueStatus != null && queueStatus.equals("true")) {
-					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 1);
+				//	gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 1);
 					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.INVOICE.name());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
 					if (!status) {
@@ -627,7 +627,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
 		String autoMode = preInvoiceAuditDto.getIsAutoMode();
 		int isFinalized  = 1;
-		
+	    gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(RUNNING));
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
 		} else {
