@@ -2290,6 +2290,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	        	var jobs = {};
 	        	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+	        	
+	        	if(bankId==null || bankId == ''){
+	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
+	        	}
+	        	
 	        	
 	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
 	            	status='Error';

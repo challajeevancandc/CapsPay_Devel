@@ -6,6 +6,9 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +19,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dto.common.NoteDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
+import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -30,6 +35,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@Autowired
 	PreInvoiceAuditService preInvoiceAuditService; 
+	
+	@Autowired
+	PreInvoiceAuditDao preInvoiceAuditDao;
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET)
 	@ResponseBody
@@ -80,5 +88,13 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	public void setPreInvoiceAuditService(PreInvoiceAuditService preInvoiceAuditService) {
 		this.preInvoiceAuditService = preInvoiceAuditService;
+	}
+	
+	@RequestMapping(value = "/preInvoiceAuditController/getOfficeId", method = RequestMethod.GET, headers = "Accept=application/json")
+	@ResponseBody
+	public Integer getOfficeId(String officeId, HttpServletResponse response, HttpServletRequest request) throws Exception {
+		officeId = escapeHtml(officeId);
+		Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(Integer.parseInt(officeId));
+		return bankId;
 	}
 }

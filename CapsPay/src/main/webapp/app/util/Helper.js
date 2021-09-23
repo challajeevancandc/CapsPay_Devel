@@ -990,7 +990,41 @@ getInvoiceStatus : function(invoiceGroupId) {
 			}
 		});
 		return status;
-	}
+	},
 	
+	getBankId : function(officeId) {
+		var status = '';
+		var paramsObject = {
+				officeId : officeId
+		};
+		Ext.Ajax.request({
+			url : 'preInvoiceAuditController/getOfficeId',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : paramsObject,
+			success : function(response) {
+				try {
+					var json = Ext.util.JSON.decode(response.responseText)
+					status =json;
+					return status;
+				} catch (ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+		return status;
+	},
+
 	
 });
