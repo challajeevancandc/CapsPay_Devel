@@ -354,8 +354,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	onACHDebitApprovedBtnClick : function() {
 		var me = this;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelection()[0].getData();
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var invoiceGroupId = selectedRecord.invoiceGroupId;
-		
+		var isFinalized = 0;
 		if(selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("ERRORED")
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("QUEUE")
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("RUNNING")){
@@ -364,7 +365,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		}
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId,
-			updateUser : Helper.getLoginUserId()
+			updateUser : Helper.getLoginUserId(),
+			eorId      : eorId,
+			isFinalized  : isFinalized
 		};
 		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
 		me.lookupReference('achDebitApprovedBtn').disable();

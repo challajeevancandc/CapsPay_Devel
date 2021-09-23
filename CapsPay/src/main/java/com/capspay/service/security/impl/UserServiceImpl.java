@@ -402,7 +402,6 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			return false;
 		}
 		if(userDto.isAdmin()) {
-			System.out.println("user admin true");
 			return true;
 		} else {
 			userDto.setUserId(userId);

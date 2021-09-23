@@ -122,7 +122,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				&& !request.getRequestURL().toString().contains("/login")
 				&& !request.getRequestURL().toString().contains("/auth")){
 				boolean status = this.getCokie(request);
-				System.out.println("Entered GTN authentication from filter");
 				if(status == false) {
 					response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 					return false;
@@ -229,7 +228,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			shortURL = shortURL.split("?")[0];
 		}
 		if (cookies != null) {
-			System.out.println("Iterating cookies for user validation");
 			for (Cookie cookie : cookies) {
 				
 				if(cookie.getName().equals("user") 

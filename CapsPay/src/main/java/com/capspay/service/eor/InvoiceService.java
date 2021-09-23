@@ -37,4 +37,6 @@ public interface InvoiceService {
 
 	public void updateInvoiceGroup(List<PreInvoiceAuditDto> invoiceGroups)throws Exception;
 
+	public String sendInvoiceToQueue(long invoiceGroupId, Integer eorId, Integer isFinalized) throws Exception;
+
 }

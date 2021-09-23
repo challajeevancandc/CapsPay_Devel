@@ -775,6 +775,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelection()[0].getData();
 		var invoiceGroupId = selectedRecord.invoiceGroupId;
+		var isFinalized = 1;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		if(selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("ERRORED")
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("QUEUE")
 				|| selectedRecord.invoiceGroupStatus.toUpperCase().startsWith("RUNNING")){
@@ -783,7 +785,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		var paramsObject = {
 			invoiceGroupId : invoiceGroupId,
-			updateUser : Helper.getLoginUserId()
+			updateUser : Helper.getLoginUserId(),
+			eorId      : eorId,
+			isFinalized  : isFinalized
 		};
 		
 		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
