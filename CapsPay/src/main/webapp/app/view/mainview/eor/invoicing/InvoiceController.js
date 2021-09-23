@@ -228,6 +228,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnInvSaveAuto').disable();
 				}
 			
+			var status;
+			for (var i = 0; i < selectedRecord.length; i++ ) {
+				status = selectedRecord[0].get('invoiceGroupStatus');
+				if(status != selectedRecord[i].get('invoiceGroupStatus')){
+					me.lookupReference('btnPrintChecks').disable()
+				}else if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT'){
+					me.lookupReference('btnSaveAuto').disable();
+				}	
 			}
 			
 		}
@@ -453,6 +461,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var isRemapFringeAuth = Permission.isUserAuthorized("RemapFringes", null);
 		var holdGL = false;
 		var releaseGL = false;
+		var isAutoMatch;
 		for (var i = 0; i < selectedRecord.getCount(); i++ ) {
 			if (selectedRecord.getAt(i).get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)') {
 				releaseGL = true;
@@ -1122,16 +1131,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('cmbCheckPrinter').focus();
 			return;
 		}
-		if (me.lookupReference('cmbBankName').getValue() == null && !selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')) {
-			Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
-			me.lookupReference('cmbBankName').focus();
-			return;
-		}
+		
 		var reprintChecks = false;
 		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 		var count = selectedRecord.length;
 
 		for (var i = 0; i < selectedRecord.length; i++ ) {
+			
+			if (me.lookupReference('cmbBankName').getValue() == null && !selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')) {
+				Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
+				me.lookupReference('cmbBankName').focus();
+				return;
+			}
 
 			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
 			currentForm.userId = Helper.getLoginUserId();

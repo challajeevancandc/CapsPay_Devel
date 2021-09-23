@@ -872,7 +872,9 @@ public class GtnController  extends ErrorHandlingController {
 		
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
-			if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+			if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) 
+					&& (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")
+							||(date.toString().equals(preInvoiceAuditDto.getCheckPrintDate()) && !preInvoiceAuditDto.getApprovalStatus().equals("3")))
 					&& !((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
 							&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
 				
