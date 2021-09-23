@@ -9,6 +9,8 @@ public class FundsReceiveDto {
 	private long invoiceGroupId;
 	private BigDecimal invoiceAmount;
 	private Integer amtMatched;
+	private Integer eorId;
+	private Integer isFinalized;
 	
 	public String getInvoiceNum() {
 		return invoiceNum;
@@ -40,5 +42,16 @@ public class FundsReceiveDto {
 	public void setAmtMatched(Integer amtMatched) {
 		this.amtMatched = amtMatched;
 	}
-
+	public Integer getEorId() {
+		return eorId;
+	}
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
+	public Integer getIsFinalized() {
+		return isFinalized;
+	}
+	public void setIsFinalized(Integer isFinalized) {
+		this.isFinalized = isFinalized;
+	}
 }

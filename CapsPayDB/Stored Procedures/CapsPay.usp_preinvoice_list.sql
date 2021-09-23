@@ -329,8 +329,7 @@ AS
 					 ig.Invoice_Rpt_Name as invoiceRptName,
 					 ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
 					 ig.batch_entry_rpt_name as batchEntryRptName,
-					 isnull(inv.Credit_Terms, '') as creditTerms,
-					 isnull(ig.Is_Finalized, 0) as isFinalized
+					 isnull(inv.Credit_Terms, '') as creditTerms
           FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0

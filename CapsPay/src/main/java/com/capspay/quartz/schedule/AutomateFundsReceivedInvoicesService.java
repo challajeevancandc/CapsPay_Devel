@@ -115,32 +115,7 @@ public class AutomateFundsReceivedInvoicesService {
 					logger.info("Started Sending email to the respective co ordinator for Matched Invoice List " + format.format(date));
 					for (FundsReceiveDto frd : matchedList) {
 						invoiceService.sendFundRecMail(frd.getInvoiceGroupId());
-						try {
-							List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(1, frd.getInvoiceGroupId(), null, null, null, null, null, null, null, null, 0, 1, null, null);
-							String queueStatus = environment.getProperty("QUEUE_ENABLED");
-							if (queueStatus != null && queueStatus.equals("true") && !StringUtils.isBlank(preInvoiceAuditDtoList.get(0).getApprovalStatus())
-									&& (preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("1") || preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("2")) 
-									&& preInvoiceAuditDtoList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ) {
-								if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 0 ) {
-									gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDtoList), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDtoList.get(0).getInvoiceGroupId()+"");
-								} else if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 1) {
-									PrintJobDto printJobDto = new PrintJobDto();
-									List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
-									printJobDto.setInvoiceGroupId(frd.getInvoiceGroupId());
-									printJobDto.setClientId(preInvoiceAuditDtoList.get(0).getClientId());
-									printJobDto.setEorId(preInvoiceAuditDtoList.get(0).getEorId());
-									printJobDto.setPayDate(preInvoiceAuditDtoList.get(0).getPayDate());
-									printJobDto.setIsAutoMode(preInvoiceAuditDtoList.get(0).getIsAutoMode());
-									printJobDto.setApprovalStatus(preInvoiceAuditDtoList.get(0).getApprovalStatus());
-									printJobDto.setCheckPrintDate(preInvoiceAuditDtoList.get(0).getCheckPrintDate());
-									printJobDto.setBankId(8);
-									printJobLst.add(printJobDto);
-									gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, printJobDto.getInvoiceGroupId()+"");
-								}
-							} 
-						} catch (Exception e) {
-							e.printStackTrace();
-						}
+						invoiceService.sendInvoiceToQueue(frd.getInvoiceGroupId(),frd.getEorId(), frd.getIsFinalized());
 					}
 					logger.info("Completed Sending email to the respective co ordinator for Matched Invoice List " + format.format(date));
 				}

@@ -2736,9 +2736,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameByInvoiceGrpName+ ".pdf");
 		PreInvoiceAuditDto  preInvoiceAuditDto = null;
 		if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
-			System.out.println("File exist with data");
+			logger.info("File exist with data");
 		} else {
-			System.out.println("File not exist *******************" + resultFile);
+			logger.info("File not exist *******************" + resultFile);
 			List<PreInvoiceAuditDto> dataFromDbForReports1 = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId.longValue());
 			if(!dataFromDbForReports1.isEmpty()) {
 				preInvoiceAuditDto = this.generateReports(dataFromDbForReports1.get(0), true);

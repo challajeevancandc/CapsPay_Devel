@@ -254,33 +254,6 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 						message.append(" under Client: ").append(coordinator.getClientName());
 					}
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
-					try {
-						List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(coordinator.getEorId(), invoiceGroupId, null, null, null, null, null, null, null, null, 0, 1, null, null);
-						String queueStatus = environment.getProperty("QUEUE_ENABLED");
-						if (queueStatus != null && queueStatus.equals("true") && !StringUtils.isBlank(preInvoiceAuditDtoList.get(0).getApprovalStatus())
-								&& (preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("1") || preInvoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("2")) 
-								&& preInvoiceAuditDtoList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ) {
-							if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 0 ) {
-								gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDtoList), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDtoList.get(0).getInvoiceGroupId()+"");
-							} else if(preInvoiceAuditDtoList.get(0).getIsFinalized() == 1) {
-								PrintJobDto printJobDto = new PrintJobDto();
-								List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
-								Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(preInvoiceAuditDtoList.get(0).getOfficeId());
-								printJobDto.setInvoiceGroupId(invoiceGroupId);
-								printJobDto.setClientId(preInvoiceAuditDtoList.get(0).getClientId());
-								printJobDto.setEorId(preInvoiceAuditDtoList.get(0).getEorId());
-								printJobDto.setPayDate(preInvoiceAuditDtoList.get(0).getPayDate());
-								printJobDto.setIsAutoMode(preInvoiceAuditDtoList.get(0).getIsAutoMode());
-								printJobDto.setApprovalStatus(preInvoiceAuditDtoList.get(0).getApprovalStatus());
-								printJobDto.setCheckPrintDate(preInvoiceAuditDtoList.get(0).getCheckPrintDate());
-								printJobDto.setBankId(bankId);
-								printJobLst.add(printJobDto);
-								gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, invoiceGroupId+"");
-							}
-						} 
-					} catch (Exception e) {
-						e.printStackTrace();
-					}
 				}
 			}
 			return 1;
@@ -299,5 +272,42 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		invoiceDao.updateInvoiceGroup(invGroupIds, new SimpleDateFormat("yyyy-MM-dd").parse(invoiceGroups.get(0).getCheckPrintDate()),
 				invoiceGroups.get(0).getApprovalStatus(), invoiceGroups.get(0).getUpdateUser(), isAutoMode);
 	
+	}
+	@Override
+	public String sendInvoiceToQueue(long invoiceGroupId, Integer eorId, Integer isFinalized) throws Exception {
+		try {
+			String queueStatus = environment.getProperty("QUEUE_ENABLED");
+			if(isFinalized == 0) {
+				List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, null, null, null, null, null, null, null, null, 0, 1, null, null);
+				if (queueStatus != null && queueStatus.equals("true") && !preInvoiceAuditDtoList.isEmpty() && !StringUtils.isBlank(preInvoiceAuditDtoList.get(0).getApprovalStatus())
+						&& preInvoiceAuditDtoList.get(0).getIsAutoMode().equalsIgnoreCase("Y") 
+						) {
+						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDtoList), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDtoList.get(0).getInvoiceGroupId()+"");
+					}
+			} else {
+				List<PreInvoiceAuditDto> invoiceAuditDtoList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, null, null, null, null, null, null, null, 1, null, null, null, 0, 1, null);
+				if(queueStatus != null && queueStatus.equals("true") && !invoiceAuditDtoList.isEmpty() && !StringUtils.isBlank(invoiceAuditDtoList.get(0).getApprovalStatus())
+						&& (invoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("1") || invoiceAuditDtoList.get(0).getApprovalStatus().equalsIgnoreCase("2")) 
+						&& invoiceAuditDtoList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ) {
+					PrintJobDto printJobDto = new PrintJobDto();
+					List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
+					Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(invoiceAuditDtoList.get(0).getOfficeId());
+					printJobDto.setInvoiceGroupId(invoiceGroupId);
+					printJobDto.setClientId(invoiceAuditDtoList.get(0).getClientId());
+					printJobDto.setEorId(invoiceAuditDtoList.get(0).getEorId());
+					printJobDto.setPayDate(invoiceAuditDtoList.get(0).getPayDate());
+					printJobDto.setIsAutoMode(invoiceAuditDtoList.get(0).getIsAutoMode());
+					printJobDto.setApprovalStatus(invoiceAuditDtoList.get(0).getApprovalStatus());
+					printJobDto.setCheckPrintDate(invoiceAuditDtoList.get(0).getCheckPrintDate());
+					printJobDto.setBankId(bankId);
+					printJobLst.add(printJobDto);
+					gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, printJobDto.getInvoiceGroupId()+"");
+				}
+			}		
+			return "Success";
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
 	}
 }

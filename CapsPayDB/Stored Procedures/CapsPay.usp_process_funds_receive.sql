@@ -15,7 +15,9 @@ BEGIN
 			   ig.Invoice_Group_Id as invoiceGroupId,
 			   paid.Amount as amount, 
 			   ig.invoice_amount invoiceAmount,
-			   case when ig.Invoice_Amount=paid.Amount then 1 else 0 end amtMatched
+			   case when ig.Invoice_Amount=paid.Amount then 1 else 0 end amtMatched,
+			   ig.Eor_Id AS eorId,
+			   ig.Is_Finalized AS isFinalized
 		Into #fundsReceiveInvoices
 		FROM capspay.Pr_Invoice_Payment_Batch iba (NOLOCK)
 			INNER JOIN capspay.Pr_Invoice_Payment paid (NOLOCK) ON iba.Invoice_Payment_Batch_Id = paid.Invoice_Payment_Batch_Id AND paid.is_deleted = 0
@@ -42,7 +44,9 @@ BEGIN
 			   invoiceGroupId,
 			   amount,
 			   invoiceAmount,
-			   amtMatched
+			   amtMatched,
+			   eorId,
+			   isFinalized
 		From #fundsReceiveInvoices;
 	
 		DROP TABLE IF EXISTS #fundsReceiveInvoices;
