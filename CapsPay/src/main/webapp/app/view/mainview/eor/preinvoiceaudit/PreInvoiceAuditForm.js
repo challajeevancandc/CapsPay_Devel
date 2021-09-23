@@ -78,7 +78,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		uncheckedValue : 0,
 		name : 'isAutoMode',
 		reference : 'isAutoMode',
-		handler : 'onIsAutoModeSelect'
+		//handler : 'onIsAutoModeSelect'
    },{
 		xtype : 'button',
 		text : 'Save Auto',
@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		disabled : true,
 		id : 'btnSaveAuto',
 		reference : 'btnSaveAuto',
-		//handler : 'onSaveAutoClick'
+		handler : 'onSaveAutoClick'
    },{
 		xtype : 'displayfield',
 		fieldLabel : 'Approved UserId',

@@ -236,7 +236,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				if(status != selectedRecord[i].get('invoiceGroupStatus')){
 					me.lookupReference('btnPrintChecks').disable()
 				}else if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT'){
-					me.lookupReference('btnSaveAuto').disable();
+					me.lookupReference('btnInvSaveAuto').disable();
 				}	
 			}
 			
