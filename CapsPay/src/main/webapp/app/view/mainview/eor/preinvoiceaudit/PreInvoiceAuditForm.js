@@ -87,7 +87,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditForm', {
 		disabled : true,
 		id : 'btnSaveAuto',
 		reference : 'btnSaveAuto',
-		handler : 'onSaveAutoClick'
+		//handler : 'onSaveAutoClick'
    },{
 		xtype : 'displayfield',
 		fieldLabel : 'Approved UserId',
