@@ -41,6 +41,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -978,4 +979,15 @@ public class GtnController  extends ErrorHandlingController {
         cal.set(Calendar.MILLISECOND, 0);  
         return cal.getTime(); 
     }
+	
+	@RequestMapping(value = "/gtnController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser, @RequestParam Integer eorId, @RequestParam Integer isFinalized) throws Exception {
+		logger.info("GTNController -> achDebitApprove");
+		invoiceService.achDebitApprove(invoiceGroupId, updateUser);
+		logger.info("GTNController -> sendFundRecEmailtoCoordinator");
+		//invoiceService.sendFundRecMail(invoiceGroupId);
+		invoiceService.sendInvoiceToQueue(invoiceGroupId, eorId, isFinalized, updateUser);
+		return "Success";
+	}
 }

@@ -112,7 +112,7 @@ public class AutomateFundsReceivedInvoicesService {
 					logger.info("Started Sending email to the respective co ordinator for Matched Invoice List " + format.format(date));
 					for (FundsReceiveDto frd : matchedList) {
 						invoiceService.sendFundRecMail(frd.getInvoiceGroupId());
-						invoiceService.sendInvoiceToQueue(frd.getInvoiceGroupId(),frd.getEorId(), frd.getIsFinalized());
+						invoiceService.sendInvoiceToQueue(frd.getInvoiceGroupId(),frd.getEorId(), frd.getIsFinalized(), Integer.parseInt(capsPayScheduler));
 					}
 					logger.info("Completed Sending email to the respective co ordinator for Matched Invoice List " + format.format(date));
 				}

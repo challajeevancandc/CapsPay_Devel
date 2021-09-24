@@ -792,7 +792,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			isFinalized  : isFinalized
 		};
 		
-		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
+		me.updateACHDebit('gtnController/achDebitApprove', paramsObject);
 		me.lookupReference('achDebitApprovedBtn').disable();
 		me.lookupReference('achDebitNoteBtn').disable();
 	},
