@@ -235,7 +235,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				status = selectedRecord[0].get('invoiceGroupStatus');
 				if(status != selectedRecord[i].get('invoiceGroupStatus')){
 					me.lookupReference('btnPrintChecks').disable()
-				}else if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT'){
+				}else if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT' 
+						|| selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' 
+						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL'){
 					me.lookupReference('btnInvSaveAuto').disable();
 				}	
 			}
@@ -1326,6 +1328,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							if (result[i].errorMessage == null) {
 								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 									//msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
+									msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								} else {
 									msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								}
@@ -1339,7 +1342,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 							countInvoiceGroupsInSet++;
 						}
 						me.updateInvoiceProcessStatus(invoiceGroups,0);
-						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+						if(Helper.getLoginData() ){ //&& Helper.getLoginData().queueEnabled == false
 							msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;//
 						}
 						if (result.length == 1) {
@@ -1347,7 +1350,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								msg = 'Check Print will processed for Invoice Group #' + result[0].invoiceGroupId + '';
 							}
 						}
-						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+						if(Helper.getLoginData()){//&& Helper.getLoginData().queueEnabled == false
 							Ext.Msg.show({
 								title : 'Printing',
 								msg : msg,
