@@ -62,6 +62,13 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		var count = me.lookupReference('preInvoiceAuditListGrid').getSelection().length;
 		if(count >= 1) {
 			me.enableDisablebuttons(me.lookupReference('preInvoiceAuditListGrid').getSelection()[0]);
+			
+			var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
+			for (var i = 0; i < selectedRecord.length; i++ ) {
+				if(selectedRecord[i].get('isAutoMode') == 'Y'){
+					me.lookupReference('btnFinalize').disable();
+				}
+			}
 		} else {
 			me.enableDisablebuttons(null);
 		}
