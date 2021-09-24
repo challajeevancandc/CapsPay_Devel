@@ -149,8 +149,8 @@ AS
                     AND ( @P_Ig_Status IS NULL
                           OR ( @P_Show_Active = 1
                                AND Ig.Is_sent_to_accounting = 0
-                               AND Iif(Ig.Is_checks_printed = 1, Iif(Ig.Is_on_hold = 1, Ig.[status]
-                               + '-cp(H)', Ig.[status] + '-cp'), iif(ig.Is_Ready_To_Print=1,'READY TO PRINT',Ig.[status])) = @P_Ig_Status
+                               AND Iif(Ig.Is_checks_printed = 1  and ig.Status='Processed', Iif(Ig.Is_on_hold = 1, Ig.[status]
+                               + '-cp(H)', Ig.[status] + '-cp'), iif(ig.Is_Ready_To_Print=1 and ig.Status='Processed','READY TO PRINT',Ig.[status])) = @P_Ig_Status
                              )
                         )
                     AND ( @P_Batch_Type IS NULL

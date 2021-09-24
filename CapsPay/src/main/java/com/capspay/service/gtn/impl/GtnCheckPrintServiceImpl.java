@@ -107,7 +107,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				long invoiceGroupId = job.getInvoiceGroupId();
 					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupDetailsByInvGrp(invoiceGroupId);
 					if(!automatedReports.isEmpty()) {
-						if (StringUtils.isNotBlank(automatedReports.get(0).getStatus()) && (automatedReports.get(0).getStatus().equals(GtnConstants.RUNNING) || automatedReports.get(0).getStatus().equals(GtnConstants.ERRORED))) { 
+						if (StringUtils.isNotBlank(automatedReports.get(0).getStatus()) && (/* automatedReports.get(0).getStatus().equals(GtnConstants.RUNNING)  ||*/ automatedReports.get(0).getStatus().equals(GtnConstants.ERRORED))) { 
 							String errorMessage = "Invoice Group is " + automatedReports.get(0).getStatus() + " and Checks can not be printed at this time.";
 							job.setErrorMessage(errorMessage); logger.error(errorMessage);
 							processedJobs.add(job); 
