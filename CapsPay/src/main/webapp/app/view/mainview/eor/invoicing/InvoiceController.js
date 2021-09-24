@@ -2300,7 +2300,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	        	}
 	        	
 	        	
-	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebitApproved') == 0){
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
 	            	

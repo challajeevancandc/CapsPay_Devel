@@ -788,7 +788,7 @@ onSaveAutoClick : function() {
 	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N';
 	    	    		jobs.officeId = selectedRecord[i].get('officeId'); //me.lookupReference('cmbPreInvoiceOffice').getValue();
 	    	    		jobs.creditTerms = creditTerms;
-	    	    		jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebit');
+	    	    		jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	    	    		invoiceGroupList.push(jobs);
 				}    
 	        }
