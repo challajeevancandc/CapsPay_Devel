@@ -849,7 +849,7 @@ onSaveAutoClick : function() {
 			};
 			var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
 			var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
-			me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+			me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'QUEUE');
 			me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
 
 			// me.sendAjaxRequest('preInvoiceAuditController/rerunInvoiceGroup', paramsObject, preInvoiceStore);

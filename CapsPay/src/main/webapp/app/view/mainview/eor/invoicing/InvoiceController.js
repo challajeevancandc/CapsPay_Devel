@@ -1288,7 +1288,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for (var i = 0; i < selectionRecord.length; i++ ) {
 				var selectionIndex = me.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectionRecord[i]);
 				var invoiceStore = me.getStore('invoiceList').getAt(selectionIndex);
-				invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+				invoiceStore.set('invoiceGroupStatus', 'QUEUE');
 				invoiceStore.commit();
 			}
 			
