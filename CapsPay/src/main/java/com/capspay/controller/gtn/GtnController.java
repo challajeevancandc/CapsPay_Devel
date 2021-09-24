@@ -411,6 +411,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 		}else {
 			for(PrintJobDto printJob : printJobs) {
+				printJob.setTotalNetAmount("0");
 				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(printJob.getInvoiceGroupId());
 			}
 		}
@@ -845,9 +846,12 @@ public class GtnController  extends ErrorHandlingController {
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		boolean isAutoMode = invoiceGroupList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ? true : false;
 		LocalDate date = LocalDate.now();
-		JSONObject jsonVo = new JSONObject();
+		String invGroups = "";
 		
 		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
+			
+			invGroups += invoiceGroupDto.getInvoiceGroupId()+",";
+			
 			if (invoiceGroupDto.getInvoiceGroupId() == null && invoiceGroupDto.getCheckPrintDate() == null && invoiceGroupDto.getApprovalStatus() == null) {
 				throw new Exception("Invoice group or Check Print Date or approval Status is required");
 			}else if(StringUtils.isNotEmpty(invoiceGroupDto.getApprovalStatus())
@@ -862,6 +866,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 		}
 		
+		invoiceGroupList.get(0).setInvoiceGroups(invGroups.replaceAll(",$", ""));
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		Date chkPrintDate = null;
 		if(invoiceGroupList.get(0).getCheckPrintDate() != null && invoiceGroupList.get(0).getCheckPrintDate() != "") {
