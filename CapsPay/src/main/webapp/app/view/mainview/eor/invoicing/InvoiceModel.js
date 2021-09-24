@@ -58,6 +58,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceModel', {
 				"status" : "Processed",
 				"statusName" : "Processed"
 			}, {
+				"status" : "READY TO PRINT",
+				"statusName" : "READY TO PRINT"
+			}, {
 				"status" : "Errored",
 				"statusName" : "Errored"
 			}, {
