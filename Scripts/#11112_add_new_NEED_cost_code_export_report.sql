@@ -8,7 +8,7 @@ UPDATE c
 SET External_Client_ID = 
 CASE 
 	-- WHEN am_customer_num IN ('', '') THEN 'AA' -- ARCANA ACADEMY
-	WHEN am_customer_num IN ('ARTS01', 'ARTS02') THEN 'AS' -- ARTS & SCIENCES
+	-- WHEN am_customer_num IN ('ARTS01', 'ARTS02') THEN 'AS' -- ARTS & SCIENCES
 	-- WHEN am_customer_num IN ('', '') THEN 'AR' -- ASTROW R&C
 	-- WHEN am_customer_num IN ('', '') THEN 'CH' -- CHROMISTA
 	-- WHEN am_customer_num IN ('', '') THEN 'DG' -- DIGITAL GIANT
@@ -16,38 +16,39 @@ CASE
 	WHEN am_customer_num IN ('WDSH01', 'WDSH02') THEN 'FL' -- FARM LEAGUE
 	-- WHEN am_customer_num IN ('', '') THEN 'FS' -- FRAME STORE
 	-- WHEN am_customer_num IN ('', '') THEN 'GU' -- GUNPOWDER
-	WHEN am_customer_num IN ('IMPE02', 'IMPE04', 'IMPE05') THEN 'IW' -- IMPERIAL WOODPECKER
-	WHEN am_customer_num IN ('OVEB01') THEN 'LB' -- LOVEBOAT
+	-- WHEN am_customer_num IN ('IMPE02', 'IMPE04', 'IMPE05') THEN 'IW' -- IMPERIAL WOODPECKER
+	-- WHEN am_customer_num IN ('OVEB01') THEN 'LB' -- LOVEBOAT
 	-- WHEN am_customer_num IN ('', '') THEN 'PR' -- PREYMAKER
-	WHEN am_customer_num IN ('RCKT01', 'RCKT02') THEN 'RF' -- ROCKET FILMS
-	WHEN am_customer_num IN ('SEEK01') THEN 'SE' -- SEEKER
-	WHEN am_customer_num IN ('SIBL01') THEN 'SF' -- SIBLING RIVALY FILMS
+	-- WHEN am_customer_num IN ('RCKT01', 'RCKT02') THEN 'RF' -- ROCKET FILMS
+	-- WHEN am_customer_num IN ('SEEK01') THEN 'SE' -- SEEKER
+	-- WHEN am_customer_num IN ('SIBL01') THEN 'SF' -- SIBLING RIVALY FILMS
 	-- WHEN am_customer_num IN ('', '') THEN 'SS' -- SIBLING RIVALY STUDIOS
-	WHEN am_customer_num IN ('VOYA01') THEN 'VO' -- VOYAGER
+	-- WHEN am_customer_num IN ('VOYA01') THEN 'VO' -- VOYAGER
 	-- WHEN am_customer_num IN ('', '') THEN 'WA' -- WE ARE WALKER
 	-- WHEN am_customer_num IN ('', '') THEN 'CO' -- CARUSO
 	ELSE External_Client_Id
 	END
 FROM capspay.cl_client c
 WHERE is_deleted = 0 and  
-(client_name like 'arts%' -- 37
-or client_name like 'arcana acad%' 
-or client_name like 'astrow r%'
-or client_name like 'chromista%'
-or client_name like 'digital gi%'
-or client_name like 'dummy%' -- 8
+(
+-- client_name like 'arts%' -- 37
+--or client_name like 'arcana acad%' 
+--or client_name like 'astrow r%'
+--or client_name like 'chromista%'
+--or client_name like 'digital gi%'
+client_name like 'dummy%' -- 8
 or client_name like 'farm leag%' -- 79
-or client_name like 'frame stor%' 
-or client_name like 'gunpowder%'
-or client_name like 'imperial wood%' -- 85
-or client_name like 'loveboat%' -- BLANK
-or client_name like 'preymaker%' 
-or client_name like 'rocket fi%' -- 77
-or client_name like 'seeker%' -- 20
-or client_name like 'sibling riv%' -- BLANK
-or client_name like 'voyager%' -- BLANK
-or client_name like 'we are walk%'
-or client_name like 'caruso%'
+--or client_name like 'frame stor%' 
+--or client_name like 'gunpowder%'
+--or client_name like 'imperial wood%' -- 85
+--or client_name like 'loveboat%' -- BLANK
+--or client_name like 'preymaker%' 
+--or client_name like 'rocket fi%' -- 77
+--or client_name like 'seeker%' -- 20
+--or client_name like 'sibling riv%' -- BLANK
+--or client_name like 'voyager%' -- BLANK
+--or client_name like 'we are walk%'
+--or client_name like 'caruso%'
 )
 
 
