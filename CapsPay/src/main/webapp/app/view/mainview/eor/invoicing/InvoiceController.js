@@ -1189,7 +1189,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 				
 				var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebit') == 0){
+				var approvalStatus = selectedRecord[i].get('approvalStatus');
+	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 'Invoice Only' && selectedRecord[i].get('isAchDebit') == 0){
 	            	Helper.showMessage('Alert',selectedRecord[i].get('invoiceGroupId')+' - Invalid approval status for COD credit terms batches');
 	            	return;
 				}
