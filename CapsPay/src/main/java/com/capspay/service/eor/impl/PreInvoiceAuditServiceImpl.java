@@ -332,6 +332,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		String payDate = result.getPayDate();
 		Long invoiceGroupId = result.getInvoiceGroupId();
 		Long batchId = batchInfo.getBatchId();
+		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
 			if (PROCESSED.equalsIgnoreCase(status)) {
@@ -357,7 +358,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 				}
 			}
-			gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
+		
 			if (StringUtils.isBlank(batchInfo.getAdjustmentType()) || !batchInfo.getAdjustmentType().equalsIgnoreCase("CUSTOMER_VOID")) {
 				result.setStatus(runGtn(batchInfo.getClientId(), invoiceGroupId, batchInfo.getEorId(), updateUser, payDate, 0));		//main job
 			} else {
@@ -598,7 +599,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				queueDto.setEorId(eorId);
 				queueDto.setPayDate(payDate);
 				if (queueStatus != null && queueStatus.equals("true")) {
-					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 1);
+			//		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 1);
 					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.INVOICE.name());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
 					if (!status) {
@@ -621,7 +622,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
 		String autoMode = preInvoiceAuditDto.getIsAutoMode();
 		int isFinalized  = 1;
-		
+		gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(RUNNING));
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
 		} else {
