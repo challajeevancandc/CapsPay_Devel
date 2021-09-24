@@ -240,7 +240,12 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT') {					
 					me.lookupReference('cmbBankName').disable();
 					}
-				}	
+					else {
+					me.lookupReference('cmbBankName').enable();
+					}
+				} else {
+					me.lookupReference('cmbBankName').enable();
+					}	
 			}
 			
 		}
