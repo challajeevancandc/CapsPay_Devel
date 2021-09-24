@@ -822,11 +822,14 @@ public class GtnController  extends ErrorHandlingController {
 					printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
 					printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
 					printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
-					printJobDto.setBankId(bankId);
+					if (bankId != null){
+						printJobDto.setBankId(bankId);
+					}					
 					printJobDto.setUserId(preInvoiceAuditDto.getUpdateUser());
 					printJobLst.add(printJobDto);
-					
+					System.out.println("bank id is "+bankId);
 					logger.info("gtnController -> inserting into queue");
+					gtnCalculationService.updateInvoiceGroupStatus(preInvoiceAuditDto.getInvoiceGroupId(), GtnConstants.QUEUE);
 					gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, preInvoiceAuditDto.getInvoiceGroupId()+"");
 					logger.info("gtnController -> after setting msg in the loop");
 				}

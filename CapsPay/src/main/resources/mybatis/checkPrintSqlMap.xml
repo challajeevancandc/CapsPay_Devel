@@ -271,7 +271,7 @@
 			UPDATE CapsPay.Pr_Invoice_Group
 			SET status = #{ig.status}, updated_by = #{ig.updateUser}, 
 				pay_date = CASE WHEN #{ig.isReprintCheck} = 0 AND Is_Prior_Year_W2 = 0 THEN #{ig.payDate} ELSE pay_date END, 
-				bank_id = #{ig.bankId}
+				bank_id = ISNULL(#{ig.bankId},bank_id)
 			WHERE invoice_group_id = #{ig.invoiceGroupId}
 			
 			;WITH pyc

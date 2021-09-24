@@ -237,6 +237,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						|| selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' 
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL'){
 					me.lookupReference('btnInvSaveAuto').disable();
+					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT') {					
+					me.lookupReference('cmbBankName').disable();
+					}
 				}	
 			}
 			

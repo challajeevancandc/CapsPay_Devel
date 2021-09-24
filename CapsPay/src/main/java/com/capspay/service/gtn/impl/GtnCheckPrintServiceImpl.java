@@ -106,23 +106,15 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		for (PrintJobDto job : jobs) {
 			if (job.getPrintType().equals(PrintType.CHECK)) {
 				long invoiceGroupId = job.getInvoiceGroupId();
-				GtnCheckPrintingDto checkPrintingDto = gtnCalculationService.getInvoiceGroupDetailsById(job.getInvoiceGroupId());
-				// check whether invoice group already processing or erroed
-				if (StringUtils.isNotBlank(checkPrintingDto.getStatus()) && (checkPrintingDto.getStatus().equals(GtnConstants.RUNNING) || checkPrintingDto.getStatus().equals(GtnConstants.ERRORED))) {
-					String errorMessage = "Invoice Group is " + checkPrintingDto.getStatus() + " and Checks can not be printed at this time.";
-					job.setErrorMessage(errorMessage);
-					logger.error(errorMessage);
-					processedJobs.add(job);
-					continue;
-				}
-				
-				job.setProjectId(checkPrintingDto.getProjectId());
-				if (lastProjectId != checkPrintingDto.getProjectId()) {
-					lastProjectId = checkPrintingDto.getProjectId();
-					Integer reportGroupId = gtnCalculationService.getReportGroupByProjectId(checkPrintingDto.getProjectId());
-					
-					// check check report is assigned to project or client
-					if (reportGroupId == null) {
+					List<ReportGroupAutomationDetailDto> automatedReports = gtnCalculationService.getReportGroupDetailsByInvGrp(invoiceGroupId);
+					if(!automatedReports.isEmpty()) {
+						if (StringUtils.isNotBlank(automatedReports.get(0).getStatus()) && (/* automatedReports.get(0).getStatus().equals(GtnConstants.RUNNING)  ||*/ automatedReports.get(0).getStatus().equals(GtnConstants.ERRORED))) { 
+							String errorMessage = "Invoice Group is " + automatedReports.get(0).getStatus() + " and Checks can not be printed at this time.";
+							job.setErrorMessage(errorMessage); logger.error(errorMessage);
+							processedJobs.add(job); 
+							continue; 
+						}
+					}else {
 						String errorMessage = "ERROR: Print Checks on Invoice Group " + invoiceGroupId + " has failed.  No Report Group found!";
 						job.setErrorMessage(errorMessage);
 						logger.error(errorMessage);
