@@ -367,7 +367,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			eorId      : eorId,
 			isFinalized  : isFinalized
 		};
-		me.updateACHDebit('invoiceController/achDebitApprove', paramsObject);
+		me.updateACHDebit('gtnController/achDebitApprove', paramsObject);
 		me.lookupReference('achDebitApprovedBtn').disable();
 		me.lookupReference('achDebitNoteBtn').disable();
 	},
@@ -735,14 +735,19 @@ onSaveAutoClick : function() {
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
 	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	
 	        	if(bankId==null || bankId == ''){
 	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
 	        	}
 	        	
-	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 ){
+	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  0 && approvalStatus != 3 ){
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + " - Invalid approval status for COD credit terms batches");
+	            	
+				}  if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  1 && approvalStatus == 3 ){
+	            	status='Error';
+					message.push(selectedRecord[i].get('invoiceGroupId') + " - Funds are received, 'Client Approved' or 'No Approval Required' Approval Status are allowed to save");
 	            	
 				}else {
 					

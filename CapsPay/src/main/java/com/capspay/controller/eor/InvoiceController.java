@@ -120,18 +120,6 @@ public class InvoiceController extends ErrorHandlingController {
 		
 		invoiceService.updateAchDebit(invoiceGroupId, 0);
 	}
-	
-
-	@RequestMapping(value = "/invoiceController/achDebitApprove", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	String achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser, @RequestParam Integer eorId, @RequestParam Integer isFinalized) throws Exception {
-		logger.info("InvoiceController -> achDebitApprove");
-		invoiceService.achDebitApprove(invoiceGroupId, updateUser);
-		logger.info("InvoiceController -> sendFundRecEmailtoCoordinator");
-		invoiceService.sendFundRecMail(invoiceGroupId);
-		invoiceService.sendInvoiceToQueue(invoiceGroupId, eorId, isFinalized);
-		return "Success";
-	}
 
 	@RequestMapping(value = "/invoiceController/remapFringes", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
