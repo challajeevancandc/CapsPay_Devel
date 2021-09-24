@@ -986,7 +986,7 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("GTNController -> achDebitApprove");
 		invoiceService.achDebitApprove(invoiceGroupId, updateUser);
 		logger.info("GTNController -> sendFundRecEmailtoCoordinator");
-		//invoiceService.sendFundRecMail(invoiceGroupId);
+		invoiceService.sendFundRecMail(invoiceGroupId);
 		invoiceService.sendInvoiceToQueue(invoiceGroupId, eorId, isFinalized, updateUser);
 		return "Success";
 	}
