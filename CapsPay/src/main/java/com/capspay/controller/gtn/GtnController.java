@@ -138,7 +138,7 @@ public class GtnController  extends ErrorHandlingController {
 		invoiceGroupDto = encodeClass(PreInvoiceAuditDto.class, invoiceGroupDto);
 		String queueStatus = environment.getProperty("QUEUE_ENABLED");
 		if (queueStatus != null && queueStatus.equals("true")) {
-				invoiceGroupDto.setStatus("QUEUE");
+				invoiceGroupDto.setStatus(RUNNING);
 				submitReportService.updateInvoiceStatusAsRunning(invoiceGroupDto.getInvoiceGroupId(), false, invoiceGroupDto.getUpdateUser(), ProcessTypeEnum.RERUNGTN);
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(invoiceGroupDto),ApplicationConstants.QUEUE_TYPE_RERUNGTN, Priority.HIGH, String.valueOf(invoiceGroupDto.getInvoiceGroupId()));
 			if (!status) {
@@ -925,18 +925,19 @@ public class GtnController  extends ErrorHandlingController {
 		
 		for(PreInvoiceAuditDto preInvoiceAuditDto : invoiceGroupList) {
 			
-			if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) && date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+			if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) 
+					&& (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+							|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")) )
 					&& !((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CHK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
 							&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
-				
 					logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 					invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 					submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 					invGroupIds.clear();
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 					logger.info("gtnController -> after setting msg in the loop");
-				/*
-				 * if (!status) {
+				
+				 /* if (!status) {
 				 * preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(),
 				 * preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(),
 				 * preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(),
