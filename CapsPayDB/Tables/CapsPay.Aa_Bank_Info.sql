@@ -3,12 +3,12 @@ GO
 
 SET QUOTED_IDENTIFIER ON
 GO
-
+ 
 CREATE TABLE [CapsPay].[Aa_Bank_Info](
 	[Bank_Info_Id] [int] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[Bank_No] [varchar](10) NULL,
 	[Bank_Name] [varchar](50) NULL,
-	[Bank_Route] [varchar](9) NULL,
+	[Bank_Route] [varchar](9) NOT NULL,
 	[ACH_Route] [varchar](9) NULL,
 	[Branch_No] [varchar](10) NULL,
 	[Addr_Line_1] [varchar](50) NULL,
@@ -32,7 +32,7 @@ CREATE TABLE [CapsPay].[Aa_Bank_Info](
 	[Update_Count] [int] NULL,
  CONSTRAINT [PK_Aa_Bank_Info] PRIMARY KEY CLUSTERED 
 (
-	[Bank_Info_Id] ASC
+	[Bank_Route] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 
