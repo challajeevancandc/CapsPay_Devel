@@ -822,7 +822,10 @@ public class GtnController  extends ErrorHandlingController {
 					printJobDto.setIsAutoMode(preInvoiceAuditDto.getIsAutoMode());
 					printJobDto.setApprovalStatus(preInvoiceAuditDto.getApprovalStatus());
 					printJobDto.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
-					if (bankId != null){
+					if(bankId == null) {
+						throw new Exception(printJobDto.getInvoiceGroupId()+" - Bank is not mapped to selected reacord's office location");
+					}
+					else {
 						printJobDto.setBankId(bankId);
 					}					
 					printJobDto.setUserId(preInvoiceAuditDto.getUpdateUser());

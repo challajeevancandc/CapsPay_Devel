@@ -2340,7 +2340,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     	    		jobs.approvalStatus = approvalStatus,
     	    		jobs.invoiceGroups = invoiceGroups,
     	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
-    	    		jobs.officeId = me.lookupReference('cmbInvoiceOffice').getValue(),
+    	    		jobs.officeId = selectedRecord[i].get('officeId');
     	    		jobs.status = selectedRecord[i].get('invoiceGroupStatus'),
     	    		invoiceGroupList.push(jobs);
 			}    
