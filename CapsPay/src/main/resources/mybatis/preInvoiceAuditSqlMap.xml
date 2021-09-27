@@ -208,7 +208,7 @@
 				  AND (ig.is_ready_to_print=0 OR ig.is_ready_to_print IS NULL)
 				  AND (ig.Approval_Status=1 OR ig.Approval_Status=2)
 				  AND ig.Is_Auto_Mode=1 
-				  AND ig.check_Print_Date = convert(date,dateadd(day,1,sysdatetime()))
+				  AND ig.check_Print_Date = convert(date,sysdatetime())
 	</select>
 		
 </mapper>
