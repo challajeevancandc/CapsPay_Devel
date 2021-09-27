@@ -201,7 +201,7 @@
 			SELECT ig.invoice_group_id as invoiceGroupId, ig.eor_id as eorId, ig.client_id as clientId, 
 					ig.project_id as projectId, ig.is_finalized as isFinalized, ig.pay_date as payDate, 
 					IIF(ISNULL(ig.Is_Auto_Mode,0)=1,'Y','N') as isAutoMode, ig.approval_status as approvalStatus, 
-					ig.check_Print_Date as checkPrintDate, ofc.bank_id as bankId
+					ig.check_Print_Date as checkPrintDate, ofc.bank_id as bankId, ig.office_id as officeId
 			FROM capspay.pr_invoice_group ig with (NOLOCK)
 			INNER JOIN capspay.ax_office ofc with (NOLOCK) on ig.office_id = ofc.office_id and ofc.is_deleted=0
 			WHERE ig.Status='PROCESSED' 
