@@ -11,6 +11,8 @@ public class ClientCoordinatorEmailDto implements Serializable {
 	private String projName;
 	private Integer clientCount;
 	private Integer projCount;
+	private Integer batchId;
+	private double invoiceTotalAmount;
 	
 	public String getClientCoOrdinaterEmail() {
 		return clientCoOrdinaterEmail;
@@ -42,4 +44,17 @@ public class ClientCoordinatorEmailDto implements Serializable {
 	public void setProjCount(Integer projCount) {
 		this.projCount = projCount;
 	}
+	public Integer getBatchId() {
+		return batchId;
+	}
+	public void setBatchId(Integer batchId) {
+		this.batchId = batchId;
+	}
+	public double getInvoiceTotalAmount() {
+		return invoiceTotalAmount;
+	}
+	public void setInvoiceTotalAmount(double invoiceTotalAmount) {
+		this.invoiceTotalAmount = invoiceTotalAmount;
+	}
+	
 }
