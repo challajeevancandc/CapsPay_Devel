@@ -23,6 +23,9 @@ public class ScheduleErrorLog implements Serializable {
 	// Auto Funds Receive
 	public static final String AUTO_FUNDS_REC_INV_SCHEDULE_JOB = "Auto_Funds_Receive";
 	
+	// Auto Checks Print
+		public static final String AUTO_CHECKS_PRINT_SCHEDULE_JOB = "Auto_Checks_Print";
+	
 	/**
 	 * 
 	 */
