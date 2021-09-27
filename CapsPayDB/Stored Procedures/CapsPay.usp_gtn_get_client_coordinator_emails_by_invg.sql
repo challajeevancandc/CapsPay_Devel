@@ -62,7 +62,20 @@ AS
 			              ORDER  BY Concat(', ', cl.Client_Name)
 			              FOR XML PATH('')), 1, 1, '') AS clientName,
 			              COUNT(DISTINCT cl.Client_Name) clientCount,
-						  COUNT(DISTINCT proj.Proj_Name) projCount
+						  COUNT(DISTINCT proj.Proj_Name) projCount,
+			       Stuff((SELECT DISTINCT Concat(', ', pb.batch_id)
+			              FROM   CapsPay.Pr_Invoice_Group ig
+			                     INNER JOIN CapsPay.Pr_Invoice inv
+			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
+			                                AND inv.Is_Deleted = 0
+			                     INNER JOIN CapsPay.Pa_Batch pb
+			                             ON pb.Invoice_Id = inv.Invoice_Id
+			                                AND pb.Is_Deleted = 0
+			              WHERE  ig.Invoice_Group_Id = @P_Invoice_Group_Id
+			                     AND ig.Is_Deleted = 0
+			              ORDER  BY Concat(', ', pb.Batch_Id)
+			              FOR XML PATH('')), 1, 1, '') AS batchId,
+						  sum(ig.Invoice_Amount) as invoiceTotalAmount
 							FROM   CapsPay.Pr_Invoice_Group ig
 			                     INNER JOIN CapsPay.Pr_Invoice inv
 			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
