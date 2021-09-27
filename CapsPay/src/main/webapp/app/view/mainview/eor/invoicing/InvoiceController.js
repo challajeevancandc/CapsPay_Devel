@@ -1881,7 +1881,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'batchType' : currentForm.batchType ? currentForm.batchType : null,
 					'status' : currentForm.status ? currentForm.status : null,
 					'showActive' : currentForm.showActive,
-					'showAutoMode' : currentForm.showAutoMode,
+					'showAutoMode' : currentForm.showAutoMode ? 1 : 0,
 					'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
 					'searchStartDate' : currentForm.fromPayDate,
 					'searchEndDate' : currentForm.toPayDate
@@ -2181,7 +2181,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				projectId : null,
 				batchType : null,
 				showActive : 1,
-				showAutoMode : showAutoMode,
+				showAutoMode : showAutoMode? 1 : 0,
 				loginUserId : null,
 				searchStartDate : null,
 				searchEndDate : null,
