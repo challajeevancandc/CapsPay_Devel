@@ -70,7 +70,7 @@ public class AutomateChecksPrintService {
 				}
 			}
 
-			if(isCheckIntervalEnabled == 1) {
+			//if(isCheckIntervalEnabled == 1) {
 				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList();
 				List<Long> finalizeGrpIds = new ArrayList<Long>();
 				List<Long> chkPrintGrpIds = new ArrayList<Long>();
@@ -85,6 +85,7 @@ public class AutomateChecksPrintService {
 						.collect(Collectors.toList()); 
 
 				for(PreInvoiceAuditDto obj : autoChecksLsit) {
+					obj.setUpdateUser(updateUser);
 					if(obj.getIsFinalized()==0) {
 						finalizeGrpIds.add(obj.getInvoiceGroupId());
 					}else {
@@ -149,7 +150,7 @@ public class AutomateChecksPrintService {
 						}
 					}
 				}
-			}
+			//}
 		} catch (Exception e) {
 			if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 				ScheduleErrorLog autoChecksPrintErrorLog = new ScheduleErrorLog();
