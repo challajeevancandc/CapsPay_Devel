@@ -583,7 +583,7 @@ public class GtnController  extends ErrorHandlingController {
 				return result;
 			} else {
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null,
-						invoiceGroupId.longValue(), null, null, null, null, null, null, null, 0, null, null, null, 0,
+						invoiceGroupId.longValue(), null, null, null, null, null, null, null, 0, 0, null, null, null, 0,
 						400, 1);
 				if (preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null, null);
@@ -710,11 +710,11 @@ public class GtnController  extends ErrorHandlingController {
 		
 			if(type.equalsIgnoreCase(UploadTypeEnum.INVOICE.name())) {
 				 preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), 
-						null, null,null, null, null, null, null, 1, null, null, null, 0, 400, 1);
+						null, null,null, null, null, null, null, 1, 0, null, null, null, 0, 400, 1);
 			
 			} else {
 				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
-						null, null, null, null, null, null, null, null, 0, 200, "", "");
+						null, null, null,0, null, null, null, null, null, 0, 200, "", "");
 			}	 
 			if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 				preInvoiceAuditDtos.get(0).setType(UploadTypeEnum.valueOf(type));
