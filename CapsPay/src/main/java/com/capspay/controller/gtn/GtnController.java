@@ -411,7 +411,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 		}else {
 			for(PrintJobDto printJob : printJobs) {
-				printJob.setTotalNetAmount("0");
+				gtnCalculationService.updateInvoiceProcesStatus(printJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 				gtnCalculationService.updatetFlagsForSkipAutoChecksPrint(printJob.getInvoiceGroupId());
 			}
 		}

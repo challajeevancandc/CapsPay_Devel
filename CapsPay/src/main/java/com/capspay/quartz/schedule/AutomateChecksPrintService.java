@@ -69,6 +69,7 @@ public class AutomateChecksPrintService {
 					logger.info("Auto Checks Print Job Schedule is not enabled for the Interval : " + interval);
 				}
 			}
+
 			if(isCheckIntervalEnabled == 1) {
 				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList();
 				List<Long> finalizeGrpIds = new ArrayList<Long>();

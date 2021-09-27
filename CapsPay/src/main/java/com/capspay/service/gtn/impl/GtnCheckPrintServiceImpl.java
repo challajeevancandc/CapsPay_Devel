@@ -529,18 +529,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		}
 		
 		try {
-			int count = 0;
-			int copies = 0;
-			String msg= "";
-			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
-				gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+			if (StringUtils.isBlank(job.getErrorMessage())) {
 				
-				msg += "Check Print has been submitted for " + job.getCountOfChecks() 
-				+ " Check(s): " + job.getFirstCheckNumber() + " through "
-				+ job.getLastCheckNumber() + " for Invoice Group #" 
-				+ job.getInvoiceGroupId() + " \n";
-				count = job.getCountOfChecks();
-				copies = job.getCopies();
+				gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
 			}			
 		} catch (Exception e) {
 			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
