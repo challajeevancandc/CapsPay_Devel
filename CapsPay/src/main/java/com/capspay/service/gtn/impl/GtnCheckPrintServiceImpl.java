@@ -697,6 +697,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				invoiceData.setIsCheckReissue(job.getCheckReissue());
 				invoiceData.setUserId(job.getUserId() + EMPTY_STRING);
 				invoiceData.setEorId((int) job.getEorId());
+				invoiceData.setIsSubmitReport(0);
 				try {
 					submitReportService.updateBatchInvoiceOffice(invoiceData.getInvoiceGroupId());
 					submitReportService.generateReports(invoiceData, true);
