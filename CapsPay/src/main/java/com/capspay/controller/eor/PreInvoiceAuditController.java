@@ -41,13 +41,13 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/preInvoiceAuditController/getPreInvoiceAuditList", method = RequestMethod.GET)
 	@ResponseBody
-	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchType, String status) throws Exception {
+	public ResponseList<List<PreInvoiceAuditDto>>  getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize, String batchType, String status) throws Exception {
 		logger.info("PreInvoiceAuditController -> getPreInvoiceAuditList");
 		status = escapeHtml(status);
 		batchType = escapeHtml(batchType);
 		searchEndDate = escapeHtml(searchEndDate);
 		searchStartDate = escapeHtml(searchStartDate);
-		List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchType, status);
+		List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, showAutoMode, clientId, projectId, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, batchType, status);
 		int totalRecords = 0;
 		if (preInvoiceAuditDtoList != null && !preInvoiceAuditDtoList.isEmpty()) {
 				totalRecords = preInvoiceAuditDtoList.get(0).getTotalCount(); 			

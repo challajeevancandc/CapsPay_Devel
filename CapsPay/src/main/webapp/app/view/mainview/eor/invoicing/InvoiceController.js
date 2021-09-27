@@ -1873,6 +1873,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						'batchType' : null,
 						'status' : null,
 						'showActive' : 1,
+						'showAutoMode' : 0,
 						'loginUserId' : null,
 						'searchStartDate' : null,
 						'searchEndDate' : null
@@ -1889,6 +1890,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					'batchType' : currentForm.batchType ? currentForm.batchType : null,
 					'status' : currentForm.status ? currentForm.status : null,
 					'showActive' : currentForm.showActive,
+					'showAutoMode' : currentForm.showAutoMode,
 					'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,
 					'searchStartDate' : currentForm.fromPayDate,
 					'searchEndDate' : currentForm.toPayDate
@@ -2155,6 +2157,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
+		var showAutoMode = me.lookupReference('cbAutoMode');
 		var paramsObject = {
 				eorId : eorId,
 				invoiceGroupId : invoiceGroupId,
@@ -2165,6 +2168,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				projectId : null,
 				batchType : null,
 				showActive : 1,
+				showAutoMode : showAutoMode,
 				loginUserId : null,
 				searchStartDate : null,
 				searchEndDate : null,

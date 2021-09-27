@@ -17,7 +17,8 @@ CREATE PROCEDURE [CapsPay].[usp_preinvoice_list] (@P_Eor_Id           TINYINT,
                                                   @P_Pay_Date_From    DATE,
                                                   @P_Pay_Date_To      DATE,
                                                   @P_Pageoffset       INT,
-                                                  @P_Pagelimit        INT)
+                                                  @P_Pagelimit        INT,
+												  @P_show_Auto_Mode   BIT)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -69,6 +70,7 @@ AS
                                              AND Cl.is_deleted = 0
           WHERE      Ig.is_deleted = 0
                      AND Cl.eor_id = @P_Eor_Id
+					 AND ( ISNULL(@P_show_Auto_Mode, 0) = 0 OR Ig.Is_Auto_Mode = @P_show_Auto_Mode)
                      AND Ig.is_finalized = 0
                      AND Pb.batch_status IN ('Invoiced', 'Pre-Invoiced')
                      AND (@P_Batch_Id IS NULL

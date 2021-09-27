@@ -253,13 +253,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 				columnWidth : .15,
 				maxWidth : 150,
 				defaults : {
-					labelWidth : 55,
 					labelSeparator : ''
 				},
 				items : [{
 					xtype : 'numberfield',
 					fieldLabel : 'Inv Grp #',
 					reference : 'invoiceGroup',
+					labelWidth : 55,
 					minValue : 0, // prevents
 					// negative
 					// numbers
@@ -273,6 +273,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'Show Auto',
+					inputValue : 1,
+					labelWidth : 65,
+					uncheckedValue : 0,
+					checked : false,
+					reference : 'cbAutoMode',
+					name : 'showAutoMode'
 				}]
 			}, {
 				columnWidth : .18,
