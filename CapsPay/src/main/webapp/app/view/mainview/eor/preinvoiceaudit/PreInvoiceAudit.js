@@ -202,7 +202,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				columnWidth : .15,
 				maxWidth : 150,
 				defaults : {
-					labelWidth : 55,
 					labelSeparator : ''
 				},
 				items : [{
@@ -210,6 +209,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 					fieldLabel : 'Inv Grp #',
 					reference : 'invoiceGroup',
 					minValue : 0,
+					labelWidth : 55,
 					hideTrigger : true,
 					keyNavEnabled : false,
 					mouseWheelEnabled : false,
@@ -218,6 +218,15 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 					listeners : {
 						specialkey : 'onEnterClick'
 					}
+				},{
+					xtype : 'checkbox',
+					fieldLabel : 'Show Auto',
+					inputValue : 1,
+					labelWidth : 65,
+					uncheckedValue : 0,
+					checked : false,
+					reference : 'cbAutoMode',
+					name : 'showAutoMode'
 				}]
 			}, {
 				columnWidth : .18,

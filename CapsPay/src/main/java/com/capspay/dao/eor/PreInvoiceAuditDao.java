@@ -13,7 +13,7 @@ import com.capspay.model.gtn.InvoiceGroup;
 public interface PreInvoiceAuditDao {
 
 	List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber,
-			Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId,
+			Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId,
 			String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType,
 			String status);
 

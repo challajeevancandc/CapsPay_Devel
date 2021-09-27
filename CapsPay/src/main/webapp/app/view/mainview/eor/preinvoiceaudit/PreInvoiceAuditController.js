@@ -1487,6 +1487,7 @@ onSaveAutoClick : function() {
 					'invoiceNumber' : currentForm.invoiceNumber > 0 ? currentForm.invoiceNumber : null,
 					'batchId' : currentForm.batchId > 0 ? currentForm.batchId : null,
 					'officeId' : currentForm.officeId == 0 ? null : currentForm.officeId,
+					'showAutoMode' : currentForm.showAutoMode,
 					'clientId' : currentForm.isFromAllClients ? null : clienHeaderId,
 					'projectId' : currentForm.isFromAllProjects ? null : projectHeaderId,
 					'loginUserId' : currentForm.isFromAllUsers == null || currentForm.isFromAllUsers == 0 ? Helper.getLoginUserId() : null,

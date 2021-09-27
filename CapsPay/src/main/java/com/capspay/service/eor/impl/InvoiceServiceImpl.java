@@ -69,10 +69,10 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	
 	
 	@Override
-	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
+	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId,Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer showAutoMode, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) throws Exception {
 		logger.info("InvoiceServiceImpl -> getInvoiceList");
 		try {
-			List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, isFMSRequest);
+			List<PreInvoiceAuditDto> invoiceList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, showAutoMode, loginUserId, searchStartDate, searchEndDate, pageOffset, pageLimit, isFMSRequest);
 			return invoiceList;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -280,7 +280,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
 			List<Long> invGroupIds = new ArrayList<Long>();
 			if(isFinalized == 0) {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, null, null, null, null, null, null, null, null, 0, 1, null, null);
+				List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, null, null, null, 0, null, null, null, null, null, 0, 1, null, null);
 				for(PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtoList) {
 				if (queueStatus != null && queueStatus.equals("true") && !preInvoiceAuditDtoList.isEmpty() && !StringUtils.isBlank(preInvoiceAuditDto.getApprovalStatus())
 						&& preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") ) {
@@ -293,7 +293,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 					}
 				}
 			} else {
-				List<PreInvoiceAuditDto> invoiceAuditDtoList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, null, null, null, null, null, null, null, 1, null, null, null, 0, 1, null);
+				List<PreInvoiceAuditDto> invoiceAuditDtoList = invoiceDao.getInvoiceList(eorId, invoiceGroupId, null, null, null, null, null, null, null, 1, 0, null, null, null, 0, 1, null);
 				for(PreInvoiceAuditDto invoiceAuditDto : invoiceAuditDtoList) {
 				if(queueStatus != null && queueStatus.equals("true") && !invoiceAuditDtoList.isEmpty() && !StringUtils.isBlank(invoiceAuditDto.getApprovalStatus())
 						&& (invoiceAuditDto.getApprovalStatus().equalsIgnoreCase("1") || invoiceAuditDto.getApprovalStatus().equalsIgnoreCase("2")) 

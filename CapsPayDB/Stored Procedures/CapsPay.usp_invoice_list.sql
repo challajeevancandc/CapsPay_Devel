@@ -21,7 +21,8 @@ CREATE PROCEDURE [CapsPay].[usp_invoice_list] (@P_Eor_Id           TINYINT,
                                               @P_Pay_Date_To      DATE,
                                               @P_Pageoffset       INT,
                                               @P_Pagelimit        INT,
-											  @Is_Fms_Request BIT)
+											  @Is_Fms_Request BIT,
+											  @P_show_Auto_Mode	  BIT)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -120,6 +121,7 @@ AS
                                                        AND Cl.Is_deleted = 0
             WHERE   Ig.Is_deleted = 0
                     AND Cl.Eor_id = @P_Eor_Id
+					AND ( ISNULL(@P_show_Auto_Mode, 0) = 0 OR Ig.Is_Auto_Mode = @P_show_Auto_Mode)
                     AND Ig.Is_finalized = 1
                     AND ( @P_Batch_Id IS NULL
                           OR Pb.Batch_id = @P_Batch_Id
@@ -530,7 +532,7 @@ AS
                     LEFT OUTER JOIN #tmp_ig_batch_type batch_type ON Batch_type.Invoice_group_id = Tig.Invoice_group_id
 				    LEFT OUTER JOIN #tmp_ach_ig_notes igachnotes ON Igachnotes.Invoice_group_id = Ig.Invoice_group_id
 				    LEFT OUTER JOIN #tmp_CheckDate checkDate ON checkDate.Invoice_group_id = ig.Invoice_group_id
-		  WHERE   Ig.Is_deleted = 0
+		  WHERE   Ig.Is_deleted = 0 
             ORDER BY FORMAT(Ig.Pay_date, 'yyyy-MM-dd') DESC,
                     Batchlist DESC;
 

@@ -68,13 +68,13 @@ public class InvoiceController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
-	public ResponseList<List<PreInvoiceAuditDto>> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize) throws Exception {
+	public ResponseList<List<PreInvoiceAuditDto>> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer showAutoMode, Integer loginUserId, String searchStartDate, String searchEndDate, Integer startIndex, Integer pageSize) throws Exception {
 		logger.info("InvoiceController -> getInvoiceList - START");
 		batchType = escapeHtml(batchType);
 		status = escapeHtml(status);
 		searchStartDate = escapeHtml(searchStartDate);
 		searchEndDate = escapeHtml(searchEndDate);
-		List<PreInvoiceAuditDto> invoiceList = invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, 0);
+		List<PreInvoiceAuditDto> invoiceList = invoiceService.getInvoiceList(eorId, invoiceGroupId, invoiceNumber, batchId, officeId, clientId, projectId, batchType, status, showActive, showAutoMode, loginUserId, searchStartDate, searchEndDate, startIndex, pageSize, 0);
 		int totalRecords = 0;
 		if (invoiceList != null && !invoiceList.isEmpty()) {
 			totalRecords = invoiceList.get(0).getTotalCount();
@@ -182,7 +182,7 @@ public class InvoiceController extends ErrorHandlingController {
 			if(fileRefId == null) {
 				List<PreInvoiceAuditDto> preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), 
 						null, null,null, null, null, null,
-						null, null, null, null, null, 0, 400, 1);
+						null, 0, 0, null, null, null, 0, 400, 1);
 				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 					invoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null, null);
 				}

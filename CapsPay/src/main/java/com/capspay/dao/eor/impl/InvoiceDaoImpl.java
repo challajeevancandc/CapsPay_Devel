@@ -39,7 +39,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	private static final Logger logger = LoggerFactory.getLogger(InvoiceDaoImpl.class);
 
 	@Override
-	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) {
+	public List<PreInvoiceAuditDto> getInvoiceList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, String batchType, String status, Integer showActive, Integer showAutoMode, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, Integer isFMSRequest) {
 		logger.info("InvoiceDaoImpl -> getInvoiceList");
 
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -62,6 +62,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 			parameters.put("status", status);
 		}
 		parameters.put("showActive", showActive);
+		parameters.put("showAutoMode", showAutoMode);
 		parameters.put("loginUserId", loginUserId);
 		if (searchStartDate == null || searchStartDate.length() <= 0 || searchStartDate.equals(ApplicationConstants.EMPTY_STRING)) {
 			parameters.put("searchStartDate", null);

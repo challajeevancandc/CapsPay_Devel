@@ -39,7 +39,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	private SqlSessionTemplate sessionTemplate;
 	
 	@Override
-	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
+	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) {
 		
 		logger.info("PreInvoiceAuditDaoImpl -> getPreInvoiceAuditList");
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -48,6 +48,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		parameters.put("invoiceNumber", invoiceNumber);
 		parameters.put("batchId", batchId);
 		parameters.put("officeId", officeId);
+		parameters.put("showAutoMode", showAutoMode);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
 		parameters.put("batchType", (batchType == null || batchType.equals(EMPTY_STRING) ? null : batchType));
