@@ -696,7 +696,7 @@ onSaveAutoClick : function() {
         		return;
         	}
 
-        	if (checkPrintDate != null && checkPrintDate != today  && checkPrintDate > lastDayOfMonth){
+        	if (checkPrintDate != null && (checkPrintDate < today  || checkPrintDate > lastDayOfMonth)){
         		Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
         		return;
         	}
