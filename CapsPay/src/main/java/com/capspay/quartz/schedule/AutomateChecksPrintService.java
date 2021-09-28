@@ -7,6 +7,7 @@ import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -70,7 +71,7 @@ public class AutomateChecksPrintService {
 				}
 			}
 
-			//if(isCheckIntervalEnabled == 1) {
+			if(isCheckIntervalEnabled == 1) {
 				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList();
 				List<Long> finalizeGrpIds = new ArrayList<Long>();
 				List<Long> chkPrintGrpIds = new ArrayList<Long>();
@@ -102,11 +103,19 @@ public class AutomateChecksPrintService {
 						submitReportService.updateInvoiceStatusAsRunning(finalizeGrpIds, false, updateUser, ProcessTypeEnum.INVOICE);
 
 						for(PreInvoiceAuditDto preInvoiceAuditDto : finalizeList) {
-							boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
-							if (!status) {
-								preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), 
-										updateUser, preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
+							
+							if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) 
+									&& !((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
+											&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
+								
+								boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
+								if (!status) {
+									preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), 
+											updateUser, preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
+								}	
 							}
+							
+							
 						}
 
 					} else {
@@ -150,7 +159,7 @@ public class AutomateChecksPrintService {
 						}
 					}
 				}
-			//}
+			}
 		} catch (Exception e) {
 			if (e.getMessage() != null && !e.getMessage().isEmpty()) {
 				ScheduleErrorLog autoChecksPrintErrorLog = new ScheduleErrorLog();

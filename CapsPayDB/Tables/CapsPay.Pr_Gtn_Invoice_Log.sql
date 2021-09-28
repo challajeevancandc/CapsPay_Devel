@@ -5,6 +5,8 @@ CREATE TABLE [CapsPay].[Pr_Gtn_Invoice_Log]
 [Process_Type] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Process_Start_Time] [datetime] NULL,
 [Updated_By] [int] NULL
+[is_Auto_Mode][BIT] NULL
+[Approval_Status][tinyint] NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Gtn_Invoice_Log] ADD CONSTRAINT [PK__Pr_Gtn_I__9C99DA204A2574E2] PRIMARY KEY CLUSTERED  ([Gtn_Invoice_Log_Id]) ON [PRIMARY]
