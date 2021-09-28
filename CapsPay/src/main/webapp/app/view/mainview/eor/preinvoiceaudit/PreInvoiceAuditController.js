@@ -653,15 +653,21 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	reloadGrid : function(grid, form) {
 		grid.getStore().load();
 	},
-onIsAutoModeSelect : function(){
+
+onSelectAutoMode : function() {
 	var me = this;
 	var isAutoMode = me.lookupReference('isAutoMode').getValue();
 	if (isAutoMode == 1){
-		me.lookupReference('btnSaveAuto').enable();
-	}else{
-		me.lookupReference('btnSaveAuto').disable();
-	}	
+		me.lookupReference('checkPrintDate').enable();
+		me.lookupReference('cmbApprovalStatus').enable();
+	} else{
+		me.lookupReference('checkPrintDate').reset();
+		me.lookupReference('cmbApprovalStatus').reset();
+		me.lookupReference('checkPrintDate').disable();
+		me.lookupReference('cmbApprovalStatus').disable();
+	}
 },
+
 onSaveAutoClick : function() {
         var me = this;
         var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
@@ -680,60 +686,49 @@ onSaveAutoClick : function() {
         var invoiceGroupList = [];
         var status;
         var message=[];
-        
-        /*if(isAutoMode == 1){
-	
-        }else{
-        	Ext.Msg.alert('Alert',  "Please select Auto Mode")
-        }*/
-        
-        if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
-        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
-            Ext.Msg.alert('Error', "Please Enter Check Print Date");
-            return;
- 			}
-        	if (approvalStatus == null || approvalStatus == ""){
-            Ext.Msg.alert('Error', "Please Enter Approval Status");
-            return;
-			}
-        }
-
-       if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==true){
-			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
-			return;
-		}
-
-       if (isAutoMode == 0 || isAutoMode == null){
-        	Ext.Msg.show({
-        		title : "Switching to Manual",
-        		msg : "Are you sure, you want to switch this invoice group in Manual Mode?",
-        		buttons : Ext.Msg.YESNO,
-        		icon : Ext.Msg.QUESTION,
-        		fn : function(btn){
-        			if (btn == 'no'){
-        				Return;
-        			}
+        var today = new Date();
+        var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
+        if (isAutoMode != null && isAutoMode == true){
+        	if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
+        		if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
+        			Ext.Msg.alert('Error', "Please Enter Check Print Date");
+        			return;
         		}
-        	});
-        	me.lookupReference('isAutoMode').disabled;
+        		if (approvalStatus == null || approvalStatus == ""){
+        			Ext.Msg.alert('Error', "Please Enter Approval Status");
+        			return;
+        		}
+        	}
+
+        	if (checkPrintDate != null && checkPrintDate == today  && Helper.checkTimeBefore5pm(checkPrintDate)==true){
+        		Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
+        		return;
+        	}
+
+        	if (checkPrintDate != null && checkPrintDate != today  && checkPrintDate > lastDayOfMonth){
+        		Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
+        		return;
+        	}
         }
-		if (approvalStatus !=null){
-			if(approvalStatus == 1){
-				approvalStatusDesc = 'Client Approved';
-				}
-			else if (approvalStatus == 2){
-				approvalStatusDesc = 'No Approval Required';
-			}
-			else if (approvalStatus == 3){
-				approvalStatusDesc = 'Invoice Only';
-			}
-			else{
-				approvalStatusDesc = ""
-			}
-		}
-		if (checkPrintDate !=null){
-			checkPrintDateF = Ext.Date.format(checkPrintDate, 'Y-m-d');			
-		}
+
+        	if (approvalStatus !=null){
+        		if(approvalStatus == 1){
+        			approvalStatusDesc = 'Client Approved';
+        		}
+        		else if (approvalStatus == 2){
+        			approvalStatusDesc = 'No Approval Required';
+        		}
+        		else if (approvalStatus == 3){
+        			approvalStatusDesc = 'Invoice Only';
+        		}
+        		else{
+        			approvalStatusDesc = ""
+        		}
+        	}
+        	if (checkPrintDate !=null){
+        		checkPrintDateF = Ext.Date.format(checkPrintDate, 'Y-m-d');			
+        	}
+        
 		if (isAutoMode !=null){
 			isAutoModeFlag = isAutoMode == 1 ? 'Y' : 'N';
 		}
@@ -745,15 +740,15 @@ onSaveAutoClick : function() {
 	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	
-	        	if(bankId==null || bankId == ''){
+	        	if(isAutoModeFlag =='Y' && ( bankId==null || bankId == '') ){
 	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
 	        	}
 	        	
-	            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  0 && approvalStatus != 3 ){
+	            if(isAutoModeFlag =='Y' && (creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  0 && approvalStatus != 3 ){
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + " - Invalid approval status for COD credit terms batches");
 	            	
-				}  if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  1 && approvalStatus == 3 ){
+				}  if(isAutoModeFlag =='Y' && (creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  1 && approvalStatus == 3 ){
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + " - Funds are received, 'Client Approved' or 'No Approval Required' Approval Status are allowed to save");
 	            	
@@ -765,17 +760,31 @@ onSaveAutoClick : function() {
 	    	                    invoiceGroups += ',';
 	    	                }
 	    		            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
-	    		            index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
-	    					if(index >= 0) {
-	    						store.getAt(index).set('approvalStatus',approvalStatusDesc);
-	    						store.getAt(index).set('checkPrintDate',checkPrintDateF);
-	    						store.getAt(index).set('isAutoMode',isAutoModeFlag);
-	    						store.getAt(index).commit();
-	    					}
+	    		          
 	    				}
 	    				else{
 	    					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
 	    				}
+					 if(message.length > 0){
+				         	var conslodatedMsg='';
+				         	var index;
+				         	for (var i = 0; i < message.length; i++ ) {
+				         		conslodatedMsg += message[i]+'</br>';
+				         		index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+				         		if(index > 0){
+				         			invoiceGroupList.splice(index, 1);
+				         		}         		
+				         	}
+				         	Ext.Msg.alert('Error',  conslodatedMsg);
+							return;
+				         }
+					  index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
+	 					if(index >= 0) {
+	 						store.getAt(index).set('approvalStatus',approvalStatusDesc);
+	 						store.getAt(index).set('checkPrintDate',checkPrintDateF);
+	 						store.getAt(index).set('isAutoMode',isAutoModeFlag);
+	 						store.getAt(index).commit();
+	 					}
 	    	        	jobs = currentForm;
 	    	    		jobs.eorId = Helper.getEorId();
 	    	    		jobs.clientId = selectedRecord[i].get('clientId');
@@ -792,20 +801,6 @@ onSaveAutoClick : function() {
 	    	    		invoiceGroupList.push(jobs);
 				}    
 	        }
-		 
-		 if(message.length > 0){
-         	var conslodatedMsg='';
-         	var index;
-         	for (var i = 0; i < message.length; i++ ) {
-         		conslodatedMsg += message[i]+'</br>';
-         		index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
-         		if(index > 0){
-         			invoiceGroupList.splice(index, 1);
-         		}         		
-         	}
-         	Ext.Msg.alert('Error',  conslodatedMsg);
-			return;
-         }
 		 
 		if(invoiceGroupList.length>0){
 			Helper.showProgressWin('Saving...', 'Please wait...');
@@ -824,6 +819,7 @@ onSaveAutoClick : function() {
 	            failure : function(response) {
 	                if (response.responseText) {
 	                    Ext.Msg.alert('Error', response.responseText);
+	                    me.onRefreshBtnClick();
 	                }else{
 	                	Ext.Msg.alert('Error', 'Failed to save Auto fields.');
 	                }
