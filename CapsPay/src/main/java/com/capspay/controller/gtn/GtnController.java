@@ -841,7 +841,7 @@ public class GtnController  extends ErrorHandlingController {
 		String approvalStatus = invoiceGroupList.get(0).getApprovalStatus(); 
 		String autoMode = invoiceGroupList.get(0).getIsAutoMode();
 		
-		if ( checkPrintDate == null && approvalStatus == null) {
+		if ( checkPrintDate == null && approvalStatus == null && autoMode == "Y") {
 			throw new Exception("Invoice group or Check Print Date or approval Status is required");
 		}
 

@@ -2002,7 +2002,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					}
 				}
 				if (triggerNeeded == 99){
-				me.updateInvoiceProcessStatus(InvoiceGroups, triggerNeeded);
+			//	me.updateInvoiceProcessStatus(InvoiceGroups, triggerNeeded);
 				}			
 			}
     		
@@ -2010,9 +2010,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				console.clear();
 				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
 				console.log(e.message);
-				setTimeout(function() {
-				me.checkRunningStatusInvoices();
-			}, 10000);
+				//setTimeout(function() {
+				//me.checkRunningStatusInvoices();
+			//}, 10000);
     		}
 		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
@@ -2265,9 +2265,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var me = this;
 		var isAutoMode = me.lookupReference('isAutoMode').getValue();
 		if (isAutoMode == 1){
-			me.lookupReference('btnSaveAuto').enable();
+			//me.lookupReference('btnSaveAuto').enable();
+			me.lookupReference('checkPrintDate').enable();
+			me.lookupReference('cmbApprovalStatus').enable();
 		}else{
-			me.lookupReference('btnSaveAuto').disable();
+			//me.lookupReference('btnSaveAuto').disable();
+			me.lookupReference('checkPrintDate').reset();
+			me.lookupReference('cmbApprovalStatus').reset();
+			me.lookupReference('checkPrintDate').disable();
+			me.lookupReference('cmbApprovalStatus').disable();
 		}
 		
 	},
@@ -2286,24 +2292,27 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var status;
 		var invoiceGroupList = [];
 	    var message=[];
-		
-	    if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
+        var today = new Date();
+        var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
+        
+	    if ((checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == "") && isAutoMode != null && isAutoMode == 1){
         	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
             Ext.Msg.alert('Error', "Please Enter Check Print Date");
             return;
             }
         
-        	if (approvalStatus == null || approvalStatus == ""){
+        	if ((approvalStatus == null || approvalStatus == "") && isAutoMode != null && isAutoMode == 1){
             Ext.Msg.alert('Error', "Please Enter Approval Status");
             return;
 			}
             
         }
      
-      if (checkPrintDate != null && Helper.checkTimeBefore5pm(checkPrintDate)==true){
+      if (checkPrintDate != null && (Helper.checkTimeBefore5pm(checkPrintDate)==true || checkPrintDate < today  || checkPrintDate > lastDayOfMonth)){
 			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
 			return;
 		}
+		
       if (isAutoMode == 0 || isAutoMode == null){
         	Ext.Msg.show({
         		title : "Switching to Manual",
@@ -2342,13 +2351,18 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
         	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
         	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+        	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
+        	
+        	if(status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' || status == 'SENT TO GL') {
+        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Status "+ status + " not allowed to save auto fields");  
+        	}
         	
         	if(bankId==null || bankId == ''){
         		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
         	}
         	
         	
-            if((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebitApproved') == 0){
+            if(((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebitApproved') == 0) && isAutoMode != null && isAutoMode == 1 ) {
             	status='Error';
 				message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
             	
