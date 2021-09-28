@@ -586,7 +586,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.enableDisablebuttons(null);
 		});
 		me.getStore('invoiceList');
-		me.checkRunningStatusInvoices();
+		
 	},
 	populateCheckPrinter : function() {
 		var me = this;
@@ -1976,47 +1976,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         });
     },
     
-    checkRunningStatusInvoices : function(){
-    	var me = this;
-    	var InvoiceGroups = '';
-    	try {
-			var invoiceListStore = me.getStore('invoiceList');
-			
-			if (invoiceListStore.data.length > 0){
-				for (index = 0; index < invoiceListStore.data.length; index++){
-					var selectRecord = invoiceListStore.getAt(index);
-					var InvoiceGroupId = selectRecord.get('invoiceGroupId');
-					var status = selectRecord.get('invoiceGroupStatus');
-					
-					if (status == 'Running') {
-						InvoiceGroups = InvoiceGroups + InvoiceGroupId
-						triggerNeeded = 99;
-					}
-				}
-				if (triggerNeeded == 99){
-				me.updateInvoiceProcessStatus(InvoiceGroups, triggerNeeded);
-				}			
-			}
-    		
-    	} catch (e) {
-				console.clear();
-				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
-				console.log(e.message);
-				setTimeout(function() {
-				me.checkRunningStatusInvoices();
-			}, 10000);
-    		}
-		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
-			setTimeout(function() {
-				me.checkRunningStatusInvoices();
-			}, 10000);
-		}
-    },
-    
     updateInvoiceProcessStatus : function(invoiceGroups,iterationCount){
 		var me = this;
 		try {
-			if(invoiceGroups && (iterationCount != 99 && invoiceGroups.length > 0) || iterationCount == 99){
+			if(invoiceGroups && invoiceGroups.length > 0){
 				var data =Helper.getInvoicesStatus(invoiceGroups);
 				var store = Ext.getStore('invoiceListStoreId');
 				var invoiceView = me.getView() == null ? Ext.ComponentQuery.query('main-eor-invoice')[0] : me.getView();
@@ -2139,9 +2102,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		if(invoiceGroups && Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
-				if ( iterationCount != 99 ){
 				me.updateInvoiceProcessStatus(invoiceGroups,1);
-				}
 			}, 10000);
 		}
     },
