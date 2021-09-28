@@ -5,7 +5,7 @@ CREATE TABLE [CapsPay].[Pr_Gtn_Invoice_Log]
 [Process_Type] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Process_Start_Time] [datetime] NULL,
 [Updated_By] [int] NULL,
-[is_Auto_Mode][BIT] NULL,
+[Is_Auto_Mode][BIT] NULL,
 [Approval_Status][tinyint] NULL
 ) ON [PRIMARY]
 GO
