@@ -69,6 +69,7 @@ public class FileDataVO {
 	private String costCodeExportPath;
 	private boolean isStudioPlusUserRequest;
 	private boolean isFileUploadedtoStudioPlus;
+	private Map<String, String> studioPlusMetadataMap;
 	
 	
 	public String getFileName() {
@@ -412,6 +413,12 @@ public class FileDataVO {
 	}
 	public void setFileUploadedtoStudioPlus(boolean isFileUploadedtoStudioPlus) {
 		this.isFileUploadedtoStudioPlus = isFileUploadedtoStudioPlus;
+	}
+	public Map<String, String> getStudioPlusMetadataMap() {
+		return studioPlusMetadataMap;
+	}
+	public void setStudioPlusMetadataMap(Map<String, String> studioPlusMetadataMap) {
+		this.studioPlusMetadataMap = studioPlusMetadataMap;
 	}
 	
 	

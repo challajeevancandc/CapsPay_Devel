@@ -7,12 +7,10 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.io.FilenameUtils;
 import org.json.simple.parser.JSONParser;
-import org.json.simple.parser.ParseException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,7 +27,6 @@ import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
-import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -41,8 +38,7 @@ import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
-import com.capspay.upload.studioplus.vo.FileUploadFinishResponse;
-import com.capspay.upload.studioplus.vo.FileUploadReadyResponse;
+import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
@@ -184,12 +180,10 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					}
 					//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 					
-					FileUploadReadyResponse fileUploadReadyResponse = studioPlusOrganizationService.fileUploadReady(fileDetailsVo);
-					if(fileUploadReadyResponse.getErrors() != null) {
-						FileUploadFinishResponse fileUploadFinishResponse = studioPlusOrganizationService.prepareFileUploadFinishRequest(fileUploadReadyResponse.getData().getUploadUrl(), 
-								fileUploadReadyResponse.getData().getFileKey(), fileDetailsVo);	
-						status = fileUploadFinishResponse.getErrors()==null ? true : false;
-					}
+					FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
+					
+					status = response.getStatus().equalsIgnoreCase("ok") ? true : false;
+					
 					fileDetailsVo.setFileUploadedtoStudioPlus(status);
 					FMSDataVO fmsDataVO = new FMSDataVO();
 					fmsDataVO.setUploadedtoFMS(status);
@@ -262,6 +256,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		String weekEnding = null;
 		String day = null;
 		String month = null;
+		Map<String, String> studioPlusMap = new HashMap<>();
 		
 		
 		if(fileDataVO.getClientParentName() == null && preInvoiceAuditDto.getClientParentId() != null) {
@@ -321,9 +316,12 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}
 			if(obj.get("CATEGORY_NAME") != null) {
 				map.put(obj.get("CATEGORY_NAME").toString(), ApplicationConstants.STUDIO_PLUS_CATEGORY);
+				studioPlusMap.put("CategoryName", ApplicationConstants.STUDIO_PLUS_CATEGORY);
 			}
 			if(obj.get("INVOICE_TYPE")!=null) {
 				map.put(obj.get("INVOICE_TYPE").toString(), 
+						preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE ? ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL : ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
+				studioPlusMap.put("InvoiceType", 
 						preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE ? ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_NORMAL : ApplicationConstants.STUDIO_PLUS_INVOICE_TYPE_AUDIT);
 			}
 			if(obj.get("WEEK_ENDING")!=null) {
@@ -340,10 +338,11 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				//building weekending date, in desired format mm-dd-yyyy
 				weekEnding = month +"-"+ day +"-"+  cal.get(cal.YEAR);
 				map.put(obj.get("WEEK_ENDING").toString(), weekEnding);
-				
+				studioPlusMap.put("WeekEnding", month+day);
 			}
 		}
 		fileDataVO.setInvoiceAuditMetadataMap(map);
+		fileDataVO.setStudioPlusMetadataMap(studioPlusMap);
 		return fileDataVO;
 	}
 
