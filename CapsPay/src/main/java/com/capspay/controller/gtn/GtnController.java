@@ -693,36 +693,29 @@ public class GtnController  extends ErrorHandlingController {
 	}
 	
 	@RequestMapping(value = "/gtnController/uploadFile", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	String uploadFile(String invoiceGroupIds,Integer eorId,String type) throws Exception {
+	@ResponseBody
+	public String uploadFile(@RequestParam List<String> invoiceGroupList, @RequestParam Integer eorId, @RequestParam String type) throws Exception {
 		logger.info("InvoiceController -> uploadFile");
 		Integer invoiceGroupId;
-		String [] invoiceGroupIdArr = null;
 		JSONObject result = new JSONObject();
 		result.put("status", "Status for File Upload");
 		result.put("msg", "");
 		
-		if(invoiceGroupIds.contains("-")) {
-			invoiceGroupIdArr = invoiceGroupIds.split("-");
-		}else {
-			invoiceGroupId = Integer.parseInt(invoiceGroupIds.trim());
+		if(type == null) {
+			throw new Exception("Invalid request");
 		}
 		
-		for(String id : invoiceGroupIdArr) {
+		for(String id : invoiceGroupList) {
 			
-			if(StringUtils.isBlank(id)) {
+			if(StringUtils.isBlank(id.trim())) {
 				throw new Exception("Invalid request");
 			}else {
-				invoiceGroupId = Integer.parseInt(id);
+				invoiceGroupId = Integer.parseInt(id.trim());
+				JSONObject res=uploadFile(invoiceGroupId, eorId, type);			
+				result.put("msg", result.get("msg")+"</br>"+res.get("msg")+"");//System.lineSeparator()
 			}
-			if(type == null) {
-				throw new Exception("Invalid request");
-			}
-			
-			JSONObject res=uploadFile(invoiceGroupId, eorId, type);
-			//System.lineSeparator()	
-			result.put("msg", result.get("msg")+"</br>"+res.get("msg")+"");
 		}
+				
 		return result.toJSONString();
 	}
 	
@@ -748,12 +741,12 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			
 			jsonVo.put("status", "Success" );
-			jsonVo.put("msg", "Reports uploaded successfully for "+invoiceGroupId);
+			jsonVo.put("msg", "Reports uploaded successfully for Invoice group "+invoiceGroupId);
 			
 		} catch (Exception e) {
 			jsonVo.put("status", "Error Uploading File for "+invoiceGroupId);
 			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file"+"\n"+e.getMessage());
+			throw new Exception("Error while uploading file for "+invoiceGroupId+"\n"+e.getMessage());
 		}
 		finally {
 			return jsonVo;

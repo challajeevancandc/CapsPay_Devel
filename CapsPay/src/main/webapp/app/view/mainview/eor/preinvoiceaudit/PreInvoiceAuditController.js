@@ -1682,23 +1682,22 @@ onSaveAutoClick : function() {
 			type = 'CLIENTBEA'
 		}
 		var invoiceGroupIds="";
-		for(var i=0; i<selectedRecord.length; i++){
-			
-			if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase()== "PROCESSED"){
-				if(i==0){
-					invoiceGroupIds+=selectedRecord[i].get('invoiceGroupId');
-				}else{
-					invoiceGroupIds+="-"+selectedRecord[i].get('invoiceGroupId');
-				}
-			}else{
-				Ext.Msg.alert('Warning', 'File upload can only be performed on Processed records. Discarding Invoice group ID - '+selectedRecord[i].get('invoiceGroupId'));
-			}
-			
-		}
+		var invoiceGroupList = [];
+		
 		if(selectedRecord.length < 10){
 			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+			
+			for(var i=0; i<selectedRecord.length; i++){
+				
+				if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase()== "PROCESSED"){
+					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
+				}else{
+					Ext.Msg.alert('Warning', 'File upload can only be performed on Processed records. Discarding Invoice group ID - '+selectedRecord[i].get('invoiceGroupId'));
+					return;
+				}
+			}
 			var paramsObject = {
-				invoiceGroupIds : invoiceGroupIds,
+				invoiceGroupList : invoiceGroupList,
 				eorId          : eorId,
 				type		   : type
 			};

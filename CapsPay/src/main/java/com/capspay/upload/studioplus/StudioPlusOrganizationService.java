@@ -2,7 +2,10 @@ package com.capspay.upload.studioplus;
 
 import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
+import java.io.File;
+
 import org.apache.http.HttpEntity;
+import org.apache.http.util.EntityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -10,9 +13,9 @@ import org.springframework.stereotype.Service;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishInput;
-import com.capspay.upload.studioplus.vo.FileUploadFinishResponse;
+import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.upload.studioplus.vo.FileUploadInput;
-import com.capspay.upload.studioplus.vo.FileUploadReadyResponse;
+import com.capspay.upload.studioplus.vo.FileUploadReadyDto;
 import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
@@ -42,7 +45,7 @@ public class StudioPlusOrganizationService {
 			//Prepare add user request
 			Request addUserRequest = this.prepareCreateOrgRequest(fileDataVO);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
-			//System.out.println(varString);
+		
 			//Call create organization API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_CREATE_ORG_SCHEMA"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
@@ -67,10 +70,15 @@ public class StudioPlusOrganizationService {
 	 * @return
 	 */
 	private Request prepareCreateOrgRequest(FileDataVO  fileDataVO) {
-		//Currently PAY20 is the client prefix we are using we need to do dynamic 
+		
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
 		Request request  = new Request();
 		Input input = new Input();
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setClientId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()); 
+		input.setProjectMlId(input.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
+		input.setProjectName(fileDataVO.getProjectName());
+		
 		/* - Legacy fields -		
 		input.setProductionCompanyName(fileDataVO.getClientName());
 		input.setProductionCompanyMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()); 
@@ -82,98 +90,145 @@ public class StudioPlusOrganizationService {
 		locationA.setName("Invoices");
 		input.setLocation(Arrays.asList(location, locationA));
 		*/
-		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
-		input.setClientId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()); 
-		input.setProjectMlId(input.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
-		input.setProjectName(fileDataVO.getProjectName());
 		
 		request.setInput(input);
 		return request;
 	}
 	
-	public FileUploadReadyResponse fileUploadReady(FileDataVO fileDataVO) {
+	public FileUploadFinishResponseDto uploadFileToStudioPlus(FileDataVO fileDataVO) throws Exception {
+		
+		String token   = fileDataVO.getStudioPlusToken();
+		FileUploadReadyDto fileUploadResponse = null;
+		FileUploadFinishResponseDto fileUploadFinishResponse = null;
+		String entityContent = "";
+		
 		try {
-			//Call authentication API
-			String token   = fileDataVO.getStudioPlusToken();
 			
-			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
+			if(fileDataVO.getStudioPlusToken() == null) {
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 			}
 
-			//Prepare add user request
+			//Prepare file upload request
 			FileUploadInput addUserRequest = this.prepareFileUploadReadyRequest(fileDataVO);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
-			varString = "{"+varString+"}";
-			//System.out.println(varString);
+			varString = "{\"input\":"+varString+"}";
 			
-			//Call create organization API
+			//Call file Upload API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
 
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				FileUploadReadyResponse fileUploadResponse   = objectMapper.readValue(entity.getContent(), FileUploadReadyResponse.class);
-				//System.out.println(response);
-				return fileUploadResponse;
+				entityContent=EntityUtils.toString(entity);
+				
+				if(entityContent.contains("errors")) {
+					entityContent = entityContent.split("\"message\":")[1];
+					entityContent = entityContent.replaceAll("}", "").replaceAll("]", "");
+					throw new Exception(entityContent);
+				}else {
+					entityContent=entityContent.split("},")[0];
+					entityContent=entityContent.replace("{\"data\":{\"API_initFileUploadCaps\":", "");
+					System.out.println(entityContent);
+					
+					fileUploadResponse = objectMapper.readValue(entityContent, FileUploadReadyDto.class);
+					fileUploadFinishResponse = uploadFileToPresignedUrl(fileUploadResponse.getUploadUrl(), 
+													fileUploadResponse.getFileKey(), fileDataVO);
+				}
 			}
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new Exception(e.getMessage());
 		}
-		return null;
+		return fileUploadFinishResponse;
 	}
 	
-	private FileUploadInput prepareFileUploadReadyRequest(FileDataVO  fileDataVO) {
-		//Currently PAY20 is the client prefix we are using we need to do dynamic 
+	private FileUploadInput prepareFileUploadReadyRequest(FileDataVO  fileDataVO) { 
 		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
-		Request request  = new Request();
 		FileUploadInput input = new FileUploadInput();
 		
-		input.setApiCode(environment.getProperty("STUDIO_PLUS_APICODE"));
-		input.setProjectMLId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
+		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
+		input.setProjectMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
 		input.setFileName(fileDataVO.getFileName());
-		input.setCategoryName(fileDataVO.getMetadata());
-		input.setWeekending(fileDataVO.getMetadata());
-		input.setInvoiceType(fileDataVO.getMetadata());
+		input.setCategoryName(fileDataVO.getStudioPlusMetadataMap().get("CategoryName"));
+		input.setWeekEnding(fileDataVO.getStudioPlusMetadataMap().get("WeekEnding"));
+		input.setInvoiceType(fileDataVO.getStudioPlusMetadataMap().get("InvoiceType"));
 		
-		//request.setInput(input);
 		return input;
 	}
 	
-	public FileUploadFinishResponse prepareFileUploadFinishRequest(String uploadUrl, String fileKey, FileDataVO fileDataVO) {
+	public FileUploadFinishResponseDto uploadFileToPresignedUrl(String uploadUrl, String fileKey, FileDataVO fileDataVO) throws Exception {
+		FileUploadFinishResponseDto fileUploadFinishResponse = null;
+		String token   = fileDataVO.getStudioPlusToken();
+		String entityContent = "";
+		
 		try {
-			//Call authentication API
-			String token   = fileDataVO.getStudioPlusToken();
 			
-			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
+			if(fileDataVO.getStudioPlusToken() == null) {
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 			}
 
-			//Prepare add user request
-			FileUploadFinishInput input = new FileUploadFinishInput();
-			input.setFileKey(fileKey);
+			//Prepare file upload request
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
 			
-			String varString = CommonUtil.convertObjectToStr(input);
-			varString = "{"+varString+"}";
-			//System.out.println(varString);
-			
-			//Call create organization API
-			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), 
-					varString, token, uploadUrl);
+			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".pdf");
 
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
-				FileUploadFinishResponse fileUploadResponse   = objectMapper.readValue(entity.getContent(), FileUploadFinishResponse.class);
-				//System.out.println(response);
-				return fileUploadResponse;
+				entityContent=EntityUtils.toString(entity);
+				
+				fileUploadFinishResponse = fileUploadFinish(fileKey, fileDataVO);
 			}
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
 			e.printStackTrace();
+			throw new Exception(e.getMessage());
 		}
-		return null;
+		return fileUploadFinishResponse;
+		
+	}
+	
+	public FileUploadFinishResponseDto fileUploadFinish(String fileKey, FileDataVO fileDataVO) throws Exception {
+		String token   = fileDataVO.getStudioPlusToken();
+		FileUploadFinishResponseDto fileUploadFinishResponse = null;
+		FileUploadFinishInput input = new FileUploadFinishInput();
+		String entityContent = "";
+		String varString = "";
+		
+		try {
+			
+			if(fileDataVO.getStudioPlusToken() == null) {
+				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+			}
+			
+			input.setFileKey(fileKey);
+			varString = CommonUtil.convertObjectToStr(input);
+			varString = "{\"input\":"+varString+"}";
+			
+			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
+					token, environment.getProperty("STUDIO_PLUS_URL"));
+			
+			if(entity != null) {
+				ObjectMapper objectMapper = CommonUtil.mapper;
+				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				entityContent=EntityUtils.toString(entity);	
+				
+				if(entityContent.contains("errors")) {
+					entityContent = entityContent.split("\"message\":")[1];
+					entityContent = entityContent.replaceAll("}", "").replaceAll("]", "");
+					throw new Exception(entityContent);
+				}else {
+					entityContent=entityContent.split("},")[0];
+					entityContent=entityContent.replace("{\"data\":{\"API_finishFileUpload\":", "");
+					
+					fileUploadFinishResponse = objectMapper.readValue(entityContent, FileUploadFinishResponseDto.class);
+				}	
+			}	
+		
+		}catch (Exception e) {
+			throw new Exception(e.getMessage());
+		}
+		
+		return fileUploadFinishResponse;
 	}
 
 }

@@ -1,26 +1,30 @@
 package com.capspay.upload.studioplus.vo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class FileUploadInput {
 	
-	private String apiCode;
-	private String projectMLId;
+	@JsonProperty("APICode")
+	private String APICode;
+	private String projectMlId;
 	private String fileName;
 	private String categoryName;
-	private String weekending;
+	private String weekEnding;
 	private String invoiceType;
 	
 	
-	public String getApiCode() {
-		return apiCode;
+	@JsonProperty("APICode")
+	public String getAPICode() {
+		return APICode;
 	}
-	public void setApiCode(String apiCode) {
-		this.apiCode = apiCode;
+	public void setAPICode(String APICode) {
+		this.APICode = APICode;
 	}
-	public String getProjectMLId() {
-		return projectMLId;
+	public String getProjectMlId() {
+		return projectMlId;
 	}
-	public void setProjectMLId(String projectMLId) {
-		this.projectMLId = projectMLId;
+	public void setProjectMlId(String projectMlId) {
+		this.projectMlId = projectMlId;
 	}
 	public String getFileName() {
 		return fileName;
@@ -34,11 +38,11 @@ public class FileUploadInput {
 	public void setCategoryName(String categoryName) {
 		this.categoryName = categoryName;
 	}
-	public String getWeekending() {
-		return weekending;
+	public String getWeekEnding() {
+		return weekEnding;
 	}
-	public void setWeekending(String weekending) {
-		this.weekending = weekending;
+	public void setWeekEnding(String weekEnding) {
+		this.weekEnding = weekEnding;
 	}
 	public String getInvoiceType() {
 		return invoiceType;
@@ -47,6 +51,4 @@ public class FileUploadInput {
 		this.invoiceType = invoiceType;
 	}
 	
-	
-
 }
