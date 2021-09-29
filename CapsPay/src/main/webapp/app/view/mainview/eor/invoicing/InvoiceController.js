@@ -232,7 +232,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for (var i = 0; i < selectedRecord.length; i++ ) {
 				status = selectedRecord[0].get('invoiceGroupStatus');
 				if(status != selectedRecord[i].get('invoiceGroupStatus')){
-					me.lookupReference('btnPrintChecks').disable()
+					me.lookupReference('btnPrintChecks').disable();
 				}else if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT' 
 						|| selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' 
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL'){
@@ -1329,10 +1329,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						me.updateInvoiceProcessStatus("checksprint");
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
-								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){
+								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 									//msg += 'Check Print has been submitted for Invoice Group #' + result[i].invoiceGroupId + " it is in progress " + ".<br/>";
 								} else {
-									//msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
+									msg += 'Check Print has been submitted for ' + result[i].countOfChecks + ' Check(s): ' + result[i].firstCheckNumber + ' through ' + result[i].lastCheckNumber + ' for Invoice Group #' + result[i].invoiceGroupId + '.<br/>';
 								}
 								count += result[i].countOfChecks;
 								copies += result[i].copies;
@@ -2192,7 +2192,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var clienHeaderId = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getValue();
 		var projectHeaderId = Ext.ComponentQuery.query('#headerProjectComboItemId')[0].getValue();
-		var showAutoMode = me.lookupReference('cbAutoMode');
+		var showAutoMode = me.lookupReference('cbAutoMode').getValue();
 		var paramsObject = {
 				eorId : eorId,
 				invoiceGroupId : invoiceGroupId,
@@ -2251,7 +2251,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('cmbApprovalStatus').enable();
 		}else{
 			//me.lookupReference('btnSaveAuto').disable();
-			me.lookupReference('checkPrintDate').reset();
+			me.lookupReference('checkPrintDate').setValue('');
 			me.lookupReference('cmbApprovalStatus').reset();
 			me.lookupReference('checkPrintDate').disable();
 			me.lookupReference('cmbApprovalStatus').disable();
@@ -2273,40 +2273,28 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var status;
 		var invoiceGroupList = [];
 	    var message=[];
-        var today = new Date();
+	    var today = new Date();
         var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
-        
-	    if ((checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == "") && isAutoMode != null && isAutoMode == 1){
-        	if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
-            Ext.Msg.alert('Error', "Please Enter Check Print Date");
-            return;
-            }
-        
-        	if ((approvalStatus == null || approvalStatus == "") && isAutoMode != null && isAutoMode == 1){
-            Ext.Msg.alert('Error', "Please Enter Approval Status");
-            return;
-			}
-            
-        }
-     
-      if (checkPrintDate != null && (Helper.checkTimeBefore5pm(checkPrintDate)==true || checkPrintDate < today  || checkPrintDate > lastDayOfMonth)){
-			 Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
-			return;
-		}
-		
-      if (isAutoMode == 0 || isAutoMode == null){
-        	Ext.Msg.show({
-        		title : "Switching to Manual",
-        		msg : "Are you sure, you want to switch this invoice group in Manual Mode?",
-        		buttons : Ext.Msg.YESNO,
-        		icon : Ext.Msg.QUESTION,
-        		fn : function(btn){
-        			if (btn == 'no'){
-        				Return;
-        			}
+        var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
+        if (isAutoMode != null && isAutoMode == true){
+
+        	if ((checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == "") && isAutoMode != null && isAutoMode == 1){
+        		if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
+        			Ext.Msg.alert('Error', "Please Enter Check Print Date");
+        			return;
         		}
-        	});
-        	me.lookupReference('isAutoMode').disabled;
+
+        		if ((approvalStatus == null || approvalStatus == "") && isAutoMode != null && isAutoMode == 1){
+        			Ext.Msg.alert('Error', "Please Enter Approval Status");
+        			return;
+        		}
+
+        	}
+
+        	if (checkPrintDate != null && (Helper.checkTimeBefore5pm(checkPrintDate)==true || checkPrintDate < currentDay  || checkPrintDate > lastDayOfMonth)){
+        		Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
+        		return;
+        	}
         }
 		if (approvalStatus !=null){
 			if(approvalStatus == 1){
@@ -2334,16 +2322,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
         	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
         	
-        	if(status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' || status == 'SENT TO GL') {
+        	if(isAutoModeFlag =='Y' && (status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' || status == 'SENT TO GL')) {
         		message.push(selectedRecord[i].get('invoiceGroupId') + " - Status "+ status + " not allowed to save auto fields");  
         	}
         	
-        	if(bankId==null || bankId == ''){
+        	if(isAutoModeFlag =='Y' &&(bankId==null || bankId == '')){
         		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
         	}
         	
         	
-            if(((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebitApproved') == 0) && isAutoMode != null && isAutoMode == 1 ) {
+            if(isAutoModeFlag =='Y' &&((creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && approvalStatus != 3 && selectedRecord[i].get('isAchDebitApproved') == 0)) {
             	status='Error';
 				message.push(selectedRecord[i].get('invoiceGroupId') + ' - Invalid approval status for COD credit terms batches')
             	
@@ -2355,17 +2343,30 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     	                    invoiceGroups += ',';
     	                }
     		            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
-    		            index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
-    					if(index >= 0) {
-    						store.getAt(index).set('approvalStatus',approvalStatusDesc);
-    						store.getAt(index).set('checkPrintDate',checkPrintDateF);
-    						store.getAt(index).set('isAutoMode',isAutoModeFlag);
-    						store.getAt(index).commit();
-    					}
     				}
     				else{
     					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
     				}
+				if(message.length > 0){
+					var conslodatedMsg='';
+					var index;
+					for (var i = 0; i < message.length; i++ ) {
+						conslodatedMsg += message[i]+'</br>';
+						index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+						if(index > 0){
+							invoiceGroupList.splice(index, 1);
+						}         		
+					}
+					Ext.Msg.alert('Error',  conslodatedMsg);
+					return;
+			 	}
+				 index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
+					if(index >= 0) {
+						store.getAt(index).set('approvalStatus',approvalStatusDesc);
+						store.getAt(index).set('checkPrintDate',checkPrintDateF);
+						store.getAt(index).set('isAutoMode',isAutoModeFlag);
+						store.getAt(index).commit();
+					}
     	        	//jobs = currentForm;
     	    		jobs.eorId = Helper.getEorId();
     	    		jobs.clientId = selectedRecord[i].get('clientId');
@@ -2381,20 +2382,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     	    		invoiceGroupList.push(jobs);
 			}    
         }
-	 
-		if(message.length > 0){
-			var conslodatedMsg='';
-			var index;
-			for (var i = 0; i < message.length; i++ ) {
-				conslodatedMsg += message[i]+'</br>';
-				index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
-				if(index > 0){
-					invoiceGroupList.splice(index, 1);
-				}         		
-			}
-			Ext.Msg.alert('Error',  conslodatedMsg);
-			return;
-	 	}
         
         Helper.showProgressWin('Saving...', 'Please wait...');
         Ext.Ajax.setTimeout(6000000);
@@ -2415,12 +2402,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                 }
             }
         });
-	    
-        /*if(isAutoMode == 1){
-	    	
-	    }else{
-        	Ext.Msg.alert('Alert',  "Please select Auto Mode")
-        }*/   
     },
 	
 			onDateAfterRender: function(field, eOpts){
