@@ -661,7 +661,7 @@ onSelectAutoMode : function() {
 		me.lookupReference('checkPrintDate').enable();
 		me.lookupReference('cmbApprovalStatus').enable();
 	} else{
-		me.lookupReference('checkPrintDate').reset();
+		me.lookupReference('checkPrintDate').setValue('');
 		me.lookupReference('cmbApprovalStatus').reset();
 		me.lookupReference('checkPrintDate').disable();
 		me.lookupReference('cmbApprovalStatus').disable();
@@ -688,6 +688,7 @@ onSaveAutoClick : function() {
         var message=[];
         var today = new Date();
         var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
+        var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
         if (isAutoMode != null && isAutoMode == true){
         	if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
         		if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
@@ -700,12 +701,7 @@ onSaveAutoClick : function() {
         		}
         	}
 
-        	if (checkPrintDate != null && checkPrintDate == today  && Helper.checkTimeBefore5pm(checkPrintDate)==true){
-        		Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
-        		return;
-        	}
-
-        	if (checkPrintDate != null && (checkPrintDate < today  || checkPrintDate > lastDayOfMonth)){
+        	if (checkPrintDate != null && (Helper.checkTimeBefore5pm(checkPrintDate)==true || checkPrintDate > lastDayOfMonth || checkPrintDate < currentDay)){
         		Ext.Msg.alert('Error', 'Check Print Date is Invalid, Please select a valid Check Print Date and Save.');
         		return;
         	}
