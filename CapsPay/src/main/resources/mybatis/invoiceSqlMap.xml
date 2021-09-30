@@ -197,7 +197,7 @@
 	<select id="getInvoiceDataByInvoiceNumber" parameterType="java.util.Map" resultType="com.capspay.dto.setup.InvoiceDataVO">
 		SELECT Invoice_Group_Id AS invoiceGroupId,
 				iif(Is_checks_printed = 1 AND Is_Sent_To_Accounting = 0, iif(Is_on_hold = 1, status
-		                               + '-cp(H)', status + '-cp'), status) AS status,
+		                               + '-cp(H)', status + '-cp'), iif(Is_Ready_To_Print=1,'READY TO PRINT',status)) AS status,
 		        Dd_Effective_Date AS ddEffectiveDate,
 		        Process_Status AS processState
 				FROM   CapsPay.Pr_Invoice_Group WITH (NOLOCK) 
