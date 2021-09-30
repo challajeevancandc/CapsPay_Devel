@@ -58,15 +58,16 @@ public class GraphQLUtil {
 	
 	
 	public static HttpEntity callPutAPI(String urlString, File file, String fileName) throws Exception {
+		
 		URL url = new URL(urlString);
-		//HttpEntity entity = new FileEntity(file);
 		HttpEntity entity = MultipartEntityBuilder.create()
 						.addBinaryBody(fileName, file, 
 								ContentType.create(Files.probeContentType(file.toPath())), file.getName()) //"application/pdf"
 						.build();
 		
 		HttpPut request = new HttpPut(URI.create(url.toExternalForm()));
-		request.addHeader(new BasicHeader(Headers.CONTENT_TYPE, getFileContentType(file)));
+		request.addHeader(new BasicHeader(Headers.CONTENT_TYPE, Files.probeContentType(file.toPath()) ));
+		request.addHeader(new BasicHeader("Accept", "*/*"));
 	    request.setEntity(entity);
 	    
 	    CloseableHttpClient client = HttpClients.createDefault();
@@ -78,21 +79,5 @@ public class GraphQLUtil {
 			return null;
 		}
 							
-	}
-	
-	public static String getFileContentType(File file ) {
-	    String fileType = "Undetermined";
-	    try
-	    {
-	        fileType = Files.probeContentType(file.toPath());
-	    }
-	    catch (IOException ioException)
-	    {
-	    	ioException.printStackTrace();
-	    }
-	    if(fileType == null) {
-	    	fileType = "text/plain";
-	    }
-	    return fileType;
 	}
 }

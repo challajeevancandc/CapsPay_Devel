@@ -1670,7 +1670,6 @@ onSaveAutoClick : function() {
 	
 	onUploadReportBtnClick : function(btn) {
 		var me = this;
-		//var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var type = btn.reference;
@@ -1683,6 +1682,7 @@ onSaveAutoClick : function() {
 		}
 		var invoiceGroupIds="";
 		var invoiceGroupList = [];
+		var message=[];
 		
 		if(selectedRecord.length < 10){
 			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
@@ -1692,10 +1692,18 @@ onSaveAutoClick : function() {
 				if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase()== "PROCESSED"){
 					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
 				}else{
-					Ext.Msg.alert('Warning', 'File upload can only be performed on Processed records. Discarding Invoice group ID - '+selectedRecord[i].get('invoiceGroupId'));
-					return;
+					message.push(selectedRecord[i].get('invoiceGroupId')+" - Cannot process this record. File upload can only be performed on 'Processed' records.");
 				}
 			}
+			if(message.length > 0){
+	         	var conslodatedMsg='';
+	         	var index;
+	         	for (var i = 0; i < message.length; i++ ) {
+	         		conslodatedMsg += message[i]+'</br>';         		
+	         	}
+	         	Ext.Msg.alert('Error',  conslodatedMsg);
+				return;
+	         }
 			var paramsObject = {
 				invoiceGroupList : invoiceGroupList,
 				eorId          : eorId,
@@ -1704,6 +1712,7 @@ onSaveAutoClick : function() {
 			me.uploadFile('gtnController/uploadFile', paramsObject);
 		}else{
 			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 records in a single go');
+			return;
 		}
 		
 	},

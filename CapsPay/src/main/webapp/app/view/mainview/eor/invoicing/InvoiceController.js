@@ -27,7 +27,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnAujustTaxes').disable();
 					me.lookupReference('btnAujustDeductions').disable();
 					me.lookupReference('btnAdjustBilling').disable();
-					me.lookupReference('btnUploadInvoice').disable();
+					//me.lookupReference('btnUploadInvoice').disable();
 					me.lookupReference('btnNotes').enable();
 					if(Helper.getLoginData() && Helper.getLoginData().invPushToFMS == true){
 						me.lookupReference('uploadFileRef').enable();
@@ -165,7 +165,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnRemapFringes').disable();
 				me.lookupReference('btnAddDDEffectiveDate').enable();
 				me.lookupReference('btnInvSaveAuto').enable();
-				me.lookupReference('btnUploadInvoice').disable();
+				//me.lookupReference('btnUploadInvoice').disable();
 				if(!Permission.getIsMasterAdmin()){
 					me.lookupReference('achDebitBtnUnclick').hide();
 				} else {
@@ -674,6 +674,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('approvedDate').hide();
 			me.lookupReference('btnAddDDEffectiveDate').disable();
 			me.lookupReference('achDebitBtnUnclick').disable();
+			//me.lookupReference('btnUploadInvoice').disable();
 			me.lookupReference('btnInvSaveAuto').disable();
 			me.lookupReference('btnUploadInvoice').disable();
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
@@ -2275,6 +2276,56 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		return statusResponse;
 	},
 	
+	onUploadInvoiceBtnClick : function(btn) {
+		var me = this;
+		var selectedRecord = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
+		var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
+		var invoiceGroupStatus = '';
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+		var invoiceGroupIds="";
+		var invoiceGroupList = [];
+		var message=[];
+		var type = btn.reference;
+		
+		if(type == 'btnUploadInvoice'){
+			type = 'INVOICE';
+		}
+		
+    	if(selectedRecord.length < 10){
+    		
+			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
+			
+			for(var i=0; i<selectedRecord.length; i++){
+				invoiceGroupStatus = selectedRecord[i].get('invoiceGroupStatus');
+				
+				if(!(invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL')){
+					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
+				}else{
+					message.push(selectedRecord[i].get('invoiceGroupId')+' - Seclected record has invalid status for file upload');
+				}
+			}
+			
+			if(message.length > 0){
+	         	var conslodatedMsg='';
+	         	var index;
+	         	for (var i = 0; i < message.length; i++ ) {
+	         		conslodatedMsg += message[i]+'</br>';         		
+	         	}
+	         	Ext.Msg.alert('Error',  conslodatedMsg);
+				return;
+	         }
+			var paramsObject = {
+				invoiceGroupList : invoiceGroupList,
+				eorId          : eorId,
+				type		   : type
+			};
+			me.uploadInvoice('gtnController/uploadFile', paramsObject);
+		}else{
+			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 records in a single go');
+			return;
+		}
+    	
+	},
 	onIsAutoModeSelect : function(){
 		var me = this;
 		var isAutoMode = me.lookupReference('isAutoMode').getValue();
