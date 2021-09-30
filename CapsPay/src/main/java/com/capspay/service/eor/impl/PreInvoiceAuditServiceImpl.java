@@ -16,6 +16,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -56,6 +57,7 @@ import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.ProcessTypeEnum;
 import com.crystaldecisions.jakarta.poi.util.StringUtil;
@@ -103,6 +105,9 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	
 	@Autowired
 	GtnCalculationService gtnCalculationService;
+	
+	@Autowired
+	EmailService emailService;
 
 	@Override
 	public List<PreInvoiceAuditDto> getPreInvoiceAuditList(Integer eorId, Long invoiceGroupId, Long invoiceNumber, Long batchId, Integer officeId, Integer showAutoMode, Integer clientId, Integer projectId, Integer loginUserId, String searchStartDate, String searchEndDate, Integer pageOffset, Integer pageLimit, String batchType, String status) throws Exception {
@@ -625,6 +630,28 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, RUNNING);
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
+			if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
+				String subject = EMPTY_STRING;
+				StringBuilder message = new StringBuilder();
+				String toAddresses = EMPTY_STRING;
+				String ccAddresses = EMPTY_STRING;
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String environmentName = resource.getString("serverEnvironment");
+				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+						environmentName.equalsIgnoreCase("DEV")||
+						environmentName.equalsIgnoreCase("STAGE")||
+						environmentName.equalsIgnoreCase("UAT"))){
+					toAddresses = environment.getProperty("NON_PROD_EMAILS");
+					subject = "Errored: Auot Checks Print -  for invoice group " + invoiceGroupId + " in "+environmentName;
+				}
+				else {
+					toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
+					subject = "Errored: Auot Checks Print -  for invoice group " + invoiceGroupId;
+				}
+				message.append("Hi,\n\nPlease find the Errored invoice group " ).append( invoiceGroupId ) .append(" in Auto Checks Print Process" );
+				message.append("\n\nThanks\nCapsPay Team");
+				emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
+			}
 		} else {
 			// undelete recoup Deductions
 			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {

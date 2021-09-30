@@ -15,6 +15,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.UUID;
 
 import javax.naming.Context;
@@ -49,6 +50,7 @@ import com.capspay.service.printer.PrinterService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.PrintStatus;
 import com.capspay.utils.PrintType;
@@ -87,6 +89,9 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	
 	@Autowired
 	SubmitReportService submitReportService;
+	
+	@Autowired
+	EmailService emailService;
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
@@ -216,7 +221,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 							logger.error("Error for Invoice Group " + job.getInvoiceGroupId() + ". " + checkNumberDto.getErrorMessage());
 							gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), checkNumberDto.getErrorMessage());
 							gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-							processedJobs.add(job);
+							job.setInvoiceGroupStatus(GtnConstants.ERRORED);
 						}
 					} catch (Exception e) {
 						e.printStackTrace();
@@ -225,6 +230,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						job.setErrorMessage("Error: " + e.getLocalizedMessage());
 						gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
 						gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+						job.setInvoiceGroupStatus(GtnConstants.ERRORED);
 						processedJobs.add(job);
 					}
 				}
@@ -277,8 +283,31 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				job.setErrorMessage(e.getLocalizedMessage());
 				if(!job.getErrorMessage().contains("Duplicate Check Number")) { 
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+				job.setInvoiceGroupStatus(GtnConstants.ERRORED);
 				}
 				processedJobs.add(job);
+			}
+			if(job.getIsAutoMode()!= null && job.getIsAutoMode().equalsIgnoreCase("Y") && job.getInvoiceGroupStatus() != null && job.getInvoiceGroupStatus().equals(GtnConstants.ERRORED)) {
+				String subject = EMPTY_STRING;
+				StringBuilder message = new StringBuilder();
+				String toAddresses = EMPTY_STRING;
+				String ccAddresses = EMPTY_STRING;
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String environmentName = resource.getString("serverEnvironment");
+				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
+						environmentName.equalsIgnoreCase("DEV")||
+						environmentName.equalsIgnoreCase("STAGE")||
+						environmentName.equalsIgnoreCase("UAT"))){
+					toAddresses = environment.getProperty("NON_PROD_EMAILS");
+					subject = "Errored: Auot Checks Print -  for invoice group " + job.getInvoiceGroupId() + " in "+environmentName;
+				}
+				else {
+					toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
+					subject = "Errored: Auot Checks Print -  for invoice group " + job.getInvoiceGroupId();
+				}
+				message.append("Hi,\n\nPlease find the Errored invoice group " ).append( job.getInvoiceGroupId() ) .append(" in Auto Checks Print Process" );
+				message.append("\n\nThanks\nCapsPay Team");
+				emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 			}
 		}
 		logger.info("printChecks - Completed");
@@ -318,6 +347,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				logger.error(checkNumberDto.getErrorMessage());
 				job.setErrorMessage(checkNumberDto.getErrorMessage());
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+				job.setInvoiceGroupStatus(GtnConstants.ERRORED);
 				return;
 			} 
 		}
