@@ -750,7 +750,8 @@ onSaveAutoClick : function() {
 	    		          
 	    				}
 	    				else{
-	    					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
+	    				 Ext.Msg.alert('Error', 'Cannot perform Save auto as few invoices having Errored/Running/Queue Status');
+    					 return;
 	    				}
 					 if(message.length > 0){
 				         	var conslodatedMsg='';
@@ -765,29 +766,36 @@ onSaveAutoClick : function() {
 				         	Ext.Msg.alert('Error',  conslodatedMsg);
 							return;
 				         }
-					  index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
-	 					if(index >= 0) {
-	 						store.getAt(index).set('approvalStatus',approvalStatusDesc);
-	 						store.getAt(index).set('checkPrintDate',checkPrintDateF);
-	 						store.getAt(index).set('isAutoMode',isAutoModeFlag);
-	 						store.getAt(index).commit();
-	 					}
-	    	        	jobs = currentForm;
-	    	    		jobs.eorId = Helper.getEorId();
-	    	    		jobs.clientId = selectedRecord[i].get('clientId');
-	    	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
-	    	    		jobs.updateUser = Helper.getLoginUserId();
-	    	    		jobs.payDate = selectedRecord[i].get('payDate');
-	    	    		jobs.checkPrintDate = checkPrintDateF;
-	    	    		jobs.approvalStatus = approvalStatus;
-	    	    		jobs.invoiceGroups = invoiceGroups;
-	    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N';
-	    	    		jobs.officeId = selectedRecord[i].get('officeId'); //me.lookupReference('cmbPreInvoiceOffice').getValue();
-	    	    		jobs.creditTerms = creditTerms;
-	    	    		jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
-	    	    		invoiceGroupList.push(jobs);
 				}    
 	        }
+			for (var i = 0; i < selectedRecord.length; i++ ) {
+	        	var jobs = {};
+	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
+	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
+				index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
+	 			if(index >= 0) {
+	 				store.getAt(index).set('approvalStatus',approvalStatusDesc);
+	 				store.getAt(index).set('checkPrintDate',checkPrintDateF);
+	 				store.getAt(index).set('isAutoMode',isAutoModeFlag);
+	 				store.getAt(index).commit();
+	 			}
+	    	       jobs = currentForm;
+	    	    jobs.eorId = Helper.getEorId();
+	    	    jobs.clientId = selectedRecord[i].get('clientId');
+	    	    jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+	    	    jobs.updateUser = Helper.getLoginUserId();
+	    	    jobs.payDate = selectedRecord[i].get('payDate');
+	    	    jobs.checkPrintDate = checkPrintDateF;
+	    	    jobs.approvalStatus = approvalStatus;
+	    	    jobs.invoiceGroups = invoiceGroups;
+	    	    jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N';
+	    	    jobs.officeId = selectedRecord[i].get('officeId'); //me.lookupReference('cmbPreInvoiceOffice').getValue();
+	    	    jobs.creditTerms = creditTerms;
+	    	    jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
+	    	    invoiceGroupList.push(jobs);
+			}
 		 
 		if(invoiceGroupList.length>0){
 			Helper.showProgressWin('Saving...', 'Please wait...');

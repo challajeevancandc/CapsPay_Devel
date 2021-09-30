@@ -1979,32 +1979,32 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     checkRunningStatusInvoices : function(){
     	var me = this;
     	var InvoiceGroups = '';
+    	var processId = 0;
+    	var countInvoiceGroupsInSet = 0;
     	try {
 			var invoiceListStore = me.getStore('invoiceList');
-			
-			if (invoiceListStore.data.length > 0){
-				for (index = 0; index < invoiceListStore.data.length; index++){
-					var selectRecord = invoiceListStore.getAt(index);
-					var InvoiceGroupId = selectRecord.get('invoiceGroupId');
-					var status = selectRecord.get('invoiceGroupStatus');
-					
-					if (status == 'Running') {
-						InvoiceGroups = InvoiceGroups + InvoiceGroupId
-						triggerNeeded = 99;
+			if (invoiceListStore!='undefined' && invoiceListStore != null){
+				if (invoiceListStore!='undefined' && invoiceListStore.data.length > 0){
+					for (index = 0; index < invoiceListStore.data.length; index++){
+						var selectRecord = invoiceListStore.getAt(index);
+						var InvoiceGroupId = selectRecord.get('invoiceGroupId');
+						var status = selectRecord.get('invoiceGroupStatus');
+						
+						if (status == 'Running') {
+							InvoiceGroups = InvoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + InvoiceGroupId;
+							processId = 2;
+							countInvoiceGroupsInSet++;
+						}
 					}
+					if (processId == 2){
+					me.updateInvoiceProcessStatus(InvoiceGroups, processId);
+					}			
 				}
-				if (triggerNeeded == 99){
-			//	me.updateInvoiceProcessStatus(InvoiceGroups, triggerNeeded);
-				}			
-			}
-    		
+    		}
     	} catch (e) {
 				console.clear();
 				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
 				console.log(e.message);
-				//setTimeout(function() {
-				//me.checkRunningStatusInvoices();
-			//}, 10000);
     		}
 		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
@@ -2013,10 +2013,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
     },
     
-    updateInvoiceProcessStatus : function(invoiceGroups,iterationCount){
+    updateInvoiceProcessStatus : function(invoiceGroups,processId){
 		var me = this;
 		try {
-			if(invoiceGroups && (iterationCount != 99 && invoiceGroups.length > 0) || iterationCount == 99){
+			if(invoiceGroups && (processId != 2 && invoiceGroups.length > 0) || processId == 2){
 				var data =Helper.getInvoicesStatus(invoiceGroups);
 				var store = Ext.getStore('invoiceListStoreId');
 				var invoiceView = me.getView() == null ? Ext.ComponentQuery.query('main-eor-invoice')[0] : me.getView();
@@ -2139,7 +2139,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		if(invoiceGroups && Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			setTimeout(function() {
-				if ( iterationCount != 99 ){
+				if ( processId != 2 ){
 				me.updateInvoiceProcessStatus(invoiceGroups,1);
 				}
 			}, 10000);
@@ -2323,7 +2323,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
         	
         	if(isAutoModeFlag =='Y' && (status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' || status == 'SENT TO GL')) {
-        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Status "+ status + " not allowed to save auto fields");  
+        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Status "+ status + " not allowed to save auto fields");
         	}
         	
         	if(isAutoModeFlag =='Y' &&(bankId==null || bankId == '')){
@@ -2345,9 +2345,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     		            invoiceGroups += selectedRecord[i].get('invoiceGroupId');
     				}
     				else{
-    					message.push(selectedRecord[i].get('invoiceGroupId')+' - Errored/Running/Queue Status invoice groups are ignored saving Auto fields!') 
+    					 Ext.Msg.alert('Error', 'Cannot perform Save auto as few invoices having Errored/Running/Queue Status');
+    					 return;
     				}
-				if(message.length > 0){
+    			if (message.length > 0){
 					var conslodatedMsg='';
 					var index;
 					for (var i = 0; i < message.length; i++ ) {
@@ -2360,29 +2361,37 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					Ext.Msg.alert('Error',  conslodatedMsg);
 					return;
 			 	}
-				 index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
-					if(index >= 0) {
-						store.getAt(index).set('approvalStatus',approvalStatusDesc);
-						store.getAt(index).set('checkPrintDate',checkPrintDateF);
-						store.getAt(index).set('isAutoMode',isAutoModeFlag);
-						store.getAt(index).commit();
-					}
-    	        	//jobs = currentForm;
-    	    		jobs.eorId = Helper.getEorId();
-    	    		jobs.clientId = selectedRecord[i].get('clientId');
-    	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
-    	    		jobs.updateUser = Helper.getLoginUserId(),
-    	    		jobs.payDate = selectedRecord[i].get('payDate'),
-    	    		jobs.checkPrintDate = checkPrintDateF,
-    	    		jobs.approvalStatus = approvalStatus,
-    	    		jobs.invoiceGroups = invoiceGroups,
-    	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
-    	    		jobs.officeId = selectedRecord[i].get('officeId');
-    	    		jobs.status = selectedRecord[i].get('invoiceGroupStatus'),
-    	    		invoiceGroupList.push(jobs);
 			}    
         }
         
+		for (var i = 0; i < selectedRecord.length; i++ ) {
+        	var jobs = {};
+        	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
+        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
+        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+        	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
+        
+			 index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
+				if(index >= 0) {
+					store.getAt(index).set('approvalStatus',approvalStatusDesc);
+					store.getAt(index).set('checkPrintDate',checkPrintDateF);
+					store.getAt(index).set('isAutoMode',isAutoModeFlag);
+					store.getAt(index).commit();
+				}
+	        	//jobs = currentForm;
+	    		jobs.eorId = Helper.getEorId();
+	    		jobs.clientId = selectedRecord[i].get('clientId');
+	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
+	    		jobs.updateUser = Helper.getLoginUserId(),
+	    		jobs.payDate = selectedRecord[i].get('payDate'),
+	    		jobs.checkPrintDate = checkPrintDateF,
+	    		jobs.approvalStatus = approvalStatus,
+	    		jobs.invoiceGroups = invoiceGroups,
+	    		jobs.isAutoMode = isAutoMode==1 ? 'Y' : 'N',
+	    		jobs.officeId = selectedRecord[i].get('officeId');
+	    		jobs.status = selectedRecord[i].get('invoiceGroupStatus'),
+	    		invoiceGroupList.push(jobs);
+        	}
         Helper.showProgressWin('Saving...', 'Please wait...');
         Ext.Ajax.setTimeout(6000000);
         Ext.Ajax.request({
