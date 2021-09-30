@@ -33,13 +33,14 @@ public class StudioPlusOrganizationService {
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
 
 
-	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) {
+	public CreateOrgResponse createOrgProcess(FileDataVO fileDataVO) throws Exception {
 		try {
 			//Call authentication API
 			String token   = fileDataVO.getStudioPlusToken();
 			
 			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				//fileDataVO.setStudioPlusToken(token);
 			}
 
 			//Prepare add user request
@@ -58,8 +59,7 @@ public class StudioPlusOrganizationService {
 				return createOrgResponse;
 			}
 		} catch (Exception e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new Exception(e.getMessage());
 		}
 		return null;
 	}
@@ -106,6 +106,7 @@ public class StudioPlusOrganizationService {
 			
 			if(fileDataVO.getStudioPlusToken() == null) {
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				fileDataVO.setStudioPlusToken(token);
 			}
 
 			//Prepare file upload request
@@ -148,7 +149,7 @@ public class StudioPlusOrganizationService {
 		
 		input.setAPICode(environment.getProperty("STUDIO_PLUS_APICODE"));
 		input.setProjectMlId(clientId+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getClientId()+STUDIO_PLUS_CLIENT_PREFIX_RAW+fileDataVO.getProjectId());
-		input.setFileName(fileDataVO.getFileName());
+		input.setFileName(fileDataVO.getFileName()+".pdf");
 		input.setCategoryName(fileDataVO.getStudioPlusMetadataMap().get("CategoryName"));
 		input.setWeekEnding(fileDataVO.getStudioPlusMetadataMap().get("WeekEnding"));
 		input.setInvoiceType(fileDataVO.getStudioPlusMetadataMap().get("InvoiceType"));
@@ -162,15 +163,10 @@ public class StudioPlusOrganizationService {
 		String entityContent = "";
 		
 		try {
-			
-			if(fileDataVO.getStudioPlusToken() == null) {
-				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-			}
-
 			//Prepare file upload request
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".PDF");
 			
-			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".pdf");
+			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".PDF");
 
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
@@ -178,6 +174,8 @@ public class StudioPlusOrganizationService {
 				entityContent=EntityUtils.toString(entity);
 				
 				fileUploadFinishResponse = fileUploadFinish(fileKey, fileDataVO);
+			}else {
+				throw new Exception("Unable to Put file on Presigned URL Location.");
 			}
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -198,6 +196,7 @@ public class StudioPlusOrganizationService {
 			
 			if(fileDataVO.getStudioPlusToken() == null) {
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				fileDataVO.setStudioPlusToken(token);
 			}
 			
 			input.setFileKey(fileKey);
