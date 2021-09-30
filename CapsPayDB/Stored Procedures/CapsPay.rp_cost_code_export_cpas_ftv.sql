@@ -490,7 +490,7 @@ AS
            idcost_group BIGINT
         );
 
-      CREATE INDEX T_cost_group_idclient_idcost_group
+      CREATE COLUMNSTORE INDEX T_cost_group_idclient_idcost_group
         ON #t_cost_group (idclient, idcost_group);
 
       INSERT INTO #t_cost_group
@@ -522,16 +522,8 @@ AS
       CREATE INDEX Idx_t_cost_codes_cat_type_overhead_type
         ON #t_cost_codes (cat_type, overhead_type);
 
-      INSERT INTO #t_cost_codes
-                  (idclient,
-                   idcost_group,
-                   ideor,
-                   tk1_val,
-                   tk1_val_fringe,
-                   idcat_type,
-                   cat_type,
-                   idoverhead_type,
-                   overhead_type)
+	  ;WITH costcodes
+	  AS(
       SELECT     DISTINCT
                  pr.client_id AS idclient,
                  cgo.cost_group_id AS idcost_group,
@@ -540,9 +532,9 @@ AS
                  cgo.tk1_val AS tk1_val_fringe,
                  cat.cat_type_id AS idcat_type,
                  cat.cat_type,
-                 coh.overhead_type_id AS idoverhead_type,
-                 coh.overhead_type
-      FROM       Capspay.Cl_Client cl
+                 cgo.overhead_type_id AS idoverhead_type
+      FROM       #t_cost_group
+	  JOIN		 Capspay.Cl_Client cl ON cl.client_id = #t_Cost_Group.idclient
       JOIN       Capspay.Cl_Project pr ON cl.client_id = pr.client_id
                                           AND cl.is_deleted = 0
                                           AND pr.is_deleted = 0
@@ -555,18 +547,40 @@ AS
       JOIN       Capspay.Cc_Cat_Type cat ON cgd.cat_type_id = cat.cat_type_id
                                             AND cg.eor_id = cat.eor_id
                                             AND cat.is_deleted = 0
-      JOIN       Capspay.Cc_Cost_Group_Overhead cgo ON cgo.cat_type_id = cat.cat_type_id
+      JOIN       Capspay.Cc_Cost_Group_Overhead cgo ON cgo.cost_group_id = #t_Cost_Group.idcost_group
+													   AND cgo.cat_type_id = cat.cat_type_id
                                                        AND cgo.cost_group_id = COALESCE(pr.cost_group_id, cl.cost_group_id)
                                                        AND cgo.eor_id = cat.eor_id
                                                        AND cgo.is_deleted = 0
-      INNER JOIN Capspay.Cc_Overhead_Type coh ON coh.eor_id = cl.eor_id
-                                                 AND coh.is_deleted = 0
-                                                 AND coh.overhead_type_id = cgo.overhead_type_id
       INNER JOIN Capspay.Cc_Cost_Code cc ON cc.cost_code_id = cgd.cost_code_id
                                             AND cc.is_deleted = 0
-                                            AND cc.eor_id = cg.eor_id
-      JOIN       #t_cost_group ON cl.client_id = #t_Cost_Group.idclient
-                                  AND cgo.cost_group_id = #t_Cost_Group.idcost_group;
+                                            AND cc.eor_id = cg.eor_id)
+                                  
+
+      INSERT INTO #t_cost_codes
+                  (idclient,
+                   idcost_group,
+                   ideor,
+                   tk1_val,
+                   tk1_val_fringe,
+                   idcat_type,
+                   cat_type,
+                   idoverhead_type,
+                   overhead_type)
+      SELECT     DISTINCT
+                 cc.idclient,
+                 cc.idcost_group,
+                 cc.ideor,
+                 cc.tk1_val,
+                 cc.tk1_val_fringe,
+                 cc.idcat_type,
+                 cc.cat_type,
+                 coh.overhead_type_id AS idoverhead_type,
+                 coh.overhead_type
+      FROM       costcodes cc
+      INNER JOIN Capspay.Cc_Overhead_Type coh ON coh.eor_id = cc.ideor
+                                                 AND coh.is_deleted = 0
+                                                 AND coh.overhead_type_id = cc.idoverhead_type
 
       DELETE FROM #tworking
       WHERE  transaction_amount = 0;
