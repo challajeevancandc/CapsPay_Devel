@@ -50,6 +50,7 @@ public class PrintJobDto implements Serializable {
 	private String checkPrintDate;
 	private String approvalStatus;
 	private String isAutoMode;
+	private String invoiceGroupStatus;
 
 	public long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -339,4 +340,11 @@ public class PrintJobDto implements Serializable {
 		this.isAutoMode = isAutoMode;
 	}
 
+	public String getInvoiceGroupStatus() {
+		return invoiceGroupStatus;
+	}
+
+	public void setInvoiceGroupStatus(String invoiceGroupStatus) {
+		this.invoiceGroupStatus = invoiceGroupStatus;
+	}
 }
