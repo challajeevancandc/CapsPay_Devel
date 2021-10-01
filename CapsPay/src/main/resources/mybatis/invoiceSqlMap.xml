@@ -339,4 +339,54 @@
 	<select id="processFundsReceiveInvoiceList" parameterType="java.util.Map" resultType="com.capspay.dto.eor.FundsReceiveDto">
 		EXEC CapsPay.usp_process_funds_receive #{currentDate},#{userId};
 	</select>
+	
+		<select id="getInvoiceGroupsStatus" parameterType="java.util.Map" resultType="com.capspay.dto.eor.InvoiceGroupDto">
+		SELECT 
+			    status AS status
+		FROM    CapsPay.pr_invoice_group WITH (NOLOCK)
+		WHERE   invoice_group_id in (${invoiceGroupIds})
+		        AND is_deleted = 0; 	
+	</select>
+	<select id="checkInvoiceGroupPreGtnErrorMessage" resultType ="java.lang.String" parameterType = "java.util.Map">
+		          SELECT     
+                     CONCAT('',MAX(em.SSN)+ ' - ',MAX(em.Last_Name) +' ' +MAX(em.First_Name)+'- is in another invoice group (', MAX(psdup.invoice_group_id), ') which is running. It will be placed into queue after 5 minutes')
+          FROM       Capspay.Pr_Invoice_Group ig
+          INNER JOIN Capspay.Cl_Client cl ON ig.client_id = cl.client_id
+                                             AND cl.is_deleted = 0
+                                             AND ig.invoice_group_id = ${invoiceGroupId}
+          INNER JOIN Capspay.Ps_Pay_Sheet ps ON ig.invoice_group_id = ps.invoice_group_id
+                                                AND ps.is_deleted = 0
+          INNER JOIN(SELECT     ps2.eor_employee_id,
+                                ing2.client_id,
+                                ing2.eor_id,
+                                ing2.invoice_group_id
+                     FROM       Capspay.Pr_Invoice_Group ing2
+                     INNER JOIN Capspay.Ps_Pay_Sheet ps2 ON ing2.invoice_group_id = ps2.invoice_group_id
+                                                            AND ing2.invoice_group_id != ${invoiceGroupId}
+                                                            AND ps2.is_deleted = 0
+                                                            AND ing2.is_deleted = 0
+                                                            AND ing2.status = 'Running') psdup ON psdup.eor_id = ig.eor_id --AND psdup.client_id = ig.client_id
+                                                                                                  AND psdup.eor_id = ${eorId}
+                                                                                                  AND psdup.eor_employee_id = ps.eor_employee_id
+          INNER JOIN Capspay.Pr_Invoice inv ON ig.invoice_group_id = inv.invoice_group_id
+                                               AND inv.is_deleted = 0
+          INNER JOIN Capspay.Tc_Timecard_Header tch ON ps.pay_sheet_id = tch.pay_sheet_id
+                                                       AND tch.is_deleted = 0
+                                                       AND tch.timecard_header_adjusted_from_id IS NULL
+          INNER JOIN Capspay.Pa_Batch pb ON tch.batch_id = pb.batch_id
+                                            AND pb.is_deleted = 0
+          INNER JOIN Capspay.Cl_Project proj ON pb.project_id = proj.project_id
+                                                AND proj.is_deleted = 0
+          INNER JOIN Capspay.Eo_Eor_Employee emp ON ps.eor_employee_id = emp.eor_employee_id
+                                                    AND ${eorId} = emp.eor_id
+          INNER JOIN CapsPay.Eo_Eor_Employee_Master em ON em.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+													AND em.Is_Deleted = 0
+          WHERE      ig.is_deleted = 0
+                     AND ig.invoice_group_id = ${invoiceGroupId}
+                     AND ig.is_executive_pay = 0
+          GROUP      BY
+            emp.eor_employee_id,
+            ig.invoice_group_id,
+            tch.timecard_header_id 
+	</select>
 </mapper>

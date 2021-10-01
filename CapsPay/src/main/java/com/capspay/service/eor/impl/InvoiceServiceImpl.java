@@ -1,6 +1,7 @@
 package com.capspay.service.eor.impl;
 
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
 import java.text.DateFormat;
@@ -24,11 +25,13 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.eor.InvoiceBalanceDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
+import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
+import com.capspay.model.gtn.InvoiceMessage;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.service.eor.InvoiceService;
@@ -67,6 +70,9 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	@Lazy
 	@Qualifier("snsSendMessage")
 	CommonProducer gtnProducer;
+	
+	@Autowired
+	InvoiceMessageDao invoiceMessageDao;
 	
 	
 	@Override
@@ -331,5 +337,38 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 			e.printStackTrace();
 			throw e;
 		}
+	}
+	
+	@Override
+	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId) throws Exception {
+		logger.info("InvoiceServiceImpl -> checkInvoiceGroupPreGtnErrorMessage");
+		String result = "";
+		try {
+			result = invoiceDao.checkInvoiceGroupPreGtnErrorMessage(invoiceGroupId, eorId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return result;
+	}
+	@Override
+	public void saveInvoiceMessage(Long invoiceGroupId, int updateUser, String messageType, String message) throws Exception {
+		InvoiceMessage invoiceMessage = new InvoiceMessage();
+		invoiceMessage.setSeverity("I");
+		invoiceMessage.setMessageType(messageType);
+		invoiceMessage.setDeleted(0);
+		invoiceMessage.setMessage(message);
+		invoiceMessage.setCreatedUser(updateUser);
+		invoiceMessage.setInvoiceGroupId(invoiceGroupId);
+		if (invoiceMessage.getInvoiceGroupId() == null || invoiceMessage.getInvoiceGroupId() == 0) {
+			invoiceMessage.setInvoiceGroupId(null);
+		}
+		if (invoiceMessage.getInvoiceSheetId() == null || invoiceMessage.getInvoiceSheetId() == 0) {
+			invoiceMessage.setInvoiceSheetId(null);
+		}
+		invoiceMessage.setCreatedDatetime(new Date());
+		invoiceMessageDao.saveInvoiceMessage(invoiceMessage);
+		logger.info(invoiceMessage.getMessage());
+		
 	}
 }
