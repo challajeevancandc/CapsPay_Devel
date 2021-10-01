@@ -817,6 +817,8 @@ onSaveAutoClick : function() {
 	                Ext.Msg.alert('Message', 'Auto fields updated successfully!');
 	                me.onRefreshBtnClick();
 	                me.lookupReference('btnSaveAuto').disable();
+	                me.lookupReference('checkPrintDate').setValue('');
+					me.lookupReference('cmbApprovalStatus').reset();
 	                Ext.MessageBox.hide();
 	                //view.destroy();
 	            },
