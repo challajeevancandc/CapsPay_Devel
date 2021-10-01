@@ -296,7 +296,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					if (!"PROD".equals(serverEnvironment)) {
 						environmentName = " in "+serverEnvironment;
 					}
-					String subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
+					String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
 					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Checks Print Process \n" );
 					message.append(e.getMessage()).append(" \n");
 					message.append("\n\nThanks\nCapsPay Team");
