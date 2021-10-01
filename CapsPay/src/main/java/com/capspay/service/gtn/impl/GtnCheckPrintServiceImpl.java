@@ -292,29 +292,44 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				job.setErrorMessage(e.getLocalizedMessage());
 				if(!job.getErrorMessage().contains("Duplicate Check Number")) { 
 				gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
-				job.setInvoiceGroupStatus(GtnConstants.ERRORED);
 				}
 				processedJobs.add(job);
+				if(job.getIsAutoMode() != null && job.getIsAutoMode().equalsIgnoreCase("Y") && e.getMessage() != null && !e.getMessage().isEmpty()) {
+					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+					String ccAddresses = EMPTY_STRING;
+					StringBuilder message = new StringBuilder();
+					long invoiceGroupId = job.getInvoiceGroupId();
+					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+					String serverEnvironment = resource.getString("serverEnvironment");
+					String environmentName = "";
+					if (!"PROD".equals(serverEnvironment)) {
+						environmentName = " in "+serverEnvironment;
+					}
+					String subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
+					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Checks Print Process \n" );
+					message.append(e.getMessage()).append(" \n");
+					message.append("\n\nThanks\nCapsPay Team");
+					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
+				}
 			}
 			if(job.getIsAutoMode()!= null && job.getIsAutoMode().equalsIgnoreCase("Y") && job.getInvoiceGroupStatus() != null && job.getInvoiceGroupStatus().equals(GtnConstants.ERRORED)) {
-				String subject = EMPTY_STRING;
 				StringBuilder message = new StringBuilder();
+				String subject = EMPTY_STRING;
 				String toAddresses = EMPTY_STRING;
 				String ccAddresses = EMPTY_STRING;
+				long invoiceGroupId = job.getInvoiceGroupId();
 				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-				String environmentName = resource.getString("serverEnvironment");
-				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-						environmentName.equalsIgnoreCase("DEV")||
-						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("UAT"))){
+				String serverEnvironment = resource.getString("serverEnvironment");
+				String environmentName = "";
+				if (!"PROD".equals(serverEnvironment)) {
+					environmentName = " in "+serverEnvironment;
 					toAddresses = environment.getProperty("NON_PROD_EMAILS");
-					subject = "Errored: Auot Checks Print -  for invoice group " + job.getInvoiceGroupId() + " in "+environmentName;
 				}
 				else {
 					toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
-					subject = "Errored: Auot Checks Print -  for invoice group " + job.getInvoiceGroupId();
 				}
-				message.append("Hi,\n\nPlease find the Errored invoice group " ).append( job.getInvoiceGroupId() ) .append(" in Auto Checks Print Process" );
+				subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
+				message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Checks Print Process" );
 				message.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 			}

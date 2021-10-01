@@ -5,13 +5,10 @@ import static com.capspay.utils.ApplicationConstants.ERROR;
 import static com.capspay.utils.GtnConstants.ERRORED;
 import static com.capspay.utils.GtnConstants.INVOICED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
-import static com.capspay.utils.GtnConstants.QUEUE;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -60,7 +57,6 @@ import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
 import com.capspay.utils.ProcessTypeEnum;
-import com.crystaldecisions.jakarta.poi.util.StringUtil;
 
 
 @Transactional (propagation = Propagation.REQUIRED, timeout = 2400)
@@ -631,28 +627,45 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		int isFinalized  = 1;
 		gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, RUNNING);
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+			try {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
-			if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
-				String subject = EMPTY_STRING;
-				StringBuilder message = new StringBuilder();
-				String toAddresses = EMPTY_STRING;
-				String ccAddresses = EMPTY_STRING;
-				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-				String environmentName = resource.getString("serverEnvironment");
-				if(environmentName != null && (environmentName.equalsIgnoreCase("TEST") || 
-						environmentName.equalsIgnoreCase("DEV")||
-						environmentName.equalsIgnoreCase("STAGE")||
-						environmentName.equalsIgnoreCase("UAT"))){
-					toAddresses = environment.getProperty("NON_PROD_EMAILS");
-					subject = "Errored: Auot Checks Print -  for invoice group " + invoiceGroupId + " in "+environmentName;
+				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
+					String subject = EMPTY_STRING;
+					String toAddresses = EMPTY_STRING;
+					String ccAddresses = EMPTY_STRING;
+					StringBuilder message = new StringBuilder();
+					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+					String serverEnvironment = resource.getString("serverEnvironment");
+					String environmentName = "";
+					if (!"PROD".equals(serverEnvironment)) {
+						environmentName = " in "+serverEnvironment;
+						toAddresses = environment.getProperty("NON_PROD_EMAILS");
+					}
+					else {
+						toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
+					}
+					subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
+					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Finalize Process" );
+					message.append("\n\nThanks\nCapsPay Team");
+					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 				}
-				else {
-					toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
-					subject = "Errored: Auot Checks Print -  for invoice group " + invoiceGroupId;
+			} catch (Exception e) {
+				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && e.getMessage() != null && !e.getMessage().isEmpty()) {
+					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+					String ccAddresses = EMPTY_STRING;
+					StringBuilder message = new StringBuilder();
+					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+					String serverEnvironment = resource.getString("serverEnvironment");
+					String environmentName = "";
+					if (!"PROD".equals(serverEnvironment)) {
+						environmentName = " in "+serverEnvironment;
+					}
+					String subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
+					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Finalize Process \n" );
+					message.append(e.getMessage()).append(" \n");
+					message.append("\n\nThanks\nCapsPay Team");
+					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 				}
-				message.append("Hi,\n\nPlease find the Errored invoice group " ).append( invoiceGroupId ) .append(" in Auto Checks Print Process" );
-				message.append("\n\nThanks\nCapsPay Team");
-				emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
 			}
 		} else {
 			// undelete recoup Deductions
