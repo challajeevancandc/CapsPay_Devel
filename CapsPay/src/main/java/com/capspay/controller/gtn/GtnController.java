@@ -786,9 +786,11 @@ public class GtnController  extends ErrorHandlingController {
 		String approvalStatus = invoiceGroupList.get(0).getApprovalStatus(); 
 		String autoMode = invoiceGroupList.get(0).getIsAutoMode();
 		
+		/* Date date = new
+		 * Date(); date = formatter.parse(formatter.format(date));
+		 */
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Date date = new Date();
-		date = formatter.parse(formatter.format(date));
+		LocalDate date = LocalDate.now();
 		
 		if ( checkPrintDate == null && approvalStatus == null && autoMode == "Y") {
 			throw new Exception("Invoice group or Check Print Date or approval Status is required");
@@ -857,11 +859,13 @@ public class GtnController  extends ErrorHandlingController {
 		 * String queueStatus = environment.getProperty("QUEUE_ENABLED"); boolean
 		 * isAutoMode = invoiceGroupList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ?
 		 * true : false;
-		 */
+	
+		Date date1 = new Date();
+		date1 = formatter.parse(formatter.format(date1));
+		System.out.println(date1.toString());
+		*/
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-		Date date = new Date();
-		date = formatter.parse(formatter.format(date));
-		
+		LocalDate date = LocalDate.now();
 		String invGroups = "";
 		
 		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
@@ -869,7 +873,6 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 		invoiceGroupList.get(0).setInvoiceGroups(invGroups.replaceAll(",$", ""));
-		
 		
 		logger.info("gtnController -> saving auto fields");
 		preInvoiceAuditService.updateInvoiceGroupAutoSave(invoiceGroupList);
