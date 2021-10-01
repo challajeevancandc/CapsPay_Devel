@@ -1156,10 +1156,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			
-			if (me.lookupReference('cmbBankName').getValue() == null && !selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')) {
+			if (me.lookupReference('cmbBankName').getValue() == null && !selectedRecord[i].get('isAutoMode').startsWith('Y')) {
 				Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
 				me.lookupReference('cmbBankName').focus();
 				return;
+			}
+			
+			if (selectedRecord[i].get('isChecksPrinted') == '1') {
+				if (!Permission.isUserAuthorized("InvoiceReprintChecks", null)) {
+					Helper.showMessage('Alert', 'Checks have already been printed for Invoice Group ' + selectedRecord[i].get('invoiceGroupId') + ' and you are not authorized to re-print checks.', null, Ext.MessageBox.ALERT);
+					return;
+				} else {
+					if (count > 1) {
+						Helper.showMessage('Alert', 'To re-print checks, you must select only one invoice group.', null, Ext.MessageBox.ALERT);
+						return;
+					} else {
+						reprintChecks = true;
+					}
+				}
 			}
 
 			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
@@ -1187,7 +1201,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			
 			if(selectedRecord[i].get('isAutoMode').startsWith('Y') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
 				
-				if(!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
+				if(!(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED-CP(H)')) 
+				        || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
 					Helper.showMessage('Alert',"Cannot perform check print for Invoice only Approval status and when auto mode is Y", null, Ext.MessageBox.ALERT);
 					return;
 				}
@@ -1206,19 +1221,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 			
-			if (selectedRecord[i].get('isChecksPrinted') == '1') {
-				if (!Permission.isUserAuthorized("InvoiceReprintChecks", null)) {
-					Helper.showMessage('Alert', 'Checks have already been printed for Invoice Group ' + selectedRecord[i].get('invoiceGroupId') + ' and you are not authorized to re-print checks.', null, Ext.MessageBox.ALERT);
-					return;
-				} else {
-					if (count > 1) {
-						Helper.showMessage('Alert', 'To re-print checks, you must select only one invoice group.', null, Ext.MessageBox.ALERT);
-						return;
-					} else {
-						reprintChecks = true;
-					}
-				}
-			}
+			
 
 			
 		}
@@ -2045,10 +2048,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var invoiceGrpId = data[j].invoiceGroupId;
 					var ddEffectiveDate = data[j].ddEffectiveDate;
 					var processState = data[j].processState;
+					var Banknumber = data[j].bankNo;
+					var Fromchecknumber = data[j].fromCheckNum;
+					var Tochecknumber = data[j].toCheckNum;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
 						selectRecord.set('invoiceGroupStatus', invoiceStatus);
+						selectRecord.set('Banknumber', Banknumber);
+						selectRecord.set('Fromchecknumber', Fromchecknumber);
+						selectRecord.set('Tochecknumber', Tochecknumber);
 						if(ddEffectiveDate && invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');
@@ -2400,7 +2409,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     					 return;
     				}
 			} 
-            if (message.length > 0){
+        }
+		 if (message.length > 0){
 				var conslodatedMsg='';
 				var index;
 				for (var i = 0; i < message.length; i++ ) {
@@ -2413,7 +2423,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Ext.Msg.alert('Error',  conslodatedMsg);
 				return;
 		 	}
-        }
         
 		for (var i = 0; i < selectedRecord.length; i++ ) {
         	var jobs = {};
@@ -2453,8 +2462,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                 Ext.Msg.alert('Message', 'Auto fields updated successfully!');
                 me.onRefreshBtnClick();
                 me.lookupReference('btnInvSaveAuto').disable();
-				me.lookupReference('checkPrintDate').setValue('');
-				me.lookupReference('cmbApprovalStatus').reset();
                 Ext.MessageBox.hide();
                 //view.destroy();
             },
