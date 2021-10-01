@@ -834,11 +834,14 @@ public class GtnController  extends ErrorHandlingController {
 		String approvalStatus = invoiceGroupList.get(0).getApprovalStatus(); 
 		String autoMode = invoiceGroupList.get(0).getIsAutoMode();
 		
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		Date date = new Date();
+		date = formatter.parse(formatter.format(date));
+		
 		if ( checkPrintDate == null && approvalStatus == null && autoMode == "Y") {
 			throw new Exception("Invoice group or Check Print Date or approval Status is required");
 		}
 
-		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		Date chkPrintDate = null;
 		if(checkPrintDate != null && checkPrintDate != "") {
 		chkPrintDate = formatter.parse(checkPrintDate);
@@ -876,11 +879,14 @@ public class GtnController  extends ErrorHandlingController {
 					}					
 					printJobDto.setUserId(preInvoiceAuditDto.getUpdateUser());
 					printJobLst.add(printJobDto);
-					System.out.println("bank id is "+bankId);
-					logger.info("gtnController -> inserting into queue");
-					gtnCalculationService.updateInvoiceGroupStatus(preInvoiceAuditDto.getInvoiceGroupId(), GtnConstants.QUEUE);
-					gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, preInvoiceAuditDto.getInvoiceGroupId()+"");
-					logger.info("gtnController -> after setting msg in the loop");
+//					System.out.println("bank id is "+bankId);
+					System.out.println("date is "+ date);
+					if (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
+						logger.info("gtnController -> inserting into queue");
+						gtnCalculationService.updateInvoiceGroupStatus(preInvoiceAuditDto.getInvoiceGroupId(), GtnConstants.QUEUE);
+						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(printJobLst), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, preInvoiceAuditDto.getInvoiceGroupId()+"");
+						logger.info("gtnController -> after setting msg in the loop");
+					}
 				}
 			
 		}		
@@ -900,7 +906,10 @@ public class GtnController  extends ErrorHandlingController {
 		 * isAutoMode = invoiceGroupList.get(0).getIsAutoMode().equalsIgnoreCase("Y") ?
 		 * true : false;
 		 */
-		LocalDate date = LocalDate.now();
+		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+		Date date = new Date();
+		date = formatter.parse(formatter.format(date));
+		
 		String invGroups = "";
 		
 		for(PreInvoiceAuditDto invoiceGroupDto : invoiceGroupList) {
@@ -920,8 +929,7 @@ public class GtnController  extends ErrorHandlingController {
 				
 				if (preInvoiceAuditDto.getInvoiceGroupId() == null && preInvoiceAuditDto.getCheckPrintDate() == null && preInvoiceAuditDto.getApprovalStatus() == null) {
 					throw new Exception("Invoice group or Check Print Date or approval Status is required");
-				}else if(preInvoiceAuditDto.getCheckPrintDate() != null && preInvoiceAuditDto.getCheckPrintDate() != "") {
-					DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+				}else if(preInvoiceAuditDto.getCheckPrintDate() != null && preInvoiceAuditDto.getCheckPrintDate() != "") {					
 					Date chkPrintDate = null;
 					chkPrintDate = formatter.parse(invoiceGroupList.get(0).getCheckPrintDate());
 					this.validateDate(chkPrintDate);
@@ -974,6 +982,7 @@ public class GtnController  extends ErrorHandlingController {
 	public @ResponseBody
 	String achDebitApprove(@RequestParam Long invoiceGroupId, @RequestParam Integer updateUser, @RequestParam Integer eorId, @RequestParam Integer isFinalized) throws Exception {
 		logger.info("GTNController -> achDebitApprove");
+
 		invoiceService.achDebitApprove(invoiceGroupId, updateUser);
 		logger.info("GTNController -> sendFundRecEmailtoCoordinator");
 		invoiceService.sendFundRecMail(invoiceGroupId);

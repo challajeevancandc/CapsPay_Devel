@@ -87,7 +87,10 @@ public class AutomateChecksPrintService {
 
 				for(PreInvoiceAuditDto obj : autoChecksLsit) {
 					obj.setUpdateUser(updateUser);
-					if(obj.getIsFinalized()==0) {
+
+					if ((obj.getIsFinalized()==0) && (!StringUtils.isEmpty(obj.getCreditTerms()) 
+							&& !((obj.getCreditTerms().equalsIgnoreCase("COD CK") || obj.getCreditTerms().equalsIgnoreCase("COD ACH") || obj.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
+									&& obj.getIsAchDebitApproved() == 0))) {
 						finalizeGrpIds.add(obj.getInvoiceGroupId());
 					}else {
 						chkPrintGrpIds.add(obj.getInvoiceGroupId());
@@ -118,11 +121,6 @@ public class AutomateChecksPrintService {
 							
 						}
 
-					} else {
-						for(PreInvoiceAuditDto preInvoiceAuditDto : autoChecksLsit) {		
-							preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(),
-									preInvoiceAuditDto.getEorId(), updateUser, preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
-						}
 					}
 				}
 
