@@ -2040,10 +2040,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var invoiceGrpId = data[j].invoiceGroupId;
 					var ddEffectiveDate = data[j].ddEffectiveDate;
 					var processState = data[j].processState;
+					var Banknumber = data[j].bankNo;
+					var Fromchecknumber = data[j].fromCheckNum;
+					var Tochecknumber = data[j].toCheckNum;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
 						selectRecord.set('invoiceGroupStatus', invoiceStatus);
+						selectRecord.set('Banknumber', Banknumber);
+						selectRecord.set('Fromchecknumber', Fromchecknumber);
+						selectRecord.set('Tochecknumber', Tochecknumber);
 						if(ddEffectiveDate && invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');

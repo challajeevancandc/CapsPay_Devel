@@ -52,7 +52,9 @@ AS
                           'Pre-Invoiced'
                         WHEN Ig.is_sent_to_accounting = 1 THEN
                           'Sent to GL'
-                        WHEN Ig.is_check_numbers_assigned = 1 THEN
+						WHEN ig.is_ready_to_print =1 THEN
+						'READY TO PRINT'
+                        WHEN Ig.is_checks_printed = 1 THEN
                           'Invoiced-cp'
                         WHEN Ig.is_finalized = 1 THEN
                           'Invoiced'
