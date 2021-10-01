@@ -20,6 +20,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -954,6 +955,15 @@ public class GtnController  extends ErrorHandlingController {
 								&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
 						logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
+						try {
+							String result = invoiceService.checkInvoiceGroupPreGtnErrorMessage(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId());
+							if(result != null && !result.isEmpty()) {
+								invoiceService.saveInvoiceMessage(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser(), null, result);
+								    TimeUnit.MINUTES.sleep(5);
+							}
+						} catch (Exception e) {
+							e.printStackTrace();
+						}
 						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");

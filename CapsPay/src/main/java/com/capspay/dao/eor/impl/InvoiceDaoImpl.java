@@ -475,4 +475,15 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupsStatus", params);
 	}
 	
+	@Override
+	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId) {
+		logger.info("InvoiceDaoImpl -> checkInvoiceGroupPreGtnErrorMessage");
+		String result;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorId", eorId);
+		result = sessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupPreGtnErrorMessage", params);
+		return result;
+	}
+	
 }

@@ -39,4 +39,8 @@ public interface InvoiceService {
 
 	public String sendInvoiceToQueue(long invoiceGroupId, Integer eorId, Integer isFinalized, Integer updateUser) throws Exception;
 
+	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId) throws Exception;
+
+	public void saveInvoiceMessage(Long invoiceGroupId, int updateUser, String messageType, String result) throws Exception;
+
 }

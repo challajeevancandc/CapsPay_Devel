@@ -85,4 +85,6 @@ public interface InvoiceDao {
 	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception;
 
 	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds);
+
+	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId);
 }
