@@ -1156,10 +1156,24 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			
-			if (me.lookupReference('cmbBankName').getValue() == null && !selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')) {
+			if (me.lookupReference('cmbBankName').getValue() == null && !selectedRecord[i].get('isAutoMode').startsWith('Y')) {
 				Helper.showMessage('Alert', 'A Bank Account must be selected.', null, Ext.MessageBox.ALERT);
 				me.lookupReference('cmbBankName').focus();
 				return;
+			}
+			
+			if (selectedRecord[i].get('isChecksPrinted') == '1') {
+				if (!Permission.isUserAuthorized("InvoiceReprintChecks", null)) {
+					Helper.showMessage('Alert', 'Checks have already been printed for Invoice Group ' + selectedRecord[i].get('invoiceGroupId') + ' and you are not authorized to re-print checks.', null, Ext.MessageBox.ALERT);
+					return;
+				} else {
+					if (count > 1) {
+						Helper.showMessage('Alert', 'To re-print checks, you must select only one invoice group.', null, Ext.MessageBox.ALERT);
+						return;
+					} else {
+						reprintChecks = true;
+					}
+				}
 			}
 
 			var currentForm = me.lookupReference('invoiceGroupForm').getValues();
@@ -1187,7 +1201,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			
 			if(selectedRecord[i].get('isAutoMode').startsWith('Y') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
 				
-				if(!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
+				if(!(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('PROCESSED-CP(H)')) 
+				        || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
 					Helper.showMessage('Alert',"Cannot perform check print for Invoice only Approval status and when auto mode is Y", null, Ext.MessageBox.ALERT);
 					return;
 				}
@@ -1206,19 +1221,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 			
-			if (selectedRecord[i].get('isChecksPrinted') == '1') {
-				if (!Permission.isUserAuthorized("InvoiceReprintChecks", null)) {
-					Helper.showMessage('Alert', 'Checks have already been printed for Invoice Group ' + selectedRecord[i].get('invoiceGroupId') + ' and you are not authorized to re-print checks.', null, Ext.MessageBox.ALERT);
-					return;
-				} else {
-					if (count > 1) {
-						Helper.showMessage('Alert', 'To re-print checks, you must select only one invoice group.', null, Ext.MessageBox.ALERT);
-						return;
-					} else {
-						reprintChecks = true;
-					}
-				}
-			}
+			
 
 			
 		}
