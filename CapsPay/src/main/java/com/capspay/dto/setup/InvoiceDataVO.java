@@ -17,6 +17,11 @@ public class InvoiceDataVO {
 	
 	private Integer processState;
 	
+	private String bankNo;
+	
+	private Long fromCheckNum;
+	
+	private Long toCheckNum;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -48,6 +53,30 @@ public class InvoiceDataVO {
 
 	public void setProcessState(Integer processState) {
 		this.processState = processState;
+	}
+
+	public String getBankNo() {
+		return bankNo;
+	}
+
+	public void setBankNo(String bankNo) {
+		this.bankNo = bankNo;
+	}
+
+	public Long getFromCheckNum() {
+		return fromCheckNum;
+	}
+
+	public void setFromCheckNum(Long fromCheckNum) {
+		this.fromCheckNum = fromCheckNum;
+	}
+
+	public Long getToCheckNum() {
+		return toCheckNum;
+	}
+
+	public void setToCheckNum(Long toCheckNum) {
+		this.toCheckNum = toCheckNum;
 	}
 
 }

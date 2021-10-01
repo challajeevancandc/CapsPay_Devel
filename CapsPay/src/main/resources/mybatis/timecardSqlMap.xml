@@ -81,7 +81,8 @@
 			             WHEN ig.is_finalized IS NULL THEN COALESCE(t1.batch_status, '')
 			             WHEN ig.is_finalized = 0 THEN 'Pre-Invoiced'
 			             WHEN ig.is_sent_to_accounting = 1 THEN 'Sent to GL'
-			             WHEN ig.is_check_numbers_assigned = 1 THEN 'Invoiced-cp'
+			             WHEN ig.is_checks_printed = 1 THEN 'Invoiced-cp'
+			             WHEN ig.is_ready_to_print = 1 THEN 'READY TO PRINT'
 			             WHEN ig.is_finalized = 1 THEN 'Invoiced'
 			             ELSE COALESCE(t1.batch_status, '')
 			        END AS batchStatus,
