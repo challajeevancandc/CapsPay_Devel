@@ -642,7 +642,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					else {
 						toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
 					}
-					subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
+					subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
 					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Finalize Process" );
 					message.append("\n\nThanks\nCapsPay Team");
 					emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
