@@ -1184,8 +1184,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			if(selectedRecord[i].get('isAutoMode').startsWith('Y') || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT')){
 				
 				if(!selectedRecord[i].get('invoiceGroupStatus').toUpperCase().startsWith('READY TO PRINT') || !selectedRecord[i].get('isAutoMode').startsWith('Y')){
-					Helper.showMessage('Alert',selectedRecord[i].get('invoiceGroupId')+" - Invoice Group status is '" +selectedRecord[i].get('invoiceGroupStatus')+
-							"' and Auto mode is '"+selectedRecord[i].get('isAutoMode')+"'. Hence, unable to Print checks.", null, Ext.MessageBox.ALERT);
+					Helper.showMessage('Alert',"Cannot perform check print for Invoice only Approval status and when auto mode is Y", null, Ext.MessageBox.ALERT);
 					return;
 				}
 				
@@ -1990,7 +1989,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var InvoiceGroupId = selectRecord.get('invoiceGroupId');
 						var status = selectRecord.get('invoiceGroupStatus');
 						
-						if (status == 'Running') {
+						if (status == 'Running' || status == 'QUEUE') {
 							InvoiceGroups = InvoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + InvoiceGroupId;
 							processId = 2;
 							countInvoiceGroupsInSet++;
@@ -2400,7 +2399,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             jsonData: invoiceGroupList,
             success : function(response) {
                 Ext.Msg.alert('Message', 'Auto fields updated successfully!');
-               // me.onRefreshBtnClick();
+                me.onRefreshBtnClick();
                 me.lookupReference('btnInvSaveAuto').disable();
                 Ext.MessageBox.hide();
                 //view.destroy();

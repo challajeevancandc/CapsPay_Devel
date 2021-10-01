@@ -3,6 +3,7 @@ package com.capspay.service.eor.impl;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA_SPACE;
 
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -278,12 +279,19 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	public String sendInvoiceToQueue(long invoiceGroupId, Integer eorId, Integer isFinalized,Integer updateUser) throws Exception {
 		try {
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
+			
+			DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+
+			Date date = new Date();
+			date = formatter.parse(formatter.format(date));
+			
 			List<Long> invGroupIds = new ArrayList<Long>();
 			if(isFinalized == 0) {
 				List<PreInvoiceAuditDto> preInvoiceAuditDtoList = preInvoiceAuditDao.getPreInvoiceAuditList(eorId, invoiceGroupId, null, null, null, 0, null, null, null, null, null, 0, 1, null, null);
 				for(PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtoList) {
 				if (queueStatus != null && queueStatus.equals("true") && !preInvoiceAuditDtoList.isEmpty() && !StringUtils.isBlank(preInvoiceAuditDto.getApprovalStatus())
-						&& preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") ) {
+						&& preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") && (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+								|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")) )) {
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 						preInvoiceAuditDto.setUpdateUser(updateUser);
 						preInvoiceAuditDto.setEorId(eorId);
@@ -297,7 +305,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 				for(PreInvoiceAuditDto invoiceAuditDto : invoiceAuditDtoList) {
 				if(queueStatus != null && queueStatus.equals("true") && !invoiceAuditDtoList.isEmpty() && !StringUtils.isBlank(invoiceAuditDto.getApprovalStatus())
 						&& (invoiceAuditDto.getApprovalStatus().equalsIgnoreCase("1") || invoiceAuditDto.getApprovalStatus().equalsIgnoreCase("2")) 
-						&& invoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") ) {
+						&& invoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") && (date.toString().equals(invoiceAuditDto.getCheckPrintDate()))) {
 					invGroupIds.add(invoiceGroupId);
 					submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, updateUser, ProcessTypeEnum.CHKPRINT);
 					PrintJobDto printJobDto = new PrintJobDto();
