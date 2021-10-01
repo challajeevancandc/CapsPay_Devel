@@ -299,11 +299,11 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
 					toAddresses = environment.getProperty("NON_PROD_EMAILS");
-					subject = "Errored: Auot Checks Print -  for invoice group " + job.getInvoiceGroupId() + " in "+environmentName;
+					subject = "Errored: Auto Checks Print -  for invoice group " + job.getInvoiceGroupId() + " in "+environmentName;
 				}
 				else {
 					toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
-					subject = "Errored: Auot Checks Print -  for invoice group " + job.getInvoiceGroupId();
+					subject = "Errored: Auto Checks Print -  for invoice group " + job.getInvoiceGroupId();
 				}
 				message.append("Hi,\n\nPlease find the Errored invoice group " ).append( job.getInvoiceGroupId() ) .append(" in Auto Checks Print Process" );
 				message.append("\n\nThanks\nCapsPay Team");

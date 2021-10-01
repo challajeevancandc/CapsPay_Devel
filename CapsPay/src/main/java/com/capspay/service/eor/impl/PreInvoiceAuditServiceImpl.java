@@ -642,11 +642,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 						environmentName.equalsIgnoreCase("STAGE")||
 						environmentName.equalsIgnoreCase("UAT"))){
 					toAddresses = environment.getProperty("NON_PROD_EMAILS");
-					subject = "Errored: Auot Checks Print -  for invoice group " + invoiceGroupId + " in "+environmentName;
+					subject = "Errored: Auto Checks Print -  for invoice group " + invoiceGroupId + " in "+environmentName;
 				}
 				else {
 					toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
-					subject = "Errored: Auot Checks Print -  for invoice group " + invoiceGroupId;
+					subject = "Errored: Auto Checks Print -  for invoice group " + invoiceGroupId;
 				}
 				message.append("Hi,\n\nPlease find the Errored invoice group " ).append( invoiceGroupId ) .append(" in Auto Checks Print Process" );
 				message.append("\n\nThanks\nCapsPay Team");
