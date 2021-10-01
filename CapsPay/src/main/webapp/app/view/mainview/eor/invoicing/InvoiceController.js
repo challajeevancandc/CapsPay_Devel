@@ -2347,20 +2347,20 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     					 Ext.Msg.alert('Error', 'Cannot perform Save auto as few invoices having Errored/Running/Queue Status');
     					 return;
     				}
-    			if (message.length > 0){
-					var conslodatedMsg='';
-					var index;
-					for (var i = 0; i < message.length; i++ ) {
-						conslodatedMsg += message[i]+'</br>';
-						index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
-						if(index > 0){
-							invoiceGroupList.splice(index, 1);
-						}         		
-					}
-					Ext.Msg.alert('Error',  conslodatedMsg);
-					return;
-			 	}
-			}    
+			} 
+            if (message.length > 0){
+				var conslodatedMsg='';
+				var index;
+				for (var i = 0; i < message.length; i++ ) {
+					conslodatedMsg += message[i]+'</br>';
+					index = invoiceGroupList.indexOf(message[i].split('-')[0].trim());
+					if(index > 0){
+						invoiceGroupList.splice(index, 1);
+					}         		
+				}
+				Ext.Msg.alert('Error',  conslodatedMsg);
+				return;
+		 	}
         }
         
 		for (var i = 0; i < selectedRecord.length; i++ ) {
