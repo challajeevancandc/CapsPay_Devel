@@ -2348,7 +2348,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     					 return;
     				}
 			} 
-            if (message.length > 0){
+        }
+		 if (message.length > 0){
 				var conslodatedMsg='';
 				var index;
 				for (var i = 0; i < message.length; i++ ) {
@@ -2361,7 +2362,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				Ext.Msg.alert('Error',  conslodatedMsg);
 				return;
 		 	}
-        }
         
 		for (var i = 0; i < selectedRecord.length; i++ ) {
         	var jobs = {};
