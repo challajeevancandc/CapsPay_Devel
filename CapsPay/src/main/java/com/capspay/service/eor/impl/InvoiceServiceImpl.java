@@ -281,10 +281,11 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 		try {
 			String queueStatus = environment.getProperty("QUEUE_ENABLED");
 			
-			DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-
-			Date date = new Date();
-			date = formatter.parse(formatter.format(date));
+			/*
+			 * DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+			 * Date date = new Date(); date = formatter.parse(formatter.format(date));
+			 */
+			LocalDate date = LocalDate.now();
 			
 			List<Long> invGroupIds = new ArrayList<Long>();
 			if(isFinalized == 0) {
