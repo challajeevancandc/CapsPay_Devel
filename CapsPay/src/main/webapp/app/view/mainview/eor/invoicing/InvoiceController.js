@@ -1991,8 +1991,13 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var selectRecord = invoiceListStore.getAt(index);
 						var InvoiceGroupId = selectRecord.get('invoiceGroupId');
 						var status = selectRecord.get('invoiceGroupStatus');
+						var isAutoMode = selectRecord.get('isAutoMode');
+						var approvalStatus = selectRecord.get('approvalStatus');
+						var checkPrintDate = selectRecord.get('checkPrintDate');
+						var today = new Date();
+						var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
 						
-						if (status == 'Running' || status == 'QUEUE') {
+						if (status == 'Running' || status == 'QUEUE' || (status == 'PROCESSED' && isAutoMode=='Y' && currentDay == checkPrintDate)) {
 							InvoiceGroups = InvoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + InvoiceGroupId;
 							processId = 2;
 							countInvoiceGroupsInSet++;
@@ -2040,16 +2045,16 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var invoiceGrpId = data[j].invoiceGroupId;
 					var ddEffectiveDate = data[j].ddEffectiveDate;
 					var processState = data[j].processState;
-					var Banknumber = data[j].bankNo;
-					var Fromchecknumber = data[j].fromCheckNum;
-					var Tochecknumber = data[j].toCheckNum;
+					var bankNumber = data[j].bankNo;
+					var fromCheckNumber = data[j].fromCheckNum;
+					var toCheckNumber = data[j].toCheckNum;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
 						selectRecord.set('invoiceGroupStatus', invoiceStatus);
-						selectRecord.set('Banknumber', Banknumber);
-						selectRecord.set('Fromchecknumber', Fromchecknumber);
-						selectRecord.set('Tochecknumber', Tochecknumber);
+						selectRecord.set('bankNumber', bankNumber);
+						selectRecord.set('fromCheckNumber', fromCheckNumber);
+						selectRecord.set('toCheckNumber', toCheckNumber);
 						if(ddEffectiveDate && invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');
