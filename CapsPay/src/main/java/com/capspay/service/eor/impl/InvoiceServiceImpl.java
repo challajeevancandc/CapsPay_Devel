@@ -299,7 +299,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 				for(PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditDtoList) {
 				if (queueStatus != null && queueStatus.equals("true") && !preInvoiceAuditDtoList.isEmpty() && !StringUtils.isBlank(preInvoiceAuditDto.getApprovalStatus())
 						&& preInvoiceAuditDto.getIsAutoMode().equalsIgnoreCase("Y") && (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
-								|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")) )) {
+								|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("Invoice Only")) )) {
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 						preInvoiceAuditDto.setUpdateUser(updateUser);
 						preInvoiceAuditDto.setEorId(eorId);
