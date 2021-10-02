@@ -1995,7 +1995,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var approvalStatus = selectRecord.get('approvalStatus');
 						var checkPrintDate = selectRecord.get('checkPrintDate');
 						var today = new Date();
-						var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
+						var currentDay = today.getFullYear() + '-' + ((today.getMonth() + 1) < 10 ? '0' + (today.getMonth() + 1) : (today.getMonth() + 1)) + '-' + (today.getDate() < 10 ? '0' + today.getDate() : today.getDate());				
 						
 						if (status == 'Running' || status == 'QUEUE' || (status == 'PROCESSED' && isAutoMode=='Y' && currentDay == checkPrintDate)) {
 							InvoiceGroups = InvoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + InvoiceGroupId;
