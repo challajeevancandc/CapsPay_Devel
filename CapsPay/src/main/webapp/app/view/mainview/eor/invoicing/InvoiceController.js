@@ -249,6 +249,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 			
 		}
+	}
 	},
 
 	enableDisbleAfterTriggerFinish  : function(invoiceView){
@@ -2251,8 +2252,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 		});
 		return statusResponse;
-	}	
-
 	},
 	
 	onIsAutoModeSelect : function(){
@@ -2428,7 +2427,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         });
     },
 	
-			onDateAfterRender: function(field, eOpts){
+			onDateAfterRender : function(field, eOpts){
 				var today = new Date();
 				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
 				field.setMaxValue(lastDayOfMonth);
