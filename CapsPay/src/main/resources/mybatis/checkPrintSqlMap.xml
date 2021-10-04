@@ -272,7 +272,7 @@
 			UPDATE invg
 			SET invg.status = #{ig.status}, updated_by = #{ig.updateUser}, 
 				invg.pay_date = CASE WHEN #{ig.isReprintCheck} = 0 AND Is_Prior_Year_W2 = 0 THEN #{ig.payDate} ELSE pay_date END, 
-				invg.bank_id = ISNULL(#{ig.bankId},invg.bank_id)
+				invg.bank_id = ISNULL(IIF(#{ig.bankId}=0,null,#{ig.bankId}),invg.bank_id)
 			From CapsPay.Pr_Invoice_Group invg
 			WHERE invoice_group_id = #{ig.invoiceGroupId}
 			

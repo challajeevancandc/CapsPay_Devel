@@ -230,14 +230,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			
 			var status;
 			for (var i = 0; i < selectedRecord.length; i++ ) {
-				status = selectedRecord[0].get('invoiceGroupStatus');
-				if(status != selectedRecord[i].get('invoiceGroupStatus')){
+				status = selectedRecord[0].get('invoiceGroupStatus').toUpperCase();
+				if(status != selectedRecord[i].get('invoiceGroupStatus').toUpperCase()){
 					me.lookupReference('btnPrintChecks').disable();
-				}else if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT' 
-						|| selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' 
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL'){
+				}else if(status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' 
+						|| selectedRecord[0].get('invoiceGroupStatus') == 'Sent to GL'){
 					me.lookupReference('btnInvSaveAuto').disable();
-					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT') {					
+					if (status == 'READY TO PRINT'
+						 ||(selectedRecord[i].get('isAutoMode').toUpperCase()=='Y' && status == 'PROCESSED-CP(H)')) {					
 					me.lookupReference('cmbBankName').disable();
 					}
 					else {
