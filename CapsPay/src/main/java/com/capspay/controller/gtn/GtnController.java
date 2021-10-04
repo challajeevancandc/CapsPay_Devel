@@ -956,10 +956,15 @@ public class GtnController  extends ErrorHandlingController {
 						logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 						try {
+							logger.info("gtnController -> Check Invoice Group Pre GTN Error Message");
 							String result = invoiceService.checkInvoiceGroupPreGtnErrorMessage(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId());
 							if(result != null && !result.isEmpty()) {
+								logger.info("gtnController -> Insert Pre GTN Error Message");
+								gtnCalculationService.saveInvoiceLog(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser(),  "SavePreGTNErrorMessage");
 								invoiceService.saveInvoiceMessage(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getUpdateUser(), null, result);
+								logger.info("gtnController -> Request wait for 5 minutes ");
 								    TimeUnit.MINUTES.sleep(5);
+								logger.info("gtnController -> Resume Request after 5 minutes ");
 							}
 						} catch (Exception e) {
 							e.printStackTrace();
