@@ -1991,14 +1991,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					for (index = 0; index < invoiceListStore.data.length; index++){
 						var selectRecord = invoiceListStore.getAt(index);
 						var InvoiceGroupId = selectRecord.get('invoiceGroupId');
-						var status = selectRecord.get('invoiceGroupStatus');
+						var status = selectRecord.get('invoiceGroupStatus').toUpperCase();
 						var isAutoMode = selectRecord.get('isAutoMode');
 						var approvalStatus = selectRecord.get('approvalStatus');
 						var checkPrintDate = selectRecord.get('checkPrintDate');
 						var today = new Date();
 						var currentDay = today.getFullYear() + '-' + ((today.getMonth() + 1) < 10 ? '0' + (today.getMonth() + 1) : (today.getMonth() + 1)) + '-' + (today.getDate() < 10 ? '0' + today.getDate() : today.getDate());				
 						
-						if (status == 'Running' || status == 'QUEUE' || (status == 'PROCESSED' && isAutoMode=='Y' && currentDay == checkPrintDate)) {
+						if (status == 'RUNNING' || status == 'QUEUE' || (status == 'PROCESSED' && isAutoMode=='Y' && currentDay == checkPrintDate)) {
 							InvoiceGroups = InvoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + InvoiceGroupId;
 							processId = 2;
 							countInvoiceGroupsInSet++;
