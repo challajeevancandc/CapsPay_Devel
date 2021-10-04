@@ -182,7 +182,7 @@ AS
 					  INNER JOIN Capspay.Eo_Eor_Employee eor_emp on empList.eor_employee_id=eor_emp.eor_employee_id and eor_emp.is_deleted=0
                       INNER JOIN Capspay.Pr_Tax_States tax_states ON (@P_State is null or Tax_states.state_code = @P_State)
                       INNER JOIN CapsPay.Symmetry_Taxes_State_Parms w4_state ON (@P_State is null or W4_state.stateabbrev = @P_State)
-					  AND w4_state.[state]=tax_states.state_code
+					  AND w4_state.stateabbrev=tax_states.state_code
                                                                            AND W4_state.taxactivationdate <= @P_Effective_Date
                                                                            AND W4_state.taxterminationdate > @P_Effective_Date
 
