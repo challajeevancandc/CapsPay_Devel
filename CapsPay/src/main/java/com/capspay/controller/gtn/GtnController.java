@@ -439,14 +439,14 @@ public class GtnController  extends ErrorHandlingController {
 			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.RPT);
 		}
 		for (PrintJobDto job : printJobs) {
-			if(job.getErrorMessage() == null) {
-				msg += "Check Print has been submitted for " + job.getCountOfChecks() 
-				+ " Check(s): " + job.getFirstCheckNumber() + " through "
-				+ job.getLastCheckNumber() + " for Invoice Group #" 
-				+ job.getInvoiceGroupId() + " \n";
-				count = job.getCountOfChecks();
-				copies = job.getCopies();
-			}
+//			if(job.getErrorMessage() == null) {
+//				msg += "Check Print has been submitted for " + job.getCountOfChecks() 
+//				+ " Check(s): " + job.getFirstCheckNumber() + " through "
+//				+ job.getLastCheckNumber() + " for Invoice Group #" 
+//				+ job.getInvoiceGroupId() + " \n";
+//				count = job.getCountOfChecks();
+//				copies = job.getCopies();
+//			}
 			if (job.getIsReprintChecks() != 1 && StringUtils.isBlank(job.getErrorMessage())) {
 				PreInvoiceAuditDto invoiceData = new PreInvoiceAuditDto();
 				invoiceData.setInvoiceGroupId(job.getInvoiceGroupId());
