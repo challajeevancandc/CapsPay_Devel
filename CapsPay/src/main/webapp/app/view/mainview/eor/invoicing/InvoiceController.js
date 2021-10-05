@@ -230,14 +230,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			
 			var status;
 			for (var i = 0; i < selectedRecord.length; i++ ) {
-				status = selectedRecord[0].get('invoiceGroupStatus');
-				if(status != selectedRecord[i].get('invoiceGroupStatus')){
+				status = selectedRecord[0].get('invoiceGroupStatus').toUpperCase();
+				if(status != selectedRecord[i].get('invoiceGroupStatus').toUpperCase()){
 					me.lookupReference('btnPrintChecks').disable();
-				}else if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT' 
-						|| selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' 
-						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL'){
+				}else if(status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' 
+						|| selectedRecord[0].get('invoiceGroupStatus') == 'Sent to GL'){
 					me.lookupReference('btnInvSaveAuto').disable();
-					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'READY TO PRINT') {					
+					if (status == 'READY TO PRINT'
+						 ||(selectedRecord[i].get('isAutoMode').toUpperCase()=='Y' && status == 'PROCESSED-CP(H)')) {					
 					me.lookupReference('cmbBankName').disable();
 					}
 					else {
@@ -1991,14 +1991,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					for (index = 0; index < invoiceListStore.data.length; index++){
 						var selectRecord = invoiceListStore.getAt(index);
 						var InvoiceGroupId = selectRecord.get('invoiceGroupId');
-						var status = selectRecord.get('invoiceGroupStatus');
+						var status = selectRecord.get('invoiceGroupStatus').toUpperCase();
 						var isAutoMode = selectRecord.get('isAutoMode');
 						var approvalStatus = selectRecord.get('approvalStatus');
 						var checkPrintDate = selectRecord.get('checkPrintDate');
 						var today = new Date();
 						var currentDay = today.getFullYear() + '-' + ((today.getMonth() + 1) < 10 ? '0' + (today.getMonth() + 1) : (today.getMonth() + 1)) + '-' + (today.getDate() < 10 ? '0' + today.getDate() : today.getDate());				
 						
-						if (status == 'Running' || status == 'QUEUE' || (status == 'PROCESSED' && isAutoMode=='Y' && currentDay == checkPrintDate)) {
+						if (status == 'RUNNING' || status == 'QUEUE' || (status == 'PROCESSED' && isAutoMode=='Y' && currentDay == checkPrintDate)) {
 							InvoiceGroups = InvoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + InvoiceGroupId;
 							processId = 2;
 							countInvoiceGroupsInSet++;
