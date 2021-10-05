@@ -41,3 +41,8 @@ SELECT   (SELECT sch_jobs.Schedule_Job_Id FROM CapsPay.Schedule_Jobs sch_jobs WH
           0  -- Is_Deleted - bit
 FROM CapsPay.Schedule_Interval_Mapping sch_interval_map WHERE sch_interval_map.Schedule_Job_Id IN (SELECT sch_jobs.Schedule_Job_Id FROM CapsPay.Schedule_Jobs sch_jobs WHERE sch_jobs.Schedule_Job IN ('Auto_Funds_Receive') AND sch_jobs.Is_Deleted = 0);
 END;
+
+update im set Is_Enabled=1
+From CapsPay.Schedule_Interval_mapping im
+where schedule_job_id=4 and schedule_interval_id=1
+and scheduleday_id not in (1,7)
