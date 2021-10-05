@@ -322,7 +322,9 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				labelAlign : 'right',
 				fieldLabel : 'Volume Based Rebate',
 				checked : true,
-				name : 'volumeBasedRebate' 
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'isVolumeBasedRebate' 
 			}], 
 			}, {
 				xtype : 'combo',
