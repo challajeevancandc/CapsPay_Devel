@@ -371,10 +371,8 @@ Ext.define('CapsPay.view.adminview.client.clients.Clients', {
 			hidden : true,
 			dataIndex : 'isAICPMember'			
 		}, { 
-	        text : 'Is Volume Based Rebate',
-		   // minWidth : 150,
+	        text : 'Volume Based Rebate',
 		    hidden : true,
-		    align : 'right',
 		    dataIndex : 'isVolumeBasedRebate'
 		}],
 		bind : {
