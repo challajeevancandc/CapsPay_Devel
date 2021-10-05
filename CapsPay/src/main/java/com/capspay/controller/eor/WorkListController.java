@@ -203,6 +203,16 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Approval Status");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Check Print Date");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
+			
+			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Notes");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
@@ -357,6 +367,18 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getClientApprovedOn());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getApprovalStatus());
+				columnDataList.add(columnData);
+				
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getCheckPrintDate());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
