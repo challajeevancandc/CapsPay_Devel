@@ -907,7 +907,7 @@ public class GtnController  extends ErrorHandlingController {
 								&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
 						logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
-						try {
+						/*try {
 							logger.info("gtnController -> Check Invoice Group Pre GTN Error Message");
 							String result = invoiceService.checkInvoiceGroupPreGtnErrorMessage(preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId());
 							if(result != null && !result.isEmpty()) {
@@ -920,7 +920,7 @@ public class GtnController  extends ErrorHandlingController {
 							}
 						} catch (Exception e) {
 							e.printStackTrace();
-						}
+						}*/
 						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();
 						gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
