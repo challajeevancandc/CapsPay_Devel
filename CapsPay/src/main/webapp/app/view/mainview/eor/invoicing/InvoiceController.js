@@ -213,6 +213,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var selectedData = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				if(selectedData && selectedData.length > 1) {
     				me.enableDisablebuttons(null);
+					me.lookupReference('btnUnFinalize').enable();
+					me.lookupReference('btnRegenerateReports').enable();
+					me.lookupReference('btnPrintReports').enable();
                  	me.lookupReference('btnExportReports').enable();
                  	me.lookupReference('btnPrintChecks').enable();
 					me.lookupReference('btnInvSaveAuto').enable();
