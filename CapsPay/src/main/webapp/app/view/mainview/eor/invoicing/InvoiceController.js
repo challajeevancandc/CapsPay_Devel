@@ -566,6 +566,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		}
 		if (!Permission.isUserAuthorized("InvoiceDDEffectiveDate", null)) {
 			me.lookupReference('btnAddDDEffectiveDate').hide();
+		}
+		if (!Permission.isUserAuthorized("SaveAutoChksPrint", null)) {
+			me.lookupReference('btnInvSaveAuto').hide();
 		} 
 	},
 	populateDefaultValuesAfterViewRender : function() {
