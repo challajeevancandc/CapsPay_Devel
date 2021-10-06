@@ -32,6 +32,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		} else {
 			me.lookupReference('btnFinalize').hide();
 		}
+		if (!Permission.isUserAuthorized("SaveAutoFinalize",null)) {
+			me.lookupReference('btnSaveAuto').hide();			
+		}
 	},
 	populateDefaultValuesAfterViewRender : function() {
 		// Write code here to populate default values in view
