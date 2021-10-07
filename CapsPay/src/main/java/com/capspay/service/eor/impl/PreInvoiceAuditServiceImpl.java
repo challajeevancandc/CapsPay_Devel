@@ -600,7 +600,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 				queueDto.setEorId(eorId);
 				queueDto.setPayDate(payDate);
 				if (queueStatus != null && queueStatus.equals("true")) {
-			//		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, QUEUE, 1);
+					gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, "QUEUE", 1);
 					gtnCalculationService.saveInvoiceLog(invoiceGroupId, updateUser,  ProcessTypeEnum.INVOICE.name());
 					boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(queueDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, String.valueOf(queueDto.getInvoiceGroupId()));
 					if (!status) {
