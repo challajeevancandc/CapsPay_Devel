@@ -347,12 +347,4 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 		List<PreInvoiceAuditDto> autoChecksList = sessionTemplate.selectList("preInvoiceAuditSqlMap.getAutoChecksList");
 		return autoChecksList;
 	}
-	
-	@Override
-	public PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId){
-		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupDetails");
-		PreInvoiceAuditDto invGrp = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupDetails", invoiceGroupId);
-		return invGrp;
-	}
-	
 }
