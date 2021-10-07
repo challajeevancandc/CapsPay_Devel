@@ -37,5 +37,11 @@ Ext.define('CapsPay.model.client.ClientProdCoHierarchy', {
 	}, {
 		name : 'majorClientNumber',
 		type : 'int'
+	}, {
+		name : 'orgType',
+		type : 'string'
+	}, {
+		name : 'companyId',
+		type : 'string'
 	}]
 });
