@@ -1,3 +1,22 @@
+--securables insert
+Insert Into CapsPay.Sys_Security_Securable
+(Securable_Name
+,Description
+,Is_Deleted
+,Update_Count
+,Updated_On
+,Updated_By)
+Values ('SaveAutoFinalize','Save Auto for finalize',0,0,getdate(),10347)
+
+Insert Into CapsPay.Sys_Security_Securable
+(Securable_Name
+,Description
+,Is_Deleted
+,Update_Count
+,Updated_On
+,Updated_By)
+Values ('SaveAutoChksPrint','Save Auto for checks print',0,0,getdate(),10347)
+
 --url insert
 set identity_insert capspay.api_urls on;
 Insert Into capspay.api_urls
