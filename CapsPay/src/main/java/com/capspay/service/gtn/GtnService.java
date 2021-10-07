@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
 import com.capspay.dto.gtn.GtnDeductionDto;
@@ -20,19 +21,19 @@ public interface GtnService {
 
 	Object gtnBillingService = null;
 
-	void updateTimecardsWithPaySheetId(Long invoiceGroupId, Integer updateUser) throws Exception;
+	void updateTimecardsWithPaySheetId(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto preInvoiceAuditDto) throws Exception;
 
-	void deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser) throws Exception;
+	void deleteFeesTaxesByInvg(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
-	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate) throws Exception;
+	Map<Integer, List<GtnDeductionDto>> calculateGtnDeductions(Long invoiceGroupId, Integer updateUser, String payDate, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
-	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized);
+	int runPreGtnByInvoiceGroupId(Long invoiceGroupId, Integer updateUser, int isFinalized, PreInvoiceAuditDto invGrpDetails);
 
-	boolean calculatedWorkersComp(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+	boolean calculatedWorkersComp(Integer eorId, Long invoiceGroupId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
-	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser) throws Exception;
+	void updateTaxIdsByInvoiceGroup(Long invoiceGroupId, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
-	PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto) throws Exception;
+	PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	void deleteInvoiceMessage(Long invoiceGroupId) throws Exception;
 
@@ -44,13 +45,13 @@ public interface GtnService {
 
 	void updateInvoiceGroupStatus(Long invoiceGroupId, Integer updateUser, String payDate, String status, int isFinalized) throws Exception;
 
-	boolean processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeeOnTaxes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
-	boolean processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeesOnWComp(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
-	boolean processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeeOnGross(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
-	boolean processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
+	boolean processFeeOnFringes(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	boolean processBatchLevelFee(Long invoiceGroupId, Integer clientId, Integer eorId, String payDate, Integer updateUser) throws Exception;
 
@@ -64,17 +65,17 @@ public interface GtnService {
 
 	void updatePaySheetNet(Long paySheetId, BigDecimal netAmount, int updateUser) throws Exception;
 
-	PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto) throws Exception;
+	PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	void deleteEmployeeCheckPayments(Long invoiceGroupId) throws Exception;
 	
-	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception;
+	void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	boolean calculatedEorTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	boolean calculatedBillingTaxes(Integer eorId, Long invoiceGroupId, String payDate,
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF) throws Exception;
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, Integer updateUser, int isCalcOnHF, PreInvoiceAuditDto invGrpDetails) throws Exception;
 
 	String reIssueChecks(Long invoiceGroupId, String payDate, Integer updateUser);
 
@@ -98,7 +99,7 @@ public interface GtnService {
 
 	BankCheckNumberDto lockBankCheckNumber(PrintJobDto printJob);
 
-	void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType);
+	void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType, PreInvoiceAuditDto preInvoiceAuditDto);
 
 	BankCheckNumberDto assignCheckNumbers(BankCheckNumberDto checkNumberDto) throws Exception;
 
@@ -126,5 +127,7 @@ public interface GtnService {
 
 	boolean calculatedEorNonSymmetryTaxes(Integer eorId, Long invoiceGroupId, String payDate,
 			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData,
-			Integer updateUser) throws Exception;
+			Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception;
+
+	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
 }

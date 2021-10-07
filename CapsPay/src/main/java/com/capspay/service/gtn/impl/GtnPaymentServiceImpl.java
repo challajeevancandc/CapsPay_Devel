@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dto.batch.TimecardDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.GtnEmployeePaymentDto;
 import com.capspay.dto.gtn.GtnPaymentDto;
 import com.capspay.dto.gtn.GtnPaymentTaxDto;
@@ -57,9 +58,9 @@ public class GtnPaymentServiceImpl implements GtnPaymentService {
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean processEmployeePayments(Long invoiceGroupId, Integer updateUser, int isFinalized) throws Exception {
+	public boolean processEmployeePayments(Long invoiceGroupId, Integer updateUser, int isFinalized, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("processEmployeePayments - Started");
-		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "ProcessPayment");
+		gtnService.saveInvoiceLog(invoiceGroupId, updateUser, "ProcessPayment", invGrpDetails);
 		List<GtnPaymentDto> paymentList = gtnCalculationService.getPaymentList(invoiceGroupId);
 		
 		if (paymentList != null && !paymentList.isEmpty()) {

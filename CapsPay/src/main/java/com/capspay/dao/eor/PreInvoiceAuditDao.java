@@ -66,4 +66,6 @@ public interface PreInvoiceAuditDao {
 	Integer getBankIdForOfficeLoc(Integer officeId);
 	
 	List<PreInvoiceAuditDto> getAutoChecksList();
+
+	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
 }
