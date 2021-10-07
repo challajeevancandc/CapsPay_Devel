@@ -33,7 +33,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 			if(invoiceGroupStatus != 'Sent to GL'){
 			var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
 			var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
-			invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+			invoiceStore.set('invoiceGroupStatus', 'QUEUE');
 			invoiceStore.commit();
 			}
 			
@@ -47,7 +47,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.RegenerateReportWindowController
 		me.getView().destroy();
 		me.parentViewController.enableDisablebuttons(null);
 		// write Ajay request
-		if(invoiceGroupStatus = 'Sent to GL'){
+		if(invoiceGroupStatus == 'Sent to GL'){
 			me.sendAjaxRequestForFMSFileRefId('gtnController/getFMSFileRefId', selectedId, preInvoiceAuditList,selectedRecord);
 		} else {
 			me.sendAjaxRequest(preInvoiceAuditList, selectedId);
@@ -134,7 +134,7 @@ getInvoiceStore : function(selectedRecord){
 	for (var i = 0; i < selectedRecord.length; i++ ) {
 		var selectionIndex = me.parentViewController.lookupReference('invoiceGroupListGrid').getStore().indexOf(selectedRecord[i]);
 		var invoiceStore = me.parentViewController.getStore('invoiceList').getAt(selectionIndex);
-		invoiceStore.set('invoiceGroupStatus', 'RUNNING');
+		invoiceStore.set('invoiceGroupStatus', 'QUEUE');
 		invoiceStore.commit();
 	}
 },

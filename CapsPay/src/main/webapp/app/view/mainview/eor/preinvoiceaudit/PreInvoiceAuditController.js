@@ -992,7 +992,7 @@ onSaveAutoClick : function() {
 			};
 			var selectionIndex = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().selectionStartIdx;
 			var preInvoiceStore = me.getStore('preInvoiceGroupList').getAt(selectionIndex);
-			me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'RUNNING');
+			me.getStore('preInvoiceGroupList').getAt(selectionIndex).set('invoiceGroupStatus', 'QUEUE');
 			me.getStore('preInvoiceGroupList').getAt(selectionIndex).commit();
 			var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0].data;
 			Helper.showMessage('', "Invoice Group " + selectedRecord.invoiceGroupId + " has been submitted for processing. When the status has updated to 'Processed' the report can be viewed from Display Report.", btn, Ext.Msg.ALERT);

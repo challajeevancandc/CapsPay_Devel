@@ -334,7 +334,6 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			for (final PreInvoiceAuditDto preInvoiceAuditDto : preInvoiceAuditList) {
 					if (queueStatus != null && queueStatus.equals("true")) {
-						preInvoiceAuditDto.setStatus(RUNNING);
 						Integer userId = preInvoiceAuditDto.getUserId() != null?Integer.parseInt(preInvoiceAuditDto.getUserId()) : null;
 						submitReportService.updateInvoiceStatusAsRunning(preInvoiceAuditDto.getInvoiceGroupId(), false,
 								userId, ProcessTypeEnum.RPT);
