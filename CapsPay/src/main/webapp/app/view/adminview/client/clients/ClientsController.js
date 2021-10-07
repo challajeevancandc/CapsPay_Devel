@@ -159,6 +159,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			me.lookupReference('producerNameField').setValue(combo.getSelectedRecord().get('producerName'));
 			me.lookupReference('majorClientNumberField').setValue(combo.getSelectedRecord().get('majorClientNumber'));
 			me.lookupReference('majorClientNameField').setValue(combo.getSelectedRecord().get('majorClientName'));
+			me.lookupReference('orgTypeField').setValue(combo.getSelectedRecord().get('orgType'));
+			me.lookupReference('companyIdField').setValue(combo.getSelectedRecord().get('companyId'));
 		}
 	},
 	

@@ -24,6 +24,8 @@ public class ClientProdCoHierarchyDto implements Serializable {
 	private Long producerNumber;
 	private String majorClientName;
 	private Long majorClientNumber;
+	private String orgType;
+	private String companyId;
 
 	public Long getProdCoHierarchyId() {
 		return prodCoHierarchyId;
@@ -159,6 +161,22 @@ public class ClientProdCoHierarchyDto implements Serializable {
 
 	public void setMajorClientNumber(Long majorClientNumber) {
 		this.majorClientNumber = majorClientNumber;
+	}
+
+	public String getOrgType() {
+		return orgType;
+	}
+
+	public void setOrgType(String orgType) {
+		this.orgType = orgType;
+	}
+
+	public String getCompanyId() {
+		return companyId;
+	}
+
+	public void setCompanyId(String companyId) {
+		this.companyId = companyId;
 	}
 
 }

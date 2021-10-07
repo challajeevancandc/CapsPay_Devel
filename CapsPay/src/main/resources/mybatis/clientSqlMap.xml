@@ -247,7 +247,9 @@
 		       producer_name AS producerName,
 		       producer_number AS producerNumber,
 		       major_client_name AS majorClientName,
-		       major_client_number AS majorClientNumber
+		       major_client_number AS majorClientNumber,
+		       org_type AS orgType,
+		       company_id AS companyId
 		FROM   CapsPay.Aa_Tca_Hierarchy
 		WHERE  is_deleted = 0
 		       AND (#{clientId} IS NULL

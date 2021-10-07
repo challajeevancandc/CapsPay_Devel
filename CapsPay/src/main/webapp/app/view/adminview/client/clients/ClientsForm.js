@@ -325,7 +325,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isVolumeBasedRebate' 
-			}], 
+			}] 
 			}, {
 				xtype : 'combo',
 				selectOnFocus : true,
@@ -1027,7 +1027,36 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					reference : 'majorClientNameField',
 					name : 'majorClientName'
 				}]
-			},{
+			}, {
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 160,
+					width : '50%'
+				},
+				items : [{
+					xtype : 'textfield',
+					fieldLabel : "Org Type",
+					maxWidth : 300,
+					readOnly : true,
+					reference : 'orgTypeField',
+					name : 'orgType'
+				}, {
+					xtype : 'textfield',
+					fieldLabel : "Company ID",
+					maxWidth : 250,
+					margin : '0 0 0 20',
+					flex : 1,
+					labelWidth : 100,
+					readOnly : true,
+					reference : 'companyIdField',
+					name : 'companyId'
+				}]
+			}, {
 				xtype : 'fieldcontainer',
 				layout : {
 					type : 'hbox',
