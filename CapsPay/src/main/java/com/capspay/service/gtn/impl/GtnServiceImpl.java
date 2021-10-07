@@ -22,6 +22,7 @@ import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.gtn.CheckPrintDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
 import com.capspay.dao.projects.BatchDao;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.AdjustmentDto;
 import com.capspay.dto.gtn.BankCheckNumberDto;
 import com.capspay.dto.gtn.GtnBatchInfoDto;
@@ -277,87 +278,91 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return inv;
 	}
 	
+	@Override
+	public PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId) {
+		return preInvoiceAuditDao.getInvoiceGroupDetails(invoiceGroupId);
+	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public int runPreGtnByInvoiceGroupId(final Long invoiceGroupId, final Integer updateUser, int isFinalized) {
+	public int runPreGtnByInvoiceGroupId(final Long invoiceGroupId, final Integer updateUser, int isFinalized, PreInvoiceAuditDto invGrpDetails) {
 		logger.info("GtnServiceImpl -> runPreGtnByInvoiceGroupId");
-		saveInvoiceLog(invoiceGroupId, updateUser, "PreGtn");
+		saveInvoiceLog(invoiceGroupId, updateUser, "PreGtn", invGrpDetails);
 		return preInvoiceAuditDao.runPreGtnByInvoiceGroupId(invoiceGroupId, updateUser, isFinalized);
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void updateTimecardsWithPaySheetId(final Long invoiceGroupId, final Integer updateUser) throws Exception {
+	public void updateTimecardsWithPaySheetId(final Long invoiceGroupId, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> updateTimecardsWithPaySheetId");
 		// Update PayCards By InvoiceGroupId
-		saveInvoiceLog(invoiceGroupId, updateUser, "Tch_Update");
+		saveInvoiceLog(invoiceGroupId, updateUser, "Tch_Update", invGrpDetails);
 		preInvoiceAuditDao.updateTimecardsWithPaySheetByInvoiceGroup(invoiceGroupId, updateUser);
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public void deleteFeesTaxesByInvg(final Long invoiceGroupId, final Integer updateUser) throws Exception {
+	public void deleteFeesTaxesByInvg(final Long invoiceGroupId, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> deleteFeesTaxesByInvg");
-		saveInvoiceLog(invoiceGroupId, updateUser, "DeleteTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "DeleteTaxes", invGrpDetails);
 		gtnBillingService.deleteFeesTaxesByInvg(invoiceGroupId, updateUser);
 	}
 	
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	@Override
-	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate) throws Exception {
+	public Map<Integer, List<GtnDeductionDto>>  calculateGtnDeductions(final Long invoiceGroupId, final Integer updateUser, String payDate, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> calculateGtnDeductions");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcDeductions", invGrpDetails);
 		return deductionService.calculateGtnDeductions(invoiceGroupId, payDate, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedEorTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedEorTaxes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcEorTaxes", invGrpDetails);
 		return eorTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
 	public boolean calculatedBillingTaxes(final Integer eorId, final Long invoiceGroupId, final String payDate, 
-			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser) throws Exception {
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedBillingTaxes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcBillingTaxes", invGrpDetails);
 		return billingTaxService.processEmployees(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW) 
-	public boolean calculatedWorkersComp(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean calculatedWorkersComp(final Integer eorId, final Long invoiceGroupId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> calculatedWorkersComp");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcWorkersComp");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcWorkersComp", invGrpDetails);
 		return workersCompensationBillingService.processEmployees(invoiceGroupId, payDate, eorId, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void updateTaxIdsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser) throws Exception {
+	public void updateTaxIdsByInvoiceGroup(final Long invoiceGroupId, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> updateTaxIdsByInvoiceGroup");
-		saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds");
+		saveInvoiceLog(invoiceGroupId, updateUser, "UpdateTaxIds", invGrpDetails);
 		preInvoiceAuditDao.updateTaxIdsByInvoiceGroup(invoiceGroupId, updateUser);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto) throws Exception {
+	public PostGtnDto runPostGtnByInvoiceGroupId(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> runPostGtnByInvoiceGroupId");
-		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "PostGtn");
+		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "PostGtn", invGrpDetails);
 		return preInvoiceAuditDao.runPostGtnByInvoiceGroupId(postGtnDto);
 	}
 	
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto) throws Exception {
+	public PostGtnDto runProrateBillingProcess(PostGtnDto postGtnDto, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> runProrateBillingProcess");
-		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "CalcProration");
+		saveInvoiceLog(postGtnDto.getInvoiceGroupId(), (int)postGtnDto.getUpdateUser(), "CalcProration", invGrpDetails);
 		return preInvoiceAuditDao.runSplitBillingByInvGroup(postGtnDto);
 	}
 	
@@ -442,33 +447,33 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public boolean processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeeOnTaxes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnTaxes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnTaxes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnTaxes", invGrpDetails);
 		return gtnBillingService.processFeeOnTaxes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public boolean processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeesOnWComp(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> processFeesOnWComp");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnWC");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnWC", invGrpDetails);
 		return gtnBillingService.processFeesOnWComp(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public boolean processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeeOnGross(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnGross");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnGross");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnGross", invGrpDetails);
 		return gtnBillingService.processFeeOnGross(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public boolean processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser) throws Exception {
+	public boolean processFeeOnFringes(final Long invoiceGroupId, final Integer clientId, final Integer eorId, final String payDate, final Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> processFeeOnFringes");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnFringes");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcFeeOnFringes", invGrpDetails);
 		return gtnBillingService.processFeeOnFringes(invoiceGroupId, clientId, eorId, payDate, updateUser);
 	}
 
@@ -553,9 +558,9 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser) throws Exception {
+	public void saveOrUpdateMinorTrustFunds(Long invoiceGroupId, String payDate, Integer updateUser, PreInvoiceAuditDto invGrpDetails) throws Exception {
 		logger.info("GtnServiceImpl -> saveOrUpdateMinorTrustFunds");
-		saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf");
+		saveInvoiceLog(invoiceGroupId, updateUser, "CalcMtf", invGrpDetails);
 		gtnCalculationDao.saveOrUpdateMinorTrustFunds(invoiceGroupId, payDate, updateUser);
 	}
 
@@ -938,14 +943,17 @@ public class GtnServiceImpl extends ConcurrencyControllServiceUtility implements
 		return gtnCalculationDao.getPreviousInvoicePayDate(batchId);
 	}
 	@Override
-	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
+	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType, PreInvoiceAuditDto preInvoiceAuditDto) {
 		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
+		int approvalStatus = preInvoiceAuditDto.getApprovalStatus()==null ? 0 : Integer.parseInt(preInvoiceAuditDto.getApprovalStatus());
 		GtnInvoiceLog invoiceLog = new GtnInvoiceLog();
 		invoiceLog.setInvoiceGroupId(invoiceGroupId);
 		invoiceLog.setInvoiceLogId(null);
 		invoiceLog.setProcessStartTime(DateUtil.getFullDate());
 		invoiceLog.setProcessType(processType);
 		invoiceLog.setUpdateUser(updateUser);
+		invoiceLog.setApprovalStatus(approvalStatus);
+		invoiceLog.setCheckPrintDate(preInvoiceAuditDto.getCheckPrintDate());
 		gtnCalculationDao.saveInvoiceLog(invoiceLog);
 	}
 	

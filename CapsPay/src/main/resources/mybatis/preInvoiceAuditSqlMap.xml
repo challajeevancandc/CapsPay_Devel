@@ -200,5 +200,10 @@
 	<select id="getAutoChecksList" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
 			EXEC CapsPay.usp_auto_checks_print_schedule_invoice_List;
 	</select>
+	
+	<select id="getInvoiceGroupDetails" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
+			SELECT ig.invoice_group_id as invoiceGroupId, ig.approval_status as approvalStatus, ig.check_Print_Date as checkPrintDate
+			FROM Capspay.Pr_Invoice_Group AS ig WITH (NOLOCK) WHERE ig.invoice_group_id = #{invoiceGroupId}
+	</select>
 		
 </mapper>

@@ -32,7 +32,14 @@ public class GtnInvoiceLog implements Serializable {
 
 	@Column(name = "Updated_By")
 	private Integer updateUser;
+	
+	@Column(name = "Approval_Status")
+	private Integer approvalStatus;
+	
+	@Column(name = "Check_Print_Date")
+	private String checkPrintDate;
 
+	
 	public Integer getInvoiceLogId() {
 		return invoiceLogId;
 	}
@@ -73,4 +80,20 @@ public class GtnInvoiceLog implements Serializable {
 		this.updateUser = updateUser;
 	}
 
+	public Integer getApprovalStatus() {
+		return approvalStatus;
+	}
+
+	public void setApprovalStatus(Integer approvalStatus) {
+		this.approvalStatus = approvalStatus;
+	}
+
+	public String getCheckPrintDate() {
+		return checkPrintDate;
+	}
+
+	public void setCheckPrintDate(String checkPrintDate) {
+		this.checkPrintDate = checkPrintDate;
+	}
+	
 }
