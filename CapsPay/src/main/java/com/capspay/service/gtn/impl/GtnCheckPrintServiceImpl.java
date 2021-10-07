@@ -181,7 +181,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		if (!isReprintChecks) {
 			try {
 				// get check number sequences
-				gtnService.saveInvoiceLog(jobs.get(0).getInvoiceGroupId(), jobs.get(0).getUserId(), "LockBankCheck");
+				PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(jobs.get(0).getInvoiceGroupId());
+				gtnService.saveInvoiceLog(jobs.get(0).getInvoiceGroupId(), jobs.get(0).getUserId(), "LockBankCheck", invGrpDetails);
 				checkNumberDto = gtnService.lockBankCheckNumber(jobs.get(0));
 				if (!checkNumberDto.isOk()) {
 					logger.error(checkNumberDto.getErrorMessage());
@@ -242,7 +243,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				if(jobs.size() == 0) {
 					return processedJobs;
 				}
-				gtnService.saveInvoiceLog(jobs.get(0).getInvoiceGroupId(), jobs.get(0).getUserId(), "UnlockBankCheck");
+				gtnService.saveInvoiceLog(jobs.get(0).getInvoiceGroupId(), jobs.get(0).getUserId(), "UnlockBankCheck", invGrpDetails);
 				if (gtnService.updateBankNextCheckNumber(checkNumberDto) != 1) {
 					String errorMessage = "Cannot update the Next Check number for the Bank";
 					jobs.get(0).setErrorMessage(errorMessage);
@@ -384,6 +385,8 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	private void printCheckReport(PrintJobDto job, Map<String, String> checkPrintParams, BankCheckNumberDto checkNumberDto) throws Exception {
 		logger.info("printCheckReport - Started");
 		boolean isErrored = true;
+		PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(job.getInvoiceGroupId());
+		
 		for (ReportGroupAutomationDetailDto report : job.getReports()) {
 			String fileServerReportPath = environment.getProperty("FILESERVER_RPTPATH");
 			if (StringUtils.isBlank(fileServerReportPath)) {
@@ -405,7 +408,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					File reportFile = buildJasperCheckPdf(report, checkPrintParams, fileServerReportPath, fileServerOutPath, job.getInvoiceGroupId()+"");
 					logger.info("build check report completed");
 					if (job.getIsReprintChecks() == 0) {
-						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart");
+						gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintStart", invGrpDetails);
 					}
 					
 					if(job.getIsAutoMode().equalsIgnoreCase("Y")) {
@@ -415,7 +418,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 						printerService.printJob(job, reportFile);
 						
 						if (job.getIsReprintChecks() == 0) {
-							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd");
+							gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
 						}
 						logger.info("printing job");
 						if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
@@ -496,12 +499,13 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		String fileServerOutPath = environment.getProperty("FILESERVER_OUTPATH");
 		String outputFilename = job.getInvoiceGroupId()+"_Checks"+ ".pdf";
 		File checkFile = new File(fileServerOutPath, outputFilename);
+		PreInvoiceAuditDto invGrpDetails = gtnService.getInvoiceGroupDetails(job.getInvoiceGroupId());
 		
 		try {
 			printerService.printJob(job, checkFile);
 			
 			if (job.getIsReprintChecks() == 0) {
-				gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd");
+				gtnService.saveInvoiceLog(job.getInvoiceGroupId(), job.getUserId(), "ChkPrintEnd", invGrpDetails);
 			}
 			logger.info("printing job");
 			if (job.getPrintStatus() != null && !job.getPrintStatus().equals(PrintStatus.ERRORED)) {
