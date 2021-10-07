@@ -1335,7 +1335,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						var firstCheck = null;
 						var totalNetAmount = null;
 						var len1 = result.length - 1;
-						me.updateInvoiceProcessStatus("checksprint");
+						var countInvoiceGroupsInSet = 0;
+						var invoiceGroups = '';
+						//me.updateInvoiceProcessStatus("checksprint");
 						for (var i = 0; i < result.length; i++ ) {
 							if (result[i].errorMessage == null) {
 								if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
@@ -2092,7 +2094,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 											firstCheck = invoice.data.fromCheckNumber;
 										}
 										lastCheck = invoice.data.toCheckNumber;
-										if(msg != "" && msg.length > 0){
+										if(msg != "" && msg.length > 0 && j==data.length-1){
 											if(statusInvoice == "") {
 												msg = msg += 'A total of ' + count + ' Checks have been printed for ' + copies + ' Invoice Groups, check numbers ' + firstCheck + ' through ' + lastCheck + ' for a total value of ' + totalNetAmount;
 											}
