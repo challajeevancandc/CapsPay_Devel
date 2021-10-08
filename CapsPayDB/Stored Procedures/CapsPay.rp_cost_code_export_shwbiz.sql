@@ -707,18 +707,6 @@ AND pt.Is_Misc = 1
 and record_type = 'EARNINGS';
 
 UPDATE t
-SET t.other_amount = reimbursable_amount,
-t.reimbursable_amount = 0
-FROM #tworking t
-JOIN capspay.Pr_Pay_Type pt
-on t.idpay_type = pt.Pay_Type_Id
-and t.idpay_type IS NOT NULL
-AND (pt.Is_Taxable = 1
-OR t.employee_type = 'CORP')
-AND (pt.Is_Misc = 1 or pt.Is_Expense = 1)
-and record_type = 'EARNINGS';
-
-UPDATE t
 set t.occupation = h.description
 FROM #tworking t
 JOIN capspay.Hg_Schedule_Occupation h
