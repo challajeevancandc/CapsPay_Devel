@@ -94,7 +94,6 @@ public class ConsumerProcessService {
 	Environment environment;
 	
 
-
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
 		try {
 			ThreadPoolExecutor threadPoolExecutor = this.getThreadPoolExecutor(type);
@@ -200,6 +199,9 @@ public class ConsumerProcessService {
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} 
+			if(message != null) {
+				message.acknowledge();
+			}
 		} catch (Exception e) {
 			if(message != null) {
 				message.acknowledge();
