@@ -24,7 +24,7 @@ public class ReportsSQSConsumer {
 	private ConsumerProcessService consumerProcessService;
 	
 	public void processConsumer() throws JMSException, InterruptedException {
-		System.out.println("****************************Inside Reprt listiner*****************************************");
+		System.out.println("****************************Inside Report listener*****************************************");
 
 		Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));

@@ -25,7 +25,7 @@ public class CheckPrintSQSConsumer {
 	private ConsumerProcessService consumerProcessService;
 	
 	public void processConsumer() throws JMSException, InterruptedException {
-		System.out.println("****************************Inside check listiner*****************************************");
+		System.out.println("****************************Inside checksprint listener*****************************************");
 
 		Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
