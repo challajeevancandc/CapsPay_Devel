@@ -566,6 +566,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			hidden : true,
 			dataIndex : 'Isachdebitapproved'
 		}, {
+			text : 'Coordinator',
+			width : 100,
+			hidden : false,
+			dataIndex : 'Coordinator'
+		},  {
 			text : 'Date Printed',
 			width : 120,
 			hidden : true,
