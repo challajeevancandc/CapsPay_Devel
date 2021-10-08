@@ -155,6 +155,10 @@ Ext.define('CapsPay.model.eor.Invoice', {
 		name : 'timePrinted ',
 		type : 'string'
 	},
+	{
+		name : 'Coordinator ',
+		type : 'string'
+	},
 	{	
 		name : 'isReadyToPrint',
 		type : 'int'
