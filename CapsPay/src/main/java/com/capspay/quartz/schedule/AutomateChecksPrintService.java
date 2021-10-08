@@ -1,10 +1,13 @@
 package com.capspay.quartz.schedule;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
@@ -27,6 +30,7 @@ import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.CommonUtil;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.ProcessTypeEnum;
 
 @Component("automateChecksPrintService")
@@ -51,6 +55,9 @@ public class AutomateChecksPrintService {
 	
 	@Autowired
 	EorDao eorDao;
+	
+	@Autowired
+	EmailService emailService;
 
 	
 	private static final Logger logger = LoggerFactory.getLogger(AutomateChecksPrintService.class);
@@ -169,6 +176,19 @@ public class AutomateChecksPrintService {
 			}
 			logger.error("Error occurred in Auto Checks Print process");
 			e.printStackTrace();
+			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
+			Date date = new Date();
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			String environmentName = "";
+			String toAddresses = EMPTY_STRING;
+			toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+			if (!"PROD".equals(serverEnvironment)) {
+				environmentName = serverEnvironment;
+			}
+			String subject = "Errored: Auto Checks Print - " + environmentName + "" + format.format(date);
+			emailService.sendEmail(toAddresses, null, subject,
+					"Schedule job failed due to Error : " + e.getLocalizedMessage());
 
 		}
 	}
