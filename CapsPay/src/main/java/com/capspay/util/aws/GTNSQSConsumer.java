@@ -66,7 +66,7 @@ public class GTNSQSConsumer {
 		 * Thread.sleep(30000);
 		 */
 		
-		System.out.println("****************************Inside gtn listiner*****************************************");
+		System.out.println("****************************Inside gtn listener*****************************************");
 		Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
 		messageConsumer.setMessageListener(new JMSMessageListener(consumerProcessService));

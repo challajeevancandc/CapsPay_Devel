@@ -9,6 +9,7 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 
@@ -18,6 +19,7 @@ import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.gtn.InvoiceMessageDao;
@@ -88,8 +90,8 @@ public class ConsumerProcessService {
 	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
 	
-	
-	
+	@Autowired
+	Environment environment;
 	
 
 
@@ -199,6 +201,25 @@ public class ConsumerProcessService {
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} 
 		} catch (Exception e) {
+			if(message != null) {
+				message.acknowledge();
+			}
+			if(e.getMessage() != null && !e.getMessage().isEmpty()) {
+				String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+				String ccAddresses = EMPTY_STRING;
+				StringBuilder msg = new StringBuilder();
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String serverEnvironment = resource.getString("serverEnvironment");
+				String environmentName = "";
+				if (!"PROD".equals(serverEnvironment)) {
+					environmentName = " in "+serverEnvironment;
+				}
+				String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
+				msg.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
+				msg.append(e.getMessage()).append(" \n");
+				msg.append("\n\nThanks\nCapsPay Team");
+				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+			}
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
