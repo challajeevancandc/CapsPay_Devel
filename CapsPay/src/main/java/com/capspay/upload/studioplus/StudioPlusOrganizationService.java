@@ -21,6 +21,7 @@ import com.capspay.upload.studioplus.vo.FileUploadReadyDto;
 import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
+import com.crystaldecisions.Utilities.Logger;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -116,7 +117,7 @@ public class StudioPlusOrganizationService {
 			FileUploadInput addUserRequest = this.prepareFileUploadReadyRequest(fileDataVO);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
 			varString = "{\"input\":"+varString+"}";
-			
+			System.out.println("upload start - " + varString);
 			//Call file Upload API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
@@ -173,9 +174,9 @@ public class StudioPlusOrganizationService {
 		
 		try {
 			//Prepare file upload request
-			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".PDF");
-			
-			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".PDF");
+			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
+			System.out.println(file.getName()+" | "+file.getName()+".pdf");
+			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".pdf");
 
 			if(entity != null) {
 				ObjectMapper objectMapper = CommonUtil.mapper;
@@ -211,7 +212,7 @@ public class StudioPlusOrganizationService {
 			input.setFileKey(fileKey);
 			varString = CommonUtil.convertObjectToStr(input);
 			varString = "{\"input\":"+varString+"}";
-			
+			System.out.println("Finish Upload - "+varString);
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
 					token, environment.getProperty("STUDIO_PLUS_URL"));
 			
