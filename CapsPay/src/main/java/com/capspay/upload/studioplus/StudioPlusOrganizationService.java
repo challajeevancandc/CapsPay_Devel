@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_R
 
 import java.io.File;
 
+import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.util.EntityUtils;
 import org.json.JSONObject;
@@ -134,13 +135,18 @@ public class StudioPlusOrganizationService {
 					//entityContent=entityContent.replace("{\"data\":{\"API_initFileUploadCaps\":", "");
 					jobj = new JSONObject(entityContent);
 					jobj = new JSONObject(jobj.get("data").toString());
+					if(StringUtils.isNotEmpty(jobj.getString("API_initFileUploadCaps"))) {
+						fileUploadResponse = objectMapper.readValue(jobj.getString("API_initFileUploadCaps"), FileUploadReadyDto.class);
+						fileUploadFinishResponse = uploadFileToPresignedUrl(fileUploadResponse.getUploadUrl(), 
+														fileUploadResponse.getFileKey(), fileDataVO);
+					}else {
+						throw new Exception("Empty msg received from studio+ call");
+					}
 					
-					fileUploadResponse = objectMapper.readValue(jobj.getString("API_initFileUploadCaps"), FileUploadReadyDto.class);
-					fileUploadFinishResponse = uploadFileToPresignedUrl(fileUploadResponse.getUploadUrl(), 
-													fileUploadResponse.getFileKey(), fileDataVO);
 				}
 			}
 		} catch (Exception e) {
+			e.printStackTrace();
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -223,12 +229,16 @@ public class StudioPlusOrganizationService {
 					//entityContent=entityContent.replace("{\"data\":{\"API_finishFileUpload\":", "");
 					jobj = new JSONObject(entityContent);
 					jobj = new JSONObject(jobj.get("data").toString());
-					
-					fileUploadFinishResponse = objectMapper.readValue(jobj.get("API_finishFileUpload").toString(), FileUploadFinishResponseDto.class);
+					if(StringUtils.isNotEmpty(jobj.getString("API_finishFileUpload"))) {
+						fileUploadFinishResponse = objectMapper.readValue(jobj.get("API_finishFileUpload").toString(), FileUploadFinishResponseDto.class);
+					}else {
+						throw new Exception("Empty msg received from studio+ call");
+					}
 				}	
 			}	
 		
 		}catch (Exception e) {
+			e.printStackTrace();
 			throw new Exception(e.getMessage());
 		}
 		
