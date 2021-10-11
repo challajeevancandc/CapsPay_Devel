@@ -6,6 +6,7 @@ import java.io.File;
 
 import org.apache.http.HttpEntity;
 import org.apache.http.util.EntityUtils;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -101,6 +102,7 @@ public class StudioPlusOrganizationService {
 		FileUploadReadyDto fileUploadResponse = null;
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
 		String entityContent = "";
+		JSONObject jobj;
 		
 		try {
 			
@@ -128,11 +130,12 @@ public class StudioPlusOrganizationService {
 					entityContent = entityContent.replaceAll("}", "").replaceAll("]", "");
 					throw new Exception(entityContent);
 				}else {
-					entityContent=entityContent.split("},")[0];
-					entityContent=entityContent.replace("{\"data\":{\"API_initFileUploadCaps\":", "");
-					System.out.println(entityContent);
+					//entityContent=entityContent.split("},")[0];
+					//entityContent=entityContent.replace("{\"data\":{\"API_initFileUploadCaps\":", "");
+					jobj = new JSONObject(entityContent);
+					jobj = new JSONObject(jobj.get("data").toString());
 					
-					fileUploadResponse = objectMapper.readValue(entityContent, FileUploadReadyDto.class);
+					fileUploadResponse = objectMapper.readValue(jobj.getString("API_initFileUploadCaps"), FileUploadReadyDto.class);
 					fileUploadFinishResponse = uploadFileToPresignedUrl(fileUploadResponse.getUploadUrl(), 
 													fileUploadResponse.getFileKey(), fileDataVO);
 				}
@@ -191,7 +194,7 @@ public class StudioPlusOrganizationService {
 		FileUploadFinishInput input = new FileUploadFinishInput();
 		String entityContent = "";
 		String varString = "";
-		
+		JSONObject jobj;
 		try {
 			
 			if(fileDataVO.getStudioPlusToken() == null) {
@@ -216,10 +219,12 @@ public class StudioPlusOrganizationService {
 					entityContent = entityContent.replaceAll("}", "").replaceAll("]", "");
 					throw new Exception(entityContent);
 				}else {
-					entityContent=entityContent.split("},")[0];
-					entityContent=entityContent.replace("{\"data\":{\"API_finishFileUpload\":", "");
+					//entityContent=entityContent.split("},")[0];
+					//entityContent=entityContent.replace("{\"data\":{\"API_finishFileUpload\":", "");
+					jobj = new JSONObject(entityContent);
+					jobj = new JSONObject(jobj.get("data").toString());
 					
-					fileUploadFinishResponse = objectMapper.readValue(entityContent, FileUploadFinishResponseDto.class);
+					fileUploadFinishResponse = objectMapper.readValue(jobj.get("API_finishFileUpload").toString(), FileUploadFinishResponseDto.class);
 				}	
 			}	
 		
