@@ -192,7 +192,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 				
 				FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-				status = response.getStatus().equalsIgnoreCase("ok") ? true : false;
+				status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 				fileDetailsVo.setFileUploadedtoStudioPlus(status);
 				
 				FMSDataVO fmsDataVO = new FMSDataVO();
