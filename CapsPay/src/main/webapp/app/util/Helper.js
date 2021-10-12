@@ -1027,14 +1027,17 @@ getInvoiceStatus : function(invoiceGroupId) {
 		return status;
 	},
 	
-	getInvoiceGroupFinalizeStatus : function(invoiceGroupIds){
+	getInvoiceGroupFinalizeStatus : function(invoiceGroupId){
 		var isFinalized;
+		var paramsObject = {
+				invoiceGroupId : invoiceGroupId
+		};
 		Ext.Ajax.request({
 			url: 'preInvoiceAuditController/getInvoiceGroupFinalizeStatus',
 			timeout : 6000000, // 120 seconds
 			method : 'GET',
 			async : false,
-			params : invoiceGroupIds,
+			params : paramsObject,
 			success : function(response) {
 				try {
 					var json = Ext.util.JSON.decode(response.responseText)

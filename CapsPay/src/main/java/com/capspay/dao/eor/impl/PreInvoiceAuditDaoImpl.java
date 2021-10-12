@@ -356,7 +356,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	}
 	
 	@Override
-	public Integer getInvoiceGroupFinalizeStatus(Long invoiceGroupId){
+	public Integer getInvoiceGroupFinalizeStatus(String invoiceGroupId){
 		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupFinalizeStatus");
 		Integer isFinalized = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupFinalizeStatus", invoiceGroupId);
 		return isFinalized;

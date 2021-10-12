@@ -54,6 +54,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			me.checkInvoicesProcessed();
 		}
+		me.updatePreInvoiceRecord();
 	},
 	onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
 		var me = this;
@@ -824,7 +825,7 @@ onSaveAutoClick : function() {
 					me.lookupReference('cmbApprovalStatus').reset();
 	                Ext.MessageBox.hide();
 					//call trigger with invoice group id 
-					this.updatePreInvoiceRecord(response.invoiceGroupId);
+					//updatePreInvoiceRecord(response.invoiceGroupId);
 	                //view.destroy();
 	            },
 	            failure : function(response) {
@@ -840,12 +841,37 @@ onSaveAutoClick : function() {
 		}
     },
 	
-	updatePreInvoiceRecord : function(invoiceGroupId){
+	updatePreInvoiceRecord : function(){
 		var me = this;
-		var isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
-		if(isFinalized == 1){
-			var record = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
-			me.lookupReference('preInvoiceAuditListGrid').getStore().remove(record);
+		var isFinalized;
+		var invoiceGroupId;
+		try {
+			var invoiceListStore = me.getStore('preInvoiceGroupList');
+			if (invoiceListStore!='undefined' && invoiceListStore != null){
+				if (invoiceListStore!='undefined' && invoiceListStore.data.length > 0){
+					for (index = 0; index < invoiceListStore.data.length; index++){
+						var selectRecord = invoiceListStore.getAt(index);
+						invoiceGroupId = selectRecord.get('invoiceGroupId');
+						var status = selectRecord.get('invoiceGroupStatus').toUpperCase();
+						if ((status == 'RUNNING' || status == 'QUEUE') && invoiceGroupId != null){
+							isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
+							if (isFinalized == 1){
+								var record = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
+								me.lookupReference('preInvoiceAuditListGrid').getStore().remove(record);
+							}
+						}
+					}			
+				}
+    		}
+    	} catch (e) {
+				console.clear();
+				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
+				console.log(e.message);
+    		}
+		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			setTimeout(function() {
+				me.updatePreInvoiceRecord();
+			}, 10000);
 		}
 	},
 
@@ -1385,7 +1411,7 @@ onSaveAutoClick : function() {
 	finalizePreInvoiceComplete : function(invoiceGroupId, batchId) {
 		var me = this;
 		var invoiceGroups = '';
-		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];z
+		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
 		if (invoiceView == undefined && Helper.getLoginData().queueEnabled == true) {
 			Helper.showScreen("Invoicing", "Invoicing", "table-icon", 'main-eor-invoice', me, false, invoiceGroupId);
 			invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
