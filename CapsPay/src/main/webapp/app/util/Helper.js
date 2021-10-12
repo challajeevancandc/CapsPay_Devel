@@ -919,7 +919,7 @@ checkTimeBefore5pm : function(dt) {
     var selectedDate = new Date(dt);
 	var abc =  psthours.substring(psthours.length-2,psthours.length);
     var psthour = parseInt(psthours.substring(0,2));
-           if(selectedDate.getDate() == now.getDate() && psthour >= 17 && abc == 'PM'){  // today date && today time
+           if(selectedDate.getDate() == now.getDate() && psthour >= 5 && abc == 'PM'){  // today date && today time
             return true;
        
         }
