@@ -99,9 +99,9 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceGroupFinalizeStatus", method = RequestMethod.GET, headers = "Accept=application/json")
 	@ResponseBody
-	public Integer getInvoiceGroupFinalizeStatus(Long invoiceGroupId, HttpServletResponse response, HttpServletRequest request) throws Exception {
+	public Integer getInvoiceGroupFinalizeStatus(String invoiceGroupId, HttpServletResponse response, HttpServletRequest request) throws Exception {
 		Integer isFinalized = preInvoiceAuditDao.getInvoiceGroupFinalizeStatus(invoiceGroupId);
-		return isFinalized;
+		return isFinalized; 
 	}
 	
 }

@@ -57,6 +57,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
 			me.checkInvoicesProcessed();
 		}
+		me.updatePreInvoiceRecord();
 	},
 	onPreInvoiceGroupSelection : function(selModel, selected, eOpts) {
 		var me = this;

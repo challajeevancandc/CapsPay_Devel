@@ -69,5 +69,5 @@ public interface PreInvoiceAuditDao {
 
 	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
 	
-	Integer getInvoiceGroupFinalizeStatus(Long invoiceGroupId);
+	Integer getInvoiceGroupFinalizeStatus(String invoiceGroupId);
 }
