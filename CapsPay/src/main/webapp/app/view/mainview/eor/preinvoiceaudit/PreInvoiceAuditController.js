@@ -828,6 +828,47 @@ onSaveAutoClick : function() {
 			
 		}
     },
+	
+	updatePreInvoiceRecord : function(){
+		var me = this;
+		var invoiceGroupId;
+		var isFinalized=0;
+		try {
+			var invoiceListStore = me.getStore('preInvoiceGroupList');
+			if (invoiceListStore!='undefined' && invoiceListStore != null){
+				if (invoiceListStore!='undefined' && invoiceListStore.data.length > 0){
+					for (index = 0; index < invoiceListStore.data.length; index++){
+						var selectRecord = invoiceListStore.getAt(index);
+						invoiceGroupId = selectRecord.get('invoiceGroupId');
+						isAutoMode = selectRecord.get('isAutoMode');
+						checkPrintDate = selectRecord.get('checkPrintDate');
+						var today = new Date();
+						var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
+						var status = selectRecord.get('invoiceGroupStatus').toUpperCase();
+						if ((status == 'RUNNING' || status == 'QUEUE') && (checkPrintDate == '' || checkPrintDate == currentDay ) && isAutoMode == 'Y'  && invoiceGroupId != null){
+							isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
+							if (isFinalized == 1){
+								//var record = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
+								selectRecord = invoiceListStore.getAt(index);
+								if (invoiceGroupId == selectRecord.get('invoiceGroupId')){
+									me.lookupReference('preInvoiceAuditListGrid').getStore().remove(selectRecord);	
+								}								
+							}
+						}
+					}			
+				}
+    		}
+    	} catch (e) {
+				console.clear();
+				//console.log("Error occurred while running inv trigger "+invoiceGrpId);
+				console.log(e.message);
+    		}
+		if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == true){
+			setTimeout(function() {
+				me.updatePreInvoiceRecord();
+			}, 10000);
+		}
+	},
 
 	onReRunInvoiceBtnClick : function(btn) {
 		var me = this;
