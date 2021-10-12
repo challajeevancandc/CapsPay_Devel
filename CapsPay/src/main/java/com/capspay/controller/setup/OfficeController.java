@@ -13,7 +13,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.combo.OfficeComboDto;
+import com.capspay.dto.setup.OfficeBankMappingDto;
 import com.capspay.dto.setup.OfficeDto;
+import com.capspay.service.setup.OfficeBankMappingService;
 import com.capspay.service.setup.OfficeService;
 
 /**
@@ -28,7 +30,10 @@ public class OfficeController extends ErrorHandlingController {
 
 	@Autowired
 	private OfficeService officeService;
-
+	
+	@Autowired
+	private OfficeBankMappingService officeBankMappingService;
+	
 	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET)
 	@ResponseBody
 	public List<OfficeDto> getOfficesList() throws Exception {
@@ -46,7 +51,17 @@ public class OfficeController extends ErrorHandlingController {
 		officeDto.setSuccess(true);
 		return officeDto;
 	}
-
+    
+	@RequestMapping(value = "/officeController/saveOrUpdateOfficeBankMapping", method = RequestMethod.POST)
+	public @ResponseBody
+	OfficeBankMappingDto saveOrUpdateOfficeBankMapping(@RequestBody OfficeBankMappingDto officeBankMappingDto) throws Exception {
+		logger.info("OfficeController -> saveOrUpdateOfficeBankMapping");
+		officeBankMappingDto = encodeClass(OfficeBankMappingDto.class, officeBankMappingDto);
+		officeBankMappingDto = this.officeBankMappingService.saveOrUpdateOfficeBankMapping(officeBankMappingDto);
+		officeBankMappingDto.setSuccess(true);
+		return officeBankMappingDto;
+	}
+	
 	@RequestMapping(value = "/officeController/getOfficeComboList", method = RequestMethod.GET)
 	public @ResponseBody
 	List<OfficeComboDto> getOfficeComboList(Integer isVirtualOffice) throws Exception {
