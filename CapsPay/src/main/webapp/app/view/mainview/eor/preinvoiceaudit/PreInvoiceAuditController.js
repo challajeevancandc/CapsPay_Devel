@@ -814,6 +814,8 @@ onSaveAutoClick : function() {
 	                me.lookupReference('checkPrintDate').setValue('');
 					me.lookupReference('cmbApprovalStatus').reset();
 	                Ext.MessageBox.hide();
+					//call trigger with invoice group id 
+					//updatePreInvoiceRecord(response.invoiceGroupId);
 	                //view.destroy();
 	            },
 	            failure : function(response) {
