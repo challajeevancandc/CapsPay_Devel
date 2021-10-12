@@ -1028,7 +1028,7 @@ getInvoiceStatus : function(invoiceGroupId) {
 	},
 	
 	getInvoiceGroupFinalizeStatus : function(invoiceGroupId){
-		var isFinalized;
+		var isFinalized = 0;
 		var paramsObject = {
 				invoiceGroupId : invoiceGroupId
 		};
@@ -1040,9 +1040,8 @@ getInvoiceStatus : function(invoiceGroupId) {
 			params : paramsObject,
 			success : function(response) {
 				try {
-					var json = Ext.util.JSON.decode(response.responseText)
-					status =json;
-					return status;
+					isFinalized = Ext.util.JSON.decode(response.responseText);
+					return isFinalized;
 				} catch(ex) {
 					console.log("Errro in helper : " + ex.Message);
 					// Hide the progress bar upon success of operation
@@ -1058,5 +1057,6 @@ getInvoiceStatus : function(invoiceGroupId) {
 				}*/
 			}
 		});
+		return isFinalized;
 	}
 });
