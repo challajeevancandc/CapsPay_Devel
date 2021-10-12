@@ -68,4 +68,6 @@ public interface PreInvoiceAuditDao {
 	List<PreInvoiceAuditDto> getAutoChecksList();
 
 	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
+	
+	Integer getInvoiceGroupFinalizeStatus(Long invoiceGroupId);
 }

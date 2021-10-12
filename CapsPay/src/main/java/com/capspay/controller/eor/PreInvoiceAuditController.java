@@ -97,4 +97,11 @@ public class PreInvoiceAuditController extends ErrorHandlingController {
 		Integer bankId = preInvoiceAuditDao.getBankIdForOfficeLoc(Integer.parseInt(officeId));
 		return bankId;
 	}
+	@RequestMapping(value = "/preInvoiceAuditController/getInvoiceGroupFinalizeStatus", method = RequestMethod.GET, headers = "Accept=application/json")
+	@ResponseBody
+	public Integer getInvoiceGroupFinalizeStatus(Long invoiceGroupId, HttpServletResponse response, HttpServletRequest request) throws Exception {
+		Integer isFinalized = preInvoiceAuditDao.getInvoiceGroupFinalizeStatus(invoiceGroupId);
+		return isFinalized;
+	}
+	
 }

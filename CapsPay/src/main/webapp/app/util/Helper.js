@@ -1025,6 +1025,34 @@ getInvoiceStatus : function(invoiceGroupId) {
 		});
 		return status;
 	},
-
 	
+	getInvoiceGroupFinalizeStatus : function(invoiceGroupIds){
+		var isFinalized;
+		Ext.Ajax.request({
+			url: 'preInvoiceAuditController/getInvoiceGroupFinalizeStatus',
+			timeout : 6000000, // 120 seconds
+			method : 'GET',
+			async : false,
+			params : invoiceGroupIds,
+			success : function(response) {
+				try {
+					var json = Ext.util.JSON.decode(response.responseText)
+					status =json;
+					return status;
+				} catch(ex) {
+					console.log("Errro in helper : " + ex.Message);
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				/*if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}*/
+			}
+		});
+	}
 });

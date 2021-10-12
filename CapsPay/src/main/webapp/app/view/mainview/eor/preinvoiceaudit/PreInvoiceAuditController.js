@@ -823,6 +823,8 @@ onSaveAutoClick : function() {
 	                me.lookupReference('checkPrintDate').setValue('');
 					me.lookupReference('cmbApprovalStatus').reset();
 	                Ext.MessageBox.hide();
+					//call trigger with invoice group id 
+					this.updatePreInvoiceRecord(response.invoiceGroupId);
 	                //view.destroy();
 	            },
 	            failure : function(response) {
@@ -837,6 +839,15 @@ onSaveAutoClick : function() {
 			
 		}
     },
+	
+	updatePreInvoiceRecord : function(invoiceGroupId){
+		var me = this;
+		var isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
+		if(isFinalized == 1){
+			var record = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
+			me.lookupReference('preInvoiceAuditListGrid').getStore().remove(record);
+		}
+	},
 
 	onReRunInvoiceBtnClick : function(btn) {
 		var me = this;
@@ -1374,7 +1385,7 @@ onSaveAutoClick : function() {
 	finalizePreInvoiceComplete : function(invoiceGroupId, batchId) {
 		var me = this;
 		var invoiceGroups = '';
-		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+		var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];z
 		if (invoiceView == undefined && Helper.getLoginData().queueEnabled == true) {
 			Helper.showScreen("Invoicing", "Invoicing", "table-icon", 'main-eor-invoice', me, false, invoiceGroupId);
 			invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
