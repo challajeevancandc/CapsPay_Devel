@@ -917,8 +917,9 @@ checkTimeBefore5pm : function(dt) {
 	var now = new Date();
     var psthours = now.toLocaleTimeString("en-US", {timeZone: "America/Los_Angeles"});
     var selectedDate = new Date(dt);
+	var abc =  psthours.substring(psthours.length-2,psthours.length);
     var psthour = parseInt(psthours.substring(0,2));
-           if(selectedDate.getDate() == now.getDate() && psthour >= 17){  // today date && today time
+           if(selectedDate.getDate() == now.getDate() && psthour >= 17 && abc == 'PM'){  // today date && today time
             return true;
        
         }
