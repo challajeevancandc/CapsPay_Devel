@@ -1459,15 +1459,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// This condition is used to calculate 8% flat tax for Oregon state W4 not submitted users
 				if(taxId.startsWith("41-000-0000-SIT")) {
 					List<EorEmployeeW4StateParamDto> eorEmployeeW4StateParamDtos = eorEmployeeDao.getOregonW4EmpDetails(gtnData.getEorEmployeeId());
-					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty() ) {
-						BigDecimal totalWages  = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
-						BigDecimal percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
-						if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
-							taxCalculation.setGrossWages(new Money(gtnData.getTotalTaxableStateWages()));
-							taxCalculation.setGrossSubjectWages(new Money(gtnData.getTotalTaxableStateWages()));
+					if(eorEmployeeW4StateParamDtos == null || eorEmployeeW4StateParamDtos.isEmpty()) {
+						BigDecimal percentageTax = BigDecimal.ZERO;
+						if(gtnData.getResLocationCode().substring(0, 2).equals(taxId.substring(0, 2)) ) {
+							BigDecimal totalWages  = gtnData.getFedWages().add(gtnData.getFedSupplementalWages());
 							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
-						} 
-
+							if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
+								taxCalculation.setGrossWages(new Money(gtnData.getTotalTaxableStateWages()));
+								taxCalculation.setGrossSubjectWages(new Money(gtnData.getTotalTaxableStateWages()));
+								percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(totalWages).setScale(2, BigDecimal.ROUND_DOWN);
+							}
+						}else {
+							percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
+							if(taxCalculation.getGrossWages().asBigDecimal().compareTo(new BigDecimal(0)) == 0) {
+								taxCalculation.setGrossWages(new Money(gtnData.getTaxGrossWages()));
+								taxCalculation.setGrossSubjectWages(new Money(gtnData.getTaxGrossWages()));
+								percentageTax = (new BigDecimal(8).divide(new BigDecimal(100), MathContext.DECIMAL32)).multiply(taxCalculation.getSubjectWages().asBigDecimal()).setScale(2, BigDecimal.ROUND_DOWN);
+							}
+						}
 						Money money = new Money(percentageTax);
 						taxCalculation.setTaxAmt(money);
 					}
