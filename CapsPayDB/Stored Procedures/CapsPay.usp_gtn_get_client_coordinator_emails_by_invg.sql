@@ -75,7 +75,7 @@ AS
 			                     AND ig.Is_Deleted = 0
 			              ORDER  BY Concat(', ', pb.Batch_Id)
 			              FOR XML PATH('')), 1, 1, '') AS batchId,
-						  sum(ig.Invoice_Amount) as invoiceTotalAmount
+						  sum(Distinct ig.Invoice_Amount) as invoiceTotalAmount
 							FROM   CapsPay.Pr_Invoice_Group ig
 			                     INNER JOIN CapsPay.Pr_Invoice inv
 			                             ON inv.Invoice_Group_Id = ig.Invoice_Group_Id
