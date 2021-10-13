@@ -274,6 +274,8 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		delete formFieldValues.producerName;
 		delete formFieldValues.majorClientNumber;
 		delete formFieldValues.majorClientName;
+		delete formFieldValues.orgType;
+		delete formFieldValues.companyId;
 		
 		delete formFieldValues.trainingTrustLimitMet;
 		delete formFieldValues.clientTrainingTrustLimitMetId;
