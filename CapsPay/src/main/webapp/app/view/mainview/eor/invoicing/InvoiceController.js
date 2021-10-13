@@ -2441,5 +2441,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var today = new Date();
 				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
 				field.setMaxValue(lastDayOfMonth);
-			}
+			},
+			
+	invoiceStore: function(){
+		var me = this;
+		var invoiceListStore = me.getStore('invoiceList');
+	}		
 });
