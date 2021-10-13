@@ -864,7 +864,29 @@ onSaveAutoClick : function() {
 								selectRecord = invoiceListStore.getAt(index);
 								if (invoiceGroupId == selectRecord.get('invoiceGroupId')){
 									me.lookupReference('preInvoiceAuditListGrid').getStore().remove(selectRecord);	
-								}								
+								
+									var invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+									if(invoiceView != undefined){
+										invoiceView = Ext.ComponentQuery.query('main-eor-invoice')[0];
+										var invoiceController = invoiceView.getController();
+										 var invoiceListStore = invoiceController.invoiceStore();
+										var igExist = 0;
+										if (invoiceListStore!='undefined' && invoiceListStore != null){
+											if (invoiceListStore.data.length > 0){
+												for (index = 0; index < invoiceListStore.data.length; index++){
+													var selectRecord = invoiceListStore.getAt(index);
+													//invoiceGroupId = selectRecord.get('invoiceGroupId');
+													if(invoiceGroupId == selectRecord.get('invoiceGroupId')){
+														igExist = 1;
+													}
+												}
+												if(igExist == 0){
+													me.lookupReference('preInvoiceAuditListGrid').getStore().add(selectRecord);
+												}
+											}
+										}
+									}
+								}									
 							}
 						}
 					}			
