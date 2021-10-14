@@ -34,6 +34,7 @@ public class OfficeDto implements Serializable {
 	private Integer updateUser;
 	private Boolean success = false;
 	private Integer bankId;
+	private Integer eorId;
 	
 	public Boolean getSuccess() {
 		return success;
@@ -201,6 +202,14 @@ public class OfficeDto implements Serializable {
 
 	public void setBankId(Integer bankId) {
 		this.bankId = bankId;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
 	}
 	
 	

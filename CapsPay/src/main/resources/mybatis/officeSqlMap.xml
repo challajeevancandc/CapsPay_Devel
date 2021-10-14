@@ -16,4 +16,13 @@
 		
 	</select>
 	
+	
+	<select id="getOfficeBankMapping" resultType ="com.capspay.model.setup.OfficeBankMapping" parameterType = "java.util.Map">
+	
+		SELECT TOP 1 Office_Bank_Mapping_Id as officeBankMappingId, Eor_Id as eorId, Office_Id as officeId
+		FROM capspay.Office_Bank_Mapping with (nolock) 
+		WHERE Eor_Id = #{eorId} and Office_Id = #{officeId} 
+			<!-- and Bank_Id = #{bankId} --> and Is_Deleted = 0 
+	</select>
+	
 </mapper>

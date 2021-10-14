@@ -9,11 +9,11 @@ public class OfficeBankMappingDto implements Serializable{
 	private Integer officeId;
 	private Integer bankId;
 	private Integer eorId;
-	private Integer isDeleted;
+	private Integer deleted = 0;
 	private Date createdOn;
 	private Integer createdBy;
-	private Date updatedOn;
-	private int updatedBy;
+	private Date updatedOn = new Date();
+	private int updateUser;
 	private int updateCount;
 	
 	private Boolean success = false;
@@ -50,16 +50,15 @@ public class OfficeBankMappingDto implements Serializable{
 	public void setEorId(Integer eorId) {
 		this.eorId = eorId;
 	}
-	
-	
-	public Integer getIsDeleted() {
-		return isDeleted;
+		
+	public Integer getDeleted() {
+		return deleted;
 	}
-	
-	public void setIsDeleted(Integer isDeleted) {
-		this.isDeleted = isDeleted;
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
 	}
-	
+
 	public Date getCreatedOn() {
 		return createdOn;
 	}
@@ -92,12 +91,12 @@ public class OfficeBankMappingDto implements Serializable{
 		this.success = success;
 	}
 
-	public int getUpdatedBy() {
-		return updatedBy;
+	public int getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(int updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(int updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public int getUpdateCount() {

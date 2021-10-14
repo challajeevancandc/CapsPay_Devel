@@ -29,7 +29,7 @@ public class OfficeBankMapping implements Serializable {
 	private Integer eorId;
 	
 	@Column(name = "Is_Deleted")
-	private Integer isDeleted;
+	private Integer deleted;
 	
 	@Column(name = "Created_On")
 	private Date createdOn;
@@ -41,7 +41,7 @@ public class OfficeBankMapping implements Serializable {
 	private Date updatedOn;
 	
 	@Column(name = "Updated_By")
-	private int updatedBy;
+	private int updateUser;
 	
 	@Column(name = "Update_Count")
 	private int updateCount;
@@ -79,12 +79,12 @@ public class OfficeBankMapping implements Serializable {
 		this.eorId = eorId;
 	}
 
-	public Integer getIsDeleted() {
-		return isDeleted;
+	public Integer getDeleted() {
+		return deleted;
 	}
 
-	public void setIsDeleted(Integer isDeleted) {
-		this.isDeleted = isDeleted;
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
 	}
 
 	public Date getCreatedOn() {
@@ -111,12 +111,12 @@ public class OfficeBankMapping implements Serializable {
 		this.updatedOn = updatedOn;
 	}
 
-	public int getUpdatedBy() {
-		return updatedBy;
+	public int getUpdateUser() {
+		return updateUser;
 	}
 
-	public void setUpdatedBy(int updatedBy) {
-		this.updatedBy = updatedBy;
+	public void setUpdateUser(int updateUser) {
+		this.updateUser = updateUser;
 	}
 
 	public int getUpdateCount() {
