@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,8 +32,6 @@ public class OfficeController extends ErrorHandlingController {
 	@Autowired
 	private OfficeService officeService;
 	
-	@Autowired
-	private OfficeBankMappingService officeBankMappingService;
 	
 	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET)
 	@ResponseBody
@@ -54,12 +53,13 @@ public class OfficeController extends ErrorHandlingController {
     
 	@RequestMapping(value = "/officeController/saveOrUpdateOfficeBankMapping", method = RequestMethod.POST)
 	public @ResponseBody
-	OfficeBankMappingDto saveOrUpdateOfficeBankMapping(@RequestBody OfficeBankMappingDto officeBankMappingDto) throws Exception {
+	OfficeDto saveOrUpdateOfficeBankMapping(@RequestBody OfficeDto officeDto) throws Exception {
 		logger.info("OfficeController -> saveOrUpdateOfficeBankMapping");
-		officeBankMappingDto = encodeClass(OfficeBankMappingDto.class, officeBankMappingDto);
-		officeBankMappingDto = this.officeBankMappingService.saveOrUpdateOfficeBankMapping(officeBankMappingDto);
-		officeBankMappingDto.setSuccess(true);
-		return officeBankMappingDto;
+		OfficeBankMappingDto officeBankMappingDto = new OfficeBankMappingDto();
+		BeanUtils.copyProperties(officeDto, officeBankMappingDto);
+		officeBankMappingDto = this.officeService.saveOrUpdateOfficeBankMapping(officeBankMappingDto);
+		officeDto.setSuccess(true);
+		return officeDto;
 	}
 	
 	@RequestMapping(value = "/officeController/getOfficeComboList", method = RequestMethod.GET)

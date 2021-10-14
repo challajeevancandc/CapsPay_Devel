@@ -4,18 +4,20 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-import org.springframework.transaction.annotation.Transactional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import com.capspay.dao.setup.OfficeBankMappingDao;
 import com.capspay.dao.setup.OfficeDao;
 import com.capspay.dto.combo.OfficeComboDto;
+import com.capspay.dto.setup.OfficeBankMappingDto;
 import com.capspay.dto.setup.OfficeDto;
 import com.capspay.model.setup.Office;
+import com.capspay.model.setup.OfficeBankMapping;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.setup.OfficeService;
 
@@ -32,6 +34,9 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 	@Autowired
 	OfficeDao officeDao;
+	
+	@Autowired
+	OfficeBankMappingDao officeBankMappingDao;
 
 	@Override
 	public List<OfficeDto> getOfficesList() throws Exception {
@@ -75,6 +80,36 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			office = this.officeDao.saveOrUpdateOffice(office);
 			BeanUtils.copyProperties(office, officeDto);
 			return officeDto;
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+	}
+	
+	
+	@Override
+	public OfficeBankMappingDto saveOrUpdateOfficeBankMapping(OfficeBankMappingDto officeBankMappingDto) throws Exception {
+		logger.info("OfficeServiceImpl -> saveOrUpdateOfficeBankMapping");
+		try {
+			OfficeBankMapping officeBankMapping=null;
+			officeBankMapping  = officeBankMappingDao.getOfficeBankMapping(
+					officeBankMappingDto.getEorId(), officeBankMappingDto.getOfficeId(), officeBankMappingDto.getBankId());
+			
+			if(officeBankMapping==null) {
+				officeBankMapping = new OfficeBankMapping();
+			}else {
+				officeBankMappingDto.setOfficeBankMappingId(officeBankMapping.getOfficeBankMappingId());
+			}
+			BeanUtils.copyProperties(officeBankMappingDto, officeBankMapping);
+			
+			if(officeBankMapping.getCreatedOn() == null) {
+				officeBankMapping.setCreatedOn(new Date());
+			}
+			officeBankMapping.setUpdatedOn(new Date());
+			
+			officeBankMapping = this.officeBankMappingDao.saveOrUpdateOfficeBankMapping(officeBankMapping);
+			BeanUtils.copyProperties(officeBankMapping, officeBankMappingDto);
+			return officeBankMappingDto;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
