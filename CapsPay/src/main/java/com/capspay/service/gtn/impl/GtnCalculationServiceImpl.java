@@ -266,8 +266,12 @@ import com.symmetry.ste.FederalFilingStatus;
 	public void loadEorEmployeeYtdGross(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> empYtdGrossList) {
 		logger.info("loadEorEmployeeYtdGross Started");
 		if (empYtdGrossList != null && !empYtdGrossList.isEmpty()) {
-			addYtdGrossForEmployee(gtnData, empYtdGrossList);
+			for (GtnYtdTaxGrossDto empYtdGross : empYtdGrossList) {
+				if (!(empYtdGross.getIsSupplemental() == 1 && !empYtdGross.getTaxType().equals(TAX_CODE_FIT) && !empYtdGross.getTaxType().contains(TAX_CODE_SIT))) {
+					GtnServiceHelper.addYtdGrossForEmployee(gtnData, empYtdGross);
 				}
+			}
+		}
 		logger.info("loadEorEmployeeYtdGross Completed");
 	}
 	
@@ -486,19 +490,6 @@ import com.symmetry.ste.FederalFilingStatus;
 		loadStateW4Info(gtnData, gtnData.getResLocationCode().substring(0, 2), gtnData.getResState(), empStateW4List); // can be moved out of loop
 		logger.info("loadEmployeeInfo - Completed");
 		return true;
-	}
-	
-	private void addYtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> ytdGrossList) {
-		for (GtnYtdTaxGrossDto ytdGross : ytdGrossList) {
-			GtnGrossYtdData  grossYtdData = new  GtnGrossYtdData();
-			grossYtdData.setTaxable(ytdGross.getTaxable());
-			grossYtdData.setCalculatedOn(ytdGross.getCalculatedOn());
-			grossYtdData.setTaxes(ytdGross.getAmount());
-			grossYtdData.setTaxCode(ytdGross.getTaxType());
-			
-			gtnData.getQtdStateTaxGross().put(ytdGross.getTaxType(), grossYtdData);
-		
-		}
 	}
 	
 	private void addQtdGrossForEmployee(GtnGrossData gtnData, List<GtnYtdTaxGrossDto> qtdGrossList) {
