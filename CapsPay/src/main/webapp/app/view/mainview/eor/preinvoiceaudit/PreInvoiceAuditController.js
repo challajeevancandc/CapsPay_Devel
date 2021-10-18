@@ -140,6 +140,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if(selectedData && selectedData.length > 1) {
 			me.enableDisablebuttons(null);
 			me.lookupReference('btnUploadPreInvoice').enable();
+			me.lookupReference('btnUploadCBEA').enable();
 			me.lookupReference('btnExportReports').enable();
 			me.lookupReference('btnSaveAuto').enable();
 		}
