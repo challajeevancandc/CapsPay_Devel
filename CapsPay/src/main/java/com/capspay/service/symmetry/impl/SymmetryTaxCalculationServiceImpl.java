@@ -1397,12 +1397,17 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				// Check whether caps allows this tax or not
 
 				if (!taxId.contains("MEDI2")) {
-					isValidTax = gtnData.getApplicableTaxList().containsKey(taxId);
+					if(gtnData.getApplicableTaxList() != null) {
+						isValidTax = gtnData.getApplicableTaxList().containsKey(taxId);
+					}
 
 					if (!isValidTax) {
 						continue;
 					}
-					taxDescription = gtnData.getApplicableTaxList().get(taxId);
+					if(gtnData.getApplicableTaxList() != null) {
+						taxDescription = gtnData.getApplicableTaxList().get(taxId);
+					}
+					
 				} else {
 					if (gtnData.getIsBilling() == 1) {
 						continue;

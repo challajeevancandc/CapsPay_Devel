@@ -1095,7 +1095,9 @@ public class GtnServiceHelper {
 									calculatedTax.setIsAllowOptOut(nonSymmetryTax.getIsAllowOptOut());
 									calculatedTax.setIsHeadTax(nonSymmetryTax.getIsHeadTax());
 									calculatedTax.setTaxTypeId(nonSymmetryTax.getTaxTypeId());
-									gtnData.getCalculatedTaxList().add(calculatedTax);
+									if(gtnData.getCalculatedTaxList()!=null) {
+										gtnData.getCalculatedTaxList().add(calculatedTax);
+									}
 								}
 							}
 						}

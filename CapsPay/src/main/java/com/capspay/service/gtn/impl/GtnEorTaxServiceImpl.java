@@ -166,7 +166,12 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 					gtnData = new GtnGrossData();
 					
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
-					gtnData.setApplicableTaxList(eorTaxList);
+					if(isCalcOnHF == 0) {
+						gtnData.setApplicableTaxList(eorTaxList);
+					}else {
+						gtnData.setApplicableTaxList(null);
+					}
+					
 					gtnData.setNonSymmetryTaxes(eorNonSymmetryTaxList);
 					gtnData.setHandlingFee(grossRow.getHandlingFee());
 					
@@ -222,7 +227,12 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			    	firstWorkPeriod = grossRow.getWorkPeriod();
 					
 			    	// Load deductions
-			    	  gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
+			    	  
+			    	  if(isCalcOnHF == 0) {
+			    		  gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
+						}else {
+							gtnData.setDeductionList(null);
+						}
 			    	  List<GtnDeductionDto> canadaTaxesList = deductionList.get(gtnData.getEorEmployeeId());
 			    	  
 					List<CanadaTaxsDto> deductioList = new ArrayList<CanadaTaxsDto>();
@@ -481,10 +491,10 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							// update state and federal wages
 							updateFederalandStateWages(gtnData);
 							// START STE Process
-							
-							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
-
-							if (gtnData.getIsFLIwages() == 1) {
+							if (isCalcOnHF == 0) {
+								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
+							}
+							if (gtnData.getIsFLIwages() == 1 && isCalcOnHF == 0) {
 								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateFLITaxes(ste, gtnData));
 							}
 
@@ -502,19 +512,20 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 							int sitPosition = -1 ;
 							
 							//List<GtnCalculatedTaxData> calculatedTaxes = gtnData.getCalculatedTaxList();
-							
-							for (int i = 0; i < gtnData.getCalculatedTaxList().size(); i ++) {
-								
-								GtnCalculatedTaxData calculatedTaxData = gtnData.getCalculatedTaxList().get(i);
-								// FEDERAL TAXES
-								if (calculatedTaxData.getTaxId().equals("00-000-0000-FIT-000") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
-									fitPosition = i;
-								}
-								// STATE TAXES
-								if (calculatedTaxData.getTaxId() != null
-										&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
-										&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
-									sitPosition = i;
+							if(gtnData.getCalculatedTaxList() != null) {
+								for (int i = 0; i < gtnData.getCalculatedTaxList().size(); i ++) {
+
+									GtnCalculatedTaxData calculatedTaxData = gtnData.getCalculatedTaxList().get(i);
+									// FEDERAL TAXES
+									if (calculatedTaxData.getTaxId().equals("00-000-0000-FIT-000") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
+										fitPosition = i;
+									}
+									// STATE TAXES
+									if (calculatedTaxData.getTaxId() != null
+											&& gtnData.getResLocationCode() != null && calculatedTaxData.getTaxId().subSequence(0, 2).equals(gtnData.getResStateCode())
+											&&	calculatedTaxData.getTaxId().contains("-SIT-") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
+										sitPosition = i;
+									}
 								}
 							}
 							

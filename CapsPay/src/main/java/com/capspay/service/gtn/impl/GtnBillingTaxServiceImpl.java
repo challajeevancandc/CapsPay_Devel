@@ -154,7 +154,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					//logger.info("Billing Taxes - Employee #: " + grossRow.getSsn());
 					gtnData = new GtnGrossData();
 					//gtnData.setNonTaxableFicaAndMediGrossValue(grossRow.getNonTaxableFicaAndMediGrossValue());
-					gtnData.setApplicableTaxList(billingTaxList);
+					if(isCalcOnHF == 0) {
+						gtnData.setApplicableTaxList(billingTaxList);
+					}else {
+						gtnData.setApplicableTaxList(null);
+					}
 					gtnData.setSutaRates(billingSutaRates);
 					gtnData.setNonSymmetryTaxes(billingNonSymmetryTaxList);
 					gtnData.setHandlingFee(grossRow.getHandlingFee());
@@ -200,8 +204,11 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 					
 					int eorEmployeeId = gtnData.getEorEmployeeId();
 					// Load deductions
-					gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
-					
+					if(isCalcOnHF == 0) {
+						gtnData.setDeductionList(deductionList.get(gtnData.getEorEmployeeId()));
+					}else {
+						gtnData.setDeductionList(null);
+					}
 					// Load MTD local tax rates - override from Symmetry tax
 					gtnData.setMtdLocalTaxes(mtdLocalTaxLimitData);
 					
@@ -445,8 +452,9 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 							
 							gtnData.setIsBilling(1);
 							
-							gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
-							
+							if(isCalcOnHF == 0) {
+								gtnData.setCalculatedTaxList(symmetryTaxCalculationService.calculateTaxes(ste, gtnData));
+							}
 							// Calculate non symmetry taxes
 							calculateNonSymmetryTaxes(gtnData);
 							
