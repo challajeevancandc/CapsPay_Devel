@@ -856,7 +856,7 @@ onSaveAutoClick : function() {
 						isAutoMode = selectRecord.get('isAutoMode');
 						checkPrintDate = selectRecord.get('checkPrintDate');
 						var today = new Date();
-						var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
+						var currentDay = today.getFullYear() + '-' + ((today.getMonth() + 1) < 10 ? '0' + (today.getMonth() + 1) : (today.getMonth() + 1)) + '-' + (today.getDate() < 10 ? '0' + today.getDate() : today.getDate());
 						var status = selectRecord.get('invoiceGroupStatus').toUpperCase();
 						if ((status != 'ERRORED') && (checkPrintDate == '' || checkPrintDate == currentDay ) && isAutoMode == 'Y'  && invoiceGroupId != null){
 							isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
@@ -870,21 +870,7 @@ onSaveAutoClick : function() {
 									if(invoiceView != undefined){
 										var invoicingGrid = Ext.ComponentQuery.query('gridpanel#invoiceGroupListGridItemId')[0];
 										var invoicingListStore = invoicingGrid.getStore();
-										var igExist = 0;
-										if (invoicingListStore!='undefined' && invoicingListStore != null){
-											if (invoicingListStore.data.length > 0){
-												for (index = 0; index < invoicingListStore.data.length; index++){
-													var selectRecord = invoicingListStore.getAt(index);
-													//invoiceGroupId = selectRecord.get('invoiceGroupId');
-													if(invoiceGroupId == selectRecord.get('invoiceGroupId')){
-														igExist = 1;
-													}
-												}
-												if(igExist == 0){
-													invoicingListStore.reload();
-												}
-											}
-										}
+										invoicingListStore.reload();
 									}
 								}									
 							}
