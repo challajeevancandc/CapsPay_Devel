@@ -231,6 +231,9 @@ public class Client implements Serializable {
 	@Column(name = "Original_Setup_Date")
 	private String originalSetupDate;
 	
+	@Column(name = "Is_Volume_Based_Rebate")
+	private Integer isVolumeBasedRebate;
+	
 	public Integer getClientId() {
 		return clientId;
 	}
@@ -783,6 +786,16 @@ public class Client implements Serializable {
 	public void setOriginalSetupDate(String originalSetupDate) {
 		this.originalSetupDate = originalSetupDate;
 	}
+
+	public Integer getIsVolumeBasedRebate() {
+		return isVolumeBasedRebate;
+	}
+
+	public void setIsVolumeBasedRebate(Integer isVolumeBasedRebate) {
+		this.isVolumeBasedRebate = isVolumeBasedRebate;
+	}
+	
+	
 	
 	/*
 	 * public Integer getProjectCount() { return projectCount; }
