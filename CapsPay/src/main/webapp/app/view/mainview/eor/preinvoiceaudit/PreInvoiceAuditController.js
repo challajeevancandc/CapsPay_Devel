@@ -858,7 +858,7 @@ onSaveAutoClick : function() {
 						var today = new Date();
 						var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
 						var status = selectRecord.get('invoiceGroupStatus').toUpperCase();
-						if ((status == 'RUNNING' || status == 'QUEUE') && (checkPrintDate == '' || checkPrintDate == currentDay ) && isAutoMode == 'Y'  && invoiceGroupId != null){
+						if ((status != 'ERRORED') && (checkPrintDate == '' || checkPrintDate == currentDay ) && isAutoMode == 'Y'  && invoiceGroupId != null){
 							isFinalized = Helper.getInvoiceGroupFinalizeStatus(invoiceGroupId);
 							if (isFinalized == 1){
 								//var record = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection()[0];
