@@ -2472,6 +2472,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 					// To calculate Hawaii
+					if (stateGrossDto.getStateCode().equals("15")) {
 					ste.setJurisdictionData("15-000-0000-SDI-000", 
 							stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
@@ -2488,7 +2489,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
-					
+					}
 				}
 				
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
