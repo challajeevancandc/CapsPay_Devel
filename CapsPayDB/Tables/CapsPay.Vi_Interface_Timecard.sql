@@ -73,7 +73,8 @@ CREATE TABLE [CapsPay].[Vi_Interface_Timecard]
 [Is_Expense] [bit] NULL,
 [Schedule_Occupation_Id] [int] NULL,
 [Parent_Id] [bigint] null,
-[Client_Employee_Alternate_Id] [int] null
+[Client_Employee_Alternate_Id] [int] null,
+[Timecard_Type_Id] tinyint null
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Vi_Interface_Timecard] ADD CONSTRAINT [PK__Vi_Inter__70E15BF3302FB361] PRIMARY KEY CLUSTERED  ([Interface_Timecard_Id]) ON [PRIMARY]
