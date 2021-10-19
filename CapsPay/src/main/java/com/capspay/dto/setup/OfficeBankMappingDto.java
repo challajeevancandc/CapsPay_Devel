@@ -13,8 +13,8 @@ public class OfficeBankMappingDto implements Serializable{
 	private Date createdOn;
 	private Integer createdBy;
 	private Date updatedOn = new Date();
-	private int updateUser;
-	private int updateCount;
+	private Integer updateUser;
+	
 	
 	private Boolean success = false;
 	
@@ -91,21 +91,12 @@ public class OfficeBankMappingDto implements Serializable{
 		this.success = success;
 	}
 
-	public int getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(int updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
 
-	public int getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(int updateCount) {
-		this.updateCount = updateCount;
-	}
-	
-	
 }

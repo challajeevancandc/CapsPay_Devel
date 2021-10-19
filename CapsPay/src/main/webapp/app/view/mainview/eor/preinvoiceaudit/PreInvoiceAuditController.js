@@ -684,6 +684,8 @@ onSaveAutoClick : function() {
         var today = new Date();
         var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
         var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
+        var eorId = Helper.getEorId();
+        
         if (isAutoMode != null && isAutoMode == true){
         	if (checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == ""){
         		if ((checkPrintDate == null || checkPrintDate == "") && (approvalStatus== 1  || approvalStatus == 2)){
@@ -728,7 +730,7 @@ onSaveAutoClick : function() {
 	        	var jobs = {};
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 	        	
 	        	if(isAutoModeFlag =='Y' && ( bankId==null || bankId == '') ){
@@ -776,7 +778,7 @@ onSaveAutoClick : function() {
 	        	var jobs = {};
 	        	var currentForm = me.lookupReference('preInvoiceAuditForm').getValues();
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
 				index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
 	 			if(index >= 0) {
@@ -786,7 +788,7 @@ onSaveAutoClick : function() {
 	 				store.getAt(index).commit();
 	 			}
 	    	       jobs = currentForm;
-	    	    jobs.eorId = Helper.getEorId();
+	    	    jobs.eorId = eorId;
 	    	    jobs.clientId = selectedRecord[i].get('clientId');
 	    	    jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 	    	    jobs.updateUser = Helper.getLoginUserId();

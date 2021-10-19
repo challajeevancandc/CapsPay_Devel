@@ -18,7 +18,7 @@ BEGIN
 		   ISNull(Ig.Is_ach_debit_approved, 0) AS isAchdebitapproved, 
 		   inv.Credit_Terms as creditTerms
 	FROM capspay.pr_invoice_group ig with (NOLOCK)
-	INNER JOIN capspay.ax_office ofc with (NOLOCK) on ig.office_id = ofc.office_id and ofc.is_deleted=0
+	INNER JOIN capspay.Office_Bank_Mapping ofc with (NOLOCK) on ig.office_id = ofc.office_id and ig.Eor_Id = ofc.eor_id and ofc.is_deleted=0
 	INNER JOIN capspay.Pr_Invoice inv with (NOLOCK) on ig.invoice_group_id = inv.invoice_group_id and inv.is_deleted=0
 	WHERE ig.Status='PROCESSED' 
 			AND (ISNULL(ig.is_ready_to_print,0)=0)

@@ -41,10 +41,7 @@ public class OfficeBankMapping implements Serializable {
 	private Date updatedOn;
 	
 	@Column(name = "Updated_By")
-	private int updateUser;
-	
-	@Column(name = "Update_Count")
-	private int updateCount;
+	private Integer updateUser;
 	
 	
 	public Integer getOfficeBankMappingId() {
@@ -111,22 +108,11 @@ public class OfficeBankMapping implements Serializable {
 		this.updatedOn = updatedOn;
 	}
 
-	public int getUpdateUser() {
+	public Integer getUpdateUser() {
 		return updateUser;
 	}
 
-	public void setUpdateUser(int updateUser) {
+	public void setUpdateUser(Integer updateUser) {
 		this.updateUser = updateUser;
 	}
-
-	public int getUpdateCount() {
-		return updateCount;
-	}
-
-	public void setUpdateCount(int updateCount) {
-		this.updateCount = updateCount;
-	}
-	
-	
-	
 }
