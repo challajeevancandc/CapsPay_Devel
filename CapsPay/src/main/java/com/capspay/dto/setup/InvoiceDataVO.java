@@ -24,6 +24,10 @@ public class InvoiceDataVO {
 	private Long toCheckNum;
 	
 	private String invoiceRptName;
+	
+	private String batchEntryRptName;
+	
+	private String clientBatchEntryRptName;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -87,6 +91,22 @@ public class InvoiceDataVO {
 
 	public void setInvoiceRptName(String invoiceRptName) {
 		this.invoiceRptName = invoiceRptName;
+	}
+
+	public String getBatchEntryRptName() {
+		return batchEntryRptName;
+	}
+
+	public void setBatchEntryRptName(String batchEntryRptName) {
+		this.batchEntryRptName = batchEntryRptName;
+	}
+
+	public String getClientBatchEntryRptName() {
+		return clientBatchEntryRptName;
+	}
+
+	public void setClientBatchEntryRptName(String clientBatchEntryRptName) {
+		this.clientBatchEntryRptName = clientBatchEntryRptName;
 	}
 
 }
