@@ -26,7 +26,8 @@ CREATE TABLE [CapsPay].[Work_List_History]
 [Updated_By] [int] NULL,
 [Is_Client_Approved] [bit] NULL,
 [Client_Approved_On] [date] NULL,
-[Client_Approved_Updated_On] [datetime] NULL
+[Client_Approved_Updated_On] [datetime] NULL,
+[Audit_Sent_Time] [varchar] (10) NULL
 ) ON [PRIMARY]
 GO
 
@@ -35,5 +36,5 @@ GO
 
 CREATE INDEX IX_Work_List_History_Batch_Id ON CapsPay.Work_List_History(Batch_Id) INCLUDE(Is_Master_Filed,Master_Filed_Updated_By,Master_Filed_Updated_On,Is_Checked_Keyed,Checked_Keyed_Updated_By,Checked_Keyed_Updated_On,
 Is_Audit_Sent,Audit_Sent,Audit_Sent_Updated_On,Is_Followed_Up,Followed_Up,Followed_Up_Updated_On,Notes,Notes_Updated_On,Is_QC_QA,QC_QA_Updated_By,QC_QA_Updated_On,Is_Deleted,Created_On,Created_By,Updated_On, Updated_By,
-Is_Client_Approved,Client_Approved_On,Client_Approved_Updated_On) ON [PRIMARY];
+Is_Client_Approved,Client_Approved_On,Client_Approved_Updated_On, Audit_Sent_Time) ON [PRIMARY];
 GO
