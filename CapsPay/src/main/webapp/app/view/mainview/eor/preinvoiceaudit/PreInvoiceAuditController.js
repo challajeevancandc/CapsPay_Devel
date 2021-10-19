@@ -1593,10 +1593,16 @@ onSaveAutoClick : function() {
 				for(var j=0; j < data.length; j++) {
 					var invoiceStatus = data[j].status;
 					var invoiceGrpId = data[j].invoiceGroupId;
+					var invoiceRptName = data[j].invoiceRptName;
+					var clientBatchEntryRptName = data[j].clientBatchEntryRptName;
+					var batchEntryRptName = data[j].batchEntryRptName;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						//var selectRecord = store.getAt(index);
 						store.getAt(index).set('invoiceGroupStatus', invoiceStatus);
+						store.getAt(index).set('invoiceRptName', invoiceRptName);
+						store.getAt(index).set('clientBatchEntryRptName', clientBatchEntryRptName);
+						store.getAt(index).set('batchEntryRptName', batchEntryRptName);
 						store.getAt(index).commit();
 						if(invoiceStatus.toUpperCase().indexOf('PROCESSED') !== -1 || 
 								invoiceStatus.toUpperCase() == 'ERRORED' ) {
