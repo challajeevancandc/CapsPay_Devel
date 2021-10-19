@@ -2397,6 +2397,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
+				}
 					// To calculate Hawaii
 					if (stateGrossDto.getStateCode().equals("15")) {
 					ste.setJurisdictionData("15-000-0000-SDI-000", 
@@ -2415,7 +2416,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
-					}
+					
 				}
 				
 				ste.setCalculationMethod(stateGrossDto.getStateCode() + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.FLAT);
@@ -2481,7 +2482,12 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 	private void loadStateMiscellaneousParams(STEPayrollCalculator ste, GtnGrossData gtnData, final String stateCode) throws STEException {
 
 		List<GtnStateW4Dto> stateParmsList = gtnData.getStateW4InfoList().get(stateCode);
-		
+		if(stateCode !=null && stateCode.equals("15")) {
+			GtnStateW4Dto stateW4Dto = new GtnStateW4Dto();
+			stateW4Dto.setInternalParmName("PREMIUM_COST");
+			stateW4Dto.setParmValue("0");
+			stateParmsList.add(stateW4Dto);
+		}
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
@@ -2498,6 +2504,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				}
 			}
 		}
+		
+		
 	}
 	
 	// Load miscellaneous parameters for the 2020 Federal
