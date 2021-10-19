@@ -22,6 +22,8 @@ public class InvoiceDataVO {
 	private Long fromCheckNum;
 	
 	private Long toCheckNum;
+	
+	private String invoiceRptName;
 
 	public Long getInvoiceGroupId() {
 		return invoiceGroupId;
@@ -77,6 +79,14 @@ public class InvoiceDataVO {
 
 	public void setToCheckNum(Long toCheckNum) {
 		this.toCheckNum = toCheckNum;
+	}
+
+	public String getInvoiceRptName() {
+		return invoiceRptName;
+	}
+
+	public void setInvoiceRptName(String invoiceRptName) {
+		this.invoiceRptName = invoiceRptName;
 	}
 
 }

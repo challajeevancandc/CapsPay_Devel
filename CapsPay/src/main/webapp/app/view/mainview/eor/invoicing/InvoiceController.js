@@ -2062,6 +2062,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					var bankNumber = data[j].bankNo;
 					var fromCheckNumber = data[j].fromCheckNum;
 					var toCheckNumber = data[j].toCheckNum;
+					var invoiceRptName = data[j].invoiceRptName;
 					var index = store.findExact('invoiceGroupId', invoiceGrpId);
 					if(index >= 0) {
 						var selectRecord = store.getAt(index);
@@ -2069,6 +2070,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						selectRecord.set('bankNumber', bankNumber);
 						selectRecord.set('fromCheckNumber', fromCheckNumber);
 						selectRecord.set('toCheckNumber', toCheckNumber);
+						selectRecord.set('invoiceRptName', invoiceRptName);
 						if(ddEffectiveDate && invoiceStatus.toUpperCase() == "PROCESSED-CP(H)"){
 							store.getAt(index).set('ddEffectiveDate', ddEffectiveDate);
 							var invoice = Ext.create('CapsPay.model.eor.Invoice');
@@ -2528,10 +2530,5 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				var today = new Date();
 				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
 				field.setMaxValue(lastDayOfMonth);
-			},
-			
-	invoiceStore: function(){
-		var me = this;
-		var invoiceListStore = me.getStore('invoiceList');
-	}		
+			}		
 });
