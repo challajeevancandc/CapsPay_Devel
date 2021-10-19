@@ -57,6 +57,7 @@ public class OfficeController extends ErrorHandlingController {
 		logger.info("OfficeController -> saveOrUpdateOfficeBankMapping");
 		OfficeBankMappingDto officeBankMappingDto = new OfficeBankMappingDto();
 		BeanUtils.copyProperties(officeDto, officeBankMappingDto);
+		//officeBankMappingDto.setUpdateUser(officeDto.getUpdateUser());
 		officeBankMappingDto = this.officeService.saveOrUpdateOfficeBankMapping(officeBankMappingDto);
 		officeDto.setSuccess(true);
 		return officeDto;

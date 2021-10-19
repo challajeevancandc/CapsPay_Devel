@@ -63,11 +63,11 @@ public interface PreInvoiceAuditDao {
 	
 	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception;
 	
-	Integer getBankIdForOfficeLoc(Integer officeId);
-	
 	List<PreInvoiceAuditDto> getAutoChecksList();
 
 	PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId);
 	
 	Integer getInvoiceGroupFinalizeStatus(String invoiceGroupId);
+
+	Integer getBankIdForOfficeLoc(Integer officeId, Integer eorId);
 }

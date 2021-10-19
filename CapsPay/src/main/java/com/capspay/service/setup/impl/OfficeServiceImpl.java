@@ -104,6 +104,7 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			if(officeBankMapping.getCreatedOn() == null) {
 				officeBankMapping.setCreatedOn(new Date());
+				officeBankMapping.setCreatedBy(officeBankMappingDto.getUpdateUser());
 			}
 			officeBankMapping.setUpdatedOn(new Date());
 			

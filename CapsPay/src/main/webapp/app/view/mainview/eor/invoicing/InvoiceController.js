@@ -2349,6 +2349,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 	    var today = new Date();
         var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
         var currentDay = new Date(today.getFullYear(), today.getMonth(),today.getDate(), 0);
+        var eorId = Helper.getEorId();
+        
         if (isAutoMode != null && isAutoMode == true){
 
         	if ((checkPrintDate == null || checkPrintDate == "" || approvalStatus == null || approvalStatus == "") && isAutoMode != null && isAutoMode == 1){
@@ -2392,7 +2394,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var jobs = {};
         	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
         	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
         	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
         	
         	if(isAutoModeFlag =='Y' && (status == 'READY TO PRINT' || status == 'PROCESSED-CP(H)' || status == 'SENT TO GL')) {
@@ -2441,7 +2443,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
         	var jobs = {};
         	var currentForm = me.lookupReference('invoiceGroupForm').getValues();
         	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
-        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'));
+        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
         	var status = selectedRecord[i].getData().invoiceGroupStatus.toUpperCase();
         
 			 index = store.findExact('invoiceGroupId', selectedRecord[i].get('invoiceGroupId'));
@@ -2452,7 +2454,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					store.getAt(index).commit();
 				}
 	        	//jobs = currentForm;
-	    		jobs.eorId = Helper.getEorId();
+	    		jobs.eorId = eorId;
 	    		jobs.clientId = selectedRecord[i].get('clientId');
 	    		jobs.invoiceGroupId = selectedRecord[i].get('invoiceGroupId');
 	    		jobs.updateUser = Helper.getLoginUserId(),

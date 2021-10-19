@@ -50,9 +50,9 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
     
     onDeleteBtnClick : function(btn) {
     	var me = this;
-		this.currentForm = this.lookupReference(this.getView().formReference);
-		this.currentGrid = this.lookupReference(this.getView().gridReference);
-		var formFieldValues = this.currentGrid.getSelectionModel().getSelection()[0].data;
+		var currentForm = this.lookupReference(this.getView().formReference);
+		var currentGrid = this.lookupReference(this.getView().gridReference);
+		var formFieldValues = currentGrid.getSelectionModel().getSelection()[0].data;
 		formFieldValues.updateDatetime = null;
 		formFieldValues.deleted = 1;
 		
