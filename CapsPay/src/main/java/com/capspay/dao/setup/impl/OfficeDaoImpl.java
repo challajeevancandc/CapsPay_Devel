@@ -1,6 +1,9 @@
 package com.capspay.dao.setup.impl;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
@@ -12,7 +15,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.setup.OfficeDao;
+import com.capspay.dto.combo.BankAccountComboDto;
 import com.capspay.dto.combo.OfficeComboDto;
+import com.capspay.dto.setup.OfficeDto;
 import com.capspay.model.setup.Office;
 
 /**
@@ -33,9 +38,14 @@ public class OfficeDaoImpl implements OfficeDao {
 
 	@Override
 	@SuppressWarnings("unchecked")
-	public List<Office> getOfficeList() {
+	public List<OfficeDto> getOfficeList(Integer eorId) {
 		logger.info("OfficeDaoImpl -> getOfficeList");
-		return (List<Office>) entityManager.createNamedQuery(Office.GET_OFFICE_LIST).getResultList();
+		//return (List<Office>) entityManager.createNamedQuery(Office.GET_OFFICE_LIST).getResultList();
+		List<OfficeDto> officeList = new ArrayList<OfficeDto>();
+		Map<String, Object> parameterMap = new HashMap<String, Object>();
+		parameterMap.put("eorId", eorId);
+		officeList = sessionTemplate.selectList("officeSqlMap.getOfficeList", parameterMap);
+		return officeList;
 	}
 
 	@Override

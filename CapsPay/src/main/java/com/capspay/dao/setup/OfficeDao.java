@@ -3,11 +3,12 @@ package com.capspay.dao.setup;
 import java.util.List;
 
 import com.capspay.dto.combo.OfficeComboDto;
+import com.capspay.dto.setup.OfficeDto;
 import com.capspay.model.setup.Office;
 
 public interface OfficeDao {
 
-	List<Office> getOfficeList();
+	List<OfficeDto> getOfficeList(Integer eorId);
 
 	Office saveOrUpdateOffice(Office office);
 

@@ -9,6 +9,17 @@ Ext.define('CapsPay.view.adminview.setup.offices.OfficeController', {
 	/* this mixin provides the save/delete/update/clear/refresh functionality on respective button click */
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.setup-office-viewctrl',
+	
+	initViewModel : function(viewModel) {
+		var store = viewModel.getStore('setupOfficesList');
+		var eorCmb = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
+		if (eorCmb) {
+			store.getProxy().setExtraParams({
+				'eorId' : eorCmb.getValue()
+			});
+			store.load();
+		}
+	},
 
 	onGridRecordSelect : function(view, selectedRecord, item, index, event) {
 		if (selectedRecord != undefined) {

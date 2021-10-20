@@ -39,17 +39,11 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 	OfficeBankMappingDao officeBankMappingDao;
 
 	@Override
-	public List<OfficeDto> getOfficesList() throws Exception {
+	public List<OfficeDto> getOfficesList(Integer eorId) throws Exception {
 		logger.info("OfficeServiceImpl -> getOfficesList");
 		try {
-			List<Office> officeList = officeDao.getOfficeList();
-			List<OfficeDto> result = new ArrayList<OfficeDto>();
-			for (Office office : officeList) {
-				OfficeDto officeDto = new OfficeDto();
-				BeanUtils.copyProperties(office, officeDto);
-				result.add(officeDto);
-			}
-			return result;
+			List<OfficeDto> officeList = officeDao.getOfficeList(eorId);
+			return officeList;
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;

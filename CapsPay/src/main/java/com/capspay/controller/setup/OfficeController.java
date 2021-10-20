@@ -35,9 +35,9 @@ public class OfficeController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/officeController/getOfficesList", method = RequestMethod.GET)
 	@ResponseBody
-	public List<OfficeDto> getOfficesList() throws Exception {
+	public List<OfficeDto> getOfficesList(Integer eorId) throws Exception {
 		logger.info("OfficeController -> getOfficesList");
-		List<OfficeDto> officeDtos = officeService.getOfficesList();
+		List<OfficeDto> officeDtos = officeService.getOfficesList(eorId);
 		return officeDtos;
 	}
 
