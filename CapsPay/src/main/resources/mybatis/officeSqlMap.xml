@@ -16,6 +16,15 @@
 		
 	</select>
 	
+	<select id="getOfficeList" resultType ="com.capspay.model.setup.Office" parameterType = "java.lang.Integer">
+		Select * From CapsPay.Ax_Office ofc
+		join CapsPay.Office_Bank_Mapping ofcmap on ofc.Office_Id = ofcmap.Office_Id
+		and ofcmap.is_deleted = 0
+		where ofcmap.eor_id = #{eorId}  
+		ORDER BY ofc.office_abrev; 
+		
+	</select>
+	
 	
 	<select id="getOfficeBankMapping" resultType ="com.capspay.model.setup.OfficeBankMapping" parameterType = "java.util.Map">
 	

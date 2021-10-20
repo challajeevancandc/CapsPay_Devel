@@ -10,7 +10,7 @@ import com.capspay.dto.setup.OfficeDto;
 
 public interface OfficeService {
 
-	List<OfficeDto> getOfficesList() throws Exception;
+	List<OfficeDto> getOfficesList(Integer eorId) throws Exception;
 
 	OfficeDto saveOrUpdateOffice(OfficeDto officeDto)  throws Exception;
 	
