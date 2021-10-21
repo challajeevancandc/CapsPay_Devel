@@ -91,6 +91,8 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			if(officeBankMapping==null) {
 				officeBankMapping = new OfficeBankMapping();
+			}else if(officeBankMappingDto.getBankId() == null || officeBankMappingDto.getBankId() == 0 ) {
+				officeBankMappingDto.setDeleted(1);
 			}else {
 				officeBankMappingDto.setOfficeBankMappingId(officeBankMapping.getOfficeBankMappingId());
 			}

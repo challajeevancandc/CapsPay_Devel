@@ -16,12 +16,33 @@
 		
 	</select>
 	
-	<select id="getOfficeList" resultType ="com.capspay.model.setup.Office" parameterType = "java.lang.Integer">
-		Select * From CapsPay.Ax_Office ofc
-		join CapsPay.Office_Bank_Mapping ofcmap on ofc.Office_Id = ofcmap.Office_Id
-		and ofcmap.is_deleted = 0
-		where ofcmap.eor_id = #{eorId}  
-		ORDER BY ofc.office_abrev; 
+	<select id="getOfficeList" resultType ="com.capspay.dto.setup.OfficeDto" parameterType = "java.lang.Integer">
+		Select   ofc.Office_Id as officeId
+				,ofc.Process_Center_Name as officeName
+				,ofc.Addr_Line_1 as addressLine1
+				,ofc.Addr_Line_2 as addressLine2
+				,ofc.Addr_City as city
+				,ofc.Addr_State as state
+				,ofc.Addr_Zip as zip
+				,ofc.Addr_Country as country
+				,ofc.Is_Deleted as deleted
+				,ofc.Update_Count as updateCount
+				,ofc.Updated_On as updateDatetime
+				,ofc.Updated_By as updateUser
+				,ofc.Office_Abrev as officeAbbreviation
+				,ofc.Phone as phone
+				,ofc.Fax as fax
+				,ofc.Is_Virtual_Office as isVirtualOffice
+				,ofc.Check_Memo as checkMemo
+				,ofc.Process_Center_Name as processCenterName
+				,bank.Bank_Id as bankId
+				,IIF(bank.Bank_Id is not null, CONCAT(bank.bank_no,' - ',bank.bank_name,' - ',bank.bank_account),'') AS bankName
+		From CapsPay.ax_office ofc with (nolock)
+		LEFT JOIN CapsPay.Office_Bank_Mapping ofcbank with (nolock) on ofc.Office_Id=ofcbank.Office_Id and ofcbank.Is_Deleted=0 AND ofcbank.Eor_Id = #{eorId}
+		LEFT JOIN CapsPay.Aa_Bank bank on bank.Bank_Id=ofcbank.Bank_Id and bank.Is_Deleted=0
+		LEFT JOIN CapsPay.Sys_Security_User usr with (nolock) on ofc.updated_by = usr.security_user_id and usr.is_deleted = 0
+		Where ofc.Is_Deleted=0
+		Order By ofc.Office_Abrev;	 
 		
 	</select>
 	
