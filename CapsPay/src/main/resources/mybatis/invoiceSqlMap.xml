@@ -290,7 +290,10 @@
 					   ig.Process_Status AS processState,
 					   ISNULL(bnk.Bank_No,'') as bankNo,
 					   ISNULL(chkaud.From_Check_Num,0) as fromCheckNum,
-					   ISNULL(chkaud.To_Check_Num,0) as toCheckNum
+					   ISNULL(chkaud.To_Check_Num,0) as toCheckNum,
+					   ig.Invoice_Rpt_Name as invoiceRptName,
+					   ig.Batch_Entry_Rpt_Name as batchEntryRptName,
+					   ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName
 				FROM   CapsPay.Pr_Invoice_Group ig WITH (NOLOCK) 
 				LEFT JOIN Capspay.Aa_bank_check_num_audit chkaud ON Chkaud.Invoice_group_id = ig.Invoice_group_id
                                             AND Chkaud.Is_deleted = 0
