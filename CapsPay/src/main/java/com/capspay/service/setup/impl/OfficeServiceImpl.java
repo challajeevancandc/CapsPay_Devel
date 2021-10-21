@@ -92,12 +92,14 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			if(officeBankMapping==null) {
 				officeBankMapping = new OfficeBankMapping();
 			}else if(officeBankMappingDto.getBankId() == null || officeBankMappingDto.getBankId() == 0 ) {
-				officeBankMappingDto.setDeleted(1);
+				officeBankMapping.setDeleted(1);
+				officeBankMapping.setUpdateUser(officeBankMappingDto.getUpdateUser());
 			}else {
 				officeBankMappingDto.setOfficeBankMappingId(officeBankMapping.getOfficeBankMappingId());
 			}
-			BeanUtils.copyProperties(officeBankMappingDto, officeBankMapping);
-			
+			if(!(officeBankMappingDto.getBankId() == null || officeBankMappingDto.getBankId() == 0 )) {
+				BeanUtils.copyProperties(officeBankMappingDto, officeBankMapping);
+			}
 			if(officeBankMapping.getCreatedOn() == null) {
 				officeBankMapping.setCreatedOn(new Date());
 				officeBankMapping.setCreatedBy(officeBankMappingDto.getUpdateUser());

@@ -49,7 +49,7 @@
 	
 	<select id="getOfficeBankMapping" resultType ="com.capspay.model.setup.OfficeBankMapping" parameterType = "java.util.Map">
 	
-		SELECT TOP 1 Office_Bank_Mapping_Id as officeBankMappingId, created_on as createdOn, created_by as createdBy
+		SELECT Office_Bank_Mapping_Id as officeBankMappingId, created_on as createdOn, created_by as createdBy, eor_id as eorId, office_id as officeId, bank_id as bankId
 		FROM capspay.Office_Bank_Mapping with (nolock) 
 		WHERE Eor_Id = #{eorId} and Office_Id = #{officeId} 
 			<!-- and Bank_Id = #{bankId} --> and Is_Deleted = 0 
