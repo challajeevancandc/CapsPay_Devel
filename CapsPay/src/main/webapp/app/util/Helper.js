@@ -466,6 +466,12 @@ Ext.define('CapsPay.util.Helper', {
 		if (sagTimecardWindow != undefined) {
 			tabPanel.remove(sagTimecardWindow);
 		}
+		
+		// code to close the offices window
+		var officeWindow = Ext.ComponentQuery.query('setup-office', tabPanel)[0];
+		if (officeWindow != undefined) {
+			tabPanel.remove(officeWindow);
+		}
 	},
 
 	/*
