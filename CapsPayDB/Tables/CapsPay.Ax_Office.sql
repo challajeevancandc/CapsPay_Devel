@@ -17,8 +17,7 @@ CREATE TABLE [CapsPay].[Ax_Office]
 [Fax] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Virtual_Office] [bit] NULL,
 [Mail_Server] [varchar] (60) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Check_Memo] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Bank_Id] [tinyint] null
+[Check_Memo] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Ax_Office] ADD CONSTRAINT [PK_Ax_Office] PRIMARY KEY CLUSTERED  ([Office_Id]) ON [PRIMARY]
