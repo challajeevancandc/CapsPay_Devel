@@ -1685,7 +1685,7 @@ onSaveAutoClick : function() {
 		var invoiceGroupList = [];
 		var message=[];
 		
-		if(selectedRecord.length < 10){
+		if(selectedRecord.length <= 10){
 			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
 			
 			for(var i=0; i<selectedRecord.length; i++){
