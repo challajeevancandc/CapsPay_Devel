@@ -157,7 +157,7 @@
 	<select id="getInvoiceDataForReport" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
 		;WITH fileNameDetails
 		AS		
-	   (Select ig.Invoice_Group_Id,inv.Invoice_id,inv.Invoice_Num,pb.Batch_Id,proj.Project_Id,proj.Proj_Name,cl.Client_Id,cl.Client_Name,ig.Is_Finalized,ig.Updated_By
+	   (Select ig.Invoice_Group_Id,inv.Invoice_id,inv.Invoice_Num,pb.Batch_Id,ig.Project_Id,proj.Proj_Name,ig.Client_Id,cl.Client_Name,ig.Is_Finalized,ig.Updated_By
 		From CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
 		INNER JOIN CapsPay.pr_invoice inv WITH (NOLOCK) on ig.invoice_group_id = inv.invoice_group_id and inv.is_deleted=0
 		INNER JOIN CapsPay.pa_batch pb WITH (NOLOCK) on pb.invoice_id = inv.invoice_id and pb.is_deleted=0
@@ -184,14 +184,8 @@
 				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
 				   FOR XML PATH ('')),1,1,'') as projectName,
                    ig.Updated_By as userId,
-                   STUFF((Select distinct concat(',',iig.client_id)
-				   From fileNameDetails iig
-				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
-				   FOR XML PATH ('')),1,1,'') as clientId,
-                   STUFF((Select distinct concat(',',iig.project_id)
-				   From fileNameDetails iig
-				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
-				   FOR XML PATH ('')),1,1,'') as projectId
+                   ig.client_id as clientId,
+                   ig.project_id as projectId
         FROM     fileNameDetails ig
         ORDER BY  invoiceList  ASC
     </select>
