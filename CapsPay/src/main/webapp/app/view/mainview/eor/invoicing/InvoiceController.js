@@ -210,6 +210,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL') {
 					me.lookupReference('btnUploadInvoice').disable();
 				}
+				
 				var selectedData = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				if(selectedData && selectedData.length > 1) {
     				me.enableDisablebuttons(null);
@@ -220,16 +221,21 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                  	me.lookupReference('btnPrintChecks').enable();
 					me.lookupReference('btnInvSaveAuto').enable();
     					}
-           		 			
+           		/* 			
         		if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('ERRORED') != -1){
-					me.lookupReference('btnRegenerateReports').disable();
-					me.lookupReference('btnInvoiceDisplayReports').disable();
-					me.lookupReference('btnInvSaveAuto').disable();
-				}
+					
+				}*/
+				
 				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE" ||
-					selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING-CP(H)" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "RUNNING-CP") {
+					selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING-CP(H)" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "RUNNING-CP" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "ERRORED") {
 					me.lookupReference('btnUploadInvoice').disable();
 					me.lookupReference('btnInvSaveAuto').disable();
+					me.lookupReference('btnRegenerateReports').disable();
+					me.lookupReference('btnInvoiceDisplayReports').disable();
+				}
+				else{
+					me.lookupReference('btnUploadInvoice').enable();
+					me.lookupReference('btnInvoiceDisplayReports').enable();
 				}
 			
 			}
@@ -2280,7 +2286,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			type = 'INVOICE';
 		}
 		
-    	if(selectedRecord.length < 10){
+    	if(selectedRecord.length <= 10){
     		
 			Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
 			
