@@ -184,8 +184,14 @@
 				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
 				   FOR XML PATH ('')),1,1,'') as projectName,
                    ig.Updated_By as userId,
-                   ig.client_id as clientId,
-                   ig.project_id as projectId
+                   STUFF((Select distinct concat(',',iig.client_id)
+				   From fileNameDetails iig
+				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
+				   FOR XML PATH ('')),1,1,'') as clientId,
+                   STUFF((Select distinct concat(',',iig.project_id)
+				   From fileNameDetails iig
+				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
+				   FOR XML PATH ('')),1,1,'') as projectId
         FROM     fileNameDetails ig
         ORDER BY  invoiceList  ASC
     </select>
