@@ -155,22 +155,39 @@
 	</select>
 	
 	<select id="getInvoiceDataForReport" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.PreInvoiceAuditDto">
-		SELECT     ig.invoice_group_id as invoiceGroupId,
-                   i.invoice_num as invoiceList,
-                   b.batch_id as batchList,
-                   cl.client_name as clientName,
+		;WITH fileNameDetails
+		AS		
+	   (Select ig.Invoice_Group_Id,inv.Invoice_id,inv.Invoice_Num,pb.Batch_Id,proj.Project_Id,proj.Proj_Name,cl.Client_Id,cl.Client_Name,ig.Is_Finalized,ig.Updated_By
+		From CapsPay.Pr_Invoice_Group ig WITH (NOLOCK)
+		INNER JOIN CapsPay.pr_invoice inv WITH (NOLOCK) on ig.invoice_group_id = inv.invoice_group_id and inv.is_deleted=0
+		INNER JOIN CapsPay.pa_batch pb WITH (NOLOCK) on pb.invoice_id = inv.invoice_id and pb.is_deleted=0
+		INNER JOIN CapsPay.cl_project proj WITH (NOLOCK) on proj.project_id = pb.project_id and proj.is_deleted=0
+		INNER JOIN CapsPay.cl_client cl WITH (NOLOCK) on cl.client_id = proj.client_id and cl.is_deleted=0
+		Where ig.is_deleted=0 and ig.invoice_group_id = #{invoiceGroupId})		
+		
+		SELECT     distinct ig.invoice_group_id as invoiceGroupId,
+                   STUFF((Select distinct concat(',',iig.invoice_num)
+				   From fileNameDetails iig
+				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
+				   FOR XML PATH ('')),1,1,'') as invoiceList,
+                   STUFF((Select distinct concat(',',iig.batch_id)
+				   From fileNameDetails iig
+				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
+				   FOR XML PATH ('')),1,1,'') as batchList,
+                   STUFF((Select distinct concat(',',iig.client_name)
+				   From fileNameDetails iig
+				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
+				   FOR XML PATH ('')),1,1,'') as clientName,
                    ig.is_finalized as isFinalized,
-                   proj.Proj_Name as projectName,
+                   STUFF((Select distinct concat(',',iig.Proj_Name)
+				   From fileNameDetails iig
+				   Where iig.Invoice_Group_Id=ig.Invoice_Group_Id
+				   FOR XML PATH ('')),1,1,'') as projectName,
                    ig.Updated_By as userId,
-                   cl.client_id as clientId,
-                   proj.project_id as projectId
-        FROM     Capspay.Pr_Invoice_Group AS ig WITH (NOLOCK)
-        INNER JOIN Capspay.Pr_Invoice AS i WITH (NOLOCK) ON ig.invoice_group_id = i.invoice_group_id
-        INNER JOIN Capspay.Pa_Batch AS b WITH (NOLOCK) ON b.invoice_id = i.invoice_id
-        INNER JOIN CapsPay.Cl_Project proj WITH (NOLOCK) ON proj.project_id = b.project_id
-                                              AND proj.is_deleted = 0
-        INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.client_id = proj.client_id
-        WHERE      ig.invoice_group_id = #{invoiceGroupId} ORDER BY  i.invoice_num  ASC
+                   ig.client_id as clientId,
+                   ig.project_id as projectId
+        FROM     fileNameDetails ig
+        ORDER BY  invoiceList  ASC
     </select>
       
     <select id="checkInvoiceGroupLocked" parameterType="java.lang.Long" resultType="java.lang.String">
