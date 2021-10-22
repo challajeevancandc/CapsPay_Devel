@@ -8,7 +8,7 @@ update capspay.symmetry_taxes_state_parms
 set regexdescription = 'S-Single; Married but legally separated; or Spouse is a nonresident alien, M-married, or MH-married but w/h at higher single rate.',
 helptext = 'S-Single; Married but legally separated; or Spouse is a nonresident alien, M-married, or MH-married but w/h at higher single rate.',
 listvalues = 'S=Single; Married but legally separated; or Spouse is a nonresident alien, M=Married, MS=Married Filing Separately,H=Head of Family,0=Zero'
-where stateabbrev = 'AL' AND internalparmname = 'FILINGSTATUS'
+where stateabbrev = 'MN' AND internalparmname = 'FILINGSTATUS'
 
 update capspay.symmetry_taxes_state_parms
 set regexdescription = 'S-single, MJ-Married/Civil Union Couple Joint, MS-Married/Civil Union Partner Separate, H-head of household or QW-Qualifying Widow(er)/Surviving Civil Union Partner.',
