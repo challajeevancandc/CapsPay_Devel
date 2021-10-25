@@ -2293,7 +2293,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for(var i=0; i<selectedRecord.length; i++){
 				invoiceGroupStatus = selectedRecord[i].get('invoiceGroupStatus');
 				
-				if(!(invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL' || invoiceGroupStatus == 'RUNNING' || invoiceGroupStatus == 'ERRORED')){
+				if(!(invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL' || invoiceGroupStatus == 'RUNNING' || invoiceGroupStatus == 'QUEUE')){
 					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
 				}else{
 					message.push(selectedRecord[i].get('invoiceGroupId')+' - Selected record has invalid status for file upload');
