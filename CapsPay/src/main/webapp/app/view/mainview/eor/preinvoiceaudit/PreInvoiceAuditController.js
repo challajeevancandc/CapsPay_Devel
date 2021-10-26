@@ -1697,7 +1697,7 @@ onSaveAutoClick : function() {
 			};
 			me.uploadFile('gtnController/uploadFile', paramsObject);
 		}else{
-			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 records in a single go');
+			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 Invoices at a time');
 			return;
 		}
 		

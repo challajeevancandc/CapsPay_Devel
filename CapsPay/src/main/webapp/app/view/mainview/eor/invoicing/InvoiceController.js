@@ -205,12 +205,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL')) {
 					me.lookupReference('btnAddDDEffectiveDate').disable();
 				}
-				
 				if (selectedRecord[i].get('invoiceGroupStatus') == 'Errored'
 						|| selectedRecord[i].get('invoiceGroupStatus') == 'Sent to GL') {
 					me.lookupReference('btnUploadInvoice').disable();
 				}
-				
 				var selectedData = me.lookupReference('invoiceGroupListGrid').getSelectionModel().getSelection();
 				if(selectedData && selectedData.length > 1) {
     				me.enableDisablebuttons(null);
@@ -223,7 +221,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     					}
            		/* 			
         		if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('ERRORED') != -1){
-					
 				}*/
 				
 				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE" ||
@@ -674,7 +671,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('approvedDate').hide();
 			me.lookupReference('btnAddDDEffectiveDate').disable();
 			me.lookupReference('achDebitBtnUnclick').disable();
-			//me.lookupReference('btnUploadInvoice').disable();
+			me.lookupReference('btnUploadInvoice').disable();
 			me.lookupReference('btnInvSaveAuto').disable();
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 			if(!Permission.getIsMasterAdmin()){
@@ -2293,10 +2290,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			for(var i=0; i<selectedRecord.length; i++){
 				invoiceGroupStatus = selectedRecord[i].get('invoiceGroupStatus');
 				
-				if(!(invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL' || invoiceGroupStatus == 'RUNNING' || invoiceGroupStatus == 'QUEUE')){
+				/*if(!(invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL' || invoiceGroupStatus == 'RUNNING' || invoiceGroupStatus == 'QUEUE')){
 					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
 				}else{
 					message.push(selectedRecord[i].get('invoiceGroupId')+' - Selected record has invalid status for file upload');
+				}*/
+				if(invoiceGroupStatus == 'PROCESSED' || invoiceGroupStatus == 'Sent to GL'){
+					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
+				}else{
+					message.push(selectedRecord[i].get('invoiceGroupId')+" - Cannot process this record. File upload can only be performed on 'Processed' & 'Sent to GL' records.");
 				}
 			}
 			
@@ -2316,7 +2318,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			};
 			me.uploadInvoice('gtnController/uploadFile', paramsObject);
 		}else{
-			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 records in a single go');
+			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 Invoices at a time');
 			return;
 		}
     	
