@@ -89,8 +89,8 @@ public class Office implements Serializable {
 	@Column(name = "Updated_By")
 	private Integer updateUser;
 	
-	@Column(name = "Bank_Id")
-	private Integer bankId;
+//	@Column(name = "Bank_Id")
+//	private Integer bankId;
 	
 	/* @ManyToOne(fetch = FetchType.LAZY) 
 	 * @JoinColumn(name = "Bank_Id")
@@ -240,12 +240,12 @@ public class Office implements Serializable {
 		this.officeAbbreviation = officeAbbreviation;
 	}
 
-	public Integer getBankId() {
-		return bankId;
-	}
-
-	public void setBankId(Integer bankId) {
-		this.bankId = bankId;
-	}
+//	public Integer getBankId() {
+//		return bankId;
+//	}
+//
+//	public void setBankId(Integer bankId) {
+//		this.bankId = bankId;
+//	}
 
 }
