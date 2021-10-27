@@ -130,8 +130,10 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
     	var selectedRecord = me.getStore('workListDetails').getAt(rowIndex);
         if (checked) {
         	selectedRecord.set('auditSent', Ext.util.Format.date(new Date(), Helper.getDefaultDateFormat()));
+			selectedRecord.set('auditSentTime', Ext.Date.format((Ext.Date.add(new Date(), Ext.Date.DAY, 0)), 'H:i'));
         } else {
         	selectedRecord.set('auditSent', '');
+			selectedRecord.set ('auditSentTime', '');
         }
     },
     
@@ -485,6 +487,14 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 				}
 			} else {
 				workList.isClientApprovedModified = 0;
+			}
+			workList.auditSentTime = noOfModifiedWorkList[i].get('auditSentTime');
+			if (noOfModifiedWorkList[i].modified.auditSentTime != undefined) {
+				if (noOfModifiedWorkList[i].modified.auditSentTime != noOfModifiedWorkList[i].get('auditSentTime')) {
+					workList.isAuditSentTimeModified = 1;
+				}
+			} else {
+				workList.isAuditSentTimeModified = 0;
 			}
 			workListDto.push(workList);
 		}

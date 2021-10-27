@@ -21,6 +21,7 @@
 		       </if>
 		       Is_Audit_Sent = #{isAuditSent},
 		       Audit_Sent = #{auditSent},
+		       Audit_Sent_Time = #{auditSentTime},
 		       <if test="isAuditSentModified != 0">
 		       Audit_Sent_Updated_On = GETDATE(),
 		       </if>

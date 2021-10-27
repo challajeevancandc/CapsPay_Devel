@@ -477,6 +477,11 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 	                            	sortable : false,
 	                            	dataIndex : 'auditSent'
 	                            }, {
+	                            	text : 'Audit Sent Time',
+	                            	width : 100,
+	                            	sortable : false,
+	                            	dataIndex : 'auditSentTime'
+	                            }, {
 	                            	text : 'Audit Sent Updated On',
 	                            	width : 100,
 	                            	sortable : false,
@@ -695,6 +700,18 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				format : Helper.getDefaultDateFormat()
 			}
 		}, {
+			text : 'Audit Sent Time',
+			width : 110,
+			hidden : false,
+			dataIndex : 'auditSentTime',
+			reference : 'auditSentTime',
+			editor : {
+				xtype : 'customtextfield',
+			    regex: /^[0-2][0-9]:[0-6][0-9]$/,
+			    invalidText: 'Must be a full hour in format "HH:MM".',
+				format : 'H:i'
+			}
+		}, {
 	        xtype: 'checkcolumn',
 	        dataIndex: 'isFollowedUp',
 	        text: 'Followed Up',
@@ -757,19 +774,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 				name : 'notes',
 				height : 20,
 				maxLength : 200
-			}, 
-		}, 	{
-			text : 'Audit Sent Time',
-			width : 120,
-			hidden : false,
-			dataIndex : 'auditSentTime',
-			reference : 'auditSentTime',
-			editor : {
-				xtype : 'textareafield',
-				name : 'auditSentTime',
-				height : 20,
-				maxLength : 200
-			}
+			} 
 		}],
 		bind : {
 			store : '{workListDetails}'
