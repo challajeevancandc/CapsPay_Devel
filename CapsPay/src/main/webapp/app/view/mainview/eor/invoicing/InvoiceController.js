@@ -2295,7 +2295,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}else{
 					message.push(selectedRecord[i].get('invoiceGroupId')+' - Selected record has invalid status for file upload');
 				}*/
-				if(invoiceGroupStatus == 'Processed' || invoiceGroupStatus == 'Sent to GL'){
+				if(invoiceGroupStatus.toUpperCase() == 'PROCESSED' || invoiceGroupStatus.toUpperCase() == 'SENT TO GL'){
 					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
 				}else{
 					message.push(selectedRecord[i].get('invoiceGroupId')+" - Cannot process this record. File upload can only be performed on 'Processed' & 'Sent to GL' records.");
