@@ -165,6 +165,8 @@ $P{pUserId}
 	<field name="logo_path" class="java.lang.String"/>
 	<field name="eor_name" class="java.lang.String"/>
 	<field name="comment" class="java.lang.String"/>
+	<field name="clientCoordinatorName" class="java.lang.String"/>
+	<field name="creditTerms" class="java.lang.String"/>
 	<variable name="lineIndex" class="java.lang.Integer">
 		<variableExpression><![CDATA[Integer.valueOf($V{lineIndex}.intValue() + 1)]]></variableExpression>
 		<initialValueExpression><![CDATA[Integer.valueOf(0)]]></initialValueExpression>
@@ -484,7 +486,7 @@ $F{remit_Country} + "<br>" +
 				<elementGroup/>
 				<elementGroup/>
 			</band>
-			<band height="14">
+			<band height="28">
 				<textField isStretchWithOverflow="true">
 					<reportElement uuid="30ba1826-22d6-4fc9-a644-9f85c9f1071e" x="115" y="0" width="162" height="13" forecolor="#000000">
 						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
@@ -555,6 +557,54 @@ $F{remit_Country} + "<br>" +
 					</textElement>
 					<textFieldExpression><![CDATA[$F{idInvoice_group}]]></textFieldExpression>
 				</textField>
+				<textField isStretchWithOverflow="true">
+					<reportElement uuid="952f69ac-fb0d-432b-a766-0059cd3c98b9" x="115" y="13" width="162" height="13" forecolor="#000000">
+						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
+					</reportElement>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7" isBold="false"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{clientCoordinatorName}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="57f970ba-7a27-473b-b4f8-8da90cd2cf5e" key="staticText-37" mode="Opaque" x="281" y="13" width="50" height="13" backcolor="#FFFF99"/>
+					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+						<pen lineWidth="0.25" lineColor="#999900"/>
+						<topPen lineWidth="0.25" lineColor="#999900"/>
+						<leftPen lineWidth="0.25" lineColor="#999900"/>
+						<bottomPen lineWidth="0.25" lineColor="#999900"/>
+						<rightPen lineWidth="0.25" lineColor="#999900"/>
+					</box>
+					<textElement verticalAlignment="Top">
+						<font fontName="Arial" size="7"/>
+						<paragraph rightIndent="2"/>
+					</textElement>
+					<text><![CDATA[Credit Terms:]]></text>
+				</staticText>
+				<textField isStretchWithOverflow="true">
+					<reportElement uuid="6cfd9fcc-c2cd-4f46-aacb-93e5aa57b084" x="335" y="12" width="93" height="12"/>
+					<textElement verticalAlignment="Middle">
+						<font fontName="Arial" size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{creditTerms}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement uuid="77fbba44-66a7-4472-a7fa-e8f4c1db2014" key="staticText-37" mode="Opaque" x="55" y="13" width="55" height="13" backcolor="#FFFF99">
+						<printWhenExpression><![CDATA[new Boolean(true)]]></printWhenExpression>
+					</reportElement>
+					<box topPadding="2" leftPadding="2" bottomPadding="2" rightPadding="2">
+						<pen lineWidth="0.25" lineColor="#999900"/>
+						<topPen lineWidth="0.25" lineColor="#999900"/>
+						<leftPen lineWidth="0.25" lineColor="#999900"/>
+						<bottomPen lineWidth="0.25" lineColor="#999900"/>
+						<rightPen lineWidth="0.25" lineColor="#999900"/>
+					</box>
+					<textElement verticalAlignment="Top">
+						<font fontName="Arial" size="7"/>
+						<paragraph rightIndent="2"/>
+					</textElement>
+					<text><![CDATA[Coordinator:]]></text>
+				</staticText>
 			</band>
 			<band height="28">
 				<printWhenExpression><![CDATA[$F{comment}.compareTo(new String("")) != 0;]]></printWhenExpression>

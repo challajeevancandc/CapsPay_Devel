@@ -384,7 +384,14 @@ AS
 					ELSE
 						eor.corp_name
                  END AS eor_name,
-                 invMsg.inv_comment AS COMMENT
+                 invMsg.inv_comment AS COMMENT,
+				 CONCAT(sysuser.last_name, ' ', sysuser.first_name) AS clientCoordinatorName,
+				 STUFF((SELECT     DISTINCT
+                                    concat(',', Inv.Credit_Terms)
+                           FROM     Capspay.Pr_invoice inv
+                           WHERE    Inv.Invoice_group_id = inv_grp.Invoice_group_id
+                                    AND Inv.Is_deleted = 0
+                    FOR   XML PATH('')), 1, 1, '') AS creditTerms
       FROM       #tmpkeys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
@@ -592,6 +599,12 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
+	  LEFT JOIN CapsPay.Cl_Client cl   ON cl.Client_Id = proj.Client_Id
+			                                AND cl.Is_Deleted = 0
+      LEFT JOIN CapsPay.Cl_Client_Coordinators co  ON co.Client_Id = cl.Client_Id
+			                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
+	  LEFT JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
+			                                AND sysuser.Is_Deleted = 0
       INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id
       INNER JOIN Capspay.Ax_Office office_remit ON batch.office_id = office_remit.office_id
                                                    AND office_remit.is_deleted = 0
@@ -708,7 +721,8 @@ AS
 		  ELSE
 			eor.corp_name
         END,
-        invMsg.inv_comment
+        invMsg.inv_comment,
+		CONCAT(sysuser.last_name, ' ', sysuser.first_name)
       ORDER      BY
         CASE
           WHEN @P_Order_By = 'Invoice' THEN
