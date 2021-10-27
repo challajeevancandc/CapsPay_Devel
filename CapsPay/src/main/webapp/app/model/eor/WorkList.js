@@ -79,6 +79,9 @@ Ext.define('CapsPay.model.eor.WorkList', {
 		name : 'auditSent',
 		type : 'string'
 	}, {
+		name : 'auditSentTime',
+		type : 'string'
+	}, {
 		name : 'isFollowedUp',
 		type : 'bool'
 	}, {
@@ -116,9 +119,6 @@ Ext.define('CapsPay.model.eor.WorkList', {
 		type : 'string'
 	}, {
 		name : 'checkPrintDate',
-		type : 'string'
-	}, {
-		name : 'auditSentTime',
 		type : 'string'
 	}]
 });

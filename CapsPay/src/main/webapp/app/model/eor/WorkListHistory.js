@@ -117,5 +117,8 @@ Ext.define('CapsPay.model.eor.WorkListHistory', {
 	}, {
 		name : 'clientApprovedUpdatedOn',
 		type : 'string'
+	}, {
+		name : 'auditSentTime',
+		type : 'string'
 	}]
 });
