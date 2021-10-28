@@ -485,5 +485,19 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		result = sessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupPreGtnErrorMessage", params);
 		return result;
 	}
+	@Override
+	public void updateStudioPlusInvoiceUploadRefId(Long invoiceGroupId, String invoiceFileId) {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("invoiceFileId", invoiceFileId);
+	    sessionTemplate.update("invoiceSqlMap.updateStudioPlusInvoiceUploadRefId", parameters);
+	}
+	@Override
+	public void updateStudioPlusClientBEAUploadRefId(Long invoiceGroupId, String clientBEAFileId) {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("clientBEAFileId", clientBEAFileId);
+		sessionTemplate.update("invoiceSqlMap.updateStudioPlusClientBEAUploadRefId", parameters);
+	}
 	
 }

@@ -426,4 +426,14 @@
             ig.invoice_group_id,
             tch.timecard_header_id 
 	</select>
+	<update id="updateStudioPlusInvoiceUploadRefId" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Std_Pls_Inv_Fl_Id = #{invoiceFileId}
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
+	<update id="updateStudioPlusClientBEAUploadRefId" parameterType="java.util.Map">
+		UPDATE CapsPay.Pr_Invoice_Group
+		SET Std_Pls_Cbea_Fl_Id = #{clientBEAFileId} 
+		WHERE invoice_group_id = #{invoiceGroupId};
+	</update>
 </mapper>

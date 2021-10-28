@@ -195,6 +195,11 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				System.out.println(response.getStatus());
 				status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 				fileDetailsVo.setFileUploadedtoStudioPlus(status);
+				if(preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE || preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE) {
+					invoiceDao.updateStudioPlusInvoiceUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
+				}else {
+					invoiceDao.updateStudioPlusClientBEAUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
+				}
 				
 				FMSDataVO fmsDataVO = new FMSDataVO();
 				fmsDataVO.setUploadedtoFMS(status);

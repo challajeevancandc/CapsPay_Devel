@@ -87,4 +87,8 @@ public interface InvoiceDao {
 	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds);
 
 	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId);
+
+	public void updateStudioPlusInvoiceUploadRefId(Long invoiceGroupId, String fileReferenceId);
+
+	public void updateStudioPlusClientBEAUploadRefId(Long invoiceGroupId, String fileReferenceId);
 }
