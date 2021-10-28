@@ -87,6 +87,9 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 	
 	@Column(name = "Num_Allowances")
     private String currentW4FederalNumAllowances;
+	
+	@Column(name = "Include_GTL_Income_In_FIT")
+    private Integer includeGTLIncomeInFIT;
 
 	public Long getEorEmployeeCurrentW4FederalId() {
 		return eorEmployeeCurrentW4FederalId;
@@ -271,5 +274,13 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 	public void setCurrentW4FederalNumAllowances(String currentW4FederalNumAllowances) {
 		this.currentW4FederalNumAllowances = currentW4FederalNumAllowances;
 	}
-	
+
+	public Integer getIncludeGTLIncomeInFIT() {
+		return includeGTLIncomeInFIT;
+	}
+
+	public void setIncludeGTLIncomeInFIT(Integer includeGTLIncomeInFIT) {
+		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
+	}
+
 }

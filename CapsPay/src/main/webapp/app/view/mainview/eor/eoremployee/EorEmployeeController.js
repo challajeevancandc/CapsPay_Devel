@@ -329,6 +329,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 			currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 			currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
+			currentW4FedList.includeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT').getValue() == true ? 1 : 0;
 			if (me.prevCurrentW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 				if (currentW4FedList.eorEmployeeCurrentW4FederalId == null || currentW4FedList.eorEmployeeCurrentW4FederalId == '') {
 					currentW4FedList.eorEmployeeCurrentW4FederalId = null;
@@ -448,6 +449,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('cbCurrentSuiResState').disable();
 			me.lookupReference('cbCurrentSpecifySuiState').disable();
 			me.lookupReference('cmbCurrentSuiState').disable();
+			me.lookupReference('cbCurrentIncludeGTLIncomeInFIT').disable();
 		}
 		var rfLookIRSStatus = me.lookupReference('rfLookIRSStatus');
 		if (!Permission.getIsMasterAdmin()) {
@@ -1088,7 +1090,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentW4FederalIsMultipleJobs : record.currentW4FederalIsMultipleJobs,
 				currentW4FederalDependentAmounts : record.currentW4FederalDependentAmounts,
 				currentW4FederalOtherIncome : record.currentW4FederalOtherIncome,
-				currentW4FederalDeductions : record.currentW4FederalDeductions
+				currentW4FederalDeductions : record.currentW4FederalDeductions,
+				includeGTLIncomeInFIT : record.includeGTLIncomeInFIT
 			};
 		}
 		me.prevIrsStatusLock = record.currentW4FederalIsIrsStatusLock;
@@ -1474,6 +1477,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 		currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 		currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
+		currentW4FedList.includeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT').getValue() == true ? 1 : 0;
 		if (me.prevCurrentW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 			if (currentW4FedList.eorEmployeeCurrentW4FederalId == null || currentW4FedList.eorEmployeeCurrentW4FederalId == '') {
 				currentW4FedList.eorEmployeeCurrentW4FederalId = null;
@@ -1600,6 +1604,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 			currentForm.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 			currentForm.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
+			currentW4FedList.includeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT').getValue() == true ? 1 : 0;
 			
 			currentForm.currentW4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 			
@@ -2088,6 +2093,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 			currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 			currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
+			currentW4FedList.includeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT').getValue() == true ? 1 : 0;
 			if (me.prevCurrentW4Federal != null && me.lookupReference('cmbEorDataEmployeeType').getValue() != 2) {
 				if (currentW4FedList.eorEmployeeCurrentW4FederalId == null || currentW4FedList.eorEmployeeCurrentW4FederalId == '') {
 					currentW4FedList.eorEmployeeCurrentW4FederalId = null;
@@ -2213,6 +2219,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 				currentForm.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 				currentForm.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
+				currentW4FedList.includeGTLIncomeInFIT = me.lookupReference('cbCurrentIncludeGTLIncomeInFIT').getValue() == true ? 1 : 0;
 				
 				currentForm.currentW4FederalIsIrsStatusLock = me.lookupReference('rfLookIRSStatus').getValue() == true ? 1 : 0;
 				

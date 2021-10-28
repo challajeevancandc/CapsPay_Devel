@@ -1634,6 +1634,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeCurrentW4Federal.setIsCurrentW4Federal(1);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsIrsStatusLock(0);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalNumAllowances(null);
+				eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
 				
 				eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
 				

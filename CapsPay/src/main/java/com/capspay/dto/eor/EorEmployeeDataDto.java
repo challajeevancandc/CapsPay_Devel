@@ -155,6 +155,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isEmergencyContactFormEmpty;
 	
 	private Integer isW9Received;
+	private Integer includeGTLIncomeInFIT;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1221,6 +1222,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsW9Received(Integer isW9Received) {
 		this.isW9Received = isW9Received;
+	}
+
+	public Integer getIncludeGTLIncomeInFIT() {
+		return includeGTLIncomeInFIT;
+	}
+
+	public void setIncludeGTLIncomeInFIT(Integer includeGTLIncomeInFIT) {
+		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
 	}
 	
 }

@@ -1220,9 +1220,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									labelSeparator : ''
 								},
 								items : [{
-									xtype : 'displayfield',
-									fieldLabel : 'Blank',
-									style : 'visibility : hidden'
+									xtype : 'checkbox',
+									fieldLabel : 'Include GTL Income In FIT',
+									inputValue : 1,
+									uncheckedValue : 0,
+									reference : 'cbCurrentIncludeGTLIncomeInFIT',
+									name : 'includeGTLIncomeInFIT',
+									tabIndex : 21
 								}, {
 									xtype : 'checkbox',
 									fieldLabel : 'Sui Res State',
