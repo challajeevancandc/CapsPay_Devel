@@ -1659,6 +1659,7 @@ onSaveAutoClick : function() {
 		var selectedRecord = me.lookupReference('preInvoiceAuditListGrid').getSelectionModel().getSelection();
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var type = btn.reference;
+		var showActive = 1;
 		if(type == 'btnUploadPreInvoice'){
 			type = 'PREINVOICE';
 		} else if(type == 'btnUploadInvoice'){
@@ -1693,7 +1694,8 @@ onSaveAutoClick : function() {
 			var paramsObject = {
 				invoiceGroupList : invoiceGroupList,
 				eorId          : eorId,
-				type		   : type
+				type		   : type,
+				showActive     : showActive
 			};
 			me.uploadFile('gtnController/uploadFile', paramsObject);
 		}else{
