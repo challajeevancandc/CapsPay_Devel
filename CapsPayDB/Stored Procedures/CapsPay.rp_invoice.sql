@@ -289,6 +289,20 @@ AS
       SELECT *
       FROM   #tmpkeys
 
+	  ;with coordinator
+	  AS(
+	  Select keys.invoice_id, CONCAT(sysuser.last_name, ' ', sysuser.first_name) AS clientCoordinatorName
+	  From #tmpkeys keys
+	  INNER JOIN CapsPay.pa_batch pb on keys.invoice_id = pb.invoice_id and pb.is_deleted=0
+	  INNER JOIN CapsPay.cl_project proj on proj.project_id = pb.project_id and proj.is_deleted=0
+	  INNER JOIN CapsPay.Cl_Client cl   ON cl.Client_Id = proj.Client_Id
+			                                AND cl.Is_Deleted = 0
+      INNER JOIN CapsPay.Cl_Client_Coordinators co  ON co.Client_Id = cl.Client_Id
+			                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
+	  INNER JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
+	  AND sysuser.office_id = pb.office_id
+			                                AND sysuser.Is_Deleted = 0)
+
       SELECT     isnull(office_inv.is_virtual_office, 0) AS is_virtual_office,
                  office_inv.process_center_name AS Process_Center_Name,
                  isnull(office_inv.addr_line_1, '') AS Addr_Line_1,
@@ -385,20 +399,15 @@ AS
 						eor.corp_name
                  END AS eor_name,
                  invMsg.inv_comment AS COMMENT,
-				 CONCAT(sysuser.last_name, ' ', sysuser.first_name) AS clientCoordinatorName,
-				 STUFF((SELECT     DISTINCT
-                                    concat(',', Inv.Credit_Terms)
-                           FROM     Capspay.Pr_invoice inv
-                           WHERE    Inv.Invoice_group_id = inv_grp.Invoice_group_id
-                                    AND Inv.Is_deleted = 0
-                    FOR   XML PATH('')), 1, 1, '') AS creditTerms
+				 ISNULL(coord.clientCoordinatorName,'') as clientCoordinatorName,
+				 ISNULL(Inv.Credit_Terms,'') AS creditTerms
       FROM       #tmpkeys
       INNER JOIN Capspay.Pr_Invoice inv ON #tmpkeys.invoice_id = inv.invoice_id
                                            AND inv.is_deleted = 0
       INNER JOIN Capspay.Pr_Invoice_Group inv_grp ON inv.invoice_group_id = inv_grp.invoice_group_id
                                                      AND inv_grp.is_deleted = 0
       INNER JOIN #tmptotals ON #tmpkeys.invoice_id = #tmptotals.invoice_id
-      INNER JOIN Capspay.Cl_Client cli ON #tmpkeys.client_id = cli.client_id
+	  INNER JOIN Capspay.Cl_Client cli ON #tmpkeys.client_id = cli.client_id
                                           AND cli.is_deleted = 0
       LEFT JOIN  Capspay.Cl_Client_Billing_Contact clAddr ON cli.client_id = clAddr.client_id
                                                              AND clAddr.addr_type = 'P'
@@ -599,12 +608,7 @@ AS
                                            AND batch.is_deleted = 0
       INNER JOIN Capspay.Cl_Project proj ON batch.project_id = proj.project_id
                                             AND proj.is_deleted = 0
-	  LEFT JOIN CapsPay.Cl_Client cl   ON cl.Client_Id = proj.Client_Id
-			                                AND cl.Is_Deleted = 0
-      LEFT JOIN CapsPay.Cl_Client_Coordinators co  ON co.Client_Id = cl.Client_Id
-			                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
-	  LEFT JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
-			                                AND sysuser.Is_Deleted = 0
+	  LEFT JOIN coordinator coord on coord.invoice_id = inv.invoice_id
       INNER JOIN Capspay.Hg_Contract_Type hg ON proj.contract_type_id = hg.contract_type_id
       INNER JOIN Capspay.Ax_Office office_remit ON batch.office_id = office_remit.office_id
                                                    AND office_remit.is_deleted = 0
@@ -722,7 +726,8 @@ AS
 			eor.corp_name
         END,
         invMsg.inv_comment,
-		CONCAT(sysuser.last_name, ' ', sysuser.first_name)
+		ISNULL(coord.clientCoordinatorName,''),
+		ISNULL(Inv.Credit_Terms,'')
       ORDER      BY
         CASE
           WHEN @P_Order_By = 'Invoice' THEN
