@@ -2278,6 +2278,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var invoiceGroupList = [];
 		var message=[];
 		var type = btn.reference;
+		var showActive = 1;
 		
 		if(type == 'btnUploadInvoice'){
 			type = 'INVOICE';
@@ -2289,7 +2290,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			
 			for(var i=0; i<selectedRecord.length; i++){
 				invoiceGroupStatus = selectedRecord[i].get('invoiceGroupStatus');
-				
+				if(invoiceGroupStatus == 'Sent to GL'){
+					showActive = 0;
+				}
 				/*if(!(invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL' || invoiceGroupStatus == 'RUNNING' || invoiceGroupStatus == 'QUEUE')){
 					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
 				}else{
@@ -2314,7 +2317,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			var paramsObject = {
 				invoiceGroupList : invoiceGroupList,
 				eorId          : eorId,
-				type		   : type
+				type		   : type,
+				showActive     : showActive
 			};
 			me.uploadInvoice('gtnController/uploadFile', paramsObject);
 		}else{
