@@ -88,4 +88,8 @@ public interface InvoiceDao {
 	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception;
 
 	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId);
+
+	public void updateStudioPlusInvoiceUploadRefId(Long invoiceGroupId, String fileReferenceId);
+
+	public void updateStudioPlusClientBEAUploadRefId(Long invoiceGroupId, String fileReferenceId);
 }

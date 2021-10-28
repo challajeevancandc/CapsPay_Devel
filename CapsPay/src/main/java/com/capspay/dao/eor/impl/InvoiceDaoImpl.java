@@ -492,5 +492,66 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		result = sessionTemplate.update("invoiceSqlMap.updatePreInvoiceUploadVersionId", parameters);
 		return result;
 	}
+
+	@Override
+	public List<FundsReceiveDto> getInvoiceAmounts(List<Long> achInvoiceList) {
+		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceAmounts", achInvoiceList);
+	}
+
+	@Override
+	public void updateFundsReceivedInvoices(List<Long> achMatchedInvoiceList) {
+		sessionTemplate.update("invoiceSqlMap.updateFundsReceivedInvoices", achMatchedInvoiceList);
+	}
+	@Override
+	public List<FundsReceiveDto> processFundsReceiveInvoiceList(Date date, Long schedulerUser) {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("currentDate", date);
+		parameters.put("userId", schedulerUser);
+		return sessionTemplate.selectList("invoiceSqlMap.processFundsReceiveInvoiceList", parameters);
+	}
+	
+	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
+		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupIds", invoiceGroupIds);
+		params.put("checkPrintDate", checkPrintDate);
+		params.put("approvalStatus",approvalStatus);
+		params.put("userId", userId);
+		params.put("isAutoMode", isAutoMode);
+		return sessionTemplate.update("invoiceSqlMap.updateCheckPrintDate", params);
+	}
+
+	@Override
+	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) {
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupsStatus");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupIds", invoiceGroupIds);
+		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupsStatus", params);
+	}
+	
+	@Override
+	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId) {
+		logger.info("InvoiceDaoImpl -> checkInvoiceGroupPreGtnErrorMessage");
+		String result;
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroupId", invoiceGroupId);
+		params.put("eorId", eorId);
+		result = sessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupPreGtnErrorMessage", params);
+		return result;
+	}
+	@Override
+	public void updateStudioPlusInvoiceUploadRefId(Long invoiceGroupId, String invoiceFileId) {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("invoiceFileId", invoiceFileId);
+	    sessionTemplate.update("invoiceSqlMap.updateStudioPlusInvoiceUploadRefId", parameters);
+	}
+	@Override
+	public void updateStudioPlusClientBEAUploadRefId(Long invoiceGroupId, String clientBEAFileId) {
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("clientBEAFileId", clientBEAFileId);
+		sessionTemplate.update("invoiceSqlMap.updateStudioPlusClientBEAUploadRefId", parameters);
+	}
 	
 }

@@ -140,6 +140,7 @@ public class StudioPlusOrganizationService {
 						fileUploadResponse = objectMapper.readValue(jobj.getString("API_initFileUploadCaps"), FileUploadReadyDto.class);
 						fileUploadFinishResponse = uploadFileToPresignedUrl(fileUploadResponse.getUploadUrl(), 
 														fileUploadResponse.getFileKey(), fileDataVO);
+						fileUploadFinishResponse.setFileReferenceId(fileUploadResponse.getFileKey());
 					}else {
 						throw new Exception("Empty msg received from studio+ call");
 					}
@@ -184,6 +185,8 @@ public class StudioPlusOrganizationService {
 				entityContent=EntityUtils.toString(entity);
 				
 				fileUploadFinishResponse = fileUploadFinish(fileKey, fileDataVO);
+				fileUploadFinishResponse.setFileReferenceId(fileKey);
+				
 			}else {
 				throw new Exception("Unable to Put file on Presigned URL Location.");
 			}
