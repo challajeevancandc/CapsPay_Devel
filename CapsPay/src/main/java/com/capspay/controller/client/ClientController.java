@@ -84,6 +84,9 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getPayPeriodStartDate() == null || clientDto.getPayPeriodStartDate().isEmpty()) {
 			clientDto.setPayPeriodStartDate(null);
 		}
+		if(clientDto.getOriginalSetupDate() == null || clientDto.getOriginalSetupDate().isEmpty()) {
+			clientDto.setOriginalSetupDate(null);
+		}
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
 		try {
 			clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
