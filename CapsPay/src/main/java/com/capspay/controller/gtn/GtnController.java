@@ -694,7 +694,7 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/uploadFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String uploadFile(@RequestParam List<String> invoiceGroupList, @RequestParam Integer eorId, @RequestParam String type) throws Exception {
+	public String uploadFile(@RequestParam List<String> invoiceGroupList, @RequestParam Integer eorId, @RequestParam String type, @RequestParam Integer showActive) throws Exception {
 		logger.info("InvoiceController -> uploadFile");
 		Integer invoiceGroupId;
 		JSONObject result = new JSONObject();
@@ -711,7 +711,7 @@ public class GtnController  extends ErrorHandlingController {
 				throw new Exception("Invalid request");
 			}else {
 				invoiceGroupId = Integer.parseInt(id.trim());
-				JSONObject res=uploadFile(invoiceGroupId, eorId, type);			
+				JSONObject res=uploadFile(invoiceGroupId, eorId, type, showActive);			
 				result.put("msg", result.get("msg")+"</br>"+res.get("msg")+"");//System.lineSeparator()
 			}
 		}
@@ -719,7 +719,7 @@ public class GtnController  extends ErrorHandlingController {
 		return result.toJSONString();
 	}
 	
-	JSONObject uploadFile(Integer invoiceGroupId,Integer eorId,String type) throws Exception {
+	JSONObject uploadFile(Integer invoiceGroupId,Integer eorId,String type, Integer showActive) throws Exception {
 		JSONObject jsonVo = new JSONObject();
 		Map<String, FMSDataVO> responseMap = null;
 		int count=0;
@@ -728,8 +728,8 @@ public class GtnController  extends ErrorHandlingController {
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
 		
 			if(type.equalsIgnoreCase(UploadTypeEnum.INVOICE.name())) {
-				 preInvoiceAuditDtos = invoiceService.getInvoiceList(null, invoiceGroupId.longValue(), 
-						null, null,null, null, null, null, null, 1, null, null, null, 0, 400, 1);
+				 preInvoiceAuditDtos = invoiceService.getInvoiceList(eorId, invoiceGroupId.longValue(), 
+						null, null,null, null, null, null, null, showActive, 0, null, null, null, 0, 400, 1);
 			
 			} else {
 				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
