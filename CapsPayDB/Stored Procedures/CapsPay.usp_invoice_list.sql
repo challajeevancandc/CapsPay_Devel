@@ -385,7 +385,20 @@ AS
             FROM     #tmp_ig_list ig
                     JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Invoice_Group_Id = ig.Invoice_group_id
                                                     AND ps.Is_Deleted = 0
-            GROUP BY ig.Invoice_group_id
+            GROUP BY ig.Invoice_group_id;
+
+		 ;with coordinator
+		  AS(
+		  Select keys.Invoice_Group_Id, CONCAT(sysuser.last_name, ' ', sysuser.first_name) AS clientCoordinatorName
+		  From #tmp_ig_list keys
+		  INNER JOIN CapsPay.pr_Invoice_group ig on keys.invoice_group_id = ig.invoice_group_id and ig.is_deleted=0
+		  INNER JOIN CapsPay.Cl_Client cl   ON cl.Client_Id = ig.Client_Id
+				                                AND cl.Is_Deleted = 0
+		  INNER JOIN CapsPay.Cl_Client_Coordinators co  ON co.Client_Id = cl.Client_Id
+				                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
+		  INNER JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
+		  AND sysuser.office_id = ig.office_id
+			                                AND sysuser.Is_Deleted = 0)
 
           --Result
             SELECT          DISTINCT
@@ -490,7 +503,8 @@ AS
 						Then 'Invoice Only'
 						Else '' END as approvalStatus,
 					 Format(ig.Check_Print_Date, 'yyyy-MM-dd') As checkPrintDate,
-					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode
+					 IIF(ISNULL(Is_Auto_Mode,0)=1,'Y','N') as isAutoMode,
+					 ISNULL(coo.clientCoordinatorName,'') as clientCoordinatorName
             FROM    #tmp_ig_list tig
                     INNER JOIN Capspay.Pr_invoice_group ig ON Tig.Invoice_group_id = Ig.Invoice_group_id
                                                               AND Ig.Is_deleted = 0
@@ -502,6 +516,7 @@ AS
                                                           AND Proj.Is_deleted = 0
                     INNER JOIN Capspay.Cl_client cl ON Cl.Client_id = Proj.Client_id
                                                        AND Cl.Is_deleted = 0
+					Left join coordinator coo on coo.invoice_group_id = tig.invoice_group_id
 				LEFT JOIN ( SELECT     DISTINCT
 					   cl.Client_Id AS clientId, invg.Project_Id AS projectId,
 					   1 AS isCodAchClient
