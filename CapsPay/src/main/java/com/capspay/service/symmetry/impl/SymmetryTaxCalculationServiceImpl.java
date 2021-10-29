@@ -1968,6 +1968,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 					// To calculate Lytle Five Points JEDD Tax
+					if(stateGrossDto.getStateGeoCode().contains("0003955920108422310")) {
 					ste.setJurisdictionData("39-000-0000-JEDD-135", 
 							stateGrossDto.getStateGeoCode(),
 							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
@@ -1984,6 +1985,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
+					}
+					if(stateGrossDto.getStateGeoCode().contains("1042462")) {
 					// To calculate Turtlecreek-Monroe Raceway JEDD Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-136", 
 							stateGrossDto.getStateGeoCode(),
@@ -2001,6 +2004,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
+					}
 					//To calculate Carrollton City Tax
 					ste.setJurisdictionData("39-000-1056769-CITY-000", 
 							stateGrossDto.getStateGeoCode(),
