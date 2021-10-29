@@ -83,6 +83,7 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 				}
 				if (wl.getIsAuditSent() == 0) {
 					wl.setAuditSent(null);
+					wl.setAuditSentTime(null);
 				}
 				if (wl.getIsFollowedUp() == 0) {
 					wl.setFollowedUp(null);

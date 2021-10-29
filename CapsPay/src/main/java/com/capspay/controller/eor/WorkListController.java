@@ -181,6 +181,11 @@ public class WorkListController extends ErrorHandlingController {
 			columnHeader.setHeaderName("Audit Sent On");
 			columnHeader.setIsHidden(0);
 			columnHeaderList.add(columnHeader);
+
+			columnHeader = new ExcelColumnHeader();
+			columnHeader.setHeaderName("Audit Sent Time");
+			columnHeader.setIsHidden(0);
+			columnHeaderList.add(columnHeader);
 			
 			columnHeader = new ExcelColumnHeader();
 			columnHeader.setHeaderName("Followed Up");
@@ -343,6 +348,12 @@ public class WorkListController extends ErrorHandlingController {
 				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
 				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
 				columnData.setColumnValue(workList.getAuditSent());
+				columnDataList.add(columnData);
+
+				columnData = new ExcelColumnData();
+				columnData.setDataType(ExcelColumnDataTypeEnum.STRING);
+				columnData.setStyleType(ExcelStyleTypeEnum.TEXT);
+				columnData.setColumnValue(workList.getAuditSentTime());
 				columnDataList.add(columnData);
 				
 				columnData = new ExcelColumnData();
