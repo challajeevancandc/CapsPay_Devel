@@ -29,7 +29,7 @@ public class WorkListHistoryDto implements Serializable {
 	Integer isClientApproved;
 	String clientApprovedOn;
 	String clientApprovedUpdatedOn;
-
+	String auditSentTime;
 	public Integer getIsMasterfiled() {
 		return isMasterfiled;
 	}
@@ -212,6 +212,14 @@ public class WorkListHistoryDto implements Serializable {
 
 	public void setClientApprovedUpdatedOn(String clientApprovedUpdatedOn) {
 		this.clientApprovedUpdatedOn = clientApprovedUpdatedOn;
+	}
+
+	public String getAuditSentTime() {
+		return auditSentTime;
+	}
+
+	public void setAuditSentTime(String auditSentTime) {
+		this.auditSentTime = auditSentTime;
 	}
 
 }
