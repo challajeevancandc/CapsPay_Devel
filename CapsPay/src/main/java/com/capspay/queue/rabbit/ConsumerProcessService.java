@@ -5,7 +5,6 @@ import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -23,11 +22,12 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.model.gtn.InvoiceMessage;
+import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
@@ -88,10 +88,16 @@ public class ConsumerProcessService {
 	ExecutorService customExecuterServiceInvoice;
 	
 	@Autowired
+	ExecutorService customExecuterServiceTimecard;
+	
+	@Autowired
 	InvoiceMessageDao invoiceMessageDao;
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	PayrollInputDao payrollInputDao;
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
@@ -155,7 +161,9 @@ public class ConsumerProcessService {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
 		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceGtn;
-		} 
+		} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
+			threadPoolExecutor = (ThreadPoolExecutor)this.customExecuterServiceTimecard;
+		}  
 		return threadPoolExecutor;
 	}
 
@@ -198,6 +206,9 @@ public class ConsumerProcessService {
 				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
+			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
+				PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
+				payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
 			} 
 			if(message != null) {
 				message.acknowledge();

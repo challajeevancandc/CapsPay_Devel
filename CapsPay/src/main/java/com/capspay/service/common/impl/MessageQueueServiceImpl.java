@@ -55,6 +55,11 @@ public class MessageQueueServiceImpl  implements MessageQueueService {
 			purgeQueueRequestCheck.setQueueUrl(environment.getProperty("INVOICE_QUEUE_URL"));
 			sqs.purgeQueue(purgeQueueRequestCheck);
 		}
+		if(status.equals("ALL") || status.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
+			PurgeQueueRequest   purgeQueueRequestCheck= new PurgeQueueRequest();
+			purgeQueueRequestCheck.setQueueUrl(environment.getProperty("TIMECARD_QUEUE_URL"));
+			sqs.purgeQueue(purgeQueueRequestCheck);
+		}
 		
 		
 		return false;

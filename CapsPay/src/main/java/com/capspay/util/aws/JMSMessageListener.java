@@ -35,12 +35,26 @@ public class JMSMessageListener implements MessageListener {
 
 	@Override
 	public void onMessage(Message message) {
-		try {
-			MessageVO messageVO = SQSUtil.handleMessage(message);
-			this.processOnMessage(message, messageVO);
-		} catch (JMSException | IOException e) {
-			e.printStackTrace();
-		}
+		if (message instanceof TextMessage) {// we set the converter targetType to text
+	        try {
+	            String json = ((TextMessage) message).getText(); 
+	            ObjectMapper mapper = new ObjectMapper();// here you have your event object as json string
+	            MessageVO messageVO = mapper.readValue(json, MessageVO.class); // convert back to event object
+	            messageVO.setMessageId(message.getJMSMessageID());
+	            this.processOnMessage(message, messageVO);
+	        }
+	        catch (JMSException | IOException ex) {
+	        	try {
+					message.acknowledge();
+				} catch (JMSException e) {
+					e.printStackTrace();
+				}
+	            throw new RuntimeException(ex);
+	        }
+	    }
+	    else {
+	        throw new IllegalArgumentException("Message must be of type TextMessage");
+	    }
 	}
 	
 	
