@@ -185,12 +185,16 @@
 	<select id="getDuplicateCheckNumbersData" parameterType="java.lang.Long" resultType="com.capspay.dto.eor.PaySheetDto">
 		SELECT TOP 1 a.invoice_group_id as invoiceGroupId,
 		       ips.check_number as checkNumber,
-		       a.ssn
+		       a.ssn, 
+		       a.Last_Name as lastName,
+		       a.First_Name as firstName 
 		FROM   CapsPay.Ps_Pay_Sheet ips WITH (NOLOCK)
 		JOIN   (SELECT ps.check_number,
 		               ps.ssn,
 		               ps.invoice_group_id,
-		               ps.eor_employee_id
+		               ps.eor_employee_id,
+		               ps.Last_Name,
+		               ps.First_Name
 		        FROM   CapsPay.Ps_Pay_Sheet ps WITH (NOLOCK)
 		        WHERE  ps.is_deleted = 0
 		               AND ps.invoice_group_id = #{invoiceGroupId}) AS a ON a.check_number = ips.check_number
