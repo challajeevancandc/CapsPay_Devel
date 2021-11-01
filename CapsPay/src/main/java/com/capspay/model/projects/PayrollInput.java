@@ -1,0 +1,97 @@
+package com.capspay.model.projects;
+
+import java.io.Serializable;
+import java.util.Date;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.GenerationType;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Table(name = "Payroll_Input")
+public class PayrollInput implements Serializable {
+
+	private static final long serialVersionUID = -6757690168730572503L;
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "Payroll_Input_Id")
+	private Long payrollInputId;
+
+	@Column(name = "Payroll_Input")
+	private String payrollInput;
+	
+	@Column(name = "Payroll_Input_Type")
+	private String payrollInputType;
+	
+	@Column(name = "Payroll_Input_Source")
+	private String payrollInputSource;
+
+	@Column(name = "Is_Deleted")
+	private Integer deleted;
+	
+	@Column(name = "Created_On", updatable = false)
+	private Date createDatetime;
+	
+	@Column(name = "Created_By", updatable = false)
+	private Integer createdUser;
+
+	public Long getPayrollInputId() {
+		return payrollInputId;
+	}
+
+	public void setPayrollInputId(Long payrollInputId) {
+		this.payrollInputId = payrollInputId;
+	}
+
+	public String getPayrollInput() {
+		return payrollInput;
+	}
+
+	public void setPayrollInput(String payrollInput) {
+		this.payrollInput = payrollInput;
+	}
+
+	public String getPayrollInputType() {
+		return payrollInputType;
+	}
+
+	public void setPayrollInputType(String payrollInputType) {
+		this.payrollInputType = payrollInputType;
+	}
+
+	public String getPayrollInputSource() {
+		return payrollInputSource;
+	}
+
+	public void setPayrollInputSource(String payrollInputSource) {
+		this.payrollInputSource = payrollInputSource;
+	}
+
+	public Integer getDeleted() {
+		return deleted;
+	}
+
+	public void setDeleted(Integer deleted) {
+		this.deleted = deleted;
+	}
+
+	public Date getCreateDatetime() {
+		return createDatetime;
+	}
+
+	public void setCreateDatetime(Date createDatetime) {
+		this.createDatetime = createDatetime;
+	}
+
+	public Integer getCreatedUser() {
+		return createdUser;
+	}
+
+	public void setCreatedUser(Integer createdUser) {
+		this.createdUser = createdUser;
+	}
+}

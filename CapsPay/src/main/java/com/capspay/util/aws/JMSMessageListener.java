@@ -45,6 +45,11 @@ public class JMSMessageListener implements MessageListener {
 	            this.processOnMessage(message, messageVO);
 	        }
 	        catch (JMSException | IOException ex) {
+	        	try {
+					message.acknowledge();
+				} catch (JMSException e) {
+					e.printStackTrace();
+				}
 	            throw new RuntimeException(ex);
 	        }
 	    }
