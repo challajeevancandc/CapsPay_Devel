@@ -569,7 +569,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			text : 'Coordinator',
 			width : 100,
 			hidden : false,
-			dataIndex : 'Coordinator'
+			dataIndex : 'clientCoordinatorName'
 		},  {
 			text : 'Date Printed',
 			width : 120,

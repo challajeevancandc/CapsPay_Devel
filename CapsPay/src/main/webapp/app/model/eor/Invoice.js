@@ -156,7 +156,7 @@ Ext.define('CapsPay.model.eor.Invoice', {
 		type : 'string'
 	},
 	{
-		name : 'Coordinator ',
+		name : 'clientCoordinatorName ',
 		type : 'string'
 	},
 	{	
