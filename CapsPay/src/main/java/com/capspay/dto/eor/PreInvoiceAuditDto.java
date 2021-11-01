@@ -120,6 +120,7 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer bankId;
 	private String costCodeRpName;
 	private UploadTypeEnum type;
+	private String clientCoordinatorName;
 	
 	private String batchListType;
 	
@@ -852,6 +853,14 @@ public class PreInvoiceAuditDto implements Serializable {
 
 	public void setBankId(Integer bankId) {
 		this.bankId = bankId;
+	}
+
+	public String getClientCoordinatorName() {
+		return clientCoordinatorName;
+	}
+
+	public void setClientCoordinatorName(String clientCoordinatorName) {
+		this.clientCoordinatorName = clientCoordinatorName;
 	}
 	
 	public String getCostCodeRpName() {
