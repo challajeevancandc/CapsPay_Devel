@@ -834,4 +834,10 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeMTFDataByEorEmployeeId", params);
 	}
 
+	@Override
+	public EorEmployeeDataDto getEorEmployeeDetailsBySSN(String ssn) {
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.getEorEmployeeDetailsBySSN",ssn);
+		
+	}
+
 }
