@@ -488,7 +488,16 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkListController', {
 			} else {
 				workList.isClientApprovedModified = 0;
 			}
-			workList.auditSentTime = noOfModifiedWorkList[i].get('auditSentTime');
+			if(!Ext.isEmpty(noOfModifiedWorkList[i].get('auditSentTime'))){
+				var isValid = /^([0-1]?[0-9]|2[0-3]):([0-5][0-9])?$/.test(noOfModifiedWorkList[i].get('auditSentTime'));
+				if(!isValid){
+				 Helper.showMessage('Error', 'Invalid audit sent time. Please follow format HH:MM', null, Ext.MessageBox.ERROR);
+				//auditSentTime.focus();
+				 return false;
+				} else {
+					workList.auditSentTime = noOfModifiedWorkList[i].get('auditSentTime');
+				}
+			}
 			if (noOfModifiedWorkList[i].modified.auditSentTime != undefined) {
 				if (noOfModifiedWorkList[i].modified.auditSentTime != noOfModifiedWorkList[i].get('auditSentTime')) {
 					workList.isAuditSentTimeModified = 1;

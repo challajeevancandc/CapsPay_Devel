@@ -707,7 +707,7 @@ Ext.define('CapsPay.view.mainview.eor.worklist.WorkList', {
 			reference : 'auditSentTime',
 			editor : {
 				xtype : 'customtextfield',
-			    regex: /^[0-2][0-9]:[0-6][0-9]$/,
+			    //regex: /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/,
 			    invalidText: 'Must be a full hour in format "HH:MM".',
 				format : 'H:i'
 			}
