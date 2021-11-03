@@ -200,6 +200,7 @@ public class ConsumerProcessService {
 				submitReportService.generateReports(preInvoice, preInvoice.isAutomated());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 				List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
+				invoiceGroupId = printJobs.get(0).getInvoiceGroupId();
 				this.printChecks(printJobs);
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 				PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
