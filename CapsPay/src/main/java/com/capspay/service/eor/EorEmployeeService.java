@@ -132,6 +132,4 @@ public interface EorEmployeeService {
 
 	void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception;
 
-	EorEmployeeDataDto getEorEmployeeDetailsBySSN(String ssn);
-
 	}

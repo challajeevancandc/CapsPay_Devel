@@ -2577,10 +2577,4 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	public void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception {
 		eorEmployeeDao.deleteEorEmployeeMTFDataByEorEmployeeId(eorEmployeeId,updateUser);
 	}
-
-	@Override
-	public EorEmployeeDataDto getEorEmployeeDetailsBySSN(String ssn) {
-		return eorEmployeeDao.getEorEmployeeDetailsBySSN(ssn);
-		
-	}
 }

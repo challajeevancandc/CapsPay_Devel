@@ -151,10 +151,6 @@ public class FmsController extends ErrorHandlingController {
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeData");
-			if(eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getSource().equals("MYCNC")){
-				EorEmployeeDataDto eorEmployeeDetails = eorEmployeeService.getEorEmployeeDetailsBySSN(eorEmployeeDataDto.getSsn());
-				eorEmployeeDataDto.setEorId(eorEmployeeDetails.getEorId());
-			}
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 			eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 			
