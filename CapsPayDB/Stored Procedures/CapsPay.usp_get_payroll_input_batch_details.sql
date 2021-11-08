@@ -13,6 +13,8 @@ AS
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 BEGIN
 declare @json varchar(max)=(Select payroll_input From CapsPay.Payroll_Input WITH (NOLOCK) Where payroll_input_id=@Payroll_Input_Id);
+--declare @clientId INT;
+declare @Project_Id INT;
 
 if ISNULL(@json,'')=''
 Begin
@@ -21,12 +23,12 @@ Begin
 		 , NULL as workStartDate
 		 , NULL as arrivalDate
 		 , NULL as arrivalTime
-		 , NULL as location
+		 , NULL as projectLocationId
 		 , NULL as processingOffice
-		 , NULL as officeForInvoice
+		 , NULL as officeId
 		 , NULL batchType
-		 , NULL as allowWalkingMeals
-		 , NULL as internalUseOnly
+		 , NULL as isAllowWalkingMeals
+		 , NULL as isInternalUse
 		 , NULL as projectId
 		 , NULL as payrollInputId
 	     ,'Empty or No JSON found for given payroll input id '+convert(varchar,@Payroll_Input_Id) as errorMessage;
@@ -34,27 +36,42 @@ Begin
 	Return;
 END
 
-Select distinct
+Select /*@clientId=(SUBSTRING(
+		SUBSTRING(orgCode,CHARINDEX('|',orgCode,1)+1,len(orgCode))
+			,1,CHARINDEX('|',
+				SUBSTRING(orgCode,CHARINDEX('|',orgCode,1)+1,len(orgCode))
+					,1)-1)),*/
+	@Project_Id=(SUBSTRING(
+		SUBSTRING(orgCode,CHARINDEX('|',orgCode,1)+1,len(orgCode)),
+		CHARINDEX('|',
+			SUBSTRING(orgCode,CHARINDEX('|',orgCode,1)+1,len(orgCode))
+				,1)+1,LEN(orgCode)))
+From
+   openjson(@json, '$.PackageHeader') 
+   WITH (orgCode Varchar(100) '$.Project');
+
+Select --distinct
+top 1
 'Batch Created by Automaton process' as batchdescription
 , 'Automation' as payrollSource
-, '08/01/2021' as workStartDate
+, dateadd(DAY,-7,weekEndingDate) as workStartDate
 --, null as dueDate
 , convert(date,getdate()) as arrivalDate
-, '12:30' as arrivalTime
-, 1 as location
+, format(getdate(),'hh:mm') as arrivalTime
+, 1 as projectLocationId
 , 1 as processingOffice
-, 1 as officeForInvoice
+, 1 as officeId
 , 'CREW' batchType
-, 0 as allowWalkingMeals
-, 0 as internalUseOnly
-, 81606 as projectId
+, 0 as isAllowWalkingMeals
+, 0 as isInternalUse
+, @Project_Id as projectId
 , @Payroll_Input_Id as payrollInputId
 , '' as errorMessage
 From
    openjson(@json, '$.Timecards') 
    WITH ( weekEndingDate date '$.WeekEndingDate'
 		, productionCompany int '$.ProductionCompany'
-		, project int '$.Project'
+		--, project int '$.Project'
 		, timecardDetails nvarchar(max) '$.TimecardDetails' as json
 		) 
    cross apply openjson(timecardDetails) 
