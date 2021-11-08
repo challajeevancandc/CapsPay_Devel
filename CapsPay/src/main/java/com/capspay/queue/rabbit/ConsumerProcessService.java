@@ -32,6 +32,7 @@ import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
+import com.capspay.service.projects.BatchService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
@@ -98,6 +99,9 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	PayrollInputDao payrollInputDao;
+	
+	@Autowired
+	BatchService batchService;
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
@@ -209,7 +213,8 @@ public class ConsumerProcessService {
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
-				payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
+				Long batchId = batchService.AutomateSaveOrUpdateBatch(1L);//payrollInput.getPayrollInputId()
 			} 
 			if(message != null) {
 				message.acknowledge();

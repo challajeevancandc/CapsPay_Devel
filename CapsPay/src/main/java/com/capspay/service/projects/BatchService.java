@@ -30,4 +30,6 @@ public interface BatchService {
 	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId) throws Exception;
 	
 	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) throws Exception;
+	
+	Long AutomateSaveOrUpdateBatch(Long payrollId) throws Exception;
 }

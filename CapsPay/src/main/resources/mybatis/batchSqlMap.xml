@@ -109,5 +109,9 @@
           WHERE   sys.User_Id LIKE CONCAT('%',#{updatedBy},'%') 
 
 	</select>
+	
+	<select id="getAutomateBatchDetails" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.BatchDto">
+		EXEC [CapsPay].[usp_get_payroll_input_batch_details] #{payrollId}
+	</select>
 </mapper>
 

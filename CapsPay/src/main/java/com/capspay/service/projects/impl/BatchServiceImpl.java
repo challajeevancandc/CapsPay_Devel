@@ -366,5 +366,20 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	public void setBatchDao(final BatchDao batchDao) {
 		this.batchDao = batchDao;
 	}
+	
+	@Override
+	public Long AutomateSaveOrUpdateBatch(Long payrollId) throws Exception {
+		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId);
+		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
+			batchDto.setLiveChecksOnly(0);
+			batchDto.setBatchStatus("Open");
+			batchDto.setPayrollSourceId(10);
+			batchDto=saveOrUpdateBatch(batchDto);
+		}else {
+			throw new Exception("Error while creating Automation batch");
+		}
+		
+		return batchDto.getBatchId();
+	}
 
 }
