@@ -19,7 +19,6 @@ Begin
 	Select NULL as batchdescription
 		 , NULL as payrollSource
 		 , NULL as workStartDate
-		 , NULL as dueDate
 		 , NULL as arrivalDate
 		 , NULL as arrivalTime
 		 , NULL as location
@@ -29,6 +28,7 @@ Begin
 		 , NULL as allowWalkingMeals
 		 , NULL as internalUseOnly
 		 , NULL as projectId
+		 , NULL as payrollInputId
 	     ,'Empty or No JSON found for given payroll input id '+convert(varchar,@Payroll_Input_Id) as errorMessage;
 
 	Return;
@@ -38,7 +38,7 @@ Select distinct
 'Batch Created by Automaton process' as batchdescription
 , 'Automation' as payrollSource
 , '08/01/2021' as workStartDate
-, null as dueDate
+--, null as dueDate
 , convert(date,getdate()) as arrivalDate
 , '12:30' as arrivalTime
 , 1 as location
@@ -48,6 +48,7 @@ Select distinct
 , 0 as allowWalkingMeals
 , 0 as internalUseOnly
 , 81606 as projectId
+, @Payroll_Input_Id as payrollInputId
 , '' as errorMessage
 From
    openjson(@json, '$.Timecards') 
