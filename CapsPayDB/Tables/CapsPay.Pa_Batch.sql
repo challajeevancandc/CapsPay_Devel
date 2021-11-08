@@ -92,7 +92,8 @@ ECAD DATE NULL,
 [Batch_Cover_Sheet_Updated_By] [int] NULL,
 [Is_Mail_Checks_Except_For_These_Names] [bit] NULL,
 [Arrival_Time] [varchar] (10) NULL,
-[Audit_Sent_Time] [varchar] (10) NULL
+[Audit_Sent_Time] [varchar] (10) NULL,
+[Payroll_Input_Id] BIGINT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] ADD CONSTRAINT [PK_Pa_Batch] PRIMARY KEY CLUSTERED  ([Batch_Id]) ON [PRIMARY]
@@ -226,4 +227,6 @@ GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Project_Location_Id_Cl_Project_Location] FOREIGN KEY ([Project_Location_Id]) REFERENCES [CapsPay].[Cl_Project_Location] ([Project_Location_Id])
 GO
 ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Project_Special_Rule_Id_Cl_Project_Special_Rule] FOREIGN KEY ([Project_Special_Rule_Id]) REFERENCES [CapsPay].[Cl_Project_Special_Rule] ([Project_Special_Rule_Id])
+GO
+ALTER TABLE [CapsPay].[Pa_Batch] WITH NOCHECK ADD CONSTRAINT [FK_Pa_Batch_Payroll_Input_Id_Payroll_Input] FOREIGN KEY ([Payroll_Input_Id]) REFERENCES [CapsPay].[Payroll_Input] ([Payroll_Input_Id])
 GO
