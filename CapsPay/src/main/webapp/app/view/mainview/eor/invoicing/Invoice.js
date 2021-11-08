@@ -388,6 +388,11 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			hidden : false,
 			dataIndex : 'batchList'
 		}, {
+			text : 'Coordinator',
+			width : 100,
+			hidden : false,
+			dataIndex : 'clientCoordinatorName'
+		},  {
 			text : 'Status',
 			width : 120,
 			hidden : false,
@@ -566,11 +571,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.Invoice', {
 			hidden : true,
 			dataIndex : 'Isachdebitapproved'
 		}, {
-			text : 'Coordinator',
-			width : 100,
-			hidden : false,
-			dataIndex : 'clientCoordinatorName'
-		},  {
 			text : 'Date Printed',
 			width : 120,
 			hidden : true,
