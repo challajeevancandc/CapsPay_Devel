@@ -100,7 +100,8 @@ AS
                           COALESCE(res_tax_states.state_num, '00') AS resState,
                           COALESCE(tax_states.state_num, COALESCE(res_tax_states.state_num, '00')) AS suiState,
                           emp_w4_fed.effective_date AS effectiveDate,
-                          COALESCE(emp_w4_fed.is_current_w4_federal, 0) AS isCurrentW4Federal
+                          COALESCE(emp_w4_fed.is_current_w4_federal, 0) AS isCurrentW4Federal,
+						  ISNULL(emp_w4_fed.Include_GTL_Income_In_FIT, 0) AS includeGTLIncomeInFIT
           FROM            empList
 		  INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed emp_w4_fed on empList.eor_employee_id=emp_w4_fed.eor_employee_id
           LEFT OUTER JOIN Capspay.Pr_Tax_States tax_states ON emp_w4_fed.sui_state = tax_states.state_code

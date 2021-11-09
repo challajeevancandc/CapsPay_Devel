@@ -519,6 +519,8 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 									// FEDERAL TAXES
 									if (calculatedTaxData.getTaxId().equals("00-000-0000-FIT-000") && !calculatedTaxData.getTaxPayType().equals("SUPPLEMENTAL")) {
 										fitPosition = i;
+                                        boolean includeGtlIncomeInFIT = certificatesList.get(0).getIncludeGTLIncomeInFIT() == 1;
+									    ste.setOption(OptionType.INCLUDE_GTL_INCOME_IN_FIT, includeGtlIncomeInFIT);
 									}
 									// STATE TAXES
 									if (calculatedTaxData.getTaxId() != null
