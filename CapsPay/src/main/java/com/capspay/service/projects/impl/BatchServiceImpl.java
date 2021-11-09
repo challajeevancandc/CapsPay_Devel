@@ -373,7 +373,6 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
 			batchDto.setBatchStatus("Open");
-			batchDto.setPayrollSourceId(10);
 			batchDto=saveOrUpdateBatch(batchDto);
 		}else {
 			throw new Exception("Error while creating Automation batch");
