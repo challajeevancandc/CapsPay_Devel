@@ -214,7 +214,9 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
-				Long batchId = batchService.AutomateSaveOrUpdateBatch(1L);//payrollInput.getPayrollInputId()
+				if(payrollInput.getPayrollInputId()!= null) {
+					Long batchId = batchService.AutomateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
+				}
 			} 
 			if(message != null) {
 				message.acknowledge();
