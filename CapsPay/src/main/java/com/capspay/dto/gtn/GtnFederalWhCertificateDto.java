@@ -36,7 +36,7 @@ public class GtnFederalWhCertificateDto implements Serializable {
 	private String state;
 	private String internalParamName;
 	private String paramValue;
-
+    private Integer includeGTLIncomeInFIT;
 	public Long getEorEmployeeId() {
 		return eorEmployeeId;
 	}
@@ -220,4 +220,14 @@ public class GtnFederalWhCertificateDto implements Serializable {
 	public void setParamValue(String paramValue) {
 		this.paramValue = paramValue;
 	}
+
+	public Integer getIncludeGTLIncomeInFIT() {
+		return includeGTLIncomeInFIT;
+	}
+
+	public void setIncludeGTLIncomeInFIT(Integer includeGTLIncomeInFIT) {
+		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
+	}
+	
+	
 }

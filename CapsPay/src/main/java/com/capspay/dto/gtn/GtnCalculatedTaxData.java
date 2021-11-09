@@ -170,4 +170,4 @@ public class GtnCalculatedTaxData implements Serializable {
 		this.isCourtesyTax = isCourtesyTax;
 	}
 
-}
+	}

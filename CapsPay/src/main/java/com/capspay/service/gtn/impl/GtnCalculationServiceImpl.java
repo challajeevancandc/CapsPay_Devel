@@ -449,6 +449,7 @@ import com.symmetry.ste.FederalFilingStatus;
 				gtnData.setIsSuiResState(federalWhCertificateDto.getIsSuiResState());
 				gtnData.setIsSpecifySuiState(federalWhCertificateDto.getIsSpecifySuiState());
 				gtnData.setIsCurrentW4Federal(federalWhCertificateDto.getIsCurrentW4Federal());
+				gtnData.setIncludeGTLIncomeInFIT(federalWhCertificateDto.getIncludeGTLIncomeInFIT());
 				
 				if (gtnData.getIsExemptW4FwtExpired() == 1 && !isBilling) {
 					saveInvoiceMessage(gtnData.getInvoiceGroupId(), "LoadEmp", ApplicationConstants.WARNING, gtnData.getUpdateUser(), "Employee - " + gtnData.getSsn() + " - " + gtnData.getLastName() + ", " + gtnData.getFirstName() + " - Federal W4 Exempt Status has expired - taxing @ Single / 0");
@@ -478,6 +479,7 @@ import com.symmetry.ste.FederalFilingStatus;
 			gtnData.setIsSuiResState(0);
 			gtnData.setIsSpecifySuiState(0);
 			gtnData.setIsCurrentW4Federal(0);
+			gtnData.setIncludeGTLIncomeInFIT(0);
 		}
 		
 		//get Current 2020 w4 federal data
