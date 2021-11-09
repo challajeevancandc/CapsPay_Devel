@@ -25,7 +25,6 @@ public class GtnCalculatedTaxData implements Serializable {
 	private Long invoiceGroupId;
 	private Integer eorEmployeeId;
 	private Integer isCourtesyTax;
-	private Integer includeGTLIncomeInFIT;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -171,12 +170,4 @@ public class GtnCalculatedTaxData implements Serializable {
 		this.isCourtesyTax = isCourtesyTax;
 	}
 
-	public Integer getIncludeGTLIncomeInFIT() {
-		return includeGTLIncomeInFIT;
 	}
-
-	public void setIncludeGTLIncomeInFIT(Integer includeGTLIncomeInFIT) {
-		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
-	}
-
-}
