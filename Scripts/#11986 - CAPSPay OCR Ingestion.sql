@@ -1,0 +1,1 @@
+Insert into capspay.payroll_Source (payroll_Source) values ('AUTOMATION')
