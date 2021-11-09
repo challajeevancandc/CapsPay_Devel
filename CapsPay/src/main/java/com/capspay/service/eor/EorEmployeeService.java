@@ -132,4 +132,8 @@ public interface EorEmployeeService {
 
 	void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception;
 
+	Integer getEorId(Integer projectId);
+
+	String validateEorEmployeeCorpData(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception;
+
 	}

@@ -1,6 +1,5 @@
 package com.capspay.controller.fms;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -151,10 +150,65 @@ public class FmsController extends ErrorHandlingController {
 	EorEmployeeDataDto saveOrUpdateEorEmployeeData(@RequestBody EorEmployeeDataDto eorEmployeeDataDto) throws Exception {
 		try {
 			logger.info("FMSController -> saveOrUpdateEorEmployeeData");
+			if(StringUtils.isBlank(eorEmployeeDataDto.getSource())) {
+				throw new Exception("Source can not be null");
+			}
+			if(eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getSource().equals("MYCNC")){
+				if(eorEmployeeDataDto.getProjectId() == null|| eorEmployeeDataDto.getIsEmployeeRegistration() == null
+						|| eorEmployeeDataDto.getIsEmployeeExistInETC() == null || eorEmployeeDataDto.getIsW9VerificationSuccess() == null) {
+					throw new Exception("projectId, isW9VerificationSuccess, isEmployeeExistInETC and isEmployeeRegistration are can not be null");
+				}
+				if(eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getProjectId() != null && eorEmployeeDataDto.getProjectId() > 0) {
+					Integer eorId = eorEmployeeService.getEorId(eorEmployeeDataDto.getProjectId());
+					eorEmployeeDataDto.setEorId(eorId);
+				}
+				List<EorEmployeeSearchDto> eorEmployeeDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null);
+				if(eorEmployeeDetails.isEmpty() && eorEmployeeDataDto.getIsEmployeeRegistration() != null && eorEmployeeDataDto.getIsEmployeeRegistration()== 0) {
+					throw new Exception("Employee does not exist");
+				}else {
+					eorEmployeeDetails.remove(eorEmployeeDetails.size() - 1);
+					for(EorEmployeeSearchDto eorEmployeeDto : eorEmployeeDetails) {
+						if(eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP")) {
+							eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeDto.getEorLoanOutCorpId());
+						}
+						List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
+						EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+						eorEmployeeData.setIsEmployeeRegistration(eorEmployeeDataDto.getIsEmployeeRegistration());
+						eorEmployeeData.setSource(eorEmployeeDataDto.getSource());
+						eorEmployeeData.setProjectId(eorEmployeeDataDto.getProjectId());
+						if(eorEmployeeDataDto.getEorEmployeeCorporationId() == null || eorEmployeeDataDto.getEorEmployeeCorporationId() == 0 && (eorEmployeeDataDto.getIsEmployeeExistInETC() == 1) && (eorEmployeeDataDto.getIsEmployeeRegistration()== 0) && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 1))
+						{
+							eorEmployeeData.setEmployeeType("CORP");
+							eorEmployeeData.setEmployeeTypeId(2);
+							eorEmployeeData.setEorEmployeeId(null);
+							eorEmployeeData.setEorEmployeeCorporationDto(eorEmployeeDataDto.getEorEmployeeCorporationDto());
+						}
+						else if(eorEmployeeDataDto.getEorEmployeeCorporationId() != null && eorEmployeeDataDto.getEorEmployeeCorporationId() != 0 && (eorEmployeeDataDto.getIsEmployeeExistInETC() == 1) && (eorEmployeeDataDto.getIsEmployeeRegistration()== 0) && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 1))
+						{
+							eorEmployeeData.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+							eorEmployeeData.setEorEmployeeCorporationDto(eorEmployeeDataDto.getEorEmployeeCorporationDto());
+							eorEmployeeData.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationId());
+						}
+						else if(eorEmployeeDataDto.getEorEmployeeCorporationId() != null && eorEmployeeDataDto.getEorEmployeeCorporationId() != 0 && (eorEmployeeDataDto.getIsEmployeeExistInETC() == 1) && (eorEmployeeDataDto.getIsEmployeeRegistration()== 0) && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 0))
+						{
+							eorEmployeeData.setEorEmployeeId(eorEmployeeDataDto.getEorEmployeeId());
+							eorEmployeeData.setEorEmployeeCorporationDto(eorEmployeeDataDto.getEorEmployeeCorporationDto());
+							eorEmployeeData.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationId());
+							eorEmployeeData.setEmployeeStatus("D");
+						}
+						BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
+					}
+
+				}
+			}
 			eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-			eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
-			
-			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!= null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() != null) {
+			if(eorEmployeeDataDto.getIsEmployeeRegistration() != null && eorEmployeeDataDto.getIsEmployeeRegistration()== 0) {
+				eorEmployeeService.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
+			}else {
+				eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
+			}
+
+			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!= null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() != null && (eorEmployeeDataDto.getEorEmployeeCorporationId() == null || eorEmployeeDataDto.getEorEmployeeCorporationId() == 0 )) {
 				EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
 				if(corporationDto != null && corporationDto.getMessage() != null) {
 					throw new Exception(corporationDto.getMessage());

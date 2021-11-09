@@ -452,7 +452,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 
 				// Permanent Address
-				if (eorEmployeeDataDto.getPermanentAddressIsLatest() == 1) {
+				if (eorEmployeeDataDto.getPermanentAddressIsLatest() != null && eorEmployeeDataDto.getPermanentAddressIsLatest() == 1) {
 					
 					EorEmployeePermanentAddress eorEmployeePermanentAddress = new EorEmployeePermanentAddress();
 					
@@ -578,7 +578,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 
 				// Mailing Address
-				if (eorEmployeeDataDto.getMailingAddressIsLatest() == 1) {
+				if (eorEmployeeDataDto.getMailingAddressIsLatest() != null && eorEmployeeDataDto.getMailingAddressIsLatest() == 1) {
 					EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();	
 
 					if (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
@@ -675,7 +675,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 
 				// W4 Federal
-				if (eorEmployeeDataDto.getW4FederalIsLatest() == 1) {
+				if (eorEmployeeDataDto.getW4FederalIsLatest() != null && eorEmployeeDataDto.getW4FederalIsLatest() == 1) {
 					EorEmployeeW4Federal eorEmployeeW4Federal = new EorEmployeeW4Federal();
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 					Date today = Calendar.getInstance().getTime();
@@ -732,7 +732,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				}
 				
 				// Current W4 Federal
-				if (eorEmployeeDataDto.getCurrentW4FederalIsLatest() == 1) {
+				if (eorEmployeeDataDto.getCurrentW4FederalIsLatest() != null && eorEmployeeDataDto.getCurrentW4FederalIsLatest() == 1) {
 					EorEmployeeCurrentW4Federal eorEmployeeCurrentW4Federal = new EorEmployeeCurrentW4Federal();
 					DateFormat df = new SimpleDateFormat("MM/dd/yyyy HH:mm:ss");
 					Date today = Calendar.getInstance().getTime();
@@ -840,12 +840,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						if (existingCorp.size() != 0) {
 							id = existingCorp.get(0).getEorEmployeeCorporationId();
 							eorEmployeeCorporation.setEorEmployeeCorporationId(id);
+							eorEmployeeCorporation.setEorId(existingCorp.get(0).getEorId());
 							eorEmployeeCorporation.setUpdateCount(0);
 							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
 							eorEmployeeCorporation = this.eorEmployeeDao.saveOrUpdateEorEmployeeCorporation(eorEmployeeCorporation);
 						} else {
 							eorEmployeeCorporation.setEorEmployeeCorporationId(null);
+							eorEmployeeCorporation.setEorId(eorEmployeeDataDto.getEorId());
 							eorEmployeeCorporation.setUpdateCount(0);
 							eorEmployeeCorporation.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 							eorEmployeeCorporation.setUpdateDatetime(new Date());
@@ -2140,48 +2142,8 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		}
 		
 		//Validation for corp
-		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
-			
-			if(eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
-				if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
-					errorMsg += errorMsg.length()>0 ? " | 'fedId' is a required field" : "'fedId' is a required field";
-				}else {
-					if(!Pattern.matches("^\\d{9}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) {
-						errorMsg += errorMsg.length()>0 ? " | The Federal Registration Id must be nine(9) digits" : "The Federal Registration Id must be nine(9) digits";
-					}
-				}
-				
-				if(StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCorpName())) {
-					errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
-				}
-				
-				if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry()) 
-						&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("US") ) {
-					
-					if(!StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip()) && 
-							(eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().length() < 5 
-								|| (eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().contains("-") ? 
-										!Pattern.matches("^\\d{5}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip().split("-")[0]) :
-											!Pattern.matches("^\\d{5,}$", eorEmployeeDataDto.getEorEmployeeCorporationDto().getZip())))){
-							errorMsg += errorMsg.length()>0 ? " |  Corporation  Zip code should be at least of 5 digits" : " Corporation  Zip code should be at least of 5 digits";
-					}
-					
-					if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getCountry().equalsIgnoreCase("CA") 
-							&& StringUtils.isBlank(eorEmployeeDataDto.getEorEmployeeCorporationDto().getState())) {
-						errorMsg += errorMsg.length()>0 ? " | Corporate state must not be blank" : "Corporate state must not be blank";
-					}
-				}
-				
-			}else {
-				errorMsg += errorMsg.length()>0 ? " | Corporation data required when employee type is corp":"Corporation data required when employee type is corp";
-			}
-			
-			if(eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress() != null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsSameAsMailingAddress()==1
-					&& eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() != null && eorEmployeeDataDto.getEorEmployeeCorporationDto().getIsActive() == 0){
-				
-				errorMsg += errorMsg.length()>0 ? "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'" : "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'";
-			}
-			
+		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
+			this.validateEorEmployeeCorpData(eorEmployeeDataDto.getEorEmployeeCorporationDto());
 		}
 		
 		//Emergency contact validation
@@ -2576,5 +2538,59 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	@Override
 	public void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser) throws Exception {
 		eorEmployeeDao.deleteEorEmployeeMTFDataByEorEmployeeId(eorEmployeeId,updateUser);
+	}
+
+	@Override
+	public Integer getEorId(Integer projectId) {
+		return eorEmployeeDao.getEorId(projectId);
+	}
+
+	@Override
+	public String validateEorEmployeeCorpData(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception {
+
+		String errorMsg = "";
+		if(eorEmployeeCorporationDto!=null) {
+			if(StringUtils.isBlank(eorEmployeeCorporationDto.getFedId())) {
+				errorMsg += errorMsg.length()>0 ? " | 'fedId' is a required field" : "'fedId' is a required field";
+			}else {
+				if(!Pattern.matches("^\\d{9}$", eorEmployeeCorporationDto.getFedId())) {
+					errorMsg += errorMsg.length()>0 ? " | The Federal Registration Id must be nine(9) digits" : "The Federal Registration Id must be nine(9) digits";
+				}
+			}
+			
+			if(StringUtils.isBlank(eorEmployeeCorporationDto.getCorpName())) {
+				errorMsg += errorMsg.length()>0 ? " | 'corpName' is a required field" : "'corpName' is a required field";
+			}
+			
+			if(!StringUtils.isBlank(eorEmployeeCorporationDto.getCountry()) 
+					&& eorEmployeeCorporationDto.getCountry().equalsIgnoreCase("US") ) {
+				
+				if(!StringUtils.isBlank(eorEmployeeCorporationDto.getZip()) && 
+						(eorEmployeeCorporationDto.getZip().length() < 5 
+							|| (eorEmployeeCorporationDto.getZip().contains("-") ? 
+									!Pattern.matches("^\\d{5}$", eorEmployeeCorporationDto.getZip().split("-")[0]) :
+										!Pattern.matches("^\\d{5,}$", eorEmployeeCorporationDto.getZip())))){
+						errorMsg += errorMsg.length()>0 ? " |  Corporation  Zip code should be at least of 5 digits" : " Corporation  Zip code should be at least of 5 digits";
+				}
+				
+				if(eorEmployeeCorporationDto.getCountry().equalsIgnoreCase("CA") 
+						&& StringUtils.isBlank(eorEmployeeCorporationDto.getState())) {
+					errorMsg += errorMsg.length()>0 ? " | Corporate state must not be blank" : "Corporate state must not be blank";
+				}
+			}
+			
+		}else {
+			errorMsg += errorMsg.length()>0 ? " | Corporation data required when employee type is corp":"Corporation data required when employee type is corp";
+		}
+		
+		if(eorEmployeeCorporationDto.getIsSameAsMailingAddress() != null && eorEmployeeCorporationDto.getIsSameAsMailingAddress()==1
+				&& eorEmployeeCorporationDto.getIsActive() != null && eorEmployeeCorporationDto.getIsActive() == 0){
+			
+			errorMsg += errorMsg.length()>0 ? "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'" : "Mailing Address cannot be inactivated when Corp tab is using 'Same as Mailing Address'";
+		}
+		if(!StringUtils.isBlank(errorMsg)) {
+			throw new Exception(errorMsg);
+		}
+		return null;
 	}
 }

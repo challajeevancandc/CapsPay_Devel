@@ -153,7 +153,13 @@ public class EorEmployeeDataDto implements Serializable {
 	private EorEmployeeEmergencyContactDto eorEmployeeEmergencyContactDto;
 	private Integer projectId;
 	private Integer isEmergencyContactFormEmpty;
-	
+
+	private Integer isW9Received;
+	private Integer includeGTLIncomeInFIT;
+	private Integer isEmployeeRegistration;
+	private Integer isW9VerificationSuccess;
+	private Integer isEmployeeExistInETC;
+
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
 	}
@@ -1213,4 +1219,43 @@ public class EorEmployeeDataDto implements Serializable {
 		this.projectId = projectId;
 	}
 
+	public Integer getIsW9Received() {
+		return isW9Received;
+	}
+
+	public void setIsW9Received(Integer isW9Received) {
+		this.isW9Received = isW9Received;
+	}
+
+	public Integer getIncludeGTLIncomeInFIT() {
+		return includeGTLIncomeInFIT;
+	}
+
+	public void setIncludeGTLIncomeInFIT(Integer includeGTLIncomeInFIT) {
+		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
+	}
+
+	public Integer getIsEmployeeRegistration() {
+		return isEmployeeRegistration;
+	}
+
+	public void setIsEmployeeRegistration(Integer isEmployeeRegistration) {
+		this.isEmployeeRegistration = isEmployeeRegistration;
+	}
+
+	public Integer getIsW9VerificationSuccess() {
+		return isW9VerificationSuccess;
+	}
+
+	public void setIsW9VerificationSuccess(Integer isW9VerificationSuccess) {
+		this.isW9VerificationSuccess = isW9VerificationSuccess;
+	}
+
+	public Integer getIsEmployeeExistInETC() {
+		return isEmployeeExistInETC;
+	}
+
+	public void setIsEmployeeExistInETC(Integer isEmployeeExistInETC) {
+		this.isEmployeeExistInETC = isEmployeeExistInETC;
+	}
 }
