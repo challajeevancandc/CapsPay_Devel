@@ -265,12 +265,6 @@ AS
           WHERE  ps.is_deleted = 0
                  AND ps.eor_employee_id = @V_Eor_Employee_Id
 
-          UPDATE Capspay.Ps_Pay_Sheet
-          SET    eor_employee_id = @P_Target_Eor_Employee_Id
-          FROM   Capspay.Ps_Pay_Sheet ps
-                 INNER JOIN #tmp_move_timecards zz ON ps.idpay_sheet = zz.idpay_sheet
-          WHERE  ps.is_deleted = 0
-                 AND ps.eor_employee_id = @V_Eor_Employee_Id
       END TRY
 
       BEGIN CATCH
