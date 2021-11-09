@@ -208,7 +208,10 @@ public class ConsumerProcessService {
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
-				payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
+				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
+				if(payrollInput.getPayrollInputId()!= null) {
+					Long batchId = batchService.AutomateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
+				}
 			} 
 			if(message != null) {
 				message.acknowledge();
