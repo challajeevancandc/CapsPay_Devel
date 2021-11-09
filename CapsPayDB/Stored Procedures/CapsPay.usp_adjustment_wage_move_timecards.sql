@@ -71,7 +71,7 @@ AS
           FROM   Capspay.Eo_Eor_Employee Emp
           JOIN   CapsPay.Ps_Pay_Sheet ps ON ps.eor_employee_id = Emp.eor_employee_id
                                             AND ps.is_deleted = 0
-	  INNER JOIN Capspay.Tc_Timecard_Header tch ON  tch.eor_employee_id=Emp.Eor_Employee_Id
+	  INNER JOIN Capspay.Tc_Timecard_Header tch ON  tch.Pay_Sheet_Id=ps.Pay_Sheet_Id and tch.Is_Deleted=0
 	  INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                              AND pb.is_deleted = 0
 	  INNER JOIN  Capspay.Cl_Project proj ON pb.project_id = proj.project_id
@@ -127,7 +127,7 @@ AS
 
           UPDATE ps
           SET    ps.Eor_employee_id = @P_Eor_Employee_Id_To,
-                 ps.Employee_type_id = @V_Employee_Type_Id,
+                 ps.Employee_type_id = ISNULL(@V_Employee_Type_Id,ps.Employee_type_id),
                  ps.Ssn = @V_Ssn,
                  ps.Eor_Loan_Out_Corp_Id = @V_Eor_Loan_Out_Corp_Id,
                  ps.Is_Pay_To_Agent = @V_Is_Pay_To_Agent,
