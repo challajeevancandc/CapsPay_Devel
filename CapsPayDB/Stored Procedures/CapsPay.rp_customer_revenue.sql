@@ -6,7 +6,8 @@ SET Ansi_nulls ON
 
 Go
 
-CREATE PROCEDURE [CapsPay].[rp_customer_revenue] @P_Corp              TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_customer_revenue] 
+												 @P_Corp              TINYINT,
                                                  @P_Office_Id         TINYINT,
                                                  @P_Parent_Client_Id  VARCHAR(Max),
                                                  @P_Client_Id         VARCHAR(Max),
@@ -53,7 +54,46 @@ AS
             SET @P_Eor_Id = '3'
             SET @P_User_Id = 1779
         END
+/*
 
+DECLARE @RC int
+DECLARE @P_Corp tinyint=3
+DECLARE @P_Office_Id tinyint
+DECLARE @P_Parent_Client_Id varchar(max)
+DECLARE @P_Client_Id varchar(max)
+DECLARE @P_Project_Id varchar(max)
+DECLARE @P_Invoice_From bigint=1000213153	
+DECLARE @P_Invoice_To bigint=1000213153	
+DECLARE @P_Invoice_Date_From date
+DECLARE @P_Invoice_Date_To date
+DECLARE @P_State_List varchar(150)
+DECLARE @P_Wc_Percent decimal(18,2)
+DECLARE @P_Aggregate_By varchar(50)='Corp'
+DECLARE @P_Break_By varchar(50)='Invoice'
+DECLARE @P_Eor_Id tinyint=3
+DECLARE @P_User_Id int=707
+
+EXECUTE @RC = [CapsPay].[rp_customer_revenue] 
+   @P_Corp
+  ,@P_Office_Id
+  ,@P_Parent_Client_Id
+  ,@P_Client_Id
+  ,@P_Project_Id
+  ,@P_Invoice_From
+  ,@P_Invoice_To
+  ,@P_Invoice_Date_From
+  ,@P_Invoice_Date_To
+  ,@P_State_List
+  ,@P_Wc_Percent
+  ,@P_Aggregate_By
+  ,@P_Break_By
+  ,@P_Eor_Id
+  ,@P_User_Id
+GO
+
+
+
+*/
       --  -----------------------------------
       --  Temp tables/variables 
       --  -----------------------------------
@@ -104,6 +144,10 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#tmp_advances') IS NOT NULL
+        DROP TABLE #tmp_advances
+
 
       IF OBJECT_ID('tempdb..#tmp_tch_keys') IS NOT NULL
         DROP TABLE #tmp_tch_keys
@@ -221,7 +265,10 @@ AS
            tax_fee             DECIMAL(20, 2),
            other_fee           DECIMAL(20, 2),
            wc_cost             DECIMAL(20, 2),
-           tax_cost            DECIMAL(20, 2)
+           tax_cost            DECIMAL(20, 2),
+           phw                 DECIMAL(20, 2),
+           postage             DECIMAL(20, 2),
+		   advances             DECIMAL(20, 2)
         )
 
       CREATE INDEX Ix_idinvoice_group
@@ -268,7 +315,10 @@ AS
            project_count         DECIMAL(20, 2),
            username              VARCHAR(50),
            logo_path             VARCHAR(200),
-           paramstr              VARCHAR(4000)
+           paramstr              VARCHAR(4000),
+           phw                   DECIMAL(20, 2),
+		   postage               DECIMAL(20, 2),
+		   advances             DECIMAL(20, 2)
         )
 
       IF @P_Eor_Id IS NULL
@@ -280,8 +330,28 @@ AS
         END
 
       --	account matrix for batch fees and adjustment batches
+
+/*	   
+	   select gl.*, ot.*
+	   from
+	   (select * from capspay.pr_gl_acct gl where gl.Is_Deleted = 0 and gl.gl_acct in ('4810-00-00', '4310-00-00','4210-00-00','4215-00-00','4220-00-00','4250-00-00','4270-00-00','4010-00-00','1160-00-00',
+			'8351-00-00',
+			'2495-NY-00',
+			'4015-00-00')
+		) gl
+		left join capspay.Cc_Overhead_Type ot on gl.Overhead_Type_Id = ot.Overhead_Type_Id and ot.Is_Deleted=0
+
+		select distinct gl.Gl_Acct as acct_id, 'POST' as overhead_type from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and ft.Description like '%POST%'
+		select distinct gl.Gl_Acct as acct_id, 'HAND' as overhead_type from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and ft.Description like '%hand%'
+		select distinct gl.Gl_Acct as acct_id, 'FICA' as overhead_type from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and ft.Description like '%FICA%'
+		select distinct gl.Gl_Acct as acct_id, 'WC' as overhead_type from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and ft.Description like '%WORKERS%'
+		select distinct gl.Gl_Acct as acct_id, 'MED' as overhead_type, FT.Description from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and ft.Description like '%MEDICAR%'
+		select distinct gl.Gl_Acct as acct_id, 'FUI' as overhead_type, FT.Description from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and (ft.Description like '%FUI%' OR ft.Description like '%FUTA%')
+		select distinct gl.Gl_Acct as acct_id, 'SUI' as overhead_type, FT.Description from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and (ft.Description like '%SUI%' OR ft.Description like '%SUTA%')
+		select distinct gl.Gl_Acct as acct_id, 'SDI' as overhead_type, FT.Description from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and (ft.Description like '%SDI%' OR ft.Description like '%STATE DISABILITY%')
+*/
       SELECT *
-      INTO   #tmp_gl_overhead_type
+	        INTO   #tmp_gl_overhead_type
       FROM   (SELECT '4810-00-00' AS acct_id,
                      'HAND' AS overhead_type
               UNION
@@ -316,7 +386,16 @@ AS
                      'Other'
               UNION
               SELECT '4015-00-00',
-                     'Other') AS TabAl -- s/b other local/state taxes
+                     'Other'
+			  UNION
+				select distinct gl.Gl_Acct as acct_id, 
+					'HAND' as overhead_type 
+					from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and ft.Description like '%hand%'
+			  UNION
+				select distinct gl.Gl_Acct as acct_id, 
+					'POST' as overhead_type 
+					from capspay.Cf_Fee_Type ft join capspay.Pr_Gl_Acct gl on ft.glacct_Id = gl.glacct_Id and ft.is_deleted = 0 and gl.Is_Deleted = 0 and ft.Description like '%POSTA%'
+					 ) AS TabAl -- s/b other local/state taxes
       --  -----------------------------------
       --  check parameters
       --  -----------------------------------
@@ -830,18 +909,20 @@ AS
                                                    AND tch.is_deleted = 0
 
       --  fringes
-	  /*
+
       INSERT #tmptx
              (idinvoice_group,
               pay_sheet_id,
               state,
-              taxable_gross,
-              corp_gross)
+              phw,
+			  advances)
       SELECT     ps.invoice_group_id,
                  tch.pay_sheet_id,
                  isnull(loc.state, '') AS state,
-                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 0, fee.fringe_amount, 0)) AS taxable_gross,
-                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 1, fee.fringe_amount, 0)) AS corp_gross
+				 SUM(isnull(fee.fringe_amount, 0)) as phw,
+				 0 as advances
+--                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 0, fee.fringe_amount, 0)) AS taxable_gross,
+--                 SUM(iif(iif(ps.employee_type_id = 2, 1, 0) = 1, fee.fringe_amount, 0)) AS corp_gross
       FROM       #tmp_tch_keys
       INNER JOIN Capspay.Tc_Timecard_Header tch ON #tmp_Tch_Keys.timecard_header_id = tch.timecard_header_id
                                                    AND tch.is_deleted = 0
@@ -855,13 +936,16 @@ AS
                                             AND loc.is_deleted = 0
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tch.pay_sheet_id
                                             AND ps.is_deleted = 0
-      WHERE      (frType.is_holiday = 0
-                  AND frType.is_vacation = 0)
+--      WHERE      (frType.is_holiday = 0
+--                  AND frType.is_vacation = 0)
       GROUP      BY
         ps.invoice_group_id,
         tch.pay_sheet_id,
         isnull(loc.state, '')
-		*/
+
+		--select * from #tmptx where isnull(phw,0) != 0
+
+
       --  Billable Deductions
 	  /*
       INSERT #tmptx
@@ -891,6 +975,125 @@ AS
         tch.pay_sheet_id,
         COALESCE(dedfee.work_state, loc.state, '')
 		*/
+
+/* select CASE WHEN ig.eor_id=1 THEN 'CAPS' ELSE 'PAI' END as corp_code, ig.pay_date, ig.invoice_group_id, tch.batch_id, inv.invoice_num, tch.timecard_header_id, tcg.timecard_gross_id, tcg.g_gross as amount, tcg.tk2_val, pt.description, 'tc_timecard_gross' as  source, pt.[Rev_Mask], pt.[Exp_Mask], pt.[Rev_Mask_Corp], pt.[Exp_Mask_Corp], 'check payment/invoice' as type
+into #tmp_advances
+FROM #tmp_keys k (nolock)
+join capspay.tc_timecard_header tch (nolock)
+on k.pay_sheet_id = tch.Pay_Sheet_Id
+and tch.is_deleted = 0
+join capspay.tc_timecard_gross tcg (nolock)
+on tch.timecard_header_id = tcg.timecard_header_id
+and tch.is_deleted = 0
+and tcg.is_deleted = 0
+join capspay.pr_pay_type pt (nolock)
+on tcg.pay_type_id = pt.pay_type_id
+and pt.is_deleted = 0
+and pt.description like '%adva%'
+join capspay.ps_pay_sheet ps  (nolock)
+on tch.pay_sheet_id = ps.pay_sheet_id
+and ps.is_deleted = 0
+join capspay.pr_invoice_group ig (nolock)
+on ps.invoice_group_id = ig.invoice_group_id
+and ig.is_deleted = 0
+and ig.is_sent_to_accounting = 1
+and ig.pay_date between '2021-01-01' and '2021-12-31'
+join capspay.pr_invoice inv (nolock)
+on inv.invoice_group_id = ig.invoice_group_id
+and inv.is_deleted = 0
+union all
+select CASE WHEN ig.eor_id=1 THEN 'CAPS' ELSE 'PAI' END as corp_code, ig.pay_date, ig.invoice_group_id, tch.batch_id, inv.invoice_num, tch.timecard_header_id, tcg.timecard_expense_id, tcg.expense_amount, tcg.tk2_val, pt.description, 'tc_expense' as  source, pt.[Rev_Mask], pt.[Exp_Mask], pt.[Rev_Mask_Corp], pt.[Exp_Mask_Corp], 'check payment/invoice' as type
+FROM #tmp_keys k (nolock)
+join capspay.tc_timecard_header tch (nolock)
+on k.pay_sheet_id = tch.Pay_Sheet_Id
+and tch.is_deleted = 0
+join capspay.tc_expense tcg (nolock)
+on tch.timecard_header_id = tcg.timecard_header_id
+and tch.is_deleted = 0
+and tcg.is_deleted = 0
+join capspay.pr_pay_type pt (nolock)
+on tcg.pay_type_id = pt.pay_type_id
+and pt.is_deleted = 0
+and pt.description like '%adva%'
+join capspay.ps_pay_sheet ps  (nolock)
+on tch.pay_sheet_id = ps.pay_sheet_id
+and ps.is_deleted = 0
+join capspay.pr_invoice_group ig (nolock)
+on ps.invoice_group_id = ig.invoice_group_id
+and ig.is_deleted = 0
+and ig.is_sent_to_accounting = 1
+and ig.pay_date between '2021-01-01' and '2021-12-31'
+join capspay.pr_invoice inv (nolock)
+on inv.invoice_group_id = ig.invoice_group_id
+and inv.is_deleted = 0
+union all
+*/
+--select CASE WHEN ig.eor_id=1 THEN 'CAPS' ELSE 'PAI' END as corp_code, ig.pay_date,ig.invoice_group_id, tch.batch_id, inv.invoice_num, tch.timecard_header_id, tcg.timecard_deduction_id, tcg.amount, tcg.tk2_val, pt.description, 'tc_timecard_deduction' as  source, pt.gl_acct as exp_gl_acct, pt.gl_acct as rev_gl_acct, pt.gl_acct_debit, pt.gl_acct_credit, 'payroll check deduction' as type, ps.Pay_Sheet_Id, ploc.state 
+--into #tmp_advances
+--FROM #tmp_keys k (nolock)
+--join capspay.tc_timecard_header tch (nolock)
+--on k.pay_sheet_id = tch.Pay_Sheet_Id
+--and tch.is_deleted = 0
+--join capspay.tc_timecard_deduction tcg (nolock)
+--on tch.timecard_header_id = tcg.timecard_header_id
+--and tch.is_deleted = 0
+--and tcg.is_deleted = 0
+--join capspay.pr_deduction_type pt (nolock)
+--on tcg.deduction_type_id = pt.deduction_type_id
+--and pt.is_deleted = 0
+--and pt.description like '%adva%'
+--join capspay.ps_pay_sheet ps  (nolock)
+--on tch.pay_sheet_id = ps.pay_sheet_id
+--and ps.is_deleted = 0
+--join capspay.pr_invoice_group ig (nolock)
+--on ps.invoice_group_id = ig.invoice_group_id
+--and ig.is_deleted = 0
+--and ig.is_sent_to_accounting = 1
+--and ig.pay_date between '2021-01-01' and '2021-12-31'
+--join capspay.pr_invoice inv (nolock)
+--on inv.invoice_group_id = ig.invoice_group_id
+--and inv.is_deleted = 0
+--join capspay.Cl_Project_Location ploc (nolock)
+--on tch.Project_Location_Id = ploc.Project_Id
+--union all
+
+select k.idinvoice_group as invoice_group_id, tch.batch_id, inv.invoice_num, tch.timecard_header_id, d.timecard_billing_deduction_id, d.amount, d.tk2_val, pt.description, 'tc_timecard_billing_deduction' as  source, pt.gl_acct as exp_gl_acct, pt.gl_acct as rev_gl_acct, pt.gl_acct_debit, pt.gl_acct_credit, 'invoice billable deduction' as type, ps.Pay_Sheet_Id, ploc.state
+into #tmp_advances
+-- select *
+FROM #tmp_keys k (nolock)
+join capspay.tc_timecard_header tch (nolock)
+on k.pay_sheet_id = tch.Pay_Sheet_Id
+and tch.is_deleted = 0
+join capspay.tc_timecard_billing_deduction d (nolock)
+on tch.timecard_header_id = d.timecard_header_id
+and tch.is_deleted = 0
+and d.is_deleted = 0
+join capspay.pr_deduction_type pt (nolock)
+on d.deduction_type_id = pt.deduction_type_id
+and pt.is_deleted = 0
+and pt.description like '%adva%'
+join capspay.ps_pay_sheet ps  (nolock)
+on tch.pay_sheet_id = ps.pay_sheet_id
+and ps.is_deleted = 0
+join capspay.pr_invoice inv (nolock)
+on inv.invoice_group_id = k.idinvoice_group
+and inv.is_deleted = 0
+join capspay.Cl_Project_Location ploc (nolock)
+on tch.Project_Location_Id = ploc.Project_location_Id
+order by pay_date
+
+      INSERT #tmptx
+             (idinvoice_group,
+              pay_sheet_id,
+              state,
+              phw,
+			  advances)
+     SELECT invoice_group_id, pay_sheet_id, state, 0, Amount
+	 FROM #tmp_advances
+
+
+
+
       --  -----------------------------------
       --  Billing 
       --  -----------------------------------
@@ -905,7 +1108,10 @@ AS
               taxable_gross,
               corp_gross,
               artist_gross,
-              total_gross)
+              total_gross,
+			  phw,
+			  postage,
+			  advances)
       SELECT     #tmp_Keys.idinvoice_group,
                  #tmp_Keys.pay_sheet_id,
                  tcg.work_state AS state,
@@ -937,7 +1143,10 @@ AS
                        ELSE
                          0
                      END) AS artist_gross,
-                 SUM(isnull(tcg.pay_amount, 0)) AS total_gross
+                 SUM(isnull(tcg.pay_amount, 0)) AS total_gross,
+				 0 as phw,
+				 0 as postage,
+				 0 as advances
       FROM       #tmp_keys
       INNER JOIN #tmp_gross_lines tcg ON #tmp_Keys.pay_sheet_id = tcg.pay_sheet_id
       INNER JOIN Capspay.Ps_Pay_Sheet ps ON ps.pay_sheet_id = tcg.pay_sheet_id
@@ -956,7 +1165,10 @@ AS
               wc_fee,
               wc_cost,
               tax_fee,
-              other_fee)
+              other_fee,
+			  phw,
+			  postage,
+			  advances)
       SELECT     #tmp_Keys.idinvoice_group,
                  #tmp_Keys.pay_sheet_id,
                  CASE
@@ -999,11 +1211,23 @@ AS
                  SUM(CASE
                        WHEN RTRIM(LTRIM(billing.line_type)) IN('F', 'R')
                             AND (isnull(RTRIM(LTRIM(OHType.overhead_type)), 'OTHER') = 'HAND'
-                                  OR OHType.overhead_type = 'OTHER') THEN
+                                  OR OHType.overhead_type = 'OTHER'
+								  OR OHType.overhead_type = 'HAND') THEN
                          isnull(billing.amount, 0)
                        ELSE
                          0
-                     END) AS other_fee
+                     END) AS other_fee,
+					 0 as phw,
+                 SUM(CASE
+                       WHEN RTRIM(LTRIM(billing.line_type)) IN('F', 'R')
+                            AND (isnull(RTRIM(LTRIM(OHType.overhead_type)), 'OTHER') = 'POST'
+                                  OR OHType.overhead_type = 'POST'
+								  OR OHType.overhead_type = 'POS') THEN
+                         isnull(billing.amount, 0)
+                       ELSE
+                         0
+                     END) AS postage,
+					 0 as advances
       FROM       #tmp_keys
       INNER JOIN Capspay.Tc_Timecard_Header tcHeader ON #tmp_Keys.pay_sheet_id = tcHeader.pay_sheet_id
                                                         AND tcHeader.is_deleted = 0
@@ -1047,7 +1271,9 @@ AS
               pay_sheet_id,
               wc_fee,
               tax_fee,
-              other_fee)
+              other_fee,
+			  postage,
+			  advances)
       SELECT     #tmpinv.idinvoice_group,
                  0,
                  SUM(CASE
@@ -1068,7 +1294,15 @@ AS
                          isnull(billing.amount, 0)
                        ELSE
                          0
-                     END) AS other_fee
+                     END) AS other_fee,
+                 SUM(CASE
+                       WHEN (isnull(OHType.overhead_type, 'OTHER') = 'POST'
+                              OR OHType.overhead_type = 'POS') THEN
+                         isnull(billing.amount, 0)
+                       ELSE
+                         0
+                     END) AS postage,
+					 0 as advances
       FROM       #tmpinv
       INNER JOIN Capspay.Pr_Invoice inv ON #tmpinv.idinvoice_group = inv.invoice_group_id
                                            AND inv.is_deleted = 0
@@ -1160,7 +1394,10 @@ AS
                 SUM(isnull(tx.wc_fee, 0)) AS wc_fee,
                 SUM(isnull(tx.other_fee, 0)) AS other_fee,
                 SUM(isnull(tx.tax_cost, 0)) AS tax_cost,
-                SUM(isnull(tx.wc_cost, 0)) AS wc_cost
+                SUM(isnull(tx.wc_cost, 0)) AS wc_cost,
+                SUM(isnull(tx.phw, 0)) AS phw,
+				SUM(isnull(tx.postage, 0)) AS postage,
+				SUM(isnull(tx.advances, 0)) AS advances
       INTO      #tmpagg
       FROM      #tmp_keys
       LEFT JOIN #tmptx tx ON #tmp_Keys.idinvoice_group = tx.idinvoice_group
@@ -1227,7 +1464,10 @@ AS
            wc_cost             DECIMAL(20, 2),
            project_count       DECIMAL(20, 2),
            order_by_1          VARCHAR(4000),
-           order_by_2          VARCHAR(4000)
+           order_by_2          VARCHAR(4000),
+		   phw                 DECIMAL(20, 2),
+		   postage             DECIMAL(20, 2),
+		   advances            DECIMAL(20, 2)
         )
 
       CREATE INDEX Ix_pay_sheet_id
@@ -1271,7 +1511,10 @@ AS
                    other_fee,
                    tax_cost,
                    wc_cost,
-                   project_count)
+                   project_count,
+				   phw,
+				   postage,
+				   advances)
       SELECT     txs.pay_sheet_id,
                  MAX(eor.corp_name) AS corp_name,
                  '' AS Process_Center_Name,
@@ -1338,7 +1581,10 @@ AS
                  (isnull(MAX(txs.other_fee), 0)) AS other_fee,
                  (isnull(MAX(txs.tax_cost), 0)) AS tax_cost,
                  (isnull(MAX(txs.wc_cost), 0)) AS wc_cost,
-                 COUNT(DISTINCT proj.project_id) AS project_count
+                 COUNT(DISTINCT proj.project_id) AS project_count,
+				(isnull(MAX(txs.phw), 0)) AS phw,
+				(isnull(MAX(txs.postage), 0)) AS postage,
+				(isnull(MAX(txs.advances), 0)) AS advances
       FROM       #tmpagg txs
       INNER JOIN Capspay.Pr_Invoice_Group ig ON txs.idinvoice_group = ig.invoice_group_id
                                                 AND ig.is_deleted = 0
@@ -1403,7 +1649,10 @@ AS
               project_count,
               username,
               logo_path,
-              paramstr)
+              paramstr,
+			  phw,
+			  postage,
+			  advances)
       SELECT CASE
                WHEN @P_Aggregate_By = 'Corp'
                     AND @P_Break_By = 'Corp' THEN
@@ -1558,7 +1807,10 @@ AS
              COUNT(DISTINCT proj_name) AS project_count,
              @V_User_Name,
              '',
-             @V_Param_String
+             @V_Param_String,
+			SUM(phw) AS phw,
+			SUM(postage) AS postage,
+			SUM(advances) AS advances
       FROM   #agg_rs
       GROUP  BY
         CASE
@@ -1657,7 +1909,10 @@ AS
              project_count,
              username,
              logo_path,
-             paramstr
+             paramstr,
+			 phw,
+			 postage,
+			 advances
       FROM   #final_rs
       ORDER  BY
         CASE
@@ -1682,7 +1937,6 @@ AS
           ELSE
             ''
         END
-
       IF OBJECT_ID('tempdb..#tmp_keys') IS NOT NULL
         DROP TABLE #tmp_keys
 
@@ -1715,5 +1969,9 @@ AS
 
       IF OBJECT_ID('tempdb..#tmp_gross_lines') IS NOT NULL
         DROP TABLE #tmp_gross_lines
+
+      IF OBJECT_ID('tempdb..#tmp_advances') IS NOT NULL
+        DROP TABLE #tmp_advances
+
   END
 
