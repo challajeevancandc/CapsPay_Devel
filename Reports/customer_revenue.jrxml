@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report1" pageWidth="1008" pageHeight="612" orientation="Landscape" columnWidth="972" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" uuid="1845c277-1636-4b12-82f3-1c3934ada700">
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report1" pageWidth="1150" pageHeight="612" orientation="Landscape" columnWidth="1114" leftMargin="18" rightMargin="18" topMargin="18" bottomMargin="18" uuid="1845c277-1636-4b12-82f3-1c3934ada700">
 	<property name="ireport.zoom" value="1.7715610000000053"/>
-	<property name="ireport.x" value="0"/>
+	<property name="ireport.x" value="1048"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pCorp" class="java.lang.String"/>
 	<parameter name="pOffice" class="java.lang.String"/>
@@ -72,6 +72,9 @@ $P{pUserId}]]>
 	<field name="UserName" class="java.lang.String"/>
 	<field name="logo_path" class="java.lang.String"/>
 	<field name="paramStr" class="java.lang.String"/>
+	<field name="phw" class="java.math.BigDecimal"/>
+	<field name="postage" class="java.math.BigDecimal"/>
+	<field name="advances" class="java.math.BigDecimal"/>
 	<variable name="AM_cCpmpany" class="java.lang.String">
 		<variableExpression><![CDATA[$F{eor_name}]]></variableExpression>
 	</variable>
@@ -223,6 +226,33 @@ $P{pUserId}]]>
 	<variable name="sumGrpEorRev/pay" class="java.math.BigDecimal" resetType="Group" resetGroup="Eor Name" calculation="Sum">
 		<variableExpression><![CDATA[$V{Fml_Rev/pay}]]></variableExpression>
 	</variable>
+	<variable name="sumRpPHW" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{phw}]]></variableExpression>
+	</variable>
+	<variable name="sumRpPostage" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{postage}]]></variableExpression>
+	</variable>
+	<variable name="sumGrpEorPHW" class="java.math.BigDecimal" resetType="Group" resetGroup="Eor Name" calculation="Sum">
+		<variableExpression><![CDATA[$F{phw}]]></variableExpression>
+	</variable>
+	<variable name="sumGrpEorPostage" class="java.math.BigDecimal" resetType="Group" resetGroup="Eor Name" calculation="Sum">
+		<variableExpression><![CDATA[$F{postage}]]></variableExpression>
+	</variable>
+	<variable name="sumGrpAggPHW" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate_by_1" calculation="Sum">
+		<variableExpression><![CDATA[$F{phw}]]></variableExpression>
+	</variable>
+	<variable name="sumGrpAggPostage" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate_by_1" calculation="Sum">
+		<variableExpression><![CDATA[$F{postage}]]></variableExpression>
+	</variable>
+	<variable name="sumRpAdvances" class="java.math.BigDecimal" calculation="Sum">
+		<variableExpression><![CDATA[$F{advances}]]></variableExpression>
+	</variable>
+	<variable name="sumGrpEorAdvances" class="java.math.BigDecimal" resetType="Group" resetGroup="Eor Name" calculation="Sum">
+		<variableExpression><![CDATA[$F{advances}]]></variableExpression>
+	</variable>
+	<variable name="sumGrpAggAdvances" class="java.math.BigDecimal" resetType="Group" resetGroup="Aggregate_by_1" calculation="Sum">
+		<variableExpression><![CDATA[$F{advances}]]></variableExpression>
+	</variable>
 	<group name="Eor Name" isStartNewPage="true" keepTogether="true">
 		<groupExpression><![CDATA[$F{eor_name}]]></groupExpression>
 		<groupHeader>
@@ -342,6 +372,27 @@ $P{pUserId}]]>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumGrpEorTaxableGross}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement uuid="1a4ebc17-a483-4da9-b849-4102e118cc82" x="969" y="0" width="45" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sumGrpEorPHW}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement uuid="d0d9eeb3-17ee-4f46-9004-42644de4f78c" x="1017" y="0" width="45" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sumGrpEorPostage}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00;-#,##0.00">
+					<reportElement uuid="cc11274a-4101-4910-8e07-d1faba0140dc" x="1065" y="0" width="45" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sumGrpEorAdvances}]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -467,6 +518,27 @@ $P{pUserId}]]>
 						<font fontName="Times New Roman" size="8" isBold="true"/>
 					</textElement>
 					<textFieldExpression><![CDATA[$V{sumGrpAggTotalFees}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00">
+					<reportElement uuid="530f279f-b219-44cc-b2d9-6dc4cf1e3dcb" x="969" y="0" width="45" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sumGrpAggPHW}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00">
+					<reportElement uuid="8a8e831d-9779-4811-a842-fb35e3c09bcf" x="1017" y="0" width="45" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sumGrpAggPostage}]]></textFieldExpression>
+				</textField>
+				<textField pattern="#,##0.00">
+					<reportElement uuid="50b7f5f8-50bf-4d41-acbf-5da38c042153" x="1065" y="0" width="45" height="10"/>
+					<textElement textAlignment="Right">
+						<font fontName="Times New Roman" size="8" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$V{sumGrpAggAdvances}]]></textFieldExpression>
 				</textField>
 			</band>
 		</groupFooter>
@@ -635,6 +707,27 @@ Cost]]></text>
 				<text><![CDATA[Revenue/
 Payroll]]></text>
 			</staticText>
+			<staticText>
+				<reportElement uuid="292843c3-d541-4aef-adb3-d28da51393e5" x="969" y="37" width="45" height="20"/>
+				<textElement textAlignment="Right" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Pension, Health]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="3bb7ada6-4eed-4b53-a10a-7d39ecc41fbd" x="1017" y="37" width="45" height="20"/>
+				<textElement textAlignment="Right" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Postage]]></text>
+			</staticText>
+			<staticText>
+				<reportElement uuid="666f210b-b300-4210-bfcc-83301bbce770" x="1065" y="37" width="45" height="20"/>
+				<textElement textAlignment="Right" markup="none">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Advances]]></text>
+			</staticText>
 		</band>
 	</pageHeader>
 	<detail>
@@ -771,6 +864,27 @@ Payroll]]></text>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{Fml_Rev/pay}]]></textFieldExpression>
 			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="a712d262-622b-4172-ad02-10699fe02c8b" x="969" y="0" width="45" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{phw}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="bc2e3f47-9e99-48b7-8670-99f942a39f05" x="1017" y="0" width="45" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{postage}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00">
+				<reportElement uuid="2f8f8383-7321-4098-8869-add8984bff9e" x="1065" y="0" width="45" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{advances}]]></textFieldExpression>
+			</textField>
 		</band>
 	</detail>
 	<summary>
@@ -893,6 +1007,27 @@ Payroll]]></text>
 					<font fontName="Times New Roman" size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$V{sumRpPRTaxCost}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement uuid="0d00b7c4-2d6a-4e07-8f48-eecf4bb661ec" x="969" y="0" width="45" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{sumRpPHW}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement uuid="6e634039-50a3-418b-95bd-95bd3855bcd2" x="1017" y="0" width="45" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{sumRpPostage}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00;-#,##0.00">
+				<reportElement uuid="6ed1ebce-c385-46ee-ab17-f3b35c49e5d8" x="1065" y="0" width="45" height="10"/>
+				<textElement textAlignment="Right">
+					<font fontName="Times New Roman" size="8" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$V{sumRpAdvances}]]></textFieldExpression>
 			</textField>
 		</band>
 	</summary>
