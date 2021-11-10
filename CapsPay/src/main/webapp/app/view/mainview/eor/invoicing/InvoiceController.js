@@ -219,10 +219,14 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
                  	me.lookupReference('btnExportReports').enable();
                  	me.lookupReference('btnPrintChecks').enable();
 					me.lookupReference('btnInvSaveAuto').enable();
-    					}
-           		/* 			
-        		if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase().indexOf('ERRORED') != -1){
-				}*/
+    			}
+
+           		if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)'){
+					me.lookupReference('holdFromGLBtn').enable();
+				}
+				else{
+					me.lookupReference('holdFromGLBtn').disable();
+				}
 				
 				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE" ||
 					selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING-CP(H)" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "RUNNING-CP" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "ERRORED") {
@@ -1555,6 +1559,10 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var countInvoiceGroupsInSet = 0;
 		var invoiceGroups = '';
 		for (var i = 0; i < selectedRecord.length; i++ ) {
+			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != "PROCESSED-CP(H)") {
+				Helper.showMessage('Error', "Invoice Group status is "+ selectedRecord[i].get('invoiceGroupStatus') +" and unable to process.", btn, Ext.MessageBox.ERROR);
+				return;
+			}
 			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP') {
 				invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + selectedRecord[i].get('invoiceGroupId');
 				countInvoiceGroupsInSet++;
