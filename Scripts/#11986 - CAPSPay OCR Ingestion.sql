@@ -1,1 +1,1 @@
-Insert into capspay.payroll_Source (payroll_Source) values ('AUTOMATION')
+Insert into capspay.payroll_Source (payroll_Source) values ('AUTOMATION INGESTION')
