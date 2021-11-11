@@ -11,6 +11,8 @@ import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.jms.Message;
 
@@ -212,6 +214,13 @@ public class ConsumerProcessService {
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
+				String inputData = messageData.substring(18, messageData.indexOf(",\"payrollInputSource")-1);
+				//inputData = inputData.replaceAll("\"", "\\\\\"");
+				Pattern p = Pattern.compile("\"");
+				Matcher m = p.matcher(inputData);
+				inputData=m.replaceAll("\\\\\"");
+				messageData=messageData.substring(0, 18)+inputData+messageData.substring(messageData.indexOf(",\"payrollInputSource")-1);
+				//System.out.println(messageData);
 				PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
 				if(payrollInput.getPayrollInputId()!= null) {
