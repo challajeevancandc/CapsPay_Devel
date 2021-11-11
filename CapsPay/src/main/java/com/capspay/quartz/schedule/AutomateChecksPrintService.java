@@ -79,6 +79,7 @@ public class AutomateChecksPrintService {
 			}
 
 			if(isCheckIntervalEnabled == 1) {
+				logger.info("Retrieving Auto Check list schecduled for the run");
 				List<PreInvoiceAuditDto> autoChecksLsit = preInvoiceAuditDao.getAutoChecksList();
 				List<Long> finalizeGrpIds = new ArrayList<Long>();
 				List<Long> chkPrintGrpIds = new ArrayList<Long>();
@@ -86,13 +87,16 @@ public class AutomateChecksPrintService {
 				List<PrintJobDto> printJobLst = new ArrayList<PrintJobDto>();
 				Integer approveStatus, autoMode;
 
+				logger.info("Retrieving Finalize list");
 				List<PreInvoiceAuditDto> finalizeList = autoChecksLsit.stream().filter(e -> e.getIsFinalized()==0)
 						.collect(Collectors.toList());
 
+				logger.info("Retrieving Checkprint list");
 				List<PreInvoiceAuditDto> checkPrintList = autoChecksLsit.stream().filter(e -> e.getIsFinalized()==1)
 						.collect(Collectors.toList()); 
 
 				for(PreInvoiceAuditDto obj : autoChecksLsit) {
+					
 					obj.setUpdateUser(updateUser);
 
 					if ((obj.getIsFinalized()==0) && (!StringUtils.isEmpty(obj.getCreditTerms()) 
@@ -105,11 +109,11 @@ public class AutomateChecksPrintService {
 					}
 				}
 
-				//Inserting into Finalize queue
+				
 				if(finalizeList.size()>0) {
-
+					
 					if (queueStatus != null && queueStatus.equals("true")) {
-
+						logger.info("Inserting Finalize-list into Finalize queue");
 						submitReportService.updateInvoiceStatusAsRunning(finalizeGrpIds, false, updateUser, ProcessTypeEnum.INVOICE);
 
 						for(PreInvoiceAuditDto preInvoiceAuditDto : finalizeList) {
@@ -132,9 +136,10 @@ public class AutomateChecksPrintService {
 				}
 
 
-				//Inserting into checks Print queue
+				
 				if(checkPrintList.size()>0) {
 					if (queueStatus != null && queueStatus.equals("true")) {
+						logger.info("Inserting Checkprint-list into Checksprint queue");
 						boolean status = false;
 
 						for(PreInvoiceAuditDto preInvoiceAuditDto : checkPrintList) {
