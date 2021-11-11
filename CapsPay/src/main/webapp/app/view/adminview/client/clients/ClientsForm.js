@@ -321,7 +321,6 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 				width : 180,
 				labelAlign : 'right',
 				fieldLabel : 'Volume Based Rebate',
-				checked : true,
 				inputValue : 1,
 				uncheckedValue : 0,
 				name : 'isVolumeBasedRebate' 
