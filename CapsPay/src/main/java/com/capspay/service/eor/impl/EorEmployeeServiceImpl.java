@@ -1674,7 +1674,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (StringUtils.isBlank(eorEmployeeDataDto.getpZip()) && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
 					throw new Exception("Zip Code must not be blank");
 				}
-				if (eorEmployeeDataDto.getpZip().length() < 6 && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
+				if (eorEmployeeDataDto.getpZip().length() < 5 && (eorEmployeeDataDto.getpCountry().equalsIgnoreCase("US"))) {
 					throw new Exception("Zip code should be at least of 5 digits");
 				}
 				boolean isGeoCodeSuccess = true;
