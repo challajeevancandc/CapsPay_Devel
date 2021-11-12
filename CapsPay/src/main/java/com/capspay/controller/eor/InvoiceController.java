@@ -225,6 +225,7 @@ public class InvoiceController extends ErrorHandlingController {
 	@ResponseBody
 	public List<InvoiceDataVO> getInvoiceDataById(String invoiceGroupIds, HttpServletResponse response, HttpServletRequest request) throws Exception {
 		invoiceGroupIds = escapeHtml(invoiceGroupIds);
+		invoiceGroupIds = unescapeHtml(invoiceGroupIds);
 		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
 		return invoiceGroupDto;
 	}
