@@ -22,7 +22,7 @@ BEGIN
                                AND pay.Is_Deleted = 0
                                AND emp.Status IN ('A','D')
                     WHERE empm.Is_Deleted = 0
-                          AND ISNULL(emp.Employee_Type_Id, 0) != 2
+                          AND ISNULL(emp.Employee_Type_Id, 0) in (1, 2)
                           AND pay.Split_By = 'F'
                           AND empm.SSN = @P_SSN
                           AND NOT EXISTS
@@ -44,7 +44,7 @@ BEGIN
                                AND pay.Is_Deleted = 0
                                AND emp.Status IN ('A','D')
                     WHERE empm.Is_Deleted = 0
-                          AND ISNULL(emp.Employee_Type_Id, 0) != 2
+                          AND ISNULL(emp.Employee_Type_Id, 0) in (1, 2)
                           AND empm.SSN = @P_SSN
                     GROUP BY empm.SSN,
                              empm.First_Name,
@@ -54,7 +54,7 @@ BEGIN
                 ) AS a
             );
     SELECT DISTINCT
-           RANK() OVER (ORDER BY ePay.Sequence ASC) AS sequence,
+           RANK() OVER (Partition by eo.employee_type_id ORDER BY ePay.Sequence ASC) AS sequence,
            ePay.Bank_Name AS bankName,
            ePay.Bank_Route AS bankRoute,
            ePay.Acct_Type AS accountType,
@@ -64,7 +64,8 @@ BEGIN
            ISNULL(ePay.Is_Paperless_Check_Stub, 0) AS isPaperlessCheckStub,
            ISNULL(eo.Is_Direct_Deposit, 0) AS isDirectDeposit,
            ePay.Split_By AS splitBy,
-           IIF(@msg IS NOT NULL, 1, 0) AS isComplex
+           IIF(@msg IS NOT NULL, 1, 0) AS isComplex,
+		   IIF(eo.Employee_Type_Id=1,'I',IIF(eo.Employee_Type_Id=2,'C','O')) as forCorps
     FROM CapsPay.Eo_Eor_Employee_Master empm
         INNER JOIN CapsPay.Eo_Eor_Employee eo
             ON eo.Eor_Employee_Master_Id = empm.Eor_Employee_Master_Id
@@ -77,6 +78,6 @@ BEGIN
                AND emptype.Is_Deleted = 0
     WHERE ePay.Is_Deleted = 0
           AND eo.Status IN ('A','D')
-          AND ISNULL(emptype.Employee_Type, '') != 'CORP'
+		  AND eo.Employee_Type_Id in (1,2)
           AND empm.SSN = @P_SSN;
 END;
