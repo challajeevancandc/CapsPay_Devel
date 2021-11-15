@@ -1,0 +1,38 @@
+CREATE PROCEDURE CapsPay.usp_get_corporation_data_fms
+(@P_SSN VARCHAR(20))
+WITH RECOMPILE
+AS
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+BEGIN
+
+/*corporation details******************************************************/
+Select empm.SSN,
+       corp.fed_id as taxIdNumber,
+	   corp.corp_name as name,
+	   corp.addr_line_1 as addressLine1,
+	   corp.addr_Line_2 as addrLine2,
+	   corp.city as city,
+	   corp.state as state,
+	   corp.country as countryCode,
+	   corp.zip as zipCode,
+	   corp.updated_on as w9ReceivedDate
+From capspay.eo_eor_employee_master empm
+join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
+join capspay.Eo_Eor_Loan_Out_Corp corp on corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id and corp.is_deleted=0
+Where empm.is_deleted=0 and empm.ssn=@P_SSN and corp.is_active=1
+
+/*corporation state details*************************************************/
+Select distinct empm.SSN,
+       corpstate.state as state,
+	   corpstate.state_registration_id as stateIdNumber,
+	   corpstate.updated_on as dateEntered,
+	   corpstate.status as validateStatus,
+	   corpstate.Updated_On as validDate
+From capspay.eo_eor_employee_master empm
+join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
+join capspay.Eo_Eor_Loan_Out_Corp corp on corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id and corp.is_deleted=0
+join capspay.eo_eor_loan_out_corp_state corpstate on corpstate.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id and corpstate.is_deleted=0
+Where empm.is_deleted=0 and empm.ssn=@P_SSN and corp.is_active=1
+
+END
