@@ -343,5 +343,8 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'isExcludeFromWCompValidation',
 		type : 'int'
+	}, {
+		name : 'isOnboardedToStudioPlus',
+		type : 'int'
 	}]
 });
