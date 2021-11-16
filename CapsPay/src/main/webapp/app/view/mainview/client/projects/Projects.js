@@ -595,7 +595,7 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			minWidth : 100,
 			hidden : true
 		}, {
-			text : 'Onboarded to Studio Plus',
+			text : 'Onboard to Studio Plus',
 			dataIndex : 'isOnboardedToStudioPlus',
 			minWidth : 100,
 			hidden : true
