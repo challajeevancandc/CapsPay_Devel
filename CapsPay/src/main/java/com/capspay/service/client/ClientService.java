@@ -29,4 +29,6 @@ public interface ClientService {
 	List<ClientProdCoHierarchyDto> getProdCoNumbers(final Integer clientId, final Long ccProdCo) throws Exception;
 
 	boolean checkClientHasChilds(ClientDto client)throws Exception;
+	
+	ClientDto createFoldersForProjectsOnStudioPlus(ClientDto clientDto) throws Exception;
 }

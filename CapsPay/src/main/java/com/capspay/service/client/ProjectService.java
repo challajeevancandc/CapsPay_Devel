@@ -20,4 +20,6 @@ public interface ProjectService {
 	Integer turnOffPmLogOn(final Integer projectId);
 
 	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId) throws Exception;
+	
+	ProjectDto createFolderOnStusioPlus(ProjectDto projectDto) throws Exception;
 }

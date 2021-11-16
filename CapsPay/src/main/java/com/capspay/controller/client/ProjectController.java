@@ -127,6 +127,9 @@ public class ProjectController extends ErrorHandlingController {
 				}
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
+			if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {
+				projectDto=projectService.createFolderOnStusioPlus(projectDto);
+			}
 			return projectDto;
 		} catch (Exception e) {
 			throw e;
