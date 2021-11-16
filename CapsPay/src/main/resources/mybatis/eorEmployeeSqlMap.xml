@@ -1187,4 +1187,24 @@
 		       updated_on = GETDATE()
 		WHERE  Eor_Employee_Id = #{eorEmployeeId}; 
     </update>
+    <select id="getEorIdBySsn" parameterType="java.lang.String" resultType="java.lang.Integer">
+		  select distinct t1.eor_id 
+		  FROM  capspay.eo_eor_employee_master emp WITH (NOLOCK)
+          INNER JOIN capspay.eo_eor_employee t1 WITH (NOLOCK) ON t1.eor_employee_master_id = emp.eor_employee_master_id
+		  where emp.ssn = #{ssn}; 
+    </select>
+    <select id="getEorEmployeeCorpStateDetails" parameterType="java.util.Map" resultType="com.capspay.dto.eor.EorEmployeeCorporationStateDto">
+    	 select t1.eor_loan_out_corp_state_id as eorEmployeeCorporationStateId,
+				t1.eor_loan_out_corp_id as eorEmployeeCorporationId,
+				t1.state as state,
+				t1.state_registration_id as stateRegistrationId,
+				t1.status as status,
+				t1.is_deleted as deleted,
+				t1.update_count as updateCount,
+				t1.updated_on as updateDatetime,
+				t1.updated_by as updateUser
+		  FROM  capspay.Eo_Eor_Loan_Out_Corp_State t1 WITH (NOLOCK)
+		  where  t1.Is_Deleted = 0
+		  and t1.eor_loan_out_corp_id = #{eorLoanOutCorpId}
+    </select>
 </mapper>

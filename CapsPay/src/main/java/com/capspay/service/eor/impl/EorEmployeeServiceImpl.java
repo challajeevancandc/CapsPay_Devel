@@ -324,7 +324,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (StringUtils.isBlank(eorEmployeeDataDto.getAlternateEmployeeID())) {
 					eorEmployeeDataDto.setAlternateEmployeeID(null);
 				}
-				if (eorEmployeeDataDto.getEmployeeStatus().equals("D")) {
+				if (eorEmployeeDataDto.getSource() != null && eorEmployeeDataDto.getSource().equals("CAPSPAY") && eorEmployeeDataDto.getEmployeeStatus().equals("D")) {
 					eorEmployeeDataDto.setMessage("EOR Employee cannot be save/update with employee status as Draft from CapsPay");
 					return eorEmployeeDataDto;
 				}
@@ -581,7 +581,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				if (eorEmployeeDataDto.getMailingAddressIsLatest() != null && eorEmployeeDataDto.getMailingAddressIsLatest() == 1) {
 					EorEmployeeMailingAddress eorEmployeeMailingAddress = new EorEmployeeMailingAddress();	
 
-					if (eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
+					if (eorEmployeeDataDto.getMailingCountry() != null && eorEmployeeDataDto.getMailingCountry().equalsIgnoreCase("US") && eorEmployeeDataDto.getDeleted() == 0) {
 						AddressVerificationData avd = new AddressVerificationData();
 						avd.setOriginalAddress1(eorEmployeeDataDto.getMailingAddressLine1());
 						avd.setOriginalAddress2(EMPTY_STRING);
@@ -818,14 +818,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeCorporation.setAddress1(getFormattedAddress(eorEmployeeCorporation.getAddress1()));
 					eorEmployeeCorporation.setAddress2(getFormattedAddress(eorEmployeeCorporation.getAddress2()));
 					
-					if (eorEmployeeCorporation.getIsSameAsPermanentAddress() == 1) {
+					if (eorEmployeeCorporation.getIsSameAsPermanentAddress() != null && eorEmployeeCorporation.getIsSameAsPermanentAddress() == 1) {
 						eorEmployeeCorporation.setAddress1(eorEmployeeDataDto.getpAddressLine1());
 						eorEmployeeCorporation.setAddress2(eorEmployeeDataDto.getpAddressLine2());
 						eorEmployeeCorporation.setCity(eorEmployeeDataDto.getpCity());
 						eorEmployeeCorporation.setState(eorEmployeeDataDto.getpState());
 						eorEmployeeCorporation.setCountry(eorEmployeeDataDto.getpCountry());
 						eorEmployeeCorporation.setZip(eorEmployeeDataDto.getpZip());
-					} else if (eorEmployeeCorporation.getIsSameAsMailingAddress() == 1) {
+					} else if (eorEmployeeCorporation.getIsSameAsMailingAddress() != null && eorEmployeeCorporation.getIsSameAsMailingAddress() == 1) {
 						eorEmployeeCorporation.setAddress1(eorEmployeeDataDto.getMailingAddressLine1());
 						eorEmployeeCorporation.setAddress2(eorEmployeeDataDto.getMailingAddressLine2());
 						eorEmployeeCorporation.setCity(eorEmployeeDataDto.getMailingCity());
@@ -877,6 +877,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 								EorEmployeeCorporationState corporationState = new EorEmployeeCorporationState();
 								corporationStateDto.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 								corporationStateDto.setEorEmployeeCorporationId(eorEmployeeDataDto.getEorEmployeeCorporationId());
+								if(corporationStateDto.getDeleted() == null) {
+									corporationStateDto.setDeleted(0);
+								}
 								// Integer eorEmployeeCorporationId = eorEmployeeDataDto.getEorEmployeeCorporationId();
 								BeanUtils.copyProperties(corporationStateDto, corporationState);
 								if (corporationState.getEorEmployeeCorporationStateId() == null || corporationState.getEorEmployeeCorporationStateId() <= 0) {
@@ -2592,5 +2595,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			throw new Exception(errorMsg);
 		}
 		return null;
+	}
+
+	@Override
+	public Integer getEorIdBySsn(String ssn) throws Exception {
+		return eorEmployeeDao.getEorIdBySsn(ssn);
+	}
+
+	@Override
+	public EorEmployeeCorporationStateDto getEorEmployeeCorpStateDetails(Integer eorLoanOutCorpId) throws Exception {
+		return eorEmployeeDao.getEorEmployeeCorpStateDetails(eorLoanOutCorpId);
 	}
 }

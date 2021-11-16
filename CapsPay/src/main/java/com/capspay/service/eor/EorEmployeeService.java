@@ -136,4 +136,8 @@ public interface EorEmployeeService {
 
 	String validateEorEmployeeCorpData(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception;
 
+	Integer getEorIdBySsn(String ssn) throws Exception;
+
+	EorEmployeeCorporationStateDto getEorEmployeeCorpStateDetails(Integer eorLoanOutCorpId) throws Exception;
+
 	}
