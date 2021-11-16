@@ -834,4 +834,20 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		sessionTemplate.delete("eorEmployeeSqlMap.deleteEorEmployeeMTFDataByEorEmployeeId", params);
 	}
 
+	@Override
+	public Integer getEorIdBySsn(String ssn) {
+		logger.info("EorEmployeeDaoImpl -> getEorIdBySsn");
+		int eorId;
+		eorId = sessionTemplate.selectOne("eorEmployeeSqlMap.getEorIdBySsn", ssn);
+		return eorId;
+	}
+
+	@Override
+	public EorEmployeeCorporationStateDto getEorEmployeeCorpStateDetails(Integer eorLoanOutCorpId) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorpStateDetails");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorLoanOutCorpId", eorLoanOutCorpId);
+		return sessionTemplate.selectOne("eorEmployeeSqlMap.getEorEmployeeCorpStateDetails", params);
+	}
+
 }
