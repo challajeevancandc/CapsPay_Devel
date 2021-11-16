@@ -255,6 +255,15 @@ public class ProjectDaoImpl implements ProjectDao {
 	}
 	
 	@Override
+	public void updateStudioPlusOrgStatusforProjects(String projectIds, int status) {
+		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatusforProjects");
+		Map<String, Object> param = new HashMap<String, Object>();
+		param.put("projectIds", projectIds);
+		param.put("status", status);
+		sessionTemplate.update("projectSqlMap.updateStudioPlusOrgStatusforProjects", param);
+	}
+	
+	@Override
 	public void updateStudioPlusOrgStatusForClient(Integer clientId, int status) {
 		logger.info("ClientDaoImpl -> updateStudioPlusOrgStatusForClient");
 		Map<String, Object> param = new HashMap<String, Object>();

@@ -16,6 +16,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
@@ -180,6 +181,14 @@ public class ClientDaoImpl implements ClientDao {
 			return false;
 		}
 		return true;
+	}
+	
+	
+	@Override
+	public List<ProjectDto> getProjectsForClient(Integer clientId) {
+		logger.info("ClientDaoImpl -> getProjectsForClient");
+		return sessionTemplate.selectList("clientSqlMap.getProjectsForClient", clientId);
+		
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

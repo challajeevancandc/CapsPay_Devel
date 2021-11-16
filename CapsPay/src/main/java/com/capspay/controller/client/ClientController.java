@@ -83,7 +83,17 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getPayPeriodStartDate() == null || clientDto.getPayPeriodStartDate().isEmpty()) {
 			clientDto.setPayPeriodStartDate(null);
 		}
-		return this.clientService.saveOrUpdateClient(clientDto);
+		clientDto = this.clientService.saveOrUpdateClient(clientDto);
+		try {
+			if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
+				clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
+			}
+		}catch (Exception e) {
+			throw new Exception("Error while creating folders on Studio+ for client "+clientDto.getClientId());
+		}
+		
+		
+		return clientDto;
 	}
 	
 	@RequestMapping(value = "/clientsController/getCurrentClientDetailByClientId", method = RequestMethod.GET)

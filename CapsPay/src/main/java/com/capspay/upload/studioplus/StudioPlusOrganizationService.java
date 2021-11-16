@@ -46,7 +46,7 @@ public class StudioPlusOrganizationService {
 			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
 				logger.info("New token created");
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
-				//fileDataVO.setStudioPlusToken(token);
+				fileDataVO.setStudioPlusToken(token);
 			}
 
 			//Prepare add user request

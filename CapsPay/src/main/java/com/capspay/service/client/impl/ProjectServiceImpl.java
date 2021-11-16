@@ -22,10 +22,14 @@ import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
 import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Project;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
+import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
@@ -44,6 +48,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 
 	@Autowired
 	ProjectLocationService projectLocationService;
+	
+	@Autowired
+	StudioPlusOrganizationService studioPlusOrganizationService;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -504,6 +511,35 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			filterParams.append(EMPTY_STRING);	
 		}
 		return filterParams;
+	}
+	
+	
+	@Override
+	public ProjectDto createFolderOnStusioPlus(ProjectDto projectDto) throws Exception {
+		FileDataVO fileDataVO = new FileDataVO();
+		fileDataVO.setClientId(projectDto.getClientId());
+		fileDataVO.setProjectId(projectDto.getProjectId());
+		fileDataVO.setProjectName(projectDto.getProjectName());
+		String errorMsg = "";
+		ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
+		
+		if(projectInfo.getIsStudioPlusClientFolderCreated() != null && projectInfo.getIsStudioPlusClientFolderCreated() > 0) {
+			logger.info("Create Org structure on Studio+");
+			if(projectInfo.getIsStudioPlusFolderCreated() == null || projectInfo.getIsStudioPlusFolderCreated() == 0) {
+				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
+				if(createOrgResponse.getErrors() == null) {
+					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
+				}else {
+					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
+					logger.error(errorMsg);
+					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+						logger.error(createOrgResponse.getErrors()[i].getMessage());
+					}
+					throw new Exception(errorMsg);
+				}
+			}	
+		}
+		return projectDto;
 	}
 	
 	@Override

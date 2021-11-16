@@ -127,6 +127,15 @@
 				AND is_deleted = 0;
 	</update>
 	
+	<update id="updateStudioPlusOrgStatusforProjects" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     Is_Studio_Plus_Folder_Created = #{status},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id IN (${projectIds})
+				AND is_deleted = 0;
+	</update>
+	
 	<update id="updateStudioPlusOrgStatusForClient" parameterType="java.util.Map">
 	    UPDATE  CapsPay.Cl_Client
 		SET     Is_Studio_Plus_Folder_Created = #{status},

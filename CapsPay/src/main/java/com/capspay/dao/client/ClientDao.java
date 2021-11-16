@@ -3,6 +3,7 @@ package com.capspay.dao.client;
 import java.util.List;
 
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
@@ -43,4 +44,7 @@ public interface ClientDao {
 	List<ClientHeaderComboDto> getClientDetailByClientId(Integer clientId);
 
 	boolean checkClientHasChilds(Integer clientId);
+	
+	List<ProjectDto> getProjectsForClient(Integer clientId);
+	
 }

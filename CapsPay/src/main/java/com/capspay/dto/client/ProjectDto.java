@@ -154,6 +154,7 @@ public class ProjectDto implements Serializable {
 	private Boolean isAdmin;
 	private Integer isTaxIncentiveProject;
 	private Integer isExcludeFromWCompValidation;
+	private Integer isOnboardedToStudioPlus;
 
 	private Integer projectOrgId;
 
@@ -1219,6 +1220,14 @@ public class ProjectDto implements Serializable {
 
 	public void setIsExcludeFromWCompValidation(Integer isExcludeFromWCompValidation) {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
+	}
+
+	public Integer getIsOnboardedToStudioPlus() {
+		return isOnboardedToStudioPlus;
+	}
+
+	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
+		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}
 	
 }

@@ -275,4 +275,11 @@
 				AND is_deleted = 0;
 	</update>
 	
+	
+	<select id="getProjectsForClient" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">
+    	SELECT project_id as projectId, proj_name as ProjectName, ISNULL(Is_Studio_Plus_Folder_Created,0) as isOnboardedToStudioPlus 
+		FROM capspay.Cl_Project with (nolock) 
+		WHERE Client_Id= #{clientId} AND Is_Deleted=0 AND Is_Active=1 AND ISNULL(Is_Studio_Plus_Folder_Created,0)=0
+    </select>
+    
 </mapper>
