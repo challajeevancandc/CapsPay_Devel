@@ -1057,10 +1057,10 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 				txtJobNumber.setReadOnly(false);
 			}
 			var onBoardToStudioPlus = me.lookupReference('isOnboardedToStudioPlus');
-			if (selectedRecord.get('isOnboardedToStudioPlus') == 1) {
+			if (!Permission.getIsMasterAdmin() && selectedRecord.get('isOnboardedToStudioPlus') == 1) {
 				onBoardToStudioPlus.disable();
 			} else {
-				onBoardToStudioPlus.enable();
+				onBoardToStudioPlus.enable();	
 			}
 			// calling this mixin function to enable the toolbar
 			// buttons like save/delete/duplicate

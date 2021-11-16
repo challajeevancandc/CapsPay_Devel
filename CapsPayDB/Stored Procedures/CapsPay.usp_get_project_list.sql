@@ -183,7 +183,8 @@ AS
 					  t1.Pay_Frequency AS payFrequency,
 					  t1.Extras_Project_Type_Id AS extrasProjectTypeId,
 					  t1.Is_Tax_Incentive_Project AS isTaxIncentiveProject,
-					  t1.Is_Exclude_From_WComp_Validation AS isExcludeFromWCompValidation
+					  t1.Is_Exclude_From_WComp_Validation AS isExcludeFromWCompValidation,
+					  t1.Is_Studio_Plus_Folder_Created AS isOnboardedToStudioPlus
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -559,7 +560,8 @@ AS
 			 '' AS payFrequency,
 			 0 AS extrasProjectTypeId,
 			 0 AS isTaxIncentiveProject,
-			 0 AS isExcludeFromWCompValidation
+			 0 AS isExcludeFromWCompValidation,
+			 0 AS isOnboardedToStudioPlus
       FROM   #tmp_pre_results;
 
       SELECT *

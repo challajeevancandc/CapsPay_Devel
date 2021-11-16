@@ -312,15 +312,15 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxWidth : 470,
 			maxLength : 45,
 			name : 'contactName'
-		},{
+		}, {
 			xtype : 'checkbox',
-			fieldLabel : 'Onboarded to Studio Plus',
+			fieldLabel : 'Onboard to Studio Plus',
 			margin : '0 0 0 10',
 			inputValue : 1,
 			uncheckedValue : 0,
 			flex : 1,
 			name : 'isOnboardedToStudioPlus',
-			reference : 'isOnboardedToStudioPlus',
+			reference : 'isOnboardedToStudioPlus'
 		}, {
 			xtype : 'fieldcontainer',
 			labelWidth : 120,
