@@ -2602,8 +2602,4 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return eorEmployeeDao.getEorIdBySsn(ssn);
 	}
 
-	@Override
-	public EorEmployeeCorporationStateDto getEorEmployeeCorpStateDetails(Integer eorLoanOutCorpId) throws Exception {
-		return eorEmployeeDao.getEorEmployeeCorpStateDetails(eorLoanOutCorpId);
-	}
 }
