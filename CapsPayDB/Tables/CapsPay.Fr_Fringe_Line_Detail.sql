@@ -5,7 +5,7 @@ CREATE TABLE [CapsPay].[Fr_Fringe_Line_Detail]
 [Effective_Date] [date] NULL,
 [Expiry_Date] [date] NULL,
 [Pr_Vendor_Id] [int] NULL,
-[Amount] [decimal] (9, 6) NULL,
+[Amount] [decimal] (12, 6) NULL,
 [Multiplier_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Rounding_Code] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Min_Units] [decimal] (9, 4) NULL,
