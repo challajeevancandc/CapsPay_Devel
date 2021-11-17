@@ -544,7 +544,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnPrintReports').enable();
 				me.lookupReference('btnExportReports').enable();
 				me.lookupReference('btnNotes').disable();
-				me.lookupReference('holdFromGLBtn').disable();
+				me.lookupReference('holdFromGLBtn').enable();
 				me.lookupReference('btnAddDDEffectiveDate').disable();
 			}
 		} else {
