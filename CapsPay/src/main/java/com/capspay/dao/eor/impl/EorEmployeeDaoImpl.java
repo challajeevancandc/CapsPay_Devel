@@ -842,12 +842,4 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return eorId;
 	}
 
-	@Override
-	public EorEmployeeCorporationStateDto getEorEmployeeCorpStateDetails(Integer eorLoanOutCorpId) {
-		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCorpStateDetails");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("eorLoanOutCorpId", eorLoanOutCorpId);
-		return sessionTemplate.selectOne("eorEmployeeSqlMap.getEorEmployeeCorpStateDetails", params);
-	}
-
 }

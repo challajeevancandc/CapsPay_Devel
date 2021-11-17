@@ -219,6 +219,4 @@ public interface EorEmployeeDao {
 
 	Integer getEorIdBySsn(String ssn);
 
-	EorEmployeeCorporationStateDto getEorEmployeeCorpStateDetails(Integer eorLoanOutCorpId);
-
 	}

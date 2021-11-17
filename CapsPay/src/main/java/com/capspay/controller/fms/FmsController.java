@@ -210,14 +210,16 @@ public class FmsController extends ErrorHandlingController {
 						if(eorEmployeeDto.getEorLoanOutCorpId()!= null && eorEmployeeDto.getEorLoanOutCorpId() != 0) {
 							eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeDto.getEorLoanOutCorpId());
 							List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
-							EorEmployeeCorporationStateDto eorEmployeeCorporationStateDto = eorEmployeeService.getEorEmployeeCorpStateDetails(eorEmployeeDto.getEorLoanOutCorpId());
+							List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = eorEmployeeService.getEorEmployeeCorporationStateListById(eorEmployeeDto.getEorLoanOutCorpId());
 							for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
-								if(eorEmployeeCorporationStateDto != null && (eorEmployeeCorporationStateDto.getState().equalsIgnoreCase(corporationStateDto.getState()))) {
-									corporationStateDto.setEorEmployeeCorporationStateId(eorEmployeeCorporationStateDto.getEorEmployeeCorporationStateId());
-									corporationStateDto.setStateRegistrationId(eorEmployeeCorporationStateDto.getStateRegistrationId());
-									corporationStateDto.setUpdateCount(eorEmployeeCorporationStateDto.getUpdateCount());
+								for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
+									if(corporationStateDto.getState().equalsIgnoreCase(existCorpStateDto.getState())) {
+										corporationStateDto.setEorEmployeeCorporationStateId(existCorpStateDto.getEorEmployeeCorporationStateId());
+										corporationStateDto.setStateRegistrationId(existCorpStateDto.getStateRegistrationId());
+										corporationStateDto.setUpdateCount(existCorpStateDto.getUpdateCount());
+									}
+									corporationStateDetails.add(corporationStateDto);
 								}
-								corporationStateDetails.add(corporationStateDto);
 							}
 							eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
 						}
@@ -234,6 +236,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeData.setCurrentW4FederalIsLatest(0);
 						eorEmployeeData.getEorEmployeeCorporationDto().setDeleted(0);
 						eorEmployeeData.setDeleted(0);
+						eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
 						BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 						eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 						if(eorEmployeeDataDto.getEorEmployeeCorporationId() == null || eorEmployeeDataDto.getEorEmployeeCorporationId() == 0  && (eorEmployeeDetails.size() == 1 && eorEmployeeDataDto.getIsEmployeeExistInETC() == 1) && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 1))
