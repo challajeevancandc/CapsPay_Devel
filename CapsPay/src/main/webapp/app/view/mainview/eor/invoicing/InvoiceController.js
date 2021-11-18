@@ -1560,7 +1560,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var invoiceGroups = '';
 		for (var i = 0; i < selectedRecord.length; i++ ) {
 			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != "PROCESSED-CP(H)") {
-				Helper.showMessage('Error', "Invoice Group status is "+ selectedRecord[i].get('invoiceGroupStatus') +" and unable to process.", btn, Ext.MessageBox.ERROR);
+				Helper.showMessage('Error', "Contains Invoices with status other than Processed-CP(H) and unable to process.", btn, Ext.MessageBox.ERROR);
 				return;
 			}
 			if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP(H)' || selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == 'PROCESSED-CP') {
