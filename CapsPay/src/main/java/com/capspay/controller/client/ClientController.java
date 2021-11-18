@@ -2,6 +2,7 @@ package com.capspay.controller.client;
 
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -89,7 +90,9 @@ public class ClientController extends ErrorHandlingController {
 				clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
 			}
 		}catch (Exception e) {
-			throw new Exception("Error while creating folders on Studio+ for client "+clientDto.getClientId());
+			String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
+								"Error while creating folders on Studio+ for client "+clientDto.getClientId();
+			throw new Exception(msg);
 		}
 		
 		

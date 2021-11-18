@@ -24,11 +24,11 @@ import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
 import com.capspay.quartz.schedule.vo.FileDataVO;
-import com.capspay.quartz.schedule.vo.ProjectInfoVO;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
+import com.capspay.upload.studioplus.vo.Error;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
@@ -371,32 +371,38 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		fileDataVO.setClientId(clientDto.getClientId());
 		String errorMsg = "";
 		String projectIds = "";
+		int counter = 0;
 		
 		if(projectList.size()>0) {
 			for(ProjectDto project : projectList) {
+				counter=+1;
 				fileDataVO.setProjectId(project.getProjectId());
 				fileDataVO.setProjectName(project.getProjectName());
 				
 				logger.info("Create folder structure on Studio+");
 				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 				if(createOrgResponse.getErrors() == null) {
-					projectIds = projectIds+project.getProjectId()+","; 
+					if(counter==1) {
+						projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 1);
+					}
+					projectIds = projectIds+project.getProjectId()+",";
 				}else {
-					if(projectIds.length() >0) {
-						projectIds = projectIds.substring(0, projectIds.length()-1);		
-						projectDao.updateStudioPlusOrgStatusforProjects(projectIds, 1);
+					for(Error er : createOrgResponse.getErrors()) {
+						logger.error(er.getMessage());
+						if(er.getMessage().equalsIgnoreCase("Cannot find organization for given PAY00|"+clientDto.getClientId()+" id") && counter==1) {
+							throw new Exception("Client not onboarded on Studio+");
+						}
 					}
 					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+project.getProjectId();
-					logger.error(errorMsg);
-					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-						logger.error(createOrgResponse.getErrors()[i].getMessage());
-					}	
+					logger.error(errorMsg);	
 				}	
 			}	
 		}
 		
-		projectIds = projectIds.substring(0, projectIds.length()-1);		
-		projectDao.updateStudioPlusOrgStatusforProjects(projectIds, 1);
+		if(projectIds.length() >0) {
+			projectIds = projectIds.substring(0, projectIds.length()-1);		
+			projectDao.updateStudioPlusOrgStatusforProjects(projectIds, 1);
+		}
 		if(errorMsg.length()>0) {
 			throw new Exception(errorMsg);
 		}
