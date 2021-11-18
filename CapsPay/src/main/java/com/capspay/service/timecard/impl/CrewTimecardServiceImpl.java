@@ -38,6 +38,7 @@ import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -45,6 +46,7 @@ import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
+import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.batch.TimecardService;
@@ -2092,6 +2094,22 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) throws Exception {
 		logger.info("TimecardServiceImpl -> deleteTimecards");
 		crewTimecardDao.unDeleteTimecards(updateUser, timecardHeaderId, hourTimecardHeaderId);
+	}
+	
+	@Override
+	public void AutomateSaveOrUpdateTimecard(Long pyrollInputId){
+		
+		List<AutomateIngestionTimecardDto> autimateTimecards = null;//db call
+		List<TimecardHeaderDto> timecards = null;
+		
+		for(AutomateIngestionTimecardDto timecard : autimateTimecards) {
+			//sort wrt start date - create timecards
+		}
+		
+		for(TimecardHeaderDto timecardHeaderDto : timecards) {
+			//replicate CrewTimecardcontroller actions and call saveorUpdate 
+		}
+		
 	}
 	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {

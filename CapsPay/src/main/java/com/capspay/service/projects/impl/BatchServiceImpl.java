@@ -27,6 +27,7 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.BatchDefault;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.BatchService;
+import com.capspay.utils.ApplicationConstants;
 
 
 @Service(value = "batchService")
@@ -372,7 +373,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId);
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
-			batchDto.setBatchStatus("Open");
+			batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
 			batchDto=saveOrUpdateBatch(batchDto);
 		}else {
 			throw new Exception("Error while creating Automation batch");
