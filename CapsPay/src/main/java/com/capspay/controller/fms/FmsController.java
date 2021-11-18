@@ -183,10 +183,24 @@ public class FmsController extends ErrorHandlingController {
 					}
 				}
 
-				if(eorEmployeeDetails.isEmpty() && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 1 && (eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0))) {
+				if(eorEmployeeDetails.isEmpty() && (eorEmployeeDataDto.getEmployeeType() != null && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 1 && (eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0))) {
+					EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
+					if(corporationDto != null) {
+						List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
+						List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
+						for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
+							for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
+								if(corporationStateDto.getState().equalsIgnoreCase(existCorpStateDto.getState())) {
+									corporationStateDto.setEorEmployeeCorporationStateId(existCorpStateDto.getEorEmployeeCorporationStateId());
+									corporationStateDto.setStateRegistrationId(existCorpStateDto.getStateRegistrationId());
+									corporationStateDto.setUpdateCount(existCorpStateDto.getUpdateCount());
+								}
+								corporationStateDetails.add(corporationStateDto);
+							}
+						}
+						eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationStateDtoList(corporationStateDetails);
+					}
 					eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-					eorEmployeeDataDto.setEmployeeType("CORP");
-					eorEmployeeDataDto.setEmployeeTypeId(2);
 					eorEmployeeDataDto.setDeleted(0);
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
 					eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
@@ -237,12 +251,13 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeData.getEorEmployeeCorporationDto().setDeleted(0);
 						eorEmployeeData.setDeleted(0);
 						eorEmployeeData.setUpdateUser(eorEmployeeDataDto.getUpdateUser());
+						eorEmployeeData.setEmployeeType(eorEmployeeDataDto.getEmployeeType());
+						eorEmployeeData.setEmployeeTypeId(eorEmployeeDataDto.getEmployeeTypeId());
+						eorEmployeeData.setEmployeeStatus(eorEmployeeDataDto.getEmployeeStatus());
 						BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 						eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
-						if(eorEmployeeDataDto.getEorEmployeeCorporationId() == null || eorEmployeeDataDto.getEorEmployeeCorporationId() == 0  && (eorEmployeeDetails.size() == 1 && eorEmployeeDataDto.getIsEmployeeExistInETC() == 1) && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 1))
+						if(eorEmployeeDataDto.getEorEmployeeCorporationId() == null || eorEmployeeDataDto.getEorEmployeeCorporationId() == 0  && (eorEmployeeDataDto.getEmployeeType() != null && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) && (eorEmployeeDetails.size() == 1 && eorEmployeeDataDto.getIsEmployeeExistInETC() == 1) && (eorEmployeeDataDto.getIsW9VerificationSuccess() == 1))
 						{
-							eorEmployeeDataDto.setEmployeeType("CORP");
-							eorEmployeeDataDto.setEmployeeTypeId(2);
 							eorEmployeeDataDto.setEorEmployeeId(null);
 						}
 						else if(eorEmployeeDataDto.getEorEmployeeCorporationId() != null && eorEmployeeDataDto.getEorEmployeeCorporationId() != 0 && (eorEmployeeDataDto.getIsEmployeeExistInETC() == 1) &&  (eorEmployeeDataDto.getIsW9VerificationSuccess() == 0))
