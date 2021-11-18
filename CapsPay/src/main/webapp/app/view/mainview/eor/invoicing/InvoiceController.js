@@ -530,6 +530,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				me.lookupReference('btnNotes').disable();
 				me.lookupReference('btnAddDDEffectiveDate').enable();
 			} else {
+				me.lookupReference('holdFromGLBtn').setText('Release Hold');
 				me.lookupReference('btnUnFinalize').enable();
 				me.lookupReference('btnRegenerateReports').enable();
 				if (isRemapFringeAuth) {
