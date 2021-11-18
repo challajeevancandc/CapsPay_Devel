@@ -222,8 +222,10 @@ public class Client implements Serializable {
 	@Column(name = "Is_AICP_Member")
 	private Integer isAICPMember;
 	
+	/*
 	@Column(name = "Is_Studio_Plus_Folder_Created")
 	private Integer isOnboardedToStudioPlus;
+	*/
 	
 	@Column(name = "Is_Self_Insured")
 	private Integer isSelfInsured;
@@ -761,14 +763,6 @@ public class Client implements Serializable {
 
 	public void setIsAICPMember(Integer isAICPMember) {
 		this.isAICPMember = isAICPMember;
-	}
-
-	public Integer getIsOnboardedToStudioPlus() {
-		return isOnboardedToStudioPlus;
-	}
-
-	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
-		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
 	}
 
 	public Integer getIsSelfInsured() {
