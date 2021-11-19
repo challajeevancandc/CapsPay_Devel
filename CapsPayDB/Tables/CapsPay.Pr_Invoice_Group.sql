@@ -118,6 +118,8 @@ CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Pay_Date_Is_Sent_To_Accounting_Is
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Status_Is_Sent_To_Accounting] ON [CapsPay].[Pr_Invoice_Group]  ([Status],[Is_Sent_To_Accounting],[Is_Deleted],[Is_ACH_Debit],[Is_Invoice_Locked_For_ACH_Debit]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Is_Finalized_Is_Checks_Printed_Is_Deleted] on [CapsPay].[Pr_Invoice_Group] ([Is_Finalized], [Is_Checks_Printed], [Is_Deleted])  INCLUDE ([Finalized_Date]) with (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Bank_Dd_Id_Aa_Bank] FOREIGN KEY ([Bank_Dd_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
 GO
 ALTER TABLE [CapsPay].[Pr_Invoice_Group] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Invoice_Group_Bank_Id_Aa_Bank] FOREIGN KEY ([Bank_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
