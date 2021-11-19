@@ -46,7 +46,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				"searchBy" : "SSN#"
 			}, {
 				"searchType" : "AlternateEmployeeID",
-				"searchBy" : "Alternate Employee ID"
+				"searchBy" : "ETC Employee ID"
 			}, {
 				"searchType" : "SSN4LastName",
 				"searchBy" : "Last 4 of SSN# + Last Name"

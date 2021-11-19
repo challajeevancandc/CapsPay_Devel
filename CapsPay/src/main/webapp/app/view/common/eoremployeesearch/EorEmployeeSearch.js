@@ -15,8 +15,8 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 	gridReference : 'eorEmployeeSearchGrid',
 	modal : true,
 	autoShow : true,
-	width : 820,
-	height : 500,
+	width : 950,
+	height : 550,
 	layout : 'fit',
 
 	title : 'Eor Employee Search',
@@ -96,6 +96,31 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			maxWidth : 100,
 			name : ''
 		}, {
+			columnWidth : .60,
+			xtype : 'combo',
+			selectOnFocus : true,
+			hidden : true,
+			margin : '0 0 0 10',
+			//fieldLabel : 'Customer Num',
+			labelWidth : 110,
+			valueField : 'clientId',
+			displayField : 'amCustomerNum',
+			itemId : 'customerNumCombo',
+			reference : 'customerNumCombo',
+			emptyText : 'Enter minimum 4 Chars',
+			hideTrigger : true,
+			name : '',
+			listConfig : {
+				minWidth :50
+			},
+			queryMode : 'local',
+			bind : {
+				store : '{eorEmployeeCustomerNum}'
+			},
+			listeners : {
+				specialkey : 'onCustomerNumSearch' 
+			}
+		}, {
 			xtype : 'button',
 			text : 'Submit',
 			margin : '0 0 0 10',
@@ -127,9 +152,9 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			text : 'SSN',
 			dataIndex : 'ssn',
 			flex : 1,
-			width : 90
+			width : 80
 		}, {
-			text : 'Alternate ID',
+			text : 'ETC Employee ID',
 			dataIndex : 'alternateEmployeeID',
 			flex : 1,
 			width : 90
@@ -147,7 +172,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearch', {
 			text : 'Phone',
 			dataIndex : 'phone',
 			flex : 1,
-			width : 90
+			width : 80
 		}, {
 			text : 'Corporation',
 			dataIndex : 'corporationName',

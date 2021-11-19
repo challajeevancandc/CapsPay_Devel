@@ -8,6 +8,7 @@ import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
+import com.capspay.dto.eor.EorEmployeeCustomerNumDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -51,7 +52,7 @@ public interface EorEmployeeDao {
 			
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer startIndex,
-			Integer pageSize, String sortParams, Integer isClone);
+			Integer pageSize, String sortParams, Integer isClone, Integer clientId);
 	
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSCN);
 	
@@ -218,5 +219,7 @@ public interface EorEmployeeDao {
 	void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser);
 
 	Integer getEorIdBySsn(String ssn);
-
+	
+	List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum);
+	
 	}

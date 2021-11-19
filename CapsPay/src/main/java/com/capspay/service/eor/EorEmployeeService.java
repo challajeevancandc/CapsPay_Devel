@@ -10,6 +10,7 @@ import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
+import com.capspay.dto.eor.EorEmployeeCustomerNumDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
@@ -38,7 +39,7 @@ public interface EorEmployeeService {
 	List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId,
 			String searchType, String searchBy, Integer page,
 			Integer startIndex, Integer pageSize, String sortColumn,
-			String sortDirection) throws Exception;
+			String sortDirection, Integer clientId) throws Exception;
 
 	List<EorEmployeeSearchDto> getEorEmployeeExternalSearch(Integer eorId, Integer clientId, String SSN) throws Exception;
 	
@@ -137,5 +138,7 @@ public interface EorEmployeeService {
 	String validateEorEmployeeCorpData(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception;
 
 	Integer getEorIdBySsn(String ssn) throws Exception;
+	
+	List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum) throws Exception;
 
 	}

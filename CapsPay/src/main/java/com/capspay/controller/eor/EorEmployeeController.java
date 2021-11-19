@@ -20,6 +20,7 @@ import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
+import com.capspay.dto.eor.EorEmployeeCustomerNumDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
@@ -83,7 +84,7 @@ public class EorEmployeeController extends ErrorHandlingController {
      */
     @RequestMapping(value = "/eorEmployeeController/getEorEmployeeSearchByParams", method = RequestMethod.GET)
     public @ResponseBody
-	ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
+	ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, Integer clientId) throws Exception {
 		logger.info("EorEmployeeController -> getEorEmployeeSearchByParams");
 		Integer totalRecords = 0;
 		try {
@@ -94,7 +95,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			sortColumn = escapeHtml(sortColumn);
 			List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
 			EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
-			employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
+			employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection, clientId);
 			eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
 			employeeSearchList.remove(employeeSearchList.size() - 1);
 			totalRecords = eorEmployeeSearchDto.getTotalCount();
@@ -515,4 +516,17 @@ public class EorEmployeeController extends ErrorHandlingController {
     	this.eorEmployeeService = eorEmployeeService;
     }
 
+    @RequestMapping(value = "/eorEmployeeController/getEorEmployeeCustomerNum", method = RequestMethod.GET)
+    @ResponseBody
+	public List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum) throws Exception {
+		logger.info("EorEmployeeController -> getEorEmployeeCustomerNum");
+		customNum = escapeHtml(customNum);
+		List<EorEmployeeCustomerNumDto> eorEmployeeCustomerNum = new ArrayList<EorEmployeeCustomerNumDto>();
+		try {
+			eorEmployeeCustomerNum = this.eorEmployeeService.getEorEmployeeCustomerNum(eorId, customNum);
+		} catch (Exception e) {
+			throw e;
+		}
+		return eorEmployeeCustomerNum;
+	}
 }

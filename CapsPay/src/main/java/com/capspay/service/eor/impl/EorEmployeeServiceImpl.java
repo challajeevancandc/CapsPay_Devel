@@ -34,6 +34,7 @@ import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
+import com.capspay.dto.eor.EorEmployeeCustomerNumDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDeleteResultDto;
@@ -119,7 +120,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 
 	@Override
 	public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy,
-			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection)
+			Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, Integer clientId)
 			throws Exception {
 		logger.info("EorEmployeeServiceImpl -> getEorEmployeeSearchByParams");
 		try {
@@ -138,7 +139,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				sortParams = "ssn " + sortDirection;
 			}
 
-			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString(), 0);
+			return eorEmployeeDao.getEorEmployeeSearchByParams(eorId, searchType, searchBy, startIndex, pageSize, sortParams.toString(), 0, clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
@@ -2602,4 +2603,14 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		return eorEmployeeDao.getEorIdBySsn(ssn);
 	}
 
+	@Override
+	public List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum) throws Exception {
+		logger.info("EorEmployeeServiceImpl -> getEorEmployeeCustomerNum");
+		try {
+			List<EorEmployeeCustomerNumDto> eorEmployeeCustomerNum = eorEmployeeDao.getEorEmployeeCustomerNum(eorId, customNum);
+			return eorEmployeeCustomerNum;
+		} catch (Exception e) {
+			throw e;
+		}
+	}
 }
