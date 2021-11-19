@@ -801,7 +801,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			}
 			
 			// Calculate Non Symmetry HF EOR Taxes
-			if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 1, invGrpDetails)) { // only preTax deductions
+		/*	if (!gtnService.calculatedEorTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 1, invGrpDetails)) { // only preTax deductions
 				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-EorTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
 			}
@@ -810,7 +810,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			if (!gtnService.calculatedBillingTaxes(eorId, invoiceGroupId, payDate, deductionList, mtdLocalTaxLimitData, updateUser, 1, invGrpDetails)) {
 				saveInvoiceMessage(invoiceGroupId, updateUser, "GTN-BillingTax", "Symmetry Tax Calculation Error");
 				return ERRORED;
-			}
+			} */
 			
 			
 			// Update Tax Id for PS_EOR_TAX AND TC_TIMECARD_BILLING_TAX
