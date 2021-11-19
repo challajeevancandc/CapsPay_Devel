@@ -116,6 +116,10 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Cost_Group_Id] ON [CapsPay].[
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Fein_Number] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Fein_Number]) INCLUDE ([Client_Name]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Parent_id_Is_Deleted] on [Capspay].[Cl_Client])([Client_Parent_id], [Is_Deleted]) WITH (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
+GO
+CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Type_Id_Client_Id] on [Capspay].[Cl_client] ([Client_Type_Id],[Client_Id])  INCLUDE ([Tracking_Key_Set_id], [Eor_id], [Client_Parent_Id], [Client_Billing_Pool_Id]) with (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Billing_Pool_Id_Cl_Client_Billing_Pool] FOREIGN KEY ([Client_Billing_Pool_Id]) REFERENCES [CapsPay].[Cl_Client_Billing_Pool] ([Client_Billing_Pool_Id])
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Client_Parent_Id_Cl_Client] FOREIGN KEY ([Client_Parent_Id]) REFERENCES [CapsPay].[Cl_Client] ([Client_Id])
