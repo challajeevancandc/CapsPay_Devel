@@ -22,6 +22,8 @@ CREATE TABLE [CapsPay].[Pr_Tax_Payment]
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Payment] ADD CONSTRAINT [PK_Pr_Tax_Payment] PRIMARY KEY CLUSTERED  ([Tax_Payment_Id]) ON [PRIMARY]
 GO
+CREATE NONCLUSTERED INDEX [IX_Pr_Tax_Payment_Tax_Type_Id_Eor_Id_Pmt_Year_Month_Is_Deleted] on [CapsPay].[Pr_Tax_Payment] ([Tax_Type_Id], [Eor_Id], [Pmt_Year_Month], [Is_Deleted])  include ([Amount], [Tax_year_month], [Check_number], [Check_date], [Liability_Date], [Payment_Comment]) WITH (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
+GO
 ALTER TABLE [CapsPay].[Pr_Tax_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Payment_Bank_Id_Aa_Bank] FOREIGN KEY ([Bank_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
 GO
 ALTER TABLE [CapsPay].[Pr_Tax_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Pr_Tax_Payment_Eor_Id_Aa_Eor] FOREIGN KEY ([Eor_Id]) REFERENCES [CapsPay].[Aa_Eor] ([Eor_Id])
