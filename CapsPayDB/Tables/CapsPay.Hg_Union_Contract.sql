@@ -27,5 +27,3 @@ CREATE NONCLUSTERED INDEX IX_Hg_Union_Contract_Deduction_Is_Deleted ON [CapsPay]
 GO
 CREATE NONCLUSTERED INDEX IX_Hg_Union_Contract_Deduction_Is_Active_Is_Deleted ON [CapsPay].[Hg_Union_Contract_Deduction] ([Is_Active],[Is_Deleted]) INCLUDE ([Union_Contract_Id],[Pay_Cycle],[Effective_Date],[Deduction_Type_Id])
 GO
-CREATE NONCLUSTERED INDEX [IX_Hg_Union_Contract_Contract_Id_Union_Local_Id_Is_Deleted] on [CapsPay].[Hg_Union_Contract] ([Contract_Id], [Union_Local_Id], [Is_Deleted])
-GO
