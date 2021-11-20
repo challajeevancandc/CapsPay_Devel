@@ -85,7 +85,7 @@ CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Billing_Pool_Id_Client_Id] ON [Ca
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Name] ON [CapsPay].[Cl_Client] ([Client_Name]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [ix_cl_client_client_parent_id_is_deleted] ON [CapsPay].[Cl_Client] ([Client_Parent_Id], [Is_Deleted]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [ix_cl_client_client_parent_id_is_deleted] ON [CapsPay].[Cl_Client] ([Client_Parent_Id], [Is_Deleted]) WITH (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Eor_Id_Client_Billing_Pool_Id_Is_Deleted] ON [CapsPay].[Cl_Client] ([Eor_Id], [Client_Billing_Pool_Id], [Is_Deleted]) INCLUDE ([Tracking_Key_Set_Id], [Am_Customer_Num], [Client_Id], [Client_Name]) ON [PRIMARY]
 GO
@@ -114,8 +114,6 @@ GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Cost_Group_Id] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Cost_Group_Id]) INCLUDE ([Tracking_Key_Set_Id], [Client_Id], [Client_Type_Id], [Eor_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Is_Deleted_Fein_Number] ON [CapsPay].[Cl_Client] ([Is_Deleted], [Fein_Number]) INCLUDE ([Client_Name]) ON [PRIMARY]
-GO
-CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Parent_id_Is_Deleted] on [Capspay].[Cl_Client])([Client_Parent_id], [Is_Deleted]) WITH (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Type_Id_Client_Id] on [Capspay].[Cl_client] ([Client_Type_Id],[Client_Id])  INCLUDE ([Tracking_Key_Set_id], [Eor_id], [Client_Parent_Id], [Client_Billing_Pool_Id]) with (sort_in_tempdb = on, online = off, drop_existing = off) on [PRIMARY]
 GO
