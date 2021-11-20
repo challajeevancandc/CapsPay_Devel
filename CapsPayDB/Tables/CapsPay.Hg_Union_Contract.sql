@@ -23,7 +23,3 @@ ALTER TABLE [CapsPay].[Hg_Union_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Uni
 GO
 ALTER TABLE [CapsPay].[Hg_Union_Contract] WITH NOCHECK ADD CONSTRAINT [FK_Hg_Union_Contract_Union_Local_Id_Ax_Union_Local] FOREIGN KEY ([Union_Local_Id]) REFERENCES [CapsPay].[Ax_Union_Local] ([Union_Local_Id])
 GO
-CREATE NONCLUSTERED INDEX IX_Hg_Union_Contract_Deduction_Is_Deleted ON [CapsPay].[Hg_Union_Contract_Deduction] ([Is_Deleted]) INCLUDE ([Union_Contract_Id],[Deduction_Type_Id],[Pay_Cycle],[Effective_Date])
-GO
-CREATE NONCLUSTERED INDEX IX_Hg_Union_Contract_Deduction_Is_Active_Is_Deleted ON [CapsPay].[Hg_Union_Contract_Deduction] ([Is_Active],[Is_Deleted]) INCLUDE ([Union_Contract_Id],[Pay_Cycle],[Effective_Date],[Deduction_Type_Id])
-GO
