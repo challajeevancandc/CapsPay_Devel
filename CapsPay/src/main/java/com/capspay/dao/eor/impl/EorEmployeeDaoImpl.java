@@ -22,6 +22,7 @@ import com.capspay.dto.eor.EorEmployeeClientDto;
 import com.capspay.dto.eor.EorEmployeeClientRehireDto;
 import com.capspay.dto.eor.EorEmployeeCorporationDto;
 import com.capspay.dto.eor.EorEmployeeCorporationStateDto;
+import com.capspay.dto.eor.EorEmployeeCustomerNumDto;
 import com.capspay.dto.eor.EorEmployeeDataDto;
 import com.capspay.dto.eor.EorEmployeeDeductionDto;
 import com.capspay.dto.eor.EorEmployeeDirectDepositDto;
@@ -82,7 +83,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
     }
 
     @Override
-    public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer startIndex, Integer pageSize, String sortParams, Integer isClone) {
+    public List<EorEmployeeSearchDto> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer startIndex, Integer pageSize, String sortParams, Integer isClone, Integer clientId) {
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeSearchByParams");
 	
 		Map<String, Object> params = new HashMap<String, Object>();
@@ -97,6 +98,7 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		params.put("startIndex", startIndex);
 		params.put("pageSize", pageSize);
 		params.put("isClone", isClone);
+		params.put("clientId", clientId);	
 		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeSearchByParams", params);
     }
     
@@ -842,4 +844,14 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 		return eorId;
 	}
 
+	@Override
+	public List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId,String customNum) {
+		logger.info("EorEmployeeDaoImpl -> getEorEmployeeCustomerNum");
+		List<EorEmployeeCustomerNumDto> eorEmployeeCustomerNum = new ArrayList<EorEmployeeCustomerNumDto>();
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("eorId", eorId);
+		params.put("customNum", customNum);
+		eorEmployeeCustomerNum = sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeCustomerNum", params);
+		return eorEmployeeCustomerNum;
+	}
 }

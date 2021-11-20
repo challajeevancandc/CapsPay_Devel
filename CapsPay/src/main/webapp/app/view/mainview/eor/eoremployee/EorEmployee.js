@@ -42,10 +42,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		items : [
 		// ////////////////////////////First column starts here //////////////////////////////////////////
 		{
-			columnWidth : 0.70,
+			columnWidth : 1.76,
 			xtype : 'container',
 			margin : '5 0 0 10',
-			maxWidth : 430,
+			maxWidth : 530,
 			layout : {
 				type : 'vbox',
 				align : 'stretch',
@@ -115,6 +115,32 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 						specialkey : 'onEnterKeyPressed'
 					}
 				}, {
+					columnWidth : .30,
+					xtype : 'combo',
+					selectOnFocus : true,
+					hidden : true,
+					margin : '0 0 0 10',
+					//fieldLabel : 'Customer Num',
+					//labelWidth : 60,
+					valueField : 'clientId',
+					displayField : 'amCustomerNum',
+					itemId : 'customerNumCombo',
+					reference : 'customerNumCombo',
+					emptyText : 'Enter minimum 4 Chars',
+					hideTrigger : true,
+					name : '',
+					listConfig : {
+						minWidth :60
+					},
+					queryMode : 'local',
+					bind : {
+						store : '{eorEmployeeCustomerNum}'
+					},
+					listeners : {
+						specialkey : 'onCustomerNumSearch'
+						//select : 'onEnterKeyPressed'
+					}
+				}, {
 					xtype : 'button',
 					margin : '0 0 0 5',
 					text : 'Submit',
@@ -126,7 +152,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 		},
 		// ////////////////////////////Second column starts here //////////////////////////////////////////
 		{
-			columnWidth : 0.60,
+			columnWidth : 0.45,
 			xtype : 'container',
 			margin : '5 0 0 10',
 			layout : {
@@ -139,7 +165,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 				layout : 'column',
 				items : [{
 					columnWidth : 1.0,
-					maxWidth : 500,
+					maxWidth : 400,
 					xtype : 'fieldcontainer',
 					layout : 'vbox',
 

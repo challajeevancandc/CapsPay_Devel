@@ -555,8 +555,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var txtSSN = me.lookupReference('txtSSN');
 		var txtEmployee = me.lookupReference('txtEmployee');
 		var txtEmployee1 = me.lookupReference('txtEmployee1');
+		var customerNumCombo = me.lookupReference('customerNumCombo');
 		if (empSearch == 'SSN') {
 			txtSSN.show();
+			customerNumCombo.hide();
 			txtEmployee.hide();
 			txtEmployee1.hide();
 			txtSSN.reset();
@@ -564,19 +566,30 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.show();
+			customerNumCombo.hide();
 			txtEmployee.reset();
 			txtEmployee1.reset();
 		} else if (empSearch == 'Names') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.show();
+			customerNumCombo.hide();
 			txtEmployee.reset();
 			txtEmployee1.reset();
 		} else if (empSearch == 'Phone' || empSearch == 'Corp' || empSearch == 'CorpFedId' || empSearch == 'AlternateEmployeeID') {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.hide();
+			customerNumCombo.hide();
 			txtEmployee.reset();
+		} else if (empSearch == 'ClientEmployeeID') {
+			txtEmployee.show();
+			customerNumCombo.show();
+			txtSSN.hide();
+			txtEmployee1.hide();
+			txtEmployee.reset();
+			txtEmployee1.reset();
+			customerNumCombo.reset();
 		}
 	},
 
@@ -596,10 +609,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var searchType = employeeSearchCombo.getValue();
 			var txtEmployee = me.lookupReference('txtEmployee');
 			var txtEmployee1 = me.lookupReference('txtEmployee1');
+			var customerNumCombo = searchType == 'ClientEmployeeID' ? me.lookupReference('customerNumCombo') : "";
 			var params = {
 				'eorId' : eorId,
 				'searchType' : searchType,
-				'searchBy' : ''
+				'searchBy' : '',
+				'clientId' : clientId
 			};
 			if (employeeSearchCombo.getRawValue().trim().length < 0) {
 				Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
@@ -645,6 +660,16 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				var corporationFedId = txtEmployee.getValue();
 				params.searchBy = corporationFedId;
 				me.getEorEmployeeList(params);
+			} else if (searchType == "ClientEmployeeID") {
+				var clientEmployeeID = txtEmployee.getValue();
+				var clientId = customerNumCombo.getValue();
+				if(clientId && clientEmployeeID == null){
+					Helper.showMessage('Invalid Search', "Search must be required for both fields.", null, Ext.MessageBox.INFO);
+					return;
+				}
+				params.searchBy = clientEmployeeID;
+				params.clientId = clientId;
+				me.getEorEmployeeList(params);
 			} else {
 				var lastName = txtEmployee.getValue();
 				var firstName = txtEmployee1.getValue();
@@ -688,6 +713,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					var txtSSN = me.lookupReference('txtSSN');
 					var txtEmployee = me.lookupReference('txtEmployee');
 					var txtEmployee1 = me.lookupReference('txtEmployee1');
+					var customerNumCombo = me.lookupReference('customerNumCombo');
 					Ext.MessageBox.hide();
 					var selectedRecord = eorEmployeeSearchStore.getAt(0);
 					var ssn = txtSSN.getValue();
@@ -708,6 +734,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "CorpFedId") {
 							Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
+						}  else if (searchType == "ClientEmployeeID") {
+							Helper.showMessage('No Employee', 'No Employee with Client Employee ID ' + txtEmployee.getValue() + ' and Client ID with ' + customerNumCombo.getValue() + '.', null, Ext.MessageBox.ERROR);
 						}
 					} else if (eorEmployeeSearchStore.getCount() == 1) {
 						if (searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
@@ -737,6 +765,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						} else if (params.searchType == 'SSN' && selectedRecord.get('ssn') != ssn) {
 							eorEmployeeSearchViewController.lookupReference('eorEmployeeSearchGrid').setTitle('No exact match on the SSN. The results below match on 7 or 8 digits');
 							eorEmployeeSearchViewController.lookupReference('txtSSN').setValue(ssn);
+						} else if (params.searchType == "ClientEmployeeID") {
+							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
+							eorEmployeeSearchViewController.lookupReference('customerNumCombo').setValue(customerNumCombo.getValue());
 						} else {
 							eorEmployeeSearchViewController.lookupReference('txtEmployee').setValue(txtEmployee.getValue());
 							eorEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(txtEmployee1.getValue());
@@ -6598,5 +6629,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			corpCountry.setValue('US');
 			corpZip.setValue('');
 		}
+	},
+	
+	onCustomerNumSearch : function(field, e){
+		var me = this;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+	    var customerNum = field.getValue();
+		
+		if(e.getKey() == e.ENTER && customerNum.length >= 4){
+		var store = me.getStore('eorEmployeeCustomerNum');
+		store.getProxy().setExtraParams({
+			'eorId' : eorId,
+			'customNum' : customerNum
+		});
+		store.load(function(records, opertaion, success){
+			if(success) {
+				field.expand();
+			}
+		});	
+	  }
 	}
 });
