@@ -9,7 +9,8 @@ CREATE TABLE [CapsPay].[Pr_Gl_Acct]
 [Update_Count] [int] NULL CONSTRAINT [DF_Pr_Gl_Acct_Update_Count] DEFAULT ((0)),
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Oracle_Gl_Acct] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Oracle_Gl_Acct] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Oracle_Extras_Gl_Acct] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Pr_Gl_Acct] ADD CONSTRAINT [PK_Pr_Gl_Acct] PRIMARY KEY CLUSTERED  ([Glacct_Id]) ON [PRIMARY]
