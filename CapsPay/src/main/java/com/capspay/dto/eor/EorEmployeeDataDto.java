@@ -156,7 +156,7 @@ public class EorEmployeeDataDto implements Serializable {
 
 	private Integer isW9Received;
 	private Integer includeGTLIncomeInFIT;
-	private Integer isEmployeeRegistration;
+	private Integer isEmployeeNewRegistration;
 	private Integer isW9VerificationSuccess;
 	private Integer isEmployeeExistInETC;
 
@@ -1235,12 +1235,12 @@ public class EorEmployeeDataDto implements Serializable {
 		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
 	}
 
-	public Integer getIsEmployeeRegistration() {
-		return isEmployeeRegistration;
+	public Integer getIsEmployeeNewRegistration() {
+		return isEmployeeNewRegistration;
 	}
 
-	public void setIsEmployeeRegistration(Integer isEmployeeRegistration) {
-		this.isEmployeeRegistration = isEmployeeRegistration;
+	public void setIsEmployeeNewRegistration(Integer isEmployeeNewRegistration) {
+		this.isEmployeeNewRegistration = isEmployeeNewRegistration;
 	}
 
 	public Integer getIsW9VerificationSuccess() {
