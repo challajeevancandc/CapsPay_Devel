@@ -52,14 +52,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var txtSSN = me.lookupReference('txtSSN');
 		var txtEmployee = me.lookupReference('txtEmployee');
 		var txtEmployee1 = me.lookupReference('txtEmployee1');
+		var customerNumCombo = me.lookupReference('customerNumCombo');
 		if (empSearch == 'SSN') {
 			txtSSN.show();
 			txtEmployee.hide();
+			customerNumCombo.hide();
 			txtEmployee1.hide();
 			txtSSN.reset();
 			me.onFocusAfterEmpSearch(txtSSN);
 		} else if (empSearch == 'SSN4LastName' || empSearch == 'Names') {
 			txtSSN.hide();
+			customerNumCombo.hide();
 			txtEmployee.show();
 			txtEmployee1.show();
 			txtEmployee.reset();
@@ -69,8 +72,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			txtSSN.hide();
 			txtEmployee.show();
 			txtEmployee1.hide();
+			customerNumCombo.hide();
 			txtEmployee.reset();
 			me.onFocusAfterEmpSearch(txtEmployee);
+		} else if (empSearch == 'ClientEmployeeID') {
+			txtEmployee.show();
+			customerNumCombo.show();
+			txtSSN.hide();
+			txtEmployee1.hide();
+			txtEmployee.reset();
+			customerNumCombo.reset();
 		}
 	},
 	
@@ -92,10 +103,12 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
 		var employeeSearchCombo = me.lookupReference('empSearchCombo');
 		var searchType = employeeSearchCombo.getValue();
+		var customerNumCombo = searchType == 'ClientEmployeeID' ? me.lookupReference('customerNumCombo') : "";
 		var params = {
 			'eorId' : eorId,
 			'searchType' : searchType,
-			'searchBy' : ''
+			'searchBy' : '',
+			'clientId' : clientId
 		};
 		if (employeeSearchCombo.getRawValue().trim().length < 0) {
 			Helper.showMessage('Info', "At least one parameter must be selected.", null, Ext.MessageBox.INFO);
@@ -143,6 +156,16 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		} else if (searchType == "CorpFedId") {
 			var corporationFedId = me.lookupReference('txtEmployee').getValue();
 			params.searchBy = corporationFedId;
+			me.getEorEmployeeList(params);
+		}else if (searchType == "ClientEmployeeID") {
+			var clientEmployeeID = me.lookupReference('txtEmployee').getValue();
+			var clientId = customerNumCombo.getValue();
+			if(clientId && clientEmployeeID == null){
+				Helper.showMessage('Invalid Search', "Search must be required for both fields.", null, Ext.MessageBox.INFO);
+				return;
+			}
+			params.searchBy = clientEmployeeID;
+			params.clientId = clientId;
 			me.getEorEmployeeList(params);
 		} else {
 			var lastName = me.lookupReference('txtEmployee').getValue();
@@ -230,6 +253,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+					} else if (searchType == "ClientEmployeeID") {
+						Helper.showMessage('No Employee', 'No Employee with Client Employee ID ' + me.lookupReference('txtEmployee').getValue() + ' and Client ID with ' + me.lookupReference('customerNumCombo').getValue() + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (eorEmployeeCheckSearchStore.getCount() == 1) {
 					var selectedRecord = eorEmployeeCheckSearchStore.getAt(0);
@@ -252,6 +277,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
 					} else if (params.searchType == "Phone" || params.searchType == "Corp" || params.searchType == "CorpFedId" || params.searchType == "AlternateEmployeeID") {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(params.searchBy);
+					} else if (params.searchType == "ClientEmployeeID") {
+						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
+						hourCardEmployeeSearchViewController.lookupReference('customerNumCombo').setValue(me.lookupReference('customerNumCombo').getValue());
 					} else {
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee').setValue(me.lookupReference('txtEmployee').getValue());
 						hourCardEmployeeSearchViewController.lookupReference('txtEmployee1').setValue(me.lookupReference('txtEmployee1').getValue());
@@ -7526,5 +7554,29 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			}]
 		});
 		win.show();
+	},
+	
+	onEorEmployeeCustomerNumSelect : function(cmb, record, e) {
+		var me = this;
+		me.loadEorEmployeeList();
+	},
+	
+	onCustomerNumSearch : function(field, e){
+		var me = this;
+		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
+	    var customerNum = field.getValue();
+		
+		if(e.getKey() == e.ENTER && customerNum.length >= 4){
+		var store = me.getStore('eorEmployeeCustomerNum');
+		store.getProxy().setExtraParams({
+			'eorId' : eorId,
+			'customNum' : customerNum
+		});
+		store.load(function(records, opertaion, success){
+			if(success) {
+				field.expand();
+			}
+		});	
+	  }
 	}
 });	

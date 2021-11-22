@@ -80,6 +80,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
+			}, {
+				"searchType" : "ClientEmployeeID",
+				"searchBy" : "Client Employee ID"
 			}]
 		},
 
@@ -171,6 +174,27 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.EmployeeModel', {
 				"drillId" : "4",
 				"drillIdDescription" : "EOR-EMPLOYEE"
 			}]
+		},
+		
+		// For Eor Employee Customer Num search
+		eorEmployeeCustomerNum : {
+			fields : [{
+				name : 'clientId',
+				type : 'int'
+			}, {
+				name : 'amCustomerNum',
+				type : 'string'
+			}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeCustomerNum',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
 

@@ -94,6 +94,9 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
+			}, {
+				"searchType" : "ClientEmployeeID",
+				"searchBy" : "Client Employee ID"
 			}]
 		},
 
@@ -401,6 +404,27 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 				"iso" : "CA",
 				"name" : "YUKON"
 			}]
+		},
+		
+		// For Eor Employee Customer Num search
+		eorEmployeeCustomerNum : {
+			fields : [{
+				name : 'clientId',
+				type : 'int'
+			}, {
+				name : 'amCustomerNum',
+				type : 'string'
+			}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeCustomerNum',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
 });
