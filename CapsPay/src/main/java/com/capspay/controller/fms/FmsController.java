@@ -174,7 +174,7 @@ public class FmsController extends ErrorHandlingController {
 				List<EorEmployeeSearchDto> eorEmployeeSsnDetails = null;
 				List<EorEmployeeSearchDto> eorEmployeeDetails = new ArrayList<EorEmployeeSearchDto>() ;
 				if(eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0) {
-					eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null);
+					eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null, null);
 				}
 
 				for(EorEmployeeSearchDto eorEmployeeDto : eorEmployeeSsnDetails) {
@@ -381,7 +381,7 @@ public class FmsController extends ErrorHandlingController {
 	}
 	 @RequestMapping(value = "/fmsController/getEorEmployeeSearchByParams", method = RequestMethod.GET)
 	    public @ResponseBody
-		ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection) throws Exception {
+		ResponseList<List<EorEmployeeSearchDto>> getEorEmployeeSearchByParams(Integer eorId, String searchType, String searchBy, Integer page, Integer startIndex, Integer pageSize, String sortColumn, String sortDirection, Integer clientId) throws Exception {
 			logger.info("FMS Controller -> getEorEmployeeSearchByParams");
 			Integer totalRecords = 0;
 			try {
@@ -392,7 +392,7 @@ public class FmsController extends ErrorHandlingController {
 				sortColumn = escapeHtml(sortColumn);
 				List<EorEmployeeSearchDto> employeeSearchList = new ArrayList<EorEmployeeSearchDto>();
 				EorEmployeeSearchDto eorEmployeeSearchDto = new EorEmployeeSearchDto();
-				employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection);
+				employeeSearchList = eorEmployeeService.getEorEmployeeSearchByParams(eorId, searchType, searchBy, page, startIndex, pageSize, sortColumn, sortDirection, clientId);
 				eorEmployeeSearchDto = employeeSearchList.get(employeeSearchList.size() - 1);
 				employeeSearchList.remove(employeeSearchList.size() - 1);
 				totalRecords = eorEmployeeSearchDto.getTotalCount();
