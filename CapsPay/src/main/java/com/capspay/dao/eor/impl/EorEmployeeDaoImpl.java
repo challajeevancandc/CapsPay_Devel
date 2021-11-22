@@ -837,11 +837,11 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 
 	@Override
-	public Integer getEorIdBySsn(String ssn) {
+	public List<Integer> getEorIdBySsn(String ssn) {
 		logger.info("EorEmployeeDaoImpl -> getEorIdBySsn");
-		int eorId;
-		eorId = sessionTemplate.selectOne("eorEmployeeSqlMap.getEorIdBySsn", ssn);
-		return eorId;
+		List<Integer> eorIdList;
+		eorIdList = sessionTemplate.selectList("eorEmployeeSqlMap.getEorIdBySsn", ssn);
+		return eorIdList;
 	}
 
 	@Override

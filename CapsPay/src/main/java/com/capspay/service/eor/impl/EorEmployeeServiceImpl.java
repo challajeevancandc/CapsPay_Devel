@@ -2599,7 +2599,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 	}
 
 	@Override
-	public Integer getEorIdBySsn(String ssn) throws Exception {
+	public List<Integer> getEorIdBySsn(String ssn) throws Exception {
 		return eorEmployeeDao.getEorIdBySsn(ssn);
 	}
 
