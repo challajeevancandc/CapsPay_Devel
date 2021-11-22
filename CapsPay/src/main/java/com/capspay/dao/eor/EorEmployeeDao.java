@@ -217,6 +217,8 @@ public interface EorEmployeeDao {
 
 	void deleteEorEmployeeMTFDataByEorEmployeeId(Integer eorEmployeeId, Integer updateUser);
 
-	Integer getEorIdBySsn(String ssn);
+	List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum);
+
+	List<Integer> getEorIdBySsn(String ssn);
 
 	}
