@@ -17,7 +17,8 @@ Select empm.SSN,
 	   corp.country as countryCode,
 	   corp.zip as zipCode,
 	   corp.updated_on as w9ReceivedDate,
-	   IIF(empm.citizen_status='C','D','F') as corpType
+	   IIF(empm.citizen_status='C','S','F') as corpType,
+	   IIF(corpstate.status = 1,'A','I') as corpStatus
 From capspay.eo_eor_employee_master empm
 join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
 join capspay.Eo_Eor_Loan_Out_Corp corp on corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id and corp.is_deleted=0
@@ -28,7 +29,7 @@ Select distinct empm.SSN,
        corpstate.state as state,
 	   corpstate.state_registration_id as stateIdNumber,
 	   corpstate.updated_on as dateEntered,
-	   corpstate.status as validateStatus,
+	   IIF(corpstate.status='ACT','A','I') as validateStatus,
 	   corpstate.Updated_On as validDate
 From capspay.eo_eor_employee_master empm
 join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
