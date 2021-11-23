@@ -162,7 +162,7 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setIsCompletedI9Received(0);
 				eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
 				if(eorEmployeeDataDto.getIsEmployeeNewRegistration() == null || eorEmployeeDataDto.getIsEmployeeExistInETC() == null || eorEmployeeDataDto.getIsW9VerificationSuccess() == null) {
-					throw new Exception("getIsEmployeeNewRegistration, isW9VerificationSuccess and isEmployeeExistInETC can not be null");
+					throw new Exception("isEmployeeNewRegistration, isW9VerificationSuccess and isEmployeeExistInETC can not be null");
 				}
 				if(eorEmployeeDataDto.getProjectId() == null &&  StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
 					throw new Exception("ProjectId or SSN can not be null");
