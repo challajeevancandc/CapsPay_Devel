@@ -167,6 +167,9 @@ Ext.define('CapsPay.model.batch.Timecard', {
 		convert : function(value) {
 			return value == 1 ? "Yes" : "No";
 		}
+	}, {
+		name : 'isErrored',
+		type : 'int'
 	}]
 
 });

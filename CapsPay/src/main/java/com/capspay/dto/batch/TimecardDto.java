@@ -78,6 +78,7 @@ public class TimecardDto implements Serializable {
 	private Integer isForceMTFRefund;
 	private Integer isForceGarnRefund;
 	private String  adjustmentReason;
+	private Integer isErrored; 
 	
 
 	public Long getTimecardHeaderId() {
@@ -606,6 +607,14 @@ public class TimecardDto implements Serializable {
 
 	public void setAdjustmentReason(String adjustmentReason) {
 		this.adjustmentReason = adjustmentReason;
+	}
+
+	public Integer getIsErrored() {
+		return isErrored;
+	}
+
+	public void setIsErrored(Integer isErrored) {
+		this.isErrored = isErrored;
 	}
 
 }
