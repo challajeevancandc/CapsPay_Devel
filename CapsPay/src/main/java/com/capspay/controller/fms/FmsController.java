@@ -254,9 +254,21 @@ public class FmsController extends ErrorHandlingController {
 								return eorEmployeeDataDto;
 							}
 							if(eorEmployeeDto.getEorLoanOutCorpId()!= null && eorEmployeeDto.getEorLoanOutCorpId() != 0) {
-								eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeDto.getEorLoanOutCorpId());
+								EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
+								if(corporationDto != null && corporationDto.getMessage()!= null) {
+									throw new Exception(corporationDto.getMessage());
+								}else if(corporationDto != null && StringUtils.isBlank(corporationDto.getMessage()) && (corporationDto.getEorEmployeeCorporationId() != eorEmployeeDto.getEorLoanOutCorpId())) {
+									eorEmployeeDataDto.setEorEmployeeCorporationId(corporationDto.getEorEmployeeCorporationId());
+									eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationId(corporationDto.getEorEmployeeCorporationId());
+									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
+								}else {
+									eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeDto.getEorLoanOutCorpId());
+									eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationId(eorEmployeeDto.getEorLoanOutCorpId());
+									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
+								}
+								
 								List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
-								List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = eorEmployeeService.getEorEmployeeCorporationStateListById(eorEmployeeDto.getEorLoanOutCorpId());
+								List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = eorEmployeeService.getEorEmployeeCorporationStateListById(eorEmployeeDataDto.getEorEmployeeCorporationId());
 								for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
 									for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
 										if(corporationStateDto.getState().equalsIgnoreCase(existCorpStateDto.getState())) {
