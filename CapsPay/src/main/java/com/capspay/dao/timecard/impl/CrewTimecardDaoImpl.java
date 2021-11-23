@@ -161,6 +161,11 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		sessionTemplate.update("crewTimecardSqlMap.unDeleteTimecards", params);
 	}
 	
+	@Override
+	public List<List<?>> getAutomateTimecards() {
+		return sessionTemplate.selectList("crewTimecardSqlMap.getAutomateTimecards"); 
+	}
+	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
