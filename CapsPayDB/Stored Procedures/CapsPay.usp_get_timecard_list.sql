@@ -212,7 +212,8 @@ AS
 				  ISNULL(tch_adj.Is_Adjust_Orig_Fed_State_W4, 0) AS isFederalStateW4s,
 				  ISNULL(tch_adj.Is_Force_Mtf_Refund, 0) AS isForceMTFRefund,
 				  ISNULL(tch_adj.Is_Force_Garnishments_Refund,0) AS isForceGarnRefund,
-				  ISNULL(tch_adj.Adjustment_Reason,'') AS adjustmentReason
+				  ISNULL(tch_adj.Adjustment_Reason,'') AS adjustmentReason,
+				  ISNULL(tch.is_calc_error,0) AS isErrored
       INTO            #tc_list
       FROM            Capspay.Tc_Timecard_Header tch
       INNER JOIN CapsPay.Em_Project_Employee proj_emp ON proj_emp.Project_Employee_Id = tch.Project_Employee_Id AND proj_emp.Is_Deleted=0
@@ -328,7 +329,8 @@ AS
 		   0 AS isFederalStateW4s,
 		   0 AS isForceMTFRefund,
 		   0 AS isForceGarnRefund,
-		   '' AS adjustmentReason
+		   '' AS adjustmentReason,
+		   0 AS isErrored
       FROM   #tc_list
 
       SELECT *

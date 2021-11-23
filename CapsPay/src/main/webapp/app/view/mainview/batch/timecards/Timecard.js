@@ -433,6 +433,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'adjustmentReason'
+		}, {
+			text : 'Errored',
+			minWidth : 200,
+			align : 'center',
+			hidden : true,
+			dataIndex : 'isErrored'
 		}],
 		bind : {
 			store : '{timecardList}'
