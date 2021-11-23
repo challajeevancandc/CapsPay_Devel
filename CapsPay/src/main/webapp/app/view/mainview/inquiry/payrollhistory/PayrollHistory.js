@@ -32,9 +32,9 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 		bodyPadding : 5,
 		split : true,
 		items : [{
-			columnWidth : 0.5,
+			columnWidth : 1.0,
 			xtype : 'container',
-			maxWidth : 450,
+			maxWidth : 500,
 			items : [{
 				xtype : 'fieldcontainer',
 				layout : {
@@ -105,6 +105,33 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistory', {
 					width : '100%',
 					maxWidth : 100,
 					name : 'eorEmployeeId'
+				}, {
+					columnWidth : .03,
+					xtype : 'combo',
+					selectOnFocus : true,
+					hidden : true,
+					margin : '0 0 0 10',
+					//fieldLabel : 'Customer Num',
+					//labelWidth : 60,
+					valueField : 'clientId',
+					displayField : 'amCustomerNum',
+					itemId : 'customerNumCombo',
+					reference : 'customerNumCombo',
+					emptyText : 'Enter minimum 4 Chars',
+					maxValue : 6,
+					hideTrigger : true,
+					name : '',
+					listConfig : {
+						minWidth :60
+					},
+					queryMode : 'local',
+					bind : {
+						store : '{eorEmployeeCustomerNum}'
+					},
+					listeners : {
+						specialkey : 'onCustomerNumSearch',
+						select : 'onEorEmployeeCustomerNumSelect'
+					}
 				}]
 			}, {
 				xtype : 'fieldcontainer',

@@ -104,6 +104,33 @@ Ext.define('CapsPay.view.mainview.inquiry.employee.Employee', {
 					listeners : {
 						specialkey : 'onEnterKeyPressed'
 					}
+				}, {
+					columnWidth : .30,
+					xtype : 'combo',
+					selectOnFocus : true,
+					hidden : true,
+					margin : '0 0 0 10',
+					//fieldLabel : 'Customer Num',
+					//labelWidth : 60,
+					valueField : 'clientId',
+					displayField : 'amCustomerNum',
+					itemId : 'customerNumCombo',
+					reference : 'customerNumCombo',
+					emptyText : 'Enter minimum 4 Chars',
+					maxValue : 6,
+					hideTrigger : true,
+					name : '',
+					listConfig : {
+						minWidth :60
+					},
+					queryMode : 'local',
+					bind : {
+						store : '{eorEmployeeCustomerNum}'
+					},
+					listeners : {
+						specialkey : 'onCustomerNumSearch',
+						select : 'onEorEmployeeCustomerNumSelect'
+					}
 				}]
 			}, {
 				xtype : 'displayfield',

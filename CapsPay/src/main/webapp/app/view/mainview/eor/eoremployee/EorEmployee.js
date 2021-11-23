@@ -137,8 +137,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployee', {
 						store : '{eorEmployeeCustomerNum}'
 					},
 					listeners : {
-						specialkey : 'onCustomerNumSearch'
-						//select : 'onEnterKeyPressed'
+						specialkey : 'onCustomerNumSearch',
+						select : 'onEorEmployeeCustomerNumSelect'
 					}
 				}, {
 					xtype : 'button',

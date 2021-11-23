@@ -588,7 +588,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			txtSSN.hide();
 			txtEmployee1.hide();
 			txtEmployee.reset();
-			txtEmployee1.reset();
 			customerNumCombo.reset();
 		}
 	},
@@ -599,7 +598,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.loadEorEmployeeList();
 		}
 	},
-
+	
+	/*onEorEmployeeCustomerNumSelect : function(cmb, record, e) {
+		var me = this;
+		me.loadEorEmployeeList();
+	},*/
+	
 	loadEorEmployeeList : function() {
 		try {
 			var me = this;
@@ -734,7 +738,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 							Helper.showMessage('No Employee', 'No Employee with Corp Name like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 						} else if (searchType == "CorpFedId") {
 							Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
-						}  else if (searchType == "ClientEmployeeID") {
+						} else if (searchType == "ClientEmployeeID") {
 							Helper.showMessage('No Employee', 'No Employee with Client Employee ID ' + txtEmployee.getValue() + ' and Client ID with ' + customerNumCombo.getValue() + '.', null, Ext.MessageBox.ERROR);
 						}
 					} else if (eorEmployeeSearchStore.getCount() == 1) {

@@ -62,6 +62,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 			}, {
 				"searchType" : "CorpFedId",
 				"searchBy" : "Corporation Federal ID"
+			}, {
+				"searchType" : "ClientEmployeeID",
+				"searchBy" : "Client Employee ID"
 			}]
 		},
 
@@ -202,6 +205,27 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				"payFrequencyValue" : "Annual"
 			}
 			]
+		},
+		
+			// For Eor Employee Customer Num search
+		eorEmployeeCustomerNum : {
+			fields : [{
+				name : 'clientId',
+				type : 'int'
+			}, {
+				name : 'amCustomerNum',
+				type : 'string'
+			}],
+			autoLoad : false,
+			autoDestroy : true,
+			proxy : {
+				type : 'ajax',
+				url : 'eorEmployeeController/getEorEmployeeCustomerNum',
+				reader : {
+					type : 'json',
+					rootProperty : ''
+				}
+			}
 		}
 	}
 });
