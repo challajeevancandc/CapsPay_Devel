@@ -456,4 +456,17 @@
 	<update id="unDeleteTimecards" parameterType = "java.util.Map">     
 	    EXEC Capspay.usp_undelete_timecard #{timecardHeaderId}, #{hourTimecardHeaderId}, #{updateUser}, null, #{return}	     
     </update> 
+    
+    
+   <!--  
+    <resultMap id="ClientMap" type="Client"></resultMap>
+    <resultMap id="ProjectMap" type="Project"></resultMap>
+    <select id="getAutomateTimecards" resultMap = "ClientMap, ProjectMap">
+		EXEC capspay.usp_double_resultset;
+	</select>
+    -->
+    
+    <select id="getAutomateTimecards" parameterType = "java.util.Map">
+		EXEC CapsPay.usp_get_payroll_input_timecard_details;
+	</select>
 </mapper>

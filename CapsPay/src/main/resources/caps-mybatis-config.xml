@@ -7,6 +7,12 @@
 	<settings>
 		<setting name="logImpl" value="LOG4J"/>
 	</settings>
+	<!--  
+	<typeAliases>
+		<typeAlias type="com.capspay.dto.client.ClientDto" alias="Client"/>
+		<typeAlias type="com.capspay.dto.client.ProjectDto" alias="Project"/>
+	</typeAliases>
+	-->
 	<mappers>
 		<mapper resource="mybatis/userSqlMap.xml"/>
 		<mapper resource="mybatis/eorSqlMap.xml"/>

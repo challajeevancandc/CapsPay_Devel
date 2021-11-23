@@ -229,7 +229,7 @@ public class ConsumerProcessService {
 				if(payrollInput.getPayrollInputId()!= null) {
 					batchId = batchService.AutomateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
 					if(batchId!=null) {
-						crewTimecardService.AutomateSaveOrUpdateTimecard(payrollInput.getPayrollInputId());
+						crewTimecardService.AutomateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), batchId);
 					}
 				}
 			} 

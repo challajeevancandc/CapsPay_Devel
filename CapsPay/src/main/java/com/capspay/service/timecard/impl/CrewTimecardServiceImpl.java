@@ -6,6 +6,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
 
+import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
@@ -16,11 +17,14 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.time.DateUtils;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,6 +35,8 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
+import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -2102,19 +2108,142 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public void AutomateSaveOrUpdateTimecard(Long pyrollInputId){
+	public void AutomateSaveOrUpdateTimecard(Long pyrollInputId, Long batchId) throws Exception{
+		int dayCount=0;
+		List<AutomateIngestionTimecardDto> automateTimecards = null;//db call
+		//List<List<?>> testTimecards = crewTimecardDao.getAutomateTimecards();
+		//List<ClientDto> clientLst = (List<ClientDto>) testTimecards.get(0);
+		//List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
+		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
 		
-		List<AutomateIngestionTimecardDto> autimateTimecards = null;//db call
-		List<TimecardHeaderDto> timecards = null;
-		
-		for(AutomateIngestionTimecardDto timecard : autimateTimecards) {
-			//sort wrt start date - create timecards
+		crewTimecardHeaderDto = getVoObj(crewTimecardHeaderDto);
+		crewTimecardHeaderDto.setBatchId(1191164L);
+		crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+		if(crewTimecardHeaderDto.getMessageList().size()>0) {
+			for(MessageDto msg : crewTimecardHeaderDto.getMessageList()) {
+				System.out.println(msg.getMessage());
+			}
 		}
+	}
+	
+	public CrewTimecardHeaderDto getVoObj(CrewTimecardHeaderDto obj) {
+		CrewTimecardDayDto dayDto;
+		obj.setTimecardTypeId(3);
+		obj.setTimecardType("CREW");
+		obj.setStartOfWeek("2021-07-31");
+		obj.setSsn("141641093");
+		obj.setBatchStatus("Open");
+		obj.setBatchType("Crew");
+		obj.setClientId(8289);
+		obj.setProjectId(81606);
+		obj.setClientType("COMMERCIAL");
+		obj.setUnionId("NON");
+		obj.setUnionLocalId(750);
+		obj.setOccupationCode("AC1");
+		obj.setContractType("NON-UNION COMMERCIAL");
+		obj.setLocationId(303);
+		obj.setUpdateUser(10347);
+		obj.setIsClientUser(0);
+		obj.setNegotiationRate(new BigDecimal(40.909100));
+		obj.setRateUnit("H");
+		obj.setHourlyPayRate(BigDecimal.ZERO);
+		obj.setScaleOtRate(BigDecimal.ZERO);
+		obj.setHourlyOTRate(BigDecimal.ZERO);
+		obj.setIsForcePremOtBased10(0);
+		obj.setIsPayPremiumOt(0);
+		obj.setIsAllowPartialWorkWeek(0);
+		obj.setIsAllowPayBelowScale(0);
+		obj.setDayOverride(0);
+		obj.setIsOnProducerWeek(0);
+		obj.setProdFeeCap(BigDecimal.ZERO);
+		obj.setDistantProdFeeCap(BigDecimal.ZERO);
+		obj.setIsCfwtExempt(0);
+		obj.setIsSickTimeAccrual(0);
+		obj.setIsDeductionCalculated(0);
+		obj.setIsForceNoFringeCalc(0);
+		obj.setEstimatedGross(BigDecimal.ZERO);
+		obj.setIsStartOfWeekChanged(0);
+		obj.setTimecardDayList(new ArrayList<CrewTimecardDayDto>());
 		
-		for(TimecardHeaderDto timecardHeaderDto : timecards) {
-			//replicate CrewTimecardcontroller actions and call saveorUpdate 
+		for(int i=0;i<7;i++) {
+			dayDto = new CrewTimecardDayDto();
+			dayDto.setGridDate("2021-08-02");
+			dayDto.setTimeIn(new BigDecimal(8.00));
+			dayDto.setTimeOut(new BigDecimal(20.30));
+			dayDto.setIsHourcardDay(0);
+			dayDto.setIsNdb(0);
+			dayDto.setIsHalfDay(0);
+			dayDto.setMeal1TimeOut(new BigDecimal(13.00));
+			dayDto.setMeal1TimeIn(new BigDecimal(13.30));
+			dayDto.setIsApplyGracePeriod1(0);
+			dayDto.setIsApplyGracePeriod2(0);
+			dayDto.setIsApplyWrapPeriod(0);
+			dayDto.setIsAutoApplyWrapGrace(0);
+			dayDto.setIsWalkingMeal1(0);
+			dayDto.setIsWalkingMeal2(0);
+			dayDto.setIsWork(0);
+			dayDto.setWorkStatus("WORK");
+			dayDto.setIsProduction(0);
+			dayDto.setIsIdle(0);
+			dayDto.setIsHoliday(0);
+			dayDto.setIsTravel(0);
+			dayDto.setIsWaiveMp1(0);
+			dayDto.setIsWaiveMp2(0);
+			dayDto.setIsWet(0);
+			dayDto.setIsSmoke(0);
+			dayDto.setIsDust(0);
+			dayDto.setIsSnow(0);
+			dayDto.setIsWig(0);
+			dayDto.setIsMakeup(0);
+			dayDto.setIsAdditionalSpot(0);
+			dayDto.setIsPhotoDouble(0);
+			dayDto.setIsIntegration(0);
+			dayDto.setIsForeignUse(0);
+			dayDto.setProdFee(BigDecimal.ZERO);
+			dayDto.setProdFeeCap(BigDecimal.ZERO);
+			dayDto.setDistantProdFee(BigDecimal.ZERO);
+			dayDto.setDistantProdFeeCap(BigDecimal.ZERO);
+			dayDto.setStuntAdjustment(0);
+			dayDto.setIsDayEndedInGold(0);
+			dayDto.setIsCalcProdFee(0);
+			dayDto.setIsWorkTotalIncludeTravel(0);
+			dayDto.setIsTruckLoadingBump(0);
+			dayDto.setIsVenueMealPaid(0);
+			dayDto.setOtRuleId(0);
+			dayDto.setMpRuleId(0);
+			dayDto.setCdRuleId(0);
+			dayDto.setRvRuleId(0);
+			dayDto.setNpRuleId(0);
+			dayDto.setIsCalcError(0);
+			dayDto.setMpAmount(BigDecimal.ZERO);
+			dayDto.setMeal1Units(0);
+			dayDto.setMeal2Units(0);
+			dayDto.setNpAmount(BigDecimal.ZERO);
+			dayDto.setNp1xAmount(BigDecimal.ZERO);
+			dayDto.setLongDayAmount(BigDecimal.ZERO);
+			dayDto.setRvCalculatedGross(BigDecimal.ZERO);
+			dayDto.setRvCalculatedHours(BigDecimal.ZERO);
+			dayDto.setIsContractUnionHoliday(0);
+			dayDto.setMinimumCallHours(BigDecimal.ZERO);
+			dayDto.setIsPayProdFee(0);
+			dayDto.setLastUsedMultiplier(BigDecimal.ZERO);
+			dayDto.setLastUsedRate(BigDecimal.ZERO);
+			dayDto.setElapsedHours(BigDecimal.ZERO);
+			dayDto.setDeficitHours(BigDecimal.ZERO);
+			dayDto.setActaulHours(BigDecimal.ZERO);
+			dayDto.setTotalGross(BigDecimal.ZERO);
+			dayDto.setIsCodRuleChangeDay(0);
+			dayDto.setIsCodRuleChangeStartDay(0);
+			dayDto.setPriorityDay(0);
+			dayDto.setIsDisallowInOutTimes(0);
+			dayDto.setDeleted(0);
+			dayDto.setUpdateCount(0);
+			dayDto.setUpdatedBy(10347);
+			
+			obj.getTimecardDayList().add(dayDto);
 		}
-		
+	
+		return obj;
 	}
 	
 	public void setCrewTimecardDao(CrewTimecardDao crewTimecardDao) {
