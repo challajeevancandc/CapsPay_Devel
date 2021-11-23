@@ -1,0 +1,721 @@
+CREATE PROCEDURE CapsPay.usp_get_payroll_input_timecard_details
+(@P_Payroll_Input_Id BIGINT,
+ @P_Batch_Id BIGINT)
+AS
+BEGIN
+SET NOCOUNT ON;
+SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+
+declare @json varchar(max)=(Select payroll_input From CapsPay.Payroll_Input where payroll_input_id=@P_Payroll_Input_Id);
+
+if Object_id('tempdb..#timecard_details') is not null
+drop table #timecard_details;
+
+Create table #timecard_details
+(timecardTypeId tinyint
+,timecardType varchar(30)
+,startOfWeek date
+,ssn varchar(20)
+,eorEmployeeId int
+,employeeId int
+,firstName varchar(200)
+,lastName varchar(200)
+,batchId bigint
+,batchStatus varchar(50)
+,batchType varchar(50)
+,clientId int
+,clientType varchar(300)
+,projectId int
+,projectLocationID int
+,locationId int
+,workState varchar(30)
+,geocode varchar(200)
+,locationCode varchar(10)
+,unionlocalId int
+,unionId varchar(100)
+,contractType varchar(300)
+,occupationCode varchar(300)
+,updateUser int
+,isClientUser bit not null default ((0))
+,hireLocationId int null
+,negotiationRate decimal(32,6)
+,rateUnit varchar(1)
+,guaranteeHours decimal(18,6)
+,guaranteeDays int
+,hourlyPayRate decimal(1,1)
+,scaleOtRate decimal(1,1)
+,hourlyOTRate decimal(1,1)
+,IsForcePremOtBasedOn10 bit not null default ((0))
+,isPayPremiumOt bit not null default ((0))
+,isAllowPartialWorkWeek bit not null default ((0))
+,isAllowPayBelowScale bit not null default ((0))
+,dayOverride int null
+,isOnProducerWeek bit not null default ((0))
+,prodFeeCap decimal(1,1) not null default((0))
+,distantProdFeeCap decimal(1,1) not null default((0))
+,isCfwtExempt bit not null default ((0))
+,isSickTimeAccrual bit not null default ((0))
+,isDeductionCalculated bit not null default ((0))
+,isForceNoFringeCalc bit not null default ((0))
+,estimatedGross decimal(32,2) not null default((0))
+,isStartOfWeekChanged bit not null default ((0))
+
+,contractId int
+,gridDate date
+,gridIndex tinyint
+,daylocationCode varchar(10) null
+,timeIn decimal(4,2) null
+,timeOut decimal(4,2) null
+,gauranteeHours decimal(10,2)
+,AICPCode varchar(20)
+,GlCCode varchar(20)
+,isHourcardDay bit not null default ((0))
+,isNdb bit not null default ((0))
+,isHalfDay bit not null default ((0))
+,NDBOut decimal(4,2) null
+,NDBIn decimal(4,2) null
+,meal1Out decimal(4,2) null
+,meal1In decimal(4,2) null
+,meal2Out decimal(4,2) null
+,meal2In decimal(4,2) null
+,isApplyGracePeriod1 bit not null default ((0))
+,isApplyGracePeriod2 bit not null default ((0))
+,isApplyWrapPeriod bit not null default ((0))
+,isAutoApplyWrapGrace bit not null default ((0))
+,isWalkingMeal1 bit not null default ((0))
+,isWalkingMeal2 bit not null default ((0))
+,isWork bit not null default ((0))
+,isProduction bit not null default ((0))
+,isIdle bit not null default ((0))
+,isHoliday bit not null default ((0))
+,isTravel bit not null default ((0))
+,isWaiveMp1 bit not null default ((0))
+,isWaiveMp2 bit not null default ((0))
+,isWet bit not null default ((0))
+,isSmoke bit not null default ((0))
+,isDust bit not null default ((0))
+,isSnow bit not null default ((0))
+,isWig bit not null default ((0))
+,isMakeup bit not null default ((0))
+,isAdditionalSpot bit not null default ((0))
+,isPhotoDouble bit not null default ((0))
+,isIntegration bit not null default ((0))
+,isForeignUse bit not null default ((0))
+,bump tinyint not null default((0))
+,prodFee tinyint not null default ((0))
+,dayprodFeeCap tinyint not null default ((0))
+,distantProdFee tinyint not null default ((0))
+,daydistantProdFeeCap tinyint not null default ((0))
+,stuntAdjustment  tinyint not null default ((0))
+,isDayEndedInGold bit not null default ((0))
+,isCalcProdFee bit not null default ((0))
+,isWorkTotalIncludeTravel bit not null default ((0))
+,isTruckLoadingBump bit not null default ((0))
+,isVenueMealPaid bit not null default ((0))
+,otRuleId int not null default((0))
+,mpRuleId int not null default((0))
+,cdRuleId int not null default((0))
+,codRuleId int not null default((0))
+,rvRuleId int not null default((0))
+,npRuleId int not null default((0))
+,isCalcError bit not null default ((0))
+,mpAmount decimal(1,1) not null default((0))
+,meal1Units decimal(1,1) not null default((0))
+,meal2Units decimal(1,1) not null default((0))
+,npAmount decimal(1,1) not null default((0))
+,np1xAmount decimal(1,1) not null default((0))
+,longDayAmount decimal(1,1) not null default((0))
+,rvCalculatedGross decimal(1,1) not null default((0))
+,rvCalculatedHours decimal(1,1) not null default((0))
+,isContractUnionHoliday bit not null default ((0))
+,minimumCallHours decimal(1,1) not null default((0))
+,dayworkState varchar(50) null
+,isPayProdFee bit not null default ((0))
+,lastUsedMultiplier decimal(1,1) not null default((0))
+,lastUsedRate decimal(1,1) not null default((0))
+,elapsedHours decimal(1,1) not null default((0))
+,deficitHours decimal(1,1) not null default((0))
+,actaulHours decimal(1,1) not null default((0))
+,totalGross decimal(1,1) not null default((0))
+,isCodRuleChangeDay bit not null default ((0))
+,isCodRuleChangeStartDay bit not null default ((0))
+,priorityDay int null
+,isDisallowInOutTimes bit not null default ((0))
+,isdeleted bit not null default ((0))
+,updateCount smallint not null default((0))
+,updatedOn datetime not null default((getdate()))
+,updatedBy int
+,timecardTrackingId varchar(300) not null
+,zipCode varchar(50) null
+,tcDocumentPageNumbers varchar(100)
+,defaultMsgs varchar(8000) not null default((''))
+,isErrored bit not null default((0))
+)
+Insert Into #timecard_details
+(timecardTypeId
+,timecardType
+,startOfWeek
+,ssn
+,eorEmployeeId
+,employeeId
+,firstName
+,lastName
+,batchId
+,batchStatus
+,batchType
+,clientId
+,clientType
+,projectId
+,projectLocationID
+,locationId
+,workState
+,geocode
+,locationCode
+,unionlocalId
+,unionId
+,contractType
+,occupationCode
+,updateUser
+,isClientUser
+,hireLocationId
+,negotiationRate
+,rateUnit
+,guaranteeHours
+,guaranteeDays
+,hourlyPayRate
+,scaleOtRate
+,hourlyOTRate
+,IsForcePremOtBasedOn10
+,isPayPremiumOt
+,isAllowPartialWorkWeek
+,isAllowPayBelowScale
+,dayOverride
+,isOnProducerWeek
+,prodFeeCap
+,distantProdFeeCap
+,isCfwtExempt
+,isSickTimeAccrual
+,isDeductionCalculated
+,isForceNoFringeCalc
+,estimatedGross
+,isStartOfWeekChanged
+,contractId
+,gridDate
+,gridIndex
+,daylocationCode
+,timeIn
+,timeOut
+,gauranteeHours
+,AICPCode
+,GlCCode
+,isHourcardDay
+,isNdb
+,isHalfDay
+,NDBOut
+,NDBIn
+,meal1Out
+,meal1In
+,meal2Out
+,meal2In
+,isApplyGracePeriod1
+,isApplyGracePeriod2
+,isApplyWrapPeriod
+,isAutoApplyWrapGrace
+,isWalkingMeal1
+,isWalkingMeal2
+,isWork
+,isProduction
+,isIdle
+,isHoliday
+,isTravel
+,isWaiveMp1
+,isWaiveMp2
+,isWet
+,isSmoke
+,isDust
+,isSnow
+,isWig
+,isMakeup
+,isAdditionalSpot
+,isPhotoDouble
+,isIntegration
+,isForeignUse
+,bump
+,prodFee
+,dayprodFeeCap
+,distantProdFee
+,daydistantProdFeeCap
+,stuntAdjustment
+,isDayEndedInGold
+,isCalcProdFee
+,isWorkTotalIncludeTravel
+,isTruckLoadingBump
+,isVenueMealPaid
+,otRuleId
+,mpRuleId
+,cdRuleId
+,codRuleId
+,rvRuleId
+,npRuleId
+,isCalcError
+,mpAmount
+,meal1Units
+,meal2Units
+,npAmount
+,np1xAmount
+,longDayAmount
+,rvCalculatedGross
+,rvCalculatedHours
+,isContractUnionHoliday
+,minimumCallHours
+,dayworkState
+,isPayProdFee
+,lastUsedMultiplier
+,lastUsedRate
+,elapsedHours
+,deficitHours
+,actaulHours
+,totalGross
+,isCodRuleChangeDay
+,isCodRuleChangeStartDay
+,priorityDay
+,isDisallowInOutTimes
+,isdeleted
+,updateCount
+,updatedOn
+,updatedBy
+,timecardTrackingId
+,zipCode,
+tcDocumentPageNumbers
+)
+Select distinct
+3 as timecardTypeId,
+--timecardheaderId=-1,
+'CREW' as timecardType,
+dateadd(day,-7,weekEndingDate) as startOfWeek,
+replace(ssn,'-','') as ssn,
+null as eorEmployeeId,
+null as employeeId,
+null as firstName,
+null as lastName,
+@P_Batch_Id as batchId,
+null as batchStatus,
+null as batchType,
+productionCompany as clientId,
+null as clientType,
+project as projectId,
+null as projectLocationID,
+null as locationId,
+null as workState,
+null as geocode,
+null as locationCode,
+null as unionlocalId,
+null as unionId,
+null as contractType,
+occCode as occupationCode,
+10347 updateUser,
+0 as isClientUser,
+null as hireLocationId,
+dmRate as negotiationRate,
+'H' as rateUnit,
+dmGuaranteedHours as guaranteeHours,
+dmGuaranteedDays as guaranteeDays,
+0 as hourlyPayRate,
+0 as scaleOtRate,
+0 as hourlyOTRate,
+0 as IsForcePremOtBasedOn10,
+0 as isPayPremiumOt,
+0 as isAllowPartialWorkWeek,
+0 as isAllowPayBelowScale,
+0 as dayOverride,
+0 as isOnProducerWeek,
+0 as prodFeeCap,
+0 as distantProdFeeCap,
+0 as isCfwtExempt,
+0 as isSickTimeAccrual,
+0 as isDeductionCalculated,
+0 as isForceNoFringeCalc,
+0 as estimatedGross,
+0 as isStartOfWeekChanged,
+
+--null as timeCardDayId=0
+null as contractId,
+timecardDetailsEarnedDate as gridDate,
+null as gridIndex,
+null as daylocationCode,
+timecardDetailsCallTime as timeIn,
+timecardDetailsWrapTime as [timeOut],
+dmGuaranteedHours as gauranteeHours,
+null as AICPCode,
+null as GlCCode,
+0 as isHourcardDay,
+0 as isNdb,
+0 as isHalfDay,
+null as NDBOut,
+timecardDetailsNdbIn as NDBIn,
+timecardDetailsMeal1Out as meal1Out,
+timecardDetailsMeal1In as meal1In,
+timecardDetailsMeal2Out as meal2Out,
+timecardDetailsMeal2In as meal2In,
+0 as isApplyGracePeriod1,
+0 as isApplyGracePeriod2,
+0 as isApplyWrapPeriod,
+0 as isAutoApplyWrapGrace,
+0 as isWalkingMeal1,
+0 as isWalkingMeal2,
+0 as isWork,
+0 as isProduction,
+0 as isIdle,
+0 as isHoliday,
+0 as isTravel,
+0 as isWaiveMp1,
+0 as isWaiveMp2,
+0 as isWet,
+0 as isSmoke,
+0 as isDust,
+0 as isSnow,
+0 as isWig,
+0 as isMakeup,
+0 as isAdditionalSpot,
+0 as isPhotoDouble,
+0 as isIntegration,
+0 as isForeignUse,
+0 as bump,
+0 as prodFee,
+0 as prodFeeCap,
+0 as distantProdFee,
+0 as distantProdFeeCap,
+0 as stuntAdjustment,
+0 as isDayEndedInGold,
+0 as isCalcProdFee,
+0 as isWorkTotalIncludeTravel,
+0 as isTruckLoadingBump,
+0 as isVenueMealPaid,
+0 as otRuleId,
+0 as mpRuleId,
+0 as cdRuleId,
+0 as codRuleId,
+0 as rvRuleId,
+0 as npRuleId,
+0 as isCalcError,
+0 as mpAmount,
+0 as meal1Units,
+0 as meal2Units,
+0 as npAmount,
+0 as np1xAmount,
+0 as longDayAmount,
+0 as rvCalculatedGross,
+0 as rvCalculatedHours,
+0 as isContractUnionHoliday,
+0 as minimumCallHours,
+null as dayworkState,
+0 as isPayProdFee,
+0 as lastUsedMultiplier,
+0 as lastUsedRate,
+0 as elapsedHours,
+0 as deficitHours,
+0 as actaulHours,
+0 as totalGross,
+0 as isCodRuleChangeDay,
+0 as isCodRuleChangeStartDay,
+0 as priorityDay,
+0 as isDisallowInOutTimes,
+0 as isdeleted,
+0 as updateCount,
+getdate() as updatedOn,
+10347 as updatedBy,
+timecardTrackingId,
+timecardDetailsWorkState as zipCode,
+tcDocumentPageNumbers
+/*,timecardVendorTrackingId
+,tcDocumentPageNumbers
+,interventionRequired
+,interventionDescription
+,replace(ssn,'-','') as ssn
+,employeeName
+,null as firstName
+,null as lastName
+,taxId
+,loanOutCorporation
+, null as batchId
+,null as batchStatus
+,null as BatchType
+--,dateadd(day,-7,weekEndingDate) as startOfWeek
+,productionCompany
+,project
+, 3 as timecardTypeId
+, 'CREW' as timecardType
+,unionId
+,occCode
+,jobTitle
+,schedule
+,[contract]
+,dmGuaranteedGross
+,dmFrequency
+,dmRate
+,dmGuaranteedHours
+,dmGuaranteedDays
+,comment
+,expectedTotal
+--,seq
+,timecardDetailsEarnedDate
+,timecardDetailsWeekday
+,timecardDetailsOccupation
+,timecardDetailsLocationType
+,timecardDetailsOnProduction
+,timecardDetailsDayType
+,timecardDetailsCallTime
+,timecardDetailsMeal1Out
+,timecardDetailsMeal1In
+,timecardDetailsLastManIn
+,timecardDetailsMeal2Out
+,timecardDetailsMeal2In
+,timecardDetailsMeal3Out
+,timecardDetailsMeal3In
+,timecardDetailsWrapTime
+,timecardDetailsNdbIn
+,timecardDetailsGrace1
+,timecardDetailsWrapProvision
+,timecardDetailsRate
+,timecardDetailsAccountCode
+,timecardDetailsSubAccountCode
+,timecardDetailsEpisode
+,timecardDetailsLocation
+,timecardDetailsSeries
+,timecardDetailsInsurance
+,timecardDetailsSet
+,timecardDetailsWorkState
+,timecardDetailsWorkCity
+,timecardDetailsFreeField1
+,timecardDetailsFreeField2
+,timecardDetailsFreeField3
+,timecardDetailsFreeField4
+, allowEarnedDate
+, allowDocumentTrackingId
+, allowRate
+, allowUnits
+, allowPayCode
+, allowOccupaton
+, allowLocationType
+, allowDayType
+, allowTk1accountCode
+, allowTk2subAccountCode
+, allowTk3episode
+, allowTk4location
+, allowTk5series
+, allowTk6insurance
+, allowTk7Set
+, allowWorkState
+, allowWorkCity
+, allowFreeField1
+, allowFreeField2
+, allowFreeField3
+, allowFreeField4
+*/
+From
+   openjson(@json, '$.Timecards') 
+   WITH ( timecardTrackingId varchar(100) '$.TimecardTrackingId'
+        , timecardVendorTrackingId int '$.TimecardVendorTrackingId'
+		, tcDocumentPageNumbers nvarchar(10) '$.TcDocumentPageNumbers'
+		, interventionRequired varchar(10) '$.InterventionRequired'
+		, interventionDescription varchar(500) '$.InterventionDescription'
+		, employee nvarchar(max) '$.Employee' as json
+		, weekEndingDate date '$.WeekEndingDate'
+		, productionCompany int '$.ProductionCompany'
+		, project int '$.Project'
+		, unionId varchar(100) '$.Union'
+		, occupation nvarchar(max) '$.Occupation' as json
+		, schedule varchar(200) '$.Schedule'
+		, contract varchar(200) '$.Contract'
+		, dealmemo nvarchar(max) '$.DealMemo' as json
+		, comment varchar(1000) '$.Comment'
+		, expectedTotal decimal(32, 6) '$.ExpectedTotal'		
+		--, seq smallint '$.Sequence'
+		, timecardDetails nvarchar(max) '$.TimecardDetails' as json
+		, allowances nvarchar(max) '$.Allowances' as json ) 
+   
+   cross apply openjson(employee) 
+   WITH ( ssn varchar(20) '$.Code'
+        , employeeName varchar(200) '$.Name' 
+		, taxId varchar(50) '$.TaxId'
+		, loanOutCorporation varchar(200) '$.LoanOut')
+   
+   cross apply openjson(occupation) 
+   WITH ( occCode varchar(200) '$.Code'
+        , jobtitle varchar(500) '$.Name' ) 
+   
+   cross apply openjson(dealmemo) 
+   WITH ( dmGuaranteedGross decimal(32, 6) '$.GuaranteedGross'
+        , dmFrequency varchar(20) '$.Frequency'
+		, dmRate decimal(18, 6) '$.Rate'
+		, dmGuaranteedHours decimal(18, 6) '$.GuaranteedHours'
+		, dmGuaranteedDays int '$.GuaranteedDays') 
+   cross apply openjson(timecardDetails) 
+   WITH ( timecardDetailsEarnedDate date '$.EarnedDate'
+        , timecardDetailsWeekday varchar(3) '$.Weekday'
+		, timecardDetailsOccupation varchar(200) '$.Occupation'
+		, timecardDetailsLocationType varchar(3) '$.LocationType'
+		, timecardDetailsOnProduction varchar(10) '$.OnProduction'
+		, timecardDetailsDayType varchar(50) '$.DayType'
+		, timecardDetailsCallTime decimal(18,2) '$.CallTime'
+		, timecardDetailsMeal1Out decimal(18,2) '$.Meal1Out'
+		, timecardDetailsMeal1In decimal(18,2) '$.Meal1In'
+		, timecardDetailsLastManIn decimal(18,2) '$.LastManIn'
+		, timecardDetailsMeal2Out decimal(18,2) '$.Meal2Out'
+		, timecardDetailsMeal2In decimal(18,2) '$.Meal2In'
+		, timecardDetailsMeal3Out decimal(18,2) '$.Meal3Out'
+		, timecardDetailsMeal3In decimal(18,2) '$.Meal3In'
+		, timecardDetailsWrapTime decimal(18,2) '$.WrapTime'
+		, timecardDetailsNdbIn decimal(18,2) '$.NdbIn'
+		, timecardDetailsGrace1 varchar(10) '$.grace1'
+		, timecardDetailsWrapProvision varchar(10) '$.WrapProvision'
+		, timecardDetailsRate decimal(18,6) '$.Rate'
+		, timecardDetailsAccountCode varchar(50) '$.accountCode'
+		, timecardDetailsSubAccountCode varchar(50) '$.SubAccountCode'
+		, timecardDetailsEpisode varchar(50) '$.episode'
+		, timecardDetailsLocation varchar(50) '$.Location'
+		, timecardDetailsSeries varchar(50) '$.Series'
+		, timecardDetailsInsurance varchar(50) '$.Insurance'
+		, timecardDetailsSet Varchar(50) '$.Set'
+		, timecardDetailsWorkState varchar(10) '$.WorkState'
+		, timecardDetailsWorkCity varchar(100) '$.WorkCity'
+		, timecardDetailsFreeField1 varchar(100) '$.FreeField1'
+		, timecardDetailsFreeField2 varchar(100) '$.FreeField2'
+		, timecardDetailsFreeField3 varchar(100) '$.FreeField3'
+		, timecardDetailsFreeField4 varchar(100) '$.FreeField4') 
+   cross apply openjson(Allowances) 
+   WITH ( allowEarnedDate date '$.EarnedDate'
+        , allowDocumentTrackingId int '$.DocumentTrackingId'
+		, allowRate decimal(18,2) '$.Rate'
+		, allowUnits decimal(18,2) '$.Units'
+		, allowPayCode varchar(20) '$.PayCode'
+		, allowOccupaton varchar(50) '$.Occupation'
+		, allowLocationType varchar(20) '$.LocationType'
+		, allowDayType varchar(20) '$.DayType'
+		, allowTk1accountCode varchar(20) '$.AccountCode'
+		, allowTk2subAccountCode varchar(20) '$.SubAccountCode'
+		, allowTk3episode varchar(20) '$.Episode'
+		, allowTk4location varchar(20) '$.Location'
+		, allowTk5series varchar(20) '$.Series'
+		, allowTk6insurance varchar(20) '$.Insurance'
+		, allowTk7Set varchar(20) '$.Set'
+		, allowWorkState varchar(10) '$.WorkState'
+		, allowWorkCity varchar(20) '$.WorkCity'
+		, allowFreeField1 varchar(50) '$.FreeField1'
+		, allowFreeField2 varchar(50) '$.FreeField2'
+		, allowFreeField3 varchar(50) '$.FreeField3'
+		, allowFreeField4 varchar(50) '$.FreeField4')
+
+--Where employeeName = 'Brent Batson'
+--Where employeeName like '%brian%'
+Order By startOfWeek
+
+Update tc set tc.unionLocalId=un.union_local_id
+From #timecard_details tc
+join CapsPay.Ax_Union_Local un on tc.unionId=un.union_id
+
+update tc set tc.contractType=conttype.Contract_Type
+From CapsPay.cl_project proj
+join #timecard_details tc on proj.project_id = tc.projectid
+join capspay.hg_contract_type conttype on conttype.contract_type_id = proj.contract_type_id
+
+update tc set tc.clientType=cltype.client_type
+From CapsPay.Cl_Client cl
+join #timecard_details tc on cl.client_id = tc.clientid
+join capspay.cl_client_type cltype on cltype.client_type_id = cl.client_type_id
+
+Update tc set tc.batchstatus=pb.batch_status,tc.batchtype=pb.batch_type
+From #timecard_details tc
+join capspay.pa_batch pb on tc.batchid=pb.batch_id
+
+update tc set tc.projectlocationid=projloc.project_location_id,tc.locationid=projloc.location_id,tc.workstate=loc.Loc_Code,tc.geocode=projloc.geocode,tc.locationcode=loc.loc_code
+From #timecard_details tc
+join CapsPay.Cl_Project_Location projloc on tc.projectId=projloc.project_id and projloc.is_deleted=0
+join CapsPay.Su_Location loc on loc.location_id=projloc.location_id and loc.is_deleted=0
+Where projloc.zip=tc.zipcode
+
+update tc set tc.employeeid=clemp.employee_id,tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name
+From #timecard_details tc
+join CapsPay.Em_Employee clemp on tc.clientid=clemp.client_id
+and tc.ssn=clemp.ssn and clemp.is_deleted=0
+join capspay.em_project_employee projemp on clemp.employee_id=projemp.Employee_Id and projemp.project_id=tc.projectId and projemp.is_deleted=0
+
+update tc set tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.employeeId=clemp.Employee_Id
+From #timecard_details tc
+join CapsPay.Em_Employee clemp on tc.ssn=clemp.ssn and clemp.is_deleted=0
+where tc.clientId=clemp.Client_Id
+and tc.employeeId is null
+
+update tc set tc.firstname=empm.first_name,tc.lastName=empm.Last_Name
+From #timecard_details tc
+join CapsPay.Eo_Eor_Employee_Master empm on tc.ssn=empm.ssn and empm.is_deleted=0
+
+update tc set tc.batchStatus=pb.Batch_Status,tc.batchType=pb.Batch_Type
+From #timecard_details tc
+join CapsPay.Pa_Batch pb on tc.batchId=pb.Batch_Id
+
+;with minProjectLocation
+AS(
+Select tc.timecardTrackingId,min(projloc.project_location_id) as project_location_id
+From #timecard_details tc
+join CapsPay.Cl_Project_Location projloc on tc.projectId=projloc.project_id and projloc.is_deleted=0
+group by tc.timecardTrackingId),
+defaultLocationDetails
+AS
+(Select mprojloc.timecardTrackingId,mprojloc.project_location_id,projloc.Location_Id,loc.Loc_State,loc.Loc_Code,projloc.Geocode
+ From minProjectLocation mprojloc
+ join CapsPay.Cl_Project_Location projloc on mprojloc.project_location_id=projloc.Project_Location_Id and projloc.Is_Deleted=0
+ join CapsPay.Su_Location loc on projloc.Location_Id=loc.Location_Id and loc.Is_Deleted=0)
+
+ update tc set isErrored=1,tc.projectLocationID=defloc.project_location_id,
+ tc.locationId=defloc.Location_Id,tc.workState=defloc.Loc_State,tc.geocode=defloc.Geocode,tc.locationCode=defloc.Loc_Code,
+ tc.defaultMsgs = 'Location details defaulted, please fix and re-compute the timecard'
+ From #timecard_details tc
+ join defaultLocationDetails defloc on tc.timecardTrackingId=defloc.timecardTrackingId
+ where tc.projectLocationID is null
+
+;with clientProjectContractsList
+AS(
+Select cl.client_id,proj.Project_Id,projcont.Contract_Id
+From #timecard_details tc
+join CapsPay.Cl_Client cl on tc.clientId=cl.client_id
+join capspay.cl_project proj on cl.client_id = proj.client_id and proj.is_deleted=0  and tc.projectid=proj.project_id
+join capspay.Cl_Project_Contract projcont on projcont.Project_Id=proj.Project_Id
+union
+Select cl.client_id,proj.Project_Id,clcont.Contract_Id
+From #timecard_details tc
+join CapsPay.Cl_Client cl on tc.clientId=cl.client_id
+join capspay.cl_project proj on cl.client_id = proj.client_id and proj.is_deleted=0 and tc.projectid=proj.project_id
+join CapsPay.Cl_Client_Contract clcont on cl.client_id = clcont.client_id and clcont.is_deleted=0),
+
+minUnionLocalId
+AS
+(Select cont.project_id,min(un.union_local_id) as union_local_id
+ From clientProjectContractsList cont
+ join capspay.hg_union_contract uncont on cont.contract_id=uncont.contract_id and uncont.is_deleted=0
+ join capspay.ax_union_local un on un.union_local_id = uncont.union_local_id and un.is_deleted=0
+ group by cont.project_id),
+defaultUnions
+AS
+(Select minun.project_id,minun.union_local_id,un.Union_Id
+ From minUnionLocalId minun
+ join CapsPay.Ax_Union_Local un on minun.union_local_id = un.Union_Local_Id and un.is_deleted=0)
+
+update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
+tc.unionlocalId=defunion.union_local_id,tc.unionId=defunion.union_id
+From #timecard_details tc
+join defaultunions defunion on tc.projectid=defunion.project_id
+where tc.unionid is null
+
+;with distinctOccupationCodes
+AS
+(Select distinct occ_code,description as occDescription
+From CapsPay.hg_schedule_occupation schedocc)
+
+update tc set tc.isErrored=iif(defschedocc.Occ_Code is null,1,isErrored),tc.defaultMsgs=concat(defaultMsgs,'|','Occupation details not matching, please fix and re-compute the timecard')
+From #timecard_details tc
+left join distinctOccupationCodes defschedocc on tc.occupationcode=defschedocc.occ_code
+
+Select * From #timecard_details
+Order By ssn,startOfWeek
+END

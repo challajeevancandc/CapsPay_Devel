@@ -67,7 +67,9 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Header]
 [Timecard_Header_Overriden_From_Id] [bigint] NULL,
 [Is_Sick_Time_Processed] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Si__3A716898] DEFAULT ((0)),
 [Created_On] [datetime] NULL,
-[Is_Auto] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Au__24A2230A] DEFAULT ((0))
+[Is_Auto] [bit] NOT NULL CONSTRAINT [DF__Tc_Timeca__Is_Au__24A2230A] DEFAULT ((0)),
+[Tc_Automation_Tracking_Id] Varchar(100) NULL,
+[Tc_Doc_Page_Num] Varchar(20) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Header] ADD CONSTRAINT [PK_Tc_Timecard_Header] PRIMARY KEY CLUSTERED  ([Timecard_Header_Id]) ON [PRIMARY]
