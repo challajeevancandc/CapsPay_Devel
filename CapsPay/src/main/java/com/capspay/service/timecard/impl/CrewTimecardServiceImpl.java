@@ -2103,16 +2103,55 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public void AutomateSaveOrUpdateTimecard(Long pyrollInputId, Long batchId) throws Exception{
-		int dayCount=0;
-		List<AutomateIngestionTimecardDto> automateTimecards = null;//db call
-		//List<List<?>> testTimecards = crewTimecardDao.getAutomateTimecards();
-		//List<ClientDto> clientLst = (List<ClientDto>) testTimecards.get(0);
-		//List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
-		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
+	public void AutomateSaveOrUpdateTimecard(Long payrollInputId, Long batchId) throws Exception{
+		/*
+		 * List<List<?>> testTimecards = crewTimecardDao.getAutomateTimecards();
+		 * List<ClientDto> clientLst = (List<ClientDto>) testTimecards.get(0);
+		 * List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
+		 */
 		
+		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId);
+		List<AutomateIngestionTimecardDto> erroredTimecards;
+		List<AutomateIngestionTimecardDto> timecardsToCompute;
+		Set<String> trackingIds = null;
+		List<AutomateIngestionTimecardDto> timecardList = null;
+		List<CrewTimecardHeaderDto> crewTimecardsList = null;
+		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
+		CrewTimecardDayDto crewTimecardDayDto;
+		String tcTrackingId = "00e3a496-d29b-4ec5-b94c-08d99d0b45e6";//automateTimecards.get(0).getTimeCardTrackingId();
+		BeanUtils.copyProperties(crewTimecardHeaderDto, automateTimecards.get(0));
+		crewTimecardHeaderDto.setOccupationCode("CINE");
+		//crewTimecardHeaderDto = getCrewTimecardDefaultsSettingBySsn(1, crewTimecardHeaderDto.getClientId(), crewTimecardHeaderDto.getProjectId(), 
+				//1191194, crewTimecardHeaderDto.getSsn(), eorEmployeeId, null, crewTimecardHeaderDto.getTimecardType());
+		erroredTimecards = automateTimecards.stream().filter(e->e.getIsErrored()==1).collect(Collectors.toList());
+		timecardsToCompute = automateTimecards.stream().filter(e->e.getIsErrored()==0).collect(Collectors.toList());
+		//saveOrUpdateErroredCrewTimecardList(erroredTimecards);
+
+		List<CrewTimecardDayDto> dayList = new ArrayList<CrewTimecardDayDto>();
+		for(AutomateIngestionTimecardDto tc : automateTimecards) {
+			trackingIds.add(tc.getTimeCardTrackingId());
+			if(tcTrackingId.equals(tc.getTimeCardTrackingId())) {
+				crewTimecardDayDto = new CrewTimecardDayDto();
+				BeanUtils.copyProperties(crewTimecardDayDto, tc);
+				dayList.add(crewTimecardDayDto);
+				crewTimecardHeaderDto.setNotes(tc.getTcDocumentPageNumbers());
+			}
+		}
+		
+		for(String trackingId : trackingIds) {
+			timecardList = timecardsToCompute.stream().filter(e->trackingId.equals(e.getTimeCardTrackingId()))
+							.collect(Collectors.toList());
+			crewTimecardHeaderDto = new CrewTimecardHeaderDto();
+			BeanUtils.copyProperties(crewTimecardHeaderDto, timecardList.get(0));
+			//create timecard day list
+			for(AutomateIngestionTimecardDto tc : timecardList) {
+				//fill in data as per day index
+			}
+			
+		}
+		//crewTimecardHeaderDto.setTimecardDayList(dayList);
 		crewTimecardHeaderDto = getVoObj(crewTimecardHeaderDto);
-		crewTimecardHeaderDto.setBatchId(1191164L);
+		crewTimecardHeaderDto.setBatchId(1191194L);
 		crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 		if(crewTimecardHeaderDto.getMessageList().size()>0) {
 			for(MessageDto msg : crewTimecardHeaderDto.getMessageList()) {
@@ -2125,19 +2164,27 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		CrewTimecardDayDto dayDto;
 		obj.setTimecardTypeId(3);
 		obj.setTimecardType("CREW");
-		obj.setStartOfWeek("2021-07-31");
-		obj.setSsn("141641093");
+		obj.setStartOfWeek("2021-08-01");
+		obj.setSsn("203281968");
+		obj.setEmployeeId(1909889);
+		//obj.setEorEmployeeId(1826824);
+		obj.setFirstName("TEST");
+		obj.setLastName("LORETTA");
 		obj.setBatchStatus("Open");
 		obj.setBatchType("Crew");
 		obj.setClientId(8289);
 		obj.setProjectId(81606);
 		obj.setClientType("COMMERCIAL");
+		obj.setProjectLocationId(713293);
+		obj.setLocationId(235);
 		obj.setUnionId("NON");
 		obj.setUnionLocalId(750);
 		obj.setOccupationCode("AC1");
 		obj.setContractType("NON-UNION COMMERCIAL");
-		obj.setLocationId(303);
-		obj.setUpdateUser(10347);
+		obj.setWorkState("CA");
+		obj.setGeocode("06-037-1652677");
+		obj.setLocationCode("ABW - ABW");
+		obj.setUpdateUser(36254);
 		obj.setIsClientUser(0);
 		obj.setNegotiationRate(new BigDecimal(40.909100));
 		obj.setRateUnit("H");
@@ -2162,7 +2209,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		
 		for(int i=0;i<7;i++) {
 			dayDto = new CrewTimecardDayDto();
-			dayDto.setGridDate("2021-08-02");
+			dayDto.setGridDate("2021-08-0"+(2+i));
 			dayDto.setTimeIn(new BigDecimal(8.00));
 			dayDto.setTimeOut(new BigDecimal(20.30));
 			dayDto.setIsHourcardDay(0);

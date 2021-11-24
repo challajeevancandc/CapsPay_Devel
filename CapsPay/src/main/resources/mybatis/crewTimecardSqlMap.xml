@@ -466,7 +466,7 @@
 	</select>
     -->
     
-    <select id="getAutomateTimecards" parameterType = "java.util.Map">
-		EXEC CapsPay.usp_get_payroll_input_timecard_details;
+    <select id="getAutomateTimecards" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.AutomateIngestionTimecardDto">
+		EXEC CapsPay.usp_get_payroll_input_timecard_details #{PayrollInputId}, #{batchId}
 	</select>
 </mapper>
