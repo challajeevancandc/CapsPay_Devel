@@ -18,6 +18,7 @@ import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
+import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
@@ -162,8 +163,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 	
 	@Override
-	public List<List<?>> getAutomateTimecards() {
-		return sessionTemplate.selectList("crewTimecardSqlMap.getAutomateTimecards"); 
+	public List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId) {
+		logger.info("TimecardDaoImpl -> getAutomateTimecards");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("PayrollInputId", PayrollInputId);
+		params.put("batchId", batchId);
+		return sessionTemplate.selectList("crewTimecardSqlMap.getAutomateTimecards", params); 
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
