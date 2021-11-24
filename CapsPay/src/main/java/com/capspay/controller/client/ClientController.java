@@ -86,9 +86,7 @@ public class ClientController extends ErrorHandlingController {
 		}
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
 		try {
-			if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
-				clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
-			}
+			clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
 		}catch (Exception e) {
 			String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
 								"Error while creating folders on Studio+ for client "+clientDto.getClientId();

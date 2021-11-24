@@ -373,30 +373,35 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		String projectIds = "";
 		int counter = 0;
 		
-		if(projectList.size()>0) {
-			for(ProjectDto project : projectList) {
-				counter=+1;
-				fileDataVO.setProjectId(project.getProjectId());
-				fileDataVO.setProjectName(project.getProjectName());
-				
-				logger.info("Create folder structure on Studio+");
-				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
-				if(createOrgResponse.getErrors() == null) {
-					if(counter==1) {
-						projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 1);
-					}
-					projectIds = projectIds+project.getProjectId()+",";
-				}else {
-					for(Error er : createOrgResponse.getErrors()) {
-						logger.error(er.getMessage());
-						if(er.getMessage().equalsIgnoreCase("Cannot find organization for given PAY00|"+clientDto.getClientId()+" id") && counter==1) {
-							throw new Exception("Client not onboarded on Studio+");
+		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
+			if(projectList.size()>0) {
+				for(ProjectDto project : projectList) {
+					counter=+1;
+					fileDataVO.setProjectId(project.getProjectId());
+					fileDataVO.setProjectName(project.getProjectName());
+					
+					logger.info("Create folder structure on Studio+");
+					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
+					if(createOrgResponse.getErrors() == null) {
+						if(counter==1) {
+							projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 1);
 						}
-					}
-					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+project.getProjectId();
-					logger.error(errorMsg);	
+						projectIds = projectIds+project.getProjectId()+",";
+					}else {
+						for(Error er : createOrgResponse.getErrors()) {
+							logger.error(er.getMessage());
+							if(er.getMessage().equalsIgnoreCase("Cannot find organization for given PAY00|"+clientDto.getClientId()+" id") && counter==1) {
+								throw new Exception("Client not onboarded on Studio+");
+							}
+						}
+						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+project.getProjectId();
+						logger.error(errorMsg);	
+					}	
 				}	
-			}	
+			}
+			
+		}else if (clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
+			projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 0);
 		}
 		
 		if(projectIds.length() >0) {
