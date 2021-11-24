@@ -521,23 +521,30 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		fileDataVO.setProjectId(projectDto.getProjectId());
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		String errorMsg = "";
-		ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
 		
-		if(projectInfo.getIsStudioPlusClientFolderCreated() != null && projectInfo.getIsStudioPlusClientFolderCreated() > 0) {
-			logger.info("Create Org structure on Studio+");
-			if(projectInfo.getIsStudioPlusFolderCreated() == null || projectInfo.getIsStudioPlusFolderCreated() == 0) {
-				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
-				if(createOrgResponse.getErrors() == null) {
-					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
-				}else {
-					errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
-					logger.error(errorMsg);
-					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-						logger.error(createOrgResponse.getErrors()[i].getMessage());
+		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {	
+			ProjectInfoVO projectInfo = projectDao.getProjectNameByIdFromXml(projectDto.getProjectId());
+			
+			if(projectInfo.getIsStudioPlusClientFolderCreated()!=null && projectInfo.getIsStudioPlusClientFolderCreated()>0) {
+				logger.info("Create Org structure for project on Studio+");
+				if(projectInfo.getIsStudioPlusFolderCreated() == null || projectInfo.getIsStudioPlusFolderCreated() == 0) {
+					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
+					if(createOrgResponse.getErrors() == null) {
+						projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 1);
+					}else {
+						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+projectDto.getProjectId();
+						logger.error(errorMsg);
+						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+							logger.error(createOrgResponse.getErrors()[i].getMessage());
+						}
+						throw new Exception(errorMsg);
 					}
-					throw new Exception(errorMsg);
-				}
-			}	
+				}	
+			}else {
+				throw new Exception("Client not onboarded on Studio+");
+			}
+		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
+			projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
 		}
 		return projectDto;
 	}
