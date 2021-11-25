@@ -29,6 +29,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		viewConfig : {
 			enableTextSelection:true,
 			getRowClass : function(record, rowIndex, rowParams, store) {
+				if (record.get('isErrored') === 1) {
+					return 'bw-grid-adjustment-cp';
+				}
 				if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
 					if (record.get('isChecksPrinted') === 1) {
 						return 'bw-grid-adjustment-cp';
@@ -116,10 +119,33 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Batch Total Estimated Gross',
 				hidden : true,
 				reference : 'batchTotalEstimatedGross'
+			}, {
+				xtype : 'fieldcontainer',
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				reference : 'automationReport',
+				labelStyle : 'visibility:hidden;',
+				items : [{
+					xtype : 'button',
+					text : 'Automation Ingestion Report',
+					reference : 'btnAutomation',
+					handler : 'onAutomationReport'
+				}]
+			},{
+				xtype : 'fieldcontainer',
+				layout : 'vbox',
+				fieldLabel : 'dummy',
+				reference : 'payrollBatch',
+				labelStyle : 'visibility:hidden;',
+				items : [{
+					xtype : 'button',
+					text : 'Payroll Batch',
+					href: 'https://www.google.com/',
+					reference : 'btnPayrollBatch',
+					handler : 'onPayrollBatchClick'
+				}]
 			}]
-		}
-
-		],
+		}],
 		enablePaging : {
 			storeName : '{timecardList}',
 			buttons : [{
