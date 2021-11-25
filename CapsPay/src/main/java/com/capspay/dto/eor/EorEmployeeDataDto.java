@@ -159,6 +159,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isEmployeeNewRegistration;
 	private Integer isW9VerificationSuccess;
 	private Integer isEmployeeExistInETC;
+	private String corpType;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1249,6 +1250,14 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsW9VerificationSuccess(Integer isW9VerificationSuccess) {
 		this.isW9VerificationSuccess = isW9VerificationSuccess;
+	}
+
+	public String getCorpType() {
+		return corpType;
+	}
+
+	public void setCorpType(String corpType) {
+		this.corpType = corpType;
 	}
 
 	public Integer getIsEmployeeExistInETC() {
