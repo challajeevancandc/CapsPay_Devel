@@ -6,7 +6,6 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 import static com.capspay.utils.HtgConstants.HTG;
 
-import java.lang.reflect.InvocationTargetException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.ParseException;
@@ -15,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -24,7 +24,6 @@ import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.time.DateUtils;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,8 +34,6 @@ import com.capspay.dao.batch.TimecardDao;
 import com.capspay.dao.eor.TimecardMessageDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dto.client.ClientDto;
-import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
@@ -52,7 +49,6 @@ import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardHeaderDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.setup.Contract;
 import com.capspay.service.batch.TimecardService;
@@ -2115,48 +2111,55 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		 * List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
 		 */
 		
-		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId);
+		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId);//1191194L
 		List<AutomateIngestionTimecardDto> erroredTimecards;
 		List<AutomateIngestionTimecardDto> timecardsToCompute;
-		Set<String> trackingIds = null;
+		Set<String> trackingIds = new HashSet();
 		List<AutomateIngestionTimecardDto> timecardList = null;
 		List<CrewTimecardHeaderDto> crewTimecardsList = null;
 		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
 		CrewTimecardDayDto crewTimecardDayDto;
-		String tcTrackingId = "00e3a496-d29b-4ec5-b94c-08d99d0b45e6";//automateTimecards.get(0).getTimeCardTrackingId();
-		BeanUtils.copyProperties(crewTimecardHeaderDto, automateTimecards.get(0));
-		crewTimecardHeaderDto.setOccupationCode("CINE");
-		//crewTimecardHeaderDto = getCrewTimecardDefaultsSettingBySsn(1, crewTimecardHeaderDto.getClientId(), crewTimecardHeaderDto.getProjectId(), 
-				//1191194, crewTimecardHeaderDto.getSsn(), eorEmployeeId, null, crewTimecardHeaderDto.getTimecardType());
+		
+		String tcTrackingId = "0cc6e674-3ecd-47bc-b948-08d99d0b45e6";
 		erroredTimecards = automateTimecards.stream().filter(e->e.getIsErrored()==1).collect(Collectors.toList());
 		timecardsToCompute = automateTimecards.stream().filter(e->e.getIsErrored()==0).collect(Collectors.toList());
 		//saveOrUpdateErroredCrewTimecardList(erroredTimecards);
-
-		List<CrewTimecardDayDto> dayList = new ArrayList<CrewTimecardDayDto>();
+		
 		for(AutomateIngestionTimecardDto tc : automateTimecards) {
 			trackingIds.add(tc.getTimeCardTrackingId());
-			if(tcTrackingId.equals(tc.getTimeCardTrackingId())) {
-				crewTimecardDayDto = new CrewTimecardDayDto();
-				BeanUtils.copyProperties(crewTimecardDayDto, tc);
-				dayList.add(crewTimecardDayDto);
-				crewTimecardHeaderDto.setNotes(tc.getTcDocumentPageNumbers());
+		}
+		
+		//timecardList = timecardsToCompute.stream().filter(e->tcTrackingId.equals(e.getTimeCardTrackingId())).collect(Collectors.toList());
+		timecardList = automateTimecards.stream().filter(e->tcTrackingId.equals(e.getTimeCardTrackingId())).collect(Collectors.toList());
+		crewTimecardHeaderDto = getCrewTimecardDefaultsSettingBySsn(1, crewTimecardHeaderDto.getClientId(), crewTimecardHeaderDto.getProjectId(), 
+						batchId, crewTimecardHeaderDto.getSsn(), 1479605, null, crewTimecardHeaderDto.getTimecardType());
+
+		org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");//,"locationId"
+		crewTimecardHeaderDto.setNotes(timecardList.get(0).getTcDocumentPageNumbers());
+		crewTimecardHeaderDto.setUnionLocalId(750);
+		crewTimecardHeaderDto.setUnionId("NON");
+		
+		//fill timecard day list
+		for(AutomateIngestionTimecardDto tc : timecardList) {
+			for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
+				if(tc.getGridDate().equals(day.getGridDate())) {
+					org.springframework.beans.BeanUtils.copyProperties(tc, day);
+					if(StringUtils.isBlank(day.getWorkStatus())) {
+						day.setWorkStatus("WORK");
+						day.setDistantProdFeeCap(tc.getDayDistantProdFeeCap());
+						day.setLocationCode(tc.getDayLocationCode());
+						day.setProdFeeCap(tc.getDayProdFeeCap());
+						day.setWorkState(tc.getDayWorkState());
+					}
+				}
 			}
 		}
 		
-		for(String trackingId : trackingIds) {
-			timecardList = timecardsToCompute.stream().filter(e->trackingId.equals(e.getTimeCardTrackingId()))
-							.collect(Collectors.toList());
-			crewTimecardHeaderDto = new CrewTimecardHeaderDto();
-			BeanUtils.copyProperties(crewTimecardHeaderDto, timecardList.get(0));
-			//create timecard day list
-			for(AutomateIngestionTimecardDto tc : timecardList) {
-				//fill in data as per day index
-			}
-			
+		for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
+			System.out.println(day.getGridDate()+" - "+day.getWorkStatus());
 		}
-		//crewTimecardHeaderDto.setTimecardDayList(dayList);
-		crewTimecardHeaderDto = getVoObj(crewTimecardHeaderDto);
-		crewTimecardHeaderDto.setBatchId(1191194L);
+
+		//crewTimecardHeaderDto = getVoObj(crewTimecardHeaderDto);
 		crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 		if(crewTimecardHeaderDto.getMessageList().size()>0) {
 			for(MessageDto msg : crewTimecardHeaderDto.getMessageList()) {
@@ -2169,19 +2172,19 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		CrewTimecardDayDto dayDto;
 		obj.setTimecardTypeId(3);
 		obj.setTimecardType("CREW");
-		obj.setStartOfWeek("2021-08-01");
+		obj.setStartOfWeek("2021-08-15");
 		obj.setSsn("203281968");
 		obj.setEmployeeId(1909889);
 		//obj.setEorEmployeeId(1826824);
 		obj.setFirstName("TEST");
 		obj.setLastName("LORETTA");
-		obj.setBatchStatus("Open");
-		obj.setBatchType("Crew");
+		//obj.setBatchStatus("Open");
+		//obj.setBatchType("Crew");
 		obj.setClientId(8289);
 		obj.setProjectId(81606);
 		obj.setClientType("COMMERCIAL");
 		obj.setProjectLocationId(713293);
-		obj.setLocationId(235);
+		//obj.setLocationId(235);
 		obj.setUnionId("NON");
 		obj.setUnionLocalId(750);
 		obj.setOccupationCode("AC1");

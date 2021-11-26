@@ -31,7 +31,7 @@ Create table #timecard_details
 ,workState varchar(30)
 ,geocode varchar(200)
 ,locationCode varchar(10)
-,unionlocalId int
+,unionLocalId int
 ,unionId varchar(100)
 ,contractType varchar(300)
 ,occupationCode varchar(300)
@@ -63,7 +63,7 @@ Create table #timecard_details
 ,contractId int
 ,gridDate date
 ,gridIndex tinyint
-,daylocationCode varchar(10) null
+,dayLocationCode varchar(10) null
 ,timeIn decimal(4,2) null
 ,timeOut decimal(4,2) null
 ,gauranteeHours decimal(10,2)
@@ -72,12 +72,12 @@ Create table #timecard_details
 ,isHourcardDay bit not null default ((0))
 ,isNdb bit not null default ((0))
 ,isHalfDay bit not null default ((0))
-,NDBOut decimal(4,2) null
-,NDBIn decimal(4,2) null
-,meal1Out decimal(4,2) null
-,meal1In decimal(4,2) null
-,meal2Out decimal(4,2) null
-,meal2In decimal(4,2) null
+,NDBTimeOut decimal(4,2) null
+,NDBTimeIn decimal(4,2) null
+,meal1TimeOut decimal(4,2) null
+,meal1TimeIn decimal(4,2) null
+,meal2TimeOut decimal(4,2) null
+,meal2TimeIn decimal(4,2) null
 ,isApplyGracePeriod1 bit not null default ((0))
 ,isApplyGracePeriod2 bit not null default ((0))
 ,isApplyWrapPeriod bit not null default ((0))
@@ -103,9 +103,9 @@ Create table #timecard_details
 ,isForeignUse bit not null default ((0))
 ,bump tinyint not null default((0))
 ,prodFee tinyint not null default ((0))
-,dayprodFeeCap tinyint not null default ((0))
+,dayProdFeeCap tinyint not null default ((0))
 ,distantProdFee tinyint not null default ((0))
-,daydistantProdFeeCap tinyint not null default ((0))
+,dayDistantProdFeeCap tinyint not null default ((0))
 ,stuntAdjustment  tinyint not null default ((0))
 ,isDayEndedInGold bit not null default ((0))
 ,isCalcProdFee bit not null default ((0))
@@ -129,7 +129,7 @@ Create table #timecard_details
 ,rvCalculatedHours decimal(1,1) not null default((0))
 ,isContractUnionHoliday bit not null default ((0))
 ,minimumCallHours decimal(1,1) not null default((0))
-,dayworkState varchar(50) null
+,dayWorkState varchar(50) null
 ,isPayProdFee bit not null default ((0))
 ,lastUsedMultiplier decimal(1,1) not null default((0))
 ,lastUsedRate decimal(1,1) not null default((0))
@@ -171,7 +171,7 @@ Insert Into #timecard_details
 ,workState
 ,geocode
 ,locationCode
-,unionlocalId
+,unionLocalId
 ,unionId
 ,contractType
 ,occupationCode
@@ -202,7 +202,7 @@ Insert Into #timecard_details
 ,contractId
 ,gridDate
 ,gridIndex
-,daylocationCode
+,dayLocationCode
 ,timeIn
 ,timeOut
 ,gauranteeHours
@@ -211,12 +211,12 @@ Insert Into #timecard_details
 ,isHourcardDay
 ,isNdb
 ,isHalfDay
-,NDBOut
-,NDBIn
-,meal1Out
-,meal1In
-,meal2Out
-,meal2In
+,NDBTimeOut
+,NDBTimeIn
+,meal1TimeOut
+,meal1TimeIn
+,meal2TimeOut
+,meal2TimeIn
 ,isApplyGracePeriod1
 ,isApplyGracePeriod2
 ,isApplyWrapPeriod
@@ -242,9 +242,9 @@ Insert Into #timecard_details
 ,isForeignUse
 ,bump
 ,prodFee
-,dayprodFeeCap
+,dayProdFeeCap
 ,distantProdFee
-,daydistantProdFeeCap
+,dayDistantProdFeeCap
 ,stuntAdjustment
 ,isDayEndedInGold
 ,isCalcProdFee
@@ -268,7 +268,7 @@ Insert Into #timecard_details
 ,rvCalculatedHours
 ,isContractUnionHoliday
 ,minimumCallHours
-,dayworkState
+,dayWorkState
 ,isPayProdFee
 ,lastUsedMultiplier
 ,lastUsedRate
@@ -309,7 +309,7 @@ null as locationId,
 null as workState,
 null as geocode,
 null as locationCode,
-null as unionlocalId,
+null as unionLocalId,
 null as unionId,
 null as contractType,
 occCode as occupationCode,
@@ -342,7 +342,7 @@ dmGuaranteedDays as guaranteeDays,
 null as contractId,
 timecardDetailsEarnedDate as gridDate,
 null as gridIndex,
-null as daylocationCode,
+null as dayLocationCode,
 timecardDetailsCallTime as timeIn,
 timecardDetailsWrapTime as [timeOut],
 dmGuaranteedHours as gauranteeHours,
@@ -352,11 +352,11 @@ null as GlCCode,
 0 as isNdb,
 0 as isHalfDay,
 null as NDBOut,
-timecardDetailsNdbIn as NDBIn,
-timecardDetailsMeal1Out as meal1Out,
-timecardDetailsMeal1In as meal1In,
-timecardDetailsMeal2Out as meal2Out,
-timecardDetailsMeal2In as meal2In,
+timecardDetailsNdbIn as NDBTimeIn,
+timecardDetailsMeal1Out as meal1TimeOut,
+timecardDetailsMeal1In as meal1TimeIn,
+timecardDetailsMeal2Out as meal2TimeOut,
+timecardDetailsMeal2In as meal2TimeIn,
 0 as isApplyGracePeriod1,
 0 as isApplyGracePeriod2,
 0 as isApplyWrapPeriod,
@@ -408,7 +408,7 @@ timecardDetailsMeal2In as meal2In,
 0 as rvCalculatedHours,
 0 as isContractUnionHoliday,
 0 as minimumCallHours,
-null as dayworkState,
+null as dayWorkState,
 0 as isPayProdFee,
 0 as lastUsedMultiplier,
 0 as lastUsedRate,
