@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_get_payroll_input_timecard_details
+alter PROCEDURE CapsPay.usp_get_payroll_input_timecard_details
 (@P_Payroll_Input_Id BIGINT,
  @P_Batch_Id BIGINT)
 AS
@@ -66,7 +66,7 @@ Create table #timecard_details
 ,dayLocationCode varchar(10) null
 ,timeIn decimal(4,2) null
 ,timeOut decimal(4,2) null
-,gauranteeHours decimal(10,2)
+--,gauranteeHours decimal(10,2)
 ,AICPCode varchar(20)
 ,GlCCode varchar(20)
 ,isHourcardDay bit not null default ((0))
@@ -205,7 +205,7 @@ Insert Into #timecard_details
 ,dayLocationCode
 ,timeIn
 ,timeOut
-,gauranteeHours
+--,gauranteeHours
 ,AICPCode
 ,GlCCode
 ,isHourcardDay
@@ -345,7 +345,7 @@ null as gridIndex,
 null as dayLocationCode,
 timecardDetailsCallTime as timeIn,
 timecardDetailsWrapTime as [timeOut],
-dmGuaranteedHours as gauranteeHours,
+--dmGuaranteedHours as gauranteeHours,
 null as AICPCode,
 null as GlCCode,
 0 as isHourcardDay,
