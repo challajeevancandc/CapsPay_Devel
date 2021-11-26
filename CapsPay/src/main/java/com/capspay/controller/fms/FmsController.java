@@ -167,8 +167,10 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setCitizenStatus("C");
 				}
 				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
-					eorEmployeeDataDto.setCitizenStatus("A");
+					eorEmployeeDataDto.setCitizenStatus("N");
 				}
+				java.util.Date utilDate = new java.util.Date();
+				java.sql.Date sqlDate = new java.sql.Date(utilDate.getTime());
 				if(StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
 					eorEmployeeDataDto.setEorHireDate(new Date().toString());
 				}
@@ -310,7 +312,9 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 								}else {
 									List<EorEmployeeCorporationStateDto> corporationStateDetails = new ArrayList<EorEmployeeCorporationStateDto>();
-									List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
+									//List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = corporationDto.getEorEmployeeCorporationStateDtoList();
+									List<EorEmployeeCorporationStateDto> eorEmployeeCorporationStateDtoList = eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList();
+									
 									for (EorEmployeeCorporationStateDto corporationStateDto : eorEmployeeDataDto.getEorEmployeeCorporationDto().getEorEmployeeCorporationStateDtoList()) {
 										for (EorEmployeeCorporationStateDto existCorpStateDto : eorEmployeeCorporationStateDtoList) {
 											if(corporationStateDto.getState().equalsIgnoreCase(existCorpStateDto.getState())) {

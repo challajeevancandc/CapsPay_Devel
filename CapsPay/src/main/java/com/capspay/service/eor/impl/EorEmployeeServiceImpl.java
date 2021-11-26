@@ -2136,13 +2136,13 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 		if(StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
 			errorMsg += errorMsg.length()>0 ? " | 'birthDate' is a required field" : "'birthDate' is a required field" ;		  
 		}
-		try {
-			if(ft.parse(eorEmployeeDataDto.getBirthDate()).after(ft.parse(eorEmployeeDataDto.getEorHireDate()))) {
-				errorMsg += errorMsg.length()>0 ? " | Hire date should not be before Birth date" : "Hire date should not be before Birth date"; 
-			}
-		} catch (java.text.ParseException e) {
-			e.printStackTrace();
-		}
+//		try {
+//			if(ft.parse(eorEmployeeDataDto.getBirthDate()).after(eorEmployeeDataDto.getEorHireDate())) {
+//				errorMsg += errorMsg.length()>0 ? " | Hire date should not be before Birth date" : "Hire date should not be before Birth date"; 
+//			}
+//		} catch (java.text.ParseException e) {
+//			e.printStackTrace();
+//		}
 		
 		//Validation for corp
 		if(!StringUtils.isBlank(eorEmployeeDataDto.getEmployeeType()) && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getEorEmployeeCorporationDto()!=null) {
