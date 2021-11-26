@@ -419,6 +419,34 @@ public class AutomateIngestionTimecardDto {
 	private Integer sohRuleId;
 	private String sohRuleName;
 	
+	private String AICPCode;
+	private String GlCCode;
+	private Integer eorId;
+	
+	
+	public String getAICPCode() {
+		return AICPCode;
+	}
+
+	public void setAICPCode(String aICPCode) {
+		AICPCode = aICPCode;
+	}
+
+	public String getGlCCode() {
+		return GlCCode;
+	}
+
+	public void setGlCCode(String glCCode) {
+		GlCCode = glCCode;
+	}
+
+	public Integer getEorId() {
+		return eorId;
+	}
+
+	public void setEorId(Integer eorId) {
+		this.eorId = eorId;
+	}
 	
 	public int getIsMinWageError() {
 		return isMinWageError;

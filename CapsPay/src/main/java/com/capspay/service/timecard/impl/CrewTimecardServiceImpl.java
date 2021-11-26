@@ -2107,24 +2107,58 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		 */
 		
 		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId);//1191194L
-		List<AutomateIngestionTimecardDto> erroredTimecards;
-		List<AutomateIngestionTimecardDto> timecardsToCompute;
-		Set<String> trackingIds = new HashSet();
+		//List<CrewTimecardHeaderDto> erroredTimecards = new ArrayList<CrewTimecardHeaderDto>();
+		List<CrewTimecardHeaderDto> timecardsToCompute = new ArrayList<CrewTimecardHeaderDto>();
+		Set<String> trackingIds = new HashSet<String>();
 		List<AutomateIngestionTimecardDto> timecardList = null;
-		List<CrewTimecardHeaderDto> crewTimecardsList = null;
 		CrewTimecardHeaderDto crewTimecardHeaderDto = new CrewTimecardHeaderDto();
-		CrewTimecardDayDto crewTimecardDayDto;
 		
-		String tcTrackingId = "0cc6e674-3ecd-47bc-b948-08d99d0b45e6";
-		erroredTimecards = automateTimecards.stream().filter(e->e.getIsErrored()==1).collect(Collectors.toList());
-		timecardsToCompute = automateTimecards.stream().filter(e->e.getIsErrored()==0).collect(Collectors.toList());
-		//saveOrUpdateErroredCrewTimecardList(erroredTimecards);
 		
 		for(AutomateIngestionTimecardDto tc : automateTimecards) {
 			trackingIds.add(tc.getTimeCardTrackingId());
 		}
 		
-		//timecardList = timecardsToCompute.stream().filter(e->tcTrackingId.equals(e.getTimeCardTrackingId())).collect(Collectors.toList());
+		for(String trackingId : trackingIds) {
+			timecardList = automateTimecards.stream().filter(e->trackingId.equals(e.getTimeCardTrackingId()))
+							.collect(Collectors.toList());
+			crewTimecardHeaderDto = getCrewTimecardDefaultsSettingBySsn(timecardList.get(0).getEorId(), 
+					timecardList.get(0).getClientId(), timecardList.get(0).getProjectId(), batchId, timecardList.get(0).getSsn(), 
+					timecardList.get(0).getEorEmployeeId(), timecardList.get(0).getTimecardHeaderId(), timecardList.get(0).getTimecardType());
+			
+			org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
+			crewTimecardHeaderDto.setNotes("Imported Timecards for page no - "+timecardList.get(0).getTcDocumentPageNumbers());
+			//crewTimecardHeaderDto.setUnionLocalId(750);
+			//crewTimecardHeaderDto.setUnionId("NON");
+		
+			//fill timecard day list
+			for(AutomateIngestionTimecardDto tc : timecardList) {
+				for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
+					if(tc.getGridDate().equals(day.getGridDate())) {
+						org.springframework.beans.BeanUtils.copyProperties(tc, day);
+						day.setDistantProdFeeCap(tc.getDayDistantProdFeeCap());
+						day.setLocationCode(tc.getDayLocationCode());
+						day.setProdFeeCap(tc.getDayProdFeeCap());
+						day.setWorkState(tc.getDayWorkState());
+						day.setTk1Value(StringUtils.isNotEmpty(tc.getAICPCode()) ? tc.getAICPCode() 
+								: (StringUtils.isNotEmpty(tc.getGlCCode()) ? tc.getGlCCode() : ""));
+					}
+				}
+			}
+				try {
+					crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+				}catch (Exception e) {
+					e.printStackTrace();
+				}
+				
+				if(crewTimecardHeaderDto.getMessageList().size()>0) {
+					for(MessageDto msg : crewTimecardHeaderDto.getMessageList()) {
+						System.out.println("isError - "+msg.getIsError()+"|msg - "+msg.getMessage());
+					}
+				}		
+		}
+		
+		/*
+		String tcTrackingId = "0cc6e674-3ecd-47bc-b948-08d99d0b45e6";
 		timecardList = automateTimecards.stream().filter(e->tcTrackingId.equals(e.getTimeCardTrackingId())).collect(Collectors.toList());
 		crewTimecardHeaderDto = getCrewTimecardDefaultsSettingBySsn(1, crewTimecardHeaderDto.getClientId(), crewTimecardHeaderDto.getProjectId(), 
 						batchId, crewTimecardHeaderDto.getSsn(), 1479605, null, crewTimecardHeaderDto.getTimecardType());
@@ -2153,6 +2187,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		for(CrewTimecardDayDto day : crewTimecardHeaderDto.getTimecardDayList()) {
 			System.out.println(day.getGridDate()+" - "+day.getWorkStatus());
 		}
+		
+	
 
 		//crewTimecardHeaderDto = getVoObj(crewTimecardHeaderDto);
 		crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
@@ -2160,7 +2196,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			for(MessageDto msg : crewTimecardHeaderDto.getMessageList()) {
 				System.out.println(msg.getMessage());
 			}
-		}
+		}*/
+		
 	}
 	
 	public CrewTimecardHeaderDto getVoObj(CrewTimecardHeaderDto obj) {
