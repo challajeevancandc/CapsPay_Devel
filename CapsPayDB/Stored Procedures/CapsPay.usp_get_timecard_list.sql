@@ -327,7 +327,7 @@ AS
                             OR pb.is_internal_use <> @P_Is_Client_User)
 					  AND (@P_Is_Client_User = 0 
 							OR (@P_Is_Client_User = 1 AND (tc_type.Timecard_Type_Id != 5)))
-							and IIF(@payroll_source=10 and ISNULL(tch.is_calc_error,0)=0,0,1)=1
+							and IIF(@payroll_source=10 and ISNULL(tch.is_calc_error,0)=0,1,0)=1
 Insert INTO            #tc_list
 SELECT          DISTINCT
                       ISNULL(cl_emp.last_name,'') AS lastName,
@@ -451,7 +451,7 @@ SELECT          DISTINCT
 	 LEFT OUTER JOIN #tmp_eff_scale_rate_msg ON #tmp_eff_scale_rate_msg.timecard_header_id = tch.timecard_header_id
       --LEFT OUTER JOIN Tc_work_loc ON Tc_work_loc.timecard_header_id = tch.Timecard_Header_Id
 	 WHERE           tch.batch_id = @P_Batch_Id
-	 and IIF(@payroll_source=10 and ISNULL(tch.is_calc_error,0)=0,0,1)=0
+	 and IIF(@payroll_source=10 and ISNULL(tch.is_calc_error,0)=0,1,0)=0
                       AND (@P_Last_Name IS NULL OR @P_Last_Name ='%'
                             OR cl_emp.Last_Name LIKE '%' + @P_Last_Name + '%')
                       AND tch.is_deleted = 0
