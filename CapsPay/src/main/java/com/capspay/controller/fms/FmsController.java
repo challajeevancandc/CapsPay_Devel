@@ -164,6 +164,8 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.setCurrentW4FederalIsLatest(0);
 				eorEmployeeDataDto.setIsCompletedI9Received(0);
 				eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
+				eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+				eorEmployeeDataDto.setDeleted(0);
 				eorEmployeeDataDto.setPayFrequency("W");
 				if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("S") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("C")) {
 					eorEmployeeDataDto.setCitizenStatus("C");
@@ -300,14 +302,13 @@ public class FmsController extends ErrorHandlingController {
 								}
 								
 							}
-							//save corp employee
-							if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
-								eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-								inactivateExistCorp = 0;
-							}
 						}
 					}
 					
+					//save corp employee
+					if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
+						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+					}
 					if(createW2Draft == 1) {
 						//save draft employee if createW2Draft = 0
 						eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
