@@ -279,6 +279,7 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				width : '30%',
 				labelWidth : 250,
 				maxWidth : 250,
+				maxValue : 99999.999999,
 				decimalPrecision : 6,
 				cls : 'fringeamount',
 				reference : 'fringeAmountField',
