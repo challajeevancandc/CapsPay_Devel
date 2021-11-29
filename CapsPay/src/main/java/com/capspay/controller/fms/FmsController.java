@@ -194,6 +194,7 @@ public class FmsController extends ErrorHandlingController {
 					eorIdList = eorEmployeeService.getEorIdBySsn(eorEmployeeDataDto.getSsn());
 				}
 				List<EorEmployeeSearchDto> eorEmployeeSsnDetails = null;
+				List<EorEmployeeSearchDto> eorEmployeeDataDetails = new ArrayList<EorEmployeeSearchDto>();
 				Integer isW2RecordExist = 0;
 				Integer createW2Draft = 0;
 				Integer inactivateExistCorp = 0;
@@ -201,53 +202,32 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setEorId(1);
 					eorIdList.add(eorEmployeeDataDto.getEorId());
 				}
-                eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
 				for(Integer list: eorIdList) {
 					eorEmployeeDataDto.setEorId(list.intValue());
+					eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
 					if(eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0) {
 						eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null, null);
 					}
 
 					for(EorEmployeeSearchDto eorEmployeeDto : eorEmployeeSsnDetails) {
 						if(eorEmployeeDto != null && eorEmployeeDto.getSsn().equalsIgnoreCase(eorEmployeeDataDto.getSsn())) {
+							eorEmployeeDataDetails.add(eorEmployeeDto);
 							if(eorEmployeeDto.getEmployeeType().equalsIgnoreCase("W2") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("W2(D)")) {
 								isW2RecordExist = 1;
-								eorEmployeeDataDto.setDeleted(0);
-								eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 							} else if(eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(I)")) {
 								//grab state corp id for existing employee
 								EorEmployeeCorporationDto eorCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
 								List<EorEmployeeCorporationDto> corporationDtoList = eorEmployeeService.getEorEmployeeCorporationById(eorEmployeeDto.getEorLoanOutCorpId());
 								EorEmployeeCorporationDto corporationDto = eorEmployeeService.fetchEorEmployeeCorpDataByFEIN(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId());
-								if((corporationDto != null && corporationDtoList.get(0).getEorEmployeeCorporationId().intValue() != corporationDto.getEorEmployeeCorporationId().intValue()) || (corporationDto == null) || eorEmployeeDataDto.getIsW9VerificationSuccess() == 0) {
-									 if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") && ((corporationDtoList.get(0).getFedId() != eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() && eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) 
-											 || (corporationDtoList.get(0).getFedId() == eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId() && eorEmployeeDataDto.getIsW9VerificationSuccess() == 0))) {
+								if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") && ((!(corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) 
+										|| (corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId()) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 0))) {
 									inactivateExistCorp = 1;
-									 }
-									 if (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 ) {
-										 
-											if(isW2RecordExist == 0) {
-												createW2Draft = 1;
-											}
-									 }
+									if (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 ) {
+										if(isW2RecordExist == 0) {
+											createW2Draft = 1;
+										}
+									}
 								}
-								//set eoremplyee id,corpid, corp state id
-								//If existing fed id does not match inactive existing corp employee status and create a new corp employee if employee does not associated with the new corp
-								// inactivateExistCorp = 1
-//								if((eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 ) && eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDataDto.getIsW9VerificationSuccess() == 0) {
-//									// fail case
-//									// inactivate corp only if existing fed id matches
-//									if(corporationDto != null && (corporationDtoList.get(0).getEorEmployeeCorporationId().intValue() == eorEmployeeDto.getEorLoanOutCorpId().intValue())) {
-//
-//										inactivateExistCorp = 1;
-//									}
-//									//create draft if not exist, 
-//									if(isW2RecordExist == 0) {
-//										createW2Draft = 1;
-//									}
-//									
-//								}
-								// based on the new flag 
 								if(inactivateExistCorp == 1 && eorEmployeeDto.getEorLoanOutCorpId() != null) {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
@@ -270,21 +250,20 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.setDeleted(0);
 									//inactivate corp employee
 									eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
-									//check why do you need below employee status
-									  eorEmployeeDataDto.setEmployeeStatus("A");
-									  if(corporationDto == null) {
-										  eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
-										  eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
-										  eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
-										  eorEmployeeDataDto.setEorEmployeeId(null);
-									  }else {
-										  eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
-										  verifyCorpStateDetails(eorEmployeeDataDto);	
-										  eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
-										  eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
-										  eorEmployeeDataDto.setEorEmployeeId(null);
-									  }
-									 
+									eorEmployeeDataDto.setEmployeeStatus("A");
+									if(corporationDto == null) {
+										eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
+										eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+										eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
+										eorEmployeeDataDto.setEorEmployeeId(null);
+									}else {
+										eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
+										verifyCorpStateDetails(eorEmployeeDataDto);	
+										eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+										eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
+										eorEmployeeDataDto.setEorEmployeeId(null);
+									}
+
 								}else if (inactivateExistCorp == 0 && eorEmployeeDto.getEorLoanOutCorpId() != null){
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
@@ -299,16 +278,18 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
 									eorEmployeeDataDto.setDeleted(0);
 								}
-								
+
 							}
 						}
+						inactivateExistCorp = 0;
 					}
-					
+
 					//save corp employee
 					if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}
-					if(createW2Draft == 1) {
+					if(createW2Draft == 1 ||((eorEmployeeDataDetails== null || eorEmployeeDataDetails.isEmpty()) && (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1)
+							&& eorEmployeeDataDto.getIsW9VerificationSuccess() == 0)) {
 						//save draft employee if createW2Draft = 0
 						eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 						eorEmployeeDataDto.setEmployeeType("W2");
