@@ -153,8 +153,10 @@ Create table #timecard_details
 ,tcDocumentPageNumbers varchar(100)
 ,defaultMsgs varchar(8000) not null default((''))
 ,isErrored bit not null default((0))
-,projectEmployeeId int
-,occupationId int
+,projectEmployeeId int null
+,occupationId int null
+,contractUnionScheduleOccupationId as int null
+,jobTitle varchar(500) null
 );
 
 Insert Into #timecard_details
