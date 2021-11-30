@@ -224,10 +224,8 @@ public class FmsController extends ErrorHandlingController {
 								if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") && ((!(corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) 
 										|| (corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId()) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 0))) {
 									inactivateExistCorp = 1;
-									if (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 ) {
-										if(isW2RecordExist == 0) {
+									if (eorEmployeeDataDto.getIsW9VerificationSuccess() == 0 && isW2RecordExist == 0 && (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 )) {
 											createW2Draft = 1;
-										}
 									}
 								}
 								if(inactivateExistCorp == 1 && eorEmployeeDto.getEorLoanOutCorpId() != null) {
@@ -268,7 +266,7 @@ public class FmsController extends ErrorHandlingController {
 										eorEmployeeDataDto.setEorEmployeeId(null);
 									}
 
-								}else if (inactivateExistCorp == 0 && eorEmployeeDto.getEorLoanOutCorpId() != null){
+								}else if (inactivateExistCorp == 0 && eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") && eorEmployeeDto.getEorLoanOutCorpId() != null){
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 									eorEmployeeDataDto.setEorEmployeeId(eorEmployeeData.getEorEmployeeId());
