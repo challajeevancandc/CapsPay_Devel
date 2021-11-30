@@ -113,6 +113,7 @@ AS
                               AND tc.is_deleted = 0
                               AND (pb.invoice_id IS NULL or inv.Is_Deleted=1)
                               AND tc.severity IN ('E','W')
+							  AND tc.process_type != 'AutoImportDefaults'
                               AND isnull(@P_Invoice_Group_Id_From, 0) = 0
                     UNION ALL
                     SELECT    DISTINCT
@@ -160,6 +161,7 @@ AS
                               AND cl.eor_id = @P_Eor_Id
                               AND tc.is_deleted = 0
                               AND tc.severity IN ('E','W')
+							  AND tc.process_type != 'AutoImportDefaults'
                     UNION ALL
                     SELECT First_Name AS First_Name,
                            Last_Name AS Last_Name,
@@ -244,6 +246,7 @@ AS
                    AND invg.eor_id = @P_Eor_Id
                    AND invg.is_deleted = 0
                    AND tc.severity IN ('E','W')
+				   AND tc.process_type != 'AutoImportDefaults'
             UNION ALL
             SELECT DISTINCT
                    '' AS first_name,
