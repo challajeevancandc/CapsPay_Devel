@@ -3,6 +3,7 @@ package com.capspay.controller.fms;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -214,6 +215,7 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDetails.add(eorEmployeeDto);
 							if(eorEmployeeDto.getEmployeeType().equalsIgnoreCase("W2") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("W2(D)")) {
 								isW2RecordExist = 1;
+								eorEmployeeDataDto.setW2EmployeeId(eorEmployeeDto.getEorEmployeeId());
 							} else if(eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") || eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP(I)")) {
 								//grab state corp id for existing employee
 								EorEmployeeCorporationDto eorCorporationDto = eorEmployeeDataDto.getEorEmployeeCorporationDto();
@@ -233,6 +235,7 @@ public class FmsController extends ErrorHandlingController {
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
 									eorEmployeeDataDto.setEorEmployeeId(eorEmployeeData.getEorEmployeeId());
+									eorEmployeeDataDto.setInactiveCorpEmployeeId(eorEmployeeData.getEorEmployeeId());
 									eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
 									eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId(eorEmployeeData.getEorEmployeeCurrentW4FederalId());
 									eorEmployeeDataDto.setEorEmployeeW4FederalId(eorEmployeeData.getEorEmployeeW4FederalId());
@@ -243,6 +246,7 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
 									eorEmployeeDataDto.setEmployeeStatus("I");
 									eorEmployeeDataDto.setEorEmployeeCorporationId(corporationDtoList.get(0).getEorEmployeeCorporationId());
+									eorEmployeeDataDto.setInactiveEmployeeLOCorpId(corporationDtoList.get(0).getEorEmployeeCorporationId());
 									eorEmployeeDataDto.setEorEmployeeCorporationDto(corporationDtoList.get(0));
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
@@ -286,6 +290,9 @@ public class FmsController extends ErrorHandlingController {
 
 					//save corp employee
 					if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
+						eorEmployeeDataDto.setLastW9VerifiedDate(new Date());
+						eorEmployeeDataDto.setIsW9Received(1);
+						verifyCorpStateDetails(eorEmployeeDataDto);	
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}
 					if(createW2Draft == 1 ||((eorEmployeeDataDetails== null || eorEmployeeDataDetails.isEmpty()) && (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1)
@@ -300,8 +307,12 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setDeleted(0);
 						eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+						eorEmployeeDataDto.setW2EmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
 
+				}
+				if(StringUtils.isBlank(eorEmployeeDataDto.getMessage())) {
+					eorEmployeeDataDto.setMessage("Success");
 				}
 				return eorEmployeeDataDto;
 			}
