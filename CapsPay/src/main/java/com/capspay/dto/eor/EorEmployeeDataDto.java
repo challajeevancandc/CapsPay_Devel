@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 import com.capspay.utils.ApplicationConstants;
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 public class EorEmployeeDataDto implements Serializable {
 
@@ -159,7 +160,12 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isEmployeeNewRegistration;
 	private Integer isW9VerificationSuccess;
 	private Integer isEmployeeExistInETC;
-	private String corpType;
+	private String 	corpType;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+	private Date 	lastW9VerifiedDate;
+	private Integer inactiveCorpEmployeeId;
+	private Integer w2EmployeeId;
+	private Integer inactiveEmployeeLOCorpId;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1266,5 +1272,37 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setIsEmployeeExistInETC(Integer isEmployeeExistInETC) {
 		this.isEmployeeExistInETC = isEmployeeExistInETC;
+	}
+
+	public Date getLastW9VerifiedDate() {
+		return lastW9VerifiedDate;
+	}
+
+	public void setLastW9VerifiedDate(Date lastW9VerifiedDate) {
+		this.lastW9VerifiedDate = lastW9VerifiedDate;
+	}
+
+	public Integer getInactiveCorpEmployeeId() {
+		return inactiveCorpEmployeeId;
+	}
+
+	public void setInactiveCorpEmployeeId(Integer inactiveCorpEmployeeId) {
+		this.inactiveCorpEmployeeId = inactiveCorpEmployeeId;
+	}
+
+	public Integer getW2EmployeeId() {
+		return w2EmployeeId;
+	}
+
+	public void setW2EmployeeId(Integer w2EmployeeId) {
+		this.w2EmployeeId = w2EmployeeId;
+	}
+
+	public Integer getInactiveEmployeeLOCorpId() {
+		return inactiveEmployeeLOCorpId;
+	}
+
+	public void setInactiveEmployeeLOCorpId(Integer inactiveEmployeeLOCorpId) {
+		this.inactiveEmployeeLOCorpId = inactiveEmployeeLOCorpId;
 	}
 }
