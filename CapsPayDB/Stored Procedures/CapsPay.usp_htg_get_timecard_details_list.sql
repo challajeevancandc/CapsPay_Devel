@@ -408,7 +408,7 @@ SELECT          DISTINCT
                           ISNULL(proj_emp.is_allow_pay_below_scale, 0) AS isAllowPayBelowScale,
                           COALESCE(hire_loc.hire_location_name, '') AS hireLocationName,
                           tch.batch_id AS batchId,
-                          proj_emp.project_id AS projectId,
+                          proj.project_id AS projectId,
                           tch.project_employee_id AS projectEmployeeId,
                           proj_emp.employee_id AS employeeId,
                           tch.occupation_id AS occupationId,

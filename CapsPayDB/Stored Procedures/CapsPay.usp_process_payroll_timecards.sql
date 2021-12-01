@@ -155,8 +155,9 @@ Create table #timecard_details
 ,isErrored bit not null default((0))
 ,projectEmployeeId int null
 ,occupationId int null
-,contractUnionScheduleOccupationId as int null
+,contractUnionScheduleOccupationId int null
 ,jobTitle varchar(500) null
+,employeeName Varchar(500) null
 );
 
 Insert Into #timecard_details
@@ -292,8 +293,9 @@ Insert Into #timecard_details
 ,updatedOn
 ,updatedBy
 ,timecardTrackingId
-,zipCode,
-tcDocumentPageNumbers
+,zipCode
+,tcDocumentPageNumbers
+,employeeName
 )
 Select distinct
 3 as timecardTypeId,
@@ -348,7 +350,7 @@ dmGuaranteedDays as guaranteeDays,
 --null as timeCardDayId=0
 null as contractId,
 timecardDetailsEarnedDate as gridDate,
-null as gridIndex,
+row_number()over(Partition by timecardTrackingId Order by timecardDetailsEarnedDate)  as gridIndex,
 null as daylocationCode,
 timecardDetailsCallTime as timeIn,
 timecardDetailsWrapTime as [timeOut],
@@ -432,13 +434,14 @@ getdate() as updatedOn,
 10347 as updatedBy,
 timecardTrackingId,
 timecardDetailsWorkState as zipCode,
-tcDocumentPageNumbers
+tcDocumentPageNumbers,
+employeeName
 /*,timecardVendorTrackingId
 ,tcDocumentPageNumbers
 ,interventionRequired
 ,interventionDescription
 ,replace(ssn,'-','') as ssn
-,employeeName
+
 ,null as firstName
 ,null as lastName
 ,taxId
@@ -611,23 +614,28 @@ From
 		, allowFreeField2 varchar(50) '$.FreeField2'
 		, allowFreeField3 varchar(50) '$.FreeField3'
 		, allowFreeField4 varchar(50) '$.FreeField4')
+Order By startOfWeek;
 
---Where employeeName = 'Brent Batson'
---Where employeeName like '%brian%'
-Order By startOfWeek
+update tc
+set defaultMsgs=concat('xxx-xx-',right(tc.ssn,4),' ',tc.employeeName,' : ')
+From #timecard_details tc;
 
+/*****eor id mapping******************************************************/
 update tc set tc.eorId=cl.eor_id
 From #timecard_details tc
 join capspay.cl_client cl on tc.clientId=cl.client_id and cl.is_deleted=0
 
+/*****union local id mapping******************************************************/
 Update tc set tc.unionLocalId=un.union_local_id
 From #timecard_details tc
 join CapsPay.Ax_Union_Local un on tc.unionId=un.union_id
+where tc.unionId is not null;
 
 update tc set tc.contractType=conttype.Contract_Type
 From CapsPay.cl_project proj
 join #timecard_details tc on proj.project_id = tc.projectid
 join capspay.hg_contract_type conttype on conttype.contract_type_id = proj.contract_type_id
+where tc.contractType is null
 
 update tc set tc.clientType=cltype.client_type
 From CapsPay.Cl_Client cl
@@ -642,23 +650,7 @@ update tc set tc.projectlocationid=projloc.project_location_id,tc.locationid=pro
 From #timecard_details tc
 join CapsPay.Cl_Project_Location projloc on tc.projectId=projloc.project_id and projloc.is_deleted=0
 join CapsPay.Su_Location loc on loc.location_id=projloc.location_id and loc.is_deleted=0
-Where projloc.zip=tc.zipcode
-
-update tc set tc.employeeid=clemp.employee_id,tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.projectEmployeeId=projemp.Project_Employee_Id
-From #timecard_details tc
-join CapsPay.Em_Employee clemp on tc.clientid=clemp.client_id
-and tc.ssn=clemp.ssn and clemp.is_deleted=0
-join capspay.em_project_employee projemp on clemp.employee_id=projemp.Employee_Id and projemp.project_id=tc.projectId and projemp.is_deleted=0
-
-update tc set tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.employeeId=clemp.Employee_Id
-From #timecard_details tc
-join CapsPay.Em_Employee clemp on tc.ssn=clemp.ssn and clemp.is_deleted=0
-where tc.clientId=clemp.Client_Id
-and tc.employeeId is null
-
-update tc set tc.firstname=empm.first_name,tc.lastName=empm.Last_Name
-From #timecard_details tc
-join CapsPay.Eo_Eor_Employee_Master empm on tc.ssn=empm.ssn and empm.is_deleted=0
+Where projloc.zip=tc.zipcode;
 
 update tc set tc.batchStatus=pb.Batch_Status,tc.batchType=pb.Batch_Type
 From #timecard_details tc
@@ -682,51 +674,81 @@ AS
  tc.defaultMsgs = 'Location details defaulted, please fix and re-compute the timecard'
  From #timecard_details tc
  join defaultLocationDetails defloc on tc.timecardTrackingId=defloc.timecardTrackingId
- where tc.projectLocationID is null
+ where tc.projectLocationID is null;
 
-;with clientProjectContractsList
-AS(
-Select cl.client_id,proj.Project_Id,projcont.Contract_Id
-From #timecard_details tc
-join CapsPay.Cl_Client cl on tc.clientId=cl.client_id
-join capspay.cl_project proj on cl.client_id = proj.client_id and proj.is_deleted=0  and tc.projectid=proj.project_id
-join capspay.Cl_Project_Contract projcont on projcont.Project_Id=proj.Project_Id
-union
-Select cl.client_id,proj.Project_Id,clcont.Contract_Id
-From #timecard_details tc
-join CapsPay.Cl_Client cl on tc.clientId=cl.client_id
-join capspay.cl_project proj on cl.client_id = proj.client_id and proj.is_deleted=0 and tc.projectid=proj.project_id
-join CapsPay.Cl_Client_Contract clcont on cl.client_id = clcont.client_id and clcont.is_deleted=0),
+drop table if exists #defaultUnions;
 
-minUnionLocalId
-AS
-(Select cont.project_id,min(un.union_local_id) as union_local_id
- From clientProjectContractsList cont
- join capspay.hg_union_contract uncont on cont.contract_id=uncont.contract_id and uncont.is_deleted=0
- join capspay.ax_union_local un on un.union_local_id = uncont.union_local_id and un.is_deleted=0
- group by cont.project_id),
-defaultUnions
-AS
-(Select minun.project_id,minun.union_local_id,un.Union_Id
- From minUnionLocalId minun
- join CapsPay.Ax_Union_Local un on minun.union_local_id = un.Union_Local_Id and un.is_deleted=0)
+SELECT DISTINCT
+		t2.Union_Id AS unionId ,
+		t2.Description AS description ,
+		t2.Union_Local_Id AS unionLocalId ,
+		t2.Is_Non_Union AS isNonUnion ,
+		t2.Is_Allow_Ot_Premium AS isAllowOtPremium ,
+		co.Is_Hide_Drive_Time AS isHideDriveTime,
+		co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
+		tc.projectlocationId,
+		s.Schedule_Id,
+		s.Union_Contract_Id
+		#defaultUnions
+	FROM   #timecard_details tc
+		INNER JOIN CapsPay.cl_project_location projloc on tc.zip=projloc.zip and tc.projectId=projloc.Project_Id and projloc.is_deleted=0
+		INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc  WITH (NOLOCK) on projloc.location_id=contworkloc.location_id and contworkloc.is_deleted=0		 
+		INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK) on contworkloc.contract_id=t1.contract_id and t1.is_deleted=0
+		INNER JOIN CapsPay.Ax_Union_Local t2  WITH (NOLOCK) ON t1.Union_Local_Id = t2.Union_Local_Id AND t2.Is_Deleted = 0
+		--INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0
+		INNER JOIN CapsPay.Hg_Contract co  WITH (NOLOCK) ON co.Contract_Id = t1.Contract_Id AND co.Is_Deleted = 0
+		INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON s.Union_Contract_Id = t1.Union_Contract_Id AND s.Is_Deleted = 0
+		LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc  WITH (NOLOCK) ON cc.Contract_Id = t1.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = tc.clientId
+		LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc  WITH (NOLOCK) ON prc.Contract_Id = t1.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = tc.projectId
+		INNER JOIN CapsPay.Hg_Contract_Type cont_type  WITH (NOLOCK) ON cont_type.Contract_Type_Id = co.Contract_Type_Id
+		INNER JOIN CapsPay.Tc_Timecard_Type tc_type  WITH (NOLOCK) ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
+	WHERE  t1.Is_Deleted = 0
+		AND cont_type.Contract_Type = tc.contractType
+		AND ( cc.Contract_Id IS NOT NULL OR prc.Contract_Id IS NOT NULL )
+		AND ( s.timecard_type_id != 5)
+	ORDER BY t2.Union_Id ,
+		t2.Description
+
+Update tc set tc.contractUnionScheduleOccupationId=schedocc.Schedule_Occupation_Id
+From #timecard_details tc
+join #defaultUnions def on tc.timecardTrackingId=def.timecardTrackingId
+join CapsPay.Hg_Schedule_Occupation schedocc on schedocc.Schedule_Id=def.schedule_id and schedocc.Is_Deleted=0
+Where tc.occupationCode=schedocc.Occ_Code
+
+update tc set tc.employeeid=clemp.employee_id,tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.projectEmployeeId=projemp.Project_Employee_Id
+From #timecard_details tc
+join CapsPay.Em_Employee clemp on tc.clientid=clemp.client_id
+and tc.ssn=clemp.ssn and clemp.is_deleted=0
+join capspay.em_project_employee projemp on clemp.employee_id=projemp.Employee_Id and projemp.project_id=tc.projectId and projemp.is_deleted=0
+
+update tc set tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.employeeId=clemp.Employee_Id
+From #timecard_details tc
+join CapsPay.Em_Employee clemp on tc.ssn=clemp.ssn and clemp.is_deleted=0
+where tc.clientId=clemp.Client_Id
+and tc.employeeId is null
+
+update tc set tc.firstname=empm.first_name,tc.lastName=empm.Last_Name
+From #timecard_details tc
+join CapsPay.Eo_Eor_Employee_Master empm on tc.ssn=empm.ssn and empm.is_deleted=0
 
 update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
 tc.unionlocalId=defunion.union_local_id,tc.unionId=defunion.union_id
 From #timecard_details tc
-join defaultunions defunion on tc.projectid=defunion.project_id
+join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
+and tc.projectlocationId=defunion.projectlocationId
 where tc.unionid is null
 
-update tc set tc.occupationId=occ.occupation_id
+update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
+tc.unionlocalId=defunion.union_local_id,tc.unionId=defunion.union_id
 From #timecard_details tc
-join CapsPay.Hg_Schedule_Occupation schedocc on tc.occupationCode=schedocc.Occ_Code and schedocc.Is_Deleted=0
-join CapsPay.Em_Occupation occ on tc.projectemployeeid=occ.project_employee_id and schedocc.schedule_occupation_id=occ.schedule_occupation_id and occ.is_deleted=0
+join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
+and tc.projectlocationId=defunion.projectlocationId
+where tc.unionid!=defunion.unionId
 
 update tc set tc.occupationId=occ.occupation_id
 From #timecard_details tc
-join CapsPay.Hg_Schedule_Occupation schedocc on tc.occupationCode=schedocc.description and schedocc.Is_Deleted=0
-join CapsPay.Em_Occupation occ on tc.projectemployeeid=occ.project_employee_id and schedocc.schedule_occupation_id=occ.schedule_occupation_id and occ.is_deleted=0
-Where tc.occupationId is null
+join CapsPay.Em_Occupation occ on tc.projectemployeeid=occ.project_employee_id and tc.contractUnionScheduleOccupationId =occ.schedule_occupation_id and occ.is_deleted=0
+
 
 ;with distinctOccupationCodes
 AS
