@@ -43,6 +43,7 @@ import org.springframework.core.io.FileSystemResource;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -64,7 +65,6 @@ import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
 import com.capspay.quartz.schedule.vo.FileDataVO;
-import com.capspay.service.eor.ClientBEAPacketService;
 import com.capspay.service.eor.InvoiceService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.eor.PreInvoicePacketService;
@@ -110,8 +110,6 @@ public class GtnController  extends ErrorHandlingController {
 	@Autowired
 	InvoicePacketService invoicePacketService;
 	
-	@Autowired
-	ClientBEAPacketService clientBEAPacketService;
 	
 	@Autowired
 	PreInvoicePacketService preInvoicePacketService;
@@ -696,7 +694,7 @@ public class GtnController  extends ErrorHandlingController {
 	@ResponseBody
 	public String uploadFile(@RequestParam List<String> invoiceGroupList, @RequestParam Integer eorId, @RequestParam String type, @RequestParam Integer showActive) throws Exception {
 		logger.info("InvoiceController -> uploadFile");
-		Integer invoiceGroupId;
+			Integer invoiceGroupId;
 		JSONObject result = new JSONObject();
 		result.put("status", "Status for File Upload");
 		result.put("msg", "");
@@ -733,7 +731,7 @@ public class GtnController  extends ErrorHandlingController {
 			
 			} else {
 				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
-						null, null, null, null, null, null, null, null, 0, 200, "", "");
+						null, null, null,0, null, null, null, null, null, 0, 200, "", "");
 			}	 
 			if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 				preInvoiceAuditDtos.get(0).setType(UploadTypeEnum.valueOf(type));
@@ -751,41 +749,6 @@ public class GtnController  extends ErrorHandlingController {
 		finally {
 			return jsonVo;
 		}
-	}
-	@RequestMapping(value = "/gtnController/uploadClientBEA", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Object uploadClientBEA(Integer invoiceGroupId,Integer eorId) throws Exception {
-		logger.info("InvoiceController -> uploadClientBEA");
-		if(invoiceGroupId == null) {
-			throw new Exception("Invalid request");
-		}	
-		try {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, "", "");
-				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					clientBEAPacketService.processClientBEAPacket(preInvoiceAuditDtos.get(0), null, null);
-				}
-		} catch (Exception e) {
-			throw new Exception("Error while uploading file");
-		}
-		return "{'success': true, 'msg': 'File uploaded successfully'}";
-	}
-	
-	@RequestMapping(value = "/gtnController/uploadPreInvoice", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	Object uploadPreInvoice(Integer invoiceGroupId,Integer eorId) throws Exception {
-		logger.info("InvoiceController -> uploadPreInvoice");
-		if(invoiceGroupId == null) {
-			throw new Exception("Invalid request");
-		}	
-		try {
-				List<PreInvoiceAuditDto> preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), null, null, null, null, null, null, null, null, 0, 200, "", "");
-				if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
-					preInvoicePacketService.processPreInvoicePacket(preInvoiceAuditDtos.get(0), null, null);
-				}
-		} catch (Exception e) {
-			throw new Exception("Error while uploading file");
-		}
-		return "{'success': true, 'msg': 'File uploaded successfully'}";
 	}
 	
 	@RequestMapping(value = "/gtnController/exportReportsToDrive", method = RequestMethod.POST, headers = "Accept=application/json")

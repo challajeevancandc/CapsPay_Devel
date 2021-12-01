@@ -27,7 +27,6 @@ import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
-import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.AuthResponse;
@@ -70,7 +69,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	SubmitReportService submitReportService;
 
 	@Autowired
-	CreateOrgService createOrgService;
+	CreateOrgServiceV2 createOrgServiceV2;
 
 	@Autowired
 	ClientDao clientDao;

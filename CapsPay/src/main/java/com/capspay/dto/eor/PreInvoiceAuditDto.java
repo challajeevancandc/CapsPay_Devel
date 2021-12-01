@@ -845,7 +845,6 @@ public class PreInvoiceAuditDto implements Serializable {
 		this.bankId = bankId;
 	}
 	
-}
 	public String getCostCodeRpName() {
 		return costCodeRpName;
 	}

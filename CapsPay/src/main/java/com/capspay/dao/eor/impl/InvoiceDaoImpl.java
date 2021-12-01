@@ -24,7 +24,6 @@ import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.dto.setup.InvoiceReportNamesVO;
-import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.model.gtn.InvoiceGroup;
 import com.capspay.utils.ApplicationConstants;
 
@@ -280,6 +279,16 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return result;
 	}
 	
+	@Override
+	public List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception {
+		List<InvoiceDataVO> result = new ArrayList<InvoiceDataVO>();
+		
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("invoiceGroups", invoiceGroups);
+		result = sessionTemplate.selectList("invoiceSqlMap.getInvoiceDataByInvoiceNumber", params);
+		return result;
+
+	}
 	
 	@Override
 	public int updateInvoiceReportName(Long invoiceGroupId, String reportName,
@@ -304,18 +313,8 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		}
 		return 0;
 	}
-	@Override
-	public List<InvoiceDataVO> getInvoiceDataByInvoiceNumber(String invoiceGroups) throws Exception {
-		List<InvoiceDataVO> result = new ArrayList<InvoiceDataVO>();
-		
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroups", invoiceGroups);
-		result = sessionTemplate.selectList("invoiceSqlMap.getInvoiceDataByInvoiceNumber", params);
-		return result;
-
-	}
-
-
+	
+	
 	@Override
 	public List<ClientCoordinatorEmailDto> getClientCoOrdinatorEmailsByInvoiceGroupId(Long invoiceGroupId) {
 		List<ClientCoordinatorEmailDto> result = new ArrayList<ClientCoordinatorEmailDto>();
@@ -367,7 +366,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		String result = sessionTemplate.selectOne("invoiceSqlMap.getFileRefIdByInvoiceGroupIds", params);
 		return result;
 	}
-
+	
 	@Override
 	public String getReportNameByInvoiceGrpId(Long invoiceGroupId, String type) {
 		logger.info("InvoiceDaoImpl -> getReportNameByInvoiceGrpId");
@@ -386,51 +385,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 
 	@Override
-	public List<FundsReceiveDto> getInvoiceAmounts(List<Long> achInvoiceList) {
-		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceAmounts", achInvoiceList);
-	}
-
-	@Override
-	public void updateFundsReceivedInvoices(List<Long> achMatchedInvoiceList) {
-		sessionTemplate.update("invoiceSqlMap.updateFundsReceivedInvoices", achMatchedInvoiceList);
-	}
-	@Override
-	public List<FundsReceiveDto> processFundsReceiveInvoiceList(Date date, Long schedulerUser) {
-		Map<String, Object> parameters = new HashMap<String, Object>();
-		parameters.put("currentDate", date);
-		parameters.put("userId", schedulerUser);
-		return sessionTemplate.selectList("invoiceSqlMap.processFundsReceiveInvoiceList", parameters);
-	}
-
-	@Override
-	public List<InvoiceGroupDto> getInvoiceGroupsStatus(String invoiceGroupIds) {
-		logger.info("InvoiceDaoImpl -> getInvoiceGroupsStatus");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupIds", invoiceGroupIds);
-		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceGroupsStatus", params);
-	}
-	
-	public int updateInvoiceGroup(String invoiceGroupIds, Date checkPrintDate, String approvalStatus, Integer userId, Boolean isAutoMode) throws Exception {
-		logger.info("InvoiceDaoImpl -> updateInvoiceGroup");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupIds", invoiceGroupIds);
-		params.put("checkPrintDate", checkPrintDate);
-		params.put("approvalStatus",approvalStatus);
-		params.put("userId", userId);
-		params.put("isAutoMode", isAutoMode);
-		return sessionTemplate.update("invoiceSqlMap.updateCheckPrintDate", params);
-	}
-	
-	@Override
-	public String checkInvoiceGroupPreGtnErrorMessage(Long invoiceGroupId, Integer eorId) {
-		logger.info("InvoiceDaoImpl -> checkInvoiceGroupPreGtnErrorMessage");
-		String result;
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		params.put("eorId", eorId);
-		result = sessionTemplate.selectOne("invoiceSqlMap.checkInvoiceGroupPreGtnErrorMessage", params);
-		return result;
-	}
 	public Integer updatePreInvoiceUploadRefId(Long invoiceGroupId, String preInvoiceAuditFileId, String versionId) {
 		Integer result;
 		Map<String, Object> parameters = new HashMap<String, Object>();
@@ -453,14 +407,6 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	}
 	
 
-	@Override
-	public String getCBEAFileRefIdByInvoiceGroupID(Long invoiceGroupId) {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("invoiceGroupId", invoiceGroupId);
-		String result = sessionTemplate.selectOne("invoiceSqlMap.getCBEAFileRefIdByInvoiceGroupID", params);
-		return result;
-	}
-	
 	@Override
 	public Integer updateInvoiceGroupForUploadInvoice(Long invoiceGroup, String fileReferenceId, String versionId) {
 		Integer result;

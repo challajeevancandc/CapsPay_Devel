@@ -46,7 +46,6 @@ import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
->>>>>>> 6cce2eaf07 ( #9929 - updated metadata for sent to gl upload process)
 import com.capspay.utils.CommonUtil;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.reports.ReportUtil;
