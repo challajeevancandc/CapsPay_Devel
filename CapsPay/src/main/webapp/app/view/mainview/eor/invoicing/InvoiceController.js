@@ -235,12 +235,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 					me.lookupReference('btnUploadInvoice').enable();
 					me.lookupReference('btnInvoiceDisplayReports').enable();
 				}
-				if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "QUEUE" ||
-					selectedRecord[i].get('invoiceGroupStatus').toUpperCase() == "RUNNING-CP(H)" || selectedRecord[i].get('invoiceGroupStatus').toUpperCase().toUpperCase() == "RUNNING-CP") {
-					me.lookupReference('btnUploadInvoice').disable();
-				}
 			}
-			
 			var status;
 			for (var i = 0; i < selectedRecord.length; i++ ) {
 				status = selectedRecord[0].get('invoiceGroupStatus').toUpperCase();
@@ -262,7 +257,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			}
 			
 		}
-	}
 	},
 
 	enableDisbleAfterTriggerFinish  : function(invoiceView){
@@ -654,8 +648,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('btnNotes').enable();
 			me.lookupReference('holdFromGLBtn').enable();
 			me.lookupReference('btnShowErrorWarnings').enable();
-			me.lookupReference('btnInvSaveAuto').enable();
 			me.lookupReference('btnUploadInvoice').enable();
+			me.lookupReference('btnInvSaveAuto').enable();
 		} else {
 			me.lookupReference('btnUnFinalize').disable();
 			me.lookupReference('btnRegenerateReports').disable();
@@ -679,7 +673,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 			me.lookupReference('achDebitBtnUnclick').disable();
 			me.lookupReference('btnUploadInvoice').disable();
 			me.lookupReference('btnInvSaveAuto').disable();
-			me.lookupReference('btnUploadInvoice').disable();
 			me.lookupReference('ddEffectiveDate').setValue(Ext.Date.add(new Date(), Ext.Date.DAY, 1));
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
@@ -1364,6 +1357,8 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 								firstCheck = result[0].firstCheckNumber;
 								lastCheck = result[len1].lastCheckNumber;
 							}
+							invoiceGroups = invoiceGroups + (countInvoiceGroupsInSet > 0 ? "," : "") + result[i].invoiceGroupId;
+							countInvoiceGroupsInSet++;
 						}
 						me.updateInvoiceProcessStatus(invoiceGroups,0);
 						if(Helper.getLoginData() && Helper.getLoginData().queueEnabled == false){ 
@@ -2566,8 +2561,9 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 				}
 			}
 		});
-	}
-			onDateAfterRender : function(field, eOpts){
+	},
+	
+			onDateAfterRender: function(field, eOpts){
 				var today = new Date();
 				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
 				field.setMaxValue(lastDayOfMonth);

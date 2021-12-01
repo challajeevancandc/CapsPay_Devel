@@ -12,9 +12,6 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 	mixins : ['CapsPay.util.CommonToolbarFunction'],
 	alias : 'controller.main-eor-preinvoiceaudit-viewctrl',
 	requires : ['CapsPay.view.common.note.NoteWindow', 'CapsPay.view.mainview.eor.errorwin.ErrorWin', 'CapsPay.model.eor.GtnMessage','CapsPay.view.mainview.eor.preinvoiceaudit.exportreport.ExportReportWindow'],
-
-
-	
 	
 	checkPreviledgeBeforeViewRender : function() {
 		// Write code here to enable /hide any button based upon
@@ -155,14 +152,10 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnSaveAuto').disable();
 		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
+			me.lookupReference('btnUploadCBEA').disable();
+			me.lookupReference('btnUploadPreInvoice').disable();
 			me.lookupReference('btnSaveAuto').disable();
-			me.lookupReference('btnUploadCBEA').disable();
-			me.lookupReference('btnUploadPreInvoice').disable();
 		}
-		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
-			me.lookupReference('btnUploadCBEA').disable();
-			me.lookupReference('btnUploadPreInvoice').disable();
-		} 
 	},
 	
 	enableButtonsAfterTriggerFinish : function(){
@@ -268,9 +261,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnBatchAuditEntryReport').enable();
 			me.lookupReference('btnClientBatchAuditEntryReport').enable();
 			me.lookupReference('btnExportReports').enable();
-			me.lookupReference('btnSaveAuto').enable();
 			me.lookupReference('btnUploadCBEA').enable();
 			me.lookupReference('btnUploadPreInvoice').enable();	
+			me.lookupReference('btnSaveAuto').enable();
 		} else {
 			me.lookupReference('btnShowErrorWarnings').disable();
 			me.lookupReference('btnUpdateDueDate').disable();
@@ -288,9 +281,9 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('approvedUserId').hide();
 			me.lookupReference('approvedDate').hide();
 			me.lookupReference('btnExportReports').disable();
-			me.lookupReference('btnSaveAuto').disable();	
 			me.lookupReference('btnUploadCBEA').disable();
-			me.lookupReference('btnUploadPreInvoice').disable();	
+			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnSaveAuto').disable();	
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
 			} else {
@@ -1445,14 +1438,12 @@ onSaveAutoClick : function() {
 		if (invoiceView != undefined && Helper.getLoginData().queueEnabled == true) {
 			var invoiceController = invoiceView.getController();
 			invoiceGroups = invoiceGroups + invoiceGroupId;
-            invoiceController.fetchInvoiceList(1);			
+            invoiceController.fetchInvoiceList(1);
             invoiceController.updateInvoiceProcessStatus(invoiceGroups,0);
 		}
 		if (invoiceView != undefined && Helper.getLoginData().queueEnabled == false) {
 			var invoiceController = invoiceView.getController();
 			invoiceController.onRefreshBtnClick();
-			invoiceGroups = invoiceGroups + invoiceGroupId;
-			invoiceController.updateInvoiceProcessStatus(invoiceGroups);
 		}
 		var timecardView = Ext.ComponentQuery.query('batch-timecard')[0];
 		if (timecardView != undefined) {
@@ -1579,6 +1570,7 @@ onSaveAutoClick : function() {
 			}
 		}
 	},
+	
 	checkInvoicesProcessed : function(){
 		var me = this;
 		try {
@@ -1633,7 +1625,6 @@ onSaveAutoClick : function() {
 		}, 10000);
 
 	},
-
 	onSelectPreInvoiceGridRow : function(model, record, index, eOpts) {
 		/* Ext.Msg.alert('', "You've clicked " + index.toString()); */
 	},
@@ -1662,12 +1653,6 @@ onSaveAutoClick : function() {
 		var exportReportController = exportReportWindow.getController();
 		exportReportController.parentViewController = me;
 	},
-			
-			onDateAfterRender: function(field, eOpts){
-				var today = new Date();
-				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
-				field.setMaxValue(lastDayOfMonth);
-			}
 	
 	onUploadReportBtnClick : function(btn) {
 		var me = this;
@@ -1755,6 +1740,14 @@ onSaveAutoClick : function() {
 					Ext.Msg.alert('Error', response.responseText);
 				}
 			}
+			
 		});
-	}
+		
+	},
+			
+			onDateAfterRender: function(field, eOpts){
+				var today = new Date();
+				var lastDayOfMonth = new Date(today.getFullYear(), today.getMonth(),today.getDate()+30, 0);
+				field.setMaxValue(lastDayOfMonth);
+			}
 });
