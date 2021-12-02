@@ -319,7 +319,7 @@ null as workState,
 null as geocode,
 null as locationCode,
 null as unionlocalId,
-null as unionId,
+unionId as unionId,
 null as contractType,
 occCode as occupationCode,
 10347 updateUser,
@@ -350,7 +350,7 @@ dmGuaranteedDays as guaranteeDays,
 --null as timeCardDayId=0
 null as contractId,
 timecardDetailsEarnedDate as gridDate,
-row_number()over(Partition by timecardTrackingId Order by timecardDetailsEarnedDate)  as gridIndex,
+0 as gridIndex,
 null as daylocationCode,
 timecardDetailsCallTime as timeIn,
 timecardDetailsWrapTime as [timeOut],
@@ -541,8 +541,9 @@ From
 		, expectedTotal decimal(32, 6) '$.ExpectedTotal'		
 		--, seq smallint '$.Sequence'
 		, timecardDetails nvarchar(max) '$.TimecardDetails' as json
-		, allowances nvarchar(max) '$.Allowances' as json ) 
-   
+		--, allowances nvarchar(max) '$.Allowances' as json 
+		--, expenses nvarchar(max) '$.Reimbursements' as json
+		)    
    cross apply openjson(employee) 
    WITH ( ssn varchar(20) '$.Code'
         , employeeName varchar(200) '$.Name' 
@@ -592,29 +593,18 @@ From
 		, timecardDetailsFreeField2 varchar(100) '$.FreeField2'
 		, timecardDetailsFreeField3 varchar(100) '$.FreeField3'
 		, timecardDetailsFreeField4 varchar(100) '$.FreeField4') 
-   cross apply openjson(Allowances) 
-   WITH ( allowEarnedDate date '$.EarnedDate'
-        , allowDocumentTrackingId int '$.DocumentTrackingId'
-		, allowRate decimal(18,2) '$.Rate'
-		, allowUnits decimal(18,2) '$.Units'
-		, allowPayCode varchar(20) '$.PayCode'
-		, allowOccupaton varchar(50) '$.Occupation'
-		, allowLocationType varchar(20) '$.LocationType'
-		, allowDayType varchar(20) '$.DayType'
-		, allowTk1accountCode varchar(20) '$.AccountCode'
-		, allowTk2subAccountCode varchar(20) '$.SubAccountCode'
-		, allowTk3episode varchar(20) '$.Episode'
-		, allowTk4location varchar(20) '$.Location'
-		, allowTk5series varchar(20) '$.Series'
-		, allowTk6insurance varchar(20) '$.Insurance'
-		, allowTk7Set varchar(20) '$.Set'
-		, allowWorkState varchar(10) '$.WorkState'
-		, allowWorkCity varchar(20) '$.WorkCity'
-		, allowFreeField1 varchar(50) '$.FreeField1'
-		, allowFreeField2 varchar(50) '$.FreeField2'
-		, allowFreeField3 varchar(50) '$.FreeField3'
-		, allowFreeField4 varchar(50) '$.FreeField4')
 Order By startOfWeek;
+
+;with gridIndex
+AS
+(Select ssn,timecardTrackingId,startOfWeek,row_number()over(Partition by ssn,timecardTrackingId,startOfWeek Order by gridDate) as gridIndex
+From #timecard_details)
+
+Update tc set tc.gridIndex=gi.gridIndex
+From #timecard_details tc
+join gridIndex gi on tc.ssn=gi.ssn
+and tc.timecardtrackingid=gi.timecardtrackingid
+and tc.startofweek=gi.startofweek;
 
 update tc
 set defaultMsgs=concat('xxx-xx-',right(tc.ssn,4),' ',tc.employeeName,' : ')
@@ -688,10 +678,11 @@ SELECT DISTINCT
 		co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
 		tc.projectlocationId,
 		s.Schedule_Id,
-		s.Union_Contract_Id
-		#defaultUnions
+		s.Union_Contract_Id,
+		tc.timecardTrackingId
+		into #defaultUnions
 	FROM   #timecard_details tc
-		INNER JOIN CapsPay.cl_project_location projloc on tc.zip=projloc.zip and tc.projectId=projloc.Project_Id and projloc.is_deleted=0
+		INNER JOIN CapsPay.cl_project_location projloc on tc.zipCode=projloc.zip and tc.projectId=projloc.Project_Id and projloc.is_deleted=0
 		INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc  WITH (NOLOCK) on projloc.location_id=contworkloc.location_id and contworkloc.is_deleted=0		 
 		INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK) on contworkloc.contract_id=t1.contract_id and t1.is_deleted=0
 		INNER JOIN CapsPay.Ax_Union_Local t2  WITH (NOLOCK) ON t1.Union_Local_Id = t2.Union_Local_Id AND t2.Is_Deleted = 0
@@ -709,7 +700,7 @@ SELECT DISTINCT
 	ORDER BY t2.Union_Id ,
 		t2.Description
 
-Update tc set tc.contractUnionScheduleOccupationId=schedocc.Schedule_Occupation_Id
+Update tc set tc.contractUnionScheduleOccupationId=schedocc.Schedule_Occupation_Id,tc.jobTitle=schedocc.description
 From #timecard_details tc
 join #defaultUnions def on tc.timecardTrackingId=def.timecardTrackingId
 join CapsPay.Hg_Schedule_Occupation schedocc on schedocc.Schedule_Id=def.schedule_id and schedocc.Is_Deleted=0
@@ -732,18 +723,18 @@ From #timecard_details tc
 join CapsPay.Eo_Eor_Employee_Master empm on tc.ssn=empm.ssn and empm.is_deleted=0
 
 update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
-tc.unionlocalId=defunion.union_local_id,tc.unionId=defunion.union_id
+tc.unionlocalId=defunion.unionLocalId,tc.unionId=defunion.unionId
 From #timecard_details tc
 join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
 and tc.projectlocationId=defunion.projectlocationId
 where tc.unionid is null
 
 update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
-tc.unionlocalId=defunion.union_local_id,tc.unionId=defunion.union_id
+tc.unionlocalId=defunion.unionLocalId,tc.unionId=defunion.unionId
 From #timecard_details tc
 join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
 and tc.projectlocationId=defunion.projectlocationId
-where tc.unionid!=defunion.unionId
+where tc.unionid!=defunion.unionId and tc.unionId is null
 
 update tc set tc.occupationId=occ.occupation_id
 From #timecard_details tc
@@ -758,6 +749,7 @@ From CapsPay.hg_schedule_occupation schedocc)
 update tc set tc.isErrored=iif(defschedocc.Occ_Code is null,1,isErrored),tc.defaultMsgs=concat(defaultMsgs,'|','Occupation details not matching, please fix and re-compute the timecard')
 From #timecard_details tc
 left join distinctOccupationCodes defschedocc on tc.occupationcode=defschedocc.occ_code
+Where contractunionscheduleoccupationid is null;
 
 Insert Into CapsPay.Tc_Timecard_Header
 (Location_Id
@@ -898,7 +890,8 @@ Select distinct locationId as Location_Id
 ,0 as Is_Auto
 ,timecardTrackingId as Tc_Automation_Tracking_Id
 ,tcDocumentPageNumbers as Tc_Doc_Page_Num 
-From #timecard_details
+From #timecard_details tc
+Where tc.isErrored=1
 Order By eorEmployeeId,projectEmployeeId,startOfWeek
 
 Insert Into CapsPay.Tc_Timecard_Day
@@ -1183,16 +1176,41 @@ Select distinct
 ,null as SOH_Rule_Name
 From #timecard_details tc
 join CapsPay.tc_timecard_header tch on tc.timecardTrackingId =tch.Tc_Automation_Tracking_Id and tch.Is_Deleted=0
+Where tc.isErrored=1;
 
 update tc set tc.timecardHeaderId=tch.Timecard_Header_Id
 From #timecard_details tc
-join CapsPay.Tc_Timecard_Header tch on tc.timecardTrackingId=tch.Tc_Automation_Tracking_Id and tch.Is_Deleted=0;
+join CapsPay.Tc_Timecard_Header tch on tc.timecardTrackingId=tch.Tc_Automation_Tracking_Id and tch.Is_Deleted=0
+Where tc.isErrored=1;
 
-update tc set tc.timecardHeaderId=tcd.Timecard_Day_Id
+update tc set tc.timecardDayId=tcd.Timecard_Day_Id
 From #timecard_details tc
 join CapsPay.Tc_Timecard_Day tcd on tc.timecardHeaderId=tcd.Timecard_Header_Id 
 and tc.gridDate=tcd.G_Date
 and tcd.Is_Deleted=0
+Where tc.isErrored=1;
+
+Insert Into CapsPay.tc_timecard_msgs
+(Batch_Id
+,Timecard_Header_Id
+,SSN
+,Created_On
+,Process_Type
+,Severity
+,Compute_Msg
+,Is_Deleted
+,Updated_By)
+Select distinct tc.batchId
+,tc.timecardHeaderId Timecard_Header_Id
+,tc.ssn SSN
+,getdate() as Created_On
+,'AutoImportDefaults' as Process_Type
+,'E' as Severity
+,tc.defaultMsgs as Compute_Msg
+,0 as Is_Deleted
+,10347 as Updated_By
+From #timecard_details tc
+where isErrored=1;
 
 Select *
 From #timecard_details tc
