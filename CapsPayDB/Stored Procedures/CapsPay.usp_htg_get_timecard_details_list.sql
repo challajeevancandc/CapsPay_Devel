@@ -274,7 +274,8 @@ AS
                           tch.eor_employee_id AS eorEmployeeId,
                           COALESCE(Tch.is_auto, 0) AS isAuto,
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
-                          IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState
+                          IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
+						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
@@ -633,7 +634,8 @@ SELECT          DISTINCT
                           tch.eor_employee_id AS eorEmployeeId,
                           COALESCE(Tch.is_auto, 0) AS isAuto,
                           COALESCE(tcha.is_pension_adjustment, 0) AS isPensionAdjustment,
-                          IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState
+                          IIF(COALESCE(tch_loc.loc_name, '') = 'HOME STATE', 1, 0) AS isHomeState,
+						  ISNULL(pb.Payroll_Soruce_Id,0) as payrollSourceId
           FROM            Capspay.Tc_Timecard_Header tch
           INNER JOIN      Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
                                                  AND pb.is_deleted = 0
