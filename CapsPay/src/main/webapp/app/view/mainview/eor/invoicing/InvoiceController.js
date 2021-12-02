@@ -2507,24 +2507,6 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
             }
         });
     },
-	
-	onUploadInvoiceBtnClick : function(btn) {
-		var me = this;
-		var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
-		var invoiceGroupStatus = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupStatus;
-		var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0].getValue();
-		if (invoiceGroupStatus == 'ERRORED' || invoiceGroupStatus == 'Sent to GL') {
-            Ext.Msg.alert('Error', "Invalid Status");
-            return;
-        }
-    	Ext.Msg.alert('Info', 'File upload to Studio+ initiated and scheduled to upload in sometime');
-		var paramsObject = {
-			invoiceGroupId : invoiceGroupId,
-			type : 'INVOICE',
-			eorId : eorId
-		};
-		me.uploadInvoice('gtnController/uploadFile', paramsObject);
-	},
 
 	uploadInvoice : function(serviceUrl, paramsObject) {
 		var me = this;
