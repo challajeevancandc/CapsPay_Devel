@@ -1429,11 +1429,11 @@
 	<select id="checkExpensesActiveorNot" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT expenses = STUFF(
 		                  (SELECT DISTINCT CONCAT(', ', exd.Expense_Name)
-		                   FROM   CapsPay.Tc_Expense tce
-		                          JOIN CapsPay.As_Expense_Definition exd ON exd.Expense_Definition_Id = tce.Expense_Definition_Id
+		                   FROM   CapsPay.Tc_Expense tce with (nolock)
+		                          JOIN CapsPay.As_Expense_Definition exd with (nolock) ON exd.Expense_Definition_Id = tce.Expense_Definition_Id
 		                                                                    AND exd.Is_Deleted = 0
 		                                                                    AND exd.Is_Active = 0
-		                   WHERE  tce.Timecard_Header_Id = #{timecardHeaderId}
+		                   WHERE  tce.Timecard_Header_Id = #{timecardHeaderId} 
 		                          AND tce.Is_Deleted = 0
 		                   FOR XML PATH('')),1,1,'');
     </select>

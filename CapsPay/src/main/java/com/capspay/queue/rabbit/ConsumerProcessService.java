@@ -216,22 +216,27 @@ public class ConsumerProcessService {
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
+				logger.info("Porcess start for TC creation");
 				String inputData = messageData.substring(18, messageData.indexOf(",\"payrollInputSource")-1);
 				Long batchId=null;
-				//inputData = inputData.replaceAll("\"", "\\\\\"");
 				Pattern p = Pattern.compile("\"");
 				Matcher m = p.matcher(inputData);
 				inputData=m.replaceAll("\\\\\"");
 				messageData=messageData.substring(0, 18)+inputData+messageData.substring(messageData.indexOf(",\"payrollInputSource")-1);
 				//System.out.println(messageData);
 				PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
+
+				logger.info("Insterting Json into Payroll_input table");
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
 				if(payrollInput.getPayrollInputId()!= null) {
-					batchId = batchService.AutomateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
+					logger.info("Creating batch for Json on -"+payrollInput.getPayrollInputId());
+					batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
 					if(batchId!=null) {
-						crewTimecardService.AutomateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), batchId);
+						logger.info("Creating timecard for batch - "+batchId);
+						crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), batchId);
 					}
 				}
+				logger.info("Process end for TC creation");
 			} 
 			if(message != null) {
 				message.acknowledge();
