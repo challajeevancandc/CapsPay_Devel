@@ -29,7 +29,7 @@ public class TimecardHeaderDetailsDto implements Serializable {
 	private Long batchAdjustedFrom;
 	private Long batchAdjustedTo;
 	private Integer isPensionAdjustment;
-	
+	private Integer payrollSourceId;
 
 	public Integer getTimecardCount() {
 		return timecardCount;
@@ -199,4 +199,12 @@ public class TimecardHeaderDetailsDto implements Serializable {
 		this.isPensionAdjustment = isPensionAdjustment;
 	}
 
+	public Integer getPayrollSourceId() {
+		return payrollSourceId;
+	}
+
+	public void setPayrollSourceId(Integer payrollSourceId) {
+		this.payrollSourceId = payrollSourceId;
+	}
+	
 }

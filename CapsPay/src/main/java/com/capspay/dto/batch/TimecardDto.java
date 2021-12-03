@@ -79,7 +79,7 @@ public class TimecardDto implements Serializable {
 	private Integer isForceGarnRefund;
 	private String  adjustmentReason;
 	private Integer isErrored; 
-	
+	private Integer payrollSourceId;
 
 	public Long getTimecardHeaderId() {
 		return timecardHeaderId;
@@ -617,4 +617,12 @@ public class TimecardDto implements Serializable {
 		this.isErrored = isErrored;
 	}
 
+	public Integer getPayrollSourceId() {
+		return payrollSourceId;
+	}
+
+	public void setPayrollSourceId(Integer payrollSourceId) {
+		this.payrollSourceId = payrollSourceId;
+	}
+	
 }

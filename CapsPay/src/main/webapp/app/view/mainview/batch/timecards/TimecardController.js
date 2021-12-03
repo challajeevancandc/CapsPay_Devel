@@ -49,7 +49,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 				// Close timecard window if exists
 				me.closeTimecardScreenIfExists();
 				// Open crewtimecard view
-				if (record.get('occupationId') == null || record.get('isScaleRateExists') == 1) {
+				if (record.get('payrollSourceId') == 10 ||record.get('occupationId') == null || record.get('isScaleRateExists') == 1) {
 					me.openTimecard(record.get('timecardHeaderId'), record.get('timecardHeaderId'), Helper.getBatchId(), record.get('timecardType'), record.get('previousTimecardType'), 0);
 					// Get crewtimecard controller
 					var crewTimecardView = Ext.ComponentQuery.query('#Timecard')[0];
@@ -2412,6 +2412,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.lookupReference('dspErrors').setValue((timecardDetail.batchErrorCount == null ? 0 : timecardDetail.batchErrorCount));
 							me.lookupReference('dspDueDate').setValue(dueDate);
 							me.lookupReference('dspCreatedDate').setValue(Ext.util.Format.date(new Date(timecardDetail.createdDate), 'm/d/Y'));
+						//	me.lookupReference('dsppayrollSource').setValue(timecardDetail.payrollSourceId);
+							
 						} else {
 							Ext.MessageBox.hide();
 							return;
@@ -2420,6 +2422,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} catch (e) {
 						Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 						throw e;
+					}
+					var payrollSource = timecardDetail.payrollSourceId;
+					if(payrollSource == 10){
+						me.lookupReference('btnAutomation').show();
+						me.lookupReference('btnPayrollBatch').show();
+					 }else{
+						me.lookupReference('btnAutomation').hide();
+						me.lookupReference('btnPayrollBatch').hide();
 					}
 					var batchStatus = timecardDetail.batchStatus;
 					me.batchStatus = timecardDetail.batchStatus;
@@ -3618,6 +3628,14 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	
 	reloadGrid : function(grid, form) {
 		grid.getStore().load();
-	}
-
+	}/*,
+	onPayrollBatchClick : function(){
+		var btnLink = new Ext.Button({
+		  	text: 'Fill',
+		 	 handler: function(){
+		    //you can put here any controls
+		    window.open("https://www.google.com/?gws_rd=ssl", "_self")
+		  }
+		});
+	}*/
 });
