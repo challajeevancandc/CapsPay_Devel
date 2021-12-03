@@ -67,9 +67,7 @@ Select distinct @Week_Start_Date=min(dateadd(DAY,-7,weekEndingDate))
 From
    openjson(@json, '$.Timecards') 
    WITH
-   (timecardDetails nvarchar(max) '$.TimecardDetails' as json)
-   cross apply openjson(timecardDetails) 
-   WITH (  weekEndingDate date '$.EarnedDate')
+   (weekEndingDate date '$.WeekEndingDate')
 
 /*****finding location id**************************************************/
 SELECT top 1 @Project_Loc_Id=t1.project_location_id, @Loc_Id =t1.Location_Id
