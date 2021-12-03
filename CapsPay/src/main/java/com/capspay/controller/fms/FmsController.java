@@ -309,6 +309,15 @@ public class FmsController extends ErrorHandlingController {
 						verifyCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
 							eorEmployeeDataDto.setEorEmployeeId(existingInactiveeorEmployeeId);
+							List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDataDto.getEorEmployeeId());
+							EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+							eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
+							eorEmployeeDataDto.setEorEmployeeCorporationId(eorEmployeeData.getEorEmployeeCorporationId());
+							eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmployeeData.getpEorEmployeeAddressId());
+							eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorEmployeeCorporationId(eorEmployeeData.getEorEmployeeCorporationId());
+							eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+							eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
+							eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
 						}
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}
@@ -321,6 +330,7 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEmployeeStatus("D");
 						eorEmployeeDataDto.setEorEmployeeId(null);
 						eorEmployeeDataDto.setEorEmployeeCorporationDto(null);
+						eorEmployeeDataDto.setEorEmployeeCorporationId(null);
 						eorEmployeeDataDto.setDeleted(0);
 						eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
