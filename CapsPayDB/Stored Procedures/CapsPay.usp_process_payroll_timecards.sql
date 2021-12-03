@@ -891,7 +891,6 @@ Select distinct locationId as Location_Id
 ,timecardTrackingId as Tc_Automation_Tracking_Id
 ,tcDocumentPageNumbers as Tc_Doc_Page_Num 
 From #timecard_details tc
-Where tc.isErrored=1
 Order By eorEmployeeId,projectEmployeeId,startOfWeek
 
 Insert Into CapsPay.Tc_Timecard_Day
@@ -1176,19 +1175,72 @@ Select distinct
 ,null as SOH_Rule_Name
 From #timecard_details tc
 join CapsPay.tc_timecard_header tch on tc.timecardTrackingId =tch.Tc_Automation_Tracking_Id and tch.Is_Deleted=0
-Where tc.isErrored=1;
+and tch.batch_id=@P_Batch_Id
 
 update tc set tc.timecardHeaderId=tch.Timecard_Header_Id
 From #timecard_details tc
 join CapsPay.Tc_Timecard_Header tch on tc.timecardTrackingId=tch.Tc_Automation_Tracking_Id and tch.Is_Deleted=0
-Where tc.isErrored=1;
+where tch.batch_id=@P_Batch_Id
 
 update tc set tc.timecardDayId=tcd.Timecard_Day_Id
 From #timecard_details tc
 join CapsPay.Tc_Timecard_Day tcd on tc.timecardHeaderId=tcd.Timecard_Header_Id 
 and tc.gridDate=tcd.G_Date
 and tcd.Is_Deleted=0
-Where tc.isErrored=1;
+
+--Select top 10 * From CapsPay.tc_expense
+
+--Insert Into CapsPay.tc_expense
+--(Expense_Definition_Id
+--,Timecard_Header_Id
+--,Client_Prod_Job_Num_Id
+--,Tk1_Val
+--,Tk2_Val
+--,Tk3_Val
+--,Tk4_Val
+--,Tk5_Val
+--,Tk6_Val
+--,Tk7_Val
+--,Tk8_Val
+--,Tk9_Val
+--,Tk10_Val
+--,Expense_Date
+--,Expense_Rate
+--,Location_Id
+--,Expense_Quantity
+--,Expense_Amount
+--,Is_Deleted
+--,Update_Count
+--,Updated_On
+--,Updated_By
+--,Temp_Id
+--,Expense_Location
+--,Project_Location_Id
+--,Is_Split
+--,Schedule_Occupation_Id
+--,Work_State
+--,Sort_Order
+--,Is_Multiple
+--,Is_Usage
+--,Is_Session
+--,Scale
+--,Is_Vacation
+--,Is_Holiday
+--,Is_Misc
+--,Is_Expense
+--,Is_Taxable
+--,Is_Compable
+--,Is_Fringeable
+--,Is_Commissionable
+--,Is_Feesable
+--,Rev_Mask
+--,Exp_Mask
+--,Rev_Mask_Corp
+--,Exp_Mask_Corp
+--,Is_Supplemental_Pay
+--,Pay_Type_Id
+--,is_worked_hours
+--,project_employee_expense_id)
 
 Insert Into CapsPay.tc_timecard_msgs
 (Batch_Id
