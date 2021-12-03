@@ -309,8 +309,6 @@ public class FmsController extends ErrorHandlingController {
 						verifyCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
 							eorEmployeeDataDto.setEorEmployeeId(existingInactiveeorEmployeeId);
-						}else {
-							eorEmployeeDataDto.setEorEmployeeId(null);
 						}
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}
