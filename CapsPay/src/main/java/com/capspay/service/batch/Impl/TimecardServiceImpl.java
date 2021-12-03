@@ -180,6 +180,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				timecardDto.setIsReviewed(timecardHeaderDetailsDto.getIsReviewed());
 				timecardDto.setInvoiceGroupId(timecardHeaderDetailsDto.getInvoiceGroupId());
 				timecardDto.setIsPensionAdjustment(timecardHeaderDetailsDto.getIsPensionAdjustment());
+				timecardDto.setPayrollSourceId(timecardHeaderDetailsDto.getPayrollSourceId());
 			}
 			// To get Batch totals
 			timecardHeaderDetailsDto = timecardDao.getBatchTotals(batchId);

@@ -75,6 +75,7 @@
       <select id="getTimecardStatus" parameterType="java.util.Map" resultType="com.capspay.dto.batch.TimecardHeaderDetailsDto">
       
 			SELECT  t1.batch_id AS batchId,
+					isNull(t1.payroll_soruce_id,0) AS payrollSourceId,
 			        CASE WHEN #{isClientUser} = 1
 			                  AND t1.is_rxd_from_client = 1
 			                  AND t1.batch_status = 'Open' THEN 'Submitted'

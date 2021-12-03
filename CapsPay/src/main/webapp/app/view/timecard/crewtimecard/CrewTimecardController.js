@@ -1742,6 +1742,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					me.loadTimecardWorkLocation(crewTimecardDetail.projectId);
 					// load crew timecard
 					me.loadTimecard(crewTimecardDetail, request);
+					if(crewTimecardDetail.payrollSourceId == 10 && crewTimecardDetail.isCalcError == 1){
+						me.lookupReference('employeeDetailPanel').show();
+					}
 					me.lookupReference('textIdReference').setValue(crewTimecardDetail.textId);
 				}
 			}
@@ -1750,7 +1753,21 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	getCrewTimecardDefaultsSettingBySsn : function(selectedRecord, eorEmployeeSearchWindow) {
 		var me = this;
-		try {
+		var timecardGrid = Ext.ComponentQuery.query('gridpanel#timecardGridItemId')[0];
+		var timecardStore = timecardGrid.getStore();
+		var payrollSourceID = timecardStore.data.getAt(0).get('payrollSourceId');
+		// Call to get payroll source id
+		if(payrollSourceID == 10){
+			me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
+			me.lookupReference('ssnField').setValue(selectedRecord.get('ssn'));
+			me.lookupReference('txtSSN').setValue(selectedRecord.get('ssn'));
+			me.lookupReference('lastNameField').setValue(selectedRecord.get('lastName'));
+			me.lookupReference('firstNameField').setValue(selectedRecord.get('firstName'));
+			me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
+			me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
+			me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
+		}else{
+			try {
 			Helper.showProgressWin('Loading...', 'Please wait...');
 			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			var extraParams = {
@@ -1784,7 +1801,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			Ext.log.error(me.$className + ': Unhandled Exception: ', e.description || e.message);
 			throw e;
 		}
-
+		}
 	},
 
 	getCrewTimecardDefaultsSettingByExternalSsn : function(ssn, eorEmployeeSearchWindow) {
