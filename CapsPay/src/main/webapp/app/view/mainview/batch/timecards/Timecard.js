@@ -49,6 +49,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		},
 		titleText : ' ',
 		reference : 'timecardGrid',
+		itemId : 'timecardGridItemId',
 		selModel : {
 			mode : 'MULTI'
 		},
@@ -108,6 +109,10 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				fieldLabel : 'Created Date',
 				reference : 'dspCreatedDate'
 			}, {
+				fieldLabel : 'Payroll Source',
+				hidden : true,
+				reference : 'dsppayrollSource'
+			}, {
 				fieldLabel : 'Batch Status',
 				hidden : true,
 				reference : 'hiddenBatchStatus'
@@ -123,10 +128,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				xtype : 'fieldcontainer',
 				layout : 'vbox',
 				fieldLabel : 'dummy',
-				reference : 'automationReport',
+				reference : 'automationIngestionReport',
 				labelStyle : 'visibility:hidden;',
 				items : [{
 					xtype : 'button',
+					hidden : true,
 					text : 'Automation Ingestion Report',
 					reference : 'btnAutomation',
 					handler : 'onAutomationReport'
@@ -140,6 +146,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 				items : [{
 					xtype : 'button',
 					text : 'Payroll Batch',
+					hidden : true,
 					href: 'https://www.google.com/',
 					reference : 'btnPayrollBatch',
 					handler : 'onPayrollBatchClick'
@@ -465,6 +472,11 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 			align : 'center',
 			hidden : true,
 			dataIndex : 'isErrored'
+		}, {
+			text : 'Payroll Source',
+			minWidth : 200,
+			hidden : true,
+			dataIndex : 'payrollSourceId'
 		}],
 		bind : {
 			store : '{timecardList}'
