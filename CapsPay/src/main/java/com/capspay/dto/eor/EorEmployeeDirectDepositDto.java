@@ -32,7 +32,9 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	private String ssn;
 	private int isFMSRequest = 0;
 	private String lastName;
-    
+	private Integer employeeTypeId;
+	
+
 	public Integer getEorEmployeePaymentId() {
 		return eorEmployeePaymentId;
 	}
@@ -224,5 +226,12 @@ public class EorEmployeeDirectDepositDto implements Serializable {
 	public void setLastName(String lastName) {
 		this.lastName = lastName;
 	}
-		
+	
+	public Integer getEmployeeTypeId() {
+		return employeeTypeId;
+	}
+
+	public void setEmployeeTypeId(Integer employeeTypeId) {
+		this.employeeTypeId = employeeTypeId;
+	}	
 }

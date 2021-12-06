@@ -702,9 +702,12 @@ public class EorEmployeeDaoImpl implements EorEmployeeDao {
 	}
 	
 	@Override
-	public List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String sscn){
+	public List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(EorEmployeeDirectDepositDto empDirectDepositDto){
 		logger.info("EorEmployeeDaoImpl -> getEorEmployeeDDDetailsBySSN");
-		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDDDetailsBySSN", sscn);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("ssn", empDirectDepositDto.getSsn());
+		params.put("employeeTypeId", empDirectDepositDto.getEmployeeTypeId());
+		return sessionTemplate.selectList("eorEmployeeSqlMap.getEorEmployeeDDDetailsBySSN", params);
 	}
 	
 	@Override
