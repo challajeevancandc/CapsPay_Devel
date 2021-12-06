@@ -182,7 +182,7 @@ public interface EorEmployeeDao {
 
 	void deleteEorEmployeeCurrentStateW4InternalParams(Integer eorEmployeeId, String state, boolean currentW4);
 	
-	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(String sscn);
+	List<EorEmployeeDirectDepositDto> getEorEmployeeDDDetailsBySSN(EorEmployeeDirectDepositDto empDirectDepositDto);
 	
 	void deleteEorEmployeeDirectDepositData(EorEmployeeDirectDepositDto eorEmployeeDirectDepositDto);
 	
