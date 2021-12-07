@@ -206,9 +206,11 @@ public class FmsController extends ErrorHandlingController {
 					eorIdList.add(eorEmployeeDataDto.getEorId());
 				}
 				Integer prevEorId = null;
+				EorEmployeeDataDto prevEorEmployeeData = eorEmployeeDataDto;
 				for(Integer list: eorIdList) {
 					if(prevEorId != null && eorEmployeeDataDto.getEorId() != list.intValue()) {
 						eorEmployeeDataDto.setEorEmployeeId(null);
+						BeanUtils.copyProperties(prevEorEmployeeData, eorEmployeeDataDto);
 					}
 					eorEmployeeDataDto.setEorId(list.intValue());
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
