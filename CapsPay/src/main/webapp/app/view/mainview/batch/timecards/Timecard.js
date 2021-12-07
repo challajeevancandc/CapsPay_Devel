@@ -135,7 +135,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					hidden : true,
 					text : 'Automation Ingestion Report',
 					reference : 'btnAutomation',
-					handler : 'onAutomationReport'
+					handler : 'onAutomationIngestionReportBtnClick'
 				}]
 			},{
 				xtype : 'fieldcontainer',
