@@ -1892,7 +1892,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 				}
-				if (stateGrossDto.getStateCode().equals("39")) {
+				/*if (stateGrossDto.getStateCode().equals("39")) {
 					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							stateGrossDto.getStateGeoCode(),
@@ -2063,7 +2063,41 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
-				}
+					//  To calculate Rittman City Tax
+					ste.setJurisdictionData("39-000-1061609-CITY-000", 
+							stateGrossDto.getStateGeoCode(),
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+					//  To calculate Yorkshire City Tax 
+					ste.setJurisdictionData("39-000-1058155-CITY-000", 
+							stateGrossDto.getStateGeoCode(),
+							gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+							stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+							Money.zero(),
+							Money.zero(),
+							Money.zero(), 
+							Money.zero(), 
+							getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+							JurisdictionRounding.DEFAULT, 
+							false, 
+							nonResCertificate, 
+							new Rate(0), 
+							Money.zero(), 
+							new Rate(0), 
+							Money.zero());
+				}*/
 				if (stateGrossDto.getStateCode().equals("21")) {
 					//To calculate Cumberland County - OLF
 					ste.setJurisdictionData("21-057-0000-OLF-000", 
@@ -2189,7 +2223,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							new Rate(0), 
 							Money.zero());
 				}
-				if (stateGrossDto.getStateCode().equals("39")) {
+				/*if (stateGrossDto.getStateCode().equals("39")) {
 					//To calculate Norton Barberton JEDZ Tax
 					ste.setJurisdictionData("39-000-0000-JEDD-132", 
 							//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
@@ -2361,7 +2395,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 							Money.zero(), 
 							new Rate(0), 
 							Money.zero());
-				}
+				}*/
 				if (stateGrossDto.getStateCode().equals("21")) {
 					//To calculate Cumberland County - OLF
 					ste.setJurisdictionData("21-057-0000-OLF-000", 
