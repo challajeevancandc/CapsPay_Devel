@@ -43,28 +43,27 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Billing_Tax](
 ) ON [PS_DataDate_Yearly]([Created_On])
 WITH
 (
- DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8),
- DATA_COMPRESSION = NONE ON PARTITIONS (9 TO 18)
+DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8)
 )
 GO
 CREATE CLUSTERED INDEX [ClusteredIndex_on_Partition_By_Year_PS_Tc_Timecard_Billing_Tax_Updated_On] ON [CapsPay].[Tc_Timecard_Billing_Tax]
 (
 	[Timecard_Billing_Tax_Id] ASC,
 	[Created_On] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8), DATA_COMPRESSION = NONE ON PARTITIONS (9 TO 18)) ON [PS_DataDate_Yearly]([Created_On])
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8)) ON [PS_DataDate_Yearly]([Created_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax]
 (
 	[Is_Deleted] ASC
 )
-INCLUDE([Amount],[Amount_Billed_On],[Tax_Type_Id],[Taxable_Amount],[Timecard_Header_Id]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8), DATA_COMPRESSION = NONE ON PARTITIONS (9 TO 18)) ON [PS_DataDate_Yearly]([Created_On])
+INCLUDE([Amount],[Amount_Billed_On],[Tax_Type_Id],[Taxable_Amount],[Timecard_Header_Id]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8)) ON [PS_DataDate_Yearly]([Created_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax]
 (
 	[Timecard_Header_Id] ASC,
 	[Is_Deleted] ASC
 )
-INCLUDE([Amount],[Amount_Billed_On],[Calc_By],[Client_Prod_Job_Num_Id],[Country],[Created_On],[Description],[Is_Flat],[Schedule_Occupation_Id],[State],[Tax_Rate],[Tax_Type_Id],[Taxable_Amount],[Temp_Id],[Timecard_Billing_Tax_Id],[Tk_Work_State],[Tk1_Val],[Tk1_Val_Fringe],[Tk10_Val],[Tk2_Val],[Tk3_Val],[Tk4_Val],[Tk5_Val],[Tk6_Val],[Tk7_Val],[Tk8_Val],[Tk9_Val],[Update_Count],[Updated_By],[Updated_On],[Work_Date],[Work_State]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8), DATA_COMPRESSION = NONE ON PARTITIONS (9 TO 18)) ON [PS_DataDate_Yearly]([Created_On])
+INCLUDE([Amount],[Amount_Billed_On],[Calc_By],[Client_Prod_Job_Num_Id],[Country],[Created_On],[Description],[Is_Flat],[Schedule_Occupation_Id],[State],[Tax_Rate],[Tax_Type_Id],[Taxable_Amount],[Temp_Id],[Timecard_Billing_Tax_Id],[Tk_Work_State],[Tk1_Val],[Tk1_Val_Fringe],[Tk10_Val],[Tk2_Val],[Tk3_Val],[Tk4_Val],[Tk5_Val],[Tk6_Val],[Tk7_Val],[Tk8_Val],[Tk9_Val],[Update_Count],[Updated_By],[Updated_On],[Work_Date],[Work_State]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8)) ON [PS_DataDate_Yearly]([Created_On])
 GO
 CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Tk1_Val_Is_Deleted] ON [CapsPay].[Tc_Timecard_Billing_Tax]
 (
@@ -72,7 +71,7 @@ CREATE NONCLUSTERED INDEX [IX_Tc_Timecard_Billing_Tax_Timecard_Header_Id_Tk1_Val
 	[Tk1_Val] ASC,
 	[Is_Deleted] ASC
 )
-INCLUDE([Description],[Schedule_Occupation_Id],[Tax_Type],[Tax_Type_Id],[Timecard_Billing_Tax_Id],[Work_Date],[Work_State]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8), DATA_COMPRESSION = NONE ON PARTITIONS (9 TO 18)) ON [PS_DataDate_Yearly]([Created_On])
+INCLUDE([Description],[Schedule_Occupation_Id],[Tax_Type],[Tax_Type_Id],[Timecard_Billing_Tax_Id],[Work_Date],[Work_State]) WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF, DATA_COMPRESSION = PAGE ON PARTITIONS (1 TO 8)) ON [PS_DataDate_Yearly]([Created_On])
 GO
 ALTER TABLE [CapsPay].[Tc_Timecard_Billing_Tax] ADD  CONSTRAINT [DF_Tc_Timecard_Billing_Tax_Is_Flat]  DEFAULT ((0)) FOR [Is_Flat]
 GO
