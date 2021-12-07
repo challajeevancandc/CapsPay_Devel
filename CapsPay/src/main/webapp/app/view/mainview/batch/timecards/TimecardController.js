@@ -3657,8 +3657,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						var result = Ext.decode(response.responseText);
 						if (result.reportName) {
 							var param = {
-								reportName : result.reportName,
-								batchId : batchId
+								reportName : result.reportAuditId,
+								userId : Helper.getLoginUserId()
 							};
 							me.sendAjaxRequestforAutomationIngestionReport('timecardController/displayReport', param);
 							Ext.MessageBox.hide();
@@ -3681,7 +3681,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	  },
 
 sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject) {
-		window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&batchId=" + paramsObject.batchId, "_blank");
+		window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&userId=" + paramsObject.userId, "_blank");
 		return;
 		var win = Ext.create('Ext.window.Window', {
 			title : 'Reports',
