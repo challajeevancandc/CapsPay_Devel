@@ -3628,8 +3628,9 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 	
 	reloadGrid : function(grid, form) {
 		grid.getStore().load();
-	}/*,
-	onPayrollBatchClick : function(){
+	},
+	
+	/*onPayrollBatchClick : function(){
 		var btnLink = new Ext.Button({
 		  	text: 'Fill',
 		 	 handler: function(){
@@ -3638,4 +3639,64 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		  }
 		});
 	}*/
+	onAutomationIngestionReportBtnClick : function(btn) {
+		var me = this;
+		if (me.checkBatchSelectedOrNot()) {
+			var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+			var paramsObject = {
+				batchId : batchId
+			};
+			Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url : 'timecardController/automationIngestionReport',
+				timeout : 360000,
+				method : 'POST',
+				params : paramsObject,
+				success : function(response) {
+					try {
+						var result = Ext.decode(response.responseText);
+						if (result.reportName) {
+							var param = {
+								reportName : result.reportName,
+								batchId : batchId
+							};
+							me.sendAjaxRequestforAutomationIngestionReport('timecardController/displayReport', param);
+							Ext.MessageBox.hide();
+						}
+					} catch (ex) {
+						// Hide the progress bar upon success of operation
+						Ext.MessageBox.hide();
+						if (ex.Message) {
+							Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+						}
+					}
+				},
+				failure : function(response) {
+					if (response.responseText) {
+						Ext.Msg.alert('Error', response.responseText);
+					} 
+				}
+			});
+		}
+	  },
+
+sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject) {
+		window.open(serviceUrl + "?reportName=" + paramsObject.reportName + "&batchId=" + paramsObject.batchId, "_blank");
+		return;
+		var win = Ext.create('Ext.window.Window', {
+			title : 'Reports',
+			items : [{
+				xtype : 'panel',
+				layout : 'fit',
+				id : 'reportPanel',
+				height : '100%',
+				width : '100%',
+				html : '<iframe id="pdfiframe" name="pdfiframe" height="100%" width="100%" frameborder="0"/></iframe>'
+			}]
+		});
+		win.show();
+		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
+		return;
+	}
+	
 });
