@@ -144,6 +144,7 @@ import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.export.JRCsvExporter;
 import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
+import net.sf.jasperreports.engine.export.JRPdfExporter;
 import net.sf.jasperreports.engine.export.JRXlsExporter;
 import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
 import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
@@ -448,6 +449,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 		}
 		results.put("reportSubmitType", parameters.get("reportSubmitType"));
+		results.put("reportName", parameters.get("reportName"));
 		return results;
 	}
 
@@ -795,6 +797,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					auditRow.setUserViewable(true);
 					auditRow.setFileExt(parameters.get("fileExt"));
 				}
+			}else if (reportFormatParameter.equalsIgnoreCase("PDF")) {
+				JasperPrint jPrintFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + printFile);
+				JRPdfExporter exporter = new JRPdfExporter();
+				exporter.setParameter(JRExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRExporterParameter.OUTPUT_FILE_NAME, environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".pdf");
+				exporter.setParameter(JRCsvExporterParameter.IGNORE_PAGE_MARGINS, Boolean.TRUE);
+				exporter.exportReport();
+
+				parameters.put("fileExt", "pdf");
+				if (auditRow != null) {
+					auditRow.setUserViewable(false);
+					auditRow.setFileExt(parameters.get("fileExt"));
+				}
 			}else {
 				// This is an intermediate file not visible to the user so
 				// override the default setting
@@ -816,7 +831,12 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 
 				// TODO: will need to handle user viewerable options.
-				results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
+				if(uniqueFilename!=null && uniqueFilename.contains("Automation_Ingestion_Report")) {
+					results.put("reportAuditId", uniqueFilename + EMPTY_STRING);
+				}else {
+					results.put("reportAuditId", auditRow.getReportAuditId() + EMPTY_STRING);
+				}
+				
 			}
 			results.put("reportFormat", parameters.get("fileExt"));
 		} catch (JRException e) {

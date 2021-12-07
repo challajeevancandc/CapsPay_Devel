@@ -6,6 +6,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -604,4 +605,24 @@ public class TimecardController extends ErrorHandlingController {
 		return msg;
 	}
 	
+	@RequestMapping(value = "/timecardController/automationIngestionReport", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, String> automationIngestionReport(String batchId) throws Exception {
+		logger.info("SubmitReportController -> automationIngestionReport");
+		batchId = escapeHtml(batchId);
+		if(batchId != null) {
+			batchId = sanitizePathTraversal(batchId);
+		}
+		Integer reportId = 0;
+		Map<String, String> parameters = new LinkedHashMap<String, String>();
+		reportId = submitReportService.getReportId("Automation_Ingestion_Report");
+		parameters.put("batchId", batchId);
+		parameters.put("reportId", reportId.toString());
+		parameters.put("Rpt_Fmt", "PDF");
+		parameters.put("isCrystal", "0");
+		parameters.put("pdfOnly", "0");
+		parameters.put("userViewable", "1");
+		parameters.put("reportName", "Automation Ingestion Report");
+		return this.submitReportService.buildReport(parameters);
+	}
 }
