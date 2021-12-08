@@ -597,14 +597,15 @@ Order By startOfWeek;
 
 ;with gridIndex
 AS
-(Select ssn,timecardTrackingId,startOfWeek,row_number()over(Partition by ssn,timecardTrackingId,startOfWeek Order by gridDate) as gridIndex
+(Select ssn,timecardTrackingId,startOfWeek,row_number()over(Partition by ssn,timecardTrackingId,startOfWeek Order by gridDate) as gridIndex,lag(gridDate)over(Partition by ssn,timecardTrackingId,startOfWeek Order by gridDate) as prevgridDate,gridDate
 From #timecard_details)
 
-Update tc set tc.gridIndex=gi.gridIndex
+Update tc set tc.gridIndex=IIF(prevgridDate is null,gi.gridIndex-1,gi.gridindex-(datediff(day,gi.prevgridDate,gi.griddate)+1))
 From #timecard_details tc
 join gridIndex gi on tc.ssn=gi.ssn
 and tc.timecardtrackingid=gi.timecardtrackingid
-and tc.startofweek=gi.startofweek;
+and tc.startofweek=gi.startofweek
+and tc.gridDate=gi.gridDate;
 
 update tc
 set defaultMsgs=concat('xxx-xx-',right(tc.ssn,4),' ',tc.employeeName,' : ')
@@ -704,7 +705,7 @@ Update tc set tc.contractUnionScheduleOccupationId=schedocc.Schedule_Occupation_
 From #timecard_details tc
 join #defaultUnions def on tc.timecardTrackingId=def.timecardTrackingId
 join CapsPay.Hg_Schedule_Occupation schedocc on schedocc.Schedule_Id=def.schedule_id and schedocc.Is_Deleted=0
-Where tc.occupationCode=schedocc.Occ_Code
+Where tc.occupationCode=schedocc.Occ_Code and tc.unionLocalId=def.unionLocalId
 
 update tc set tc.employeeid=clemp.employee_id,tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.projectEmployeeId=projemp.Project_Employee_Id
 From #timecard_details tc
@@ -750,6 +751,10 @@ update tc set tc.isErrored=iif(defschedocc.Occ_Code is null,1,isErrored),tc.defa
 From #timecard_details tc
 left join distinctOccupationCodes defschedocc on tc.occupationcode=defschedocc.occ_code
 Where contractunionscheduleoccupationid is null;
+
+update tc set tc.isErrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','There is no occupation mapping for given project employee and occupation code, please fix and re-compute the timecard')
+From #timecard_details tc
+Where tc.occupationId is null;
 
 Insert Into CapsPay.Tc_Timecard_Header
 (Location_Id
