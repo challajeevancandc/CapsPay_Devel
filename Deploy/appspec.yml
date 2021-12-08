@@ -1,0 +1,30 @@
+version: 0.0
+os: linux
+files:
+- source: /CapsPay/target/CapsPay.war
+destination: /opt/tomcat/webapps/
+
+- source: /Reports/*.jasper
+destination: /var/reports_pay/
+
+- source: /Reports/*.jrxml
+destination: /var/reports_pay/
+
+- source: /Reports/*.gif
+destination: /var/reports_pay/
+
+- source: /Reports/*.rpt
+destination: /var/reports_pay/
+
+- source: /Reports/*.jpg
+destination: /var/reports_pay/
+
+- source: /login.properties
+destination: /var/capspay/
+
+- source: /server.xml
+destination: /opt/tomcat/conf/
+
+- source: /newrelic.yml
+destination: /opt/newrelic/
+
