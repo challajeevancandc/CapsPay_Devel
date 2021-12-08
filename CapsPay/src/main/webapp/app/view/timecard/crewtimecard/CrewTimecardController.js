@@ -1755,7 +1755,10 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var me = this;
 		var timecardGrid = Ext.ComponentQuery.query('gridpanel#timecardGridItemId')[0];
 		var timecardStore = timecardGrid.getStore();
-		var payrollSourceID = timecardStore.data.getAt(0).get('payrollSourceId');
+		var payrollSourceID;
+		if(timecardStore.data.length>0 && timecardStore.data.length!=undefined && timecardStore.data.length!=null){
+			payrollSourceID = timecardStore.data.getAt(0).get('payrollSourceId');
+		}
 		// Call to get payroll source id
 		if(payrollSourceID == 10){
 			me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
