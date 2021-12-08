@@ -1430,8 +1430,9 @@
 	;with expenses
 	AS(
 	Select distinct tce.Expense_Definition_Id
-	From CapsPay.tc_expense tce with (nolock)
-	Where tce.Timecard_Header_Id=#{timecardHeaderId}
+	From capspay.tc_timecard_header tch with (nolock)
+	join CapsPay.tc_expense tce with (nolock) on tch.timecard_header_id=tce.timecard_header_id and tch.is_deleted=0
+	Where tch.Timecard_Header_Id=#{timecardHeaderId}
 	 and tce.is_deleted=0)
 	
 	 Select expenses=STUFF((Select DISTINCT CONCAT(', ', exd.expense_name)
