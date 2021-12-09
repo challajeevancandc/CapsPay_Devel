@@ -27,8 +27,23 @@ permissions:
       - file
 
   - object: /var/reports_pay
-    pattern: "**"
-    except: [*.jpg, *.gif]
+    pattern: "*.jasper"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /var/reports_pay
+    pattern: "*.jrxml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /var/reports_pay
+    pattern: "*.rpt"
     owner: tomcat
     group: deploy
     mode: 774
