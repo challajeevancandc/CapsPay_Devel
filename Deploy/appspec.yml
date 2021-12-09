@@ -15,6 +15,7 @@ files:
 
   - source: /newrelic.yml
     destination: /opt/newrelic/
+file_exists_behavior: OVERWRITE
 
 permissions:
   - object: /opt/tomcat/webapps
