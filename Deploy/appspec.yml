@@ -1,20 +1,20 @@
 version: 0.0
 os: linux
   files:
-    - source: /CapsPayDev/CapsPay/target/CapsPay.war
+    - source: /CapsPay/target/CapsPay.war
       destination: /opt/tomcat/webapps/CapsPay.war
 
-    - source: /CapsPayDev/Reports/
-      destination: /var/reports_pay
+    - source: /Reports/
+      destination: /var/reports_pay/
 
-    - source: /capspay-app.tar
+    - source: /login.properties
       destination: /var/capspay/login.properties
 
-    - source: /capspay-app.tar
-      destination: /opt/tomcat/conf/server.xml
+    - source: /server.xml
+      destination: /opt/tomcat/conf/
 
-    - source: /CapsPayDev/NewRelic/
-      destination: /opt/newrelic
+    - source: /newrelic.yml
+      destination: /opt/newrelic/
 
   permissions:
     - object: /opt/tomcat/webapps
