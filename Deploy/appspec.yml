@@ -75,14 +75,14 @@ os: linux
 
   hooks:
     ApplicationStop:
-      - location: scripts/stop_service.sh
+      - location: /stop_service.sh
         timeout: 300
         runas: root
     ApplicationStart:
-      - location: scripts/start_service.sh
+      - location: /start_service.sh
         timeout: 300
         runas: root
     ValidateService:
-      - location: scripts/validate_service.sh
+      - location: /validate_service.sh
         timeout: 300
         runas: root
