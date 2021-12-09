@@ -28,6 +28,7 @@ permissions:
 
   - object: /var/reports_pay
     pattern: "**"
+    except: [*.jpg, *.gif]
     owner: tomcat
     group: deploy
     mode: 774
