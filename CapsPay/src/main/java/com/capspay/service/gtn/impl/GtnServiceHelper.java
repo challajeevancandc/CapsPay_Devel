@@ -1206,7 +1206,7 @@ public class GtnServiceHelper {
 	private static BigDecimal findLocationHours(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal hours = BigDecimal.ZERO;
 		for (GtnGrossDataDetail grossDataDetail : locationGrossDetails) {
-			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId() == locationId) {
+			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId().intValue() == locationId.intValue()) {
 				if (isBasedOnWorkedHours == 1) {
 					hours = hours.add(grossDataDetail.getHours().subtract(grossDataDetail.getNonWorkedHours()));
 				} else {
@@ -1221,7 +1221,7 @@ public class GtnServiceHelper {
 	private static BigDecimal findLocationWages(Integer locationId, List<GtnGrossDataDetail> locationGrossDetails, Integer isBasedOnWorkedHours) {
 		BigDecimal wages = BigDecimal.ZERO;
 		for (GtnGrossDataDetail grossDataDetail : locationGrossDetails) {
-			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId() == locationId) {
+			if (grossDataDetail.getLocationId() != null && grossDataDetail.getLocationId().intValue() == locationId.intValue()) {
 				if (isBasedOnWorkedHours == 1) {
 					wages = wages.add(grossDataDetail.getWages().subtract(grossDataDetail.getNonWorkedWages()));
 				} else {
