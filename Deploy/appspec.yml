@@ -1,88 +1,88 @@
 version: 0.0
 os: linux
-  files:
-    - source: /CapsPay/target/CapsPay.war
-      destination: /opt/tomcat/webapps/CapsPay.war
+files:
+  - source: /CapsPay/target/CapsPay.war
+    destination: /opt/tomcat/webapps/CapsPay.war
 
-    - source: /Reports/
-      destination: /var/reports_pay/
+  - source: /Reports/
+    destination: /var/reports_pay/
 
-    - source: /login.properties
-      destination: /var/capspay/login.properties
+  - source: /login.properties
+    destination: /var/capspay/login.properties
 
-    - source: /server.xml
-      destination: /opt/tomcat/conf/
+  - source: /server.xml
+    destination: /opt/tomcat/conf/
 
-    - source: /newrelic.yml
-      destination: /opt/newrelic/
+  - source: /newrelic.yml
+    destination: /opt/newrelic/
 
-  permissions:
-    - object: /opt/tomcat/webapps
-      pattern: "*.war"
-      owner: tomcat
-      group: deploy
-      mode: 774
-      type:
-        - file
+permissions:
+  - object: /opt/tomcat/webapps
+    pattern: "*.war"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
 
-    - object: /var/reports_pay
-      pattern: "**"
-      owner: tomcat
-      group: deploy
-      mode: 774
-      type:
-        - file
+  - object: /var/reports_pay
+    pattern: "**"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
 
-    - object: /var/reports_pay
-      pattern: "*.jpg"
-      owner: tomcat
-      group: deploy
-      mode: 664
-      type:
-        - file
+  - object: /var/reports_pay
+    pattern: "*.jpg"
+    owner: tomcat
+    group: deploy
+    mode: 664
+    type:
+      - file
 
-    - object: /var/reports_pay
-      pattern: "*.gif"
-      owner: tomcat
-      group: deploy
-      mode: 664
-      type:
-        - file
+  - object: /var/reports_pay
+    pattern: "*.gif"
+    owner: tomcat
+    group: deploy
+    mode: 664
+    type:
+      - file
 
-    - object: /var/capspay
-      pattern: "login.properties"
-      owner: tomcat
-      group: deploy
-      mode: 774
-      type:
-        - file
+  - object: /var/capspay
+    pattern: "login.properties"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
 
-    - object: /opt/tomcat/conf
-      pattern: "server.xml"
-      owner: tomcat
-      group: deploy
-      mode: 774
-      type:
-        - file
+  - object: /opt/tomcat/conf
+    pattern: "server.xml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
 
-    - object: /opt/newrelic
-      pattern: "newrelic.yml"
-      owner: tomcat
-      group: deploy
-      mode: 774
-      type:
-        - file
+  - object: /opt/newrelic
+    pattern: "newrelic.yml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
 
-  hooks:
-    ApplicationStop:
-      - location: /stop_service.sh
-        timeout: 300
-        runas: root
-    ApplicationStart:
-      - location: /start_service.sh
-        timeout: 300
-        runas: root
-    ValidateService:
-      - location: /validate_service.sh
-        timeout: 300
-        runas: root
+hooks:
+  ApplicationStop:
+    - location: /stop_service.sh
+      timeout: 300
+      runas: root
+  ApplicationStart:
+    - location: /start_service.sh
+      timeout: 300
+      runas: root
+  ValidateService:
+    - location: /validate_service.sh
+      timeout: 300
+      runas: root
