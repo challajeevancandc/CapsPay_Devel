@@ -43,12 +43,13 @@ public class GtnBillingDaoImpl implements GtnBillingDao {
 	}
 
 	@Override
-	public List<GtnBillingFeeDto> getBillingFeesYTDList(Integer eorId, Long invoiceGroupId, String payDate) {
+	public List<GtnBillingFeeDto> getBillingFeesYTDList(Integer eorId, Long invoiceGroupId, Integer eorEmployeeId, String payDate) {
 		logger.info("GtnBillingDaoImpl -> getBillingFeesYTDList");
 		
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("invoiceGroupId", invoiceGroupId);
+		//params.put("eorEmployeeId", eorEmployeeId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnBillingSqlMap.getBillingFeesYTDList", params);
 	}
