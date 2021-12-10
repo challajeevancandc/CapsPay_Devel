@@ -652,9 +652,6 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			Iterator<GtnTimecardBillingDto> feesableFringeListIterator = feesableFringeList.listIterator();
 			gtnBillingFringeListDto = feesableFringeListIterator.next();
 			
-			List<GtnBillingFeeDto> employeesBillingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
-			List<GtnBillingFeeDto> billingFeesYTDList = null;
-			
 			while (gtnBillingFringeListDto != null) {
 				
 				gtnBillingFringeDto = new GtnTimecardBillingDto();
@@ -662,11 +659,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				previousEorEmployeeId = gtnBillingFringeListDto.getEorEmployeeId();
 				
 				//				loadYTDsForFees
-				
-				int eorEmployeeId = gtnBillingFringeListDto.getEorEmployeeId();
-			
-			    billingFeesYTDList = employeesBillingFeesYTDList.stream().filter(e -> e.getEorEmployeeId()==eorEmployeeId)
-						.collect(Collectors.toList());
+				List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
 				
 				boolean isFirstRowForEmployee = true;
 				gtnBillingFringeDto.setLastYtdFeeForEmployee(-1);
