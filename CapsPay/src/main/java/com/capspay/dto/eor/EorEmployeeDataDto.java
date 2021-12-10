@@ -162,7 +162,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer isEmployeeExistInETC;
 	private String 	corpType;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
-	private Date 	lastW9VerifiedDate;
+	private String 	lastW9VerifiedDate;
 	private Integer inactiveCorpEmployeeId;
 	private Integer w2EmployeeId;
 	private Integer inactiveEmployeeLOCorpId;
@@ -1273,15 +1273,7 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setIsEmployeeExistInETC(Integer isEmployeeExistInETC) {
 		this.isEmployeeExistInETC = isEmployeeExistInETC;
 	}
-
-	public Date getLastW9VerifiedDate() {
-		return lastW9VerifiedDate;
-	}
-
-	public void setLastW9VerifiedDate(Date lastW9VerifiedDate) {
-		this.lastW9VerifiedDate = lastW9VerifiedDate;
-	}
-
+	
 	public Integer getInactiveCorpEmployeeId() {
 		return inactiveCorpEmployeeId;
 	}
@@ -1305,4 +1297,13 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setInactiveEmployeeLOCorpId(Integer inactiveEmployeeLOCorpId) {
 		this.inactiveEmployeeLOCorpId = inactiveEmployeeLOCorpId;
 	}
+
+	public String getLastW9VerifiedDate() {
+		return lastW9VerifiedDate;
+	}
+
+	public void setLastW9VerifiedDate(String lastW9VerifiedDate) {
+		this.lastW9VerifiedDate = lastW9VerifiedDate;
+	}
+	
 }

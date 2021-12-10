@@ -486,6 +486,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							uncheckedValue : 0,
 							hidden : true,
 							reference : 'w9Received',
+							listeners : {
+								change : 'onW9ReceivedChange'
+							},
 							name : 'isW9Received'
 						}]
 					}, {
@@ -532,19 +535,40 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							tabIndex : 3
 						}]
 					}, {
-						xtype : 'combo',
-						selectOnFocus : true,
-						fieldLabel : 'Ethnicity',
-						margin : '5 0 0 0',
-						width : 295,
-						bind : {
-							store : '{employeeEthnicityList}'
-						},
-						valueField : 'idEthnicity',
-						displayField : 'valueEthnicity',
-						queryMode : 'local',
-						name : 'ethnicity',
-						tabIndex : 4
+					xtype : 'container',
+					layout : 'hbox',
+					anchor : '100%',
+					margin : '5 0 0 0',
+					defaults : {
+						labelSeparator : '',
+						labelWidth : 120
+					},
+					items : [{
+							xtype : 'combo',
+							selectOnFocus : true,
+							fieldLabel : 'Ethnicity',
+							//margin : '5 0 0 0',
+							width : 295,
+							bind : {
+								store : '{employeeEthnicityList}'
+							},
+							valueField : 'idEthnicity',
+							displayField : 'valueEthnicity',
+							queryMode : 'local',
+							name : 'ethnicity',
+							tabIndex : 4
+						}, {
+							xtype : 'datefield',
+							fieldLabel : 'Last W9 Verified Date',
+							margin : '0 0 0 10',
+							labelWidth : 120,
+							width : 280,
+							format : 'Y-m-d H:i:s',
+							hidden : true,
+							reference : 'lastW9VerifiedDate',
+							name : 'lastW9VerifiedDate',
+							tabIndex : 4
+						}]
 					}, {
 						xtype : 'textfield',
 						fieldLabel : 'Phone 2',
