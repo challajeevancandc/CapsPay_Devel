@@ -301,7 +301,7 @@ Select distinct
 3 as timecardTypeId,
 --timecardheaderId=-1,
 'CREW' as timecardType,
-dateadd(day,-7,weekEndingDate) as startOfWeek,
+dateadd(day,-6,weekEndingDate) as startOfWeek,
 replace(ssn,'-','') as ssn,
 null as eorEmployeeId,
 null as employeeId,
