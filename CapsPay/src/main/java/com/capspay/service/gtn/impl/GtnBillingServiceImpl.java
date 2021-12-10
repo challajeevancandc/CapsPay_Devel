@@ -989,7 +989,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			Iterator<GtnTimecardBillingDto> feesableTaxListIterator = feesableTaxList.iterator();	
 			taxBillingListDto = feesableTaxListIterator.next();
 			
-			List<GtnBillingFeeDto> employeesBillingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
+			List<GtnBillingFeeDto> employeesBillingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, taxBillingListDto.getEorEmployeeId(), payDate);
 			List<GtnBillingFeeDto> billingFeesYTDList = null;
 					
 			while (taxBillingListDto != null) {
@@ -1495,21 +1495,16 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 			Iterator<GtnTimecardBillingDto> feesableWCompListIterator = wCompFeeList.iterator();
 			wCompListDto = feesableWCompListIterator.next();
 			
-			List<GtnBillingFeeDto> employeesBillingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
-			List<GtnBillingFeeDto> billingFeesYTDList = null;
-			
 			while (wCompListDto != null) {
 				
 				wCompDto = new GtnTimecardBillingDto();
 				
+				
 				BeanUtils.copyProperties(wCompListDto, wCompDto);
 				
 //				loadYTDsForFees
+				List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, wCompListDto.getEorEmployeeId(), payDate);
 				
-				int eorEmployeeId = wCompListDto.getEorEmployeeId();
-				billingFeesYTDList = employeesBillingFeesYTDList.stream().filter(e -> e.getEorEmployeeId()==eorEmployeeId)
-																	.collect(Collectors.toList());
-								
 				boolean isFirstRowForEmployee = true;
 				wCompDto.setLastYtdFeeForEmployee(-1);
 				previousEorEmployeeId  = wCompDto.getEorEmployeeId();
@@ -1650,7 +1645,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 									adjustInvoiceTotalsWhenNecessary(wCompDto);
 								}
 								wCompDto.setFeeTypePersonFee(BigDecimal.ZERO);
-					      		wCompDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
+								wCompDto.setFeeTypePersonPeriodFee(BigDecimal.ZERO);
 								wCompDto.setFeeTypePersonDayFee(BigDecimal.ZERO);
 								
 							} else if (wCompListDto.getWorkPeriod() != previousWorkPeriod) {
