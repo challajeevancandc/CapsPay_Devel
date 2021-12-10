@@ -13,7 +13,7 @@
 	</select>
 	
 	<select id="getBillingFeesYTDList" resultType="com.capspay.dto.gtn.GtnBillingFeeDto" parameterType = "java.util.Map">
-   		EXEC CapsPay.usp_gtn_get_billing_fees_ytd_list #{eorId}, #{invoiceGroupId}, #{payDate};
+   		EXEC CapsPay.usp_gtn_get_billing_fees_ytd_list #{eorId}, #{invoiceGroupId}, #{eorEmployeeId}, #{payDate};
     </select>
     
     <select id="getClientTotalGross" resultType="java.math.BigDecimal" parameterType = "java.util.Map">

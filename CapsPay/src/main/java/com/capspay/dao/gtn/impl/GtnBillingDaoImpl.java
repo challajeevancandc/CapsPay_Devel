@@ -49,7 +49,7 @@ public class GtnBillingDaoImpl implements GtnBillingDao {
 		Map<String, Object> params  = new HashMap<String, Object>();
 		params.put("eorId", eorId);
 		params.put("invoiceGroupId", invoiceGroupId);
-		//params.put("eorEmployeeId", eorEmployeeId);
+		params.put("eorEmployeeId", eorEmployeeId);
 		params.put("payDate", payDate);
 		return sessionTemplate.selectList("gtnBillingSqlMap.getBillingFeesYTDList", params);
 	}
