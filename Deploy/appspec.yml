@@ -82,14 +82,14 @@ permissions:
 
 hooks:
   ApplicationStop:
-    - location: /stop_service.sh
+    - location: cat /stop_service.sh | tr -d "\r" | bash
       timeout: 300
       runas: root
   ApplicationStart:
-    - location: /start_service.sh
+    - location: cat /start_service.sh | tr -d "\r" | bash
       timeout: 300
       runas: root
   ValidateService:
-    - location: /validate_service.sh
+    - location: cat /validate_service.sh | tr -d "\r" | bash
       timeout: 300
       runas: root
