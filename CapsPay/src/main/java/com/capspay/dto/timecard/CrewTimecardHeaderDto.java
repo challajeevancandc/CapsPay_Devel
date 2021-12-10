@@ -473,6 +473,8 @@ public class CrewTimecardHeaderDto implements Serializable {
 	private String voucherNumber;
 	
 	private Integer payrollSourceId;
+	
+	private String timeCardTrackingId;
 
 	public int getIsMinWageError() {
 		return isMinWageError;
@@ -2273,6 +2275,14 @@ public class CrewTimecardHeaderDto implements Serializable {
 
 	public void setPayrollSourceId(Integer payrollSourceId) {
 		this.payrollSourceId = payrollSourceId;
+	}
+
+	public String getTimeCardTrackingId() {
+		return timeCardTrackingId;
+	}
+
+	public void setTimeCardTrackingId(String timeCardTrackingId) {
+		this.timeCardTrackingId = timeCardTrackingId;
 	}
 	
 }

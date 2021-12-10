@@ -1272,4 +1272,6 @@ where isErrored=1;
 Select *
 From #timecard_details tc
 where isErrored=0
+
+commit;
 END
