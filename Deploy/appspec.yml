@@ -22,6 +22,9 @@ files:
   - source: /setenv.sh
     destination: /opt/tomcat/bin/
 
+  - source: /ste.zip
+    destination: /opt/symmetry/ 
+
 file_exists_behavior: OVERWRITE
 
 permissions:
@@ -111,13 +114,25 @@ permissions:
     group: deploy
     mode: 774
     type:
-      - file
+      - file 
+
+  - object: /opt/symmetry
+    pattern: "*.zip"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file    
 
 hooks:
   ApplicationStop:
     - location: /stop_service.sh
       timeout: 300
       runas: root
+  SymmetryUpdate:
+    - location: /symmetry.sh
+      timeout: 300
+      runas: root    
   ApplicationStart:
     - location: /start_service.sh
       timeout: 300
