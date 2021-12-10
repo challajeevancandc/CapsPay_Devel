@@ -63,7 +63,7 @@ From
    cross apply openjson(timecardDetails) 
    WITH (  Zip varchar(10) '$.WorkState')
 
-Select distinct @Week_Start_Date=min(dateadd(DAY,-7,weekEndingDate))
+Select distinct @Week_Start_Date=min(dateadd(DAY,-6,weekEndingDate))
 From
    openjson(@json, '$.Timecards') 
    WITH
