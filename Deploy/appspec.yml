@@ -13,6 +13,15 @@ files:
   - source: /server.xml
     destination: /opt/tomcat/conf/
 
+  - source: /web.xml
+    destination: /opt/tomcat/conf/
+
+  - source: /context.xml
+    destination: /opt/tomcat/conf/
+
+  - source: /setenv.sh
+    destination: /opt/tomcat/bin/
+
 file_exists_behavior: OVERWRITE
 
 permissions:
@@ -74,6 +83,30 @@ permissions:
 
   - object: /opt/tomcat/conf
     pattern: "server.xml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /opt/tomcat/conf
+    pattern: "web.xml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /opt/tomcat/conf
+    pattern: "context.xml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /opt/tomcat/bin
+    pattern: "setenv.sh"
     owner: tomcat
     group: deploy
     mode: 774
