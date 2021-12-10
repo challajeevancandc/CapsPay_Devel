@@ -5,6 +5,7 @@ GO
 
 CREATE PROCEDURE [CapsPay].[usp_gtn_get_billing_fees_ytd_list] @P_Eor_Id           TINYINT,
                                                                @P_Invoice_Group_Id BIGINT,
+                                                               @P_Eor_Employee_Id  INT,
                                                                @P_Pay_Date         DATE
 AS
   BEGIN
@@ -18,6 +19,7 @@ AS
           --SET @V_Client_Billing_Pool_Id = 0
           IF @P_Eor_Id IS NULL
               OR @P_Invoice_Group_Id IS NULL
+              OR @P_Eor_Employee_Id IS NULL
               OR @P_Pay_Date IS NULL
             RETURN;
 
@@ -47,21 +49,14 @@ AS
                 SET @Pay_Date = @P_Pay_Date;
             END
 
-		;WITH empList
-		AS
-		(Select distinct ps.eor_employee_id
-		 From CapsPay.ps_pay_sheet ps
-		 Where ps.is_deleted=0 and ps.Invoice_group_id=@P_Invoice_Group_Id)
-
-          SELECT          empList.eor_employee_id as eorEmployeeId,
-						  fees.fee_type_id AS feeTypeId,
+          SELECT          fees.fee_type_id AS feeTypeId,
                           fees.country AS country,
                           fees.[state] AS state,
                           SUM(fees.amount) AS amount,
                           SUM(fees.amount_billed_on) AS amountBilledOn -- calculatedOn
-          FROM            empList
-		  INNER JOIN Capspay.Ps_Pay_Sheet ps WITH (Nolock) ON empList.eor_employee_id = ps.eor_employee_id
+          FROM            Capspay.Ps_Pay_Sheet ps WITH (Nolock)
           INNER JOIN      Capspay.Pr_Invoice_Group ig WITH (Nolock) ON ps.invoice_group_id = ig.invoice_group_id
+                                                                       AND ps.eor_employee_id = @P_Eor_Employee_Id
                                                                        AND ps.pay_year = YEAR(@Pay_Date)
                                                                        AND ps.pay_date <= @Pay_Date
                                                                        AND ps.is_deleted = 0
@@ -80,13 +75,11 @@ AS
           WHERE           (@V_Client_Billing_Pool_Id IS NULL
                             OR @V_Client_Billing_Pool_Id = billing_pool.client_billing_pool_id)
           GROUP           BY
-		    empList.eor_employee_id,
             fees.fee_type_id,
             fees.country,
             fees.[state]
           ORDER           BY
-            empList.eor_employee_id,
-			fees.fee_type_id,
+            fees.fee_type_id,
             country,
             fees.[state]
       END Try
