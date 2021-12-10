@@ -100,10 +100,8 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				GtnTimecardBillingDto gtnTimecardBillingDto = new GtnTimecardBillingDto();
 				
 				Iterator<GtnTimecardBillingDto> feesableGrossListIterator = feesableGrossNonFlatList.iterator();	
-				gtnTimecardBillingListDto = feesableGrossListIterator.next();
 				
-				List<GtnBillingFeeDto> employeesBillingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
-				List<GtnBillingFeeDto> billingFeesYTDList = null;
+				gtnTimecardBillingListDto = feesableGrossListIterator.next();
 				
 				while (gtnTimecardBillingListDto != null) {
 					
@@ -111,13 +109,10 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 					
 					BeanUtils.copyProperties(gtnTimecardBillingListDto, gtnTimecardBillingDto);
 					// Load YTD amounts for Employee
-					int eorEmployeeId = gtnTimecardBillingDto.getEorEmployeeId();
-					billingFeesYTDList = employeesBillingFeesYTDList.stream().filter(e -> e.getEorEmployeeId()==eorEmployeeId)
-																		.collect(Collectors.toList());
+					List<GtnBillingFeeDto> billingFeesYTDList = this.gtnBillingDao.getBillingFeesYTDList(eorId, invoiceGroupId, payDate);
 					gtnTimecardBillingDto.setLastYtdFeeForEmployee(-1);
 					boolean isFirstRowForEmployee = true;
 					previousEorEmployeeId = gtnTimecardBillingDto.getEorEmployeeId();
-					
 					if (billingFeesYTDList != null && !billingFeesYTDList.isEmpty()) {
 						
 						for (GtnBillingFeeDto gtnBillingFeeDto : billingFeesYTDList) {
@@ -471,7 +466,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 							
 							billingDao.saveOrUpdateBillingFee(billingFee);
 							// UpdateYtdFees
-							updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, gtnTimecardBillingDto.getFeesable(), gtnTimecardBillingDto.getCalculatedOn(), gtnTimecardBillingDto.getEorEmployeeId());
+							updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, gtnTimecardBillingDto.getFeesable(), gtnTimecardBillingDto.getCalculatedOn());
 						}
 					}
 				}
@@ -950,7 +945,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
-						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, gtnBillingFringeDto.getFeesable(), gtnBillingFringeDto.getCalculatedOn(), gtnBillingFringeDto.getEorEmployeeId());
+						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, gtnBillingFringeDto.getFeesable(), gtnBillingFringeDto.getCalculatedOn());
 					}
 				}
 			}
@@ -1293,7 +1288,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
-						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, taxBillingDto.getFeesable(), taxBillingDto.getCalculatedOn(), taxBillingDto.getEorEmployeeId());
+						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, taxBillingDto.getFeesable(), taxBillingDto.getCalculatedOn());//, taxBillingListDto.getEorEmployeeId());
 					}
 				}
 			}
@@ -1510,6 +1505,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 				BeanUtils.copyProperties(wCompListDto, wCompDto);
 				
 //				loadYTDsForFees
+				
 				int eorEmployeeId = wCompListDto.getEorEmployeeId();
 				billingFeesYTDList = employeesBillingFeesYTDList.stream().filter(e -> e.getEorEmployeeId()==eorEmployeeId)
 																	.collect(Collectors.toList());
@@ -1797,7 +1793,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 						
 						billingDao.saveOrUpdateBillingFee(billingFee);
 						
-						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, wCompDto.getFeesable(), wCompDto.getCalculatedOn(), wCompDto.getEorEmployeeId());
+						updateYTDFees(billingFeesYTDList, "US", previousWorkState, previousFeeTypeId, wCompDto.getFeesable(), wCompDto.getCalculatedOn());
 					}
 				}
 			}
@@ -1806,7 +1802,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		return true;
 	}
 
-	private void updateYTDFees(List<GtnBillingFeeDto> billingFeesYTDList, String country, String state, Integer feeTypeId, BigDecimal fee, BigDecimal calculatedOn, Integer eorEmployeeId) { 
+	private void updateYTDFees(List<GtnBillingFeeDto> billingFeesYTDList, String country, String state, Integer feeTypeId, BigDecimal fee, BigDecimal calculatedOn) { 
 		logger.info("updateYTDFees Started");
 		
 		GtnBillingFeeDto billingFeeDto = new GtnBillingFeeDto();
@@ -1834,7 +1830,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingServiceIm
 		billingFeeDto.setFeeTypeId(feeTypeId);
 		billingFeeDto.setAmount(fee);
 		billingFeeDto.setAmountBilledOn(calculatedOn);
-		billingFeeDto.setEorEmployeeId(eorEmployeeId);
+		//billingFeeDto.setEorEomplyeeId(eorEomplyeeId);
 		
 		billingFeesYTDList.add(billingFeeDto);
 		logger.info("updateYTDFees Completed");
