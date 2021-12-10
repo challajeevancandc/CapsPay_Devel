@@ -980,6 +980,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					if (result[0].termDate != null) {
 						result[0].termDate = result[0].termDate.substring(0, 10);
 					}
+					if (result[0].lastW9VerifiedDate != null){
+						result[0].lastW9VerifiedDate = Ext.util.Format.date(new Date(result[0].lastW9VerifiedDate), Helper.getDefaultDateTimeFormat());	
+					}
 					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
 					result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());
 					if (result[0].mailingUpdateDatetime != null) {
@@ -1169,7 +1172,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			rehireDate : record.rehireDate,
 			clientTermDate1 : record.clientTermDate1,
 			clientTermDate2 : record.clientTermDate2,
-			isCompletedI9Received : record.isCompletedI9Received
+			isCompletedI9Received : record.isCompletedI9Received,
+			lastW9VerifiedDate : record.lastW9VerifiedDate
 		};
 	},
 
@@ -2291,6 +2295,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					currentForm.isDirectDeposit = me.lookupReference('isDirectDepositCb').getValue() ? 1 : 0;
 				}
 				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
+				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 				this.showProgressWindow('Updating, please wait...', 'Updating...');
 
 				Ext.Ajax.request({
@@ -3265,10 +3270,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		
 		var w9Received = me.lookupReference('w9Received');
+		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
 		if(cmb.getRawValue().startsWith("Corp")){
 			w9Received.show();
+			lastW9VerifiedDate.show();
 		} else {
 			w9Received.hide();
+			lastW9VerifiedDate.hide();
 		}
 	},
 
@@ -6652,5 +6660,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 		});	
 	  }
+	},
+	
+	onW9ReceivedChange : function(checkbox, newValue, oldValue, eOpts){
+		var me = this;
+		var w9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
+		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
+		var lastW9VerifiedDateValue =lastW9VerifiedDate.getValue();
+		if (w9Received==1 && lastW9VerifiedDateValue==null){
+				lastW9VerifiedDate.setValue(new Date());
+		}
 	}
 });
