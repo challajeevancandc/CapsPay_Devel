@@ -25,7 +25,7 @@ files:
   - source: /ste.zip
     destination: /opt/symmetry/ 
     
-  - source: /lib/*.*
+  - source: /lib/
     destination: /opt/tomcat/lib/ 
 
 file_exists_behavior: OVERWRITE
