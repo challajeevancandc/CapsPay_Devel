@@ -82,14 +82,14 @@ permissions:
 
 hooks:
   ApplicationStop:
-    - location: cat /stop_service.sh | tr -d "\r" | bash
+    - location: /opt/tomcat_scripts/stop_service.sh
       timeout: 300
       runas: root
   ApplicationStart:
-    - location: cat /start_service.sh | tr -d "\r" | bash
+    - location: /opt/tomcat_scripts/start_service.sh
       timeout: 300
       runas: root
   ValidateService:
-    - location: cat /validate_service.sh | tr -d "\r" | bash
+    - location: /opt/tomcat_scripts/validate_service.sh
       timeout: 300
       runas: root
