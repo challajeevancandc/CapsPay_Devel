@@ -24,6 +24,9 @@ files:
 
   - source: /ste.zip
     destination: /opt/symmetry/ 
+    
+  - source: /lib/*.*
+    destination: /opt/tomcat/lib/ 
 
 file_exists_behavior: OVERWRITE
 
@@ -118,6 +121,14 @@ permissions:
 
   - object: /opt/symmetry
     pattern: "*.zip"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file    
+
+  - object: /opt/tomcat/lib
+    pattern: "*.*"
     owner: tomcat
     group: deploy
     mode: 774
