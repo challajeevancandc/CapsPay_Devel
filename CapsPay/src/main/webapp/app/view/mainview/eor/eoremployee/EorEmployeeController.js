@@ -4093,7 +4093,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				Helper.showMessage('Error', "Changes will not be saved until all the required fields are completed", null, Ext.MessageBox.INFO);
 				return;
 			}
-			if(!Helper.isClientUser() && empDataLastName != empDDLastName) {
+			if(!Helper.isClientUser() && empDataLastName.toUpperCase() != empDDLastName.toUpperCase()) {
 				Helper.showMessage('Error', "Last Name entered does not match with Employee data", null, Ext.MessageBox.INFO);
 				return;
 			}
