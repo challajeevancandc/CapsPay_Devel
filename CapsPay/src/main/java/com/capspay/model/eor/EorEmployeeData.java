@@ -95,7 +95,7 @@ public class EorEmployeeData implements Serializable {
 	private Integer isW9Received;
 	
 	@Column(name = "Last_W9_Verified_Date")
-	private String lastW9VerifiedDate;
+	private Date lastW9VerifiedDate;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -297,11 +297,11 @@ public class EorEmployeeData implements Serializable {
 		this.isW9Received = isW9Received;
 	}
 
-	public String getLastW9VerifiedDate() {
+	public Date getLastW9VerifiedDate() {
 		return lastW9VerifiedDate;
 	}
 
-	public void setLastW9VerifiedDate(String lastW9VerifiedDate) {
+	public void setLastW9VerifiedDate(Date lastW9VerifiedDate) {
 		this.lastW9VerifiedDate = lastW9VerifiedDate;
 	}
 
