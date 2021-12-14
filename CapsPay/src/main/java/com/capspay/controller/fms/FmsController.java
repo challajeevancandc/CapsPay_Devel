@@ -65,7 +65,7 @@ public class FmsController extends ErrorHandlingController {
 			logger.info("FmsController -> saveOrUpdateEorEmployeeDirectDeposit");
 			String errorMessage = "";
 			String ssn = eorEmployeeDirectDepositDto.get(0).getSsn();
-			errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
+			//errorMessage = this.eorEmployeeService.validateEorEmployeeDirectDepositData(eorEmployeeDirectDepositDto);
 				
 			if(StringUtils.isEmpty(errorMessage)) {
 				
