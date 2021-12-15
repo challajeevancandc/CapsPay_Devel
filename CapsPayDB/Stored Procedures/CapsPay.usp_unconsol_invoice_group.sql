@@ -193,7 +193,13 @@ AS
 		         File_Reference_Id = NULL,
 				 Batch_Entry_File_Reference_Id = NULL,
 				 Client_Batch_Entry_File_Reference_Id = NULL,
-				 Cost_Code_File_Reference_Id = NULL
+				 Cost_Code_File_Reference_Id = NULL,
+                             Approval_Status=NULL,
+				 Check_Print_Date=NULL,
+				 Is_Auto_Mode=0,
+				 Auto_Fields_Updated_On=NULL,
+				 Auto_Fields_Updated_By=NULL,
+				 Is_Ready_To_Print=0
           WHERE  invoice_group_id = @P_Invoice_Group_Id
 
           SET @V_Ing_Rows = @@ROWCOUNT
