@@ -313,15 +313,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 			maxLength : 45,
 			name : 'contactName'
 		}, {
-			xtype : 'checkbox',
-			fieldLabel : 'Onboard to Studio Plus',
-			margin : '0 0 0 10',
-			inputValue : 1,
-			uncheckedValue : 0,
-			flex : 1,
-			name : 'isOnboardedToStudioPlus',
-			reference : 'isOnboardedToStudioPlus'
-		}, {
 			xtype : 'fieldcontainer',
 			labelWidth : 120,
 			margin : '0 0 0 10',
@@ -659,6 +650,16 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				width : '20%',
 				margin : '0 0 0 30',
 				name : 'isTravelAtOTpremiumRate'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Onboard to Studio Plus',
+				labelWidth : 130,
+				margin : '0 0 0 50',
+				inputValue : 1,
+				uncheckedValue : 0,
+				maxWidth : 250,
+				name : 'isOnboardedToStudioPlus',
+				reference : 'isOnboardedToStudioPlus'
 			}]
 		}, {
 			xtype : 'fieldcontainer',
