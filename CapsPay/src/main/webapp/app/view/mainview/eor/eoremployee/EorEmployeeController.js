@@ -114,6 +114,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
+		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}
@@ -181,6 +182,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (eorEmployeeDataList.checkMemo == "") {
 			eorEmployeeDataList.checkMemo = null;
+		}
+		if (eorEmployeeDataList.lastW9VerifiedDate == "") {
+			eorEmployeeDataList.lastW9VerifiedDate = null;
 		}
 		delete eorEmployeeDataList.employeeUpdateCount;
 		delete eorEmployeeDataList.eorEmployeeCorporationId;
