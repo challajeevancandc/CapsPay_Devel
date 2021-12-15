@@ -180,7 +180,7 @@ public class ConsumerProcessService {
 	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
-		
+		logger.info("Message Id in the consumer Process " + message.getJMSMessageID());
 		if(type == null) {
 			return;
 		} 
@@ -188,6 +188,7 @@ public class ConsumerProcessService {
 			if(type.equals(ApplicationConstants.QUEUE_TYPE_GTN)) {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
+				logger.info("Invoice Group Id in the GTN Process " + invoiceGroupId);
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
 				int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
 				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
@@ -195,12 +196,14 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
 				PreInvoiceAuditDto preInvoiceAuditDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = preInvoiceAuditDto.getInvoiceGroupId();
+				logger.info("Invoice Group Id in the Invoice Process " + invoiceGroupId);
 				//gtnService.updateInvoiceGroupStatus(invoiceGroupId, preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), RUNNING, 1);
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_INVOICE));
 				preInvoiceAuditService.runInvoiceFromQueue(preInvoiceAuditDto.getClientId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getEorId(), preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), preInvoiceAuditDto);
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RPT)) {
 				PreInvoiceAuditDto preInvoice = mapper.readValue(messageData, PreInvoiceAuditDto.class) ;
 				invoiceGroupId = preInvoice.getInvoiceGroupId();
+				logger.info("Invoice Group Id in the Report Process " + invoiceGroupId);
 				if(preInvoice.getProcessState() == 1) {
 					gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
 				} else {
@@ -211,10 +214,12 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_CHKPRINT)) {
 				List<PrintJobDto> printJobs = mapper.readValue(messageData, new TypeReference<List<PrintJobDto>>() {}) ;
 				invoiceGroupId = printJobs.get(0).getInvoiceGroupId();
+				logger.info("Invoice Group Id in the Checkprint Process " + invoiceGroupId);
 				this.printChecks(printJobs);
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_RERUNGTN)) {
 				PreInvoiceAuditDto invoiceGroupDto = mapper.readValue(messageData, PreInvoiceAuditDto.class);
 				invoiceGroupId = invoiceGroupDto.getInvoiceGroupId();
+				logger.info("Invoice Group Id in the Rerun Process " + invoiceGroupId);
 			//	gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_RERUNGTN));
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
