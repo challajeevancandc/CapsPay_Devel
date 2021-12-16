@@ -23,7 +23,6 @@ From capspay.eo_eor_employee_master empm
 join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
 join capspay.Eo_Eor_Loan_Out_Corp corp on corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id and corp.is_deleted=0
 Where empm.is_deleted=0 and empm.ssn=@P_SSN and corp.is_active=1 and emp.employee_type_id=2
-and emp.status='A'
 
 /*corporation state details*************************************************/
 Select distinct empm.SSN,
@@ -36,6 +35,6 @@ From capspay.eo_eor_employee_master empm
 join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
 join capspay.Eo_Eor_Loan_Out_Corp corp on corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id and corp.is_deleted=0
 join capspay.eo_eor_loan_out_corp_state corpstate on corpstate.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id and corpstate.is_deleted=0
-Where empm.is_deleted=0 and empm.ssn=@P_SSN and corp.is_active=1 and emp.status='A'
+Where empm.is_deleted=0 and empm.ssn=@P_SSN and corp.is_active=1
 
 END
