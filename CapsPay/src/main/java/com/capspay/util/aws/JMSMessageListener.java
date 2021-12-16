@@ -56,7 +56,9 @@ public class JMSMessageListener implements MessageListener {
 	            ObjectMapper mapper = new ObjectMapper();// here you have your event object as json string
 	            MessageVO messageVO = mapper.readValue(json, MessageVO.class); // convert back to event object
 	            messageVO.setMessageId(message.getJMSMessageID());
+	            logger.info("Before calling process on message " +message.getJMSMessageID());
 	            this.processOnMessage(message, messageVO);
+	            logger.info("After calling process on message " +message.getJMSMessageID());
 	        }
 	        catch (JMSException | IOException ex) {
 	        	try {
@@ -90,6 +92,7 @@ public class JMSMessageListener implements MessageListener {
 			if(message != null && message.getJMSRedelivered() == false) {
 				logger.info("Message Id before consuming process" + message.getJMSMessageID());
 				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage(), message, invoiceGroupId, 0);	
+				logger.info("Message Id after consuming process" + message.getJMSMessageID());
 			} else {
 				message.acknowledge();
 			}
