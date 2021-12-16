@@ -309,10 +309,8 @@ public class FmsController extends ErrorHandlingController {
 
 					//save corp employee
 					if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
-						SimpleDateFormat sm = new SimpleDateFormat("yyyy-MM-dd");
-						String strDate = sm.format(new Date());
-						Date dt = sm.parse(strDate);						 
-						eorEmployeeDataDto.setLastW9VerifiedDate(dt);
+						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
+						eorEmployeeDataDto.setLastW9VerifiedDate(format.format(new Date()));
 						eorEmployeeDataDto.setIsW9Received(1);
 						verifyCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
