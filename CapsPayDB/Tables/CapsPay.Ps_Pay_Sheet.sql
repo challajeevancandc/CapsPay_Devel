@@ -71,7 +71,7 @@ CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Pay_Sheet_Reprint_Id_Is_Deleted] ON [
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Payee_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Payee], [Is_Deleted]) ON [PRIMARY]
 GO
-CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Ssn_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Ssn], [Is_Deleted]) INCLUDE ([Employee_Type_Id], [Eor_Employee_Id], [Invoice_Group_Id], [Net_Amount], [Check_Number], [Pay_Date], [File_Reference_Id], [Is_Do_Not_Display_Checks], [ECAD]) ON [PRIMARY]
+CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Ssn_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Ssn], [Is_Deleted]) INCLUDE ([Employee_Type_Id], [Eor_Employee_Id], [Invoice_Group_Id], [Net_Amount], [Check_Number], [Pay_Date], [File_Reference_Id], [Is_Do_Not_Display_Checks], [ECAD], [Payee]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Is_Deleted_File_Reference_Id] ON [CapsPay].[Ps_Pay_Sheet] ([Is_Deleted],[File_Reference_Id]) INCLUDE ([Pay_Sheet_Id],[Invoice_Group_Id],[Eor_Employee_Id],[Pay_Date],[Ssn],[Last_Name],[First_Name],[Net_Amount],[Check_Number],[Updated_By])
 GO
