@@ -780,6 +780,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeCurrentW4Federal.setCurrentW4FederalExtraWithholding(BigDecimal.ZERO);
 					}
 					
+					if (eorEmployeeCurrentW4Federal.getIncludeGTLIncomeInFIT() == null) {
+						eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
+					}
+					
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(effctiveDate);
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateDatetime(new Date());
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalCreateDatetime(new Date());
@@ -801,6 +805,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						if (eorEmployeeCurrentW4List.size() > 0) {
 							for (EorEmployeeCurrentW4Federal newEorEmployeeCurrentW4Federal : eorEmployeeCurrentW4List) {
 								newEorEmployeeCurrentW4Federal.setEorEmployeeCurrentW4FederalId(null);
+								eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
 								eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(newEorEmployeeCurrentW4Federal);
 							}
 						}
@@ -1640,6 +1645,9 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 				eorEmployeeCurrentW4Federal.setIsCurrentW4Federal(1);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalIsIrsStatusLock(0);
 				eorEmployeeCurrentW4Federal.setCurrentW4FederalNumAllowances(null);
+				if (eorEmployeeCurrentW4Federal.getIncludeGTLIncomeInFIT() == null) {
+					eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
+				}
 				
 				eorEmployeeCurrentW4Federal = this.eorEmployeeDao.saveOrUpdateEorEmployeeCurrentW4Federal(eorEmployeeCurrentW4Federal);
 				
