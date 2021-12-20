@@ -83,6 +83,9 @@ public class EorEmployeeMaster implements Serializable {
 	
 	@Column(name = "Created_On", updatable = false)
 	private Date createDatetime;
+	
+	@Column(name = "Paystub_Notification_Opt_In")
+	private Integer paystubNotificationOptIn;
 
 	public Integer getEorEmployeeMasterId() {
 		return eorEmployeeMasterId;
@@ -258,6 +261,14 @@ public class EorEmployeeMaster implements Serializable {
 
 	public void setCreateDatetime(Date createDatetime) {
 		this.createDatetime = createDatetime;
+	}
+
+	public Integer getPaystubNotificationOptIn() {
+		return paystubNotificationOptIn;
+	}
+
+	public void setPaystubNotificationOptIn(Integer paystubNotificationOptIn) {
+		this.paystubNotificationOptIn = paystubNotificationOptIn;
 	}
 
 }
