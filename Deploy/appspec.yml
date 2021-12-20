@@ -28,6 +28,9 @@ files:
   - source: /lib/
     destination: /opt/tomcat/lib/ 
 
+  - source: /newrelic.yml
+    destination: /opt/newrelic/
+
 file_exists_behavior: OVERWRITE
 
 permissions:
@@ -134,6 +137,14 @@ permissions:
     mode: 774
     type:
       - file    
+
+  - object: /opt/newrelic/
+    pattern: "newrelic.yml"
+    owner: root
+    group: root
+    mode: 644
+    type:
+      - file
 
 hooks:
   ApplicationStop:
