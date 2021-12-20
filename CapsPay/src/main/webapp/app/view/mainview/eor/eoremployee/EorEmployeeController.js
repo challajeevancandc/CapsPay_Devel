@@ -114,6 +114,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.termDate = me.lookupReference('dtTermDate').getValue();
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
+
+		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}

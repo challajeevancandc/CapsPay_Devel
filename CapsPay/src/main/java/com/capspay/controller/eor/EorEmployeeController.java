@@ -126,6 +126,9 @@ public class EorEmployeeController extends ErrorHandlingController {
 		logger.info("EorEmployeeController -> getEorEmployeeDataDetails");
 		try {
 			List<EorEmployeeDataDto> eorEmployeeDataDto = eorEmployeeService.getEorEmployeeDataDetails(eorId, eorEmployeeId);
+			if(eorEmployeeDataDto.get(0).getLastW9VerifiedDate() == null || eorEmployeeDataDto.get(0).getLastW9VerifiedDate().isEmpty()) {
+				eorEmployeeDataDto.get(0).setLastW9VerifiedDate(null);
+			}
 			return eorEmployeeDataDto;
 		} catch (Exception e) {
 			throw e;
