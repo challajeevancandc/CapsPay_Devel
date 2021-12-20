@@ -166,6 +166,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer inactiveCorpEmployeeId;
 	private Integer w2EmployeeId;
 	private Integer inactiveEmployeeLOCorpId;
+	private Integer paystubNotificationOptIn;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
@@ -1306,4 +1307,12 @@ public class EorEmployeeDataDto implements Serializable {
 		this.lastW9VerifiedDate = lastW9VerifiedDate;
 	}
 
+	public Integer getPaystubNotificationOptIn() {
+		return paystubNotificationOptIn;
+	}
+
+	public void setPaystubNotificationOptIn(Integer paystubNotificationOptIn) {
+		this.paystubNotificationOptIn = paystubNotificationOptIn;
+	}
+	
 }
