@@ -13,6 +13,7 @@ import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
@@ -76,7 +77,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			UserDto userDto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO); 
 
 			if(!commonURLs.contains(shortURL) && !userDto.isAdmin() 
-					&& !shortURL.toLowerCase().contains("combo") 
+					&& !shortURL.toLowerCase().contains("combo")
 					&& !shortURL.toLowerCase().contains("commoncontroller")
 					&& !shortURL.contains("noteController")
 					&& !timecardGetSkip) {
@@ -84,6 +85,42 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 				if(!status) {
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
+				}else {
+					if(request.getParameterMap().containsKey("isExternalUser") && 
+							(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId")) ) {
+						
+						if(Integer.parseInt(request.getParameter("isExternalUser"))==1 && request.getParameter("projectId")!=null
+							&&	Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
+							return false;
+						}else if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && request.getParameter("clientId")!=null
+							&&	Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
+							return false;
+						}
+					}else if(request.getParameterMap().containsKey("userName")) {
+						if(request.getParameter("userName")!=null && !request.getParameter("userName").equals(userDto.getEmail())) {
+							return false;
+						}
+					}
+				}
+			}else {
+				if(!commonURLs.contains(shortURL) && !userDto.isAdmin() 
+					&& shortURL.toLowerCase().contains("combo")) {
+					if(request.getParameterMap().containsKey("isExternalUser") || request.getParameterMap().containsKey("eorId")
+						||	(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId"))) {
+						
+						/*if(request.getParameter("clientId")!=null && Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
+							return false;
+						}else if (request.getParameter("projectId")!=null && Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
+							return false;
+						}else*/ 
+						if (request.getParameter("eorId")!=null && Integer.parseInt(request.getParameter("eorId"))!=userDto.getEorId()) {
+							return false;
+						}
+					}
+				}else if(request.getParameterMap().containsKey("userName")) {
+					if(request.getParameter("userName")!=null && !request.getParameter("userName").equals(userDto.getEmail())) {
+						return false;
+					}
 				}
 			}
 			/**Authorization changes end here**/
