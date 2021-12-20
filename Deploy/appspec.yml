@@ -140,7 +140,6 @@ hooks:
     - location: /stop_service.sh
       timeout: 300
       runas: root
-  SymmetryUpdate:
     - location: /symmetry.sh
       timeout: 300
       runas: root    
