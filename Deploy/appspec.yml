@@ -31,6 +31,9 @@ files:
   - source: /newrelic.yml
     destination: /opt/newrelic/
 
+  - source: /proxy_ajp.conf
+    destination: /etc/httpd/conf.d/
+
 file_exists_behavior: OVERWRITE
 
 permissions:
@@ -140,6 +143,14 @@ permissions:
 
   - object: /opt/newrelic/
     pattern: "newrelic.yml"
+    owner: root
+    group: root
+    mode: 644
+    type:
+      - file
+
+  - object: /etc/httpd/conf.d/
+    pattern: "proxy_ajp.conf"
     owner: root
     group: root
     mode: 644
