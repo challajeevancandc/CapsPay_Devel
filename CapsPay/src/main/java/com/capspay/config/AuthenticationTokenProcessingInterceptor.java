@@ -105,15 +105,15 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}else {
 				if(!commonURLs.contains(shortURL) && !userDto.isAdmin() 
 					&& shortURL.toLowerCase().contains("combo")) {
-					if(request.getParameterMap().containsKey("isExternalUser") || request.getParameterMap().containsKey("eorId")
-						||	(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId"))) {
+					if(request.getParameterMap().containsKey("isExternalUser") && (request.getParameterMap().containsKey("eorId")
+						||	(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId")))) {
 						
 						/*if(request.getParameter("clientId")!=null && Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
 							return false;
 						}else if (request.getParameter("projectId")!=null && Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
 							return false;
 						}else*/ 
-						if (request.getParameter("eorId")!=null && Integer.parseInt(request.getParameter("eorId"))!=userDto.getEorId()) {
+						if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && request.getParameter("eorId")!=null && userDto.getEorId()>0 && Integer.parseInt(request.getParameter("eorId"))!=userDto.getEorId()) {
 							return false;
 						}
 					}
