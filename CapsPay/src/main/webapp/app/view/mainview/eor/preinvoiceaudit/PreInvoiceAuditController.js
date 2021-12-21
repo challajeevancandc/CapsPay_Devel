@@ -742,20 +742,17 @@ onSaveAutoClick : function() {
 	        	var creditTerms= selectedRecord[i].get('creditTerms').toUpperCase();
 	        	var bankId = Helper.getBankId(selectedRecord[i].get('officeId'), eorId);
 	        	var isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
+	        	var isAchDebit = selectedRecord[i].get('isAchDebit');
 	        	
 	        	if(isAutoModeFlag =='Y' && ( bankId==null || bankId == '') ){
 	        		message.push(selectedRecord[i].get('invoiceGroupId') + " - Bank is not mapped to selected record's office location");
 	        	}
 	        	
-	            if(isAutoModeFlag =='Y' && (creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  0 && approvalStatus != 3 ){
+	            if(isAutoModeFlag =='Y' && (((creditTerms == 'COD CK' || creditTerms == 'COD EFT' ) && isAchDebitApproved==0) || (creditTerms=='COD ACH' && isAchDebit==0)) && approvalStatus != 3 ){
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + " - Invalid approval status for COD credit terms batches");
 	            	
-				}  if(isAutoModeFlag =='Y' && (creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  1 && approvalStatus == 3 ){
-	            	status='Error';
-					message.push(selectedRecord[i].get('invoiceGroupId') + " - Funds are received, 'Client Approved' or 'No Approval Required' Approval Status are allowed to save");
-	            	
-				}else {
+				} else {
 					
 					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
 	    	            && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
@@ -810,6 +807,7 @@ onSaveAutoClick : function() {
 	    	    jobs.officeId = selectedRecord[i].get('officeId'); //me.lookupReference('cmbPreInvoiceOffice').getValue();
 	    	    jobs.creditTerms = creditTerms;
 	    	    jobs.isAchDebitApproved = selectedRecord[i].get('isAchDebitApproved');
+	    	    jobs.isAchDebit = selectedRecord[i].get('isAchDebit');
 	    	    invoiceGroupList.push(jobs);
 			}
 		 
