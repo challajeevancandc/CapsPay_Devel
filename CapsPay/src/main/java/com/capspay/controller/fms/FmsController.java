@@ -270,6 +270,7 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 									eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 									eorEmployeeDataDto.setDeleted(0);
+									eorEmployeeDataDto.setLastW9VerifiedDate(eorEmployeeData.getLastW9VerifiedDate());
 									//inactivate corp employee
 									eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 									eorEmployeeDataDto.setEmployeeStatus("A");
