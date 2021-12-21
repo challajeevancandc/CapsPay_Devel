@@ -8,7 +8,7 @@ files:
     destination: /var/reports_pay/
 
   - source: /login.properties
-    destination: /var/capspay/login.properties
+    destination: /var/capspay/
 
   - source: /server.xml
     destination: /opt/tomcat/conf/
