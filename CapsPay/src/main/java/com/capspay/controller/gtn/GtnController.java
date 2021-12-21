@@ -950,10 +950,13 @@ public class GtnController  extends ErrorHandlingController {
 				}
 				
 				if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) 
-						&& (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
+						&& ((date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
 								|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")) )
-						&& !((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT") ) 
-								&& preInvoiceAuditDto.getIsAchDebitApproved() == 0)) {
+						|| (!((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT")  
+								&& preInvoiceAuditDto.getIsAchDebitApproved() == 0) 
+								||(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") && preInvoiceAuditDto.getIsAchDebit()==0)) 
+								&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2")))
+						)) {
 						logger.info("gtnController -> inside queue loop before updating status to QUEUE");
 						invGroupIds.add(preInvoiceAuditDto.getInvoiceGroupId());
 						/*try {
