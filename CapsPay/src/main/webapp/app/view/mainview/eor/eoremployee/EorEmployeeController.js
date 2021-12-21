@@ -1017,6 +1017,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
+					var w9Received = me.lookupReference('w9Received');
+					var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
+					if (!Permission.getIsMasterAdmin()){
+						w9Received.disable();
+						lastW9VerifiedDate.disable();
+					}else {
+						w9Received.enable();
+						lastW9VerifiedDate.enable();	
+					}
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
 						txtAlternateID.setDisabled(false);
 					} else if (!Permission.getIsMasterAdmin()) {
