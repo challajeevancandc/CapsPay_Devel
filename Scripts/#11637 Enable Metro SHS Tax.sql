@@ -1,0 +1,1 @@
+update capspay.pr_tax_type set Is_Exclude_Billing  = 0,Is_Exclude_Eor = 0 where Tax_Type = '41-000-0000-SST-001'
