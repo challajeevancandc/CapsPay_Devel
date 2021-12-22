@@ -174,7 +174,7 @@ CALL rp_stt_fringes_v2(
 	 pay_type_code VARCHAR(15),
 	 effective_date DATETIME,
 	 expiry_date DATE,
-	 amount DECIMAL(9,6))
+	 amount DECIMAL(12,6))
 	CREATE INDEX IX_tmpFringes ON #tmpFringes(idfr_fringe_line, idfr_fringe_rule, idfr_fringe_type)
 
 	CREATE TABLE #tmpMultiFringeCodes
@@ -192,7 +192,7 @@ CALL rp_stt_fringes_v2(
 		 pay_type_code VARCHAR(15),
 		 effective_date DATETIME,
 		 expiry_date DATE,
-		 amount DECIMAL(9,6))
+		 amount DECIMAL(12,6))
 	CREATE INDEX IX_tmpRateGroup ON #tmpRateGroup(idfr_fringe_line, idfr_fringe_rule, idfr_fringe_type)
 
 	CREATE TABLE #tmpRateGroupByPayCard
