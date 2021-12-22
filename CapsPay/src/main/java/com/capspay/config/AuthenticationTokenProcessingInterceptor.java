@@ -86,14 +86,18 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					response.sendError(401, ApplicationConstants.UN_AUTHORISED_USER);
 					return false;
 				}else {
-					if(request.getParameterMap().containsKey("isExternalUser") && 
+					if((request.getParameterMap().containsKey("isExternalUser") || request.getParameterMap().containsKey("clientUser")) && 
 							(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId")) ) {
 						
-						if(Integer.parseInt(request.getParameter("isExternalUser"))==1 && StringUtils.isNotBlank(request.getParameter("projectId"))
-							&&	Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
+						int isExternalUser = request.getParameterMap().containsKey("isExternalUser") && StringUtils.isNotBlank(request.getParameter("isExternalUser")) 
+								? Integer.parseInt(request.getParameter("isExternalUser")) : (
+										request.getParameterMap().containsKey("clientUser") && StringUtils.isNotBlank(request.getParameter("clientUser"))
+										? Integer.parseInt(request.getParameter("clientUser")) : 0); 
+						
+						if(isExternalUser==1 && StringUtils.isNotBlank(request.getParameter("projectId")) && userDto.getProjectId()>0
+								&& Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
 							return false;
-						}else if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && StringUtils.isNotBlank(request.getParameter("clientId"))
-							&&	Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
+						}else if (isExternalUser==1 && StringUtils.isNotBlank(request.getParameter("clientId")) &&	Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
 							return false;
 						}
 					}else if(request.getParameterMap().containsKey("userName")) {
@@ -105,21 +109,19 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}else {
 				if(!commonURLs.contains(shortURL) && !userDto.isAdmin() 
 					&& shortURL.toLowerCase().contains("combo")) {
-					if(request.getParameterMap().containsKey("isExternalUser") && (request.getParameterMap().containsKey("eorId")
-						||	(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId")))) {
+					if(request.getParameterMap().containsKey("eorId")) {
 						
-						/*if(request.getParameter("clientId")!=null && Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
+						int eorId = StringUtils.isNotBlank(request.getParameter("eorId")) ? Integer.parseInt(request.getParameter("eorId")) : 0;
+						int isExternalUser = request.getParameterMap().containsKey("isExternalUser") && StringUtils.isNotBlank(request.getParameter("isExternalUser")) 
+								? Integer.parseInt(request.getParameter("isExternalUser")) : (
+										request.getParameterMap().containsKey("clientUser") && StringUtils.isNotBlank(request.getParameter("clientUser"))
+										? Integer.parseInt(request.getParameter("clientUser")) : 0); 
+									
+						if (isExternalUser==1 && eorId>0 && userDto.getEorId()>0 && eorId != userDto.getEorId()) {
 							return false;
-						}else if (request.getParameter("projectId")!=null && Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
-							return false;
-						}else*/ 
-						if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && StringUtils.isNotBlank(request.getParameter("eorId")) && userDto.getEorId()>0 && Integer.parseInt(request.getParameter("eorId"))!=userDto.getEorId()) {
+						}else if(eorId>0 && userDto.getEorId()>0 && eorId != userDto.getEorId()) {
 							return false;
 						}
-					}
-				}else if(request.getParameterMap().containsKey("userName")) {
-					if(request.getParameter("userName")!=null && !request.getParameter("userName").equals(userDto.getEmail())) {
-						return false;
 					}
 				}
 			}
