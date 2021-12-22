@@ -89,10 +89,10 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					if(request.getParameterMap().containsKey("isExternalUser") && 
 							(request.getParameterMap().containsKey("clientId") || request.getParameterMap().containsKey("projectId")) ) {
 						
-						if(Integer.parseInt(request.getParameter("isExternalUser"))==1 && request.getParameter("projectId")!=null
+						if(Integer.parseInt(request.getParameter("isExternalUser"))==1 && StringUtils.isNotBlank(request.getParameter("projectId"))
 							&&	Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
 							return false;
-						}else if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && request.getParameter("clientId")!=null
+						}else if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && StringUtils.isNotBlank(request.getParameter("clientId"))
 							&&	Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
 							return false;
 						}
@@ -113,7 +113,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						}else if (request.getParameter("projectId")!=null && Integer.parseInt(request.getParameter("projectId"))!=userDto.getProjectId()) {
 							return false;
 						}else*/ 
-						if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && request.getParameter("eorId")!=null && userDto.getEorId()>0 && Integer.parseInt(request.getParameter("eorId"))!=userDto.getEorId()) {
+						if (Integer.parseInt(request.getParameter("isExternalUser"))==1 && StringUtils.isNotBlank(request.getParameter("eorId")) && userDto.getEorId()>0 && Integer.parseInt(request.getParameter("eorId"))!=userDto.getEorId()) {
 							return false;
 						}
 					}
