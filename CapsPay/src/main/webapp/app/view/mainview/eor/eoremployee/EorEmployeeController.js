@@ -492,6 +492,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			me.lookupReference('addEorEmployeeDirectDepositNote').disable();
 			me.lookupReference('deleteEorEmployeeDirectDepositNote').disable();
 		}
+		var paystubNotification = me.lookupReference('paystubNotification');
+		if (!Permission.isUserAuthorized('EorEmployeePaystubOptIn', null)) {
+			paystubNotification.disable();
+		}
 	},
 
 	checkIsUserAuthorizedEorEmployeeData : function() {
@@ -1143,7 +1147,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			clientTermDate1 : record.clientTermDate1,
 			clientTermDate2 : record.clientTermDate2,
 			isCompletedI9Received : record.isCompletedI9Received,
-			lastW9VerifiedDate : record.lastW9VerifiedDate
+			lastW9VerifiedDate : record.lastW9VerifiedDate,
+			paystubNotificationOptIn : record.paystubNotificationOptIn
 		};
 	},
 
@@ -2262,6 +2267,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
 				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
+				currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue() ? 1 : 0;
 				this.showProgressWindow('Updating, please wait...', 'Updating...');
 
 				Ext.Ajax.request({
