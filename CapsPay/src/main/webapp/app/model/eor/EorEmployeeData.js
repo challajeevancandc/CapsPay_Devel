@@ -390,5 +390,8 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	}, {
 		name : 'lastW9VerifiedDate',
 		type : 'string'
+	}, {
+		name : 'paystubNotificationOptIn',
+		type : 'int'
 	}]
 });
