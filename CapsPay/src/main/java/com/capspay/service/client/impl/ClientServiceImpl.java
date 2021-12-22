@@ -376,11 +376,14 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
 			if(projectList.size()>0) {
 				for(ProjectDto project : projectList) {
-					counter=+1;
+					counter+=1;
 					fileDataVO.setProjectId(project.getProjectId());
 					fileDataVO.setProjectName(project.getProjectName());
 					
 					logger.info("Create folder structure on Studio+");
+					if(counter%30 == 0) {
+						fileDataVO.setStudioPlusToken(null);
+					}
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 					if(createOrgResponse.getErrors() == null) {
 						if(counter==1) {
