@@ -1918,6 +1918,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 								Money.zero(), 
 								new Rate(0), 
 								Money.zero());
+						//To calculate Metro SHS Tax
+						ste.setJurisdictionData("41-000-0000-SST-001", 
+								stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+								//stateGrossDto.getStateGeoCode(),
+								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+								stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(), 
+								Money.zero(), 
+								getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+								JurisdictionRounding.DEFAULT, 
+								false, 
+								nonResCertificate, 
+								new Rate(0), 
+								Money.zero(), 
+								new Rate(0), 
+								Money.zero());
 					}
 				}
 				/*if (stateGrossDto.getStateCode().equals("39")) {
@@ -2295,6 +2313,24 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 						ste.setJurisdictionData("41-051-0000-SST-002", 
 								//stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
 								stateGrossDto.getStateGeoCode(),
+								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
+								stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
+								Money.zero(),
+								Money.zero(),
+								Money.zero(), 
+								Money.zero(), 
+								getStateAdditinalWh(gtnData, stateGrossDto.getStateCode()),
+								JurisdictionRounding.DEFAULT, 
+								false, 
+								nonResCertificate, 
+								new Rate(0), 
+								Money.zero(), 
+								new Rate(0), 
+								Money.zero());
+						//To calculate Metro SHS Tax
+						ste.setJurisdictionData("41-000-0000-SST-001", 
+								stateGrossDto.getStateCode() + DEFAULT_TAX_CODE,
+								//stateGrossDto.getStateGeoCode(),
 								gtnData.getIsExemptSwt() == 1 || hasExemptW4Swt(gtnData, stateGrossDto.getStateCode()),
 								stateGrossDto.getStateCode().equals(gtnData.getResLocationCode().substring(0, 2)),
 								Money.zero(),
