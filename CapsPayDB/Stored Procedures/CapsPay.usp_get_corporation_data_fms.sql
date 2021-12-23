@@ -31,12 +31,13 @@ Select distinct empm.SSN,
 	   corpstate.state_registration_id as stateIdNumber,
 	   corpstate.updated_on as dateEntered,
 	   IIF(corpstate.status='ACT','A','I') as validateStatus,
-	   corpstate.Updated_On as validDate
+	   corpstate.Updated_On as validDate,
+	   IIF(emp.status='A',getdate(),emp.updated_on) sortBy
 From capspay.eo_eor_employee_master empm
 join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
 join capspay.Eo_Eor_Loan_Out_Corp corp on corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id and corp.is_deleted=0
 join capspay.eo_eor_loan_out_corp_state corpstate on corpstate.Eor_Loan_Out_Corp_Id = corp.Eor_Loan_Out_Corp_Id and corpstate.is_deleted=0
 Where empm.is_deleted=0 and empm.ssn=@P_SSN and corp.is_active=1
-Order by IIF(emp.status='A',getdate(),emp.updated_on) desc
+Order by sortBy desc
 
 END
