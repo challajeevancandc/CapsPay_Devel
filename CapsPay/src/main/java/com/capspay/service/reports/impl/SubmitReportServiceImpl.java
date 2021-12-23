@@ -76,7 +76,6 @@ import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.reports.SubmitReportDao;
-import com.capspay.dao.security.UserDao;
 import com.capspay.dao.system.ScheduleErrorLogDao;
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
@@ -188,8 +187,6 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Autowired
 	ScheduleErrorLogDao scheduleErrorLogDao;
 	
-	@Autowired
-	UserDao userDao;
 
 	private static Pattern trailingSpaces = Pattern.compile("\\s+,");
 	private  static String crystalSchema;
@@ -2953,7 +2950,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	@Override
 	public void exportReportToEmail(List<PrintJobDto> printJobs, HttpServletResponse response, Boolean isPreInvoice) throws Exception {
 		
-		String userName = userDao.loadUserById(printJobs.get(0).getUserId()).getEmail();
+		String userName = printJobs.get(0).getUserName();
 
 		Multipart multipart = new MimeMultipart();
 		BodyPart messageBodyPart = new MimeBodyPart();
