@@ -18,7 +18,13 @@ AS
  BEGIN
       DECLARE @Sql NVARCHAR(MAX);
 
-      SET @P_Is_Gtn_Process=isnull(@P_Is_Gtn_Process, 0)
+      SET @P_Is_Gtn_Process=isnull(@P_Is_Gtn_Process, 0);
+	  
+	  SET @P_Invoice_Num_To = ISNULL(@P_Invoice_Num_To,@P_Invoice_Num_From);
+	  SET @P_Invoice_Group_Id_To = ISNULL(@P_Invoice_Group_Id_To, @P_Invoice_Group_Id_From);
+	  SET @P_Batch_Id_To = ISNULL(@P_Batch_Id_To,@P_Batch_Id_From);
+	  SET @P_Ssn_To = ISNULL(@P_Ssn_To,@P_Ssn_From);
+	  SET @P_Invoice_Date_To = ISNULL(@P_Invoice_Date_To,@P_Invoice_Date_From);
 
       IF OBJECT_ID('tempdb..#tmp_client_id') IS NOT NULL
         DROP TABLE #tmp_client_id
@@ -95,7 +101,7 @@ AS
                                                       AND cl.is_deleted = 0
                     LEFT JOIN Capspay.Cl_Client_Prod_Job_Num cpjn ON tch.client_prod_job_num_id = cpjn.client_prod_job_num_id
                                                                      AND cpjn.is_deleted = 0
-					LEFT JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id
+					LEFT JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Id = pb.Invoice_Id and inv.is_deleted=0
                     WHERE     (@P_Batch_Id_From IS NULL
                                 OR (Pb.batch_id BETWEEN @P_Batch_Id_From AND @P_Batch_Id_To))
                               AND (@P_Ssn_From IS NULL
@@ -111,10 +117,18 @@ AS
                                                               FROM   #tmp_client_prod_job_num_id)))
                               AND cl.eor_id = @P_Eor_Id
                               AND tc.is_deleted = 0
-                              AND (pb.invoice_id IS NULL or inv.Is_Deleted=1)
+							  and(@P_Batch_Id_From is not null OR
+							      @P_Ssn_From is not null OR
+								  @P_Client_Id is not null or
+								  @P_Project_Id is not null or
+								  @P_Client_Prod_Job_Num_Id is not null)
+							  and inv.Invoice_Id is null
+                              --AND (pb.invoice_id IS NULL or inv.Invoice_Id is null)
                               AND tc.severity IN ('E','W')
 							  AND tc.process_type != 'AutoImportDefaults'
                               AND isnull(@P_Invoice_Group_Id_From, 0) = 0
+							  AND ISNULL(@P_Invoice_Num_From,0)=0
+							  AND ISNULL(@P_Invoice_Date_From,'')=''
                     UNION ALL
                     SELECT    DISTINCT
 							  em.first_name AS first_name,
