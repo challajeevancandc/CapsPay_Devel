@@ -115,6 +115,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.alternateEmployeeID = me.lookupReference('txtAlternateID').getValue();
 		eorEmployeeDataList.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
 		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
+		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
+		eorEmployeeDataList.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()? 1 : 0;
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}
@@ -185,6 +187,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (eorEmployeeDataList.lastW9VerifiedDate == "") {
 			eorEmployeeDataList.lastW9VerifiedDate = null;
+		}
+		if (eorEmployeeDataList.isW9Received == "") {
+			eorEmployeeDataList.isW9Received = 0;
+		}
+		if (eorEmployeeDataList.paystubNotificationOptIn == "") {
+			eorEmployeeDataList.paystubNotificationOptIn = 0;
 		}
 		delete eorEmployeeDataList.employeeUpdateCount;
 		delete eorEmployeeDataList.eorEmployeeCorporationId;
