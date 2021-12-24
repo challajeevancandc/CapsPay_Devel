@@ -496,15 +496,21 @@ public class GtnController  extends ErrorHandlingController {
 	@RequestMapping(value = "/gtnController/exportToEmail", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
 	public String exportToEmail(@RequestBody List<PrintJobDto> printJobs, HttpServletResponse response, HttpServletRequest request) throws Exception {
-		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
-		
-		String isPreInvoiceStr = request.getHeader("isPreInvoice");
-		Boolean isPreinvoice = false ;
-		if(isPreInvoiceStr != null && !isPreInvoiceStr.isEmpty()) {
-			isPreinvoice = Boolean.parseBoolean(isPreInvoiceStr);
-		}
-		submitReportService.exportReportToEmail(printJobs, response, isPreinvoice);
-		return "success";
+		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);                
+		String isPreInvoiceStr = request.getHeader("isPreInvoice");        
+		Boolean isPreinvoice = false ;        
+		if(isPreInvoiceStr != null && !isPreInvoiceStr.isEmpty()) {            
+			isPreinvoice = Boolean.parseBoolean(isPreInvoiceStr);        
+		}        
+		String inputEmail = printJobs.get(0).getUserName();        
+		String existEmail =  null;        
+		if(Integer.valueOf(printJobs.get(0).getUserId()) != null) {            
+			existEmail = userDao.loadUserById(printJobs.get(0).getUserId()).getEmail();        
+		}        
+		if(inputEmail != null && existEmail != null && inputEmail.equalsIgnoreCase(existEmail)) {            
+			submitReportService.exportReportToEmail(printJobs, response, isPreinvoice);        
+		}        
+		return "success";   
 	}
 	
 	
