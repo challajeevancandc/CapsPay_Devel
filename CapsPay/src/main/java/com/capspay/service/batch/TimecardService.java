@@ -73,5 +73,7 @@ public interface TimecardService {
 	public Integer isHomePlanContract(Integer contractId) throws Exception;
 
 	public String getBatchStatus(Long batchId) throws Exception;
+
+	public String getPreSignedURLByFileID(String fileId) throws Exception;
 	
 }

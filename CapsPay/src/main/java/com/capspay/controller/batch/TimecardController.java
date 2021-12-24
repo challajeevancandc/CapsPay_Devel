@@ -625,4 +625,26 @@ public class TimecardController extends ErrorHandlingController {
 		parameters.put("reportName", "Automation Ingestion Report");
 		return this.submitReportService.buildReport(parameters);
 	}
+	
+	@RequestMapping(value = "/timecardController/getPayrollBatchUrl", method = RequestMethod.POST, headers = "Accept=application/json")
+	@ResponseBody
+	public Map<String, Object> getPayrollBatchUrl(String fileId) throws Exception {
+		
+		try {
+			if (fileId != null) {
+				String url = timecardService.getPreSignedURLByFileID(fileId);
+				Map<String, Object> result = new HashMap<String, Object>();
+				result.put("url", url);
+				if(url == null || url.isEmpty()) {
+					return null;
+				}
+				return result;
+			} 
+			return null;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return null;
+		}
+	
+	}
 }
