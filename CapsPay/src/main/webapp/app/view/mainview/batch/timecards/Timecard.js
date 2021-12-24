@@ -147,9 +147,8 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 					xtype : 'button',
 					text : 'Payroll Batch',
 					hidden : true,
-					href: 'https://www.google.com/',
 					reference : 'btnPayrollBatch',
-					handler : 'onPayrollBatchClick'
+					handler : 'onPayrollBatchBtnClick'
 				}]
 			}]
 		}],

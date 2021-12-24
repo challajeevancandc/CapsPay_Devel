@@ -3630,15 +3630,6 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 		grid.getStore().load();
 	},
 	
-	/*onPayrollBatchClick : function(){
-		var btnLink = new Ext.Button({
-		  	text: 'Fill',
-		 	 handler: function(){
-		    //you can put here any controls
-		    window.open("https://www.google.com/?gws_rd=ssl", "_self")
-		  }
-		});
-	}*/
 	onAutomationIngestionReportBtnClick : function(btn) {
 		var me = this;
 		if (me.checkBatchSelectedOrNot()) {
@@ -3696,6 +3687,46 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 		});
 		win.show();
 		me.PostToTarget(paramsObject, "pdfiframe", serviceUrl);
+		return;
+	},
+	
+	onPayrollBatchBtnClick : function() {
+		var me = this;
+		var paramsObject = {
+			fileId : '6C69630B-3738-45E1-6DCD-08D9C54BD0F9'
+		};
+		Ext.Ajax.setTimeout(360000);
+			Ext.Ajax.request({
+				url : 'timecardController/getPayrollBatchUrl', 
+				timeout : 360000,
+				method : 'POST',
+				params : paramsObject,
+			success : function(response) {
+				try {
+					var json = Ext.util.JSON.decode(response.responseText)
+					var ipcpResult = json.url;
+					if(ipcpResult){
+						me.sendAjaxRequestforPayrollBatch(ipcpResult);
+					}
+				} catch (ex) {
+					// Hide the progress bar upon success of operation
+					Ext.MessageBox.hide();
+					if (ex.Message) {
+						Ext.Msg.alert('Status', 'Exception: ' + ex.Message);
+					}
+				}
+			},
+			failure : function(response) {
+				if (response.responseText) {
+					Ext.Msg.alert('Error', response.responseText);
+				}
+			}
+		});
+	},
+	
+	sendAjaxRequestforPayrollBatch : function(serviceUrl) {
+		var me = this;
+		window.open(serviceUrl);
 		return;
 	}
 	
