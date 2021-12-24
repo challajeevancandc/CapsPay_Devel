@@ -503,14 +503,7 @@ public class GtnController  extends ErrorHandlingController {
 		if(isPreInvoiceStr != null && !isPreInvoiceStr.isEmpty()) {
 			isPreinvoice = Boolean.parseBoolean(isPreInvoiceStr);
 		}
-		String inputEmail = printJobs.get(0).getUserName();
-		String existEmail =  null;
-		if(Integer.valueOf(printJobs.get(0).getUserId()) != null) {
-			existEmail = userDao.loadUserById(printJobs.get(0).getUserId()).getEmail();
-		}
-		if(inputEmail != null && existEmail != null && inputEmail.equalsIgnoreCase(existEmail)) {
-			submitReportService.exportReportToEmail(printJobs, response, isPreinvoice);
-		}
+		submitReportService.exportReportToEmail(printJobs, response, isPreinvoice);
 		return "success";
 	}
 	
@@ -689,7 +682,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 		for(String id : invoiceGroupList) {
-			
+			logger.info("upload start - "+id);
 			if(StringUtils.isBlank(id.trim())) {
 				throw new Exception("Invalid request");
 			}else {
