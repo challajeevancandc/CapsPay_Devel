@@ -30,4 +30,6 @@ public interface URLConstants {
 	
 	String UPDATE_ORG_URL = "/api/services/app/OrganizationUnit/UpdateOrganizationUnit";
 	
+	String GET_IPCP_PRE_SIGNED_URL="/api/services/app/IncomingFileDetails/GetPresignedUrl";
+	
 }

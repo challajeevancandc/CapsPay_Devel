@@ -5,7 +5,9 @@ import static com.capspay.utils.ApplicationConstants.PERCENT;
 import static com.capspay.utils.ApplicationConstants.STR_COMMA;
 import static com.capspay.utils.HtgConstants.HOMESTATE;
 
+import java.io.UnsupportedEncodingException;
 import java.lang.reflect.InvocationTargetException;
+import java.net.URLEncoder;
 import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.Date;
@@ -15,6 +17,10 @@ import java.util.Map;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.http.HttpEntity;
+import org.apache.http.HttpResponse;
+import org.apache.http.auth.AuthenticationException;
+import org.apache.http.entity.StringEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,13 +64,20 @@ import com.capspay.model.projects.Batch;
 import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.projects.ProjectEmployeeOccupation;
 import com.capspay.model.timecard.TimecardHeader;
+import com.capspay.quartz.schedule.vo.AuthResponse;
+import com.capspay.quartz.schedule.vo.FileReferenceVO;
+import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.Filter;
+import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.JsonUtil;
+import com.capspay.utils.URLConstants;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service("timecardService")
 @Transactional
@@ -874,6 +887,59 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	@Override
 	public String getBatchStatus(Long batchId) throws Exception {
 		return this.batchDao.getBatchStatus(batchId);
+	}
+
+	@Override
+	public String getPreSignedURLByFileID(String fileId) throws Exception {
+
+		AuthResponse authResponse = authenticate();
+		if(authResponse == null || authResponse.getAccessToken() == null) {
+			throw new AuthenticationException();
+		}
+		Map<String, String> headers = new HashMap<String,String>();
+		try {
+			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID") );
+			headers.put("Authorization", "Bearer " + authResponse.getAccessToken());
+			HttpResponse httpResponse = HttpClientUtil.getAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.GET_IPCP_PRE_SIGNED_URL + "?incomingFileDetailId="+fileId + "&expirationHours=24", headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			FileReferenceVO FileReferenceVO = objectMapper.readValue(responseEntity.getContent(), FileReferenceVO.class);
+			logger.info(FileReferenceVO.getSuccess() + "");
+			return FileReferenceVO.getResult();
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+	
+	}
+	
+	/**
+	 * 
+	 * @return
+	 * @throws Exception
+	 */
+	private  AuthResponse authenticate() throws Exception {
+		Map<String, String> headers = new HashMap<String,String>();
+		ResponseVO responseVO = null;
+		AuthResponse authResponse = null;
+		try {
+			StringEntity input = new StringEntity("{\'userNameOrEmailAddress\':\'" + environment.getProperty("IPCP_USER_NAME") + "\', \'password\':\'" + environment.getProperty("IPCP_USER_PWD") + "\'}"); 
+			input.setContentType("application/json");
+			headers.put("Content-Type", "application/json");
+			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
+			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
+			HttpEntity responseEntity  = httpResponse.getEntity();
+			ObjectMapper objectMapper = new ObjectMapper(); 
+			objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			responseVO = objectMapper.readValue(responseEntity.getContent(), ResponseVO.class);
+			logger.info( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
+			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
+		} catch (Exception e) {
+			System.err.println("Error occurred in API : " + e.getMessage());
+			throw e;
+		}
+		return authResponse;
 	}
 
 }
