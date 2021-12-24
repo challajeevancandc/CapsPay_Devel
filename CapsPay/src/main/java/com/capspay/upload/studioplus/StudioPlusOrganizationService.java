@@ -8,6 +8,8 @@ import org.apache.commons.lang.StringUtils;
 import org.apache.http.HttpEntity;
 import org.apache.http.util.EntityUtils;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
@@ -21,14 +23,14 @@ import com.capspay.upload.studioplus.vo.FileUploadReadyDto;
 import com.capspay.upload.studioplus.vo.Input;
 import com.capspay.upload.studioplus.vo.Request;
 import com.capspay.utils.CommonUtil;
-import com.crystaldecisions.Utilities.Logger;
 import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service("StudioPlusOrganizationService")
 public class StudioPlusOrganizationService {
 
-
+	public static final Logger logger = LoggerFactory.getLogger(StudioPlusOrganizationService.class);
+	
 	@Autowired
 	Environment environment;
 
@@ -42,6 +44,7 @@ public class StudioPlusOrganizationService {
 			String token   = fileDataVO.getStudioPlusToken();
 			
 			if(fileDataVO.getStudioPlusToken() == null) { //login.properties
+				logger.info("New token created");
 				token = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 				//fileDataVO.setStudioPlusToken(token);
 			}
@@ -117,7 +120,7 @@ public class StudioPlusOrganizationService {
 			FileUploadInput addUserRequest = this.prepareFileUploadReadyRequest(fileDataVO);
 			String varString = CommonUtil.convertObjectToStr(addUserRequest);
 			varString = "{\"input\":"+varString+"}";
-			System.out.println("upload start - " + varString);
+			logger.info("file upload start -> "+varString);
 			//Call file Upload API
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_START"), 
 					varString, token, environment.getProperty("STUDIO_PLUS_URL"));
@@ -169,6 +172,7 @@ public class StudioPlusOrganizationService {
 	}
 	
 	public FileUploadFinishResponseDto uploadFileToPresignedUrl(String uploadUrl, String fileKey, FileDataVO fileDataVO) throws Exception {
+		logger.info("upload File to presignedUrl");
 		FileUploadFinishResponseDto fileUploadFinishResponse = null;
 		String token   = fileDataVO.getStudioPlusToken();
 		String entityContent = "";
@@ -176,10 +180,11 @@ public class StudioPlusOrganizationService {
 		try {
 			//Prepare file upload request
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
-			System.out.println(file.getName()+" | "+file.getName()+".pdf");
+			//System.out.println(file.getName()+" | "+file.getName()+".pdf");
 			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".pdf");
 
 			if(entity != null) {
+				logger.info("Uploaded file to presigned url");
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				entityContent=EntityUtils.toString(entity);
@@ -215,7 +220,7 @@ public class StudioPlusOrganizationService {
 			input.setFileKey(fileKey);
 			varString = CommonUtil.convertObjectToStr(input);
 			varString = "{\"input\":"+varString+"}";
-			System.out.println("Finish Upload - "+varString);
+			logger.info("Finish Upload - "+varString);
 			HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_FILE_UPLOAD_FINISH"), varString, 
 					token, environment.getProperty("STUDIO_PLUS_URL"));
 			
@@ -225,6 +230,7 @@ public class StudioPlusOrganizationService {
 				entityContent=EntityUtils.toString(entity);	
 				
 				if(entityContent.contains("errors")) {
+					logger.error("Error upload file");
 					entityContent = entityContent.split("\"message\":")[1];
 					entityContent = entityContent.replaceAll("}", "").replaceAll("]", "");
 					throw new Exception(entityContent);

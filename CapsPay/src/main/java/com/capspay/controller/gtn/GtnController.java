@@ -704,7 +704,7 @@ public class GtnController  extends ErrorHandlingController {
 		}
 		
 		for(String id : invoiceGroupList) {
-			
+			logger.info("upload start - "+id);
 			if(StringUtils.isBlank(id.trim())) {
 				throw new Exception("Invalid request");
 			}else {

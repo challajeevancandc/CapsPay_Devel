@@ -102,6 +102,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
 			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
+		logger.info("PreInvoicePacketServiceImpl -> processInvoicePacket");
 		String errorMsg="";
 		boolean status=false;
 		try {
@@ -122,7 +123,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			} else {
 				fileName = reportNameFromDB;
 			}
-			
+			logger.info(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			
@@ -140,13 +141,14 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			
 			// Start of reports upload
 			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-				
+				logger.info(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
 				//Create Org structure on Studio+
 				if(projectInfoVO.getIsStudioPlusFolderCreated() == null || projectInfoVO.getIsStudioPlusFolderCreated() == 0) {
-					
+					logger.info(preInvoiceAuditDto.getInvoiceGroupId()+" -> org creation"+preInvoiceAuditDto.getClientId()+"|"+preInvoiceAuditDto.getProjectId());
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
 					if(createOrgResponse.getErrors() == null) {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+						logger.info("Folder creation done");
 					}else {
 						errorMsg = errorMsg+"Error contacting Studio+ for Invoice group ID "+preInvoiceAuditDto.getInvoiceGroupId();
 						logger.error(errorMsg);
@@ -161,12 +163,15 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				
 				//Create Org structure on FMS
 				if(fileDetailsVo.getProjectOrganizationId() == null) {
+					logger.info("Creating Org structure on FMS");
 					fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);
 				}
 				if(projectInfoVO.getClientOrgId() != null) {
+					logger.info("Update FMS client org - "+preInvoiceAuditDto.getClientId());
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getClientName(), fileDetailsVo.getToken(), fileDetailsVo.getClientId(), projectInfoVO.getClientOrgId());
 				}
 				if(projectInfoVO.getProjectOrgId() != null && fileDetailsVo.getProjectOrganizationId() != null) {
+					logger.info("Update FMS project org - "+preInvoiceAuditDto.getProjectId());
 					createOrgServiceV2.updateOrganization(fileDetailsVo.getProjectName(), fileDetailsVo.getToken(), fileDetailsVo.getProjectId(), projectInfoVO.getProjectOrgId());
 				}
 				
@@ -192,7 +197,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				
 				FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
 				System.out.println(response.toString());
-				System.out.println(response.getStatus());
+				logger.info("file uoload status - "+response.getStatus());
 				status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 				fileDetailsVo.setFileUploadedtoStudioPlus(status);
 				if(preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE || preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE) {

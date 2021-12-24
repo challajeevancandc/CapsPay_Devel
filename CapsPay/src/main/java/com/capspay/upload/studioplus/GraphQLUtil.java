@@ -29,6 +29,8 @@ import org.apache.http.impl.client.HttpClientBuilder;
 import org.apache.http.impl.client.HttpClients;
 import org.apache.http.message.BasicHeader;
 import org.apache.http.message.BasicNameValuePair;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.amazonaws.services.s3.Headers;
 
@@ -37,6 +39,8 @@ import com.amazonaws.services.s3.Headers;
  *
  */
 public class GraphQLUtil {
+	
+	public static final Logger logger = LoggerFactory.getLogger(GraphQLUtil.class);
 	
 	public static HttpEntity callPostAPI(String schema, String variables, String token, String url) throws Exception {
 		CloseableHttpClient client = HttpClients.createDefault();
@@ -47,8 +51,10 @@ public class GraphQLUtil {
 		httpPost.addHeader("Authorization", "Basic " + token);
 		UrlEncodedFormEntity entity  = new UrlEncodedFormEntity(postParameters, Charset.defaultCharset());
 		httpPost.setEntity(entity);
+		logger.info(url);
 		CloseableHttpResponse response = client.execute(httpPost);
 		//String responseq =  EntityUtils.toString();
+		logger.info("status - "+response.getStatusLine().getStatusCode()); 
 		if(response.getStatusLine().getStatusCode() == 200) {
 			return response.getEntity();
 		} else {
@@ -69,10 +75,10 @@ public class GraphQLUtil {
 		request.addHeader(new BasicHeader(Headers.CONTENT_TYPE, Files.probeContentType(file.toPath()) ));
 		request.addHeader(new BasicHeader("Accept", "*/*"));
 	    request.setEntity(entity);
-	    
+	    logger.info(urlString);
 	    CloseableHttpClient client = HttpClients.createDefault();
 	    HttpResponse response = client.execute(request);
-		
+		logger.info("Status - "+response.getStatusLine().getStatusCode());
 	    if(response.getStatusLine().getStatusCode() == 200) {
 			return response.getEntity();
 		} else {
