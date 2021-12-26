@@ -3,6 +3,7 @@ CREATE TABLE [CapsPay].[Payroll_Input](
 	[Payroll_Input] [varchar](max) NULL,
 	[Payroll_Input_Type] [varchar](100) NULL,
 	[Payroll_Input_Source] [varchar](50) NULL,
+	[Package_Tracking_Id] [VARCHAR] (200) NULL,
 	[Is_Deleted] [bit] NULL,
 	[Created_On] [datetime] NULL,
 	[Created_by] [int] NULL
