@@ -5,8 +5,19 @@ CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
 BEGIN
 SET NOCOUNT ON;
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-
+BEGIN TRY
+BEGIN TRAN
 declare @json varchar(max)=(Select payroll_input From CapsPay.Payroll_Input where payroll_input_id=@P_Payroll_Input_Id);
+
+declare @packageTrackingId varchar(200);
+
+Select @packageTrackingId=PackageTrackingId
+From openjson(@json, '$.PackageHeader')
+WITH (PackageTrackingId varchar(200) '$.PackageTrackingId')
+
+update capspay.payroll_input
+set [Package_Tracking_Id]=@packageTrackingId
+Where payroll_input_id=@P_Payroll_Input_Id;
 
 if Object_id('tempdb..#timecard_details') is not null
 drop table #timecard_details;
@@ -1272,6 +1283,10 @@ where isErrored=1;
 Select *
 From #timecard_details tc
 where isErrored=0
-
-commit;
+COMMIT TRAN;
+END TRY
+BEGIN CATCH
+ROLLBACK TRAN;
+THROW;
+END CATCH
 END
