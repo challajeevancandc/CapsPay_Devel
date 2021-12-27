@@ -715,5 +715,14 @@
 		       AND ISNULL(Payroll_Soruce_Id, 0) = 0
 		       AND Source = 'ETC';
 	</update>
+	
+	 <select id="getPayrollSourcePackageId" parameterType="java.lang.Long" resultType="java.lang.String">
+		SELECT	top 1 pi.Package_Tracking_Id
+		FROM	CapsPay.payroll_input pi WITH (NOLOCK)
+				join CapsPay.Pa_Batch pb WITH (NOLOCK) on pi.Payroll_Input_Id = pb.Payroll_Input_Id 
+				and pb.Is_Deleted = 0
+		WHERE	pi.is_deleted = 0
+		        AND pb.batch_id = #{batchId}
+     </select>
     
 </mapper>

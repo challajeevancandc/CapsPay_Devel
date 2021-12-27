@@ -75,5 +75,7 @@ public interface TimecardService {
 	public String getBatchStatus(Long batchId) throws Exception;
 
 	public String getPreSignedURLByFileID(String fileId) throws Exception;
+
+	public String getPayrollSourcePackageId(Long batchId) throws Exception;
 	
 }

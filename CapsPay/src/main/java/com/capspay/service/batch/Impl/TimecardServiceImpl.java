@@ -908,7 +908,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			logger.info(FileReferenceVO.getSuccess() + "");
 			return FileReferenceVO.getResult();
 		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
+			logger.info("Error occurred in API : " + e.getMessage());
 			throw e;
 		}
 	
@@ -936,10 +936,15 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			logger.info( "Authentication API : " + httpResponse.getStatusLine().getStatusCode() + "");
 			authResponse = objectMapper.convertValue(responseVO.getResult(), AuthResponse.class);
 		} catch (Exception e) {
-			System.err.println("Error occurred in API : " + e.getMessage());
+			logger.info( "Error occurred in API : " + e.getMessage());
 			throw e;
 		}
 		return authResponse;
+	}
+
+	@Override
+	public String getPayrollSourcePackageId(Long batchId) throws Exception {
+		return timecardDao.getPayrollSourcePackageId(batchId);
 	}
 
 }
