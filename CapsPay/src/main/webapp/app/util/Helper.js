@@ -1066,5 +1066,10 @@ getInvoiceStatus : function(invoiceGroupId) {
 			}
 		});
 		return isFinalized;
+	},
+	openURLInNewWindow : function(serviceUrl) {
+		var me = this;
+		window.open(serviceUrl);
+		return;
 	}
 });
