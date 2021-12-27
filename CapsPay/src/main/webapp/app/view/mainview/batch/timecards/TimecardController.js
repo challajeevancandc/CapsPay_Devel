@@ -3692,8 +3692,9 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 	
 	onPayrollBatchBtnClick : function() {
 		var me = this;
+		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
-			fileId : '6C69630B-3738-45E1-6DCD-08D9C54BD0F9'
+			batchId : batchId
 		};
 		Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
@@ -3706,7 +3707,7 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 					var json = Ext.util.JSON.decode(response.responseText)
 					var ipcpResult = json.url;
 					if(ipcpResult){
-						me.sendAjaxRequestforPayrollBatch(ipcpResult);
+						Helper.openURLInNewWindow(ipcpResult);
 					}
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
@@ -3722,12 +3723,5 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 				}
 			}
 		});
-	},
-	
-	sendAjaxRequestforPayrollBatch : function(serviceUrl) {
-		var me = this;
-		window.open(serviceUrl);
-		return;
 	}
-	
 });
