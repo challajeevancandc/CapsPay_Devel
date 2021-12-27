@@ -100,10 +100,6 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 						}else if (isExternalUser==1 && StringUtils.isNotBlank(request.getParameter("clientId")) &&	Integer.parseInt(request.getParameter("clientId"))!=userDto.getClientId()) {
 							return false;
 						}
-					}else if(request.getParameterMap().containsKey("userName")) {
-						if(request.getParameter("userName")!=null && !request.getParameter("userName").equals(userDto.getEmail())) {
-							return false;
-						}
 					}
 				}
 			}else {
