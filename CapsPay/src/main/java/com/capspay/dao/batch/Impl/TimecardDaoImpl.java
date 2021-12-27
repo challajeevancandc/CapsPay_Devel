@@ -512,4 +512,10 @@ public class TimecardDaoImpl implements TimecardDao {
 		logger.info("TimecardDaoImpl -> updatePayrollSourceForETCBatch");
 		sessionTemplate.update("timecardSqlMap.updatePayrollSourceForETCBatch", batchId);
 	}
+
+	@Override
+	public String getPayrollSourcePackageId(Long batchId) {
+		logger.info("TimecardDaoImpl -> getPayrollSourcePackageId");
+		return sessionTemplate.selectOne("timecardSqlMap.getPayrollSourcePackageId", batchId);
+	}
 }

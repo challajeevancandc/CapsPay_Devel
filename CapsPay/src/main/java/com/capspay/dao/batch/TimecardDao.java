@@ -85,4 +85,6 @@ public interface TimecardDao {
 	String checkBatchIsAdjustment(Long batchId);
 	
 	void updatePayrollSourceForETCBatch(Long batchId);
+
+	public String getPayrollSourcePackageId(Long batchId);
 }

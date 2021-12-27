@@ -50,6 +50,7 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.apache.commons.lang.StringUtils;
 
 @RestController
 public class TimecardController extends ErrorHandlingController {
@@ -628,14 +629,19 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/getPayrollBatchUrl", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public Map<String, Object> getPayrollBatchUrl(String fileId) throws Exception {
+	public Map<String, Object> getPayrollBatchUrl(Long batchId) throws Exception {
 		
 		try {
-			if (fileId != null) {
-				String url = timecardService.getPreSignedURLByFileID(fileId);
+			if (batchId != null) {
+				String fileId = null;
+				String url = null;
+				fileId = timecardService.getPayrollSourcePackageId(batchId);
+				if(!(StringUtils.isBlank(fileId))) {
+					url = timecardService.getPreSignedURLByFileID(fileId);
+				}
 				Map<String, Object> result = new HashMap<String, Object>();
 				result.put("url", url);
-				if(url == null || url.isEmpty()) {
+				if(StringUtils.isBlank(url)) {
 					return null;
 				}
 				return result;
