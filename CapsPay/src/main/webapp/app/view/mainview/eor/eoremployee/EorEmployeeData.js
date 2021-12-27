@@ -586,33 +586,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						name : 'warningMessage',
 						tabIndex : 6
 					}, {
-						xtype : 'container',
-						layout : 'hbox',
-						anchor : '100%',
+						xtype : 'customtextfield',
+						fieldLabel : 'Check Memo',
 						margin : '5 0 0 0',
-						defaults : {
-							labelSeparator : '',
-							labelWidth : 120
-						},
-						items : [{
-							xtype : 'customtextfield',
-							fieldLabel : 'Check Memo',
-							margin : '5 0 0 0',
-							width : 295,
-							name : 'checkMemo',
-							tabIndex : 7
-						}, {
-							xtype : 'checkbox',
-							fieldLabel : 'Paystub Notification',
-							margin : '0 0 0 10',
-							labelWidth : 120,
-							width : 180,
-							inputValue : 1,
-							uncheckedValue : 0,
-							reference : 'paystubNotification',
-							name : 'paystubNotificationOptIn',
-							tabIndex : 7
-						}]
+						width : 295,
+						name : 'checkMemo',
+						tabIndex : 7
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Home Department',
@@ -660,6 +639,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						reference : 'dtClientTermDate2',
 						name : 'clientTermDate2',
 						tabIndex : 10
+					}, {
+						xtype : 'checkbox',
+						fieldLabel : 'My CNC Paystub Notification',
+						margin : '5 0 0 0',
+						labelWidth : 180,
+						width : 180,
+						inputValue : 1,
+						uncheckedValue : 0,
+						reference : 'paystubNotification',
+						name : 'paystubNotificationOptIn',
+						tabIndex : 11
 					}]
 				}]
 			}]
