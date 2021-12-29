@@ -1,1 +1,1 @@
-update [CapsPay].[Pr_Tax_Type] set is_Exclude_Billing='0',Is_Exclude_Eor='0' where tax_type ='21-000-491228-OLF-000'
+update [CapsPay].[Pr_Tax_Type] set is_Exclude_Billing=0,Is_Exclude_Eor=0 where tax_type ='21-000-491228-OLF-000'
