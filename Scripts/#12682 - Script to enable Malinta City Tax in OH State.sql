@@ -1,0 +1,1 @@
+UPDATE [CapsPay].[Pr_Tax_Type] set is_Exclude_Billing= 0,Is_Exclude_Eor= 0 where tax_type ='39-000-1042904-CITY-000'
