@@ -165,6 +165,6 @@ NULL, -- Wage_Base_Type - varchar(2)
 GETDATE(), -- Created_On - datetime
 GETDATE(), -- Updated_On - datetime
 10347 -- Updated_By - int
-),
+)
 END;
 
