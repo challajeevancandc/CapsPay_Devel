@@ -1,0 +1,10 @@
+update [CapsPay].[Pr_Tax_Type] set is_Exclude_Billing='0',Is_Exclude_Eor='0' 
+where 
+tax_type in 
+('39-000-0000-JEDD-037',
+'39-000-1038609-CITY-000',
+'42-019-1215004-LST-105003',
+'42-029-1215075-LST-156503',
+'42-039-1215134-LST-201033',
+'42-071-1215349-LST-363603',
+'53-000-1512650-ER_POP-010')
