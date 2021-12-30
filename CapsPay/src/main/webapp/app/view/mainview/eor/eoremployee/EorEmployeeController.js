@@ -338,6 +338,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentW4FedList.currentW4FederalIsMultipleJobs = me.lookupReference('nfMultipleJobs').getValue() == true ? 1 : 0;
 			currentW4FedList.currentW4FederalExtraWithholding = me.lookupReference('nfExtraWithholding').getValue();
 			currentW4FedList.currentW4FederalDependentAmounts = me.lookupReference('nfCurrentDependentAmount').getValue();
+			currentW4FedList.currentW4FederalJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal').getValue();
 			currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 			currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 			currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
@@ -359,6 +360,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 				currentW4FedList.currentW4FederalExtraWithholding = Ext.util.Format.number(currentW4FedList.currentW4FederalExtraWithholding, '0.00');
 				currentW4FedList.currentW4FederalDependentAmounts = Ext.util.Format.number(currentW4FedList.currentW4FederalDependentAmounts, '0.00');
+				currentW4FedList.currentW4FederalJobPensionTotal = Ext.util.Format.number(currentW4FedList.currentW4FederalJobPensionTotal, '0.00');
 				currentW4FedList.currentW4FederalOtherIncome = Ext.util.Format.number(currentW4FedList.currentW4FederalOtherIncome, '0.00');
 				currentW4FedList.currentW4FederalDeductions = Ext.util.Format.number(currentW4FedList.currentW4FederalDeductions, '0.00');
 				if (!Ext.Object.equals(me.prevCurrentW4Federal, currentW4FedList)) {
@@ -1136,6 +1138,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			//Current W4 Federal
 			record.currentW4FederalExtraWithholding = Ext.util.Format.number(record.currentW4FederalExtraWithholding, '0.00');
 			record.currentW4FederalDependentAmounts = Ext.util.Format.number(record.currentW4FederalDependentAmounts, '0.00');
+			record.currentW4FederalJobPensionTotal = Ext.util.Format.number(record.currentW4FederalJobPensionTotal, '0.00');
 			record.currentW4FederalOtherIncome = Ext.util.Format.number(record.currentW4FederalOtherIncome, '0.00');
 			record.currentW4FederalDeductions = Ext.util.Format.number(record.currentW4FederalDeductions, '0.00');
 			me.prevCurrentW4Federal = {
@@ -1536,6 +1539,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		currentW4FedList.currentW4FederalIsMultipleJobs = me.lookupReference('nfMultipleJobs').getValue() == true ? 1 : 0;
 		currentW4FedList.currentW4FederalExtraWithholding = me.lookupReference('nfExtraWithholding').getValue();
 		currentW4FedList.currentW4FederalDependentAmounts = me.lookupReference('nfCurrentDependentAmount').getValue();
+		currentW4FedList.currentW4FederalJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal').getValue();
 		currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 		currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 		currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
@@ -1557,6 +1561,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			currentW4FedList.currentW4FederalExtraWithholding = Ext.util.Format.number(currentW4FedList.currentW4FederalExtraWithholding, '0.00');
 			currentW4FedList.currentW4FederalDependentAmounts = Ext.util.Format.number(currentW4FedList.currentW4FederalDependentAmounts, '0.00');
+			currentW4FedList.currentW4FederalJobPensionTotal = Ext.util.Format.number(currentW4FedList.currentW4FederalJobPensionTotal, '0.00');
 			currentW4FedList.currentW4FederalOtherIncome = Ext.util.Format.number(currentW4FedList.currentW4FederalOtherIncome, '0.00');
 			currentW4FedList.currentW4FederalDeductions = Ext.util.Format.number(currentW4FedList.currentW4FederalDeductions, '0.00');
 			if (!Ext.Object.equals(me.prevCurrentW4Federal, currentW4FedList)) {
@@ -1663,6 +1668,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.currentW4FederalIsMultipleJobs = me.lookupReference('nfMultipleJobs').getValue() == true ? 1 : 0;
 			currentForm.currentW4FederalExtraWithholding = me.lookupReference('nfExtraWithholding').getValue();
 			currentForm.currentW4FederalDependentAmounts = me.lookupReference('nfCurrentDependentAmount').getValue();
+			currentForm.currentW4FederalJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal').getValue();
 			currentForm.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 			currentForm.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 			currentForm.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
@@ -2152,6 +2158,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentW4FedList.currentW4FederalIsMultipleJobs = me.lookupReference('nfMultipleJobs').getValue() == true ? 1 : 0;
 			currentW4FedList.currentW4FederalExtraWithholding = me.lookupReference('nfExtraWithholding').getValue();
 			currentW4FedList.currentW4FederalDependentAmounts = me.lookupReference('nfCurrentDependentAmount').getValue();
+			currentW4FedList.currentW4FederalJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal').getValue();
 			currentW4FedList.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 			currentW4FedList.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 			currentW4FedList.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();
@@ -2173,6 +2180,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 				currentW4FedList.currentW4FederalExtraWithholding = Ext.util.Format.number(currentW4FedList.currentW4FederalExtraWithholding, '0.00');
 				currentW4FedList.currentW4FederalDependentAmounts = Ext.util.Format.number(currentW4FedList.currentW4FederalDependentAmounts, '0.00');
+				currentW4FedList.currentW4FederalJobPensionTotal = Ext.util.Format.number(currentW4FedList.currentW4FederalJobPensionTotal, '0.00');
 				currentW4FedList.currentW4FederalOtherIncome = Ext.util.Format.number(currentW4FedList.currentW4FederalOtherIncome, '0.00');
 				currentW4FedList.currentW4FederalDeductions = Ext.util.Format.number(currentW4FedList.currentW4FederalDeductions, '0.00');
 				if (!Ext.Object.equals(me.prevCurrentW4Federal, currentW4FedList)) {
@@ -2278,6 +2286,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.currentW4FederalIsMultipleJobs = me.lookupReference('nfMultipleJobs').getValue() == true ? 1 : 0;
 				currentForm.currentW4FederalExtraWithholding = me.lookupReference('nfExtraWithholding').getValue();
 				currentForm.currentW4FederalDependentAmounts = me.lookupReference('nfCurrentDependentAmount').getValue();
+				currentForm.currentW4FederalJobPensionTotal = me.lookupReference('nfCurrentJobPensionTotal').getValue();
 				currentForm.currentW4FederalOtherIncome = me.lookupReference('nfCurrentOtherIncome').getValue();
 				currentForm.currentW4FederalDeductions = me.lookupReference('nfCurrentDeductions').getValue();
 				currentForm.eorEmployeeCurrentW4FederalId = me.lookupReference('eorEmployeeCurrentW4FederalId').getValue();

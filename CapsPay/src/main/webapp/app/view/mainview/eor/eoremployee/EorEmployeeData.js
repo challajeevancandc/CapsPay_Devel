@@ -1158,10 +1158,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									},
 									tabIndex : 19
 								}, {
-									xtype : 'displayfield',
-									fieldLabel : 'Blank',
-									style : 'visibility : hidden'
-								}, {
 									xtype : 'checkbox',
 									fieldLabel : '(2) Multiple Jobs',
 									reference : 'nfMultipleJobs',
@@ -1169,6 +1165,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 									uncheckedValue : 0,
 									name : 'currentW4FederalIsMultipleJobs',
 									tabIndex : 19
+								}, {
+									xtype : 'customnumberfield',
+									fieldLabel : 'Job Pension Total',
+									width : 220,
+									reference : 'nfCurrentJobPensionTotal',
+									name : 'currentW4FederalJobPensionTotal',
+									tabIndex : 19,
+									maxLength : 16
 								}, {
 									xtype : 'checkbox',
 									fieldLabel : 'Fwt Exempt',

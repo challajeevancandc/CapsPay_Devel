@@ -142,6 +142,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String currentW4FederalUserId;
 	private Date currentW4FederalUpdateDatetime;
 	private Integer currentW4FederalIsLatest;
+	private BigDecimal currentW4FederalJobPensionTotal;
 
 	private EorEmployeeCorporationDto eorEmployeeCorporationDto;
 	private String message;
@@ -1314,5 +1315,12 @@ public class EorEmployeeDataDto implements Serializable {
 	public void setPaystubNotificationOptIn(Integer paystubNotificationOptIn) {
 		this.paystubNotificationOptIn = paystubNotificationOptIn;
 	}
-	
+
+	public BigDecimal getCurrentW4FederalJobPensionTotal() {
+		return currentW4FederalJobPensionTotal;
+	}
+
+	public void setCurrentW4FederalJobPensionTotal(BigDecimal currentW4FederalJobPensionTotal) {
+		this.currentW4FederalJobPensionTotal = currentW4FederalJobPensionTotal;
+	}
 }

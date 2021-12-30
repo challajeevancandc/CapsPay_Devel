@@ -90,6 +90,9 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 	
 	@Column(name = "Include_GTL_Income_In_FIT")
     private Integer includeGTLIncomeInFIT;
+	
+	@Column(name = "Job_Pension_Total")
+	private BigDecimal currentW4FederalJobPensionTotal;
 
 	public Long getEorEmployeeCurrentW4FederalId() {
 		return eorEmployeeCurrentW4FederalId;
@@ -283,4 +286,11 @@ public class EorEmployeeCurrentW4Federal implements Serializable {
 		this.includeGTLIncomeInFIT = includeGTLIncomeInFIT;
 	}
 
+	public BigDecimal getCurrentW4FederalJobPensionTotal() {
+		return currentW4FederalJobPensionTotal;
+	}
+
+	public void setCurrentW4FederalJobPensionTotal(BigDecimal currentW4FederalJobPensionTotal) {
+		this.currentW4FederalJobPensionTotal = currentW4FederalJobPensionTotal;
+	}
 }

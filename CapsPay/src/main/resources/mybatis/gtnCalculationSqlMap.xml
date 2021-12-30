@@ -743,11 +743,17 @@
 		             THEN CASE WHEN w4_fed.is_multiple_jobs = 1 THEN 'TRUE'
 		                       ELSE 'FALSE'
 		                  END
+		             WHEN Sym.internalparmname = 'JOB_PENSION_TOTAL'
+		             THEN CASE WHEN w4_fed.job_pension_total IS NOT NULL
+		                       THEN CONCAT('', w4_fed.job_pension_total)
+		                       ELSE '0.00'
+		                  END
 		             ELSE '0'
 		        END AS parmValue,
 		        W4_fed.effective_date AS stateW4EffectiveDate,
 		        'EOR FEDERAL' AS w4Source,
 		        w4_fed.Include_GTL_Income_In_FIT AS includeGTLIncomeInFIT
+		          	
 		FROM    Capspay.Eo_Eor_Employee eor_emp WITH (NOLOCK)
 		        INNER JOIN Capspay.Eo_Eor_Employee_W4_Fed w4_fed WITH (NOLOCK) ON Eor_emp.eor_employee_id = W4_fed.eor_employee_id
 		                                                            AND W4_fed.is_deleted = 0
@@ -759,6 +765,7 @@
 		                                                              OR Sym.internalparmname = 'DEPENDENTS_AMT'
 		                                                              OR Sym.internalparmname = 'OTHER_INCOME'
 		                                                              OR Sym.internalparmname = 'TWO_JOBS'
+		                                                              OR Sym.internalparmname = 'JOB_PENSION_TOTAL'
 		                                                              )
 		WHERE   eor_emp.eor_employee_id = #{eorEmployeeId};
 	</select>

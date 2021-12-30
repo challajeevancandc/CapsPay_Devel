@@ -137,7 +137,8 @@ AS
 					  ISNULL(Emp.Is_W9_Received, 0) AS isW9Received,
 					  ISNULL(Cur_Emp_w4_fed.Include_GTL_Income_In_FIT, 0) AS includeGTLIncomeInFIT,
 					  Emp.Last_W9_Verified_Date AS lastW9VerifiedDate,
-					  Emp_m.Paystub_Notification_Opt_In AS paystubNotificationOptIn
+					  Emp_m.Paystub_Notification_Opt_In AS paystubNotificationOptIn,
+					  Cur_Emp_w4_fed.Job_Pension_Total AS currentW4FederalJobPensionTotal
       FROM            Capspay.Eo_Eor_Employee_Master Emp_m
       INNER JOIN      Capspay.Eo_Eor_Employee Emp ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id
                                                      AND Emp.is_deleted = 0

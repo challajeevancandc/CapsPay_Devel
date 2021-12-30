@@ -337,6 +337,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		name : 'currentW4FederalDeductions',
 		type : 'float'
 	}, {
+		name : 'currentW4FederalJobPensionTotal',
+		type : 'float'
+	},{
 		name : 'currentW4FederalIsFwtExempt',
 		type : 'int'
 	}, {
