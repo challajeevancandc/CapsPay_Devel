@@ -1,0 +1,4 @@
+UPDATE	CapsPay.Pr_Tax_Type 
+SET		is_Exclude_Billing=0, Is_Exclude_Eor = 0 
+WHERE	tax_type IN 
+('34-000-0000-ER_POP-001','36-000-0000-ER_POP-001','39-000-1056881-CITY-000','39-000-1061793-CITY-000')
