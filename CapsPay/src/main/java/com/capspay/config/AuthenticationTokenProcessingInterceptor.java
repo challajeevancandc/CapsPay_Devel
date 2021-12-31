@@ -130,7 +130,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					// Valid session expire time
 					Long currentTime = new Date().getTime();
 					Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-					if ( timeLogin.intValue() <= 120) {
+					if ( timeLogin.intValue() <= 120) {//0.25
 						request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 						validRequest = true;
 					} else {
@@ -149,6 +149,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			if (!validRequest) {
 				response.sendError(440, ApplicationConstants.SESSOIN_TIME_OUT);
 				return false;
+				
 			}
 			return validRequest;
 		} else if(isMainServer == false  && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")

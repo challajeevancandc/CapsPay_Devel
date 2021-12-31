@@ -110,6 +110,8 @@ Ext.define('CapsPay.view.login.LoginController', {
 							buttons : Ext.Msg.OK
 						});
 					}
+					var counter = -1;
+					me.checkSession(counter);
 				},
 				failure : function(conn, response, options, eOpts) {
 					Ext.MessageBox.hide();
@@ -123,6 +125,49 @@ Ext.define('CapsPay.view.login.LoginController', {
 			});
 
 		}
+	},
+	
+	checkSession : function(counter) {
+		var me = this;
+		var status = Helper.checkSession();
+		var timeout = setTimeout(function() {
+			me.checkSession(counter=+1);
+		}, (121*60*1000));
+		
+		if(!status && counter>0){			
+			var mainView = Ext.ComponentQuery.query('app-main')[0];
+			if (mainView) {
+				mainView.destroy();
+			}
+			Ext.WindowManager.each(function(cmp) {
+				cmp.destroy(); 
+			});
+			// clear the session storage
+			sessionStorage.removeItem("CapsPayLoggedIn");
+			Ext.Ajax.request({
+			    url : 'loginController/logout',
+				timeout : 360000,
+				method : 'GET',
+				success : function(response) {							
+					console.log("external  logout");
+					window.myvar='';
+					Helper.otherServicesLogout();
+					console.clear();
+					window.localStorage.clear();
+				},
+				failure : function(response) {
+					window.localStorage.clear();
+            		return;
+				}
+			});
+
+			Ext.Ajax.setDefaultHeaders({'securedToken': ''});
+			clearTimeout(timeout);
+			Ext.Msg.alert('Session Timedout','Application logged out due to idle');
+		}
+		
+		
+		
 	},
 	
 	encryptData : function(str) {
