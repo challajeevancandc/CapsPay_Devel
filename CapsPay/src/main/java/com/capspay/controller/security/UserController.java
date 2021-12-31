@@ -92,8 +92,20 @@ public class UserController extends ErrorHandlingController {
 			userService.updateRedisDataBySecurableWhenRolesUpdate(securityUserDto);
 			if(securityUserDto.getUserId().contentEquals(userDto.getUserId())) {
 				userDto.setSecurables(securables);
+				userDto.setSalt("");
+				userDto.setPwrdHash("");
+				userDto.setSecurityAnswerSalt("");
+				userDto.setSecurityAnswer1("");
+				userDto.setSecurityAnswer2("");
+				userDto.setSecurityAnswer3("");
 				session.setAttribute(ApplicationConstants.USER_INFO, userDto);
 			}
+			securityUserDto.setSalt("");
+			securityUserDto.setPwrdHash("");
+			securityUserDto.setSecurityAnswerSalt("");
+			securityUserDto.setSecurityAnswer1("");
+			securityUserDto.setSecurityAnswer2("");
+			securityUserDto.setSecurityAnswer3("");
 			return securityUserDto;
 		} else {
 			throw new Exception("Invalid access");
