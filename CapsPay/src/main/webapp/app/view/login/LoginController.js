@@ -149,7 +149,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 				timeout : 360000,
 				method : 'GET',
 				success : function(response) {							
-					console.log("external  logout");
+					console.log("Timedout  logout");
 					window.myvar='';
 					Helper.otherServicesLogout();
 					console.clear();
@@ -163,7 +163,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 
 			Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 			clearTimeout(timeout);
-			Ext.Msg.alert('Session Timedout','Application logged out due to idle');
+			Ext.Msg.alert('Session Timedout','');
 		}
 		
 		
