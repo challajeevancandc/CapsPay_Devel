@@ -163,7 +163,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 
 			Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 			clearTimeout(timeout);
-			Ext.Msg.alert('Session Timedout','');
+			Ext.Msg.alert('Session Timedout','Your session has expired. Please login again.');
 		}
 		
 		
