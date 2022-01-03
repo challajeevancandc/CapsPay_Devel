@@ -1154,7 +1154,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentW4FederalDependentAmounts : record.currentW4FederalDependentAmounts,
 				currentW4FederalOtherIncome : record.currentW4FederalOtherIncome,
 				currentW4FederalDeductions : record.currentW4FederalDeductions,
-				includeGTLIncomeInFIT : record.includeGTLIncomeInFIT
+				includeGTLIncomeInFIT : record.includeGTLIncomeInFIT,
+				currentW4FederalJobPensionTotal : record.currentW4FederalJobPensionTotal
 			};
 		}
 		me.prevIrsStatusLock = record.currentW4FederalIsIrsStatusLock;
