@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var status = Helper.checkSession();
 		var timeout = setTimeout(function() {
 			me.checkSession(counter=+1);
-		}, (121*60*1000));
+		}, (121*60*1000));//30*1000
 		
 		if(!status && counter>0){			
 			var mainView = Ext.ComponentQuery.query('app-main')[0];
@@ -152,6 +152,16 @@ Ext.define('CapsPay.view.login.LoginController', {
 					Helper.otherServicesLogout();
 					console.clear();
 					window.localStorage.clear();
+					Ext.Msg.show({
+		    			title : 'Session Timedout',
+		    			msg : 'Your session is expired/timeout. Please login again',
+		    			buttons : Ext.Msg.OK,
+		    			icon : Ext.Msg.Error,
+		    			fn : function(btn) {
+		    				Ext.widget('login');
+		    			}
+					});
+					
 				},
 				failure : function(response) {
 					window.localStorage.clear();
@@ -161,7 +171,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 
 			Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 			clearTimeout(timeout);
-			Ext.Msg.alert('Session Timedout','Your session has expired. Please login again.');
+			//Ext.Msg.alert('Session Timedout','');
 		}
 		
 		

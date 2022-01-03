@@ -264,10 +264,11 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 				dto.setSalt("");
+				dto.setPwrdHash("");
+				dto.setSecurityAnswerSalt("");
 				dto.setSecurityAnswer1("");
 				dto.setSecurityAnswer2("");
 				dto.setSecurityAnswer3("");
-				dto.setSecurityAnswerSalt("");
 				return dto;
 			} else {
 				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
