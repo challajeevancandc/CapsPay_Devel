@@ -47,7 +47,7 @@ AS
                        AND ig.is_deleted = 0
                        AND pp.is_deleted = 0
 					   AND ps.Check_Number IS NOT NULL
-					   AND ISNULL(empm.Paystub_Notification_Opt_In,0)=0
+					   AND ISNULL(empm.Paystub_Notification_Opt_In,0)=1
 					   AND ISNULL(ps.ECAD,ps.pay_date)=@V_Check_Date
 					   AND
 					   (CASE WHEN ps.Is_Do_Not_Display_Checks=1 THEN 0 
