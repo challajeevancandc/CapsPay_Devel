@@ -72,7 +72,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		logger.info("LoginController -> login");
 		UserDto userDto = new UserDto();
 		loginDetails.setPwrd(CommonUtil.Decrypt(loginDetails.getPwrd()));
+		logger.info("LoginController -> Before Verify User Credentials");
 		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPwrd());
+		logger.info("LoginController -> After Verify User Credentials");
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -87,10 +89,12 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		boolean queueStatus = environment.getProperty("QUEUE_ENABLED") == null ? false : Boolean.parseBoolean(environment.getProperty("QUEUE_ENABLED"));
 		userDto.setQueueEnabled(queueStatus);
 		if(userDto.isLoginSuccess() == true) {
+			logger.info("LoginController -> After Login Success");
 			session = request.getSession(true);
 			session.setAttribute(ApplicationConstants.SECURED_TOKEN, userDto.getSecuredToken());
 			session.setAttribute(ApplicationConstants.USER_INFO, userDto);
 			session.setAttribute(ApplicationConstants.TOKEN_TIME, new Date().getTime());
+			logger.info("LoginController -> Secured Token has been set to the session");
 		} else {
 			logger.error("Login failed");
 		}
