@@ -130,7 +130,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var status = Helper.checkSession();
 		var timeout = setTimeout(function() {
 			me.checkSession(counter=+1);
-		}, (121*60*1000));//30*1000
+		}, (11*60*1000));//30*1000
 		
 		if(!status && counter>0){			
 			var mainView = Ext.ComponentQuery.query('app-main')[0];
