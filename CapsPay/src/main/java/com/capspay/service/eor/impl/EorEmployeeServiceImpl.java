@@ -788,6 +788,10 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 						eorEmployeeCurrentW4Federal.setIncludeGTLIncomeInFIT(0);
 					}
 					
+					if (eorEmployeeCurrentW4Federal.getCurrentW4FederalJobPensionTotal() == null) {
+						eorEmployeeCurrentW4Federal.setCurrentW4FederalJobPensionTotal(BigDecimal.ZERO);
+					}
+					
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalEffectiveDate(effctiveDate);
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalUpdateDatetime(new Date());
 					eorEmployeeCurrentW4Federal.setCurrentW4FederalCreateDatetime(new Date());
