@@ -416,7 +416,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(Integer projectId, Integer reportGroupId) {
-		logger.info("GtnCalculationDaoImpl -> getReportGroupAutomationDetailList");
+		logger.info("GtnCalculationDaoImpl -> getReportGroupAutomationDetailList" + " Project Id " + projectId + " Report Group Id " + reportGroupId);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("projectId", projectId);
 		params.put("reportGroupId", reportGroupId);
@@ -425,7 +425,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public List<String> fetchCpjnRowsForInvoiceGroup(final Long invoiceGroupId) {
-		logger.info("GtnCalculationDaoImpl -> fetchCPJNRowsForInvoiceGroup");
+		logger.info("GtnCalculationDaoImpl -> fetchCPJNRowsForInvoiceGroup" + " Invoice Group Id " + invoiceGroupId);
 		return sessionTemplate.selectList("gtnCalculationSqlMap.fetchCpjnRowsForInvoiceGroup", invoiceGroupId);
 	}
 	
@@ -452,7 +452,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus");
+		logger.info("GtnCalculationDaoImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("status", status);
@@ -686,7 +686,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void saveInvoiceLog(GtnInvoiceLog invoiceLog) {
-		logger.info("GtnCalculationDaoImpl -> invoiceLog");
+		logger.info("GtnCalculationDaoImpl -> invoiceLog" + " Invoice Log " + invoiceLog);
 		entityManager.persist(invoiceLog);
 		entityManager.flush();
 	}
@@ -818,7 +818,7 @@ public class GtnCalculationDaoImpl implements GtnCalculationDao {
 	
 	@Override
 	public void updateInvoiceProcesStatus(final Long invoiceGroupId,  int status) {
-		logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus");
+		logger.info("GtnCalculationDaoImpl -> updateInvoiceProcesStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("invoiceGroupId", invoiceGroupId);
 		params.put("status", status);

@@ -148,7 +148,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 
 	@Override
 	public Integer getReportGroupByProjectId(Integer projectId) {
-		logger.info("InvoiceDaoImpl -> getInvoiceGroupById");
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupById" + " Project Id " + projectId);
 		return sessionTemplate.selectOne("invoiceSqlMap.getReportGroupByProjectId", projectId);
 	}
 
@@ -326,7 +326,7 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	
 	@Override
 	public Long getInvoiceGroupIdByInvoiceNum(Long invoiceNumber) {
-		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum");
+		logger.info("InvoiceDaoImpl -> getInvoiceGroupIdByInvoiceNum" + " Invoice Number " + invoiceNumber);
 		return sessionTemplate.selectOne("invoiceSqlMap.getInvoiceGroupIdByInvoiceNum", invoiceNumber);
 	}
 

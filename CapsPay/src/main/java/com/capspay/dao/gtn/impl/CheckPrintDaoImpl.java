@@ -134,7 +134,7 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 	
 	@Override
 	public void updateChecksPrintedDate(List<Long> invoiceGroupIds) {
-		logger.info("CheckPrintDaoImpl -> updateInvoiceGroup");
+		logger.info("CheckPrintDaoImpl -> updateInvoiceGroup" + " Invoice Group Ids " + invoiceGroupIds);
 		sessionTemplate.update("checkPrintSqlMap.updateChecksPrintedDate", invoiceGroupIds);
 	}
 	
@@ -170,7 +170,7 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 
 	@Override
 	public List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId) throws Exception {
-		logger.info("CheckPrintDaoImpl -> getReportGroupDetailsByInvGrp");
+		logger.info("CheckPrintDaoImpl -> getReportGroupDetailsByInvGrp" + " Invoice Group Id " +invoiceGroupId);
 		return sessionTemplate.selectList("checkPrintSqlMap.getReportGroupDetailsByInvGrp", invoiceGroupId);		
 	}
 	

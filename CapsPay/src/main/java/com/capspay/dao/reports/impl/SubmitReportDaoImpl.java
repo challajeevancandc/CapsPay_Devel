@@ -308,13 +308,13 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public List<String> getInvoiceNumberByIg(Long invoiceGroupId) {
-		logger.info("SubmitReportDaoImpl -> getInvoiceNumberByIg");
+		logger.info("SubmitReportDaoImpl -> getInvoiceNumberByIg" + " Invoice Group Id " + invoiceGroupId);
 		return sessionTemplate.selectList("reportSqlMap.getInvoiceNumberByIg", invoiceGroupId);
 	}
 	
 	@Override
 	public void updateBatchInvoiceOffice(Long invoiceGroupId) {
-		logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOffice");
+		logger.info("SubmitReportDaoImpl -> updateBatchInvoiceOffice" + " Invoice Group Id " +invoiceGroupId);
 		sessionTemplate.update("reportSqlMap.updateBatchInvoiceOffice", invoiceGroupId);
 	}
 	
@@ -328,7 +328,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 	
 	@Override
 	public List<Object[]> adjestmentConsolidatedReportInfo(Long invoiceGroupId) {
-		logger.info("SubmitReportDaoImpl -> adjestmentConsolidatedReportInfo");
+		logger.info("SubmitReportDaoImpl -> adjestmentConsolidatedReportInfo" + " Invoice Group Id " + invoiceGroupId);
 		Map<String, Object> map = new HashMap<String, Object>();
 		map.put("invoiceGroupId", invoiceGroupId);
 		return sessionTemplate.selectList("reportSqlMap.adjestmentConsolidatedReportInfo", invoiceGroupId);

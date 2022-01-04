@@ -301,7 +301,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	@Override
 	public List<PreInvoiceAuditDto> getInvoiceDataForReport(Long invoiceGroupId)throws Exception {
-		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceDataForReport");
+		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceDataForReport" + " Invoice Group Id " + invoiceGroupId);
 		return sessionTemplate.selectList("preInvoiceAuditSqlMap.getInvoiceDataForReport", invoiceGroupId);	
 	}
 	
@@ -351,7 +351,7 @@ public class PreInvoiceAuditDaoImpl implements PreInvoiceAuditDao {
 	
 	@Override
 	public PreInvoiceAuditDto getInvoiceGroupDetails(Long invoiceGroupId){
-		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupDetails");
+		logger.info("PreInvoiceAuditDaoImpl -> getInvoiceGroupDetails" + " Invoice Group Id " + invoiceGroupId);
 		PreInvoiceAuditDto invGrp = sessionTemplate.selectOne("preInvoiceAuditSqlMap.getInvoiceGroupDetails", invoiceGroupId);
 		return invGrp;
 	}
