@@ -198,8 +198,12 @@ public class FmsController extends ErrorHandlingController {
 				List<Integer> eorIdList = new ArrayList<Integer>();
 				if(eorEmployeeDataDto.getEorId() == null && eorEmployeeDataDto.getProjectId() != null && eorEmployeeDataDto.getProjectId() > 0) {
 					Integer eorId = eorEmployeeService.getEorId(eorEmployeeDataDto.getProjectId());
-					eorEmployeeDataDto.setEorId(eorId);
-					eorIdList.add(eorId);
+					if(eorId != null) {
+						eorEmployeeDataDto.setEorId(eorId);
+						eorIdList.add(eorId);
+					}else {
+						throw new Exception("Project Id " +  eorEmployeeDataDto.getProjectId() + " does not exist in capspay, with out that eor id can not be retrieved ");
+					}
 				}
 
 				if(eorEmployeeDataDto.getEorId() == null && !(StringUtils.isBlank(eorEmployeeDataDto.getSsn()))) {

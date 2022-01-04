@@ -959,9 +959,9 @@
     
     <select id="getEorId" parameterType="java.lang.Integer" resultType="java.lang.Integer">
     	SELECT DISTINCT cl.eor_id
-		FROM capspay.Cl_Project proj
-		JOIN capspay.cl_client cl ON proj.client_id=cl.client_id
-		WHERE proj.project_id = #{projectId}
+		FROM capspay.Cl_Project proj WITH ( NOLOCK )
+		JOIN capspay.cl_client cl WITH ( NOLOCK ) ON proj.client_id=cl.client_id and cl.is_deleted = 0
+		WHERE proj.project_id = #{projectId} and proj.is_deleted = 0
     </select>
     
     <select id="checkAlternateIDExists" parameterType="java.util.Map" resultType="java.lang.Integer">
