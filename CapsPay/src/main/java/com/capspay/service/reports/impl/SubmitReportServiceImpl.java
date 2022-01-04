@@ -3227,7 +3227,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public void updateBatchInvoiceOffice(Long invoiceGroupId) throws Exception {
-		logger.info("SubmitReportServiceImpl -> updateBatchInvoiceOffice");
+		logger.info("SubmitReportServiceImpl -> updateBatchInvoiceOffice" + " Invoice Group Id " +invoiceGroupId);
 		submitReportDao.updateBatchInvoiceOffice(invoiceGroupId);
 	}
 	

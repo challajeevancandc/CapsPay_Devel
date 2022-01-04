@@ -1073,13 +1073,13 @@ import com.symmetry.ste.FederalFilingStatus;
 	
 	@Override
 	public List<ReportGroupAutomationDetailDto> getReportGroupAutomationDetailList(final Integer projectId, final Integer reportGroupId) {
-		logger.info("getReportGroupAutomationDetailList");
+		logger.info("getReportGroupAutomationDetailList" + " Project Id " + projectId + " Report Group Id " + reportGroupId);
 		return gtnCalculationDao.getReportGroupAutomationDetailList(projectId, reportGroupId);
 	}
 	
 	@Override
 	public List<String> fetchCpjnRowsForInvoiceGroup(final Long invoiceGroupId) {
-		logger.info("fetchCPJNRowsForInvoiceGroup");
+		logger.info("fetchCPJNRowsForInvoiceGroup" + " Invoice Group Id " + invoiceGroupId);
 		return gtnCalculationDao.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
 	}
 	
@@ -1177,7 +1177,7 @@ import com.symmetry.ste.FederalFilingStatus;
 	@Override
 	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public void updateInvoiceGroupStatus(final Long invoiceGroupId, final String status) throws Exception {
-		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus");
+		logger.info("GtnCalculationServiceImpl -> updateInvoiceGroupStatus" + " Invoice Group Id " + invoiceGroupId + " Status " + status);
 		gtnCalculationDao.updateInvoiceGroupStatus(invoiceGroupId, status);
 	}
 	
@@ -1271,7 +1271,7 @@ import com.symmetry.ste.FederalFilingStatus;
 
 	@Override
 	public void saveInvoiceLog(Long invoiceGroupId, Integer updateUser, String processType) {
-		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog");
+		logger.info("GtnCalculationServiceImpl -> saveInvoiceLog" + " Invoice Group Id " + invoiceGroupId);
 		GtnInvoiceLog invoiceLog = new GtnInvoiceLog();
 		invoiceLog.setInvoiceGroupId(invoiceGroupId);
 		invoiceLog.setInvoiceLogId(null);
