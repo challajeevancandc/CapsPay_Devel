@@ -111,7 +111,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 						});
 					}
 					var counter = -1;
-					me.checkSession(counter);
+					/*me.checkSession(counter);*/
 				},
 				failure : function(conn, response, options, eOpts) {
 					Ext.MessageBox.hide();
