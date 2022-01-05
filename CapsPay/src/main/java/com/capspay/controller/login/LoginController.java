@@ -258,6 +258,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 		UserDto dto = new UserDto();
 		if(secureToken == null) {
+			secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN.toLowerCase());
+		}
+		if(secureToken == null) {
 			map.put("securedToken", null);
 		} else {
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
