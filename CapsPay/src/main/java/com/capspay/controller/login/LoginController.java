@@ -261,7 +261,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 
 			Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
 			if ( timeLogin.intValue() <= 10) {//120
-				request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
+				//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 				dto.setSalt("");
 				dto.setPwrdHash("");
