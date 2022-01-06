@@ -955,6 +955,16 @@ public class GtnController  extends ErrorHandlingController {
 					}
 				}
 				
+				/*
+				 * - Credit term is required
+				 * - Approval status = 3  
+				 *   - check print date is current date or no date required
+				 * - Approval Status = 1 or 2
+				 *   - if credit terms COD CK or COD EFT, funds received(getIsAchDebitApproved) is required. 
+				 *   - if credit terms COD ACH, funds received is not required.
+				 *   - check print date is todsay's date. 
+				*/
+				
 				if(!StringUtils.isEmpty(preInvoiceAuditDto.getCreditTerms()) 
 						&& ((date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())
 								|| (StringUtils.isEmpty(preInvoiceAuditDto.getCheckPrintDate()) && preInvoiceAuditDto.getApprovalStatus().equals("3")) )
