@@ -127,53 +127,69 @@ Ext.define('CapsPay.view.login.LoginController', {
 	
 	checkSession : function(counter) {
 		var me = this;
-		var status = Helper.checkSession();
+		var status = false;//= Helper.checkSession();
 		var timeout = setTimeout(function() {
 			me.checkSession(counter=+1);
-		}, (11*60*1000));//30*1000
+		}, (11*60*1000));//121*60*1000
 		
-		if(!status && counter>0){			
-			var mainView = Ext.ComponentQuery.query('app-main')[0];
-			if (mainView) {
-				mainView.destroy();
-			}
-			Ext.WindowManager.each(function(cmp) {
-				cmp.destroy(); 
-			});
-			// clear the session storage
-			sessionStorage.removeItem("CapsPayLoggedIn");
-			Ext.Ajax.request({
-			    url : 'loginController/logout',
-				timeout : 360000,
-				method : 'GET',
-				success : function(response) {							
-					console.log("Timedout  logout");
-					window.myvar='';
-					Helper.otherServicesLogout();
-					console.clear();
-					window.localStorage.clear();
-					Ext.Msg.show({
-		    			title : 'Session Timedout',
-		    			msg : 'Your session is expired/timeout. Please login again',
-		    			buttons : Ext.Msg.OK,
-		    			icon : Ext.Msg.Error,
-		    			fn : function(btn) {
-		    				Ext.widget('login');
-		    			}
-					});
-					
-				},
-				failure : function(response) {
-					window.localStorage.clear();
-            		return;
+		Ext.Ajax.request({
+			url : 'loginController/checkSession',
+			method : 'GET',
+			success : function(response) {
+				var result = Ext.decode(response.responseText);
+				console.log('success');
+				if(result.securedToken != null){
+					status =  true;
 				}
-			});
+				window.myvar = result.securedToken;
+				
+				if(!status && counter>0){			
+					var mainView = Ext.ComponentQuery.query('app-main')[0];
+					if (mainView) {
+						mainView.destroy();
+					}
+					Ext.WindowManager.each(function(cmp) {
+						cmp.destroy(); 
+					});
+					// clear the session storage
+					sessionStorage.removeItem("CapsPayLoggedIn");
+					Ext.Ajax.request({
+					    url : 'loginController/logout',
+						timeout : 360000,
+						method : 'GET',
+						success : function(response) {							
+							console.log("Timedout  logout");
+							window.myvar='';
+							Helper.otherServicesLogout();
+							console.clear();
+							window.localStorage.clear();
+							Ext.Msg.show({
+				    			title : 'Session Timedout',
+				    			msg : 'Your session is expired/timeout. Please login again',
+				    			buttons : Ext.Msg.OK,
+				    			icon : Ext.Msg.Error,
+				    			fn : function(btn) {
+				    				Ext.widget('login');
+				    			}
+							});
+							
+						},
+						failure : function(response) {
+							window.localStorage.clear();
+		            		return;
+						}
+					});
 
-			Ext.Ajax.setDefaultHeaders({'securedToken': ''});
-			clearTimeout(timeout);
-			//Ext.Msg.alert('Session Timedout','');
-		}
-		
+					Ext.Ajax.setDefaultHeaders({'securedToken': ''});
+					clearTimeout(timeout);
+					//Ext.Msg.alert('Session Timedout','');
+				}
+			},
+			failure : function(response){
+				console.log('fail check session from gtn');
+				status = false;
+			}
+		});
 		
 		
 	},
