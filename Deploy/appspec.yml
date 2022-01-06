@@ -33,6 +33,9 @@ files:
 
   - source: /proxy_ajp.conf
     destination: /etc/httpd/conf.d/
+  
+  - source: /ansible
+    destination: /tmp/ansible/
 
 file_exists_behavior: OVERWRITE
 
@@ -156,6 +159,7 @@ permissions:
     mode: 644
     type:
       - file
+  
 
 hooks:
   ApplicationStop:
