@@ -60,7 +60,8 @@ public class JMSMessageListener implements MessageListener {
 	        }
 	        catch (JMSException | IOException ex) {
 	        	try {
-	        		InputStream input = new FileInputStream("C:/var/capspay/login.properties");
+	        		//local -> C:/var/capspay/login.properties
+	        		InputStream input = new FileInputStream("/var/capspay/login.properties");
 	        		prop = new Properties();
 	        		prop.load(input);
 	        		mailProp = new Properties();
@@ -103,7 +104,7 @@ public class JMSMessageListener implements MessageListener {
 		Session session=Session.getInstance(mailProp,null);
 		MimeMessage jMessage = new MimeMessage(session);
 		try {
-			jMessage.setFrom(new InternetAddress(prop.getProperty("CAPSPAY_DEV_EMAIL")));
+			jMessage.setFrom(new InternetAddress(prop.getProperty("EMAIL_FROM_ADDR")));
 			jMessage.addRecipient(javax.mail.Message.RecipientType.TO, new InternetAddress(prop.getProperty("CAPSPAY_DEV_EMAIL")));
 			StringBuilder msg = new StringBuilder(); 
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
