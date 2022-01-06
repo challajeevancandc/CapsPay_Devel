@@ -1,0 +1,34 @@
+---
+- name: Install CUPS
+  package:
+    name: "{{ item }}"
+    state: latest
+  with_items:
+    - "{{ cups_packages }}"
+    - "{{ cups_expect_packages }}"
+
+- name: ensure lpadmin group exists
+  group:
+    name: "{{cups_admin_grp}}"
+    state: present
+
+- name: ensure lpadmin permissions
+  lineinfile:
+    path: "{{item}}"
+    regexp: "^SystemGroup"
+    line: "SystemGroup {{cups_admin_grp}}"
+  with_items:
+    - "/etc/cups/cupsd.conf"
+    - "/etc/cups/cups-files.conf"
+
+- name: Add accounts to lpadmin group (CUPS admin)
+  user:
+    name: "{{item}}"
+    append: yes
+    groups: "{{cups_admin_grp}}"
+  with_items:
+    - "{{cups_lpadmin_users}}"
+
+- name: Include - CUPS-LPD
+  include: cups_install_lpd.yml
+  when: cups_lpd

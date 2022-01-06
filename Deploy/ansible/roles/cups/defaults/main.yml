@@ -1,0 +1,69 @@
+---
+cups_lpadmin_users:
+  - root
+cups_lpd: True
+cups_lpd_usn: cupslpd
+
+cups_sysadmins_email: "sysadmins@{{ansible_fqdn}}"
+
+cups_cupsd_conf_template: ""
+cups_cups_browsed_conf_template: ""
+cups_snmp_conf_template: ""
+
+cups_hplip: True
+cups_ricoh_openprinting_ppds: True
+
+cups_openprinting_required: "{{cups_ricoh_openprinting_ppds}}"
+cups_openprinting_apt_key_id: 24CBF5474CFD1E2F
+cups_openprinting_key_server: keyserver.ubuntu.com
+cups_openprinting_apt_repo: "deb http://www.openprinting.org/download/printdriver/debian/ lsb3.2 main"
+cups_openprinting_yum_repo: "http://www.openprinting.org/download/printdriver/components/lsb3.2/main/RPMS"
+
+cups_ppd_files_to_be_copied: ""
+
+cups_purge_all_printers_and_classes: False
+
+cups_printer_uri_prefix: ""
+
+cups_printer_default_state: "present"
+cups_printer_default_report_ipp_supplies: True
+cups_printer_default_report_snmp_supplies: True
+cups_printer_default_is_shared: True
+cups_printer_default_enabled: True
+cups_printer_default_assign_cups_policy: "default"
+
+cups_class_default_state: "present"
+cups_class_default_is_shared: True
+
+cups_printers_and_classes_to_be_removed: []
+#  - TEST
+#  - Xerox
+
+cups_printer_list: []
+#  - name: "TestPrinter1"
+#    printer_or_class: "printer"
+#    state: "present"
+#    uri: "file:///dev/null"
+#  - name: "TestPrinter2"
+#    printer_or_class: "printer"
+#    state: "present"
+#    uri: "file:///dev/null"
+
+cups_class_list: []
+#  - name: "TestClass"
+#    state: "present"
+#    class_members:
+#      - "TestPrinter1"
+#      - "TestPrinter2"
+
+cups_xinetd_location: "/etc/xinetd.d"
+cups_tmp_location: "/tmp/cups-ansible"
+cups_admin_grp: lpadmin
+
+cups_etc_location: "/etc/cups"
+cups_etc_files_perms_owner: "root"
+cups_etc_files_perms_grp: "lp"
+cups_etc_files_mode: 0644
+
+cups_ppd_shared_location: "/opt/share/ppd"
+cups_ricoh_ppd_location: "/opt/OpenPrinting-Ricoh/ppds/Ricoh"
