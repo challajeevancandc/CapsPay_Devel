@@ -255,22 +255,17 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		logger.info("LoginController -> checkSession");
 		Map<String, Object> map = new HashMap<String, Object>();
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
-		logger.info("LoginController -> Secure Token :"+ secureToken);
 		UserDto dto = new UserDto();
 		if(secureToken == null) {
 			secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN.toLowerCase());
-			logger.info("LoginController -> Secure Token Lower Case :"+ secureToken);
 		}
 		if(secureToken == null) {
 			map.put("securedToken", null);
 		} else {
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 			Long currentTime = new Date().getTime();
-			logger.info("LoginController -> Token Time :"+ tokenTime);
-			logger.info("LoginController -> Current Time :"+ currentTime);
 
 			Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-			logger.info("LoginController -> Time Login :"+ timeLogin);
 			if ( timeLogin.intValue() <= 10) {//120
 				//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
@@ -282,7 +277,6 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				dto.setSecurityAnswer3("");
 				return dto;
 			} else {
-				logger.info("LoginController -> Time Login is greater than 10 :"+ timeLogin);
 				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 				request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
 				request.getSession().removeAttribute(ApplicationConstants.USER_INFO);

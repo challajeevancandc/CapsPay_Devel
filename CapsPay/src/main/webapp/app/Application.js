@@ -739,7 +739,7 @@ Ext.define('CapsPay.Application', {
         	  // do stuff
         	var message = '';
         	if (response.status == 440) {
-        		message = 'Your Application session is expired/timeout. Please login again.';
+        		message = 'Your session is expired/timeout. Please login again.';
    			} else if (response.status == 0) {
    				if(response.timedout && response.timedout == true){
    					response.status = 408;
