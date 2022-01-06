@@ -136,8 +136,6 @@ public interface EorEmployeeService {
 
 	String validateEorEmployeeCorpData(EorEmployeeCorporationDto eorEmployeeCorporationDto) throws Exception;
 	
-	List <EorEmployeeCustomerNumDto> getEorEmployeeCustomerNum(Integer eorId, String customNum) throws Exception;
-	
 	List<Integer> getEorIdBySsn(String ssn) throws Exception;
 
 	}

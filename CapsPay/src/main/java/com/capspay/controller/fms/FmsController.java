@@ -228,7 +228,7 @@ public class FmsController extends ErrorHandlingController {
 					eorEmployeeDataDto.setEorId(list.intValue());
 					eorEmployeeDataDto.getEorEmployeeCorporationDto().setEorId(eorEmployeeDataDto.getEorId());
 					if(eorEmployeeDataDto.getEorId() != null && eorEmployeeDataDto.getEorId() != 0) {
-						eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null, null);
+						eorEmployeeSsnDetails = eorEmployeeService.getEorEmployeeSearchByParams(eorEmployeeDataDto.getEorId(), "SSN", eorEmployeeDataDto.getSsn(), 1, 0, 100, "lastName", null);
 					}
 					Integer existingInactiveeorEmployeeId = null;
 					for(EorEmployeeSearchDto eorEmployeeDto : eorEmployeeSsnDetails) {
