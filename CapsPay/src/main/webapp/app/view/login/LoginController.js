@@ -173,6 +173,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
 				    				Ext.widget('login');
+				    				//Application.fn();
 				    			}
 							});
 							
