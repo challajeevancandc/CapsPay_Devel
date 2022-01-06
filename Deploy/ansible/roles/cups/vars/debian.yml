@@ -1,0 +1,20 @@
+# Cups Packages
+---
+cups_daemon_name: cups
+
+cups_packages:
+  - cups
+  - cups-client
+  - cups-common
+  - cups-daemon
+  - cups-filters
+  - cups-pdf
+  - foomatic-db
+  - foomatic-db-engine
+  - hplip
+  - hpijs-ppds
+  - enscript
+
+ cups_expect_packages:
+   - expect
+   - python-pexpect

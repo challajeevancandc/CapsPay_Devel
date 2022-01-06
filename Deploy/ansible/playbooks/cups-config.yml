@@ -1,0 +1,7 @@
+---
+- name: Configure CUPS
+  hosts: localhost
+  become: true
+
+  roles:
+    - cups
