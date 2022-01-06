@@ -65,25 +65,20 @@ public class LoginServiceImpl implements LoginService {
 	
 	@Override
 	public UserDto verifyUserCredentials(final String userName, final String password) throws Exception {
-		logger.info("LoginServiceImpl -> Get User By UserName");
 		UserDto userDto = loginDao.getUserByUserName(userName);
 		
 		if (userDto != null) {
-			logger.info("LoginServiceImpl -> User is not Null");
+			
 			// Check whether user is allowed to login to this server;
 			
 			// validate user credentials
-			logger.info("LoginServiceImpl -> Before Validate User Credentials");
 			userDto = validateUser(userDto, password, false);
-			logger.info("LoginServiceImpl -> Before Validate User Credentials");
 			
 			if (userDto.isLoginSuccess() && !userDto.isSystemDown()) {
 				// Assign roles, securables and create user session
-				logger.info("LoginServiceImpl -> After Login Success  Assign roles, securables and create user session");
 				assignRoles(userDto);
 			}
 		} else {
-			logger.info("LoginServiceImpl -> User is Null");
 			userDto = new UserDto();
 			userDto.setLoginSuccess(false);
 			userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
@@ -307,27 +302,23 @@ public class LoginServiceImpl implements LoginService {
 	private UserDto validateUser(UserDto userDto, final String password, boolean isChangePassword) throws Exception {
 		
 		String userLoginType = environment.getProperty("USER_LOGIN_TYPE");
-		logger.info("LoginServiceImpl -> User Login Type : "+userLoginType);
-		if (StringUtils.isNotBlank(userLoginType) && (userDto.getClientId() != 0 && userLoginType.equals("1")) || (userDto.getClientId() == 0 && userLoginType.equals("2"))) {	
-			logger.info("LoginServiceImpl -> Invalid server environment. Please contact CapsPay");
+		
+		if (StringUtils.isNotBlank(userLoginType) && (userDto.getClientId() != 0 && userLoginType.equals("1")) || (userDto.getClientId() == 0 && userLoginType.equals("2"))) {
 			userDto.setErrorMessage(ApplicationConstants.INVALID_SERVER_LOGIN);
 			return userDto;
 		} 
 		
 		// Verify authentication- compare encrypted password with DB's encrypted password.
-		logger.info("LoginServiceImpl -> Verify authentication- compare encrypted password with DB's encrypted password");
 		if (userDto.getPwrdHash().equals(PasswordEncryptionService.getSHA512SecurePassword(password, userDto.getSalt()))) {
 			userDto.setLoginSuccess(true);
 			if (userDto.getIsLocked() == 1
 					&& userDto.getPwrdLockedTime() < 30) {
 				userDto.setLoginSuccess(false);
-				logger.info("LoginServiceImpl -> the account will automatically unlock in 30 minutes");
 				userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
 			} else if (userDto.getPwrdResetTime() >= 4320) {
 				// Password reset time is 3 day = 4320 minutes
 				userDto.setLoginSuccess(false);
 				userDto.setErrorMessage(ApplicationConstants.OTP_EXPIRED);
-				logger.info("LoginServiceImpl -> Your one time password is expired. Please contact system administrator.");
 			} else if (!isChangePassword && (userDto.getLastPasswordUpdatedDate() == null
 					|| userDto.getPasswordExpiryDate() != null
 					|| (userDto.getIsEnforcePasswordExpire() == 1 && userDto.getLastPwdChangedDays() > 90))) {
@@ -335,7 +326,6 @@ public class LoginServiceImpl implements LoginService {
 				userDto.setLoginSuccess(false);
 				userDto.setPasswordChange(true);
 				userDto.setErrorMessage(ApplicationConstants.PWD_EXPIRED);
-				logger.info("LoginServiceImpl -> Your Passowrd is expired. Please change the password.");
 				// If security questions are not set. Enforce users to set all 3 security questions.
 				if (userDto.getSecurityQuestionId1() == 0
 						|| userDto.getSecurityQuestionId2() == 0
@@ -357,11 +347,9 @@ public class LoginServiceImpl implements LoginService {
 			userDto.setNumOfFailedAttempts(userDto.getNumOfFailedAttempts() + 1);
 			if (userDto.getNumOfFailedAttempts() >= 5) {
 				userDto.setIsLocked(1);
-				logger.info("LoginServiceImpl -> Account locked, more than 5 failure attempts");
 				userDto.setErrorMessage(ApplicationConstants.ACCOUNT_LOCKED);
 			} else {
 				userDto.setErrorMessage(ApplicationConstants.INVALID_CREDENTIALS);
-				logger.info("LoginServiceImpl -> Invalid Credentials");
 			}
 			loginDao.updateFailedAttempt(userDto.getUserId(), userDto.getNumOfFailedAttempts(), userDto.getIsLocked());
 		}
