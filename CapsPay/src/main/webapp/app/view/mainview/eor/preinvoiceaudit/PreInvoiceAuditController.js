@@ -752,7 +752,12 @@ onSaveAutoClick : function() {
 	            	status='Error';
 					message.push(selectedRecord[i].get('invoiceGroupId') + " - Invalid approval status for COD credit terms batches");
 	            	
-				} else {
+				} 
+	            if(isAutoModeFlag =='Y' && (creditTerms == 'COD CK' || creditTerms == 'COD ACH' || creditTerms == 'COD EFT' ) && isAchDebitApproved ==  1 && approvalStatus == 3 ){
+	            	status='Error';
+					message.push(selectedRecord[i].get('invoiceGroupId') + " - Funds are received, 'Client Approved' or 'No Approval Required' Approval Status are allowed to save");
+	            	
+				}else {
 					
 					if (selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'ERRORED' && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'RUNNING'
 	    	            && selectedRecord[i].get('invoiceGroupStatus').toUpperCase() != 'QUEUE'){
