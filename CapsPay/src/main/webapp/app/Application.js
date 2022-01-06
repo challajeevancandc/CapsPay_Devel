@@ -442,9 +442,7 @@ Ext.define('CapsPay.Application', {
         									var loginUsers = Ext.create('CapsPay.view.loginusers.LoginUsers');
         									var loginUsersController = loginUsers.getController();
         									loginUsersController.parentViewController = this;
-        									loginUsers.down('#loginUsersGridItemId').getStore().loadData(result);
-        									var counter = 0;
-    			    						checkSessionTimeout(counter);
+        									loginUsers.down('#loginUsersGridItemId').getStore().loadData(result);    						
         								} else {
         			    					if (result[0].loginSuccess) {
         			    						Helper.setLoginData(result[0]);
@@ -859,9 +857,7 @@ Ext.define('CapsPay.Application', {
 				    			buttons : Ext.Msg.OK,
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
-				    				//Ext.widget('login');
-				    				location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
-	        						return;
+				    				Ext.widget('login');
 				    			}
 							});
 							
@@ -888,9 +884,5 @@ Ext.define('CapsPay.Application', {
 
     onAppUpdate: function () {
     	window.location.reload();
-    },
-    
-    fn : function(){
-    	Ext.Msg.alert('Session Timedout','From Application');
     }
 });
