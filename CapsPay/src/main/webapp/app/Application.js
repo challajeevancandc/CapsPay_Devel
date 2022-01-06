@@ -296,6 +296,7 @@ Ext.define('CapsPay.Application', {
 	launch: function () {
     	//initialize the tooltip
     	Ext.tip.QuickTipManager.init();
+    	var me = this;
     	var windowName = this.getParameterByName("windowName");
     	var loading = document.getElementById('intialLoadinMask');
     	
@@ -527,7 +528,7 @@ Ext.define('CapsPay.Application', {
         			    							});
         			    						}
         			    						var counter = 0;
-        			    						checkSessionTimeout(counter);
+        			    						me.checkSessionTimeout(counter);
         			    						
         			    					} else if (result[0].systemDown == true) {
         		    							Ext.Msg.show({
@@ -853,7 +854,7 @@ Ext.define('CapsPay.Application', {
 							window.localStorage.clear();
 							Ext.Msg.show({
 				    			title : 'Session Timedout',
-				    			msg : 'Your session is expired/timeout. Please login again',
+				    			msg : 'Your session is expired/timedout. Please login again',
 				    			buttons : Ext.Msg.OK,
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
