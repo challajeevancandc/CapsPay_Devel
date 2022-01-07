@@ -530,7 +530,7 @@ Ext.define('CapsPay.Application', {
         			    							});
         			    						}
         			    						var counter = 0;
-        			    						checkSessionTimeout(counter);
+        			    						me.checkSessionTimeout(counter);
         			    						
         			    					} else if (result[0].systemDown == true) {
         		    							Ext.Msg.show({
@@ -817,6 +817,7 @@ Ext.define('CapsPay.Application', {
     
     
     checkSessionTimeout : function(counter) {
+    	Ext.Msg.alert('Session Timedout','inside application timeout - '+counter);
 		var me = this;
 		var status = false;
 		var timeout = setTimeout(function() {
@@ -861,6 +862,7 @@ Ext.define('CapsPay.Application', {
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
 				    				//Ext.widget('login');
+				    				Ext.Msg.alert('Session Timedout','');
 				    				location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
 				    			}
 							});
