@@ -295,6 +295,7 @@ Ext.define('CapsPay.Application', {
 	
 	launch: function () {
     	//initialize the tooltip
+		var me = this;
     	Ext.tip.QuickTipManager.init();
     	var windowName = this.getParameterByName("windowName");
     	var loading = document.getElementById('intialLoadinMask');
@@ -442,7 +443,9 @@ Ext.define('CapsPay.Application', {
         									var loginUsers = Ext.create('CapsPay.view.loginusers.LoginUsers');
         									var loginUsersController = loginUsers.getController();
         									loginUsersController.parentViewController = this;
-        									loginUsers.down('#loginUsersGridItemId').getStore().loadData(result);    						
+        									loginUsers.down('#loginUsersGridItemId').getStore().loadData(result);
+        									var counter = 0;
+    			    						me.checkSessionTimeout(counter);
         								} else {
         			    					if (result[0].loginSuccess) {
         			    						Helper.setLoginData(result[0]);
@@ -857,7 +860,8 @@ Ext.define('CapsPay.Application', {
 				    			buttons : Ext.Msg.OK,
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
-				    				Ext.widget('login');
+				    				//Ext.widget('login');
+				    				location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
 				    			}
 							});
 							
