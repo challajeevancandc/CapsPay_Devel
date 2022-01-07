@@ -738,6 +738,8 @@ AS
 		CONVERT(SMALLINT, isnull(tcha.is_negative_adjustment, 0)),
         sheet.pay_sheet_reprint_id,-- eor_tax.pay_year_month, 
         emp_type.employee_type;
+      
+        DROP TABLE IF EXISTS #Zzz_Tmpkeys;
 
       SELECT *
       INTO   #Zzz_Tmpkeys
@@ -762,6 +764,9 @@ AS
         employee_type
       -- ORDER BY NULL
       ;
+
+
+        DROP TABLE IF EXISTS #Zzz_Tmpkeysps;
 
       SELECT *
       INTO   #Zzz_Tmpkeysps
@@ -794,6 +799,9 @@ AS
       -- ORDER BY NULL
       ;
 
+
+        DROP TABLE IF EXISTS #Zzz_Tmpchk;
+
       SELECT *
       INTO   #Zzz_Tmpchk
       FROM   #tmpchk;
@@ -801,7 +809,7 @@ AS
       --  -----------------------------------
       --  Gross wages
       --  -----------------------------------
-      -- select * from zzz_tmpKeys where idpay_sheet = 1120568;
+      -- select * from #Zzz_Tmpkeys where idpay_sheet = 1120568;
       UPDATE #tmpkeys
       SET    #tmpkeys.total_gross = tg.total_gross,
              #tmpkeys.is_adjustment = tg.is_adjustment
@@ -929,6 +937,9 @@ AS
       -- ORDER BY NULL
       ;
 
+
+        DROP TABLE IF EXISTS #Zzz_Tmppstax;
+
       SELECT *
       INTO   #Zzz_Tmppstax
       FROM   #tmppstax;
@@ -1001,17 +1012,29 @@ AS
           PRINT error_message();
 
 
-          -- select * from zzz_federal_tax_deposit_tmpTax_Error
+            DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error;
+
+          -- select * from #Zzz_Federal_Tax_Deposit_Tmptax_Error
+
+            DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys;
+
+          -- select * from #Zzz_Federal_Tax_Deposit_Tmptax_Error
           SELECT *
           INTO   #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmpkeys
           FROM   #tmpkeys
 
           -- select * from zzz_federal_tax_deposit_tmpTax_Error
+
+          -- select * from #Zzz_Federal_Tax_Deposit_Tmptax_Error_tmpKeys
+            DROP TABLE IF EXISTS #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax;
+
+          -- select * from #Zzz_Federal_Tax_Deposit_Tmptax_Error
+
           SELECT *
           INTO   #Zzz_Federal_Tax_Deposit_Tmptax_Error_Tmppstax
           FROM   #tmppstax
 
-          -- select * from zzz_federal_tax_deposit_tmpTax_Error_tmpPSTax
+          -- select * from #Zzz_Federal_Tax_Deposit_Tmptax_Error_tmpPSTax
           /*
           		SELECT DISTINCT RIGHT(CONCAT('00', RTRIM(LTRIM(SUBSTRING(CONVERT(VARCHAR(6), pay_year_month), 5, 2)))), 2)
           		FROM ps_eor_tax where pay_year_month = 20157 OR pay_year_month = 201507
@@ -1039,8 +1062,8 @@ AS
           	)) as pay_year_quarter
           -- 	CONCAT(SUBSTRING(CONVERT(VARCHAR(6), taxes.pay_year_month), 1, 4), RIGHT(CONCAT('00', RTRIM(LTRIM(SUBSTRING(CONVERT(VARCHAR(6), taxes.pay_year_month), 5, 2)))), 2), '01') AS pay_year_quarter
           	-- CONVERT(INT, CONCAT(CONVERT(CHAR(4), DATEPART(yyyy, CONVERT(datetime, concat(convert(char(6), taxes.pay_year_month), '01')))),  RIGHT(CONCAT('00', CONVERT(varchar, DATEPART(q, ) * 3)), 2))) AS pay_year_quarter
-          		FROM zzz_federal_tax_deposit_tmpTax_Error_tmpKeys tmpKeys 
-              INNER JOIN zzz_federal_tax_deposit_tmpTax_Error_tmpPSTax taxes
+          		FROM #Zzz_Federal_Tax_Deposit_Tmptax_Error_tmpKeys tmpKeys 
+              INNER JOIN #Zzz_Federal_Tax_Deposit_Tmptax_Error_tmpPSTax taxes
           		ON tmpKeys.idpay_sheet = taxes.idpay_sheet
           			AND tmpKeys.is_negative = taxes.is_negative
           
@@ -1052,7 +1075,7 @@ AS
           ) t;
           
           
-          			select distinct pay_year_month from zzz_federal_tax_deposit_tmpTax_Error_tmpPSTax;
+          			select distinct pay_year_month from #Zzz_Federal_Tax_Deposit_Tmptax_Error_tmpPSTax;
           			select * from ps_eor_tax where pay_year_month = 20157 order by create_datetime;
           			
           */
@@ -1257,6 +1280,9 @@ AS
 
       -- ORDER BY NULL;
 
+        DROP TABLE IF EXISTS #Zzz_Tmptaxagg;
+
+
       SELECT *
       INTO   #Zzz_Tmptaxagg
       FROM   #tmptaxagg;
@@ -1266,7 +1292,7 @@ AS
       --  -----------------------------------
       --  Aggregated results ('01-chkdtl', '04-adjdtl')
       --  -----------------------------------
-      -- select * from zzz_tmpKeys where idpay_sheet = 1120568
+      -- select * from #Zzz_Tmpkeys where idpay_sheet = 1120568
       IF @pAggregateBy = 'Corp'
         BEGIN
             INSERT #treport
@@ -2115,6 +2141,7 @@ AS
       -- 2015-05-15 : need to insert mssql aggregation functions instead of relying on mysql default
       -- select * from eo_eor_employee where ssn = '549810985';
 
+        DROP TABLE IF EXISTS #Zzz_Treport0;
 
       SELECT *
       INTO   #Zzz_Treport0
@@ -2183,12 +2210,15 @@ AS
       UPDATE #tmpqtr
       SET    pmt_year_month = CONVERT(INT, concat(CONVERT(CHAR(4), payment_year), RIGHT(concat('00', CONVERT(VARCHAR(2), payment_quarter)), 2)));
 
+
+        DROP TABLE IF EXISTS #Zzz_Tmpqtr;
+
       SELECT *
       INTO   #Zzz_Tmpqtr
       FROM   #tmpqtr;
 
-      -- select * from zzz_tmpQtr;
-      -- SELECT * FROM zzz_tmpQtr;
+      -- select * from #Zzz_Tmpqtr;
+      -- SELECT * FROM #Zzz_Tmpqtr;
       -- select * from zzz_tmpTax;
       -- select * from #tmpQtr;
       SELECT     #tmpkeys.ideor,
@@ -2210,21 +2240,21 @@ AS
   /*
   
   select * from zzz_tmpTax;
-  select * from zzz_tmpQtr;
+  select * from #Zzz_Tmpqtr;
   
   
-  SELECT zzz_tmpKeys.ideor,
+  SELECT #Zzz_Tmpkeys.ideor,
   	zzz_tmpTax.country,
-  	zzz_tmpQtr.pmt_year_month,
+  	#Zzz_Tmpqtr.pmt_year_month,
   	zzz_tmpTax.idtax_type
-  FROM zzz_tmpKeys
+  FROM #Zzz_Tmpkeys
   	INNER JOIN zzz_tmpTax
-          ON zzz_tmpKeys.idpay_sheet = zzz_tmpTax.idpay_sheet
-      INNER JOIN zzz_tmpQtr
-          ON zzz_tmpTax.pay_year_month = zzz_tmpQtr.pay_year_month
-  GROUP BY zzz_tmpKeys.ideor,
+          ON #Zzz_Tmpkeys.idpay_sheet = zzz_tmpTax.idpay_sheet
+      INNER JOIN #Zzz_Tmpqtr
+          ON zzz_tmpTax.pay_year_month = #Zzz_Tmpqtr.pay_year_month
+  GROUP BY #Zzz_Tmpkeys.ideor,
   	zzz_tmpTax.country,
-  	zzz_tmpQtr.pmt_year_month,
+  	#Zzz_Tmpqtr.pmt_year_month,
   	zzz_tmpTax.idtax_type;
   
   
@@ -2232,7 +2262,7 @@ AS
   
   */
       -- SELECT * FROM #tmpTax;		
-      -- SELECT * FROM zzz_tmpSum;		
+      -- SELECT * FROM #Zzz_Tmpsum;		
       INSERT #treport
              (ideor,
               country,
@@ -2353,6 +2383,10 @@ AS
         taxPaid.pmt_year_month,
         taxPaid.liability_date;
 
+
+        DROP TABLE IF EXISTS #Zzz_02_Paydtl;
+
+        DROP TABLE IF EXISTS #Zzz_Tmpsum;
 
       SELECT *
       INTO   #Zzz_Tmpsum
