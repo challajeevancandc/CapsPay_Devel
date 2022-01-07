@@ -100,10 +100,8 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 						buttons : Ext.Msg.OK
 					});
 				}
-				
 				var counter = 0;
 				me.checkSessionTimeout(counter);
-				
 			} else if (selectedRecord.data.systemDown == true) {
 				me.getView().destroy();
 				Ext.Msg.show({
@@ -114,9 +112,10 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				});
 			}
 		}
-	},	
+	},
 	
 	checkSessionTimeout : function(counter) {
+		Ext.Msg.alert('Inside login users Timedout','inside timeout - '+counter);
 		var me = this;
 		var status = false;
 		var timeout = setTimeout(function() {
@@ -160,7 +159,9 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				    			buttons : Ext.Msg.OK,
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
-				    				Ext.widget('login');
+				    				//Ext.widget('login');
+				    				Ext.Msg.alert('Session Timedout','');
+				    				location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
 				    			}
 							});
 							
@@ -170,7 +171,6 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 		            		return;
 						}
 					});
-
 					Ext.Ajax.setDefaultHeaders({'securedToken': ''});
 					clearTimeout(timeout);
 					//Ext.Msg.alert('Session Timedout','');
@@ -180,8 +180,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				console.log('fail check session from gtn');
 				status = false;
 			}
-		});
-		
-		
+		});	
 	}
+
 });
