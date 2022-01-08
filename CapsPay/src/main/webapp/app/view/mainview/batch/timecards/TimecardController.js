@@ -3704,7 +3704,7 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 				params : paramsObject,
 			success : function(response) {
 				try {
-					var json = Ext.util.JSON.decode(response.responseText)
+					var json = Ext.decode(response.responseText)
 					var ipcpResult = json.url;
 					if(ipcpResult){
 						Helper.openURLInNewWindow(ipcpResult);
