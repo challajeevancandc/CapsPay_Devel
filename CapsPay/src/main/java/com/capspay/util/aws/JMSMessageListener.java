@@ -103,8 +103,11 @@ public class JMSMessageListener implements MessageListener {
 	private void processOnMessage(Message message, MessageVO messageVO) throws JMSException {
 		String queueAttribute = null;
 		try {
+			String invoiceGroupId = "";
 			queueAttribute = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE).getValue();
-			String invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
+			if(messageVO.getMessageAttributes().keySet().contains(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP)) {
+				invoiceGroupId = messageVO.getMessageAttributes().get(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP).getValue();
+			}
 			logger.info("******************************Invoice started consuming **************************************************" + invoiceGroupId);
 			if(message != null && message.getJMSRedelivered() == false) {
 				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage(), message, invoiceGroupId, 0);	
