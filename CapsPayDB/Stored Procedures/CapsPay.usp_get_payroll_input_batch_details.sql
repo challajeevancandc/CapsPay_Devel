@@ -51,7 +51,7 @@ Select /*@clientId=(SUBSTRING(
 				,1)+1,LEN(orgCode)))
 From
    openjson(@json, '$.PackageHeader') 
-   WITH (orgCode Varchar(100) '$.Project');
+   WITH (Project Varchar(100) '$.Project');
 
 drop table if exists #tmpZip;
 Select distinct Zip
@@ -65,9 +65,36 @@ From
 
 Select distinct @Week_Start_Date=min(dateadd(DAY,-6,weekEndingDate))
 From
-   openjson(@json, '$.Timecards') 
+   openjson(@json, '$.Timecards')
    WITH
    (weekEndingDate date '$.WeekEndingDate')
+
+INSERT INTO CapsPay.Tc_Timecard_Msgs
+    (
+        Batch_Id,
+        Timecard_Header_Id,
+        SSN,
+        Created_On,
+        Process_Type,
+        Severity,
+        Compute_Msg,
+        Is_Deleted,
+        Updated_By
+    )
+SELECT
+        NULL,   -- Batch_Id - bigint
+        NULL,   -- Timecard_Header_Id - bigint
+        '',   -- SSN - varchar(10)
+        GETDATE(),   -- Created_On - datetime
+        'AutoImportDefaults',   -- Process_Type - varchar(20)
+        'E',   -- Severity - varchar(3)
+        CONCAT('PayrollInputId - ',CONVERT(VARCHAR(50),@Payroll_Input_Id),'Batch Week Start Date is defaulted to current date'),   -- Compute_Msg - varchar(255)
+        0,   -- Is_Deleted - smallint
+        10347    -- Updated_By - int
+WHERE @Week_Start_Date IS NULL;
+
+
+SET @Week_Start_Date=ISNULL(@Week_Start_Date,GETDATE());
 
 /*****finding location id**************************************************/
 SELECT top 1 @Project_Loc_Id=t1.project_location_id, @Loc_Id =t1.Location_Id
@@ -77,6 +104,30 @@ INNER JOIN capspay.su_location t2 WITH (NOLOCK) ON t1.location_id = t2.location_
 WHERE   t1.is_deleted = 0 AND t1.project_id = @Project_Id
 and t1.zip is not null
 ORDER BY t2.loc_code, t2.loc_name;
+
+INSERT INTO CapsPay.Tc_Timecard_Msgs
+    (
+        Batch_Id,
+        Timecard_Header_Id,
+        SSN,
+        Created_On,
+        Process_Type,
+        Severity,
+        Compute_Msg,
+        Is_Deleted,
+        Updated_By
+    )
+SELECT
+        NULL,   -- Batch_Id - bigint
+        NULL,   -- Timecard_Header_Id - bigint
+        '',   -- SSN - varchar(10)
+        GETDATE(),   -- Created_On - datetime
+        'AutoImportDefaults',   -- Process_Type - varchar(20)
+        'E',   -- Severity - varchar(3)
+        CONCAT('PayrollInputId - ',CONVERT(VARCHAR(50),@Payroll_Input_Id),'Batch Location is defaulted'),   -- Compute_Msg - varchar(255)
+        0,   -- Is_Deleted - smallint
+        10347    -- Updated_By - int
+WHERE @Project_Loc_Id IS NULL;
 
 /*****default location***********************************************************/
 SELECT top 1 @Project_Loc_Id=t1.project_location_id, @Loc_Id =t1.Location_Id
