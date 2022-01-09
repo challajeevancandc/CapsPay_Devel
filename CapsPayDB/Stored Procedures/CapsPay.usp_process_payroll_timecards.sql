@@ -11,9 +11,23 @@ declare @json varchar(max)=(Select payroll_input From CapsPay.Payroll_Input wher
 
 declare @packageTrackingId varchar(200);
 
-Select @packageTrackingId=PackageTrackingId
+declare @projectId INT;
+DECLARE @clientId INT;
+
+Select @packageTrackingId=PackageTrackingId,
+@clientId=(SUBSTRING(
+		SUBSTRING(Project,CHARINDEX('|',Project,1)+1,len(Project))
+			,1,CHARINDEX('|',
+				SUBSTRING(Project,CHARINDEX('|',Project,1)+1,len(Project))
+					,1)-1)),
+@projectId=(SUBSTRING(
+		SUBSTRING(Project,CHARINDEX('|',Project,1)+1,len(Project)),
+		CHARINDEX('|',
+			SUBSTRING(Project,CHARINDEX('|',Project,1)+1,len(Project))
+				,1)+1,LEN(Project)))
 From openjson(@json, '$.PackageHeader')
-WITH (PackageTrackingId varchar(200) '$.PackageTrackingId')
+WITH (PackageTrackingId varchar(200) '$.PackageTrackingId',
+      Project varchar(200) '$.Project')
 
 update capspay.payroll_input
 set [Package_Tracking_Id]=@packageTrackingId
@@ -74,7 +88,6 @@ Create table #timecard_details
 ,isForceNoFringeCalc bit not null default ((0))
 ,estimatedGross decimal(32,2) not null default((0))
 ,isStartOfWeekChanged bit not null default ((0))
-
 ,contractId int
 ,gridDate date
 ,gridIndex tinyint
@@ -170,7 +183,6 @@ Create table #timecard_details
 ,jobTitle varchar(500) null
 ,employeeName Varchar(500) null
 );
-
 Insert Into #timecard_details
 (timecardTypeId
 ,timecardType
@@ -308,12 +320,13 @@ Insert Into #timecard_details
 ,tcDocumentPageNumbers
 ,employeeName
 )
+
 Select distinct
 3 as timecardTypeId,
 --timecardheaderId=-1,
 'CREW' as timecardType,
 dateadd(day,-6,weekEndingDate) as startOfWeek,
-replace(ssn,'-','') as ssn,
+REPLACE(replace(ssn,'-',''),' ','') as ssn,
 null as eorEmployeeId,
 null as employeeId,
 null as firstName,
@@ -321,9 +334,9 @@ null as lastName,
 @P_Batch_Id as batchId,
 null as batchStatus,
 null as batchType,
-productionCompany as clientId,
+@clientId as clientId,
 null as clientType,
-project as projectId,
+@projectId as projectId,
 null as projectLocationID,
 null as locationId,
 null as workState,
@@ -337,7 +350,7 @@ occCode as occupationCode,
 0 as isClientUser,
 null as hireLocationId,
 dmRate as negotiationRate,
-'H' as rateUnit,
+dmFrequency as rateUnit,
 dmGuaranteedHours as guaranteeHours,
 dmGuaranteedDays as guaranteeDays,
 0 as hourlyPayRate,
@@ -360,7 +373,7 @@ dmGuaranteedDays as guaranteeDays,
 
 --null as timeCardDayId=0
 null as contractId,
-timecardDetailsEarnedDate as gridDate,
+REPLACE(REPLACE(REPLACE(timecardDetailsEarnedDate,' ',''),'-O','-'),'-U','-') AS gridDate,
 0 as gridIndex,
 null as daylocationCode,
 timecardDetailsCallTime as timeIn,
@@ -371,7 +384,7 @@ null as GlCCode,
 0 as isNdb,
 0 as isHalfDay,
 null as NDBOut,
-timecardDetailsNdbIn as NDBIn,
+null as NDBIn,
 timecardDetailsMeal1Out as meal1Out,
 timecardDetailsMeal1In as meal1In,
 timecardDetailsMeal2Out as meal2Out,
@@ -447,91 +460,6 @@ timecardTrackingId,
 timecardDetailsWorkState as zipCode,
 tcDocumentPageNumbers,
 employeeName
-/*,timecardVendorTrackingId
-,tcDocumentPageNumbers
-,interventionRequired
-,interventionDescription
-,replace(ssn,'-','') as ssn
-
-,null as firstName
-,null as lastName
-,taxId
-,loanOutCorporation
-, null as batchId
-,null as batchStatus
-,null as BatchType
---,dateadd(day,-7,weekEndingDate) as startOfWeek
-,productionCompany
-,project
-, 3 as timecardTypeId
-, 'CREW' as timecardType
-,unionId
-,occCode
-,jobTitle
-,schedule
-,[contract]
-,dmGuaranteedGross
-,dmFrequency
-,dmRate
-,dmGuaranteedHours
-,dmGuaranteedDays
-,comment
-,expectedTotal
---,seq
-,timecardDetailsEarnedDate
-,timecardDetailsWeekday
-,timecardDetailsOccupation
-,timecardDetailsLocationType
-,timecardDetailsOnProduction
-,timecardDetailsDayType
-,timecardDetailsCallTime
-,timecardDetailsMeal1Out
-,timecardDetailsMeal1In
-,timecardDetailsLastManIn
-,timecardDetailsMeal2Out
-,timecardDetailsMeal2In
-,timecardDetailsMeal3Out
-,timecardDetailsMeal3In
-,timecardDetailsWrapTime
-,timecardDetailsNdbIn
-,timecardDetailsGrace1
-,timecardDetailsWrapProvision
-,timecardDetailsRate
-,timecardDetailsAccountCode
-,timecardDetailsSubAccountCode
-,timecardDetailsEpisode
-,timecardDetailsLocation
-,timecardDetailsSeries
-,timecardDetailsInsurance
-,timecardDetailsSet
-,timecardDetailsWorkState
-,timecardDetailsWorkCity
-,timecardDetailsFreeField1
-,timecardDetailsFreeField2
-,timecardDetailsFreeField3
-,timecardDetailsFreeField4
-, allowEarnedDate
-, allowDocumentTrackingId
-, allowRate
-, allowUnits
-, allowPayCode
-, allowOccupaton
-, allowLocationType
-, allowDayType
-, allowTk1accountCode
-, allowTk2subAccountCode
-, allowTk3episode
-, allowTk4location
-, allowTk5series
-, allowTk6insurance
-, allowTk7Set
-, allowWorkState
-, allowWorkCity
-, allowFreeField1
-, allowFreeField2
-, allowFreeField3
-, allowFreeField4
-*/
 From
    openjson(@json, '$.Timecards') 
    WITH ( timecardTrackingId varchar(100) '$.TimecardTrackingId'
@@ -541,19 +469,15 @@ From
 		, interventionDescription varchar(500) '$.InterventionDescription'
 		, employee nvarchar(max) '$.Employee' as json
 		, weekEndingDate date '$.WeekEndingDate'
-		, productionCompany int '$.ProductionCompany'
-		, project int '$.Project'
 		, unionId varchar(100) '$.Union'
 		, occupation nvarchar(max) '$.Occupation' as json
 		, schedule varchar(200) '$.Schedule'
-		, contract varchar(200) '$.Contract'
+		, headerPayRate DECIMAL(32,6) '$.PayRate'
+		, contract NVARCHAR(MAX) '$.Contract' AS JSON
 		, dealmemo nvarchar(max) '$.DealMemo' as json
 		, comment varchar(1000) '$.Comment'
-		, expectedTotal decimal(32, 6) '$.ExpectedTotal'		
-		--, seq smallint '$.Sequence'
+		, expectedTotal decimal(32, 6) '$.ExpectedTotal'
 		, timecardDetails nvarchar(max) '$.TimecardDetails' as json
-		--, allowances nvarchar(max) '$.Allowances' as json 
-		--, expenses nvarchar(max) '$.Reimbursements' as json
 		)    
    cross apply openjson(employee) 
    WITH ( ssn varchar(20) '$.Code'
@@ -564,7 +488,9 @@ From
    cross apply openjson(occupation) 
    WITH ( occCode varchar(200) '$.Code'
         , jobtitle varchar(500) '$.Name' ) 
-   
+   CROSS APPLY OPENJSON(contract)
+   WITH ( contractcode VARCHAR(1000) '$.Code',
+          contractName VARCHAR(1000) '$.Name')
    cross apply openjson(dealmemo) 
    WITH ( dmGuaranteedGross decimal(32, 6) '$.GuaranteedGross'
         , dmFrequency varchar(20) '$.Frequency'
@@ -572,39 +498,44 @@ From
 		, dmGuaranteedHours decimal(18, 6) '$.GuaranteedHours'
 		, dmGuaranteedDays int '$.GuaranteedDays') 
    cross apply openjson(timecardDetails) 
-   WITH ( timecardDetailsEarnedDate date '$.EarnedDate'
+   WITH ( timecardDetailsEarnedDate VARCHAR(50) '$.EarnedDate'
         , timecardDetailsWeekday varchar(3) '$.Weekday'
-		, timecardDetailsOccupation varchar(200) '$.Occupation'
+		, timecardDetailsOccupation NVARCHAR(MAX) '$.Occupation' AS JSON
 		, timecardDetailsLocationType varchar(3) '$.LocationType'
-		, timecardDetailsOnProduction varchar(10) '$.OnProduction'
+		--, timecardDetailsOnProduction varchar(10) '$.OnProduction'
 		, timecardDetailsDayType varchar(50) '$.DayType'
 		, timecardDetailsCallTime decimal(18,2) '$.CallTime'
 		, timecardDetailsMeal1Out decimal(18,2) '$.Meal1Out'
 		, timecardDetailsMeal1In decimal(18,2) '$.Meal1In'
-		, timecardDetailsLastManIn decimal(18,2) '$.LastManIn'
+		--, timecardDetailsLastManIn decimal(18,2) '$.LastManIn'
 		, timecardDetailsMeal2Out decimal(18,2) '$.Meal2Out'
 		, timecardDetailsMeal2In decimal(18,2) '$.Meal2In'
-		, timecardDetailsMeal3Out decimal(18,2) '$.Meal3Out'
-		, timecardDetailsMeal3In decimal(18,2) '$.Meal3In'
+		--, timecardDetailsMeal3Out decimal(18,2) '$.Meal3Out'
+		--, timecardDetailsMeal3In decimal(18,2) '$.Meal3In'
 		, timecardDetailsWrapTime decimal(18,2) '$.WrapTime'
-		, timecardDetailsNdbIn decimal(18,2) '$.NdbIn'
-		, timecardDetailsGrace1 varchar(10) '$.grace1'
-		, timecardDetailsWrapProvision varchar(10) '$.WrapProvision'
+		--, timecardDetailsNdbIn decimal(18,2) '$.NdbIn'
+		--, timecardDetailsGrace1 varchar(10) '$.grace1'
+		--, timecardDetailsWrapProvision varchar(10) '$.WrapProvision'
 		, timecardDetailsRate decimal(18,6) '$.Rate'
 		, timecardDetailsAccountCode varchar(50) '$.accountCode'
-		, timecardDetailsSubAccountCode varchar(50) '$.SubAccountCode'
-		, timecardDetailsEpisode varchar(50) '$.episode'
+		--, timecardDetailsSubAccountCode varchar(50) '$.SubAccountCode'
+		--, timecardDetailsEpisode varchar(50) '$.episode'
 		, timecardDetailsLocation varchar(50) '$.Location'
-		, timecardDetailsSeries varchar(50) '$.Series'
-		, timecardDetailsInsurance varchar(50) '$.Insurance'
+		--, timecardDetailsSeries varchar(50) '$.Series'
+		--, timecardDetailsInsurance varchar(50) '$.Insurance'
 		, timecardDetailsSet Varchar(50) '$.Set'
 		, timecardDetailsWorkState varchar(10) '$.WorkState'
-		, timecardDetailsWorkCity varchar(100) '$.WorkCity'
-		, timecardDetailsFreeField1 varchar(100) '$.FreeField1'
-		, timecardDetailsFreeField2 varchar(100) '$.FreeField2'
-		, timecardDetailsFreeField3 varchar(100) '$.FreeField3'
-		, timecardDetailsFreeField4 varchar(100) '$.FreeField4') 
+		, timecardDetailsWorkCity varchar(100) '$.WorkCity') 
+
+		CROSS APPLY OPENJSON(timecardDetailsOccupation)
+		WITH (dayOccCode varchar(500),
+		      dayJobTitle VARCHAR(1000))
+		      
 Order By startOfWeek;
+
+UPDATE tc SET tc.isErrored=1, tc.defaultMsgs='input earned date is null; '
+FROM #timecard_details tc
+WHERE tc.gridDate IS NULL
 
 ;with gridIndex
 AS
@@ -673,7 +604,7 @@ AS
 
  update tc set isErrored=1,tc.projectLocationID=defloc.project_location_id,
  tc.locationId=defloc.Location_Id,tc.workState=defloc.Loc_State,tc.geocode=defloc.Geocode,tc.locationCode=defloc.Loc_Code,
- tc.defaultMsgs = 'Location details defaulted, please fix and re-compute the timecard'
+ tc.defaultMsgs = defaultMsgs+'Location details defaulted; '
  From #timecard_details tc
  join defaultLocationDetails defloc on tc.timecardTrackingId=defloc.timecardTrackingId
  where tc.projectLocationID is null;
@@ -734,14 +665,14 @@ update tc set tc.firstname=empm.first_name,tc.lastName=empm.Last_Name
 From #timecard_details tc
 join CapsPay.Eo_Eor_Employee_Master empm on tc.ssn=empm.ssn and empm.is_deleted=0
 
-update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
+update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'Union details defaulted; '),
 tc.unionlocalId=defunion.unionLocalId,tc.unionId=defunion.unionId
 From #timecard_details tc
 join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
 and tc.projectlocationId=defunion.projectlocationId
 where tc.unionid is null
 
-update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
+update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'Union details defaulted; '),
 tc.unionlocalId=defunion.unionLocalId,tc.unionId=defunion.unionId
 From #timecard_details tc
 join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
@@ -758,14 +689,19 @@ AS
 (Select distinct occ_code,description as occDescription
 From CapsPay.hg_schedule_occupation schedocc)
 
-update tc set tc.isErrored=iif(defschedocc.Occ_Code is null,1,isErrored),tc.defaultMsgs=concat(defaultMsgs,'|','Occupation details not matching, please fix and re-compute the timecard')
+update tc set tc.isErrored=iif(defschedocc.Occ_Code is null,1,isErrored),tc.defaultMsgs=concat(defaultMsgs,'Occupation details not matching; ')
 From #timecard_details tc
 left join distinctOccupationCodes defschedocc on tc.occupationcode=defschedocc.occ_code
 Where contractunionscheduleoccupationid is null;
 
-update tc set tc.isErrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','There is no occupation mapping for given project employee and occupation code, please fix and re-compute the timecard')
+update tc set tc.isErrored=1,tc.defaultMsgs=concat(defaultMsgs,'There is no occupation mapping for given project employee and occupation code; ')
 From #timecard_details tc
 Where tc.occupationId is null;
+
+UPDATE tc SET tc.startOfWeek=pb.Work_Start_Date
+FROM #timecard_details tc
+JOIN CapsPay.Pa_Batch pb ON tc.batchId=pb.Batch_Id
+WHERE tc.startOfWeek IS NULL
 
 Insert Into CapsPay.Tc_Timecard_Header
 (Location_Id
@@ -1258,6 +1194,12 @@ and tcd.Is_Deleted=0
 --,is_worked_hours
 --,project_employee_expense_id)
 
+UPDATE tcmsg
+SET tcmsg.Batch_Id=@P_Batch_Id
+FROM CapsPay.Tc_Timecard_Msgs tcmsg
+WHERE tcmsg.Compute_Msg LIKE 'PayrollInputId - '+@packageTrackingId+'%'
+AND tcmsg.Is_Deleted=0
+
 Insert Into CapsPay.tc_timecard_msgs
 (Batch_Id
 ,Timecard_Header_Id
@@ -1274,7 +1216,7 @@ Select distinct tc.batchId
 ,getdate() as Created_On
 ,'AutoImportDefaults' as Process_Type
 ,'E' as Severity
-,tc.defaultMsgs as Compute_Msg
+,CONCAT(tc.defaultMsgs,' please fix and re-compute the timecard.') as Compute_Msg
 ,0 as Is_Deleted
 ,10347 as Updated_By
 From #timecard_details tc
