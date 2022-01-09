@@ -375,6 +375,11 @@ Ext.define('CapsPay.view.mainview.project.batches.Batches', {
 			text : '',
 			dataIndex : '',
 			minWidth : 70
+		}, {
+			text : 'payrollInputId',
+			dataIndex : 'payrollInputId',
+			minWidth : 30,
+			hidden : true
 		}],
 		bind : {
 			store : '{batchesList}'
