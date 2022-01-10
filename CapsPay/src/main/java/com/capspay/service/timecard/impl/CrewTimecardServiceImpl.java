@@ -1155,7 +1155,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				
 				if (crewTimecardDto.getTimecardHeaderId() == null && !crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL") && !crewTimecardDto.getClientType().equalsIgnoreCase("VENUE")) {
-					if (timecardDayDto.getWorkZone().compareTo(" ") <= 0 && crewTimecardDto.getDefaultWorkZone().compareTo(" ") > 0) {
+					if (timecardDayDto.getWorkZone() != null && timecardDayDto.getWorkZone().compareTo(" ") <= 0 && crewTimecardDto.getDefaultWorkZone().compareTo(" ") > 0) {
 						// Default Work Zone for new TCs
 						timecardDayDto.setWorkZone(crewTimecardDto.getDefaultWorkZone());
 						crewTimecardDto.setIsWorkZoneFound(1);
