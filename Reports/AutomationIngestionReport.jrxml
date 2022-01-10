@@ -16,15 +16,16 @@ and process_type = 'AutoImportDefaults' and is_deleted = 0 order by 1 desc;]]>
 	<field name="ssn" class="java.lang.String"/>
 	<field name="message" class="java.lang.String"/>
 	<title>
-		<band height="21" splitType="Stretch">
+		<band height="30" splitType="Stretch">
 			<staticText>
-				<reportElement uuid="68addc12-a4dc-4231-b56c-2f7fea5b1f44" mode="Opaque" x="0" y="0" width="370" height="20" backcolor="#CCCCCC"/>
-				<box>
+				<reportElement uuid="68addc12-a4dc-4231-b56c-2f7fea5b1f44" mode="Opaque" x="0" y="0" width="380" height="20" backcolor="#CCCCCC"/>
+				<box bottomPadding="0">
 					<topPen lineWidth="0.25"/>
 					<leftPen lineWidth="0.25"/>
 					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
 				</box>
-				<textElement textAlignment="Center"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
 				<text><![CDATA[Automation Ingestion Report]]></text>
 			</staticText>
 		</band>
@@ -33,22 +34,25 @@ and process_type = 'AutoImportDefaults' and is_deleted = 0 order by 1 desc;]]>
 		<band height="11" splitType="Stretch">
 			<staticText>
 				<reportElement uuid="4eabe42b-1f11-412c-ac84-f0e02383d848" x="0" y="0" width="60" height="11"/>
+				<box leftPadding="2"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[TimecardHeader]]></text>
 			</staticText>
 			<staticText>
 				<reportElement uuid="2ed71389-9012-41f5-8f35-b670d132f246" x="60" y="0" width="60" height="11"/>
+				<box leftPadding="2"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[SSN]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="816076d8-b66c-40ab-ae0e-af19e5b997a5" x="120" y="0" width="250" height="11"/>
+				<reportElement uuid="816076d8-b66c-40ab-ae0e-af19e5b997a5" x="120" y="0" width="260" height="11"/>
+				<box leftPadding="2"/>
 				<textElement verticalAlignment="Middle">
-					<font fontName="Arial" size="7"/>
+					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<text><![CDATA[Message]]></text>
 			</staticText>
@@ -58,6 +62,7 @@ and process_type = 'AutoImportDefaults' and is_deleted = 0 order by 1 desc;]]>
 		<band height="11" splitType="Stretch">
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="4d6538dd-b5a3-4aea-882a-ed0f574de6e5" x="0" y="0" width="60" height="10"/>
+				<box leftPadding="2"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
@@ -65,13 +70,15 @@ and process_type = 'AutoImportDefaults' and is_deleted = 0 order by 1 desc;]]>
 			</textField>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="d351526a-0b2d-4884-8e13-7f7cdc7ccc0b" x="60" y="0" width="60" height="10"/>
+				<box leftPadding="2"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{ssn}]]></textFieldExpression>
 			</textField>
 			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
-				<reportElement uuid="7b6f568d-d63f-4686-a3f0-d1a152345821" x="120" y="1" width="250" height="10" isPrintWhenDetailOverflows="true"/>
+				<reportElement uuid="7b6f568d-d63f-4686-a3f0-d1a152345821" x="120" y="0" width="260" height="10" isPrintWhenDetailOverflows="true"/>
+				<box leftPadding="2"/>
 				<textElement verticalAlignment="Middle">
 					<font fontName="Arial" size="7" isBold="false"/>
 				</textElement>
