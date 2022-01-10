@@ -19,27 +19,23 @@ AS
                                 Payroll_Input_Id = @P_Payroll_Input_Id
                         );
 
-            DECLARE @packageTrackingId VARCHAR(200);
-
             DECLARE @projectId INT;
             DECLARE @clientId INT;
 
             SELECT
-                @packageTrackingId = PackageTrackingId,
                 @clientId
-                                   = (SUBSTRING(
-                                                   SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1,
-                                                   CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1)
-                                                   - 1
-                                               )
-                                     ),
+                    = (SUBSTRING(
+                                    SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1,
+                                    CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1) - 1
+                                )
+                      ),
                 @projectId
-                                   = (SUBSTRING(
-                                                   SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)),
-                                                   CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1)
-                                                   + 1, LEN(Project)
-                                               )
-                                     )
+                    = (SUBSTRING(
+                                    SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)),
+                                    CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1)
+                                    + 1, LEN(Project)
+                                )
+                      )
             FROM
                 OPENJSON(@json, '$.PackageHeader')
                     WITH
@@ -47,13 +43,6 @@ AS
                             PackageTrackingId VARCHAR(200) '$.PackageTrackingId',
                             Project VARCHAR(200) '$.Project'
                         );
-
-            UPDATE
-                CapsPay.Payroll_Input
-            SET
-                [Package_Tracking_Id] = @packageTrackingId
-            WHERE
-                Payroll_Input_Id = @P_Payroll_Input_Id;
 
             IF OBJECT_ID('tempdb..#timecard_details') IS NOT NULL
                 DROP TABLE #timecard_details;
@@ -287,7 +276,39 @@ AS
                     occupationId                      INT            NULL,
                     contractUnionScheduleOccupationId INT            NULL,
                     jobTitle                          VARCHAR(500)   NULL,
-                    employeeName                      VARCHAR(500)   NULL
+                    employeeName                      VARCHAR(500)   NULL,
+                    AcctBoxRentalAICP                 VARCHAR(20)    NULL,
+                    PayRateBoxRental                  DECIMAL(32, 6),
+                    AcctPerdiemNonTaxAICP             VARCHAR(20)    NULL,
+                    PayRatePerdiemNonTax              DECIMAL(32, 6),
+                    AcctPerdiemTaxAICP                VARCHAR(20)    NULL,
+                    PayRatePerdiemTax                 DECIMAL(32, 6),
+                    AcctMileageNonTaxAICP             VARCHAR(20)    NULL,
+                    PayRateMileageNonTax              DECIMAL(32, 6),
+                    AcctMileageTaxAICP                VARCHAR(20)    NULL,
+                    PayRateMileageTax                 DECIMAL(32, 6),
+                    AcctKitRentalAICP                 VARCHAR(20)    NULL,
+                    PayRateKitRental                  DECIMAL(32, 6),
+                    AcctHazardAICP                    VARCHAR(20)    NULL,
+                    PayRateHazard                     DECIMAL(32, 6),
+                    AcctCarAllowanceAICP              VARCHAR(20)    NULL,
+                    PayRateCarAllowance               DECIMAL(32, 6),
+                    AcctMultiCamAICP                  VARCHAR(20)    NULL,
+                    PayRateMultiCam                   DECIMAL(32, 6),
+                    AcctPerdiemAdvAICP                VARCHAR(20)    NULL,
+                    PayRatePerdiemAdv                 DECIMAL(32, 6),
+                    AcctMileageAdvAICP                VARCHAR(20)    NULL,
+                    PayRateMileageAdv                 DECIMAL(32, 6),
+                    AcctMealAllowanceAICP             VARCHAR(20)    NULL,
+                    PayRateMealAllowance              DECIMAL(32, 6),
+                    AcctSalAdvAICP                    VARCHAR(20)    NULL,
+                    PayRateSalAdv                     DECIMAL(32, 6),
+                    AcctLodgingNonTaxAICP             VARCHAR(20)    NULL,
+                    PayRateLodgingNonTax              DECIMAL(32, 6),
+                    AcctLodgingTaxAICP                VARCHAR(20)    NULL,
+                    PayRateLodgingTax                 DECIMAL(32, 6),
+                    AcctOtherAICP                     VARCHAR(20)    NULL,
+                    PayRateOther                      DECIMAL(32, 6)
                 );
             INSERT INTO #timecard_details
                 (
@@ -425,7 +446,39 @@ AS
                     timecardTrackingId,
                     zipCode,
                     tcDocumentPageNumbers,
-                    employeeName
+                    employeeName,
+                    AcctBoxRentalAICP,
+                    PayRateBoxRental,
+                    AcctPerdiemNonTaxAICP,
+                    PayRatePerdiemNonTax,
+                    AcctPerdiemTaxAICP,
+                    PayRatePerdiemTax,
+                    AcctMileageNonTaxAICP,
+                    PayRateMileageNonTax,
+                    AcctMileageTaxAICP,
+                    PayRateMileageTax,
+                    AcctKitRentalAICP,
+                    PayRateKitRental,
+                    AcctHazardAICP,
+                    PayRateHazard,
+                    AcctCarAllowanceAICP,
+                    PayRateCarAllowance,
+                    AcctMultiCamAICP,
+                    PayRateMultiCam,
+                    AcctPerdiemAdvAICP,
+                    PayRatePerdiemAdv,
+                    AcctMileageAdvAICP,
+                    PayRateMileageAdv,
+                    AcctMealAllowanceAICP,
+                    PayRateMealAllowance,
+                    AcctSalAdvAICP,
+                    PayRateSalAdv,
+                    AcctLodgingNonTaxAICP,
+                    PayRateLodgingNonTax,
+                    AcctLodgingTaxAICP,
+                    PayRateLodgingTax,
+                    AcctOtherAICP,
+                    PayRateOther
                 )
                         SELECT  DISTINCT
                                 3                                                                                   AS timecardTypeId,
@@ -565,7 +618,39 @@ AS
                                 timecardTrackingId,
                                 timecardDetailsWorkState                                                            AS zipCode,
                                 tcDocumentPageNumbers,
-                                employeeName
+                                employeeName,
+                                AcctBoxRentalAICP,
+                                PayRateBoxRental,
+                                AcctPerdiemNonTaxAICP,
+                                PayRatePerdiemNonTax,
+                                AcctPerdiemTaxAICP,
+                                PayRatePerdiemTax,
+                                AcctMileageNonTaxAICP,
+                                PayRateMileageNonTax,
+                                AcctMileageTaxAICP,
+                                PayRateMileageTax,
+                                AcctKitRentalAICP,
+                                PayRateKitRental,
+                                AcctHazardAICP,
+                                PayRateHazard,
+                                AcctCarAllowanceAICP,
+                                PayRateCarAllowance,
+                                AcctMultiCamAICP,
+                                PayRateMultiCam,
+                                AcctPerdiemAdvAICP,
+                                PayRatePerdiemAdv,
+                                AcctMileageAdvAICP,
+                                PayRateMileageAdv,
+                                AcctMealAllowanceAICP,
+                                PayRateMealAllowance,
+                                AcctSalAdvAICP,
+                                PayRateSalAdv,
+                                AcctLodgingNonTaxAICP,
+                                PayRateLodgingNonTax,
+                                AcctLodgingTaxAICP,
+                                PayRateLodgingTax,
+                                AcctOtherAICP,
+                                PayRateOther
                         FROM
                                 OPENJSON(@json, '$.Timecards')
                                     WITH
@@ -585,7 +670,8 @@ AS
                                             dealmemo NVARCHAR(MAX) '$.DealMemo' AS JSON,
                                             comment VARCHAR(1000) '$.Comment',
                                             expectedTotal DECIMAL(32, 6) '$.ExpectedTotal',
-                                            timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON
+                                            timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON,
+                                            expenses NVARCHAR(MAX) '$.Reimbursement' AS JSON
                                         )
                             CROSS APPLY
                                 OPENJSON(employee)
@@ -628,27 +714,16 @@ AS
                                             timecardDetailsWeekday VARCHAR(3) '$.Weekday',
                                             timecardDetailsOccupation NVARCHAR(MAX) '$.Occupation' AS JSON,
                                             timecardDetailsLocationType VARCHAR(3) '$.LocationType',
-                                            --, timecardDetailsOnProduction varchar(10) '$.OnProduction'
                                             timecardDetailsDayType VARCHAR(50) '$.DayType',
                                             timecardDetailsCallTime DECIMAL(18, 2) '$.CallTime',
                                             timecardDetailsMeal1Out DECIMAL(18, 2) '$.Meal1Out',
                                             timecardDetailsMeal1In DECIMAL(18, 2) '$.Meal1In',
-                                            --, timecardDetailsLastManIn decimal(18,2) '$.LastManIn'
                                             timecardDetailsMeal2Out DECIMAL(18, 2) '$.Meal2Out',
                                             timecardDetailsMeal2In DECIMAL(18, 2) '$.Meal2In',
-                                            --, timecardDetailsMeal3Out decimal(18,2) '$.Meal3Out'
-                                            --, timecardDetailsMeal3In decimal(18,2) '$.Meal3In'
                                             timecardDetailsWrapTime DECIMAL(18, 2) '$.WrapTime',
-                                            --, timecardDetailsNdbIn decimal(18,2) '$.NdbIn'
-                                            --, timecardDetailsGrace1 varchar(10) '$.grace1'
-                                            --, timecardDetailsWrapProvision varchar(10) '$.WrapProvision'
                                             timecardDetailsRate DECIMAL(18, 6) '$.Rate',
                                             timecardDetailsAccountCode VARCHAR(50) '$.accountCode',
-                                            --, timecardDetailsSubAccountCode varchar(50) '$.SubAccountCode'
-                                            --, timecardDetailsEpisode varchar(50) '$.episode'
                                             timecardDetailsLocation VARCHAR(50) '$.Location',
-                                            --, timecardDetailsSeries varchar(50) '$.Series'
-                                            --, timecardDetailsInsurance varchar(50) '$.Insurance'
                                             timecardDetailsSet VARCHAR(50) '$.Set',
                                             timecardDetailsWorkState VARCHAR(10) '$.WorkState',
                                             timecardDetailsWorkCity VARCHAR(100) '$.WorkCity'
@@ -659,6 +734,43 @@ AS
                                         (
                                             dayOccCode VARCHAR(500),
                                             dayJobTitle VARCHAR(1000)
+                                        )
+                            CROSS APPLY
+                                OPENJSON(expenses)
+                                    WITH
+                                        (
+                                            AcctBoxRentalAICP VARCHAR(20) '$.AcctBoxRental',
+                                            PayRateBoxRental DECIMAL(32, 6) '$.PayRateBoxRental',
+                                            AcctPerdiemNonTaxAICP VARCHAR(20) '$.AcctPerdiemNonTax',
+                                            PayRatePerdiemNonTax DECIMAL(32, 6) '$.PayRatePerdiemNonTax',
+                                            AcctPerdiemTaxAICP VARCHAR(20) '$.AcctPerdiemTax',
+                                            PayRatePerdiemTax DECIMAL(32, 6) '$.PayRatePerdiemTax',
+                                            AcctMileageNonTaxAICP VARCHAR(20) '$.AcctMileageNonTax',
+                                            PayRateMileageNonTax DECIMAL(20, 6) '$.PayRateMileageNonTax',
+                                            AcctMileageTaxAICP VARCHAR(20) '$.AcctMileageTax',
+                                            PayRateMileageTax DECIMAL(32, 6) '$.PayRateMileageTax',
+                                            AcctKitRentalAICP VARCHAR(20) '$.AcctKitRental',
+                                            PayRateKitRental DECIMAL(32, 6) '$.PayRateKitRental',
+                                            AcctHazardAICP VARCHAR(20) '$.AcctHazard',
+                                            PayRateHazard DECIMAL(32, 6) '$.PayRateHazard',
+                                            AcctCarAllowanceAICP VARCHAR(20) '$.AcctCarAllowance',
+                                            PayRateCarAllowance DECIMAL(32, 6) '$.PayRateCarAllowance',
+                                            AcctMultiCamAICP VARCHAR(20) '$.AcctMultiCam',
+                                            PayRateMultiCam DECIMAL(32, 6) '$.PayRateMultiCam',
+                                            AcctPerdiemAdvAICP VARCHAR(20) '$.AcctPerdiemAdv',
+                                            PayRatePerdiemAdv DECIMAL(32, 6) '$.PayRatePerdiemAdv',
+                                            AcctMileageAdvAICP VARCHAR(20) '$.AcctMileageAdv',
+                                            PayRateMileageAdv DECIMAL(32, 6) '$.PayRateMileageAdv',
+                                            AcctMealAllowanceAICP VARCHAR(20) '$.AcctMealAllowance',
+                                            PayRateMealAllowance DECIMAL(32, 6) '$.PayRateMealAllowance',
+                                            AcctSalAdvAICP VARCHAR(20) '$.AcctSalAdv',
+                                            PayRateSalAdv DECIMAL(32, 6) '$.PayRateSalAdv',
+                                            AcctLodgingNonTaxAICP VARCHAR(20) '$.AcctLodgingNonTax',
+                                            PayRateLodgingNonTax DECIMAL(32, 6) '$.PayRateLodgingNonTax',
+                                            AcctLodgingTaxAICP VARCHAR(20) '$.AcctLodgingTax',
+                                            PayRateLodgingTax DECIMAL(20, 6) '$.PayRateLodgingTax',
+                                            AcctOtherAICP VARCHAR(20) '$.AcctOther',
+                                            PayRateOther DECIMAL(32, 6) '$.PayRateOther'
                                         )
                         ORDER BY
                                 startOfWeek;
@@ -1548,70 +1660,6 @@ AS
                            AND  tc.gridDate    = tcd.G_Date
                            AND  tcd.Is_Deleted = 0;
 
-            --Select top 10 * From CapsPay.tc_expense
-
-            --Insert Into CapsPay.tc_expense
-            --(Expense_Definition_Id
-            --,Timecard_Header_Id
-            --,Client_Prod_Job_Num_Id
-            --,Tk1_Val
-            --,Tk2_Val
-            --,Tk3_Val
-            --,Tk4_Val
-            --,Tk5_Val
-            --,Tk6_Val
-            --,Tk7_Val
-            --,Tk8_Val
-            --,Tk9_Val
-            --,Tk10_Val
-            --,Expense_Date
-            --,Expense_Rate
-            --,Location_Id
-            --,Expense_Quantity
-            --,Expense_Amount
-            --,Is_Deleted
-            --,Update_Count
-            --,Updated_On
-            --,Updated_By
-            --,Temp_Id
-            --,Expense_Location
-            --,Project_Location_Id
-            --,Is_Split
-            --,Schedule_Occupation_Id
-            --,Work_State
-            --,Sort_Order
-            --,Is_Multiple
-            --,Is_Usage
-            --,Is_Session
-            --,Scale
-            --,Is_Vacation
-            --,Is_Holiday
-            --,Is_Misc
-            --,Is_Expense
-            --,Is_Taxable
-            --,Is_Compable
-            --,Is_Fringeable
-            --,Is_Commissionable
-            --,Is_Feesable
-            --,Rev_Mask
-            --,Exp_Mask
-            --,Rev_Mask_Corp
-            --,Exp_Mask_Corp
-            --,Is_Supplemental_Pay
-            --,Pay_Type_Id
-            --,is_worked_hours
-            --,project_employee_expense_id)
-
-            UPDATE
-                tcmsg
-            SET
-                tcmsg.Batch_Id = @P_Batch_Id
-            FROM
-                CapsPay.Tc_Timecard_Msgs tcmsg
-            WHERE
-                tcmsg.Compute_Msg LIKE 'PayrollInputId - ' + @packageTrackingId + '%'
-                AND tcmsg.Is_Deleted = 0;
-
             INSERT INTO CapsPay.Tc_Timecard_Msgs
                 (
                     Batch_Id,
@@ -1638,6 +1686,403 @@ AS
                                 #timecard_details tc
                         WHERE
                                 isErrored = 1;
+
+            INSERT INTO CapsPay.Su_Text
+                (
+                    Parent_Table,
+                    Parent_Key,
+                    Updated_On,
+                    Comment,
+                    Is_Show_On_Invoice,
+                    Is_Deleted,
+                    Update_Count,
+                    Updated_By
+                )
+                        SELECT  DISTINCT
+                                'TCH',
+                                tc.timecardHeaderId,
+                                GETDATE(),
+                                'Timecard page number '+tc.tcDocumentPageNumbers+' in payroll file',
+                                0,
+                                0,
+                                0,
+                                10347
+                        FROM
+                                #timecard_details tc
+                        WHERE
+                                isErrored = 1;
+
+            SELECT
+                timecardHeaderId,
+                MAX(gridDate) AS gridDate
+            INTO
+                #maxdatebytc
+            FROM
+                #timecard_details
+            GROUP BY
+                timecardHeaderId;
+
+            SELECT  DISTINCT
+                    tc.timecardHeaderId,
+                    mtc.gridDate         AS expenseDate,
+                    AcctBoxRentalAICP,
+                    PayRateBoxRental,
+                    AcctPerdiemNonTaxAICP,
+                    PayRatePerdiemNonTax,
+                    AcctPerdiemTaxAICP,
+                    PayRatePerdiemTax,
+                    AcctMileageNonTaxAICP,
+                    PayRateMileageNonTax,
+                    AcctMileageTaxAICP,
+                    PayRateMileageTax,
+                    AcctKitRentalAICP,
+                    PayRateKitRental,
+                    AcctHazardAICP,
+                    PayRateHazard,
+                    AcctCarAllowanceAICP,
+                    PayRateCarAllowance,
+                    AcctMultiCamAICP,
+                    PayRateMultiCam,
+                    AcctPerdiemAdvAICP,
+                    PayRatePerdiemAdv,
+                    AcctMileageAdvAICP,
+                    PayRateMileageAdv,
+                    AcctMealAllowanceAICP,
+                    PayRateMealAllowance,
+                    AcctSalAdvAICP,
+                    PayRateSalAdv,
+                    AcctLodgingNonTaxAICP,
+                    PayRateLodgingNonTax,
+                    AcctLodgingTaxAICP,
+                    PayRateLodgingTax,
+                    AcctOtherAICP,
+                    PayRateOther
+            INTO
+                    #earnings
+            FROM
+                    #maxdatebytc      mtc
+                JOIN
+                    #timecard_details tc
+                        ON tc.timecardHeaderId = mtc.timecardHeaderId;
+
+            INSERT INTO CapsPay.Tc_Expense
+                (
+                    Expense_Definition_Id,
+                    Timecard_Header_Id,
+                    Client_Prod_Job_Num_Id,
+                    Tk1_Val,
+                    Tk2_Val,
+                    Tk3_Val,
+                    Tk4_Val,
+                    Tk5_Val,
+                    Tk6_Val,
+                    Tk7_Val,
+                    Tk8_Val,
+                    Tk9_Val,
+                    Tk10_Val,
+                    Expense_Date,
+                    Expense_Rate,
+                    Location_Id,
+                    Expense_Quantity,
+                    Expense_Amount,
+                    Is_Deleted,
+                    Update_Count,
+                    Updated_On,
+                    Updated_By,
+                    Temp_Id,
+                    Expense_Location,
+                    Project_Location_Id,
+                    Is_Split,
+                    Schedule_Occupation_Id,
+                    Work_State,
+                    Sort_Order,
+                    Is_Multiple,
+                    Is_Usage,
+                    Is_Session,
+                    Scale,
+                    Is_Vacation,
+                    Is_Holiday,
+                    Is_Misc,
+                    Is_Expense,
+                    Is_Taxable,
+                    Is_Compable,
+                    Is_Fringeable,
+                    Is_Commissionable,
+                    Is_Feesable,
+                    Rev_Mask,
+                    Exp_Mask,
+                    Rev_Mask_Corp,
+                    Exp_Mask_Corp,
+                    Is_Supplemental_Pay,
+                    Pay_Type_Id,
+                    is_worked_hours,
+                    project_employee_expense_id
+                )
+                        SELECT
+                            a.expenseDefinitionId Expense_Definition_Id,
+                            a.timecardHeaderId    AS Timecard_Header_Id,
+                            NULL                  AS Client_Prod_Job_Num_Id,
+                            a.tk1Val              Tk1_Val,
+                            NULL                  AS Tk2_Val,
+                            NULL                  AS Tk3_Val,
+                            NULL                  AS Tk4_Val,
+                            NULL                  AS Tk5_Val,
+                            NULL                  AS Tk6_Val,
+                            NULL                  AS Tk7_Val,
+                            NULL                  AS Tk8_Val,
+                            NULL                  AS Tk9_Val,
+                            NULL                  AS Tk10_Val,
+                            a.expenseDate         AS Expense_Date,
+                            a.expenseRate         Expense_Rate,
+                            NULL                  AS Location_Id,
+                            1                     AS Expense_Quantity,
+                            a.expenseRate         Expense_Amount,
+                            0                     AS Is_Deleted,
+                            1                     AS Update_Count,
+                            GETDATE()             AS Updated_On,
+                            10347                 AS Updated_By,
+                            NULL                  AS Temp_Id,
+                            NULL                  AS Expense_Location,
+                            NULL                  AS Project_Location_Id,
+                            NULL                  AS Is_Split,
+                            NULL                  AS Schedule_Occupation_Id,
+                            NULL                  AS Work_State,
+                            NULL                  AS Sort_Order,
+                            NULL                  AS Is_Multiple,
+                            NULL                  AS Is_Usage,
+                            NULL                  AS Is_Session,
+                            NULL                  AS Scale,
+                            NULL                  AS Is_Vacation,
+                            NULL                  AS Is_Holiday,
+                            NULL                  AS Is_Misc,
+                            NULL                  AS Is_Expense,
+                            NULL                  AS Is_Taxable,
+                            NULL                  AS Is_Compable,
+                            NULL                  AS Is_Fringeable,
+                            NULL                  AS Is_Commissionable,
+                            NULL                  AS Is_Feesable,
+                            NULL                  AS Rev_Mask,
+                            NULL                  AS Exp_Mask,
+                            NULL                  AS Rev_Mask_Corp,
+                            NULL                  AS Exp_Mask_Corp,
+                            NULL                  AS Is_Supplemental_Pay,
+                            NULL                  AS Pay_Type_Id,
+                            NULL                  AS is_worked_hours,
+                            NULL                  AS project_employee_expense_id
+                        FROM
+                            (
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'boxrental'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'PDN'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'PD'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'MILN'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'MIL'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'KIT'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'HAZ'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'CAR'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code      = 'MC'
+                                               AND  expdef.Expense_Name = 'Multi-Camera Fee'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'PerdiemAdv'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'MileageAdv'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'MEAL'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'SalAdv'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'LOD'
+                                WHERE
+                                        expdef.Is_Active = 1
+                                UNION ALL
+                                SELECT
+                                        e.timecardHeaderId,
+                                        e.expenseDate,
+                                        e.AcctBoxRentalAICP          tk1Val,
+                                        e.PayRateBoxRental           expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                FROM
+                                        #earnings                     e
+                                    JOIN
+                                        CapsPay.As_Expense_Definition expdef
+                                            ON expdef.Expense_Code = 'LODT'
+                                WHERE
+                                        expdef.Is_Active = 1
+                            ) AS a;
+
 
             SELECT
                 *
