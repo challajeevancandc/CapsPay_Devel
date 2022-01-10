@@ -38,7 +38,12 @@ public class PayrollInput implements Serializable {
 	
 	@Column(name = "Created_By", updatable = false)
 	private Integer createdUser;
+	
+	@Column(name = "Package_Tracking_Id")
+	private String packageTrackingId;
 
+	
+	
 	public Long getPayrollInputId() {
 		return payrollInputId;
 	}
@@ -93,5 +98,13 @@ public class PayrollInput implements Serializable {
 
 	public void setCreatedUser(Integer createdUser) {
 		this.createdUser = createdUser;
+	}
+
+	public String getPackageTrackingId() {
+		return packageTrackingId;
+	}
+
+	public void setPackageTrackingId(String packageTrackingId) {
+		this.packageTrackingId = packageTrackingId;
 	}
 }

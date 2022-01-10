@@ -1227,6 +1227,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		formValues.isDoNotDisplayChecks = batchesForm1.isDoNotDisplayChecks;
 		formValues.eCAD = batchesForm1.eCAD;
 		formValues.liveChecksOnly = batchesForm1.liveChecksOnly;
+		formValues.payrollInputId = me.lookupReference('payrollInputId').getValue();
 		if (isExternalUser != null && isExternalUser == 1 && (formValues.batchId == null || formValues.batchId == undefined)){
 			formValues.arrivalTime = null;
 			}
