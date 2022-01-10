@@ -1867,7 +1867,7 @@ AS
                             NULL                  AS Exp_Mask_Corp,
                             NULL                  AS Is_Supplemental_Pay,
                             NULL                  AS Pay_Type_Id,
-                            NULL                  AS is_worked_hours,
+                            0                  AS is_worked_hours,
                             NULL                  AS project_employee_expense_id
                         FROM
                             (
