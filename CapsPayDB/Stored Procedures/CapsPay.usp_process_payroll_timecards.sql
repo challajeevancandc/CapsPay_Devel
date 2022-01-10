@@ -1,1292 +1,1655 @@
 CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
-(@P_Payroll_Input_Id BIGINT,
- @P_Batch_Id BIGINT)
- AS
-BEGIN
-SET NOCOUNT ON;
-SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-BEGIN TRY
-BEGIN TRAN
-declare @json varchar(max)=(Select payroll_input From CapsPay.Payroll_Input where payroll_input_id=@P_Payroll_Input_Id);
-
-declare @packageTrackingId varchar(200);
-
-Select @packageTrackingId=PackageTrackingId
-From openjson(@json, '$.PackageHeader')
-WITH (PackageTrackingId varchar(200) '$.PackageTrackingId')
-
-update capspay.payroll_input
-set [Package_Tracking_Id]=@packageTrackingId
-Where payroll_input_id=@P_Payroll_Input_Id;
-
-if Object_id('tempdb..#timecard_details') is not null
-drop table #timecard_details;
-
-Create table #timecard_details
-(id int identity(1,1)
-,eorId tinyint
-,timecardHeaderId BIGINT
-,timecardDayId BIGINT
-,timecardTypeId tinyint
-,timecardType varchar(30)
-,startOfWeek date
-,ssn varchar(20)
-,eorEmployeeId int
-,employeeId int
-,firstName varchar(200)
-,lastName varchar(200)
-,batchId bigint
-,batchStatus varchar(50)
-,batchType varchar(50)
-,clientId int
-,clientType varchar(300)
-,projectId int
-,projectLocationID int
-,locationId int
-,workState varchar(30)
-,geocode varchar(200)
-,locationCode varchar(10)
-,unionLocalId int
-,unionId varchar(100)
-,contractType varchar(300)
-,occupationCode varchar(300)
-,updateUser int
-,isClientUser bit not null default ((0))
-,hireLocationId int null
-,negotiationRate decimal(32,6)
-,rateUnit varchar(1)
-,guaranteeHours decimal(18,6)
-,guaranteeDays int
-,hourlyPayRate decimal(1,1)
-,scaleOtRate decimal(1,1)
-,hourlyOTRate decimal(1,1)
-,IsForcePremOtBasedOn10 bit not null default ((0))
-,isPayPremiumOt bit not null default ((0))
-,isAllowPartialWorkWeek bit not null default ((0))
-,isAllowPayBelowScale bit not null default ((0))
-,dayOverride int null
-,isOnProducerWeek bit not null default ((0))
-,prodFeeCap decimal(1,1) not null default((0))
-,distantProdFeeCap decimal(1,1) not null default((0))
-,isCfwtExempt bit not null default ((0))
-,isSickTimeAccrual bit not null default ((0))
-,isDeductionCalculated bit not null default ((0))
-,isForceNoFringeCalc bit not null default ((0))
-,estimatedGross decimal(32,2) not null default((0))
-,isStartOfWeekChanged bit not null default ((0))
-
-,contractId int
-,gridDate date
-,gridIndex tinyint
-,dayLocationCode varchar(10) null
-,timeIn decimal(4,2) null
-,timeOut decimal(4,2) null
-,AICPCode varchar(20)
-,GlCCode varchar(20)
-,isHourcardDay bit not null default ((0))
-,isNdb bit not null default ((0))
-,isHalfDay bit not null default ((0))
-,NDBTimeOut  decimal(4,2) null
-,NDBTimeIn  decimal(4,2) null
-,meal1TimeOut decimal(4,2) null
-,meal1TimeIn  decimal(4,2) null
-,meal2TimeOut  decimal(4,2) null
-,meal2TimeIn  decimal(4,2) null
-,isApplyGracePeriod1 bit not null default ((0))
-,isApplyGracePeriod2 bit not null default ((0))
-,isApplyWrapPeriod bit not null default ((0))
-,isAutoApplyWrapGrace bit not null default ((0))
-,isWalkingMeal1 bit not null default ((0))
-,isWalkingMeal2 bit not null default ((0))
-,isWork bit not null default ((0))
-,isProduction bit not null default ((0))
-,isIdle bit not null default ((0))
-,isHoliday bit not null default ((0))
-,isTravel bit not null default ((0))
-,isWaiveMp1 bit not null default ((0))
-,isWaiveMp2 bit not null default ((0))
-,isWet bit not null default ((0))
-,isSmoke bit not null default ((0))
-,isDust bit not null default ((0))
-,isSnow bit not null default ((0))
-,isWig bit not null default ((0))
-,isMakeup bit not null default ((0))
-,isAdditionalSpot bit not null default ((0))
-,isPhotoDouble bit not null default ((0))
-,isIntegration bit not null default ((0))
-,isForeignUse bit not null default ((0))
-,bump tinyint not null default((0))
-,prodFee tinyint not null default ((0))
-,dayProdFeeCap  tinyint not null default ((0))
-,distantProdFee  tinyint not null default ((0))
-,dayDistantProdFeeCap  tinyint not null default ((0))
-,stuntAdjustment  tinyint not null default ((0))
-,isDayEndedInGold bit not null default ((0))
-,isCalcProdFee bit not null default ((0))
-,isWorkTotalIncludeTravel bit not null default ((0))
-,isTruckLoadingBump bit not null default ((0))
-,isVenueMealPaid bit not null default ((0))
-,otRuleId int not null default((0))
-,mpRuleId int not null default((0))
-,cdRuleId int not null default((0))
-,codRuleId int not null default((0))
-,rvRuleId int not null default((0))
-,npRuleId int not null default((0))
-,isCalcError bit not null default ((0))
-,mpAmount decimal(1,1) not null default((0))
-,meal1Units decimal(1,1) not null default((0))
-,meal2Units decimal(1,1) not null default((0))
-,npAmount decimal(1,1) not null default((0))
-,np1xAmount decimal(1,1) not null default((0))
-,longDayAmount decimal(1,1) not null default((0))
-,rvCalculatedGross decimal(1,1) not null default((0))
-,rvCalculatedHours decimal(1,1) not null default((0))
-,isContractUnionHoliday bit not null default ((0))
-,minimumCallHours decimal(1,1) not null default((0))
-,dayWorkState varchar(50) null
-,isPayProdFee bit not null default ((0))
-,lastUsedMultiplier decimal(1,1) not null default((0))
-,lastUsedRate decimal(1,1) not null default((0))
-,elapsedHours decimal(1,1) not null default((0))
-,deficitHours decimal(1,1) not null default((0))
-,actaulHours decimal(1,1) not null default((0))
-,totalGross decimal(1,1) not null default((0))
-,isCodRuleChangeDay bit not null default ((0))
-,isCodRuleChangeStartDay bit not null default ((0))
-,priorityDay int null
-,isDisallowInOutTimes bit not null default ((0))
-,isdeleted bit not null default ((0))
-,updateCount smallint not null default((0))
-,updatedOn datetime not null default((getdate()))
-,updatedBy int
-,timecardTrackingId varchar(300) not null
-,zipCode varchar(50) null
-,tcDocumentPageNumbers varchar(100)
-,defaultMsgs varchar(8000) not null default((''))
-,isErrored bit not null default((0))
-,projectEmployeeId int null
-,occupationId int null
-,contractUnionScheduleOccupationId int null
-,jobTitle varchar(500) null
-,employeeName Varchar(500) null
-);
-
-Insert Into #timecard_details
-(timecardTypeId
-,timecardType
-,startOfWeek
-,ssn
-,eorEmployeeId
-,employeeId
-,firstName
-,lastName
-,batchId
-,batchStatus
-,batchType
-,clientId
-,clientType
-,projectId
-,projectLocationID
-,locationId
-,workState
-,geocode
-,locationCode
-,unionlocalId
-,unionId
-,contractType
-,occupationCode
-,updateUser
-,isClientUser
-,hireLocationId
-,negotiationRate
-,rateUnit
-,guaranteeHours
-,guaranteeDays
-,hourlyPayRate
-,scaleOtRate
-,hourlyOTRate
-,IsForcePremOtBasedOn10
-,isPayPremiumOt
-,isAllowPartialWorkWeek
-,isAllowPayBelowScale
-,dayOverride
-,isOnProducerWeek
-,prodFeeCap
-,distantProdFeeCap
-,isCfwtExempt
-,isSickTimeAccrual
-,isDeductionCalculated
-,isForceNoFringeCalc
-,estimatedGross
-,isStartOfWeekChanged
-,contractId
-,gridDate
-,gridIndex
-,daylocationCode
-,timeIn
-,timeOut
-,AICPCode
-,GlCCode
-,isHourcardDay
-,isNdb
-,isHalfDay
-,NDBTimeOut 
-,NDBTimeIn 
-,meal1TimeOut  
-,meal1TimeIn 
-,meal2TimeOut 
-,meal2TimeIn 
-,isApplyGracePeriod1
-,isApplyGracePeriod2
-,isApplyWrapPeriod
-,isAutoApplyWrapGrace
-,isWalkingMeal1
-,isWalkingMeal2
-,isWork
-,isProduction
-,isIdle
-,isHoliday
-,isTravel
-,isWaiveMp1
-,isWaiveMp2
-,isWet
-,isSmoke
-,isDust
-,isSnow
-,isWig
-,isMakeup
-,isAdditionalSpot
-,isPhotoDouble
-,isIntegration
-,isForeignUse
-,bump
-,prodFee
-,dayprodFeeCap
-,distantProdFee
-,daydistantProdFeeCap
-,stuntAdjustment
-,isDayEndedInGold
-,isCalcProdFee
-,isWorkTotalIncludeTravel
-,isTruckLoadingBump
-,isVenueMealPaid
-,otRuleId
-,mpRuleId
-,cdRuleId
-,codRuleId
-,rvRuleId
-,npRuleId
-,isCalcError
-,mpAmount
-,meal1Units
-,meal2Units
-,npAmount
-,np1xAmount
-,longDayAmount
-,rvCalculatedGross
-,rvCalculatedHours
-,isContractUnionHoliday
-,minimumCallHours
-,dayWorkState
-,isPayProdFee
-,lastUsedMultiplier
-,lastUsedRate
-,elapsedHours
-,deficitHours
-,actaulHours
-,totalGross
-,isCodRuleChangeDay
-,isCodRuleChangeStartDay
-,priorityDay
-,isDisallowInOutTimes
-,isdeleted
-,updateCount
-,updatedOn
-,updatedBy
-,timecardTrackingId
-,zipCode
-,tcDocumentPageNumbers
-,employeeName
-)
-Select distinct
-3 as timecardTypeId,
---timecardheaderId=-1,
-'CREW' as timecardType,
-dateadd(day,-6,weekEndingDate) as startOfWeek,
-replace(ssn,'-','') as ssn,
-null as eorEmployeeId,
-null as employeeId,
-null as firstName,
-null as lastName,
-@P_Batch_Id as batchId,
-null as batchStatus,
-null as batchType,
-productionCompany as clientId,
-null as clientType,
-project as projectId,
-null as projectLocationID,
-null as locationId,
-null as workState,
-null as geocode,
-null as locationCode,
-null as unionlocalId,
-unionId as unionId,
-null as contractType,
-occCode as occupationCode,
-10347 updateUser,
-0 as isClientUser,
-null as hireLocationId,
-dmRate as negotiationRate,
-'H' as rateUnit,
-dmGuaranteedHours as guaranteeHours,
-dmGuaranteedDays as guaranteeDays,
-0 as hourlyPayRate,
-0 as scaleOtRate,
-0 as hourlyOTRate,
-0 as IsForcePremOtBasedOn10,
-0 as isPayPremiumOt,
-0 as isAllowPartialWorkWeek,
-0 as isAllowPayBelowScale,
-0 as dayOverride,
-0 as isOnProducerWeek,
-0 as prodFeeCap,
-0 as distantProdFeeCap,
-0 as isCfwtExempt,
-0 as isSickTimeAccrual,
-0 as isDeductionCalculated,
-0 as isForceNoFringeCalc,
-0 as estimatedGross,
-0 as isStartOfWeekChanged,
-
---null as timeCardDayId=0
-null as contractId,
-timecardDetailsEarnedDate as gridDate,
-0 as gridIndex,
-null as daylocationCode,
-timecardDetailsCallTime as timeIn,
-timecardDetailsWrapTime as [timeOut],
-null as AICPCode,
-null as GlCCode,
-0 as isHourcardDay,
-0 as isNdb,
-0 as isHalfDay,
-null as NDBOut,
-timecardDetailsNdbIn as NDBIn,
-timecardDetailsMeal1Out as meal1Out,
-timecardDetailsMeal1In as meal1In,
-timecardDetailsMeal2Out as meal2Out,
-timecardDetailsMeal2In as meal2In,
-0 as isApplyGracePeriod1,
-0 as isApplyGracePeriod2,
-0 as isApplyWrapPeriod,
-0 as isAutoApplyWrapGrace,
-0 as isWalkingMeal1,
-0 as isWalkingMeal2,
-0 as isWork,
-0 as isProduction,
-0 as isIdle,
-0 as isHoliday,
-0 as isTravel,
-0 as isWaiveMp1,
-0 as isWaiveMp2,
-0 as isWet,
-0 as isSmoke,
-0 as isDust,
-0 as isSnow,
-0 as isWig,
-0 as isMakeup,
-0 as isAdditionalSpot,
-0 as isPhotoDouble,
-0 as isIntegration,
-0 as isForeignUse,
-0 as bump,
-0 as prodFee,
-0 as prodFeeCap,
-0 as distantProdFee,
-0 as distantProdFeeCap,
-0 as stuntAdjustment,
-0 as isDayEndedInGold,
-0 as isCalcProdFee,
-0 as isWorkTotalIncludeTravel,
-0 as isTruckLoadingBump,
-0 as isVenueMealPaid,
-0 as otRuleId,
-0 as mpRuleId,
-0 as cdRuleId,
-0 as codRuleId,
-0 as rvRuleId,
-0 as npRuleId,
-0 as isCalcError,
-0 as mpAmount,
-0 as meal1Units,
-0 as meal2Units,
-0 as npAmount,
-0 as np1xAmount,
-0 as longDayAmount,
-0 as rvCalculatedGross,
-0 as rvCalculatedHours,
-0 as isContractUnionHoliday,
-0 as minimumCallHours,
-null as dayworkState,
-0 as isPayProdFee,
-0 as lastUsedMultiplier,
-0 as lastUsedRate,
-0 as elapsedHours,
-0 as deficitHours,
-0 as actaulHours,
-0 as totalGross,
-0 as isCodRuleChangeDay,
-0 as isCodRuleChangeStartDay,
-0 as priorityDay,
-0 as isDisallowInOutTimes,
-0 as isdeleted,
-0 as updateCount,
-getdate() as updatedOn,
-10347 as updatedBy,
-timecardTrackingId,
-timecardDetailsWorkState as zipCode,
-tcDocumentPageNumbers,
-employeeName
-/*,timecardVendorTrackingId
-,tcDocumentPageNumbers
-,interventionRequired
-,interventionDescription
-,replace(ssn,'-','') as ssn
-
-,null as firstName
-,null as lastName
-,taxId
-,loanOutCorporation
-, null as batchId
-,null as batchStatus
-,null as BatchType
---,dateadd(day,-7,weekEndingDate) as startOfWeek
-,productionCompany
-,project
-, 3 as timecardTypeId
-, 'CREW' as timecardType
-,unionId
-,occCode
-,jobTitle
-,schedule
-,[contract]
-,dmGuaranteedGross
-,dmFrequency
-,dmRate
-,dmGuaranteedHours
-,dmGuaranteedDays
-,comment
-,expectedTotal
---,seq
-,timecardDetailsEarnedDate
-,timecardDetailsWeekday
-,timecardDetailsOccupation
-,timecardDetailsLocationType
-,timecardDetailsOnProduction
-,timecardDetailsDayType
-,timecardDetailsCallTime
-,timecardDetailsMeal1Out
-,timecardDetailsMeal1In
-,timecardDetailsLastManIn
-,timecardDetailsMeal2Out
-,timecardDetailsMeal2In
-,timecardDetailsMeal3Out
-,timecardDetailsMeal3In
-,timecardDetailsWrapTime
-,timecardDetailsNdbIn
-,timecardDetailsGrace1
-,timecardDetailsWrapProvision
-,timecardDetailsRate
-,timecardDetailsAccountCode
-,timecardDetailsSubAccountCode
-,timecardDetailsEpisode
-,timecardDetailsLocation
-,timecardDetailsSeries
-,timecardDetailsInsurance
-,timecardDetailsSet
-,timecardDetailsWorkState
-,timecardDetailsWorkCity
-,timecardDetailsFreeField1
-,timecardDetailsFreeField2
-,timecardDetailsFreeField3
-,timecardDetailsFreeField4
-, allowEarnedDate
-, allowDocumentTrackingId
-, allowRate
-, allowUnits
-, allowPayCode
-, allowOccupaton
-, allowLocationType
-, allowDayType
-, allowTk1accountCode
-, allowTk2subAccountCode
-, allowTk3episode
-, allowTk4location
-, allowTk5series
-, allowTk6insurance
-, allowTk7Set
-, allowWorkState
-, allowWorkCity
-, allowFreeField1
-, allowFreeField2
-, allowFreeField3
-, allowFreeField4
-*/
-From
-   openjson(@json, '$.Timecards') 
-   WITH ( timecardTrackingId varchar(100) '$.TimecardTrackingId'
-        , timecardVendorTrackingId int '$.TimecardVendorTrackingId'
-		, tcDocumentPageNumbers nvarchar(10) '$.TcDocumentPageNumbers'
-		, interventionRequired varchar(10) '$.InterventionRequired'
-		, interventionDescription varchar(500) '$.InterventionDescription'
-		, employee nvarchar(max) '$.Employee' as json
-		, weekEndingDate date '$.WeekEndingDate'
-		, productionCompany int '$.ProductionCompany'
-		, project int '$.Project'
-		, unionId varchar(100) '$.Union'
-		, occupation nvarchar(max) '$.Occupation' as json
-		, schedule varchar(200) '$.Schedule'
-		, contract varchar(200) '$.Contract'
-		, dealmemo nvarchar(max) '$.DealMemo' as json
-		, comment varchar(1000) '$.Comment'
-		, expectedTotal decimal(32, 6) '$.ExpectedTotal'		
-		--, seq smallint '$.Sequence'
-		, timecardDetails nvarchar(max) '$.TimecardDetails' as json
-		--, allowances nvarchar(max) '$.Allowances' as json 
-		--, expenses nvarchar(max) '$.Reimbursements' as json
-		)    
-   cross apply openjson(employee) 
-   WITH ( ssn varchar(20) '$.Code'
-        , employeeName varchar(200) '$.Name' 
-		, taxId varchar(50) '$.TaxId'
-		, loanOutCorporation varchar(200) '$.LoanOut')
-   
-   cross apply openjson(occupation) 
-   WITH ( occCode varchar(200) '$.Code'
-        , jobtitle varchar(500) '$.Name' ) 
-   
-   cross apply openjson(dealmemo) 
-   WITH ( dmGuaranteedGross decimal(32, 6) '$.GuaranteedGross'
-        , dmFrequency varchar(20) '$.Frequency'
-		, dmRate decimal(18, 6) '$.Rate'
-		, dmGuaranteedHours decimal(18, 6) '$.GuaranteedHours'
-		, dmGuaranteedDays int '$.GuaranteedDays') 
-   cross apply openjson(timecardDetails) 
-   WITH ( timecardDetailsEarnedDate date '$.EarnedDate'
-        , timecardDetailsWeekday varchar(3) '$.Weekday'
-		, timecardDetailsOccupation varchar(200) '$.Occupation'
-		, timecardDetailsLocationType varchar(3) '$.LocationType'
-		, timecardDetailsOnProduction varchar(10) '$.OnProduction'
-		, timecardDetailsDayType varchar(50) '$.DayType'
-		, timecardDetailsCallTime decimal(18,2) '$.CallTime'
-		, timecardDetailsMeal1Out decimal(18,2) '$.Meal1Out'
-		, timecardDetailsMeal1In decimal(18,2) '$.Meal1In'
-		, timecardDetailsLastManIn decimal(18,2) '$.LastManIn'
-		, timecardDetailsMeal2Out decimal(18,2) '$.Meal2Out'
-		, timecardDetailsMeal2In decimal(18,2) '$.Meal2In'
-		, timecardDetailsMeal3Out decimal(18,2) '$.Meal3Out'
-		, timecardDetailsMeal3In decimal(18,2) '$.Meal3In'
-		, timecardDetailsWrapTime decimal(18,2) '$.WrapTime'
-		, timecardDetailsNdbIn decimal(18,2) '$.NdbIn'
-		, timecardDetailsGrace1 varchar(10) '$.grace1'
-		, timecardDetailsWrapProvision varchar(10) '$.WrapProvision'
-		, timecardDetailsRate decimal(18,6) '$.Rate'
-		, timecardDetailsAccountCode varchar(50) '$.accountCode'
-		, timecardDetailsSubAccountCode varchar(50) '$.SubAccountCode'
-		, timecardDetailsEpisode varchar(50) '$.episode'
-		, timecardDetailsLocation varchar(50) '$.Location'
-		, timecardDetailsSeries varchar(50) '$.Series'
-		, timecardDetailsInsurance varchar(50) '$.Insurance'
-		, timecardDetailsSet Varchar(50) '$.Set'
-		, timecardDetailsWorkState varchar(10) '$.WorkState'
-		, timecardDetailsWorkCity varchar(100) '$.WorkCity'
-		, timecardDetailsFreeField1 varchar(100) '$.FreeField1'
-		, timecardDetailsFreeField2 varchar(100) '$.FreeField2'
-		, timecardDetailsFreeField3 varchar(100) '$.FreeField3'
-		, timecardDetailsFreeField4 varchar(100) '$.FreeField4') 
-Order By startOfWeek;
-
-;with gridIndex
+    (
+        @P_Payroll_Input_Id BIGINT,
+        @P_Batch_Id         BIGINT
+    )
 AS
-(Select ssn,timecardTrackingId,startOfWeek,row_number()over(Partition by ssn,timecardTrackingId,startOfWeek Order by gridDate) as gridIndex,lag(gridDate)over(Partition by ssn,timecardTrackingId,startOfWeek Order by gridDate) as prevgridDate,gridDate
-From #timecard_details)
+    BEGIN
+        SET NOCOUNT ON;
+        SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
+        BEGIN TRY
+            BEGIN TRAN;
+            DECLARE @json VARCHAR(MAX) =
+                        (
+                            SELECT
+                                Payroll_Input
+                            FROM
+                                CapsPay.Payroll_Input
+                            WHERE
+                                Payroll_Input_Id = @P_Payroll_Input_Id
+                        );
 
-Update tc set tc.gridIndex=IIF(prevgridDate is null,gi.gridIndex-1,gi.gridindex-(datediff(day,gi.prevgridDate,gi.griddate)+1))
-From #timecard_details tc
-join gridIndex gi on tc.ssn=gi.ssn
-and tc.timecardtrackingid=gi.timecardtrackingid
-and tc.startofweek=gi.startofweek
-and tc.gridDate=gi.gridDate;
+            DECLARE @packageTrackingId VARCHAR(200);
 
-update tc
-set defaultMsgs=concat('xxx-xx-',right(tc.ssn,4),' ',tc.employeeName,' : ')
-From #timecard_details tc;
+            DECLARE @projectId INT;
+            DECLARE @clientId INT;
 
-/*****eor id mapping******************************************************/
-update tc set tc.eorId=cl.eor_id
-From #timecard_details tc
-join capspay.cl_client cl on tc.clientId=cl.client_id and cl.is_deleted=0
+            SELECT
+                @packageTrackingId = PackageTrackingId,
+                @clientId
+                                   = (SUBSTRING(
+                                                   SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1,
+                                                   CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1)
+                                                   - 1
+                                               )
+                                     ),
+                @projectId
+                                   = (SUBSTRING(
+                                                   SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)),
+                                                   CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1)
+                                                   + 1, LEN(Project)
+                                               )
+                                     )
+            FROM
+                OPENJSON(@json, '$.PackageHeader')
+                    WITH
+                        (
+                            PackageTrackingId VARCHAR(200) '$.PackageTrackingId',
+                            Project VARCHAR(200) '$.Project'
+                        );
 
-/*****union local id mapping******************************************************/
-Update tc set tc.unionLocalId=un.union_local_id
-From #timecard_details tc
-join CapsPay.Ax_Union_Local un on tc.unionId=un.union_id
-where tc.unionId is not null;
+            UPDATE
+                CapsPay.Payroll_Input
+            SET
+                [Package_Tracking_Id] = @packageTrackingId
+            WHERE
+                Payroll_Input_Id = @P_Payroll_Input_Id;
 
-update tc set tc.contractType=conttype.Contract_Type
-From CapsPay.cl_project proj
-join #timecard_details tc on proj.project_id = tc.projectid
-join capspay.hg_contract_type conttype on conttype.contract_type_id = proj.contract_type_id
-where tc.contractType is null
+            IF OBJECT_ID('tempdb..#timecard_details') IS NOT NULL
+                DROP TABLE #timecard_details;
 
-update tc set tc.clientType=cltype.client_type
-From CapsPay.Cl_Client cl
-join #timecard_details tc on cl.client_id = tc.clientid
-join capspay.cl_client_type cltype on cltype.client_type_id = cl.client_type_id
+            CREATE TABLE #timecard_details
+                (
+                    id                                INT            IDENTITY(1, 1),
+                    eorId                             TINYINT,
+                    timecardHeaderId                  BIGINT,
+                    timecardDayId                     BIGINT,
+                    timecardTypeId                    TINYINT,
+                    timecardType                      VARCHAR(30),
+                    startOfWeek                       DATE,
+                    ssn                               VARCHAR(20),
+                    eorEmployeeId                     INT,
+                    employeeId                        INT,
+                    firstName                         VARCHAR(200),
+                    lastName                          VARCHAR(200),
+                    batchId                           BIGINT,
+                    batchStatus                       VARCHAR(50),
+                    batchType                         VARCHAR(50),
+                    clientId                          INT,
+                    clientType                        VARCHAR(300),
+                    projectId                         INT,
+                    projectLocationID                 INT,
+                    locationId                        INT,
+                    workState                         VARCHAR(30),
+                    geocode                           VARCHAR(200),
+                    locationCode                      VARCHAR(10),
+                    unionLocalId                      INT,
+                    unionId                           VARCHAR(100),
+                    contractType                      VARCHAR(300),
+                    occupationCode                    VARCHAR(300),
+                    updateUser                        INT,
+                    isClientUser                      BIT            NOT NULL
+                        DEFAULT ((0)),
+                    hireLocationId                    INT            NULL,
+                    negotiationRate                   DECIMAL(32, 6),
+                    rateUnit                          VARCHAR(1),
+                    guaranteeHours                    DECIMAL(18, 6),
+                    guaranteeDays                     INT,
+                    hourlyPayRate                     DECIMAL(1, 1),
+                    scaleOtRate                       DECIMAL(1, 1),
+                    hourlyOTRate                      DECIMAL(1, 1),
+                    IsForcePremOtBasedOn10            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isPayPremiumOt                    BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isAllowPartialWorkWeek            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isAllowPayBelowScale              BIT            NOT NULL
+                        DEFAULT ((0)),
+                    dayOverride                       INT            NULL,
+                    isOnProducerWeek                  BIT            NOT NULL
+                        DEFAULT ((0)),
+                    prodFeeCap                        DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    distantProdFeeCap                 DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    isCfwtExempt                      BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isSickTimeAccrual                 BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isDeductionCalculated             BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isForceNoFringeCalc               BIT            NOT NULL
+                        DEFAULT ((0)),
+                    estimatedGross                    DECIMAL(32, 2) NOT NULL
+                        DEFAULT ((0)),
+                    isStartOfWeekChanged              BIT            NOT NULL
+                        DEFAULT ((0)),
+                    contractId                        INT,
+                    gridDate                          DATE,
+                    gridIndex                         TINYINT,
+                    dayLocationCode                   VARCHAR(10)    NULL,
+                    timeIn                            DECIMAL(4, 2)  NULL,
+                    timeOut                           DECIMAL(4, 2)  NULL,
+                    AICPCode                          VARCHAR(20),
+                    GlCCode                           VARCHAR(20),
+                    isHourcardDay                     BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isNdb                             BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isHalfDay                         BIT            NOT NULL
+                        DEFAULT ((0)),
+                    NDBTimeOut                        DECIMAL(4, 2)  NULL,
+                    NDBTimeIn                         DECIMAL(4, 2)  NULL,
+                    meal1TimeOut                      DECIMAL(4, 2)  NULL,
+                    meal1TimeIn                       DECIMAL(4, 2)  NULL,
+                    meal2TimeOut                      DECIMAL(4, 2)  NULL,
+                    meal2TimeIn                       DECIMAL(4, 2)  NULL,
+                    isApplyGracePeriod1               BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isApplyGracePeriod2               BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isApplyWrapPeriod                 BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isAutoApplyWrapGrace              BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWalkingMeal1                    BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWalkingMeal2                    BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWork                            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isProduction                      BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isIdle                            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isHoliday                         BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isTravel                          BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWaiveMp1                        BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWaiveMp2                        BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWet                             BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isSmoke                           BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isDust                            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isSnow                            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWig                             BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isMakeup                          BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isAdditionalSpot                  BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isPhotoDouble                     BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isIntegration                     BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isForeignUse                      BIT            NOT NULL
+                        DEFAULT ((0)),
+                    bump                              TINYINT        NOT NULL
+                        DEFAULT ((0)),
+                    prodFee                           TINYINT        NOT NULL
+                        DEFAULT ((0)),
+                    dayProdFeeCap                     TINYINT        NOT NULL
+                        DEFAULT ((0)),
+                    distantProdFee                    TINYINT        NOT NULL
+                        DEFAULT ((0)),
+                    dayDistantProdFeeCap              TINYINT        NOT NULL
+                        DEFAULT ((0)),
+                    stuntAdjustment                   TINYINT        NOT NULL
+                        DEFAULT ((0)),
+                    isDayEndedInGold                  BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isCalcProdFee                     BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isWorkTotalIncludeTravel          BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isTruckLoadingBump                BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isVenueMealPaid                   BIT            NOT NULL
+                        DEFAULT ((0)),
+                    otRuleId                          INT            NOT NULL
+                        DEFAULT ((0)),
+                    mpRuleId                          INT            NOT NULL
+                        DEFAULT ((0)),
+                    cdRuleId                          INT            NOT NULL
+                        DEFAULT ((0)),
+                    codRuleId                         INT            NOT NULL
+                        DEFAULT ((0)),
+                    rvRuleId                          INT            NOT NULL
+                        DEFAULT ((0)),
+                    npRuleId                          INT            NOT NULL
+                        DEFAULT ((0)),
+                    isCalcError                       BIT            NOT NULL
+                        DEFAULT ((0)),
+                    mpAmount                          DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    meal1Units                        DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    meal2Units                        DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    npAmount                          DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    np1xAmount                        DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    longDayAmount                     DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    rvCalculatedGross                 DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    rvCalculatedHours                 DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    isContractUnionHoliday            BIT            NOT NULL
+                        DEFAULT ((0)),
+                    minimumCallHours                  DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    dayWorkState                      VARCHAR(50)    NULL,
+                    isPayProdFee                      BIT            NOT NULL
+                        DEFAULT ((0)),
+                    lastUsedMultiplier                DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    lastUsedRate                      DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    elapsedHours                      DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    deficitHours                      DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    actaulHours                       DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    totalGross                        DECIMAL(1, 1)  NOT NULL
+                        DEFAULT ((0)),
+                    isCodRuleChangeDay                BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isCodRuleChangeStartDay           BIT            NOT NULL
+                        DEFAULT ((0)),
+                    priorityDay                       INT            NULL,
+                    isDisallowInOutTimes              BIT            NOT NULL
+                        DEFAULT ((0)),
+                    isdeleted                         BIT            NOT NULL
+                        DEFAULT ((0)),
+                    updateCount                       SMALLINT       NOT NULL
+                        DEFAULT ((0)),
+                    updatedOn                         DATETIME       NOT NULL
+                        DEFAULT ((GETDATE())),
+                    updatedBy                         INT,
+                    timecardTrackingId                VARCHAR(300)   NOT NULL,
+                    zipCode                           VARCHAR(50)    NULL,
+                    tcDocumentPageNumbers             VARCHAR(100),
+                    defaultMsgs                       VARCHAR(8000)  NOT NULL
+                        DEFAULT (('')),
+                    isErrored                         BIT            NOT NULL
+                        DEFAULT ((0)),
+                    projectEmployeeId                 INT            NULL,
+                    occupationId                      INT            NULL,
+                    contractUnionScheduleOccupationId INT            NULL,
+                    jobTitle                          VARCHAR(500)   NULL,
+                    employeeName                      VARCHAR(500)   NULL
+                );
+            INSERT INTO #timecard_details
+                (
+                    timecardTypeId,
+                    timecardType,
+                    startOfWeek,
+                    ssn,
+                    eorEmployeeId,
+                    employeeId,
+                    firstName,
+                    lastName,
+                    batchId,
+                    batchStatus,
+                    batchType,
+                    clientId,
+                    clientType,
+                    projectId,
+                    projectLocationID,
+                    locationId,
+                    workState,
+                    geocode,
+                    locationCode,
+                    unionLocalId,
+                    unionId,
+                    contractType,
+                    occupationCode,
+                    updateUser,
+                    isClientUser,
+                    hireLocationId,
+                    negotiationRate,
+                    rateUnit,
+                    guaranteeHours,
+                    guaranteeDays,
+                    hourlyPayRate,
+                    scaleOtRate,
+                    hourlyOTRate,
+                    IsForcePremOtBasedOn10,
+                    isPayPremiumOt,
+                    isAllowPartialWorkWeek,
+                    isAllowPayBelowScale,
+                    dayOverride,
+                    isOnProducerWeek,
+                    prodFeeCap,
+                    distantProdFeeCap,
+                    isCfwtExempt,
+                    isSickTimeAccrual,
+                    isDeductionCalculated,
+                    isForceNoFringeCalc,
+                    estimatedGross,
+                    isStartOfWeekChanged,
+                    contractId,
+                    gridDate,
+                    gridIndex,
+                    dayLocationCode,
+                    timeIn,
+                    timeOut,
+                    AICPCode,
+                    GlCCode,
+                    isHourcardDay,
+                    isNdb,
+                    isHalfDay,
+                    NDBTimeOut,
+                    NDBTimeIn,
+                    meal1TimeOut,
+                    meal1TimeIn,
+                    meal2TimeOut,
+                    meal2TimeIn,
+                    isApplyGracePeriod1,
+                    isApplyGracePeriod2,
+                    isApplyWrapPeriod,
+                    isAutoApplyWrapGrace,
+                    isWalkingMeal1,
+                    isWalkingMeal2,
+                    isWork,
+                    isProduction,
+                    isIdle,
+                    isHoliday,
+                    isTravel,
+                    isWaiveMp1,
+                    isWaiveMp2,
+                    isWet,
+                    isSmoke,
+                    isDust,
+                    isSnow,
+                    isWig,
+                    isMakeup,
+                    isAdditionalSpot,
+                    isPhotoDouble,
+                    isIntegration,
+                    isForeignUse,
+                    bump,
+                    prodFee,
+                    dayProdFeeCap,
+                    distantProdFee,
+                    dayDistantProdFeeCap,
+                    stuntAdjustment,
+                    isDayEndedInGold,
+                    isCalcProdFee,
+                    isWorkTotalIncludeTravel,
+                    isTruckLoadingBump,
+                    isVenueMealPaid,
+                    otRuleId,
+                    mpRuleId,
+                    cdRuleId,
+                    codRuleId,
+                    rvRuleId,
+                    npRuleId,
+                    isCalcError,
+                    mpAmount,
+                    meal1Units,
+                    meal2Units,
+                    npAmount,
+                    np1xAmount,
+                    longDayAmount,
+                    rvCalculatedGross,
+                    rvCalculatedHours,
+                    isContractUnionHoliday,
+                    minimumCallHours,
+                    dayWorkState,
+                    isPayProdFee,
+                    lastUsedMultiplier,
+                    lastUsedRate,
+                    elapsedHours,
+                    deficitHours,
+                    actaulHours,
+                    totalGross,
+                    isCodRuleChangeDay,
+                    isCodRuleChangeStartDay,
+                    priorityDay,
+                    isDisallowInOutTimes,
+                    isdeleted,
+                    updateCount,
+                    updatedOn,
+                    updatedBy,
+                    timecardTrackingId,
+                    zipCode,
+                    tcDocumentPageNumbers,
+                    employeeName
+                )
+                        SELECT  DISTINCT
+                                3                                                                                   AS timecardTypeId,
+                                --timecardheaderId=-1,
+                                'CREW'                                                                              AS timecardType,
+                                DATEADD(DAY, -6, weekEndingDate)                                                    AS startOfWeek,
+                                REPLACE(REPLACE(ssn, '-', ''), ' ', '')                                             AS ssn,
+                                NULL                                                                                AS eorEmployeeId,
+                                NULL                                                                                AS employeeId,
+                                NULL                                                                                AS firstName,
+                                NULL                                                                                AS lastName,
+                                @P_Batch_Id                                                                         AS batchId,
+                                NULL                                                                                AS batchStatus,
+                                NULL                                                                                AS batchType,
+                                @clientId                                                                           AS clientId,
+                                NULL                                                                                AS clientType,
+                                @projectId                                                                          AS projectId,
+                                NULL                                                                                AS projectLocationID,
+                                NULL                                                                                AS locationId,
+                                NULL                                                                                AS workState,
+                                NULL                                                                                AS geocode,
+                                NULL                                                                                AS locationCode,
+                                NULL                                                                                AS unionlocalId,
+                                unionId                                                                             AS unionId,
+                                NULL                                                                                AS contractType,
+                                occCode                                                                             AS occupationCode,
+                                10347                                                                               updateUser,
+                                0                                                                                   AS isClientUser,
+                                NULL                                                                                AS hireLocationId,
+                                dmRate                                                                              AS negotiationRate,
+                                dmFrequency                                                                         AS rateUnit,
+                                dmGuaranteedHours                                                                   AS guaranteeHours,
+                                dmGuaranteedDays                                                                    AS guaranteeDays,
+                                0                                                                                   AS hourlyPayRate,
+                                0                                                                                   AS scaleOtRate,
+                                0                                                                                   AS hourlyOTRate,
+                                0                                                                                   AS IsForcePremOtBasedOn10,
+                                0                                                                                   AS isPayPremiumOt,
+                                0                                                                                   AS isAllowPartialWorkWeek,
+                                0                                                                                   AS isAllowPayBelowScale,
+                                0                                                                                   AS dayOverride,
+                                0                                                                                   AS isOnProducerWeek,
+                                0                                                                                   AS prodFeeCap,
+                                0                                                                                   AS distantProdFeeCap,
+                                0                                                                                   AS isCfwtExempt,
+                                0                                                                                   AS isSickTimeAccrual,
+                                0                                                                                   AS isDeductionCalculated,
+                                0                                                                                   AS isForceNoFringeCalc,
+                                0                                                                                   AS estimatedGross,
+                                0                                                                                   AS isStartOfWeekChanged,
 
-Update tc set tc.batchstatus=pb.batch_status,tc.batchtype=pb.batch_type
-From #timecard_details tc
-join capspay.pa_batch pb on tc.batchid=pb.batch_id
+                                --null as timeCardDayId=0
+                                NULL                                                                                AS contractId,
+                                REPLACE(REPLACE(REPLACE(timecardDetailsEarnedDate, ' ', ''), '-O', '-'), '-U', '-') AS gridDate,
+                                0                                                                                   AS gridIndex,
+                                NULL                                                                                AS daylocationCode,
+                                timecardDetailsCallTime                                                             AS timeIn,
+                                timecardDetailsWrapTime                                                             AS [timeOut],
+                                NULL                                                                                AS AICPCode,
+                                NULL                                                                                AS GlCCode,
+                                0                                                                                   AS isHourcardDay,
+                                0                                                                                   AS isNdb,
+                                0                                                                                   AS isHalfDay,
+                                NULL                                                                                AS NDBOut,
+                                NULL                                                                                AS NDBIn,
+                                timecardDetailsMeal1Out                                                             AS meal1Out,
+                                timecardDetailsMeal1In                                                              AS meal1In,
+                                timecardDetailsMeal2Out                                                             AS meal2Out,
+                                timecardDetailsMeal2In                                                              AS meal2In,
+                                0                                                                                   AS isApplyGracePeriod1,
+                                0                                                                                   AS isApplyGracePeriod2,
+                                0                                                                                   AS isApplyWrapPeriod,
+                                0                                                                                   AS isAutoApplyWrapGrace,
+                                0                                                                                   AS isWalkingMeal1,
+                                0                                                                                   AS isWalkingMeal2,
+                                0                                                                                   AS isWork,
+                                0                                                                                   AS isProduction,
+                                0                                                                                   AS isIdle,
+                                0                                                                                   AS isHoliday,
+                                0                                                                                   AS isTravel,
+                                0                                                                                   AS isWaiveMp1,
+                                0                                                                                   AS isWaiveMp2,
+                                0                                                                                   AS isWet,
+                                0                                                                                   AS isSmoke,
+                                0                                                                                   AS isDust,
+                                0                                                                                   AS isSnow,
+                                0                                                                                   AS isWig,
+                                0                                                                                   AS isMakeup,
+                                0                                                                                   AS isAdditionalSpot,
+                                0                                                                                   AS isPhotoDouble,
+                                0                                                                                   AS isIntegration,
+                                0                                                                                   AS isForeignUse,
+                                0                                                                                   AS bump,
+                                0                                                                                   AS prodFee,
+                                0                                                                                   AS prodFeeCap,
+                                0                                                                                   AS distantProdFee,
+                                0                                                                                   AS distantProdFeeCap,
+                                0                                                                                   AS stuntAdjustment,
+                                0                                                                                   AS isDayEndedInGold,
+                                0                                                                                   AS isCalcProdFee,
+                                0                                                                                   AS isWorkTotalIncludeTravel,
+                                0                                                                                   AS isTruckLoadingBump,
+                                0                                                                                   AS isVenueMealPaid,
+                                0                                                                                   AS otRuleId,
+                                0                                                                                   AS mpRuleId,
+                                0                                                                                   AS cdRuleId,
+                                0                                                                                   AS codRuleId,
+                                0                                                                                   AS rvRuleId,
+                                0                                                                                   AS npRuleId,
+                                0                                                                                   AS isCalcError,
+                                0                                                                                   AS mpAmount,
+                                0                                                                                   AS meal1Units,
+                                0                                                                                   AS meal2Units,
+                                0                                                                                   AS npAmount,
+                                0                                                                                   AS np1xAmount,
+                                0                                                                                   AS longDayAmount,
+                                0                                                                                   AS rvCalculatedGross,
+                                0                                                                                   AS rvCalculatedHours,
+                                0                                                                                   AS isContractUnionHoliday,
+                                0                                                                                   AS minimumCallHours,
+                                NULL                                                                                AS dayworkState,
+                                0                                                                                   AS isPayProdFee,
+                                0                                                                                   AS lastUsedMultiplier,
+                                0                                                                                   AS lastUsedRate,
+                                0                                                                                   AS elapsedHours,
+                                0                                                                                   AS deficitHours,
+                                0                                                                                   AS actaulHours,
+                                0                                                                                   AS totalGross,
+                                0                                                                                   AS isCodRuleChangeDay,
+                                0                                                                                   AS isCodRuleChangeStartDay,
+                                0                                                                                   AS priorityDay,
+                                0                                                                                   AS isDisallowInOutTimes,
+                                0                                                                                   AS isdeleted,
+                                0                                                                                   AS updateCount,
+                                GETDATE()                                                                           AS updatedOn,
+                                10347                                                                               AS updatedBy,
+                                timecardTrackingId,
+                                timecardDetailsWorkState                                                            AS zipCode,
+                                tcDocumentPageNumbers,
+                                employeeName
+                        FROM
+                                OPENJSON(@json, '$.Timecards')
+                                    WITH
+                                        (
+                                            timecardTrackingId VARCHAR(100) '$.TimecardTrackingId',
+                                            timecardVendorTrackingId INT '$.TimecardVendorTrackingId',
+                                            tcDocumentPageNumbers NVARCHAR(10) '$.TcDocumentPageNumbers',
+                                            interventionRequired VARCHAR(10) '$.InterventionRequired',
+                                            interventionDescription VARCHAR(500) '$.InterventionDescription',
+                                            employee NVARCHAR(MAX) '$.Employee' AS JSON,
+                                            weekEndingDate DATE '$.WeekEndingDate',
+                                            unionId VARCHAR(100) '$.Union',
+                                            occupation NVARCHAR(MAX) '$.Occupation' AS JSON,
+                                            schedule VARCHAR(200) '$.Schedule',
+                                            headerPayRate DECIMAL(32, 6) '$.PayRate',
+                                            contract NVARCHAR(MAX) '$.Contract' AS JSON,
+                                            dealmemo NVARCHAR(MAX) '$.DealMemo' AS JSON,
+                                            comment VARCHAR(1000) '$.Comment',
+                                            expectedTotal DECIMAL(32, 6) '$.ExpectedTotal',
+                                            timecardDetails NVARCHAR(MAX) '$.TimecardDetails' AS JSON
+                                        )
+                            CROSS APPLY
+                                OPENJSON(employee)
+                                    WITH
+                                        (
+                                            ssn VARCHAR(20) '$.Code',
+                                            employeeName VARCHAR(200) '$.Name',
+                                            taxId VARCHAR(50) '$.TaxId',
+                                            loanOutCorporation VARCHAR(200) '$.LoanOut'
+                                        )
+                            CROSS APPLY
+                                OPENJSON(occupation)
+                                    WITH
+                                        (
+                                            occCode VARCHAR(200) '$.Code',
+                                            jobtitle VARCHAR(500) '$.Name'
+                                        )
+                            CROSS APPLY
+                                OPENJSON(contract)
+                                    WITH
+                                        (
+                                            contractcode VARCHAR(1000) '$.Code',
+                                            contractName VARCHAR(1000) '$.Name'
+                                        )
+                            CROSS APPLY
+                                OPENJSON(dealmemo)
+                                    WITH
+                                        (
+                                            dmGuaranteedGross DECIMAL(32, 6) '$.GuaranteedGross',
+                                            dmFrequency VARCHAR(20) '$.Frequency',
+                                            dmRate DECIMAL(18, 6) '$.Rate',
+                                            dmGuaranteedHours DECIMAL(18, 6) '$.GuaranteedHours',
+                                            dmGuaranteedDays INT '$.GuaranteedDays'
+                                        )
+                            CROSS APPLY
+                                OPENJSON(timecardDetails)
+                                    WITH
+                                        (
+                                            timecardDetailsEarnedDate VARCHAR(50) '$.EarnedDate',
+                                            timecardDetailsWeekday VARCHAR(3) '$.Weekday',
+                                            timecardDetailsOccupation NVARCHAR(MAX) '$.Occupation' AS JSON,
+                                            timecardDetailsLocationType VARCHAR(3) '$.LocationType',
+                                            --, timecardDetailsOnProduction varchar(10) '$.OnProduction'
+                                            timecardDetailsDayType VARCHAR(50) '$.DayType',
+                                            timecardDetailsCallTime DECIMAL(18, 2) '$.CallTime',
+                                            timecardDetailsMeal1Out DECIMAL(18, 2) '$.Meal1Out',
+                                            timecardDetailsMeal1In DECIMAL(18, 2) '$.Meal1In',
+                                            --, timecardDetailsLastManIn decimal(18,2) '$.LastManIn'
+                                            timecardDetailsMeal2Out DECIMAL(18, 2) '$.Meal2Out',
+                                            timecardDetailsMeal2In DECIMAL(18, 2) '$.Meal2In',
+                                            --, timecardDetailsMeal3Out decimal(18,2) '$.Meal3Out'
+                                            --, timecardDetailsMeal3In decimal(18,2) '$.Meal3In'
+                                            timecardDetailsWrapTime DECIMAL(18, 2) '$.WrapTime',
+                                            --, timecardDetailsNdbIn decimal(18,2) '$.NdbIn'
+                                            --, timecardDetailsGrace1 varchar(10) '$.grace1'
+                                            --, timecardDetailsWrapProvision varchar(10) '$.WrapProvision'
+                                            timecardDetailsRate DECIMAL(18, 6) '$.Rate',
+                                            timecardDetailsAccountCode VARCHAR(50) '$.accountCode',
+                                            --, timecardDetailsSubAccountCode varchar(50) '$.SubAccountCode'
+                                            --, timecardDetailsEpisode varchar(50) '$.episode'
+                                            timecardDetailsLocation VARCHAR(50) '$.Location',
+                                            --, timecardDetailsSeries varchar(50) '$.Series'
+                                            --, timecardDetailsInsurance varchar(50) '$.Insurance'
+                                            timecardDetailsSet VARCHAR(50) '$.Set',
+                                            timecardDetailsWorkState VARCHAR(10) '$.WorkState',
+                                            timecardDetailsWorkCity VARCHAR(100) '$.WorkCity'
+                                        )
+                            CROSS APPLY
+                                OPENJSON(timecardDetailsOccupation)
+                                    WITH
+                                        (
+                                            dayOccCode VARCHAR(500),
+                                            dayJobTitle VARCHAR(1000)
+                                        )
+                        ORDER BY
+                                startOfWeek;
 
-update tc set tc.projectlocationid=projloc.project_location_id,tc.locationid=projloc.location_id,tc.workstate=loc.Loc_Code,tc.geocode=projloc.geocode,tc.locationcode=loc.loc_code
-From #timecard_details tc
-join CapsPay.Cl_Project_Location projloc on tc.projectId=projloc.project_id and projloc.is_deleted=0
-join CapsPay.Su_Location loc on loc.location_id=projloc.location_id and loc.is_deleted=0
-Where projloc.zip=tc.zipcode;
+            UPDATE
+                tc
+            SET
+                tc.isErrored = 1,
+                tc.defaultMsgs = 'input earned date is null; '
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.gridDate IS NULL;
+            WITH gridIndex
+            AS (   SELECT
+                        ssn,
+                        timecardTrackingId,
+                        startOfWeek,
+                        ROW_NUMBER() OVER (PARTITION BY
+                                               ssn,
+                                               timecardTrackingId,
+                                               startOfWeek
+                                           ORDER BY
+                                               gridDate
+                                          )  AS gridIndex,
+                        LAG(gridDate) OVER (PARTITION BY
+                                                ssn,
+                                                timecardTrackingId,
+                                                startOfWeek
+                                            ORDER BY
+                                                gridDate
+                                           ) AS prevgridDate,
+                        gridDate
+                   FROM
+                        #timecard_details)
+            UPDATE
+                    tc
+            SET
+                    tc.gridIndex = IIF(prevgridDate IS NULL,
+                                   gi.gridIndex - 1,
+                                   gi.gridIndex - (DATEDIFF(DAY, gi.prevgridDate, gi.gridDate) + 1))
+            FROM
+                    #timecard_details tc
+                JOIN
+                    gridIndex         gi
+                        ON tc.ssn                     = gi.ssn
+                           AND  tc.timecardTrackingId = gi.timecardTrackingId
+                           AND  tc.startOfWeek        = gi.startOfWeek
+                           AND  tc.gridDate           = gi.gridDate;
 
-update tc set tc.batchStatus=pb.Batch_Status,tc.batchType=pb.Batch_Type
-From #timecard_details tc
-join CapsPay.Pa_Batch pb on tc.batchId=pb.Batch_Id
+            UPDATE
+                tc
+            SET
+                defaultMsgs = CONCAT('xxx-xx-', RIGHT(tc.ssn, 4), ' ', tc.employeeName, ' : ')
+            FROM
+                #timecard_details tc;
 
-;with minProjectLocation
-AS(
-Select tc.timecardTrackingId,min(projloc.project_location_id) as project_location_id
-From #timecard_details tc
-join CapsPay.Cl_Project_Location projloc on tc.projectId=projloc.project_id and projloc.is_deleted=0
-group by tc.timecardTrackingId),
-defaultLocationDetails
-AS
-(Select mprojloc.timecardTrackingId,mprojloc.project_location_id,projloc.Location_Id,loc.Loc_State,loc.Loc_Code,projloc.Geocode
- From minProjectLocation mprojloc
- join CapsPay.Cl_Project_Location projloc on mprojloc.project_location_id=projloc.Project_Location_Id and projloc.Is_Deleted=0
- join CapsPay.Su_Location loc on projloc.Location_Id=loc.Location_Id and loc.Is_Deleted=0)
+            /*****eor id mapping******************************************************/
+            UPDATE
+                    tc
+            SET
+                    tc.eorId = cl.Eor_Id
+            FROM
+                    #timecard_details tc
+                JOIN
+                    CapsPay.Cl_Client cl
+                        ON tc.clientId        = cl.Client_Id
+                           AND  cl.Is_Deleted = 0;
 
- update tc set isErrored=1,tc.projectLocationID=defloc.project_location_id,
- tc.locationId=defloc.Location_Id,tc.workState=defloc.Loc_State,tc.geocode=defloc.Geocode,tc.locationCode=defloc.Loc_Code,
- tc.defaultMsgs = 'Location details defaulted, please fix and re-compute the timecard'
- From #timecard_details tc
- join defaultLocationDetails defloc on tc.timecardTrackingId=defloc.timecardTrackingId
- where tc.projectLocationID is null;
+            /*****union local id mapping******************************************************/
+            UPDATE
+                    tc
+            SET
+                    tc.unionLocalId = un.Union_Local_Id
+            FROM
+                    #timecard_details      tc
+                JOIN
+                    CapsPay.Ax_Union_Local un
+                        ON tc.unionId = un.Union_Id
+            WHERE
+                    tc.unionId IS NOT NULL;
 
-drop table if exists #defaultUnions;
-
-SELECT DISTINCT
-		t2.Union_Id AS unionId ,
-		t2.Description AS description ,
-		t2.Union_Local_Id AS unionLocalId ,
-		t2.Is_Non_Union AS isNonUnion ,
-		t2.Is_Allow_Ot_Premium AS isAllowOtPremium ,
-		co.Is_Hide_Drive_Time AS isHideDriveTime,
-		co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
-		tc.projectlocationId,
-		s.Schedule_Id,
-		s.Union_Contract_Id,
-		tc.timecardTrackingId
-		into #defaultUnions
-	FROM   #timecard_details tc
-		INNER JOIN CapsPay.cl_project_location projloc on tc.zipCode=projloc.zip and tc.projectId=projloc.Project_Id and projloc.is_deleted=0
-		INNER JOIN CapsPay.Hg_Contract_Work_Location contworkloc  WITH (NOLOCK) on projloc.location_id=contworkloc.location_id and contworkloc.is_deleted=0		 
-		INNER JOIN CapsPay.Hg_Union_Contract t1 WITH (NOLOCK) on contworkloc.contract_id=t1.contract_id and t1.is_deleted=0
-		INNER JOIN CapsPay.Ax_Union_Local t2  WITH (NOLOCK) ON t1.Union_Local_Id = t2.Union_Local_Id AND t2.Is_Deleted = 0
-		--INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0
-		INNER JOIN CapsPay.Hg_Contract co  WITH (NOLOCK) ON co.Contract_Id = t1.Contract_Id AND co.Is_Deleted = 0
-		INNER JOIN CapsPay.Hg_Schedule s  WITH (NOLOCK) ON s.Union_Contract_Id = t1.Union_Contract_Id AND s.Is_Deleted = 0
-		LEFT OUTER JOIN CapsPay.Cl_Client_Contract cc  WITH (NOLOCK) ON cc.Contract_Id = t1.Contract_Id AND cc.Is_Deleted = 0 AND cc.Client_Id = tc.clientId
-		LEFT OUTER JOIN CapsPay.Cl_Project_Contract prc  WITH (NOLOCK) ON prc.Contract_Id = t1.Contract_Id AND prc.Is_Deleted = 0 AND prc.Project_Id = tc.projectId
-		INNER JOIN CapsPay.Hg_Contract_Type cont_type  WITH (NOLOCK) ON cont_type.Contract_Type_Id = co.Contract_Type_Id
-		INNER JOIN CapsPay.Tc_Timecard_Type tc_type  WITH (NOLOCK) ON tc_type.Timecard_Type_Id = s.Timecard_Type_Id
-	WHERE  t1.Is_Deleted = 0
-		AND cont_type.Contract_Type = tc.contractType
-		AND ( cc.Contract_Id IS NOT NULL OR prc.Contract_Id IS NOT NULL )
-		AND ( s.timecard_type_id != 5)
-	ORDER BY t2.Union_Id ,
-		t2.Description
-
-Update tc set tc.contractUnionScheduleOccupationId=schedocc.Schedule_Occupation_Id,tc.jobTitle=schedocc.description
-From #timecard_details tc
-join #defaultUnions def on tc.timecardTrackingId=def.timecardTrackingId
-join CapsPay.Hg_Schedule_Occupation schedocc on schedocc.Schedule_Id=def.schedule_id and schedocc.Is_Deleted=0
-Where tc.occupationCode=schedocc.Occ_Code and tc.unionLocalId=def.unionLocalId
-
-update tc set tc.employeeid=clemp.employee_id,tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.projectEmployeeId=projemp.Project_Employee_Id
-From #timecard_details tc
-join CapsPay.Em_Employee clemp on tc.clientid=clemp.client_id
-and tc.ssn=clemp.ssn and clemp.is_deleted=0
-join capspay.em_project_employee projemp on clemp.employee_id=projemp.Employee_Id and projemp.project_id=tc.projectId and projemp.is_deleted=0
-
-update tc set tc.firstname=clemp.first_name,tc.lastName=clemp.Last_Name,tc.employeeId=clemp.Employee_Id
-From #timecard_details tc
-join CapsPay.Em_Employee clemp on tc.ssn=clemp.ssn and clemp.is_deleted=0
-where tc.clientId=clemp.Client_Id
-and tc.employeeId is null
-
-update tc set tc.firstname=empm.first_name,tc.lastName=empm.Last_Name
-From #timecard_details tc
-join CapsPay.Eo_Eor_Employee_Master empm on tc.ssn=empm.ssn and empm.is_deleted=0
-
-update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
-tc.unionlocalId=defunion.unionLocalId,tc.unionId=defunion.unionId
-From #timecard_details tc
-join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
-and tc.projectlocationId=defunion.projectlocationId
-where tc.unionid is null
-
-update tc set tc.iserrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','Union details defaulted, please fix and re-compute the timecard'),
-tc.unionlocalId=defunion.unionLocalId,tc.unionId=defunion.unionId
-From #timecard_details tc
-join #defaultUnions defunion on tc.timecardTrackingId=defunion.timecardTrackingId
-and tc.projectlocationId=defunion.projectlocationId
-where tc.unionid!=defunion.unionId and tc.unionId is null
-
-update tc set tc.occupationId=occ.occupation_id
-From #timecard_details tc
-join CapsPay.Em_Occupation occ on tc.projectemployeeid=occ.project_employee_id and tc.contractUnionScheduleOccupationId =occ.schedule_occupation_id and occ.is_deleted=0
+            UPDATE
+                    tc
+            SET
+                    tc.contractType = conttype.Contract_Type
+            FROM
+                    CapsPay.Cl_Project       proj
+                JOIN
+                    #timecard_details        tc
+                        ON proj.Project_Id           = tc.projectId
+                JOIN
+                    CapsPay.Hg_Contract_Type conttype
+                        ON conttype.Contract_Type_Id = proj.Contract_Type_Id
+            WHERE
+                    tc.contractType IS NULL;
 
 
-;with distinctOccupationCodes
-AS
-(Select distinct occ_code,description as occDescription
-From CapsPay.hg_schedule_occupation schedocc)
+            UPDATE
+                    tc
+            SET
+                    tc.clientType = cltype.Client_Type
+            FROM
+                    CapsPay.Cl_Client      cl
+                JOIN
+                    #timecard_details      tc
+                        ON cl.Client_Id          = tc.clientId
+                JOIN
+                    CapsPay.Cl_Client_Type cltype
+                        ON cltype.Client_Type_Id = cl.Client_Type_Id;
 
-update tc set tc.isErrored=iif(defschedocc.Occ_Code is null,1,isErrored),tc.defaultMsgs=concat(defaultMsgs,'|','Occupation details not matching, please fix and re-compute the timecard')
-From #timecard_details tc
-left join distinctOccupationCodes defschedocc on tc.occupationcode=defschedocc.occ_code
-Where contractunionscheduleoccupationid is null;
+            UPDATE
+                    tc
+            SET
+                    tc.batchStatus = pb.Batch_Status,
+                    tc.batchType = pb.Batch_Type
+            FROM
+                    #timecard_details tc
+                JOIN
+                    CapsPay.Pa_Batch  pb
+                        ON tc.batchId = pb.Batch_Id;
 
-update tc set tc.isErrored=1,tc.defaultMsgs=concat(defaultMsgs,'|','There is no occupation mapping for given project employee and occupation code, please fix and re-compute the timecard')
-From #timecard_details tc
-Where tc.occupationId is null;
+            UPDATE
+                    tc
+            SET
+                    tc.projectLocationID = projloc.Project_Location_Id,
+                    tc.locationId = projloc.Location_Id,
+                    tc.workState = loc.Loc_Code,
+                    tc.geocode = projloc.Geocode,
+                    tc.locationCode = loc.Loc_Code
+            FROM
+                    #timecard_details           tc
+                JOIN
+                    CapsPay.Cl_Project_Location projloc
+                        ON tc.projectId            = projloc.Project_Id
+                           AND  projloc.Is_Deleted = 0
+                JOIN
+                    CapsPay.Su_Location         loc
+                        ON loc.Location_Id         = projloc.Location_Id
+                           AND  loc.Is_Deleted     = 0
+            WHERE
+                    projloc.Zip = tc.zipCode;
 
-Insert Into CapsPay.Tc_Timecard_Header
-(Location_Id
-,Project_Location_Id
-,Client_Prod_Job_Num_Id
-,Created_By
-,Start_Of_Week
-,Contract_Id
-,Is_No_Pension
-,Occupation_Id
-,Pay_Rate
-,Rate_Units
-,Hourly_Pay_Rate
-,Is_Pay_Premium_Ot
-,Ot_Premium_Based_On
-,Hourly_Ot_Rate
-,Prior_Period_Work_Days
-,Is_Override_Consec_Days
-,Guarantee_Hours
-,Guarantee_Days
-,Min_Call_Hrs
-,Is_Payout_Holiday
-,Is_Payout_Vacation
-,Is_Payout_Ot_Only
-,Is_Payout_St_Only
-,Total_Gross
-,Total_Expenses
-,Total_Otherpay
-,Estimated_Gross
-,Pay_Freq
-,Voucher_Number
-,Is_New_Commercial
-,Hire_Location_Id
-,Is_Allow_Partial_Work_Week
-,Pay_Sheet_Id
-,Is_Deductions_Calced
-,Is_Fringes_Calced
-,Temp_Id
-,Is_Deleted
-,Update_Count
-,Updated_On
-,Updated_By
-,Batch_Id
-,Project_Employee_Id
-,Eor_Employee_Id
-,Timecard_Header_Adjusted_From_Id
-,Is_Reduce_Fwt_To_Avoid_Recoup
-,Is_Reduce_Swt_To_Avoid_Recoup
-,Resident_Geocode
-,Work_Period_D
-,Work_Period_W
-,Work_Period_Bw
-,Work_Period_Sm
-,Work_Period_M
-,Work_Period_Q
-,Work_Period_Sa
-,Work_Period_A
-,Check_Memo
-,Is_Flagged
-,Is_Cfwt_Exempt
-,Is_Sick_Time_Accrual
-,Union_Local_Id
-,Timecard_Type_Id
-,Prev_Timecard_Type_Id
-,Is_Calc_Error
-,Timecard_Header_Overriden_From_Id
-,Is_Sick_Time_Processed
-,Created_On
-,Is_Auto
-,Tc_Automation_Tracking_Id
-,Tc_Doc_Page_Num)
-Select distinct locationId as Location_Id
-,projectlocationId asProject_Location_Id
-,null as Client_Prod_Job_Num_Id
-,updatedBy Created_By
-,startofWeek as Start_Of_Week
-,null as Contract_Id
-,0 as Is_No_Pension
-,occupationId as Occupation_Id
-,negotiationRate as Pay_Rate
-,'H' as Rate_Units
-,hourlyPayRate as Hourly_Pay_Rate
-,isPayPremiumOt as Is_Pay_Premium_Ot
-,0 as Ot_Premium_Based_On
-,0 as Hourly_Ot_Rate
-,null as Prior_Period_Work_Days
-,0 as Is_Override_Consec_Days
-,guaranteeHours as Guarantee_Hours
-,guaranteeDays as Guarantee_Days
-,minimumCallHours Min_Call_Hrs
-,0 as Is_Payout_Holiday
-,0 as Is_Payout_Vacation
-,0 as Is_Payout_Ot_Only
-,0 as Is_Payout_St_Only
-,totalGross as Total_Gross
-,0 as Total_Expenses
-,0 as Total_Otherpay
-,estimatedGross as Estimated_Gross
-,NULL as Pay_Freq
-,null as Voucher_Number
-,0 as Is_New_Commercial
-,hireLocationId as Hire_Location_Id
-,isAllowPartialWorkWeek as Is_Allow_Partial_Work_Week
-,null as Pay_Sheet_Id
-,isDeductionCalculated as Is_Deductions_Calced
-,0 as Is_Fringes_Calced
-,null as Temp_Id
-,isdeleted as Is_Deleted
-,updateCount as Update_Count
-,updatedOn as Updated_On
-,updatedBy as Updated_By
-,batchId as Batch_Id
-,projectEmployeeId as Project_Employee_Id
-,eorEmployeeId as Eor_Employee_Id
-,null as Timecard_Header_Adjusted_From_Id
-,0 as Is_Reduce_Fwt_To_Avoid_Recoup
-,0 as Is_Reduce_Swt_To_Avoid_Recoup
-,null as Resident_Geocode
-,null as Work_Period_D
-,null as Work_Period_W
-,null as Work_Period_Bw
-,null as Work_Period_Sm
-,null as Work_Period_M
-,null as Work_Period_Q
-,null as Work_Period_Sa
-,null as Work_Period_A
-,null as Check_Memo
-,0 as Is_Flagged
-,0 as Is_Cfwt_Exempt
-,0 as Is_Sick_Time_Accrual
-,unionlocalId as Union_Local_Id
-,timecardTypeId as Timecard_Type_Id
-,null as Prev_Timecard_Type_Id
-,isErrored as Is_Calc_Error
-,null as Timecard_Header_Overriden_From_Id
-,0 as Is_Sick_Time_Processed
-,updatedOn as Created_On
-,0 as Is_Auto
-,timecardTrackingId as Tc_Automation_Tracking_Id
-,tcDocumentPageNumbers as Tc_Doc_Page_Num 
-From #timecard_details tc
-Order By eorEmployeeId,projectEmployeeId,startOfWeek
+            UPDATE
+                    tc
+            SET
+                    tc.batchStatus = pb.Batch_Status,
+                    tc.batchType = pb.Batch_Type
+            FROM
+                    #timecard_details tc
+                JOIN
+                    CapsPay.Pa_Batch  pb
+                        ON tc.batchId = pb.Batch_Id;
+            WITH minProjectLocation
+            AS (   SELECT
+                            tc.timecardTrackingId,
+                            MIN(projloc.Project_Location_Id) AS project_location_id
+                   FROM
+                            #timecard_details           tc
+                       JOIN
+                            CapsPay.Cl_Project_Location projloc
+                                ON tc.projectId            = projloc.Project_Id
+                                   AND  projloc.Is_Deleted = 0
+                   GROUP BY
+                            tc.timecardTrackingId),
+                 defaultLocationDetails
+            AS (   SELECT
+                            mprojloc.timecardTrackingId,
+                            mprojloc.project_location_id,
+                            projloc.Location_Id,
+                            loc.Loc_State,
+                            loc.Loc_Code,
+                            projloc.Geocode
+                   FROM
+                            minProjectLocation          mprojloc
+                       JOIN
+                            CapsPay.Cl_Project_Location projloc
+                                ON mprojloc.project_location_id = projloc.Project_Location_Id
+                                   AND  projloc.Is_Deleted      = 0
+                       JOIN
+                            CapsPay.Su_Location         loc
+                                ON projloc.Location_Id          = loc.Location_Id
+                                   AND  loc.Is_Deleted          = 0)
+            UPDATE
+                    tc
+            SET
+                    isErrored = 1,
+                    tc.projectLocationID = defloc.project_location_id,
+                    tc.locationId = defloc.Location_Id,
+                    tc.workState = defloc.Loc_State,
+                    tc.geocode = defloc.Geocode,
+                    tc.locationCode = defloc.Loc_Code,
+                    tc.defaultMsgs = defaultMsgs + 'Location details defaulted; '
+            FROM
+                    #timecard_details      tc
+                JOIN
+                    defaultLocationDetails defloc
+                        ON tc.timecardTrackingId = defloc.timecardTrackingId
+            WHERE
+                    tc.projectLocationID IS NULL;
 
-Insert Into CapsPay.Tc_Timecard_Day
-(
-Timecard_Header_Id
-,G_Grid_Index
-,Tk1_Val
-,Tk2_Val
-,Tk3_Val
-,Tk4_Val
-,Tk5_Val
-,Tk6_Val
-,Tk7_Val
-,Tk8_Val
-,Tk9_Val
-,Tk10_Val
-,Location_Id
-,Project_Location_Id
-,Client_Prod_Job_Num_Id
-,Occupation_Id
-,Schedule_Occupation_Id
-,G_Date
-,G_Day_Of_Week
-,G_Work_Day_Num
-,Work_Status
-,Pay_Rate
-,Hourly_Pay_Rate
-,Ot_Premium_Based_On
-,Hourly_Ot_Rate
-,G_Guarantee_Hours
-,G_Is_Waive_Mp1
-,G_Is_Waive_Mp2
-,G_Is_Apply_Grace_Period_1
-,G_Is_Apply_Grace_Period_2
-,G_Is_Apply_Wrap_Period
-,G_Is_Work
-,G_Is_On_Prod
-,G_Is_Idle
-,G_Is_Holiday
-,G_Is_Travel
-,G_Work_Zone
-,Travel_To_Leave
-,Travel_To_Arrive
-,G_Unpaid_Travel_Hours_To
-,Sag_Makeup_Ward_To_In
-,Sag_Makeup_Ward_To_Out
-,G_Time_In
-,G_Is_Ndb
-,G_Is_Half_Day
-,G_Time_Ndb_In
-,G_Time_Ndb_Out
-,G_Time_M1_Out
-,G_Time_M1_In
-,G_Is_Walking_M1
-,G_Time_M2_Out
-,G_Time_M2_In
-,G_Is_Walking_M2
-,G_Time_Set_Dismissal
-,G_Time_Out
-,G_Travel_Hours
-,G_Unpaid_Travel_Hours_From
-,Sag_Makeup_Ward_From_In
-,Sag_Makeup_Ward_From_Out
-,Travel_From_Leave
-,Travel_From_Arrive
-,Sag_Wardrobe
-,Sag_Stunt_Adj
-,Sag_Smoke_Pay
-,Sag_Wet_Pay
-,Sag_Nude_Pay
-,OT_rule_name
-,MP_rule_name
-,CD_rule_name
-,RV_rule_name
-,COD_rule_name
-,Rv_Hours
-,Rv_Hours_Override
-,NP_rule_name
-,G_Is_Wet
-,G_Is_Smoke
-,G_Is_Dust
-,G_Is_Snow
-,G_Is_Wig
-,G_Is_Makeup
-,G_Is_Additional_Spot
-,G_Is_Photodouble
-,G_Is_Integration
-,G_Is_Foreign_Use
-,G_Bump
-,G_Allowance
-,G_Other_Adjustment
-,G_Stunt_Adjustment
-,Is_Day_Ended_In_Gold
-,G_Pension_Hours
-,Actual_Unpaid_Travel_Hours
-,G_Is_Calc_Prod_Fee
-,Unworked_Paid_Hrs
-,Is_Wk_Tot_Include_Travel
-,Venue_High_Hours
-,Venue_High_Maint
-,Venue_Construct_Hours
-,Venue_Construct_Maint
-,Venue_Rigging_Hours
-,Venue_Rigging_Maint
-,Venue_Loading_100
-,Venue_Loading_150
-,Venue_Loading_200
-,Is_Truck_Loading_Bump
-,Job_100
-,Job_150
-,Job_200
-,G_Punch_Time_In
-,G_Punch_Time_M1_Out
-,G_Punch_Time_M1_In
-,G_Punch_Time_Out
-,Is_Venue_Meal_Paid
-,Venue_Base_Maint_100
-,Venue_Base_Maint_150
-,Venue_Base_Maint_200
-,Worked_1X_Hours
-,Worked_All_Hours
-,Paid_1X_Hours
-,Paid_All_Hours
-,Is_Hourcard_Day
-,Is_Deleted
-,Update_Count
-,Updated_On
-,Updated_By
-,Temp_Id
-,Sick_Or_Vacation
-,Sick_Or_Vacation_Hrs
-,Ot_Rule_Id
-,Meal_Penalty_Id
-,Hg_Consec_Day_Rule_Id
-,Hg_Change_Of_Day_Rule_Id
-,Hg_Rest_Violation_Rule_Id
-,Night_Premium_Id
-,G_Pension_Gross
-,G_Pension_Units
-,Is_Disallow_InOut_Times
-,Spread_Of_Hours_Rule_Id
-,SOH_Rule_Name
-)
-Select distinct
- tch.Timecard_Header_Id as Timecard_Header_Id
-,gridIndex as G_Grid_Index
-,AICPCode as Tk1_Val
-,null as Tk2_Val
-,null as Tk3_Val
-,null as Tk4_Val
-,null as Tk5_Val
-,null as Tk6_Val
-,null as Tk7_Val
-,null as Tk8_Val
-,null as Tk9_Val
-,null as Tk10_Val
-,Location_Id as Location_Id
-,Project_Location_Id as Project_Location_Id
-,null as Client_Prod_Job_Num_Id
-,Occupation_Id as Occupation_Id
-,null as Schedule_Occupation_Id
-,gridDate as G_Date
-,tc.gridIndex as G_Day_Of_Week
-,null as G_Work_Day_Num
-,'Work' as Work_Status
-,negotiationRate as Pay_Rate
-,hourlyPayRate as Hourly_Pay_Rate
-,null as Ot_Premium_Based_On
-,hourlyOTRate as Hourly_Ot_Rate
-,guaranteeHours as G_Guarantee_Hours
-,0 as G_Is_Waive_Mp1
-,0 as G_Is_Waive_Mp2
-,0 as G_Is_Apply_Grace_Period_1
-,0 as G_Is_Apply_Grace_Period_2
-,0 as G_Is_Apply_Wrap_Period
-,1 as G_Is_Work
-,0 as G_Is_On_Prod
-,0 as G_Is_Idle
-,0 as G_Is_Holiday
-,0 as G_Is_Travel
-,null as G_Work_Zone
-,null as Travel_To_Leave
-,null as Travel_To_Arrive
-,null as G_Unpaid_Travel_Hours_To
-,null as Sag_Makeup_Ward_To_In
-,null as Sag_Makeup_Ward_To_Out
-,timeIn as G_Time_In
-,isNdb as G_Is_Ndb
-,null as G_Is_Half_Day
-,NDBTimeIn  as G_Time_Ndb_In
-,NDBTimeOut  as G_Time_Ndb_Out
-,meal1TimeOut  as G_Time_M1_Out
-,meal1TimeIn  as G_Time_M1_In
-,null as G_Is_Walking_M1
-,meal2TimeOut  as G_Time_M2_Out
-,meal2TimeIn  as G_Time_M2_In
-,0 as G_Is_Walking_M2
-,null as G_Time_Set_Dismissal
-,timeOut as G_Time_Out
-,null as G_Travel_Hours
-,null as G_Unpaid_Travel_Hours_From
-,null as Sag_Makeup_Ward_From_In
-,null as Sag_Makeup_Ward_From_Out
-,null as Travel_From_Leave
-,null as Travel_From_Arrive
-,null as Sag_Wardrobe
-,null as Sag_Stunt_Adj
-,null as Sag_Smoke_Pay
-,null as Sag_Wet_Pay
-,null as Sag_Nude_Pay
-,null as OT_rule_name
-,null as MP_rule_name
-,null as CD_rule_name
-,null as RV_rule_name
-,null as COD_rule_name
-,null as Rv_Hours
-,null as Rv_Hours_Override
-,null as NP_rule_name
-,0 as G_Is_Wet
-,0 as G_Is_Smoke
-,0 as G_Is_Dust
-,0 as G_Is_Snow
-,0 as G_Is_Wig
-,0 as G_Is_Makeup
-,0 as G_Is_Additional_Spot
-,0 as G_Is_Photodouble
-,0 as G_Is_Integration
-,0 as G_Is_Foreign_Use
-,0 as G_Bump
-,0 as G_Allowance
-,0 as G_Other_Adjustment
-,0 as G_Stunt_Adjustment
-,0 as Is_Day_Ended_In_Gold
-,0 as G_Pension_Hours
-,0 as Actual_Unpaid_Travel_Hours
-,0 as G_Is_Calc_Prod_Fee
-,0 as Unworked_Paid_Hrs
-,0 as Is_Wk_Tot_Include_Travel
-,0 as Venue_High_Hours
-,0 as Venue_High_Maint
-,0 as Venue_Construct_Hours
-,0 as Venue_Construct_Maint
-,0 as Venue_Rigging_Hours
-,0 as Venue_Rigging_Maint
-,0 as Venue_Loading_100
-,0 as Venue_Loading_150
-,0 as Venue_Loading_200
-,0 as Is_Truck_Loading_Bump
-,0 as Job_100
-,0 as Job_150
-,0 as Job_200
-,0 as G_Punch_Time_In
-,0 as G_Punch_Time_M1_Out
-,0 as G_Punch_Time_M1_In
-,0 as G_Punch_Time_Out
-,0 as Is_Venue_Meal_Paid
-,0 as Venue_Base_Maint_100
-,0 as Venue_Base_Maint_150
-,0 as Venue_Base_Maint_200
-,0 as Worked_1X_Hours
-,0 as Worked_All_Hours
-,0 as Paid_1X_Hours
-,0 as Paid_All_Hours
-,0 as Is_Hourcard_Day
-,0 as Is_Deleted
-,updateCount as Update_Count
-,updatedOn as Updated_On
-,updatedBy as Updated_By
-,null as Temp_Id
-,0 as Sick_Or_Vacation
-,0 as Sick_Or_Vacation_Hrs
-,null as Ot_Rule_Id
-,null as Meal_Penalty_Id
-,null as Hg_Consec_Day_Rule_Id
-,null as Hg_Change_Of_Day_Rule_Id
-,null as Hg_Rest_Violation_Rule_Id
-,null as Night_Premium_Id
-,0 as G_Pension_Gross
-,0 as G_Pension_Units
-,0 as Is_Disallow_InOut_Times
-,null as Spread_Of_Hours_Rule_Id
-,null as SOH_Rule_Name
-From #timecard_details tc
-join CapsPay.tc_timecard_header tch on tc.timecardTrackingId =tch.Tc_Automation_Tracking_Id and tch.Is_Deleted=0
-and tch.batch_id=@P_Batch_Id
+            DROP TABLE IF EXISTS #defaultUnions;
 
-update tc set tc.timecardHeaderId=tch.Timecard_Header_Id
-From #timecard_details tc
-join CapsPay.Tc_Timecard_Header tch on tc.timecardTrackingId=tch.Tc_Automation_Tracking_Id and tch.Is_Deleted=0
-where tch.batch_id=@P_Batch_Id
+            SELECT  DISTINCT
+                    t2.Union_Id              AS unionId,
+                    t2.Description           AS description,
+                    t2.Union_Local_Id        AS unionLocalId,
+                    t2.Is_Non_Union          AS isNonUnion,
+                    t2.Is_Allow_Ot_Premium   AS isAllowOtPremium,
+                    co.Is_Hide_Drive_Time    AS isHideDriveTime,
+                    co.Is_Hide_Unpaid_Travel AS isHideUnpaidTravel,
+                    tc.projectLocationID,
+                    s.Schedule_Id,
+                    s.Union_Contract_Id,
+                    tc.timecardTrackingId
+            INTO
+                    #defaultUnions
+            FROM
+                    #timecard_details                 tc
+                INNER JOIN
+                    CapsPay.Cl_Project_Location       projloc
+                        ON tc.zipCode                  = projloc.Zip
+                           AND  tc.projectId           = projloc.Project_Id
+                           AND  projloc.Is_Deleted     = 0
+                INNER JOIN
+                    CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
+                        ON projloc.Location_Id         = contworkloc.Location_Id
+                           AND  contworkloc.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Union_Contract         t1 WITH (NOLOCK)
+                        ON contworkloc.Contract_Id     = t1.Contract_Id
+                           AND  t1.Is_Deleted          = 0
+                INNER JOIN
+                    CapsPay.Ax_Union_Local            t2 WITH (NOLOCK)
+                        ON t1.Union_Local_Id           = t2.Union_Local_Id
+                           AND  t2.Is_Deleted          = 0
+                --INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0
+                INNER JOIN
+                    CapsPay.Hg_Contract               co WITH (NOLOCK)
+                        ON co.Contract_Id              = t1.Contract_Id
+                           AND  co.Is_Deleted          = 0
+                INNER JOIN
+                    CapsPay.Hg_Schedule               s WITH (NOLOCK)
+                        ON s.Union_Contract_Id         = t1.Union_Contract_Id
+                           AND  s.Is_Deleted           = 0
+                LEFT OUTER JOIN
+                    CapsPay.Cl_Client_Contract        cc WITH (NOLOCK)
+                        ON cc.Contract_Id              = t1.Contract_Id
+                           AND  cc.Is_Deleted          = 0
+                           AND  cc.Client_Id           = tc.clientId
+                LEFT OUTER JOIN
+                    CapsPay.Cl_Project_Contract       prc WITH (NOLOCK)
+                        ON prc.Contract_Id             = t1.Contract_Id
+                           AND  prc.Is_Deleted         = 0
+                           AND  prc.Project_Id         = tc.projectId
+                INNER JOIN
+                    CapsPay.Hg_Contract_Type          cont_type WITH (NOLOCK)
+                        ON cont_type.Contract_Type_Id  = co.Contract_Type_Id
+                INNER JOIN
+                    CapsPay.Tc_Timecard_Type          tc_type WITH (NOLOCK)
+                        ON tc_type.Timecard_Type_Id    = s.Timecard_Type_Id
+            WHERE
+                    t1.Is_Deleted               = 0
+                    AND cont_type.Contract_Type = tc.contractType
+                    AND
+                        (
+                            cc.Contract_Id IS NOT NULL
+                            OR  prc.Contract_Id IS NOT NULL
+                        )
+                    AND (s.Timecard_Type_Id     != 5)
+            ORDER BY
+                    t2.Union_Id,
+                    t2.Description;
 
-update tc set tc.timecardDayId=tcd.Timecard_Day_Id
-From #timecard_details tc
-join CapsPay.Tc_Timecard_Day tcd on tc.timecardHeaderId=tcd.Timecard_Header_Id 
-and tc.gridDate=tcd.G_Date
-and tcd.Is_Deleted=0
+            UPDATE
+                    tc
+            SET
+                    tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
+                    tc.jobTitle = schedocc.Description
+            FROM
+                    #timecard_details              tc
+                JOIN
+                    #defaultUnions                 def
+                        ON tc.timecardTrackingId    = def.timecardTrackingId
+                JOIN
+                    CapsPay.Hg_Schedule_Occupation schedocc
+                        ON schedocc.Schedule_Id     = def.Schedule_Id
+                           AND  schedocc.Is_Deleted = 0
+            WHERE
+                    tc.occupationCode   = schedocc.Occ_Code
+                    AND tc.unionLocalId = def.unionLocalId;
 
---Select top 10 * From CapsPay.tc_expense
+            UPDATE
+                    tc
+            SET
+                    tc.employeeId = clemp.Employee_Id,
+                    tc.firstName = clemp.First_Name,
+                    tc.lastName = clemp.Last_Name,
+                    tc.projectEmployeeId = projemp.Project_Employee_Id
+            FROM
+                    #timecard_details           tc
+                JOIN
+                    CapsPay.Em_Employee         clemp
+                        ON tc.clientId             = clemp.Client_Id
+                           AND  tc.ssn             = clemp.Ssn
+                           AND  clemp.Is_Deleted   = 0
+                JOIN
+                    CapsPay.Em_Project_Employee projemp
+                        ON clemp.Employee_Id       = projemp.Employee_Id
+                           AND  projemp.Project_Id = tc.projectId
+                           AND  projemp.Is_Deleted = 0;
 
---Insert Into CapsPay.tc_expense
---(Expense_Definition_Id
---,Timecard_Header_Id
---,Client_Prod_Job_Num_Id
---,Tk1_Val
---,Tk2_Val
---,Tk3_Val
---,Tk4_Val
---,Tk5_Val
---,Tk6_Val
---,Tk7_Val
---,Tk8_Val
---,Tk9_Val
---,Tk10_Val
---,Expense_Date
---,Expense_Rate
---,Location_Id
---,Expense_Quantity
---,Expense_Amount
---,Is_Deleted
---,Update_Count
---,Updated_On
---,Updated_By
---,Temp_Id
---,Expense_Location
---,Project_Location_Id
---,Is_Split
---,Schedule_Occupation_Id
---,Work_State
---,Sort_Order
---,Is_Multiple
---,Is_Usage
---,Is_Session
---,Scale
---,Is_Vacation
---,Is_Holiday
---,Is_Misc
---,Is_Expense
---,Is_Taxable
---,Is_Compable
---,Is_Fringeable
---,Is_Commissionable
---,Is_Feesable
---,Rev_Mask
---,Exp_Mask
---,Rev_Mask_Corp
---,Exp_Mask_Corp
---,Is_Supplemental_Pay
---,Pay_Type_Id
---,is_worked_hours
---,project_employee_expense_id)
+            UPDATE
+                    tc
+            SET
+                    tc.firstName = clemp.First_Name,
+                    tc.lastName = clemp.Last_Name,
+                    tc.employeeId = clemp.Employee_Id
+            FROM
+                    #timecard_details   tc
+                JOIN
+                    CapsPay.Em_Employee clemp
+                        ON tc.ssn                = clemp.Ssn
+                           AND  clemp.Is_Deleted = 0
+            WHERE
+                    tc.clientId = clemp.Client_Id
+                    AND tc.employeeId IS NULL;
 
-Insert Into CapsPay.tc_timecard_msgs
-(Batch_Id
-,Timecard_Header_Id
-,SSN
-,Created_On
-,Process_Type
-,Severity
-,Compute_Msg
-,Is_Deleted
-,Updated_By)
-Select distinct tc.batchId
-,tc.timecardHeaderId Timecard_Header_Id
-,tc.ssn SSN
-,getdate() as Created_On
-,'AutoImportDefaults' as Process_Type
-,'E' as Severity
-,tc.defaultMsgs as Compute_Msg
-,0 as Is_Deleted
-,10347 as Updated_By
-From #timecard_details tc
-where isErrored=1;
+            UPDATE
+                    tc
+            SET
+                    tc.firstName = empm.First_Name,
+                    tc.lastName = empm.Last_Name
+            FROM
+                    #timecard_details              tc
+                JOIN
+                    CapsPay.Eo_Eor_Employee_Master empm
+                        ON tc.ssn               = empm.SSN
+                           AND  empm.Is_Deleted = 0;
 
-Select *
-From #timecard_details tc
-where isErrored=0
-COMMIT TRAN;
-END TRY
-BEGIN CATCH
-ROLLBACK TRAN;
-THROW;
-END CATCH
-END
+            UPDATE
+                    tc
+            SET
+                    tc.isErrored = 1,
+                    tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
+                    tc.unionLocalId = defunion.unionLocalId,
+                    tc.unionId = defunion.unionId
+            FROM
+                    #timecard_details tc
+                JOIN
+                    #defaultUnions    defunion
+                        ON tc.timecardTrackingId     = defunion.timecardTrackingId
+                           AND  tc.projectLocationID = defunion.projectLocationID
+            WHERE
+                    tc.unionId IS NULL;
+
+            UPDATE
+                    tc
+            SET
+                    tc.isErrored = 1,
+                    tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
+                    tc.unionLocalId = defunion.unionLocalId,
+                    tc.unionId = defunion.unionId
+            FROM
+                    #timecard_details tc
+                JOIN
+                    #defaultUnions    defunion
+                        ON tc.timecardTrackingId     = defunion.timecardTrackingId
+                           AND  tc.projectLocationID = defunion.projectLocationID
+            WHERE
+                    tc.unionId != defunion.unionId
+                    AND tc.unionId IS NULL;
+
+            UPDATE
+                    tc
+            SET
+                    tc.occupationId = occ.Occupation_Id
+            FROM
+                    #timecard_details     tc
+                JOIN
+                    CapsPay.Em_Occupation occ
+                        ON tc.projectEmployeeId                      = occ.Project_Employee_Id
+                           AND  tc.contractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
+                           AND  occ.Is_Deleted                       = 0;
+            WITH distinctOccupationCodes
+            AS (   SELECT   DISTINCT
+                            Occ_Code,
+                            Description AS occDescription
+                   FROM
+                            CapsPay.Hg_Schedule_Occupation schedocc)
+            UPDATE
+                    tc
+            SET
+                    tc.isErrored = IIF(defschedocc.Occ_Code IS NULL, 1, isErrored),
+                    tc.defaultMsgs = CONCAT(defaultMsgs, 'Occupation details not matching; ')
+            FROM
+                    #timecard_details       tc
+                LEFT JOIN
+                    distinctOccupationCodes defschedocc
+                        ON tc.occupationCode = defschedocc.Occ_Code
+            WHERE
+                    contractUnionScheduleOccupationId IS NULL;
+
+            UPDATE
+                tc
+            SET
+                tc.isErrored = 1,
+                tc.defaultMsgs = CONCAT(
+                                           defaultMsgs,
+                                           'There is no occupation mapping for given project employee and occupation code; '
+                                       )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.occupationId IS NULL;
+
+            UPDATE
+                    tc
+            SET
+                    tc.startOfWeek = pb.Work_Start_Date
+            FROM
+                    #timecard_details tc
+                JOIN
+                    CapsPay.Pa_Batch  pb
+                        ON tc.batchId = pb.Batch_Id
+            WHERE
+                    tc.startOfWeek IS NULL;
+
+            INSERT INTO CapsPay.Tc_Timecard_Header
+                (
+                    Location_Id,
+                    Project_Location_Id,
+                    Client_Prod_Job_Num_Id,
+                    Created_By,
+                    Start_Of_Week,
+                    Contract_Id,
+                    Is_No_Pension,
+                    Occupation_Id,
+                    Pay_Rate,
+                    Rate_Units,
+                    Hourly_Pay_Rate,
+                    Is_Pay_Premium_Ot,
+                    Ot_Premium_Based_On,
+                    Hourly_Ot_Rate,
+                    Prior_Period_Work_Days,
+                    Is_Override_Consec_Days,
+                    Guarantee_Hours,
+                    Guarantee_Days,
+                    Min_Call_Hrs,
+                    Is_Payout_Holiday,
+                    Is_Payout_Vacation,
+                    Is_Payout_Ot_Only,
+                    Is_Payout_St_Only,
+                    Total_Gross,
+                    Total_Expenses,
+                    Total_Otherpay,
+                    Estimated_Gross,
+                    Pay_Freq,
+                    Voucher_Number,
+                    Is_New_Commercial,
+                    Hire_Location_Id,
+                    Is_Allow_Partial_Work_Week,
+                    Pay_Sheet_Id,
+                    Is_Deductions_Calced,
+                    Is_Fringes_Calced,
+                    Temp_Id,
+                    Is_Deleted,
+                    Update_Count,
+                    Updated_On,
+                    Updated_By,
+                    Batch_Id,
+                    Project_Employee_Id,
+                    Eor_Employee_Id,
+                    Timecard_Header_Adjusted_From_Id,
+                    Is_Reduce_Fwt_To_Avoid_Recoup,
+                    Is_Reduce_Swt_To_Avoid_Recoup,
+                    Resident_Geocode,
+                    Work_Period_D,
+                    Work_Period_W,
+                    Work_Period_Bw,
+                    Work_Period_Sm,
+                    Work_Period_M,
+                    Work_Period_Q,
+                    Work_Period_Sa,
+                    Work_Period_A,
+                    Check_Memo,
+                    Is_Flagged,
+                    Is_Cfwt_Exempt,
+                    Is_Sick_Time_Accrual,
+                    Union_Local_Id,
+                    Timecard_Type_Id,
+                    Prev_Timecard_Type_Id,
+                    Is_Calc_Error,
+                    Timecard_Header_Overriden_From_Id,
+                    Is_Sick_Time_Processed,
+                    Created_On,
+                    Is_Auto,
+                    Tc_Automation_Tracking_Id,
+                    Tc_Doc_Page_Num
+                )
+                        SELECT  DISTINCT
+                                locationId             AS Location_Id,
+                                projectLocationID      asProject_Location_Id,
+                                NULL                   AS Client_Prod_Job_Num_Id,
+                                updatedBy              Created_By,
+                                startOfWeek            AS Start_Of_Week,
+                                NULL                   AS Contract_Id,
+                                0                      AS Is_No_Pension,
+                                occupationId           AS Occupation_Id,
+                                negotiationRate        AS Pay_Rate,
+                                'H'                    AS Rate_Units,
+                                hourlyPayRate          AS Hourly_Pay_Rate,
+                                isPayPremiumOt         AS Is_Pay_Premium_Ot,
+                                0                      AS Ot_Premium_Based_On,
+                                0                      AS Hourly_Ot_Rate,
+                                NULL                   AS Prior_Period_Work_Days,
+                                0                      AS Is_Override_Consec_Days,
+                                guaranteeHours         AS Guarantee_Hours,
+                                guaranteeDays          AS Guarantee_Days,
+                                minimumCallHours       Min_Call_Hrs,
+                                0                      AS Is_Payout_Holiday,
+                                0                      AS Is_Payout_Vacation,
+                                0                      AS Is_Payout_Ot_Only,
+                                0                      AS Is_Payout_St_Only,
+                                totalGross             AS Total_Gross,
+                                0                      AS Total_Expenses,
+                                0                      AS Total_Otherpay,
+                                estimatedGross         AS Estimated_Gross,
+                                NULL                   AS Pay_Freq,
+                                NULL                   AS Voucher_Number,
+                                0                      AS Is_New_Commercial,
+                                hireLocationId         AS Hire_Location_Id,
+                                isAllowPartialWorkWeek AS Is_Allow_Partial_Work_Week,
+                                NULL                   AS Pay_Sheet_Id,
+                                isDeductionCalculated  AS Is_Deductions_Calced,
+                                0                      AS Is_Fringes_Calced,
+                                NULL                   AS Temp_Id,
+                                isdeleted              AS Is_Deleted,
+                                updateCount            AS Update_Count,
+                                updatedOn              AS Updated_On,
+                                updatedBy              AS Updated_By,
+                                batchId                AS Batch_Id,
+                                projectEmployeeId      AS Project_Employee_Id,
+                                eorEmployeeId          AS Eor_Employee_Id,
+                                NULL                   AS Timecard_Header_Adjusted_From_Id,
+                                0                      AS Is_Reduce_Fwt_To_Avoid_Recoup,
+                                0                      AS Is_Reduce_Swt_To_Avoid_Recoup,
+                                NULL                   AS Resident_Geocode,
+                                NULL                   AS Work_Period_D,
+                                NULL                   AS Work_Period_W,
+                                NULL                   AS Work_Period_Bw,
+                                NULL                   AS Work_Period_Sm,
+                                NULL                   AS Work_Period_M,
+                                NULL                   AS Work_Period_Q,
+                                NULL                   AS Work_Period_Sa,
+                                NULL                   AS Work_Period_A,
+                                NULL                   AS Check_Memo,
+                                0                      AS Is_Flagged,
+                                0                      AS Is_Cfwt_Exempt,
+                                0                      AS Is_Sick_Time_Accrual,
+                                unionLocalId           AS Union_Local_Id,
+                                timecardTypeId         AS Timecard_Type_Id,
+                                NULL                   AS Prev_Timecard_Type_Id,
+                                isErrored              AS Is_Calc_Error,
+                                NULL                   AS Timecard_Header_Overriden_From_Id,
+                                0                      AS Is_Sick_Time_Processed,
+                                updatedOn              AS Created_On,
+                                0                      AS Is_Auto,
+                                timecardTrackingId     AS Tc_Automation_Tracking_Id,
+                                tcDocumentPageNumbers  AS Tc_Doc_Page_Num
+                        FROM
+                                #timecard_details tc
+                        ORDER BY
+                                eorEmployeeId,
+                                projectEmployeeId,
+                                startOfWeek;
+
+            INSERT INTO CapsPay.Tc_Timecard_Day
+                (
+                    Timecard_Header_Id,
+                    G_Grid_Index,
+                    Tk1_Val,
+                    Tk2_Val,
+                    Tk3_Val,
+                    Tk4_Val,
+                    Tk5_Val,
+                    Tk6_Val,
+                    Tk7_Val,
+                    Tk8_Val,
+                    Tk9_Val,
+                    Tk10_Val,
+                    Location_Id,
+                    Project_Location_Id,
+                    Client_Prod_Job_Num_Id,
+                    Occupation_Id,
+                    Schedule_Occupation_Id,
+                    G_Date,
+                    G_Day_Of_Week,
+                    G_Work_Day_Num,
+                    Work_Status,
+                    Pay_Rate,
+                    Hourly_Pay_Rate,
+                    Ot_Premium_Based_On,
+                    Hourly_Ot_Rate,
+                    G_Guarantee_Hours,
+                    G_Is_Waive_Mp1,
+                    G_Is_Waive_Mp2,
+                    G_Is_Apply_Grace_Period_1,
+                    G_Is_Apply_Grace_Period_2,
+                    G_Is_Apply_Wrap_Period,
+                    G_Is_Work,
+                    G_Is_On_Prod,
+                    G_Is_Idle,
+                    G_Is_Holiday,
+                    G_Is_Travel,
+                    G_Work_Zone,
+                    Travel_To_Leave,
+                    Travel_To_Arrive,
+                    G_Unpaid_Travel_Hours_To,
+                    Sag_Makeup_Ward_To_In,
+                    Sag_Makeup_Ward_To_Out,
+                    G_Time_In,
+                    G_Is_Ndb,
+                    G_Is_Half_Day,
+                    G_Time_Ndb_In,
+                    G_Time_Ndb_Out,
+                    G_Time_M1_Out,
+                    G_Time_M1_In,
+                    G_Is_Walking_M1,
+                    G_Time_M2_Out,
+                    G_Time_M2_In,
+                    G_Is_Walking_M2,
+                    G_Time_Set_Dismissal,
+                    G_Time_Out,
+                    G_Travel_Hours,
+                    G_Unpaid_Travel_Hours_From,
+                    Sag_Makeup_Ward_From_In,
+                    Sag_Makeup_Ward_From_Out,
+                    Travel_From_Leave,
+                    Travel_From_Arrive,
+                    Sag_Wardrobe,
+                    Sag_Stunt_Adj,
+                    Sag_Smoke_Pay,
+                    Sag_Wet_Pay,
+                    Sag_Nude_Pay,
+                    OT_rule_name,
+                    MP_rule_name,
+                    CD_rule_name,
+                    RV_rule_name,
+                    COD_rule_name,
+                    Rv_Hours,
+                    Rv_Hours_Override,
+                    NP_rule_name,
+                    G_Is_Wet,
+                    G_Is_Smoke,
+                    G_Is_Dust,
+                    G_Is_Snow,
+                    G_Is_Wig,
+                    G_Is_Makeup,
+                    G_Is_Additional_Spot,
+                    G_Is_Photodouble,
+                    G_Is_Integration,
+                    G_Is_Foreign_Use,
+                    G_Bump,
+                    G_Allowance,
+                    G_Other_Adjustment,
+                    G_Stunt_Adjustment,
+                    Is_Day_Ended_In_Gold,
+                    G_Pension_Hours,
+                    Actual_Unpaid_Travel_Hours,
+                    G_Is_Calc_Prod_Fee,
+                    Unworked_Paid_Hrs,
+                    Is_Wk_Tot_Include_Travel,
+                    Venue_High_Hours,
+                    Venue_High_Maint,
+                    Venue_Construct_Hours,
+                    Venue_Construct_Maint,
+                    Venue_Rigging_Hours,
+                    Venue_Rigging_Maint,
+                    Venue_Loading_100,
+                    Venue_Loading_150,
+                    Venue_Loading_200,
+                    Is_Truck_Loading_Bump,
+                    Job_100,
+                    Job_150,
+                    Job_200,
+                    G_Punch_Time_In,
+                    G_Punch_Time_M1_Out,
+                    G_Punch_Time_M1_In,
+                    G_Punch_Time_Out,
+                    Is_Venue_Meal_Paid,
+                    Venue_Base_Maint_100,
+                    Venue_Base_Maint_150,
+                    Venue_Base_Maint_200,
+                    Worked_1X_Hours,
+                    Worked_All_Hours,
+                    Paid_1X_Hours,
+                    Paid_All_Hours,
+                    Is_Hourcard_Day,
+                    Is_Deleted,
+                    Update_Count,
+                    Updated_On,
+                    Updated_By,
+                    Temp_Id,
+                    Sick_Or_Vacation,
+                    Sick_Or_Vacation_Hrs,
+                    Ot_Rule_Id,
+                    Meal_Penalty_Id,
+                    Hg_Consec_Day_Rule_Id,
+                    Hg_Change_Of_Day_Rule_Id,
+                    Hg_Rest_Violation_Rule_Id,
+                    Night_Premium_Id,
+                    G_Pension_Gross,
+                    G_Pension_Units,
+                    Is_Disallow_InOut_Times,
+                    Spread_Of_Hours_Rule_Id,
+                    SOH_Rule_Name
+                )
+                        SELECT  DISTINCT
+                                tch.Timecard_Header_Id AS Timecard_Header_Id,
+                                gridIndex              AS G_Grid_Index,
+                                AICPCode               AS Tk1_Val,
+                                NULL                   AS Tk2_Val,
+                                NULL                   AS Tk3_Val,
+                                NULL                   AS Tk4_Val,
+                                NULL                   AS Tk5_Val,
+                                NULL                   AS Tk6_Val,
+                                NULL                   AS Tk7_Val,
+                                NULL                   AS Tk8_Val,
+                                NULL                   AS Tk9_Val,
+                                NULL                   AS Tk10_Val,
+                                Location_Id            AS Location_Id,
+                                Project_Location_Id    AS Project_Location_Id,
+                                NULL                   AS Client_Prod_Job_Num_Id,
+                                Occupation_Id          AS Occupation_Id,
+                                NULL                   AS Schedule_Occupation_Id,
+                                gridDate               AS G_Date,
+                                tc.gridIndex           AS G_Day_Of_Week,
+                                NULL                   AS G_Work_Day_Num,
+                                'Work'                 AS Work_Status,
+                                negotiationRate        AS Pay_Rate,
+                                hourlyPayRate          AS Hourly_Pay_Rate,
+                                NULL                   AS Ot_Premium_Based_On,
+                                hourlyOTRate           AS Hourly_Ot_Rate,
+                                guaranteeHours         AS G_Guarantee_Hours,
+                                0                      AS G_Is_Waive_Mp1,
+                                0                      AS G_Is_Waive_Mp2,
+                                0                      AS G_Is_Apply_Grace_Period_1,
+                                0                      AS G_Is_Apply_Grace_Period_2,
+                                0                      AS G_Is_Apply_Wrap_Period,
+                                1                      AS G_Is_Work,
+                                0                      AS G_Is_On_Prod,
+                                0                      AS G_Is_Idle,
+                                0                      AS G_Is_Holiday,
+                                0                      AS G_Is_Travel,
+                                NULL                   AS G_Work_Zone,
+                                NULL                   AS Travel_To_Leave,
+                                NULL                   AS Travel_To_Arrive,
+                                NULL                   AS G_Unpaid_Travel_Hours_To,
+                                NULL                   AS Sag_Makeup_Ward_To_In,
+                                NULL                   AS Sag_Makeup_Ward_To_Out,
+                                timeIn                 AS G_Time_In,
+                                isNdb                  AS G_Is_Ndb,
+                                NULL                   AS G_Is_Half_Day,
+                                NDBTimeIn              AS G_Time_Ndb_In,
+                                NDBTimeOut             AS G_Time_Ndb_Out,
+                                meal1TimeOut           AS G_Time_M1_Out,
+                                meal1TimeIn            AS G_Time_M1_In,
+                                NULL                   AS G_Is_Walking_M1,
+                                meal2TimeOut           AS G_Time_M2_Out,
+                                meal2TimeIn            AS G_Time_M2_In,
+                                0                      AS G_Is_Walking_M2,
+                                NULL                   AS G_Time_Set_Dismissal,
+                                timeOut                AS G_Time_Out,
+                                NULL                   AS G_Travel_Hours,
+                                NULL                   AS G_Unpaid_Travel_Hours_From,
+                                NULL                   AS Sag_Makeup_Ward_From_In,
+                                NULL                   AS Sag_Makeup_Ward_From_Out,
+                                NULL                   AS Travel_From_Leave,
+                                NULL                   AS Travel_From_Arrive,
+                                NULL                   AS Sag_Wardrobe,
+                                NULL                   AS Sag_Stunt_Adj,
+                                NULL                   AS Sag_Smoke_Pay,
+                                NULL                   AS Sag_Wet_Pay,
+                                NULL                   AS Sag_Nude_Pay,
+                                NULL                   AS OT_rule_name,
+                                NULL                   AS MP_rule_name,
+                                NULL                   AS CD_rule_name,
+                                NULL                   AS RV_rule_name,
+                                NULL                   AS COD_rule_name,
+                                NULL                   AS Rv_Hours,
+                                NULL                   AS Rv_Hours_Override,
+                                NULL                   AS NP_rule_name,
+                                0                      AS G_Is_Wet,
+                                0                      AS G_Is_Smoke,
+                                0                      AS G_Is_Dust,
+                                0                      AS G_Is_Snow,
+                                0                      AS G_Is_Wig,
+                                0                      AS G_Is_Makeup,
+                                0                      AS G_Is_Additional_Spot,
+                                0                      AS G_Is_Photodouble,
+                                0                      AS G_Is_Integration,
+                                0                      AS G_Is_Foreign_Use,
+                                0                      AS G_Bump,
+                                0                      AS G_Allowance,
+                                0                      AS G_Other_Adjustment,
+                                0                      AS G_Stunt_Adjustment,
+                                0                      AS Is_Day_Ended_In_Gold,
+                                0                      AS G_Pension_Hours,
+                                0                      AS Actual_Unpaid_Travel_Hours,
+                                0                      AS G_Is_Calc_Prod_Fee,
+                                0                      AS Unworked_Paid_Hrs,
+                                0                      AS Is_Wk_Tot_Include_Travel,
+                                0                      AS Venue_High_Hours,
+                                0                      AS Venue_High_Maint,
+                                0                      AS Venue_Construct_Hours,
+                                0                      AS Venue_Construct_Maint,
+                                0                      AS Venue_Rigging_Hours,
+                                0                      AS Venue_Rigging_Maint,
+                                0                      AS Venue_Loading_100,
+                                0                      AS Venue_Loading_150,
+                                0                      AS Venue_Loading_200,
+                                0                      AS Is_Truck_Loading_Bump,
+                                0                      AS Job_100,
+                                0                      AS Job_150,
+                                0                      AS Job_200,
+                                0                      AS G_Punch_Time_In,
+                                0                      AS G_Punch_Time_M1_Out,
+                                0                      AS G_Punch_Time_M1_In,
+                                0                      AS G_Punch_Time_Out,
+                                0                      AS Is_Venue_Meal_Paid,
+                                0                      AS Venue_Base_Maint_100,
+                                0                      AS Venue_Base_Maint_150,
+                                0                      AS Venue_Base_Maint_200,
+                                0                      AS Worked_1X_Hours,
+                                0                      AS Worked_All_Hours,
+                                0                      AS Paid_1X_Hours,
+                                0                      AS Paid_All_Hours,
+                                0                      AS Is_Hourcard_Day,
+                                0                      AS Is_Deleted,
+                                updateCount            AS Update_Count,
+                                updatedOn              AS Updated_On,
+                                updatedBy              AS Updated_By,
+                                NULL                   AS Temp_Id,
+                                0                      AS Sick_Or_Vacation,
+                                0                      AS Sick_Or_Vacation_Hrs,
+                                NULL                   AS Ot_Rule_Id,
+                                NULL                   AS Meal_Penalty_Id,
+                                NULL                   AS Hg_Consec_Day_Rule_Id,
+                                NULL                   AS Hg_Change_Of_Day_Rule_Id,
+                                NULL                   AS Hg_Rest_Violation_Rule_Id,
+                                NULL                   AS Night_Premium_Id,
+                                0                      AS G_Pension_Gross,
+                                0                      AS G_Pension_Units,
+                                0                      AS Is_Disallow_InOut_Times,
+                                NULL                   AS Spread_Of_Hours_Rule_Id,
+                                NULL                   AS SOH_Rule_Name
+                        FROM
+                                #timecard_details          tc
+                            JOIN
+                                CapsPay.Tc_Timecard_Header tch
+                                    ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+                                       AND  tch.Is_Deleted   = 0
+                                       AND  tch.Batch_Id     = @P_Batch_Id;
+
+            UPDATE
+                    tc
+            SET
+                    tc.timecardHeaderId = tch.Timecard_Header_Id
+            FROM
+                    #timecard_details          tc
+                JOIN
+                    CapsPay.Tc_Timecard_Header tch
+                        ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
+                           AND  tch.Is_Deleted   = 0
+            WHERE
+                    tch.Batch_Id = @P_Batch_Id;
+
+            UPDATE
+                    tc
+            SET
+                    tc.timecardDayId = tcd.Timecard_Day_Id
+            FROM
+                    #timecard_details       tc
+                JOIN
+                    CapsPay.Tc_Timecard_Day tcd
+                        ON tc.timecardHeaderId = tcd.Timecard_Header_Id
+                           AND  tc.gridDate    = tcd.G_Date
+                           AND  tcd.Is_Deleted = 0;
+
+            --Select top 10 * From CapsPay.tc_expense
+
+            --Insert Into CapsPay.tc_expense
+            --(Expense_Definition_Id
+            --,Timecard_Header_Id
+            --,Client_Prod_Job_Num_Id
+            --,Tk1_Val
+            --,Tk2_Val
+            --,Tk3_Val
+            --,Tk4_Val
+            --,Tk5_Val
+            --,Tk6_Val
+            --,Tk7_Val
+            --,Tk8_Val
+            --,Tk9_Val
+            --,Tk10_Val
+            --,Expense_Date
+            --,Expense_Rate
+            --,Location_Id
+            --,Expense_Quantity
+            --,Expense_Amount
+            --,Is_Deleted
+            --,Update_Count
+            --,Updated_On
+            --,Updated_By
+            --,Temp_Id
+            --,Expense_Location
+            --,Project_Location_Id
+            --,Is_Split
+            --,Schedule_Occupation_Id
+            --,Work_State
+            --,Sort_Order
+            --,Is_Multiple
+            --,Is_Usage
+            --,Is_Session
+            --,Scale
+            --,Is_Vacation
+            --,Is_Holiday
+            --,Is_Misc
+            --,Is_Expense
+            --,Is_Taxable
+            --,Is_Compable
+            --,Is_Fringeable
+            --,Is_Commissionable
+            --,Is_Feesable
+            --,Rev_Mask
+            --,Exp_Mask
+            --,Rev_Mask_Corp
+            --,Exp_Mask_Corp
+            --,Is_Supplemental_Pay
+            --,Pay_Type_Id
+            --,is_worked_hours
+            --,project_employee_expense_id)
+
+            UPDATE
+                tcmsg
+            SET
+                tcmsg.Batch_Id = @P_Batch_Id
+            FROM
+                CapsPay.Tc_Timecard_Msgs tcmsg
+            WHERE
+                tcmsg.Compute_Msg LIKE 'PayrollInputId - ' + @packageTrackingId + '%'
+                AND tcmsg.Is_Deleted = 0;
+
+            INSERT INTO CapsPay.Tc_Timecard_Msgs
+                (
+                    Batch_Id,
+                    Timecard_Header_Id,
+                    SSN,
+                    Created_On,
+                    Process_Type,
+                    Severity,
+                    Compute_Msg,
+                    Is_Deleted,
+                    Updated_By
+                )
+                        SELECT  DISTINCT
+                                tc.batchId,
+                                tc.timecardHeaderId                                                Timecard_Header_Id,
+                                tc.ssn                                                             SSN,
+                                GETDATE()                                                          AS Created_On,
+                                'AutoImportDefaults'                                               AS Process_Type,
+                                'E'                                                                AS Severity,
+                                CONCAT(tc.defaultMsgs, ' please fix and re-compute the timecard.') AS Compute_Msg,
+                                0                                                                  AS Is_Deleted,
+                                10347                                                              AS Updated_By
+                        FROM
+                                #timecard_details tc
+                        WHERE
+                                isErrored = 1;
+
+            SELECT
+                *
+            FROM
+                #timecard_details tc
+            WHERE
+                isErrored = 0;
+            COMMIT TRAN;
+        END TRY
+        BEGIN CATCH
+            ROLLBACK TRAN;
+            THROW;
+        END CATCH;
+    END;
