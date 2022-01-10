@@ -3695,7 +3695,7 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 		var batchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
 		var paramsObject = {
 			batchId : batchId
-		};
+		};	
 		Ext.Ajax.setTimeout(360000);
 			Ext.Ajax.request({
 				url : 'timecardController/getPayrollBatchUrl', 
@@ -3704,11 +3704,16 @@ sendAjaxRequestforAutomationIngestionReport : function(serviceUrl, paramsObject)
 				params : paramsObject,
 			success : function(response) {
 				try {
-					var json = Ext.decode(response.responseText)
-					var ipcpResult = json.url;
-					if(ipcpResult){
-						Helper.openURLInNewWindow(ipcpResult);
-					}
+					
+					if(response.responseText == '' || response.responseText == null){
+						Ext.Msg.alert('Error','There is no payroll file linked to batch '+ paramsObject.batchId);	
+					}else{
+						var json = Ext.decode(response.responseText)
+						var ipcpResult = json.url;
+						if(ipcpResult){
+							Helper.openURLInNewWindow(ipcpResult);
+						}
+					}	
 				} catch (ex) {
 					// Hide the progress bar upon success of operation
 					Ext.MessageBox.hide();
