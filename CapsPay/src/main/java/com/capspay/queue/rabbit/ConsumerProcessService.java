@@ -180,6 +180,7 @@ public class ConsumerProcessService {
 	public void processConsumerByType(String type, String messageData, Message message)throws Exception {
 		ObjectMapper mapper = new ObjectMapper();
 		Long invoiceGroupId = null;
+		Long batchId = null;
 		logger.info("Message Id in the consumer Process " + message.getJMSMessageID());
 		if(type == null) {
 			return;
@@ -225,7 +226,6 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				logger.info("Porcess start for TC creation");
 				String inputData = messageData.substring(18, messageData.indexOf(",\"payrollInputSource")-1);
-				Long batchId=null;
 				Pattern p = Pattern.compile("\"");
 				Matcher m = p.matcher(inputData);
 				inputData=m.replaceAll("\\\\\"");
@@ -252,7 +252,7 @@ public class ConsumerProcessService {
 			if(message != null) {
 				message.acknowledge();
 			}
-			if(e.getMessage() != null && !e.getMessage().isEmpty()) {
+			if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase("TIMECARD")) {
 				String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
 				String ccAddresses = EMPTY_STRING;
 				StringBuilder msg = new StringBuilder();
@@ -262,12 +262,27 @@ public class ConsumerProcessService {
 				if (!"PROD".equals(serverEnvironment)) {
 					environmentName = " in "+serverEnvironment;
 				}
-				String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
-				msg.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
+				String subject = "Batch " + batchId + " Errored "+environmentName;
+				msg.append("Hi,\n\nBatch " ).append( batchId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
 				msg.append(e.getMessage()).append(" \n");
 				msg.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
-			}
+			}else if(e.getMessage() != null && !e.getMessage().isEmpty()&& !(type.equalsIgnoreCase("TIMECARD"))) {
+					String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+					String ccAddresses = EMPTY_STRING;
+					StringBuilder msg = new StringBuilder();
+					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+					String serverEnvironment = resource.getString("serverEnvironment");
+					String environmentName = "";
+					if (!"PROD".equals(serverEnvironment)) {
+						environmentName = " in "+serverEnvironment;
+					}
+					String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
+					msg.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
+					msg.append(e.getMessage()).append(" \n");
+					msg.append("\n\nThanks\nCapsPay Team");
+					emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+				}
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {

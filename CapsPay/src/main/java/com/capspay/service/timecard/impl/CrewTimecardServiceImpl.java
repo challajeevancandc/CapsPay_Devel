@@ -1000,6 +1000,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				//
 				if(crewTimecardDto.getClientType().equalsIgnoreCase("COMMERCIAL")
 					&& 	crewTimecardDto.getIsUnlockCommOccPayRates() != 1
+					&&  Integer.valueOf(timecardDayDto.getOccupationId()) != null && crewTimecardDto.getOccupationId() != null
 					&& timecardDayDto.getOccupationId() != crewTimecardDto.getOccupationId()) {
 					timecardDayDto.setPayRate(BigDecimal.ZERO); //negotiation rate
 					timecardDayDto.setScaleOtRate(BigDecimal.ZERO);
