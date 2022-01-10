@@ -1888,8 +1888,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctPerdiemNonTaxAICP          tk1Val,
+                                        e.PayRatePerdiemNonTax           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -1902,8 +1902,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctPerdiemTaxAICP          tk1Val,
+                                        e.PayRatePerdiemTax           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -1916,8 +1916,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctMileageNonTaxAICP          tk1Val,
+                                        e.PayRateMileageNonTax           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -1930,8 +1930,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctMileageTaxAICP          tk1Val,
+                                        e.PayRateMileageTax           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -1944,8 +1944,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctKitRentalAICP          tk1Val,
+                                        e.PayRateKitRental           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -1958,8 +1958,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctHazardAICP          tk1Val,
+                                        e.PayRateHazard           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -1972,8 +1972,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctCarAllowanceAICP          tk1Val,
+                                        e.PayRateCarAllowance           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -1986,8 +1986,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctMultiCamAICP          tk1Val,
+                                        e.PayRateMultiCam           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -2001,8 +2001,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctPerdiemAdvAICP          tk1Val,
+                                        e.PayRatePerdiemAdv           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -2015,8 +2015,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctMileageAdvAICP          tk1Val,
+                                        e.PayRateMileageAdv           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -2029,8 +2029,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctMealAllowanceAICP          tk1Val,
+                                        e.PayRateMealAllowance           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -2043,8 +2043,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctSalAdvAICP          tk1Val,
+                                        e.PayRateSalAdv           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -2057,8 +2057,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctLodgingNonTaxAICP          tk1Val,
+                                        e.PayRateLodgingNonTax           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
@@ -2071,8 +2071,8 @@ AS
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
+                                        e.AcctLodgingTaxAICP          tk1Val,
+                                        e.PayRateLodgingTax           expenseRate,
                                         expdef.Expense_Definition_Id AS expenseDefinitionId
                                 FROM
                                         #earnings                     e
