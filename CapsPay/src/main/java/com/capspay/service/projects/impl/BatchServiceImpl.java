@@ -107,7 +107,7 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		logger.info("BatchServiceImpl -> saveOrUpdateBatch");
 		try {
 			Batch batch = new Batch();
-
+			
 			String comboDesc = EMPTY_STRING;
 			boolean batchCreated = false;
 			

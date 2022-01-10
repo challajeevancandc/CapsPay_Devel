@@ -17,6 +17,7 @@ import java.util.regex.Pattern;
 import javax.jms.Message;
 
 import org.apache.commons.lang.StringUtils;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -226,12 +227,19 @@ public class ConsumerProcessService {
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				logger.info("Porcess start for TC creation");
 				String inputData = messageData.substring(18, messageData.indexOf(",\"payrollInputSource")-1);
+				//Long batchId=null;
+				JSONObject result = new JSONObject("{"+inputData);
 				Pattern p = Pattern.compile("\"");
 				Matcher m = p.matcher(inputData);
 				inputData=m.replaceAll("\\\\\"");
 				messageData=messageData.substring(0, 18)+inputData+messageData.substring(messageData.indexOf(",\"payrollInputSource")-1);
+				JSONObject jMessageData = new JSONObject(messageData);
 				//System.out.println(messageData);
-				PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
+				//result = new JSONObject(result.getJSONObject("PackageHeader"));
+				//result = new JSONObject(result.get("PackageTrackingId"));
+				jMessageData.put("packageTrackingId", result.getJSONObject("PackageHeader").get("PackageTrackingId")+"");
+				//PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
+				PayrollInput payrollInput = mapper.readValue(jMessageData.toString(), PayrollInput.class);
 
 				logger.info("Insterting Json into Payroll_input table");
 				payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);

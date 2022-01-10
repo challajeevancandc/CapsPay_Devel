@@ -140,6 +140,17 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesForm', {
 				reference : 'batchStatus',
 				name : 'batchStatus'
 			}, {
+				xtype : 'displayfield',
+				fieldLabel : 'payrollInput Id',
+				labelWidth : 90,
+				hidden : true,
+				margin : '0 0 0 10',
+				width : '35%',
+				maxWidth : 200,
+				cls : 'displayfieldCls',
+				reference : 'payrollInputId',
+				name : 'payrollInputId'
+			}, {
 				xtype : 'label',
 				text : '',
 				reference : 'txtNoteMessage',
