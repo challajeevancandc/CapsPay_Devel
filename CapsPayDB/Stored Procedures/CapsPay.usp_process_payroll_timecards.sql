@@ -509,7 +509,15 @@ AS
                                 0                                       AS isClientUser,
                                 NULL                                    AS hireLocationId,
                                 dmRate                                  AS negotiationRate,
-                                dmFrequency                             AS rateUnit,
+                                IIF(dmFrequency='HR','H',
+								IIF(dmFrequency='DAY','D',
+								IIF(dmFrequency='WEEK','W',
+								IIF(dmFrequency='BW','BW',
+								IIF(dmFrequency='SM','SM',
+								IIF(dmFrequency='M','M',
+								IIF(dmFrequency='Q','Q',
+								IIF(dmFrequency='SA','SA',
+								IIF(dmFrequency='A','A',null)))))))))                             AS rateUnit,
                                 dmGuaranteedHours                       AS guaranteeHours,
                                 dmGuaranteedDays                        AS guaranteeDays,
                                 0                                       AS hourlyPayRate,
@@ -1207,6 +1215,33 @@ AS
                 #timecard_details tc
             WHERE
                 tc.occupationId IS NULL;
+
+            UPDATE
+                tc
+            SET
+                tc.isErrored = 1,
+				tc.rateUnit='H',
+                tc.defaultMsgs = CONCAT(
+                                           defaultMsgs,
+                                           'There is no rate unit, defaulted to hourly; '
+                                       )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.rateUnit IS NULL;
+
+            UPDATE
+                tc
+            SET
+                tc.isErrored = 1,
+                tc.defaultMsgs = CONCAT(
+                                           defaultMsgs,
+                                           'There is no negotiation rate; '
+                                       )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.negotiationRate IS NULL;
 
             UPDATE
                     tc
