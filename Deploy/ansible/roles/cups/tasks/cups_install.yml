@@ -1,11 +1,4 @@
 ---
-- name: Install CUPS
-  package:
-    name: "{{ item }}"
-    state: latest
-  with_items:
-    - "{{ cups_packages }}"
-    - "{{ cups_expect_packages }}"
 
 - name: ensure lpadmin group exists
   group:
