@@ -822,7 +822,7 @@ Ext.define('CapsPay.Application', {
 		var status = false;
 		var timeout = setTimeout(function() {
 			me.checkSessionTimeout(counter=+1);
-		}, (11*60*1000));//121*60*1000
+		}, (121*60*1000));//121*60*1000
 		
 		Ext.Ajax.request({
 			url : 'loginController/checkSession',

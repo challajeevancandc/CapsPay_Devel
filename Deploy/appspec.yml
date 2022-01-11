@@ -5,10 +5,10 @@ files:
     destination: /opt/tomcat/webapps/
 
   - source: /Reports/
-    destination: /opt/reports_pay/
+    destination: /var/reports_pay/
 
   - source: /login.properties
-    destination: /opt/capspay/
+    destination: /var/capspay/
 
   - source: /server.xml
     destination: /opt/tomcat/conf/
@@ -48,7 +48,7 @@ permissions:
     type:
       - file
 
-  - object: /opt/reports_pay
+  - object: /var/reports_pay
     pattern: "*.jasper"
     owner: tomcat
     group: deploy
@@ -56,7 +56,7 @@ permissions:
     type:
       - file
 
-  - object: /opt/reports_pay
+  - object: /var/reports_pay
     pattern: "*.jrxml"
     owner: tomcat
     group: deploy
@@ -64,7 +64,7 @@ permissions:
     type:
       - file
 
-  - object: /opt/reports_pay
+  - object: /var/reports_pay
     pattern: "*.rpt"
     owner: tomcat
     group: deploy
@@ -72,7 +72,7 @@ permissions:
     type:
       - file
 
-  - object: /opt/reports_pay
+  - object: /var/reports_pay
     pattern: "*.jpg"
     owner: tomcat
     group: deploy
@@ -80,7 +80,7 @@ permissions:
     type:
       - file
 
-  - object: /opt/reports_pay
+  - object: /var/reports_pay
     pattern: "*.gif"
     owner: tomcat
     group: deploy
@@ -88,7 +88,7 @@ permissions:
     type:
       - file
 
-  - object: /opt/capspay
+  - object: /var/capspay
     pattern: "login.properties"
     owner: tomcat
     group: deploy
