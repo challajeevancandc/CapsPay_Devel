@@ -1581,13 +1581,13 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		tch.setIsScaleOT(crewTimeCardHtgDetails.getIsScaleOtIndicator());
-		if (tch.getRateUnit().equalsIgnoreCase("H")) {
-			if (crewTimeCardHtgDetails.getIsDisAllowPayHourly() == 1) {
+		if (tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("H")) {
+			if (Integer.valueOf(crewTimeCardHtgDetails.getIsDisAllowPayHourly()) != null && crewTimeCardHtgDetails.getIsDisAllowPayHourly() == 1) {
 				tch.setIsSucces(0);
 				tch.getMessageList().add(new MessageDto(0, "Error - Hourly Rate Unit not allowed for this Contract/Schedule - Compute cancelled."));
 				return crewTimeCardHtgDetails;
 			} else {
-				if ((crewTimeCardHtgDetails.getIsDisAllowPayHourlyGuarantee() == 1)
+				if ((Integer.valueOf(crewTimeCardHtgDetails.getIsDisAllowPayHourlyGuarantee()) != null && crewTimeCardHtgDetails.getIsDisAllowPayHourlyGuarantee() == 1)
 						&& (tch.getGuaranteeHours().compareTo(BigDecimal.ZERO) > 0)) {
 					tch.setIsSucces(0);
 					tch.getMessageList().add(new MessageDto(0, "Error - Guaranteed Hours not allowed with an Hourly Rate Unit for this Contract/Schedule - Compute cancelled."));
@@ -1595,14 +1595,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} else {
-			if (tch.getRateUnit().equalsIgnoreCase("D")) {
-				if (crewTimeCardHtgDetails.getIsDisAllowPayDaily() == 1) {
+			if (tch.getRateUnit() != null && tch.getRateUnit().equalsIgnoreCase("D")) {
+				if (Integer.valueOf(crewTimeCardHtgDetails.getIsDisAllowPayDaily()) != null && crewTimeCardHtgDetails.getIsDisAllowPayDaily() == 1) {
 					tch.setIsSucces(0);
 					tch.getMessageList().add(new MessageDto(0, "Error - Daily Rate Unit not allowed for this Contract/Schedule - Compute cancelled."));
 					return crewTimeCardHtgDetails;
 				}
 			} else {
-				if (crewTimeCardHtgDetails.getIsDisAllowPayWeekly() == 1) {
+				if (Integer.valueOf(crewTimeCardHtgDetails.getIsDisAllowPayWeekly()) != null && crewTimeCardHtgDetails.getIsDisAllowPayWeekly() == 1) {
 					tch.setIsSucces(0);
 					tch.getMessageList().add(new MessageDto(0, "Error - Weekly Rate Unit not allowed for this Contract/Schedule - Compute cancelled."));
 					return crewTimeCardHtgDetails;
