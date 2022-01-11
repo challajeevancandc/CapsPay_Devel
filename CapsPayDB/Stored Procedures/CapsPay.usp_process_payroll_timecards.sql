@@ -1064,7 +1064,8 @@ AS
                         ON schedocc.Schedule_Id     = def.Schedule_Id
                            AND  schedocc.Is_Deleted = 0
             WHERE
-                    tc.occupationCode   = schedocc.Occ_Code
+                    (tc.occupationCode   = schedocc.Occ_Code OR
+					tc.occupationCode   = schedocc.Description)
                     AND tc.unionLocalId = def.unionLocalId;
 
             UPDATE
