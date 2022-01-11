@@ -780,6 +780,47 @@ AS
                         ORDER BY
                                 startOfWeek;
 
+								DROP TABLE IF EXISTS #startOfWeeks;
+								
+								CREATE TABLE #startOfWeeks
+								(id INT IDENTITY(0,1),
+								 startOfWeek DATE)
+
+								INSERT INTO #startOfWeeks(startOfWeek)
+								SELECT DISTINCT startOfWeek
+								FROM #timecard_details
+								WHERE startOfWeek IS NOT NULL;
+
+								DROP TABLE IF EXISTS #griddates;
+
+								CREATE TABLE #griddates
+								(startOfWeek DATE,
+								 gridDate DATE,
+								 gridIndex TINYINT)
+
+								DECLARE @startWeekCount INT = (SELECT COUNT(*) FROM #timecard_details);
+								DECLARE @i TINYINT=0;
+								DECLARE @j INT =0;
+								WHILE (@j<@startWeekCount)
+								BEGIN
+								
+								WHILE (@i<7)
+								BEGIN
+								PRINT @i
+								    INSERT INTO #griddates
+								        (
+								            startOfWeek,
+								            gridDate,
+								            gridIndex
+								        )
+									SELECT st.startOfWeek,DATEADD(DAY,@i,st.startOfWeek),@i
+									FROM #startOfWeeks st
+									WHERE st.id=@j
+									SET @i=@i+1;
+								END
+								SET @j=@J+1;
+								END
+								
             UPDATE
                 tc
             SET
@@ -789,42 +830,17 @@ AS
                 #timecard_details tc
             WHERE
                 tc.gridDate IS NULL;
-            WITH gridIndex
-            AS (   SELECT
-                        ssn,
-                        timecardTrackingId,
-                        startOfWeek,
-                        ROW_NUMBER() OVER (PARTITION BY
-                                               ssn,
-                                               timecardTrackingId,
-                                               startOfWeek
-                                           ORDER BY
-                                               gridDate
-                                          )  AS gridIndex,
-                        LAG(gridDate) OVER (PARTITION BY
-                                                ssn,
-                                                timecardTrackingId,
-                                                startOfWeek
-                                            ORDER BY
-                                                gridDate
-                                           ) AS prevgridDate,
-                        gridDate
-                   FROM
-                        #timecard_details)
+						
             UPDATE
                     tc
             SET
-                    tc.gridIndex = IIF(prevgridDate IS NULL,
-                                   gi.gridIndex - 1,
-                                   gi.gridIndex - (DATEDIFF(DAY, gi.prevgridDate, gi.gridDate) + 1))
+                    tc.gridIndex = gi.gridIndex
             FROM
                     #timecard_details tc
                 JOIN
-                    gridIndex         gi
-                        ON tc.ssn                     = gi.ssn
-                           AND  tc.timecardTrackingId = gi.timecardTrackingId
-                           AND  tc.startOfWeek        = gi.startOfWeek
-                           AND  tc.gridDate           = gi.gridDate;
+                    #griddates         gi
+                        ON gi.startOfWeek = tc.startOfWeek
+						AND gi.gridDate = tc.gridDate
 
             UPDATE
                 tc
