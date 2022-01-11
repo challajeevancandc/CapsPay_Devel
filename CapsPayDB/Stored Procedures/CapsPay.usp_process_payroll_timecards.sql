@@ -481,142 +481,147 @@ AS
                     PayRateOther
                 )
                         SELECT  DISTINCT
-                                3                                                                                   AS timecardTypeId,
+                                3                                       AS timecardTypeId,
                                 --timecardheaderId=-1,
-                                'CREW'                                                                              AS timecardType,
-                                DATEADD(DAY, -6, weekEndingDate)                                                    AS startOfWeek,
-                                REPLACE(REPLACE(ssn, '-', ''), ' ', '')                                             AS ssn,
-                                NULL                                                                                AS eorEmployeeId,
-                                NULL                                                                                AS employeeId,
-                                NULL                                                                                AS firstName,
-                                NULL                                                                                AS lastName,
-                                @P_Batch_Id                                                                         AS batchId,
-                                NULL                                                                                AS batchStatus,
-                                NULL                                                                                AS batchType,
-                                @clientId                                                                           AS clientId,
-                                NULL                                                                                AS clientType,
-                                @projectId                                                                          AS projectId,
-                                NULL                                                                                AS projectLocationID,
-                                NULL                                                                                AS locationId,
-                                NULL                                                                                AS workState,
-                                NULL                                                                                AS geocode,
-                                NULL                                                                                AS locationCode,
-                                NULL                                                                                AS unionlocalId,
-                                unionId                                                                             AS unionId,
-                                NULL                                                                                AS contractType,
-                                occCode                                                                             AS occupationCode,
-                                10347                                                                               updateUser,
-                                0                                                                                   AS isClientUser,
-                                NULL                                                                                AS hireLocationId,
-                                dmRate                                                                              AS negotiationRate,
-                                dmFrequency                                                                         AS rateUnit,
-                                dmGuaranteedHours                                                                   AS guaranteeHours,
-                                dmGuaranteedDays                                                                    AS guaranteeDays,
-                                0                                                                                   AS hourlyPayRate,
-                                0                                                                                   AS scaleOtRate,
-                                0                                                                                   AS hourlyOTRate,
-                                0                                                                                   AS IsForcePremOtBasedOn10,
-                                0                                                                                   AS isPayPremiumOt,
-                                0                                                                                   AS isAllowPartialWorkWeek,
-                                0                                                                                   AS isAllowPayBelowScale,
-                                0                                                                                   AS dayOverride,
-                                0                                                                                   AS isOnProducerWeek,
-                                0                                                                                   AS prodFeeCap,
-                                0                                                                                   AS distantProdFeeCap,
-                                0                                                                                   AS isCfwtExempt,
-                                0                                                                                   AS isSickTimeAccrual,
-                                0                                                                                   AS isDeductionCalculated,
-                                0                                                                                   AS isForceNoFringeCalc,
-                                0                                                                                   AS estimatedGross,
-                                0                                                                                   AS isStartOfWeekChanged,
+                                'CREW'                                  AS timecardType,
+                                DATEADD(DAY, -6, weekEndingDate)        AS startOfWeek,
+                                REPLACE(REPLACE(ssn, '-', ''), ' ', '') AS ssn,
+                                NULL                                    AS eorEmployeeId,
+                                NULL                                    AS employeeId,
+                                NULL                                    AS firstName,
+                                NULL                                    AS lastName,
+                                @P_Batch_Id                             AS batchId,
+                                NULL                                    AS batchStatus,
+                                NULL                                    AS batchType,
+                                @clientId                               AS clientId,
+                                NULL                                    AS clientType,
+                                @projectId                              AS projectId,
+                                NULL                                    AS projectLocationID,
+                                NULL                                    AS locationId,
+                                NULL                                    AS workState,
+                                NULL                                    AS geocode,
+                                NULL                                    AS locationCode,
+                                NULL                                    AS unionlocalId,
+                                unionId                                 AS unionId,
+                                NULL                                    AS contractType,
+                                occCode                                 AS occupationCode,
+                                10347                                   updateUser,
+                                0                                       AS isClientUser,
+                                NULL                                    AS hireLocationId,
+                                dmRate                                  AS negotiationRate,
+                                dmFrequency                             AS rateUnit,
+                                dmGuaranteedHours                       AS guaranteeHours,
+                                dmGuaranteedDays                        AS guaranteeDays,
+                                0                                       AS hourlyPayRate,
+                                0                                       AS scaleOtRate,
+                                0                                       AS hourlyOTRate,
+                                0                                       AS IsForcePremOtBasedOn10,
+                                0                                       AS isPayPremiumOt,
+                                0                                       AS isAllowPartialWorkWeek,
+                                0                                       AS isAllowPayBelowScale,
+                                0                                       AS dayOverride,
+                                0                                       AS isOnProducerWeek,
+                                0                                       AS prodFeeCap,
+                                0                                       AS distantProdFeeCap,
+                                0                                       AS isCfwtExempt,
+                                0                                       AS isSickTimeAccrual,
+                                0                                       AS isDeductionCalculated,
+                                0                                       AS isForceNoFringeCalc,
+                                0                                       AS estimatedGross,
+                                0                                       AS isStartOfWeekChanged,
 
                                 --null as timeCardDayId=0
-                                NULL                                                                                AS contractId,
-                                REPLACE(REPLACE(REPLACE(timecardDetailsEarnedDate, ' ', ''), '-O', '-'), '-U', '-') AS gridDate,
-                                0                                                                                   AS gridIndex,
-                                NULL                                                                                AS daylocationCode,
-                                timecardDetailsCallTime                                                             AS timeIn,
-                                timecardDetailsWrapTime                                                             AS [timeOut],
-                                NULL                                                                                AS AICPCode,
-                                NULL                                                                                AS GlCCode,
-                                0                                                                                   AS isHourcardDay,
-                                0                                                                                   AS isNdb,
-                                0                                                                                   AS isHalfDay,
-                                NULL                                                                                AS NDBOut,
-                                NULL                                                                                AS NDBIn,
-                                timecardDetailsMeal1Out                                                             AS meal1Out,
-                                timecardDetailsMeal1In                                                              AS meal1In,
-                                timecardDetailsMeal2Out                                                             AS meal2Out,
-                                timecardDetailsMeal2In                                                              AS meal2In,
-                                0                                                                                   AS isApplyGracePeriod1,
-                                0                                                                                   AS isApplyGracePeriod2,
-                                0                                                                                   AS isApplyWrapPeriod,
-                                0                                                                                   AS isAutoApplyWrapGrace,
-                                0                                                                                   AS isWalkingMeal1,
-                                0                                                                                   AS isWalkingMeal2,
-                                0                                                                                   AS isWork,
-                                0                                                                                   AS isProduction,
-                                0                                                                                   AS isIdle,
-                                0                                                                                   AS isHoliday,
-                                0                                                                                   AS isTravel,
-                                0                                                                                   AS isWaiveMp1,
-                                0                                                                                   AS isWaiveMp2,
-                                0                                                                                   AS isWet,
-                                0                                                                                   AS isSmoke,
-                                0                                                                                   AS isDust,
-                                0                                                                                   AS isSnow,
-                                0                                                                                   AS isWig,
-                                0                                                                                   AS isMakeup,
-                                0                                                                                   AS isAdditionalSpot,
-                                0                                                                                   AS isPhotoDouble,
-                                0                                                                                   AS isIntegration,
-                                0                                                                                   AS isForeignUse,
-                                0                                                                                   AS bump,
-                                0                                                                                   AS prodFee,
-                                0                                                                                   AS prodFeeCap,
-                                0                                                                                   AS distantProdFee,
-                                0                                                                                   AS distantProdFeeCap,
-                                0                                                                                   AS stuntAdjustment,
-                                0                                                                                   AS isDayEndedInGold,
-                                0                                                                                   AS isCalcProdFee,
-                                0                                                                                   AS isWorkTotalIncludeTravel,
-                                0                                                                                   AS isTruckLoadingBump,
-                                0                                                                                   AS isVenueMealPaid,
-                                0                                                                                   AS otRuleId,
-                                0                                                                                   AS mpRuleId,
-                                0                                                                                   AS cdRuleId,
-                                0                                                                                   AS codRuleId,
-                                0                                                                                   AS rvRuleId,
-                                0                                                                                   AS npRuleId,
-                                0                                                                                   AS isCalcError,
-                                0                                                                                   AS mpAmount,
-                                0                                                                                   AS meal1Units,
-                                0                                                                                   AS meal2Units,
-                                0                                                                                   AS npAmount,
-                                0                                                                                   AS np1xAmount,
-                                0                                                                                   AS longDayAmount,
-                                0                                                                                   AS rvCalculatedGross,
-                                0                                                                                   AS rvCalculatedHours,
-                                0                                                                                   AS isContractUnionHoliday,
-                                0                                                                                   AS minimumCallHours,
-                                NULL                                                                                AS dayworkState,
-                                0                                                                                   AS isPayProdFee,
-                                0                                                                                   AS lastUsedMultiplier,
-                                0                                                                                   AS lastUsedRate,
-                                0                                                                                   AS elapsedHours,
-                                0                                                                                   AS deficitHours,
-                                0                                                                                   AS actaulHours,
-                                0                                                                                   AS totalGross,
-                                0                                                                                   AS isCodRuleChangeDay,
-                                0                                                                                   AS isCodRuleChangeStartDay,
-                                0                                                                                   AS priorityDay,
-                                0                                                                                   AS isDisallowInOutTimes,
-                                0                                                                                   AS isdeleted,
-                                0                                                                                   AS updateCount,
-                                GETDATE()                                                                           AS updatedOn,
-                                10347                                                                               AS updatedBy,
+                                NULL                                    AS contractId,
+                                REPLACE(
+                                           REPLACE(
+                                                      REPLACE(REPLACE(timecardDetailsEarnedDate, ' ', ''), '-O', '-'),
+                                                      '-U', '-'
+                                                  ), 'M20', ''
+                                       )                                AS gridDate,
+                                0                                       AS gridIndex,
+                                NULL                                    AS daylocationCode,
+                                timecardDetailsCallTime                 AS timeIn,
+                                timecardDetailsWrapTime                 AS [timeOut],
+                                NULL                                    AS AICPCode,
+                                NULL                                    AS GlCCode,
+                                0                                       AS isHourcardDay,
+                                0                                       AS isNdb,
+                                0                                       AS isHalfDay,
+                                NULL                                    AS NDBOut,
+                                NULL                                    AS NDBIn,
+                                timecardDetailsMeal1Out                 AS meal1Out,
+                                timecardDetailsMeal1In                  AS meal1In,
+                                timecardDetailsMeal2Out                 AS meal2Out,
+                                timecardDetailsMeal2In                  AS meal2In,
+                                0                                       AS isApplyGracePeriod1,
+                                0                                       AS isApplyGracePeriod2,
+                                0                                       AS isApplyWrapPeriod,
+                                0                                       AS isAutoApplyWrapGrace,
+                                0                                       AS isWalkingMeal1,
+                                0                                       AS isWalkingMeal2,
+                                0                                       AS isWork,
+                                0                                       AS isProduction,
+                                0                                       AS isIdle,
+                                0                                       AS isHoliday,
+                                0                                       AS isTravel,
+                                0                                       AS isWaiveMp1,
+                                0                                       AS isWaiveMp2,
+                                0                                       AS isWet,
+                                0                                       AS isSmoke,
+                                0                                       AS isDust,
+                                0                                       AS isSnow,
+                                0                                       AS isWig,
+                                0                                       AS isMakeup,
+                                0                                       AS isAdditionalSpot,
+                                0                                       AS isPhotoDouble,
+                                0                                       AS isIntegration,
+                                0                                       AS isForeignUse,
+                                0                                       AS bump,
+                                0                                       AS prodFee,
+                                0                                       AS prodFeeCap,
+                                0                                       AS distantProdFee,
+                                0                                       AS distantProdFeeCap,
+                                0                                       AS stuntAdjustment,
+                                0                                       AS isDayEndedInGold,
+                                0                                       AS isCalcProdFee,
+                                0                                       AS isWorkTotalIncludeTravel,
+                                0                                       AS isTruckLoadingBump,
+                                0                                       AS isVenueMealPaid,
+                                0                                       AS otRuleId,
+                                0                                       AS mpRuleId,
+                                0                                       AS cdRuleId,
+                                0                                       AS codRuleId,
+                                0                                       AS rvRuleId,
+                                0                                       AS npRuleId,
+                                0                                       AS isCalcError,
+                                0                                       AS mpAmount,
+                                0                                       AS meal1Units,
+                                0                                       AS meal2Units,
+                                0                                       AS npAmount,
+                                0                                       AS np1xAmount,
+                                0                                       AS longDayAmount,
+                                0                                       AS rvCalculatedGross,
+                                0                                       AS rvCalculatedHours,
+                                0                                       AS isContractUnionHoliday,
+                                0                                       AS minimumCallHours,
+                                NULL                                    AS dayworkState,
+                                0                                       AS isPayProdFee,
+                                0                                       AS lastUsedMultiplier,
+                                0                                       AS lastUsedRate,
+                                0                                       AS elapsedHours,
+                                0                                       AS deficitHours,
+                                0                                       AS actaulHours,
+                                0                                       AS totalGross,
+                                0                                       AS isCodRuleChangeDay,
+                                0                                       AS isCodRuleChangeStartDay,
+                                0                                       AS priorityDay,
+                                0                                       AS isDisallowInOutTimes,
+                                0                                       AS isdeleted,
+                                0                                       AS updateCount,
+                                GETDATE()                               AS updatedOn,
+                                10347                                   AS updatedBy,
                                 timecardTrackingId,
-                                timecardDetailsLocation                                                            AS zipCode,
+                                timecardDetailsLocation                 AS zipCode,
                                 tcDocumentPageNumbers,
                                 employeeName,
                                 AcctBoxRentalAICP,
@@ -1702,7 +1707,7 @@ AS
                                 'TCH',
                                 tc.timecardHeaderId,
                                 GETDATE(),
-                                'Timecard page number '+tc.tcDocumentPageNumbers+' in payroll file',
+                                'Timecard page number ' + tc.tcDocumentPageNumbers + ' in payroll file',
                                 0,
                                 0,
                                 0,
@@ -1712,16 +1717,20 @@ AS
                         WHERE
                                 isErrored = 1;
 
+            DROP TABLE IF EXISTS #maxdatebytc;
+
             SELECT
                 timecardHeaderId,
-                MAX(gridDate) AS gridDate
+                MAX(gridDate)          AS gridDate,
+                MAX(projectLocationID) AS projectLocationID,
+                MAX(locationId)        AS locationId
             INTO
                 #maxdatebytc
             FROM
                 #timecard_details
             GROUP BY
                 timecardHeaderId;
-
+            DROP TABLE IF EXISTS #earnings;
             SELECT  DISTINCT
                     tc.timecardHeaderId,
                     mtc.gridDate         AS expenseDate,
@@ -1756,7 +1765,9 @@ AS
                     AcctLodgingTaxAICP,
                     PayRateLodgingTax,
                     AcctOtherAICP,
-                    PayRateOther
+                    PayRateOther,
+                    mtc.projectLocationID,
+                    mtc.locationId
             INTO
                     #earnings
             FROM
@@ -1834,7 +1845,7 @@ AS
                             NULL                  AS Tk10_Val,
                             a.expenseDate         AS Expense_Date,
                             a.expenseRate         Expense_Rate,
-                            NULL                  AS Location_Id,
+                            a.locationId          AS Location_Id,
                             1                     AS Expense_Quantity,
                             a.expenseRate         Expense_Amount,
                             0                     AS Is_Deleted,
@@ -1843,7 +1854,7 @@ AS
                             10347                 AS Updated_By,
                             NULL                  AS Temp_Id,
                             NULL                  AS Expense_Location,
-                            NULL                  AS Project_Location_Id,
+                            a.projectLocationID   AS Project_Location_Id,
                             NULL                  AS Is_Split,
                             NULL                  AS Schedule_Occupation_Id,
                             NULL                  AS Work_State,
@@ -1867,128 +1878,137 @@ AS
                             NULL                  AS Exp_Mask_Corp,
                             NULL                  AS Is_Supplemental_Pay,
                             NULL                  AS Pay_Type_Id,
-                            0                  AS is_worked_hours,
+                            0                     AS is_worked_hours,
                             NULL                  AS project_employee_expense_id
                         FROM
                             (
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctBoxRentalAICP          tk1Val,
-                                        e.PayRateBoxRental           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
-                                FROM
-                                        #earnings                     e
-                                    JOIN
-                                        CapsPay.As_Expense_Definition expdef
-                                            ON expdef.Expense_Code = 'boxrental'
-                                WHERE
-                                        expdef.Is_Active = 1
-                                UNION ALL
-                                SELECT
-                                        e.timecardHeaderId,
-                                        e.expenseDate,
-                                        e.AcctPerdiemNonTaxAICP          tk1Val,
-                                        e.PayRatePerdiemNonTax           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctPerdiemNonTaxAICP      tk1Val,
+                                        e.PayRatePerdiemNonTax       expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'PDN'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                      = 1
+                                        AND ISNULL(e.PayRatePerdiemNonTax, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctPerdiemTaxAICP          tk1Val,
-                                        e.PayRatePerdiemTax           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctPerdiemTaxAICP         tk1Val,
+                                        e.PayRatePerdiemTax          expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'PD'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                   = 1
+                                        AND ISNULL(e.PayRatePerdiemTax, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctMileageNonTaxAICP          tk1Val,
-                                        e.PayRateMileageNonTax           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctMileageNonTaxAICP      tk1Val,
+                                        e.PayRateMileageNonTax       expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'MILN'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                      = 1
+                                        AND ISNULL(e.PayRateMileageNonTax, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctMileageTaxAICP          tk1Val,
-                                        e.PayRateMileageTax           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctMileageTaxAICP         tk1Val,
+                                        e.PayRateMileageTax          expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'MIL'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                   = 1
+                                        AND ISNULL(e.PayRateMileageTax, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
                                         e.AcctKitRentalAICP          tk1Val,
                                         e.PayRateKitRental           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'KIT'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                  = 1
+                                        AND ISNULL(e.PayRateKitRental, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctHazardAICP          tk1Val,
-                                        e.PayRateHazard           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctHazardAICP             tk1Val,
+                                        e.PayRateHazard              expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'HAZ'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active               = 1
+                                        AND ISNULL(e.PayRateHazard, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctCarAllowanceAICP          tk1Val,
-                                        e.PayRateCarAllowance           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctCarAllowanceAICP       tk1Val,
+                                        e.PayRateCarAllowance        expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'CAR'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                     = 1
+                                        AND ISNULL(e.PayRateCarAllowance, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctMultiCamAICP          tk1Val,
-                                        e.PayRateMultiCam           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctMultiCamAICP           tk1Val,
+                                        e.PayRateMultiCam            expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
@@ -1996,91 +2016,110 @@ AS
                                             ON expdef.Expense_Code      = 'MC'
                                                AND  expdef.Expense_Name = 'Multi-Camera Fee'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                 = 1
+                                        AND ISNULL(e.PayRateMultiCam, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctPerdiemAdvAICP          tk1Val,
-                                        e.PayRatePerdiemAdv           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctPerdiemAdvAICP         tk1Val,
+                                        e.PayRatePerdiemAdv          expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'PerdiemAdv'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                   = 1
+                                        AND ISNULL(e.PayRatePerdiemAdv, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctMileageAdvAICP          tk1Val,
-                                        e.PayRateMileageAdv           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctMileageAdvAICP         tk1Val,
+                                        e.PayRateMileageAdv          expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'MileageAdv'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                   = 1
+                                        AND ISNULL(e.PayRateMileageAdv, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctMealAllowanceAICP          tk1Val,
-                                        e.PayRateMealAllowance           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctMealAllowanceAICP      tk1Val,
+                                        e.PayRateMealAllowance       expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'MEAL'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                      = 1
+                                        AND ISNULL(e.PayRateMealAllowance, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctSalAdvAICP          tk1Val,
-                                        e.PayRateSalAdv           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctSalAdvAICP             tk1Val,
+                                        e.PayRateSalAdv              expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'SalAdv'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active               = 1
+                                        AND ISNULL(e.PayRateSalAdv, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctLodgingNonTaxAICP          tk1Val,
-                                        e.PayRateLodgingNonTax           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctLodgingNonTaxAICP      tk1Val,
+                                        e.PayRateLodgingNonTax       expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'LOD'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                      = 1
+                                        AND ISNULL(e.PayRateLodgingNonTax, 0) != 0
                                 UNION ALL
                                 SELECT
                                         e.timecardHeaderId,
                                         e.expenseDate,
-                                        e.AcctLodgingTaxAICP          tk1Val,
-                                        e.PayRateLodgingTax           expenseRate,
-                                        expdef.Expense_Definition_Id AS expenseDefinitionId
+                                        e.AcctLodgingTaxAICP         tk1Val,
+                                        e.PayRateLodgingTax          expenseRate,
+                                        expdef.Expense_Definition_Id AS expenseDefinitionId,
+                                        e.projectLocationID,
+                                        e.locationId
                                 FROM
                                         #earnings                     e
                                     JOIN
                                         CapsPay.As_Expense_Definition expdef
                                             ON expdef.Expense_Code = 'LODT'
                                 WHERE
-                                        expdef.Is_Active = 1
+                                        expdef.Is_Active                   = 1
+                                        AND ISNULL(e.PayRateLodgingTax, 0) != 0
                             ) AS a;
 
 
