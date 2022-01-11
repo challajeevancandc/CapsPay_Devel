@@ -1,22 +1,6 @@
 ---
 cups_daemon_name: cups
 
-
-cups_packages:
-- cups
-- cups-client
-- cups-lpd
-- cups-libs
-- cups-filters
-- cups-filters-libs
-- foomatic
-- foomatic-db
-- foomatic-db-ppds
-- hpijs
-- hplip
-- hplip-common
-- hplip-libs
-- enscript
 # Cups Config
 cups_cupsd_conf_template: ../files/cups/cupsd.conf.j2
 cups_cups_browsed_conf_template: ../files/cups/cups-browsed.conf.j2

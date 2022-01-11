@@ -1,8 +1,4 @@
 ---
-- name: Install xinetd for cups-lpd
-  package:
-    name: xinetd
-    state: latest
 
 - name: Create cups-lpd user - {{ cups_lpd_usn }}
   user:

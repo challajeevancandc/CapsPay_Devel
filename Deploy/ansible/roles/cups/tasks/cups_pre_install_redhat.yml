@@ -25,10 +25,5 @@
       gpgcheck: no
   when: cups_openprinting_required is defined and cups_openprinting_required == True
 
-- name: Ensure expect related packages are installed to guide us through CUPS installation.
-  yum:
-    name: "{{item}}"
-    state: present
-  register: cups_expect_install
-  with_items:
-    - "{{cups_expect_packages}}"
+
+

@@ -5,11 +5,5 @@
         path: "{{cups_tmp_location}}"
         state: absent
 
-    - name: Uninstall the expect pacakges if installed before
-      package:
-        name: "{{ item }}"
-        state: absent
-      with_together:
-        - "{{cups_expect_packages}}"
 
   ignore_errors: True
