@@ -508,8 +508,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}			
 			} else if (crewTimecardDto.getTimecardHeaderId() != null){
-				//inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
-				inActiveExpenses = "0";
+				inActiveExpenses = htgCalculationDao.checkExpensesActiveorNot(crewTimecardDto.getTimecardHeaderId());
+				//inActiveExpenses = "0";
 			}
 		}
 		

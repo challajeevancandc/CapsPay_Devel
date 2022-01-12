@@ -20,12 +20,15 @@ import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeMessage;
 
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.capspay.queue.rabbit.ConsumerProcessService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 /**
@@ -68,9 +71,21 @@ public class JMSMessageListener implements MessageListener {
 	        		mailProp.put("mail.smtp.auth", false);
 	        		mailProp.put("mail.smtp.starttls.enable", "true");
 	        		mailProp.put("mail.smtp.host", prop.getProperty("SMTP_SERVER"));
-	        		sendEmail(ex.getMessage(), message.getJMSMessageID());
+	        		sendEmail(ex.getMessage(), message);
+	        		
+	        		String messageData = ((TextMessage) message).getText();
+	        		messageData=messageData.substring(0, messageData.indexOf("\"Message\":"))+"\"Message\":"+null+","+messageData.substring(messageData.indexOf("\"MessageAttributes\":")-1);
+	        		JSONObject json = new JSONObject(messageData);
+	        		JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
+	        		String queueAttribute = queueAttributes.getJSONObject("queue_type").getString("Value");
+	        		if(ApplicationConstants.QUEUE_TYPE_TIMECARD.equals(queueAttribute)) {
+	        			logger.info("Message Id before consuming process" + message.getJMSMessageID());
+	        			consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);	
+						logger.info("Message Id after consuming process" + message.getJMSMessageID());
+	        		}
+					
 	        		message.acknowledge();
-				} catch (JMSException | IOException e) {
+				} catch (Exception e ) {
 					e.printStackTrace();
 				}
 	           // throw new RuntimeException(ex);
@@ -100,7 +115,7 @@ public class JMSMessageListener implements MessageListener {
 
 	}
 	
-	private void sendEmail(String message, String msgId) {
+	private void sendEmail(String errorMsg, Message message) {
 		Session session=Session.getInstance(mailProp,null);
 		MimeMessage jMessage = new MimeMessage(session);
 		try {
@@ -113,10 +128,10 @@ public class JMSMessageListener implements MessageListener {
 			if (!"PROD".equals(serverEnvironment)) {
 				environmentName = " in "+serverEnvironment;
 			}
-			String subject = "Message Retrival from Queue"+ " Errored  in "+environmentName;
+			String subject = "Message Retrieval from Queue Errored "+environmentName;
 			jMessage.setSubject(subject);
-			msg.append("Hi,\n\nAWS SQS message with message Id: " ).append(msgId).append(", errored while retriving from Queue for below error.").append("\n" );
-			msg.append(message).append(" \n");
+			msg.append("Hi,\n\nAWS SQS message with message Id: " ).append(message.getJMSMessageID()).append(", errored while retrieving from Queue for below error.").append("\n" );
+			msg.append(errorMsg).append(" \n");
 			msg.append("\n\nThanks\nCapsPay Team");
 			jMessage.setText(msg.toString());
 			Transport.send(jMessage);
