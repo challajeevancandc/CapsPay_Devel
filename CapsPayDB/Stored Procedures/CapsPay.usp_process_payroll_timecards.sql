@@ -1286,6 +1286,7 @@ AS
             WHERE
                     tc.startOfWeek IS NULL;
 
+			BEGIN TRY
             BEGIN TRANSACTION timecard;
 
             INSERT INTO CapsPay.Tc_Timecard_Header
@@ -1726,6 +1727,12 @@ AS
                                        AND  tch.Batch_Id     = @P_Batch_Id;
             COMMIT TRANSACTION timecard;
 
+			END TRY
+			BEGIN CATCH
+			ROLLBACK TRANSACTION timecard;
+			THROW;
+			END CATCH;
+
             UPDATE
                     tc
             SET
@@ -1752,6 +1759,7 @@ AS
                            AND  tcd.Is_Deleted = 0;
 
 
+			BEGIN TRY
             BEGIN TRANSACTION defaultmessages;
 
             INSERT INTO CapsPay.Tc_Timecard_Msgs
@@ -1806,6 +1814,11 @@ AS
                         WHERE
                                 isErrored = 1;
             COMMIT TRANSACTION defaultmessages;
+			END TRY
+			BEGIN CATCH
+			ROLLBACK TRANSACTION defaultmessages;
+			THROW;
+			END CATCH;
 
             DROP TABLE IF EXISTS #maxdatebytc;
 
@@ -1866,7 +1879,9 @@ AS
                     #timecard_details tc
                         ON tc.timecardHeaderId = mtc.timecardHeaderId;
 
-            BEGIN TRANSACTION expenses;
+            BEGIN TRY
+            
+			BEGIN TRANSACTION expenses;
 
             INSERT INTO CapsPay.Tc_Expense
                 (
@@ -2217,7 +2232,12 @@ AS
 
 
             COMMIT TRANSACTION expenses;
-            SELECT
+            END TRY
+			BEGIN CATCH
+			ROLLBACK TRANSACTION expenses;
+			THROW;
+			END CATCH;
+			SELECT
                 *
             FROM
                 #timecard_details tc
@@ -2226,9 +2246,6 @@ AS
 
         END TRY
         BEGIN CATCH
-            ROLLBACK TRAN timecard;
-            ROLLBACK TRANSACTION defaultmessages;
-            ROLLBACK TRANSACTION expenses;
             THROW;
         END CATCH;
     END;
