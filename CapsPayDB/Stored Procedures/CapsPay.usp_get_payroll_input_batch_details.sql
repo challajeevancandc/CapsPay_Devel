@@ -23,6 +23,7 @@ AS
         DECLARE @Project_Loc_Id INT;
         DECLARE @Loc_Id INT;
         DECLARE @Week_Start_Date DATE;
+		DECLARE @Package_Name VARCHAR(2000);
 
         IF ISNULL(@json, '') = ''
             BEGIN
@@ -53,12 +54,14 @@ AS
                             CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1) + 1,
                             LEN(Project)
                         )
-              )
+              ),
+			@Package_Name = PackageName
         FROM
             OPENJSON(@json, '$.PackageHeader')
                 WITH
                     (
-                        Project VARCHAR(100) '$.Project'
+                        Project VARCHAR(100) '$.Project',
+						PackageName VARCHAR(2000) '$.PackageName'
                     );
 
         DROP TABLE IF EXISTS #tmpZip;
@@ -180,13 +183,14 @@ AS
                 t1.Is_Deleted     = 0
                 AND t1.Project_Id = @Project_Id
                 AND t1.Zip IS NOT NULL
+				AND t1.Country='US'
                 AND @Project_Loc_Id IS NULL
         ORDER BY
                 t2.Loc_Code,
                 t2.Loc_Name;
 
         SELECT  DISTINCT
-                'Batch Created by Automation process' AS batchdescription,
+                'Batch Created by Automation process. Imported file name is '+ @Package_Name AS batchdescription,
                 10                                    AS payrollSourceId,
                 @Week_Start_Date                      AS workStartDate,
                 --, null as dueDate

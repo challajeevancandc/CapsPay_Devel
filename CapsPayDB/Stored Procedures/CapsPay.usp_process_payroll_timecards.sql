@@ -8,7 +8,6 @@ AS
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         BEGIN TRY
-            BEGIN TRAN;
             DECLARE @json VARCHAR(MAX) =
                         (
                             SELECT
@@ -481,155 +480,170 @@ AS
                     PayRateOther
                 )
                         SELECT  DISTINCT
-                                3                                       AS timecardTypeId,
+                                3                                                                                               AS timecardTypeId,
                                 --timecardheaderId=-1,
-                                'CREW'                                  AS timecardType,
-                                DATEADD(DAY, -6, weekEndingDate)        AS startOfWeek,
-                                REPLACE(REPLACE(ssn, '-', ''), ' ', '') AS ssn,
-                                NULL                                    AS eorEmployeeId,
-                                NULL                                    AS employeeId,
-                                NULL                                    AS firstName,
-                                NULL                                    AS lastName,
-                                @P_Batch_Id                             AS batchId,
-                                NULL                                    AS batchStatus,
-                                NULL                                    AS batchType,
-                                @clientId                               AS clientId,
-                                NULL                                    AS clientType,
-                                @projectId                              AS projectId,
-                                NULL                                    AS projectLocationID,
-                                NULL                                    AS locationId,
-                                NULL                                    AS workState,
-                                NULL                                    AS geocode,
-                                NULL                                    AS locationCode,
-                                NULL                                    AS unionlocalId,
-                                unionId                                 AS unionId,
-                                NULL                                    AS contractType,
-                                occCode                                 AS occupationCode,
-                                10347                                   updateUser,
-                                0                                       AS isClientUser,
-                                NULL                                    AS hireLocationId,
-                                dmRate                                  AS negotiationRate,
-                                IIF(dmFrequency IN ('HR','H'),'H',
-								IIF(dmFrequency IN ('DAY','D'),'D',
-								IIF(dmFrequency IN ('WEEK','W'),'W',
-								IIF(dmFrequency='BW','BW',
-								IIF(dmFrequency='SM','SM',
-								IIF(dmFrequency='M','M',
-								IIF(dmFrequency='Q','Q',
-								IIF(dmFrequency='SA','SA',
-								IIF(dmFrequency='A','A',null)))))))))                             AS rateUnit,
-                                dmGuaranteedHours                       AS guaranteeHours,
-                                dmGuaranteedDays                        AS guaranteeDays,
-                                0                                       AS hourlyPayRate,
-                                0                                       AS scaleOtRate,
-                                0                                       AS hourlyOTRate,
-                                0                                       AS IsForcePremOtBasedOn10,
-                                0                                       AS isPayPremiumOt,
-                                0                                       AS isAllowPartialWorkWeek,
-                                0                                       AS isAllowPayBelowScale,
-                                0                                       AS dayOverride,
-                                0                                       AS isOnProducerWeek,
-                                0                                       AS prodFeeCap,
-                                0                                       AS distantProdFeeCap,
-                                0                                       AS isCfwtExempt,
-                                0                                       AS isSickTimeAccrual,
-                                0                                       AS isDeductionCalculated,
-                                0                                       AS isForceNoFringeCalc,
-                                0                                       AS estimatedGross,
-                                0                                       AS isStartOfWeekChanged,
+                                'CREW'                                                                                          AS timecardType,
+                                DATEADD(DAY, -6, weekEndingDate)                                                                AS startOfWeek,
+                                REPLACE(REPLACE(ssn, '-', ''), ' ', '')                                                         AS ssn,
+                                NULL                                                                                            AS eorEmployeeId,
+                                NULL                                                                                            AS employeeId,
+                                NULL                                                                                            AS firstName,
+                                NULL                                                                                            AS lastName,
+                                @P_Batch_Id                                                                                     AS batchId,
+                                NULL                                                                                            AS batchStatus,
+                                NULL                                                                                            AS batchType,
+                                @clientId                                                                                       AS clientId,
+                                NULL                                                                                            AS clientType,
+                                @projectId                                                                                      AS projectId,
+                                NULL                                                                                            AS projectLocationID,
+                                NULL                                                                                            AS locationId,
+                                NULL                                                                                            AS workState,
+                                NULL                                                                                            AS geocode,
+                                NULL                                                                                            AS locationCode,
+                                NULL                                                                                            AS unionlocalId,
+                                unionId                                                                                         AS unionId,
+                                NULL                                                                                            AS contractType,
+                                occCode                                                                                         AS occupationCode,
+                                10347                                                                                           updateUser,
+                                0                                                                                               AS isClientUser,
+                                NULL                                                                                            AS hireLocationId,
+                                dmRate                                                                                          AS negotiationRate,
+                                IIF(
+                                    dmFrequency IN (
+                                                       'HR', 'H'
+                                                   ),
+                                    'H',
+                                    IIF(
+                                        dmFrequency IN (
+                                                           'DAY', 'D'
+                                                       ),
+                                        'D',
+                                        IIF(
+                                            dmFrequency IN (
+                                                               'WEEK', 'W'
+                                                           ),
+                                            'W',
+                                            IIF(dmFrequency = 'BW',
+                                                'BW',
+                                                IIF(dmFrequency = 'SM',
+                                                    'SM',
+                                                    IIF(dmFrequency = 'M',
+                                                        'M',
+                                                        IIF(dmFrequency = 'Q',
+                                                        'Q',
+                                                        IIF(dmFrequency = 'SA', 'SA', IIF(dmFrequency = 'A', 'A', NULL))))))))) AS rateUnit,
+                                dmGuaranteedHours                                                                               AS guaranteeHours,
+                                dmGuaranteedDays                                                                                AS guaranteeDays,
+                                0                                                                                               AS hourlyPayRate,
+                                0                                                                                               AS scaleOtRate,
+                                0                                                                                               AS hourlyOTRate,
+                                0                                                                                               AS IsForcePremOtBasedOn10,
+                                0                                                                                               AS isPayPremiumOt,
+                                0                                                                                               AS isAllowPartialWorkWeek,
+                                0                                                                                               AS isAllowPayBelowScale,
+                                0                                                                                               AS dayOverride,
+                                0                                                                                               AS isOnProducerWeek,
+                                0                                                                                               AS prodFeeCap,
+                                0                                                                                               AS distantProdFeeCap,
+                                0                                                                                               AS isCfwtExempt,
+                                0                                                                                               AS isSickTimeAccrual,
+                                0                                                                                               AS isDeductionCalculated,
+                                0                                                                                               AS isForceNoFringeCalc,
+                                0                                                                                               AS estimatedGross,
+                                0                                                                                               AS isStartOfWeekChanged,
 
                                 --null as timeCardDayId=0
-                                NULL                                    AS contractId,
+                                NULL                                                                                            AS contractId,
                                 REPLACE(
                                            REPLACE(
                                                       REPLACE(REPLACE(timecardDetailsEarnedDate, ' ', ''), '-O', '-'),
                                                       '-U', '-'
                                                   ), 'M20', ''
-                                       )                                AS gridDate,
-                                0                                       AS gridIndex,
-                                NULL                                    AS daylocationCode,
-                                timecardDetailsCallTime                 AS timeIn,
-                                timecardDetailsWrapTime                 AS [timeOut],
-                                NULL                                    AS AICPCode,
-                                NULL                                    AS GlCCode,
-                                0                                       AS isHourcardDay,
-                                0                                       AS isNdb,
-                                0                                       AS isHalfDay,
-                                NULL                                    AS NDBOut,
-                                NULL                                    AS NDBIn,
-                                timecardDetailsMeal1Out                 AS meal1Out,
-                                timecardDetailsMeal1In                  AS meal1In,
-                                timecardDetailsMeal2Out                 AS meal2Out,
-                                timecardDetailsMeal2In                  AS meal2In,
-                                0                                       AS isApplyGracePeriod1,
-                                0                                       AS isApplyGracePeriod2,
-                                0                                       AS isApplyWrapPeriod,
-                                0                                       AS isAutoApplyWrapGrace,
-                                0                                       AS isWalkingMeal1,
-                                0                                       AS isWalkingMeal2,
-                                0                                       AS isWork,
-                                0                                       AS isProduction,
-                                0                                       AS isIdle,
-                                0                                       AS isHoliday,
-                                0                                       AS isTravel,
-                                0                                       AS isWaiveMp1,
-                                0                                       AS isWaiveMp2,
-                                0                                       AS isWet,
-                                0                                       AS isSmoke,
-                                0                                       AS isDust,
-                                0                                       AS isSnow,
-                                0                                       AS isWig,
-                                0                                       AS isMakeup,
-                                0                                       AS isAdditionalSpot,
-                                0                                       AS isPhotoDouble,
-                                0                                       AS isIntegration,
-                                0                                       AS isForeignUse,
-                                0                                       AS bump,
-                                0                                       AS prodFee,
-                                0                                       AS prodFeeCap,
-                                0                                       AS distantProdFee,
-                                0                                       AS distantProdFeeCap,
-                                0                                       AS stuntAdjustment,
-                                0                                       AS isDayEndedInGold,
-                                0                                       AS isCalcProdFee,
-                                0                                       AS isWorkTotalIncludeTravel,
-                                0                                       AS isTruckLoadingBump,
-                                0                                       AS isVenueMealPaid,
-                                0                                       AS otRuleId,
-                                0                                       AS mpRuleId,
-                                0                                       AS cdRuleId,
-                                0                                       AS codRuleId,
-                                0                                       AS rvRuleId,
-                                0                                       AS npRuleId,
-                                0                                       AS isCalcError,
-                                0                                       AS mpAmount,
-                                0                                       AS meal1Units,
-                                0                                       AS meal2Units,
-                                0                                       AS npAmount,
-                                0                                       AS np1xAmount,
-                                0                                       AS longDayAmount,
-                                0                                       AS rvCalculatedGross,
-                                0                                       AS rvCalculatedHours,
-                                0                                       AS isContractUnionHoliday,
-                                0                                       AS minimumCallHours,
-                                NULL                                    AS dayworkState,
-                                0                                       AS isPayProdFee,
-                                0                                       AS lastUsedMultiplier,
-                                0                                       AS lastUsedRate,
-                                0                                       AS elapsedHours,
-                                0                                       AS deficitHours,
-                                0                                       AS actaulHours,
-                                0                                       AS totalGross,
-                                0                                       AS isCodRuleChangeDay,
-                                0                                       AS isCodRuleChangeStartDay,
-                                0                                       AS priorityDay,
-                                0                                       AS isDisallowInOutTimes,
-                                0                                       AS isdeleted,
-                                0                                       AS updateCount,
-                                GETDATE()                               AS updatedOn,
-                                10347                                   AS updatedBy,
+                                       )                                                                                        AS gridDate,
+                                0                                                                                               AS gridIndex,
+                                NULL                                                                                            AS daylocationCode,
+                                timecardDetailsCallTime                                                                         AS timeIn,
+                                timecardDetailsWrapTime                                                                         AS [timeOut],
+                                NULL                                                                                            AS AICPCode,
+                                NULL                                                                                            AS GlCCode,
+                                0                                                                                               AS isHourcardDay,
+                                0                                                                                               AS isNdb,
+                                0                                                                                               AS isHalfDay,
+                                NULL                                                                                            AS NDBOut,
+                                NULL                                                                                            AS NDBIn,
+                                timecardDetailsMeal1Out                                                                         AS meal1Out,
+                                timecardDetailsMeal1In                                                                          AS meal1In,
+                                timecardDetailsMeal2Out                                                                         AS meal2Out,
+                                timecardDetailsMeal2In                                                                          AS meal2In,
+                                0                                                                                               AS isApplyGracePeriod1,
+                                0                                                                                               AS isApplyGracePeriod2,
+                                0                                                                                               AS isApplyWrapPeriod,
+                                0                                                                                               AS isAutoApplyWrapGrace,
+                                0                                                                                               AS isWalkingMeal1,
+                                0                                                                                               AS isWalkingMeal2,
+                                0                                                                                               AS isWork,
+                                0                                                                                               AS isProduction,
+                                0                                                                                               AS isIdle,
+                                0                                                                                               AS isHoliday,
+                                0                                                                                               AS isTravel,
+                                0                                                                                               AS isWaiveMp1,
+                                0                                                                                               AS isWaiveMp2,
+                                0                                                                                               AS isWet,
+                                0                                                                                               AS isSmoke,
+                                0                                                                                               AS isDust,
+                                0                                                                                               AS isSnow,
+                                0                                                                                               AS isWig,
+                                0                                                                                               AS isMakeup,
+                                0                                                                                               AS isAdditionalSpot,
+                                0                                                                                               AS isPhotoDouble,
+                                0                                                                                               AS isIntegration,
+                                0                                                                                               AS isForeignUse,
+                                0                                                                                               AS bump,
+                                0                                                                                               AS prodFee,
+                                0                                                                                               AS prodFeeCap,
+                                0                                                                                               AS distantProdFee,
+                                0                                                                                               AS distantProdFeeCap,
+                                0                                                                                               AS stuntAdjustment,
+                                0                                                                                               AS isDayEndedInGold,
+                                0                                                                                               AS isCalcProdFee,
+                                0                                                                                               AS isWorkTotalIncludeTravel,
+                                0                                                                                               AS isTruckLoadingBump,
+                                0                                                                                               AS isVenueMealPaid,
+                                0                                                                                               AS otRuleId,
+                                0                                                                                               AS mpRuleId,
+                                0                                                                                               AS cdRuleId,
+                                0                                                                                               AS codRuleId,
+                                0                                                                                               AS rvRuleId,
+                                0                                                                                               AS npRuleId,
+                                0                                                                                               AS isCalcError,
+                                0                                                                                               AS mpAmount,
+                                0                                                                                               AS meal1Units,
+                                0                                                                                               AS meal2Units,
+                                0                                                                                               AS npAmount,
+                                0                                                                                               AS np1xAmount,
+                                0                                                                                               AS longDayAmount,
+                                0                                                                                               AS rvCalculatedGross,
+                                0                                                                                               AS rvCalculatedHours,
+                                0                                                                                               AS isContractUnionHoliday,
+                                0                                                                                               AS minimumCallHours,
+                                NULL                                                                                            AS dayworkState,
+                                0                                                                                               AS isPayProdFee,
+                                0                                                                                               AS lastUsedMultiplier,
+                                0                                                                                               AS lastUsedRate,
+                                0                                                                                               AS elapsedHours,
+                                0                                                                                               AS deficitHours,
+                                0                                                                                               AS actaulHours,
+                                0                                                                                               AS totalGross,
+                                0                                                                                               AS isCodRuleChangeDay,
+                                0                                                                                               AS isCodRuleChangeStartDay,
+                                0                                                                                               AS priorityDay,
+                                0                                                                                               AS isDisallowInOutTimes,
+                                0                                                                                               AS isdeleted,
+                                0                                                                                               AS updateCount,
+                                GETDATE()                                                                                       AS updatedOn,
+                                10347                                                                                           AS updatedBy,
                                 timecardTrackingId,
-                                timecardDetailsLocation                 AS zipCode,
+                                timecardDetailsLocation                                                                         AS zipCode,
                                 tcDocumentPageNumbers,
                                 employeeName,
                                 AcctBoxRentalAICP,
@@ -788,47 +802,68 @@ AS
                         ORDER BY
                                 startOfWeek;
 
-								DROP TABLE IF EXISTS #startOfWeeks;
-								
-								CREATE TABLE #startOfWeeks
-								(id INT IDENTITY(0,1),
-								 startOfWeek DATE)
+            DROP TABLE IF EXISTS #startOfWeeks;
 
-								INSERT INTO #startOfWeeks(startOfWeek)
-								SELECT DISTINCT startOfWeek
-								FROM #timecard_details
-								WHERE startOfWeek IS NOT NULL;
+            CREATE TABLE #startOfWeeks
+                (
+                    id          INT IDENTITY(0, 1),
+                    startOfWeek DATE
+                );
 
-								DROP TABLE IF EXISTS #griddates;
+            INSERT INTO #startOfWeeks
+                (
+                    startOfWeek
+                )
+                        SELECT  DISTINCT
+                                startOfWeek
+                        FROM
+                                #timecard_details
+                        WHERE
+                                startOfWeek IS NOT NULL;
 
-								CREATE TABLE #griddates
-								(startOfWeek DATE,
-								 gridDate DATE,
-								 gridIndex TINYINT)
+            DROP TABLE IF EXISTS #griddates;
 
-								DECLARE @startWeekCount INT = (SELECT COUNT(*) FROM #timecard_details);
-								DECLARE @i TINYINT=0;
-								DECLARE @j INT =0;
-								WHILE (@j<@startWeekCount)
-								BEGIN
-								
-								WHILE (@i<7)
-								BEGIN
-								PRINT @i
-								    INSERT INTO #griddates
-								        (
-								            startOfWeek,
-								            gridDate,
-								            gridIndex
-								        )
-									SELECT st.startOfWeek,DATEADD(DAY,@i,st.startOfWeek),@i
-									FROM #startOfWeeks st
-									WHERE st.id=@j
-									SET @i=@i+1;
-								END
-								SET @j=@J+1;
-								END
-								
+            CREATE TABLE #griddates
+                (
+                    startOfWeek DATE,
+                    gridDate    DATE,
+                    gridIndex   TINYINT
+                );
+
+            DECLARE @startWeekCount INT =
+                        (
+                            SELECT
+                                COUNT(*)
+                            FROM
+                                #timecard_details
+                        );
+            DECLARE @i TINYINT = 0;
+            DECLARE @j INT = 0;
+            WHILE (@j < @startWeekCount)
+                BEGIN
+
+                    WHILE (@i < 7)
+                        BEGIN
+                            PRINT @i;
+                            INSERT INTO #griddates
+                                (
+                                    startOfWeek,
+                                    gridDate,
+                                    gridIndex
+                                )
+                                        SELECT
+                                            st.startOfWeek,
+                                            DATEADD(DAY, @i, st.startOfWeek),
+                                            @i
+                                        FROM
+                                            #startOfWeeks st
+                                        WHERE
+                                            st.id = @j;
+                            SET @i = @i + 1;
+                        END;
+                    SET @j = @j + 1;
+                END;
+
             UPDATE
                 tc
             SET
@@ -838,7 +873,7 @@ AS
                 #timecard_details tc
             WHERE
                 tc.gridDate IS NULL;
-						
+
             UPDATE
                     tc
             SET
@@ -846,9 +881,9 @@ AS
             FROM
                     #timecard_details tc
                 JOIN
-                    #griddates         gi
-                        ON gi.startOfWeek = tc.startOfWeek
-						AND gi.gridDate = tc.gridDate
+                    #griddates        gi
+                        ON gi.startOfWeek   = tc.startOfWeek
+                           AND  gi.gridDate = tc.gridDate;
 
             UPDATE
                 tc
@@ -1088,9 +1123,11 @@ AS
                         ON schedocc.Schedule_Id     = def.Schedule_Id
                            AND  schedocc.Is_Deleted = 0
             WHERE
-                    (tc.occupationCode   = schedocc.Occ_Code OR
-					tc.occupationCode   = schedocc.Description)
-                    AND tc.unionLocalId = def.unionLocalId;
+                    (
+                        tc.occupationCode     = schedocc.Occ_Code
+                        OR  tc.occupationCode = schedocc.Description
+                    )
+                    AND tc.unionLocalId       = def.unionLocalId;
 
             UPDATE
                     tc
@@ -1220,11 +1257,8 @@ AS
                 tc
             SET
                 tc.isErrored = 1,
-				tc.rateUnit='H',
-                tc.defaultMsgs = CONCAT(
-                                           defaultMsgs,
-                                           'There is no rate unit, defaulted to hourly; '
-                                       )
+                tc.rateUnit = 'H',
+                tc.defaultMsgs = CONCAT(defaultMsgs, 'There is no rate unit, defaulted to hourly; ')
             FROM
                 #timecard_details tc
             WHERE
@@ -1234,10 +1268,7 @@ AS
                 tc
             SET
                 tc.isErrored = 1,
-                tc.defaultMsgs = CONCAT(
-                                           defaultMsgs,
-                                           'There is no negotiation rate; '
-                                       )
+                tc.defaultMsgs = CONCAT(defaultMsgs, 'There is no negotiation rate; ')
             FROM
                 #timecard_details tc
             WHERE
@@ -1254,6 +1285,8 @@ AS
                         ON tc.batchId = pb.Batch_Id
             WHERE
                     tc.startOfWeek IS NULL;
+
+            BEGIN TRANSACTION timecard;
 
             INSERT INTO CapsPay.Tc_Timecard_Header
                 (
@@ -1691,6 +1724,7 @@ AS
                                     ON tc.timecardTrackingId = tch.Tc_Automation_Tracking_Id
                                        AND  tch.Is_Deleted   = 0
                                        AND  tch.Batch_Id     = @P_Batch_Id;
+            COMMIT TRANSACTION timecard;
 
             UPDATE
                     tc
@@ -1716,6 +1750,9 @@ AS
                         ON tc.timecardHeaderId = tcd.Timecard_Header_Id
                            AND  tc.gridDate    = tcd.G_Date
                            AND  tcd.Is_Deleted = 0;
+
+
+            BEGIN TRANSACTION defaultmessages;
 
             INSERT INTO CapsPay.Tc_Timecard_Msgs
                 (
@@ -1768,6 +1805,7 @@ AS
                                 #timecard_details tc
                         WHERE
                                 isErrored = 1;
+            COMMIT TRANSACTION defaultmessages;
 
             DROP TABLE IF EXISTS #maxdatebytc;
 
@@ -1827,6 +1865,8 @@ AS
                 JOIN
                     #timecard_details tc
                         ON tc.timecardHeaderId = mtc.timecardHeaderId;
+
+            BEGIN TRANSACTION expenses;
 
             INSERT INTO CapsPay.Tc_Expense
                 (
@@ -2175,16 +2215,20 @@ AS
                             ) AS a;
 
 
+
+            COMMIT TRANSACTION expenses;
             SELECT
                 *
             FROM
                 #timecard_details tc
             WHERE
                 isErrored = 0;
-            COMMIT TRAN;
+
         END TRY
         BEGIN CATCH
-            ROLLBACK TRAN;
+            ROLLBACK TRAN timecard;
+            ROLLBACK TRANSACTION defaultmessages;
+            ROLLBACK TRANSACTION expenses;
             THROW;
         END CATCH;
     END;
