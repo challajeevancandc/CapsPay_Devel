@@ -928,6 +928,10 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			input.setContentType("application/json");
 			headers.put("Content-Type", "application/json");
 			headers.put("Abp.TenantId", environment.getProperty("IPCP_TENANT_ID"));
+			logger.info( "headers : " + headers + "");
+			logger.info( "input : " + input + "");
+			logger.info( "IPCP_BASE_URL : " + environment.getProperty("IPCP_BASE_URL") + "");
+			logger.info( "AUTHENTICATE_URL : " + URLConstants.AUTHENTICATE_URL + "");
 			HttpResponse httpResponse = HttpClientUtil.postAPI(environment.getProperty("IPCP_BASE_URL") + URLConstants.AUTHENTICATE_URL, input, headers);
 			HttpEntity responseEntity  = httpResponse.getEntity();
 			ObjectMapper objectMapper = new ObjectMapper(); 
