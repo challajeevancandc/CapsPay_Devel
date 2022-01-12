@@ -13,6 +13,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.common.KeyValuePairDto;
@@ -163,6 +166,7 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	}
 	
 	@Override
+	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId) {
 		logger.info("TimecardDaoImpl -> getAutomateTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
