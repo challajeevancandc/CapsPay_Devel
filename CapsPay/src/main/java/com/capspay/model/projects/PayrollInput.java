@@ -42,6 +42,8 @@ public class PayrollInput implements Serializable {
 	@Column(name = "Package_Tracking_Id")
 	private String packageTrackingId;
 
+	@Column(name = "Is_Errored")
+	private Integer isErrored;
 	
 	
 	public Long getPayrollInputId() {
@@ -107,4 +109,13 @@ public class PayrollInput implements Serializable {
 	public void setPackageTrackingId(String packageTrackingId) {
 		this.packageTrackingId = packageTrackingId;
 	}
+
+	public Integer getIsErrored() {
+		return isErrored;
+	}
+
+	public void setIsErrored(Integer isErrored) {
+		this.isErrored = isErrored;
+	}
+	
 }
