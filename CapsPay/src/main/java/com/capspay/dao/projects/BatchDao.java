@@ -51,5 +51,7 @@ public interface BatchDao {
 
 	BatchDto getAutomateBatchDetails(Long payrollId, Integer userId);
 	
+	BatchDto getProjectLocationForBatch(Integer projectId);
+	
 	//Long getOpenBatchForProjectId(Integer projectId);
 }

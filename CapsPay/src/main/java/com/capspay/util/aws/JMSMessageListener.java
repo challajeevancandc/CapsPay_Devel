@@ -84,9 +84,12 @@ public class JMSMessageListener implements MessageListener {
 	        			logger.info("Message Id before consuming process" + message.getJMSMessageID());
 	        			consumerProcessService.processConsumer(queueAttribute, null, message, "", 0);	
 						logger.info("Message Id after consuming process" + message.getJMSMessageID());
+						//message.acknowledge();
+	        		}else {
+	        			message.acknowledge();
 	        		}
 					
-	        		message.acknowledge();
+	        		
 				} catch (Exception e ) {
 					e.printStackTrace();
 				}
