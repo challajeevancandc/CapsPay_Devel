@@ -874,6 +874,7 @@ AS
                                             st.id = @j;
                             SET @i = @i + 1;
                         END;
+						SET @i=0;
                     SET @j = @j + 1;
                 END;
 
