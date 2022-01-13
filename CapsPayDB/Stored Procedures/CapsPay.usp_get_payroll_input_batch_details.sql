@@ -5,7 +5,8 @@ SET QUOTED_IDENTIFIER ON;
 GO
 
 CREATE PROCEDURE [CapsPay].[usp_get_payroll_input_batch_details]
-    (@Payroll_Input_Id BIGINT)
+    (@Payroll_Input_Id BIGINT,
+	@P_User_Id INT)
 AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
@@ -121,7 +122,7 @@ AS
                                   'Batch Week Start Date is defaulted to current date'
                               ),                -- Compute_Msg - varchar(255)
                         0,                      -- Is_Deleted - smallint
-                        10347                   -- Updated_By - int
+                        @P_User_Id                   -- Updated_By - int
                     WHERE
                         @Week_Start_Date IS NULL;
 
@@ -172,7 +173,7 @@ AS
                                   'Batch Location is defaulted'
                               ),                -- Compute_Msg - varchar(255)
                         0,                      -- Is_Deleted - smallint
-                        10347                   -- Updated_By - int
+                        @P_User_Id                   -- Updated_By - int
                     WHERE
                         @Project_Loc_Id IS NULL;
 
