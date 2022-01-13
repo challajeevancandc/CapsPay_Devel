@@ -113,5 +113,24 @@
 	<select id="getAutomateBatchDetails" parameterType="java.util.Map" resultType="com.capspay.dto.projects.BatchDto">
 		EXEC [CapsPay].[usp_get_payroll_input_batch_details] #{payrollId}, #{userId};
 	</select>
+	
+	<select id="getProjectLocationForBatch" parameterType="java.lang.Integer" resultType="com.capspay.dto.projects.BatchDto">
+		SELECT  TOP 1
+               t1.Project_Location_Id as projectLocationId,
+               t1.Location_Id as locationId
+        FROM
+                CapsPay.Cl_Project_Location t1 WITH (NOLOCK)
+            INNER JOIN
+                CapsPay.Su_Location         t2 WITH (NOLOCK)
+                    ON t1.Location_Id = t2.Location_Id
+        WHERE
+                t1.Is_Deleted     = 0
+                AND t1.Project_Id = #{projectId}
+                AND t1.Zip IS NOT NULL
+				AND t1.Country='US'
+        ORDER BY
+                t2.Loc_Code,
+                t2.Loc_Name;
+	</select>
 </mapper>
 

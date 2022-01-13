@@ -4,7 +4,11 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.text.DateFormat;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,11 +30,13 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
 import com.capspay.dao.gtn.InvoiceMessageDao;
+import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
+import com.capspay.dto.projects.BatchDto;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -114,6 +120,9 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	TimecardService timecardService;
+	
+	@Autowired
+	BatchDao batchDao;
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
@@ -227,7 +236,7 @@ public class ConsumerProcessService {
 				if(StringUtils.isNotEmpty(messageData)) {
 					logger.info("Porcess start for TC creation");
 					String inputData = messageData.substring(18, messageData.indexOf(",\"payrollInputSource")-1);
-					//Long batchId=null;
+					Boolean isErrored=false;
 					JSONObject result = new JSONObject("{"+inputData);
 					Pattern p = Pattern.compile("\"");
 					Matcher m = p.matcher(inputData);
@@ -236,7 +245,7 @@ public class ConsumerProcessService {
 					JSONObject jMessageData = new JSONObject(messageData);
 					//System.out.println(messageData);
 					jMessageData.put("packageTrackingId", result.getJSONObject("PackageHeader").get("PackageTrackingId")+"");
-					//PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
+				
 					PayrollInput payrollInput = mapper.readValue(jMessageData.toString(), PayrollInput.class);
 					payrollInput.setIsErrored(0);
 					payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
@@ -253,6 +262,7 @@ public class ConsumerProcessService {
 					logger.info("Process end for TC creation");
 					
 				}else {
+					Boolean isErrored=true;
 					String queueInputMsg = ((TextMessage) message).getText();
 					String erroredInput = null;
 					PayrollInput payrollInput = new PayrollInput();
@@ -267,17 +277,38 @@ public class ConsumerProcessService {
 					String inputMsg = json.getString("Message");
 	        		JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
 	        		String packageTrackingId = queueAttributes.getJSONObject("package_tracking_id").getString("Value");
-	        		
+	        		String project = queueAttributes.getJSONObject("project").getString("Value");
+	        		Date date = Calendar.getInstance().getTime();  
+	        		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");  
+	        		String strDate = dateFormat.format(date).toString();
+	        				
 	        		payrollInput.setPayrollInput(erroredInput);
 	        		payrollInput.setPackageTrackingId(packageTrackingId);
-	        		//payrollInput.setPayrollInputSource("STUDIOPLUS");
+	        		payrollInput.setPayrollInputSource("STUDIOPLUS");
 	        		payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
 	        		payrollInput.setIsErrored(1);
 	        		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
-	        		/*if(payrollInput.getPayrollInputId()!= null) {
+	        		if(payrollInput.getPayrollInputId()!= null) {
 						logger.info("Creating batch for Json on - "+payrollInput.getPayrollInputId());
-						batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
-	        		}*/
+						//batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
+						BatchDto batchDto = batchDao.getProjectLocationForBatch(Integer.parseInt(project.split("\\|")[2]));
+						batchDto.setProjectId(Integer.parseInt(project.split("\\|")[2]));
+						batchDto.setWorkStartDate(strDate.substring(0,11));
+						batchDto.setArrivalDate(strDate.substring(0, 11));
+						batchDto.setArrivalTime(strDate.substring(11));
+						batchDto.setOfficeId(1);
+						batchDto.setBatchType("CREW");
+						batchDto.setIsAllowWalkingMeals(0);
+						batchDto.setIsInternalUse(1);
+						batchDto.setPayrollSourceId(10);
+						batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
+						batchDto.setLiveChecksOnly(0);
+						batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
+						batchDto.setErrorMessage("");
+						batchDto.setBatchDescription("Batch Created by Automation process with default values.");
+						
+						batchDto=batchService.saveOrUpdateBatch(batchDto);
+	        		}
 	        		url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
 	        		subject = "Payroll file failed to create timecards in Capspay application";
 	        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n" );

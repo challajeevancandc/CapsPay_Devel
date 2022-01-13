@@ -277,5 +277,17 @@ public class BatchDaoImpl implements BatchDao {
 		Long batchId = sessionTemplate.selectOne("batchSqlMap.getOpenBatchForProjectId", projectId);
 		return batchId;
 	}*/
+	
+	public BatchDto getProjectLocationForBatch(Integer projectId) {
+		logger.info("BatchDaoImpl -> getProjectLocationForBatch");
+		BatchDto batchDto;
+		try {
+			batchDto = sessionTemplate.selectOne("batchSqlMap.getProjectLocationForBatch", projectId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return batchDto;
+	}
 
 }
