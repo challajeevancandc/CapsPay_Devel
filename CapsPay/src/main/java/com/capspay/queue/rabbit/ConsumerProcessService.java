@@ -284,8 +284,8 @@ public class ConsumerProcessService {
 						batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
 	        		}*/
 	        		url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
-	        		subject = "Payroll file failed to create in Capspay application";
-	        		msg.append("Hi,\n\nPayroll file failed to not create timecards in capspay application for the file mentioned with the below link. " ).append("\n" );
+	        		subject = "Payroll file failed to create timecards in Capspay application";
+	        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n" );
 	        		msg.append(url);
 	        		msg.append("\n\nThanks\nCapsPay Team");
 	        		sendEmail(subject, msg.toString());
@@ -437,7 +437,7 @@ public class ConsumerProcessService {
 	}
 	
 	public void sendEmail(String subject, String message) {
-		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+		String toAddresses = environment.getProperty("AUTOMATION_INGESTION_EMAIL");
 		String ccAddresses = EMPTY_STRING;
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String serverEnvironment = resource.getString("serverEnvironment");
