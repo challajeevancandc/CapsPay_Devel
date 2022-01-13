@@ -846,7 +846,7 @@ AS
             DECLARE @startWeekCount INT =
                         (
                             SELECT
-                                COUNT(*)
+                                COUNT(DISTINCT startOfWeek)
                             FROM
                                 #timecard_details
                         );
