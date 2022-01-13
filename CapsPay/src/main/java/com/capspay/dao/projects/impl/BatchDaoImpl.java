@@ -256,6 +256,19 @@ public class BatchDaoImpl implements BatchDao {
 		return userDtoList;
 	}
 
+	@Override
+	public BatchDto getAutomateBatchDetails(Long payrollId) {
+		logger.info("BatchDaoImpl -> getAutomateBatchDetails");
+		BatchDto batchDto;
+		try {
+			batchDto = sessionTemplate.selectOne("batchSqlMap.getAutomateBatchDetails", payrollId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return batchDto;
+	}
+
 	/*@Override
 	public Long getOpenBatchForProjectId(Integer projectId) {
 		Long batchId = sessionTemplate.selectOne("batchSqlMap.getOpenBatchForProjectId", projectId);
