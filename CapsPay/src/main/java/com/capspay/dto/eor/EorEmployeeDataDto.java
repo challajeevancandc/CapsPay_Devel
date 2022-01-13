@@ -167,7 +167,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer inactiveCorpEmployeeId;
 	private Integer w2EmployeeId;
 	private Integer inactiveEmployeeLOCorpId;
-	private Integer paystubNotificationOptIn;
+	private Integer paystubNotificationOptIn = 0;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
