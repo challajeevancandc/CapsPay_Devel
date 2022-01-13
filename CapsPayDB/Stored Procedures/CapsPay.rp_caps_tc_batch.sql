@@ -497,6 +497,9 @@ AS
                                         CapsPay.Tc_Timecard_Header tch
                                             ON st.Parent_Key = tch.Timecard_Header_Id
                                                AND tch.Is_Deleted = 0
+											   
+
+				                       
                                 WHERE
                                         st.Is_Deleted = 0
                                         AND (st.Parent_Table = 'TCH')
@@ -510,6 +513,8 @@ AS
                                             (
                                                 tch.Batch_Id = @P_Batch_Id
                                             )
+											AND CASE WHEN st.Comment LIKE 'Timecard page number%'
+				                     AND st.Comment LIKE '%in payroll file' THEN 1 ELSE 0 END=0
                                 GROUP BY
                                         st.Parent_Key
                             )               AS max_text_id
