@@ -833,6 +833,28 @@ AS
 								(startOfWeek DATE,
 								 gridDate DATE,
 								 gridIndex TINYINT)
+                    WHILE (@i < 7)
+                        BEGIN
+                            PRINT @i;
+                            INSERT INTO #griddates
+                                (
+                                    startOfWeek,
+                                    gridDate,
+                                    gridIndex
+                                )
+                                        SELECT
+                                            st.startOfWeek,
+                                            DATEADD(DAY, @i, st.startOfWeek),
+                                            @i
+                                        FROM
+                                            #startOfWeeks st
+                                        WHERE
+                                            st.id = @j;
+                            SET @i = @i + 1;
+                        END;
+						SET @i=0;
+                    SET @j = @j + 1;
+                END;
 
 								DECLARE @startWeekCount INT = (SELECT COUNT(*) FROM #timecard_details);
 								DECLARE @i TINYINT=0;
