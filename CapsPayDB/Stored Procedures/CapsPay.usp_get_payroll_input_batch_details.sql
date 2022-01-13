@@ -23,6 +23,9 @@ AS
         DECLARE @Project_Loc_Id INT;
         DECLARE @Loc_Id INT;
         DECLARE @Week_Start_Date DATE;
+        DECLARE @Package_Name VARCHAR(2000);
+        DECLARE @TCCount VARCHAR(100);
+        DECLARE @DCCount VARCHAR(100);
 
         IF ISNULL(@json, '') = ''
             BEGIN
@@ -48,17 +51,23 @@ AS
 
         SELECT
             @Project_Id
-            = (SUBSTRING(
-                            SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)),
-                            CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1) + 1,
-                            LEN(Project)
-                        )
-              )
+                          = (SUBSTRING(
+                                          SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)),
+                                          CHARINDEX('|', SUBSTRING(Project, CHARINDEX('|', Project, 1) + 1, LEN(Project)), 1) + 1,
+                                          LEN(Project)
+                                      )
+                            ),
+            @Package_Name = PackageName,
+            @TCCount      = NumberOfTimecards,
+            @DCCount      = NumberOfDocuments
         FROM
             OPENJSON(@json, '$.PackageHeader')
                 WITH
                     (
-                        Project VARCHAR(100) '$.Project'
+                        Project VARCHAR(100) '$.Project',
+                        PackageName VARCHAR(2000) '$.PackageName',
+                        NumberOfDocuments VARCHAR(100) '$.NumberOfDocuments',
+                        NumberOfTimecards VARCHAR(100) '$.NumberOfTimecards'
                     );
 
         DROP TABLE IF EXISTS #tmpZip;
@@ -180,26 +189,28 @@ AS
                 t1.Is_Deleted     = 0
                 AND t1.Project_Id = @Project_Id
                 AND t1.Zip IS NOT NULL
+                AND t1.Country    = 'US'
                 AND @Project_Loc_Id IS NULL
         ORDER BY
                 t2.Loc_Code,
                 t2.Loc_Name;
 
         SELECT  DISTINCT
-                'Batch Created by Automation process' AS batchdescription,
-                10                                    AS payrollSourceId,
-                @Week_Start_Date                      AS workStartDate,
+                'Batch Created by Automation process. ' + CHAR(10) + 'Imported file name is ' + @Package_Name + CHAR(10)
+                + 'Number of Timecards in the file ' + @TCCount + CHAR(10) + 'Number of Documents in the file ' + @DCCount AS batchdescription,
+                10                                                                                                         AS payrollSourceId,
+                @Week_Start_Date                                                                                           AS workStartDate,
                 --, null as dueDate
-                CONVERT(DATE, GETDATE())              AS arrivalDate,
-                FORMAT(GETDATE(), 'hh:mm')            AS arrivalTime,
-                @Project_Loc_Id                       AS projectLocationId,
-                1                                     AS processingOffice,
-                1                                     AS officeId,
-                'CREW'                                batchType,
-                0                                     AS isAllowWalkingMeals,
-                1                                     AS isInternalUse,
-                @Project_Id                           AS projectId,
-                @Payroll_Input_Id                     AS payrollInputId,
-                ''                                    AS errorMessage,
-                @Loc_Id                               AS locationId;
+                CONVERT(DATE, GETDATE())                                                                                   AS arrivalDate,
+                FORMAT(GETDATE(), 'hh:mm')                                                                                 AS arrivalTime,
+                @Project_Loc_Id                                                                                            AS projectLocationId,
+                1                                                                                                          AS processingOffice,
+                1                                                                                                          AS officeId,
+                'CREW'                                                                                                     batchType,
+                0                                                                                                          AS isAllowWalkingMeals,
+                1                                                                                                          AS isInternalUse,
+                @Project_Id                                                                                                AS projectId,
+                @Payroll_Input_Id                                                                                          AS payrollInputId,
+                ''                                                                                                         AS errorMessage,
+                @Loc_Id                                                                                                    AS locationId;
     END;

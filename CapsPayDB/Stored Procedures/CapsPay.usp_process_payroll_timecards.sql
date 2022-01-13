@@ -1776,68 +1776,6 @@ AS
                            AND  tc.gridDate    = tcd.G_Date
                            AND  tcd.Is_Deleted = 0;
 
-
-            BEGIN TRY
-                BEGIN TRANSACTION defaultmessages;
-
-                INSERT INTO CapsPay.Tc_Timecard_Msgs
-                    (
-                        Batch_Id,
-                        Timecard_Header_Id,
-                        SSN,
-                        Created_On,
-                        Process_Type,
-                        Severity,
-                        Compute_Msg,
-                        Is_Deleted,
-                        Updated_By
-                    )
-                            SELECT  DISTINCT
-                                    tc.batchId,
-                                    tc.timecardHeaderId                                                Timecard_Header_Id,
-                                    tc.ssn                                                             SSN,
-                                    GETDATE()                                                          AS Created_On,
-                                    'AutoImportDefaults'                                               AS Process_Type,
-                                    'E'                                                                AS Severity,
-                                    CONCAT(tc.defaultMsgs, ' please fix and re-compute the timecard.') AS Compute_Msg,
-                                    0                                                                  AS Is_Deleted,
-                                    10347                                                              AS Updated_By
-                            FROM
-                                    #timecard_details tc
-                            WHERE
-                                    isErrored = 1;
-
-                INSERT INTO CapsPay.Su_Text
-                    (
-                        Parent_Table,
-                        Parent_Key,
-                        Updated_On,
-                        Comment,
-                        Is_Show_On_Invoice,
-                        Is_Deleted,
-                        Update_Count,
-                        Updated_By
-                    )
-                            SELECT  DISTINCT
-                                    'TCH',
-                                    tc.timecardHeaderId,
-                                    GETDATE(),
-                                    'Timecard page number ' + tc.tcDocumentPageNumbers + ' in payroll file',
-                                    0,
-                                    0,
-                                    0,
-                                    10347
-                            FROM
-                                    #timecard_details tc
-                            WHERE
-                                    isErrored = 1;
-                COMMIT TRANSACTION defaultmessages;
-            END TRY
-            BEGIN CATCH
-                ROLLBACK TRANSACTION defaultmessages;
-                THROW;
-            END CATCH;
-
             DROP TABLE IF EXISTS #maxdatebytc;
 
             SELECT
@@ -2255,6 +2193,122 @@ AS
                 ROLLBACK TRANSACTION expenses;
                 THROW;
             END CATCH;
+
+            BEGIN TRY
+                BEGIN TRANSACTION defaultmessages;
+
+                UPDATE
+                        tc
+                SET
+                        tc.defaultMsgs = 'Review expenses and recalculate the timecard;'
+                FROM
+                        #earnings         e
+                    JOIN
+                        #timecard_details tc
+                            ON tc.timecardHeaderId = e.timecardHeaderId
+                WHERE
+                        (
+                            e.PayRatePerdiemNonTax != 0
+                            OR  e.PayRatePerdiemTax != 0
+                            OR  e.PayRateMileageNonTax != 0
+                            OR  e.PayRateKitRental != 0
+                            OR  e.PayRateMileageTax != 0
+                            OR  e.PayRateHazard != 0
+                            OR  e.PayRateCarAllowance != 0
+                            OR  e.PayRateMultiCam != 0
+                            OR  e.PayRateMealAllowance != 0
+                            OR  e.PayRateLodgingNonTax != 0
+                            OR  e.PayRateLodgingTax != 0
+                        --OR e.PayRateOther != 0
+                        --OR e.PayRateBoxRental!=0
+                        --OR e.PayRateMileageAdv != 0
+                        --or e.PayRatePerdiemAdv != 0
+                        --or e.PayRateSalAdv != 0								
+                        );
+
+                UPDATE
+                        tc
+                SET
+                        tc.defaultMsgs = IIF(e.PayRateOther != 0, 'Timecard automation not added Other expenses;', '')
+                                         + IIF(e.PayRatePerdiemAdv != 0,
+                                           'Timecard automation not added perdiem advance expenses;',
+                                           '')
+                                         + IIF(e.PayRateSalAdv != 0, 'Timecard automation not added salary advance;', '')
+                                         + IIF(e.PayRateMileageAdv != 0,
+                                           'Timecard automation not added mileage advance;',
+                                           '')
+                FROM
+                        #earnings         e
+                    JOIN
+                        #timecard_details tc
+                            ON tc.timecardHeaderId = e.timecardHeaderId
+                WHERE
+                        (
+                            e.PayRateOther != 0
+                            OR  e.PayRatePerdiemAdv != 0
+                            OR  e.PayRateSalAdv != 0
+                            OR  e.PayRateMileageAdv != 0
+                        );
+
+                INSERT INTO CapsPay.Tc_Timecard_Msgs
+                    (
+                        Batch_Id,
+                        Timecard_Header_Id,
+                        SSN,
+                        Created_On,
+                        Process_Type,
+                        Severity,
+                        Compute_Msg,
+                        Is_Deleted,
+                        Updated_By
+                    )
+                            SELECT  DISTINCT
+                                    tc.batchId,
+                                    tc.timecardHeaderId                                                Timecard_Header_Id,
+                                    tc.ssn                                                             SSN,
+                                    GETDATE()                                                          AS Created_On,
+                                    'AutoImportDefaults'                                               AS Process_Type,
+                                    'E'                                                                AS Severity,
+                                    CONCAT(tc.defaultMsgs, ' please fix and re-compute the timecard.') AS Compute_Msg,
+                                    0                                                                  AS Is_Deleted,
+                                    10347                                                              AS Updated_By
+                            FROM
+                                    #timecard_details tc
+                            WHERE
+                                    isErrored = 1;
+
+                INSERT INTO CapsPay.Su_Text
+                    (
+                        Parent_Table,
+                        Parent_Key,
+                        Updated_On,
+                        Comment,
+                        Is_Show_On_Invoice,
+                        Is_Deleted,
+                        Update_Count,
+                        Updated_By
+                    )
+                            SELECT  DISTINCT
+                                    'TCH',
+                                    tc.timecardHeaderId,
+                                    GETDATE(),
+                                    'Timecard page number ' + tc.tcDocumentPageNumbers + ' in payroll file',
+                                    0,
+                                    0,
+                                    0,
+                                    10347
+                            FROM
+                                    #timecard_details tc
+                            WHERE
+                                    isErrored = 1;
+
+                COMMIT TRANSACTION defaultmessages;
+            END TRY
+            BEGIN CATCH
+                ROLLBACK TRANSACTION defaultmessages;
+                THROW;
+            END CATCH;
+
             SELECT
                 *
             FROM
@@ -2267,3 +2321,4 @@ AS
             THROW;
         END CATCH;
     END;
+
