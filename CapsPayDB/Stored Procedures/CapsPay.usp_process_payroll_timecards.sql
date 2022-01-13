@@ -827,7 +827,30 @@ AS
 								FROM #timecard_details
 								WHERE startOfWeek IS NOT NULL;
 
+<<<<<<< HEAD
 								DROP TABLE IF EXISTS #griddates;
+=======
+            DROP TABLE IF EXISTS #griddates;
+
+            CREATE TABLE #griddates
+                (
+                    startOfWeek DATE,
+                    gridDate    DATE,
+                    gridIndex   TINYINT
+                );
+
+            DECLARE @startWeekCount INT =
+                        (
+                            SELECT
+                                COUNT(DISTINCT startOfWeek)
+                            FROM
+                                #timecard_details
+                        );
+            DECLARE @i TINYINT = 0;
+            DECLARE @j INT = 0;
+            WHILE (@j < @startWeekCount)
+                BEGIN
+>>>>>>> ab1cd1bb36 (#11986 sp changes)
 
 								CREATE TABLE #griddates
 								(startOfWeek DATE,
