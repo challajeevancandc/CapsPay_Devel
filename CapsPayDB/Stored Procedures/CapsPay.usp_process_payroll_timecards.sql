@@ -1,7 +1,8 @@
 CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     (
         @P_Payroll_Input_Id BIGINT,
-        @P_Batch_Id         BIGINT
+        @P_Batch_Id         BIGINT,
+		@P_User_Id INT
     )
 AS
     BEGIN
@@ -504,7 +505,7 @@ AS
                                 unionId                                                                                         AS unionId,
                                 NULL                                                                                            AS contractType,
                                 occCode                                                                                         AS occupationCode,
-                                10347                                                                                           updateUser,
+                                @P_User_Id                                                                                           updateUser,
                                 0                                                                                               AS isClientUser,
                                 NULL                                                                                            AS hireLocationId,
                                 dmRate                                                                                          AS negotiationRate,
@@ -653,7 +654,7 @@ AS
                                 0                                                                                               AS isdeleted,
                                 0                                                                                               AS updateCount,
                                 GETDATE()                                                                                       AS updatedOn,
-                                10347                                                                                           AS updatedBy,
+                                @P_User_Id                                                                                           AS updatedBy,
                                 timecardTrackingId,
                                 timecardDetailsLocation                                                                         AS zipCode,
                                 tcDocumentPageNumbers,
@@ -1929,7 +1930,7 @@ AS
                                 0                     AS Is_Deleted,
                                 1                     AS Update_Count,
                                 GETDATE()             AS Updated_On,
-                                10347                 AS Updated_By,
+                                @P_User_Id                 AS Updated_By,
                                 NULL                  AS Temp_Id,
                                 NULL                  AS Expense_Location,
                                 a.projectLocationID   AS Project_Location_Id,
@@ -2286,7 +2287,7 @@ AS
                                     'E'                                                                AS Severity,
                                     CONCAT(tc.defaultMsgs, ' please fix and re-compute the timecard.') AS Compute_Msg,
                                     0                                                                  AS Is_Deleted,
-                                    10347                                                              AS Updated_By
+                                    @P_User_Id                                                              AS Updated_By
                             FROM
                                     #timecard_details tc
                             WHERE
@@ -2311,7 +2312,7 @@ AS
                                     0,
                                     0,
                                     0,
-                                    10347
+                                    @P_User_Id
                             FROM
                                     #timecard_details tc
                             WHERE
