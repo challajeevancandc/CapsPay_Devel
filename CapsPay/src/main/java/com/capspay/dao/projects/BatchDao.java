@@ -48,6 +48,8 @@ public interface BatchDao {
 	List<BatchHeaderComboDto> getWorkListBatchComboList(final Integer projectId);
 	
 	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy);
+
+	BatchDto getAutomateBatchDetails(Long payrollId, Integer userId);
 	
 	BatchDto getAutomateBatchDetails(Long payrollId);
 

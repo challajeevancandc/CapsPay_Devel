@@ -46,5 +46,5 @@ public interface CrewTimecardService {
 	
 	public void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId) throws Exception;
 	
-	void automateSaveOrUpdateTimecard(Long pyrollInputId, Long batchId) throws Exception;
+	void automateSaveOrUpdateTimecard(Long pyrollInputId, Long batchId, Integer userId) throws Exception;
 }

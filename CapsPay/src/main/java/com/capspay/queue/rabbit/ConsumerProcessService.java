@@ -239,14 +239,15 @@ public class ConsumerProcessService {
 					//PayrollInput payrollInput = mapper.readValue(messageData, PayrollInput.class);
 					PayrollInput payrollInput = mapper.readValue(jMessageData.toString(), PayrollInput.class);
 					payrollInput.setIsErrored(0);
+					payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
 					logger.info("Insterting Json into Payroll_input table");
 					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
 					if(payrollInput.getPayrollInputId()!= null) {
 						logger.info("Creating batch for Json on -"+payrollInput.getPayrollInputId());
-						batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
+						batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId(), payrollInput.getCreatedUser());
 						if(batchId!=null) {
 							logger.info("Creating timecard for batch - "+batchId);
-							crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), batchId);
+							crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), batchId, payrollInput.getCreatedUser());
 						}
 					}
 					logger.info("Process end for TC creation");
@@ -270,7 +271,7 @@ public class ConsumerProcessService {
 	        		payrollInput.setPayrollInput(erroredInput);
 	        		payrollInput.setPackageTrackingId(packageTrackingId);
 	        		//payrollInput.setPayrollInputSource("STUDIOPLUS");
-	        		payrollInput.setCreatedUser(10347);
+	        		payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
 	        		payrollInput.setIsErrored(1);
 	        		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
 	        		/*if(payrollInput.getPayrollInputId()!= null) {
