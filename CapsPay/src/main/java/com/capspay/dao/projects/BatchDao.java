@@ -49,7 +49,7 @@ public interface BatchDao {
 	
 	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy);
 
-	BatchDto getAutomateBatchDetails(Long payrollId);
+	BatchDto getAutomateBatchDetails(Long payrollId, Integer userId);
 	
 	//Long getOpenBatchForProjectId(Integer projectId);
 }

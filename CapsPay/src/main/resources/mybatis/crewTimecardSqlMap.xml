@@ -398,6 +398,6 @@
     
     <select id="getAutomateTimecards" parameterType="java.util.Map" resultType="com.capspay.dto.timecard.AutomateIngestionTimecardDto">
 		 <!-- EXEC CapsPay.usp_get_payroll_input_timecard_details #{PayrollInputId}, #{batchId} -->
-		 EXEC Capspay.usp_process_payroll_timecards #{PayrollInputId}, #{batchId} 
+		 EXEC Capspay.usp_process_payroll_timecards #{PayrollInputId}, #{batchId}, #{userId};
 	</select>
 </mapper>

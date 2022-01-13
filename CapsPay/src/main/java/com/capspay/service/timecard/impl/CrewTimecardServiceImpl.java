@@ -2111,14 +2111,14 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
-	public void automateSaveOrUpdateTimecard(Long payrollInputId, Long batchId) throws Exception{
+	public void automateSaveOrUpdateTimecard(Long payrollInputId, Long batchId, Integer userId) throws Exception{
 		/*
 		 * List<List<?>> testTimecards = crewTimecardDao.getAutomateTimecards();
 		 * List<ClientDto> clientLst = (List<ClientDto>) testTimecards.get(0);
 		 * List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
 		 */
 		logger.info("TimecardServiceImpl -> AutomateSaveOrUpdateTimecard");
-		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId);
+		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId, userId);
 		List<CrewTimecardHeaderDto> timecardsToCompute = new ArrayList<CrewTimecardHeaderDto>();
 		Set<String> trackingIds = new HashSet<String>();
 		List<AutomateIngestionTimecardDto> timecardList = null;

@@ -369,9 +369,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 	}
 	
 	@Override
-	public Long automateSaveOrUpdateBatch(Long payrollId) throws Exception {
+	public Long automateSaveOrUpdateBatch(Long payrollId, Integer userId) throws Exception {
 		logger.info("BatchServiceImpl -> automateSaveOrUpdateBatch");
-		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId);
+		BatchDto batchDto = batchDao.getAutomateBatchDetails(payrollId, userId);
 		if(StringUtils.isEmpty(batchDto.getErrorMessage())) {
 			batchDto.setLiveChecksOnly(0);
 			batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);

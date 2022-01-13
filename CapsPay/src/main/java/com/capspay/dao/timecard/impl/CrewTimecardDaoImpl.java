@@ -167,11 +167,12 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId) {
+	public List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId, Integer userId) {
 		logger.info("TimecardDaoImpl -> getAutomateTimecards");
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("PayrollInputId", PayrollInputId);
 		params.put("batchId", batchId);
+		params.put("userId", userId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getAutomateTimecards", params); 
 	}
 	
