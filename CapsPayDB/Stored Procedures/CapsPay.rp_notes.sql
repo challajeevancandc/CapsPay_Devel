@@ -32,6 +32,7 @@ AS
 			             hed.Is_Deleted = 0 AND 
 						 NULLIF(txt.Comment, '') IS NOT NULL AND 
 						 txt.Parent_Table = 'TCH'
+				AND CASE WHEN txt.Comment LIKE 'Timecard page number%' AND txt.Comment LIKE '%in payroll file' THEN 1 ELSE 0 END=0
 			  ORDER BY clemp.Last_Name  ASC, clemp.First_Name, clemp.Ssn, hed.Start_Of_Week,txt.Updated_On DESC
 
   END; 

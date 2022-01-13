@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
+ALTER PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
                                                     @P_Timecard_Header_Id BIGINT = NULL,
                                                     @P_Only_Flagged       BIT = 0,
                                                     @P_Only_Having_Notes  BIT = 0)
@@ -49,7 +49,9 @@ AS
                               st.comment AS comment
                        FROM   Capspay.Su_Text st
                        JOIN   max_text_id  ON max_text_id.text_id = st.text_id
-                                                                 AND max_text_id.parent_key = st.parent_key),
+                                                                 AND max_text_id.parent_key = st.parent_key
+									and CASE WHEN ST.Comment LIKE 'Timecard page number%'
+									AND ST.Comment LIKE '%in payroll file' THEN 1 ELSE 0 END=0 ),
 exp_agg As(SELECT     iif(NOT(expense_code = 'KIT'
                                                            OR expense_code = 'KITN'), 1, row_number()
                                                                                            OVER (
