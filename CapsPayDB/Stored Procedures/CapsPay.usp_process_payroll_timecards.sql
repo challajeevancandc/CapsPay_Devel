@@ -9,7 +9,6 @@ AS
         SET NOCOUNT ON;
         SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
         BEGIN TRY
-            BEGIN TRAN;
             DECLARE @json VARCHAR(MAX) =
                         (
                             SELECT
@@ -482,7 +481,7 @@ AS
                     PayRateOther
                 )
                         SELECT  DISTINCT
-                                3                                       AS timecardTypeId,
+                                3                                                                                               AS timecardTypeId,
                                 --timecardheaderId=-1,
                                 'CREW'                                                                                          AS timecardType,
                                 IIF(TRY_CONVERT(DATE, weekEndingDate) IS NOT NULL, DATEADD(DAY, -6, weekEndingDate), NULL)      AS startOfWeek,
@@ -657,7 +656,7 @@ AS
                                 GETDATE()                                                                                       AS updatedOn,
                                 @P_User_Id                                                                                           AS updatedBy,
                                 timecardTrackingId,
-                                timecardDetailsLocation                 AS zipCode,
+                                timecardDetailsLocation                                                                         AS zipCode,
                                 tcDocumentPageNumbers,
                                 employeeName,
                                 AcctBoxRentalAICP,
@@ -816,20 +815,25 @@ AS
                         ORDER BY
                                 startOfWeek;
 
-								DROP TABLE IF EXISTS #startOfWeeks;
-								
-								CREATE TABLE #startOfWeeks
-								(id INT IDENTITY(0,1),
-								 startOfWeek DATE)
+            DROP TABLE IF EXISTS #startOfWeeks;
 
-								INSERT INTO #startOfWeeks(startOfWeek)
-								SELECT DISTINCT startOfWeek
-								FROM #timecard_details
-								WHERE startOfWeek IS NOT NULL;
+            CREATE TABLE #startOfWeeks
+                (
+                    id          INT IDENTITY(0, 1),
+                    startOfWeek DATE
+                );
 
-<<<<<<< HEAD
-								DROP TABLE IF EXISTS #griddates;
-=======
+            INSERT INTO #startOfWeeks
+                (
+                    startOfWeek
+                )
+                        SELECT  DISTINCT
+                                startOfWeek
+                        FROM
+                                #timecard_details
+                        WHERE
+                                startOfWeek IS NOT NULL;
+
             DROP TABLE IF EXISTS #griddates;
 
             CREATE TABLE #griddates
@@ -850,12 +854,7 @@ AS
             DECLARE @j INT = 0;
             WHILE (@j < @startWeekCount)
                 BEGIN
->>>>>>> ab1cd1bb36 (#11986 sp changes)
 
-								CREATE TABLE #griddates
-								(startOfWeek DATE,
-								 gridDate DATE,
-								 gridIndex TINYINT)
                     WHILE (@i < 7)
                         BEGIN
                             PRINT @i;
@@ -879,29 +878,6 @@ AS
                     SET @j = @j + 1;
                 END;
 
-								DECLARE @startWeekCount INT = (SELECT COUNT(*) FROM #timecard_details);
-								DECLARE @i TINYINT=0;
-								DECLARE @j INT =0;
-								WHILE (@j<@startWeekCount)
-								BEGIN
-								
-								WHILE (@i<7)
-								BEGIN
-								PRINT @i
-								    INSERT INTO #griddates
-								        (
-								            startOfWeek,
-								            gridDate,
-								            gridIndex
-								        )
-									SELECT st.startOfWeek,DATEADD(DAY,@i,st.startOfWeek),@i
-									FROM #startOfWeeks st
-									WHERE st.id=@j
-									SET @i=@i+1;
-								END
-								SET @j=@J+1;
-								END
-								
             UPDATE
                 tc
             SET
@@ -911,7 +887,7 @@ AS
                 #timecard_details tc
             WHERE
                 tc.gridDate IS NULL;
-						
+
             UPDATE
                 tc
             SET
@@ -939,9 +915,9 @@ AS
             FROM
                     #timecard_details tc
                 JOIN
-                    #griddates         gi
-                        ON gi.startOfWeek = tc.startOfWeek
-						AND gi.gridDate = tc.gridDate
+                    #griddates        gi
+                        ON gi.startOfWeek   = tc.startOfWeek
+                           AND  gi.gridDate = tc.gridDate;
 
             UPDATE
                 tc
@@ -989,7 +965,6 @@ AS
                         ON conttype.Contract_Type_Id = proj.Contract_Type_Id
             WHERE
                     tc.contractType IS NULL;
-
 
             UPDATE
                     tc
@@ -1182,9 +1157,11 @@ AS
                         ON schedocc.Schedule_Id     = def.Schedule_Id
                            AND  schedocc.Is_Deleted = 0
             WHERE
-                    (tc.occupationCode   = schedocc.Occ_Code OR
-					tc.occupationCode   = schedocc.Description)
-                    AND tc.unionLocalId = def.unionLocalId;
+                    (
+                        tc.occupationCode     = schedocc.Occ_Code
+                        OR  tc.occupationCode = schedocc.Description
+                    )
+                    AND tc.unionLocalId       = def.unionLocalId;
 
             UPDATE
                     tc
@@ -1314,11 +1291,8 @@ AS
                 tc
             SET
                 tc.isErrored = 1,
-				tc.rateUnit='H',
-                tc.defaultMsgs = CONCAT(
-                                           defaultMsgs,
-                                           'There is no rate unit, defaulted to hourly; '
-                                       )
+                tc.rateUnit = 'H',
+                tc.defaultMsgs = CONCAT(defaultMsgs, 'There is no rate unit, defaulted to hourly; ')
             FROM
                 #timecard_details tc
             WHERE
@@ -1328,10 +1302,7 @@ AS
                 tc
             SET
                 tc.isErrored = 1,
-                tc.defaultMsgs = CONCAT(
-                                           defaultMsgs,
-                                           'There is no negotiation rate; '
-                                       )
+                tc.defaultMsgs = CONCAT(defaultMsgs, 'There is no negotiation rate; ')
             FROM
                 #timecard_details tc
             WHERE
@@ -2361,7 +2332,7 @@ AS
                 #timecard_details tc
             WHERE
                 isErrored = 0;
-            COMMIT TRAN;
+
         END TRY
         BEGIN CATCH
             THROW;
