@@ -194,7 +194,11 @@ public class Batch implements Serializable {
 	
 	@Column(name = "Arrival_Time")
 	private String arrivalTime;
+	
+	@Column(name= "Payroll_Input_Id")
+	private Long payrollInputId;
 
+	
 	public Long getBatchId() {
 		return batchId;
 	}
@@ -659,4 +663,12 @@ public class Batch implements Serializable {
 		this.arrivalTime = arrivalTime;
 	}
 	
+	public Long getPayrollInputId() {
+		return payrollInputId;
+	}
+
+	public void setPayrollInputId(Long payrollInputId) {
+		this.payrollInputId = payrollInputId;
+	}
+
 }
