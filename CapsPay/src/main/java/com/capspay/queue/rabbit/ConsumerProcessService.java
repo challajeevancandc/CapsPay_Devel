@@ -319,7 +319,7 @@ public class ConsumerProcessService {
 						
 						if(batchDto.getBatchId()!=null) {
 							url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
-			        		subject = batchDto.getBatchId()+" - Payroll file failed to create timecards in Capspay application";
+			        		subject = "Batch Id:"+batchDto.getBatchId()+" - Payroll file failed to create timecards in Capspay application";
 			        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n\n" );
 			        		msg.append(url);
 			        		msg.append("\n\nThanks\nCapsPay Team");
