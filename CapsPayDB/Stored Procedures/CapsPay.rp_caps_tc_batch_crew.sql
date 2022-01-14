@@ -3,7 +3,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-ALTER PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
+CREATE PROCEDURE [CapsPay].[rp_caps_tc_batch_crew] (@P_Batch_Id           BIGINT = NULL,
                                                     @P_Timecard_Header_Id BIGINT = NULL,
                                                     @P_Only_Flagged       BIT = 0,
                                                     @P_Only_Having_Notes  BIT = 0)
