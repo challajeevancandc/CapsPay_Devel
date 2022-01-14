@@ -7,7 +7,7 @@ CREATE TABLE [CapsPay].[Tc_Timecard_Msgs]
 [Created_On] [datetime] NULL,
 [Process_Type] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Severity] [varchar] (3) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Compute_Msg] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Compute_Msg] [varchar] (500) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [smallint] NULL,
 [Updated_By] [int] NULL
 ) ON [PRIMARY]
