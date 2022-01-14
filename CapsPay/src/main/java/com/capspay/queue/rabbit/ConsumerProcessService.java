@@ -288,6 +288,7 @@ public class ConsumerProcessService {
 	        		payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
 	        		payrollInput.setIsErrored(1);
 	        		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
+	        		
 	        		if(payrollInput.getPayrollInputId()!= null) {
 						logger.info("Creating batch for Json on - "+payrollInput.getPayrollInputId());
 						//batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
@@ -308,13 +309,17 @@ public class ConsumerProcessService {
 						batchDto.setBatchDescription("Batch Created by Automation process with default values.");
 						
 						batchDto=batchService.saveOrUpdateBatch(batchDto);
+						batchId=batchDto.getBatchId();
+						
+						if(batchDto.getBatchId()!=null) {
+							url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
+			        		subject = batchDto.getBatchId()+" - Payroll file failed to create timecards in Capspay application";
+			        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n\n" );
+			        		msg.append(url);
+			        		msg.append("\n\nThanks\nCapsPay Team");
+			        		sendEmail(subject, msg.toString());
+						}
 	        		}
-	        		url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
-	        		subject = "Payroll file failed to create timecards in Capspay application";
-	        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n" );
-	        		msg.append(url);
-	        		msg.append("\n\nThanks\nCapsPay Team");
-	        		sendEmail(subject, msg.toString());
 				}
 				
 			} 
