@@ -152,6 +152,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 				if (batchDto.getPayrollSourceId() == null || batchDto.getPayrollSourceId() == 0) {
 					batchDto.setPayrollSourceId(null);
 				}
+				if (batchDto.getPayrollInputId() == null || batchDto.getPayrollInputId() == 0) {
+					batchDto.setPayrollInputId(null);
+				}
 				
 				if (StringUtils.isBlank(batchDto.getDueDate())) {
 					batchDto.setDueDate(null);
