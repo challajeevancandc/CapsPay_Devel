@@ -39,6 +39,11 @@ AS
             Batch_Id       = @P_Batch_Id
             AND Is_Deleted = 0;
 
+		IF @P_Is_Client_User = 1 
+		BEGIN
+		SET @payroll_source = 1
+		END 
+
         CREATE TABLE #tc_list
             (
                 lastName                        VARCHAR(100)   NULL,
