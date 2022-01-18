@@ -1,4 +1,4 @@
-CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
+CREATE  PROCEDURE CapsPay.usp_process_payroll_timecards
     (
         @P_Payroll_Input_Id BIGINT,
         @P_Batch_Id         BIGINT,
@@ -2291,8 +2291,7 @@ AS
                                     @P_User_Id                                                              AS Updated_By
                             FROM
                                     #timecard_details tc
-                            WHERE
-                                    isErrored = 1;
+                           
 
                 INSERT INTO CapsPay.Su_Text
                     (
