@@ -39,7 +39,7 @@ AS
             Batch_Id       = @P_Batch_Id
             AND Is_Deleted = 0;
 
-		IF @P_Is_Client_User = 1 
+		IF (@P_Is_Client_User = 1 OR @payroll_source is NULL)
 		BEGIN
 		SET @payroll_source = 1
 		END 
