@@ -308,7 +308,9 @@ AS
                     AcctLodgingTaxAICP                VARCHAR(20)    NULL,
                     PayRateLodgingTax                 DECIMAL(32, 6),
                     AcctOtherAICP                     VARCHAR(20)    NULL,
-                    PayRateOther                      DECIMAL(32, 6)
+                    PayRateOther                      DECIMAL(32, 6),
+					isexpense                          BIT   NOT NULL
+					 DEFAULT ((0))
                 );
             INSERT INTO #timecard_details
                 (
@@ -479,6 +481,7 @@ AS
                     PayRateLodgingTax,
                     AcctOtherAICP,
                     PayRateOther
+					
                 )
                         SELECT  DISTINCT
                                 3                                                                                               AS timecardTypeId,
@@ -691,6 +694,7 @@ AS
                                 PayRateLodgingTax,
                                 AcctOtherAICP,
                                 PayRateOther
+								
                         FROM
                                 OPENJSON(@json, '$.Timecards')
                                     WITH
@@ -2246,6 +2250,7 @@ AS
                 UPDATE
                         tc
                 SET
+				   tc.isexpense=1,
                         tc.defaultMsgs = IIF(e.PayRateOther != 0, 'Timecard automation not added Other expenses;', '')
                                          + IIF(e.PayRatePerdiemAdv != 0,
                                            'Timecard automation not added perdiem advance expenses;',
@@ -2291,6 +2296,8 @@ AS
                                     @P_User_Id                                                              AS Updated_By
                             FROM
                                     #timecard_details tc
+									WHERE
+                                    isErrored = 1 OR isexpense=1
                            
 
                 INSERT INTO CapsPay.Su_Text
@@ -2316,7 +2323,7 @@ AS
                             FROM
                                     #timecard_details tc
                             WHERE
-                                    isErrored = 1;
+                                    isErrored = 1 OR isexpense=1; 
 
                 COMMIT TRANSACTION defaultmessages;
             END TRY
