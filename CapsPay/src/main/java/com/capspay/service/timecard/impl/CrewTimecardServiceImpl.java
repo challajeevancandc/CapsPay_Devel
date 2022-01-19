@@ -2163,7 +2163,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 							day.setWorkState(tc.getDayWorkState());
 							day.setTk1Value(StringUtils.isNotEmpty(tc.getAICPCode()) ? tc.getAICPCode() 
 									: (StringUtils.isNotEmpty(tc.getGlCCode()) ? tc.getGlCCode() : ""));
-							day.setWorkStatus("WORK");
+							day.setWorkStatus("Work");
+							day.setWorkStatusDescription("Work");
 						}
 					}
 				}

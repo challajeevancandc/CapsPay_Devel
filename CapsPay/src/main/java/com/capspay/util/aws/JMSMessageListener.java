@@ -116,6 +116,7 @@ public class JMSMessageListener implements MessageListener {
 			}
 			
 		} catch (Exception e) {
+			e.printStackTrace();
 			message.acknowledge();
 		}
 
