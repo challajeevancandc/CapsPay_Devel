@@ -15,7 +15,8 @@ BEGIN
 		   ig.check_Print_Date as checkPrintDate, 
 		   ofc.bank_id as bankId, 
 		   ig.office_id as officeId,
-		   ISNull(Ig.Is_ach_debit_approved, 0) AS isAchdebitapproved, 
+		   ISNULL(Ig.Is_ach_debit_approved, 0) AS isAchdebitapproved,
+		   ISNULL(ig.Is_ACH_Debit, 0) as isAchDebit,
 		   inv.Credit_Terms as creditTerms
 	FROM capspay.pr_invoice_group ig with (NOLOCK)
 	INNER JOIN capspay.Office_Bank_Mapping ofc with (NOLOCK) on ig.office_id = ofc.office_id and ig.Eor_Id = ofc.eor_id and ofc.is_deleted=0
