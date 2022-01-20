@@ -10,7 +10,7 @@ files:
   - source: /login.properties
     destination: /var/capspay/
 
-  - source: /server.xml
+  - source: /DBConn/server.xml
     destination: /opt/tomcat/conf/
 
   - source: /web.xml
