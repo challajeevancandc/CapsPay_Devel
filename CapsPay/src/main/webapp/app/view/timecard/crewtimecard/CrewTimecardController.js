@@ -2390,6 +2390,17 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		var negotiatedRateDspField=me.lookupReference('negotiatedRateDspField');
 		var rateUnitComboDspField=me.lookupReference('rateUnitComboDspField');
 		var guaranteedHoursDspField=me.lookupReference('guaranteedHoursDspField');
+		var headerBatchId = Ext.ComponentQuery.query('#headerBatchComboItemId')[0].getValue();
+		var timecardDetailStore = Helper.getStoreObject('timecardController/getTimecardHeaderDetails', 'CapsPay.model.batch.Timecard', {
+				'batchId' : headerBatchId
+			}, false);
+			timecardDetailStore.load(function(records, operation, success){
+		if (success) {
+				var timecardDetail = Ext.decode(operation._response.responseText);
+				var payrollSource = timecardDetail.payrollSourceId;
+		if (payrollSource == 10 && Helper.getCurrentClientData().unlockCommercialOccPayRates == 0){
+			Helper.getCurrentClientData().unlockCommercialOccPayRates = 1;
+		}
 		if (Helper.getCurrentClientData().unlockCommercialOccPayRates == 0) {
 			negotiatedRateField.setReadOnly(true);
 			rateUnitCombo.setReadOnly(true);
@@ -2615,6 +2626,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (hireLocationId > 0) {
 			hireLocationCombo.setValue(hireLocationId);
 		}
+			}
+		});
+	
 	},
 	
 	toggleVenueColumnsAndButtons: function(timecardHeaderRecord) {
