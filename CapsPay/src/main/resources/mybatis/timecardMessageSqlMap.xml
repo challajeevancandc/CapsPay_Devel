@@ -8,7 +8,8 @@
        	UPDATE Capspay.Tc_Timecard_Msgs
        	SET    is_deleted = 1
        	WHERE  timecard_header_id = #{timecardHeaderId}              	
-              	AND is_deleted = 0; 				        
+              	AND is_deleted = 0
+              	and process_type != 'AutoImportDefaults';				        
       </update>
       
       <update id="deleteTimecardFringeMessage" parameterType="java.util.Map">
