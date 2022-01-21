@@ -160,7 +160,21 @@ permissions:
     type:
       - file
   
-
+  - object: /var/newrelic_log/
+    pattern: "Logs.log"
+    owner: tomcat
+    group: deploy
+    mode: 644
+    type:
+      - file
+  
+  - object: /opt/docs/tmp/
+    pattern: "*.*"
+    owner: tomcat
+    group: root
+    mode: 644
+    type:
+      - file
 hooks:
   ApplicationStop:
     - location: /stop_service.sh
