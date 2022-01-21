@@ -1,0 +1,193 @@
+version: 0.0
+os: linux
+files:
+  - source: /CapsPay/target/CapsPay.war
+    destination: /opt/tomcat/webapps/
+
+  - source: /Reports/
+    destination: /var/reports_pay/
+
+  - source: /login.properties
+    destination: /var/capspay/
+
+  - source: /DBConn/server.xml
+    destination: /opt/tomcat/conf/
+
+  - source: /web.xml
+    destination: /opt/tomcat/conf/
+
+  - source: /context.xml
+    destination: /opt/tomcat/conf/
+
+  - source: /setenv.sh
+    destination: /opt/tomcat/bin/
+
+  - source: /ste.zip
+    destination: /opt/symmetry/ 
+    
+  - source: /lib/
+    destination: /opt/tomcat/lib/ 
+
+  - source: /newrelic.yml
+    destination: /opt/newrelic/
+
+  - source: /proxy_ajp.conf
+    destination: /etc/httpd/conf.d/
+  
+  - source: /ansible
+    destination: /tmp/ansible/
+
+file_exists_behavior: OVERWRITE
+
+permissions:
+  - object: /opt/tomcat/webapps
+    pattern: "*.war"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /var/reports_pay
+    pattern: "*.jasper"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /var/reports_pay
+    pattern: "*.jrxml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /var/reports_pay
+    pattern: "*.rpt"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /var/reports_pay
+    pattern: "*.jpg"
+    owner: tomcat
+    group: deploy
+    mode: 664
+    type:
+      - file
+
+  - object: /var/reports_pay
+    pattern: "*.gif"
+    owner: tomcat
+    group: deploy
+    mode: 664
+    type:
+      - file
+
+  - object: /var/capspay
+    pattern: "login.properties"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /opt/tomcat/conf
+    pattern: "server.xml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /opt/tomcat/conf
+    pattern: "web.xml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /opt/tomcat/conf
+    pattern: "context.xml"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file
+
+  - object: /opt/tomcat/bin
+    pattern: "setenv.sh"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file 
+
+  - object: /opt/symmetry
+    pattern: "*.zip"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file    
+
+  - object: /opt/tomcat/lib
+    pattern: "*.*"
+    owner: tomcat
+    group: deploy
+    mode: 774
+    type:
+      - file    
+
+  - object: /opt/newrelic/
+    pattern: "newrelic.yml"
+    owner: root
+    group: root
+    mode: 644
+    type:
+      - file
+
+  - object: /etc/httpd/conf.d/
+    pattern: "proxy_ajp.conf"
+    owner: root
+    group: root
+    mode: 644
+    type:
+      - file
+  
+  - object: /var/newrelic_log/
+    pattern: "Logs.log"
+    owner: tomcat
+    group: deploy
+    mode: 644
+    type:
+      - file
+  
+  - object: /opt/docs/tmp/
+    pattern: "*.*"
+    owner: tomcat
+    group: root
+    mode: 644
+    type:
+      - file
+hooks:
+  ApplicationStop:
+    - location: /stop_service.sh
+      timeout: 300
+      runas: root
+    - location: /symmetry.sh
+      timeout: 300
+      runas: root    
+  ApplicationStart:
+    - location: /start_service.sh
+      timeout: 300
+      runas: root
+  ValidateService:
+    - location: /validate_service.sh
+      timeout: 300
+      runas: root
