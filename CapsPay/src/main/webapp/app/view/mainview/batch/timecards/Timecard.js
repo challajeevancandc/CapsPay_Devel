@@ -29,7 +29,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.Timecard', {
 		viewConfig : {
 			enableTextSelection:true,
 			getRowClass : function(record, rowIndex, rowParams, store) {
-				if (record.get('isErrored') === 1) {
+				if (record.get('isErrored') === 1 && !Helper.isClientUser()) {
 					return 'bw-grid-adjustment-cp';
 				}
 				if (record.get('batchType') == 'Adjustment' || record.get('batchType') == "Reissue-Checks") {
