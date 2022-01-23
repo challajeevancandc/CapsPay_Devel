@@ -59,8 +59,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('21-000-506678-OLF-000'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
@@ -118,8 +117,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('25-000-0000-ER_SUTA_SC-062'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
@@ -177,8 +175,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('25-000-0000-ER_SUTA_SC-062'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
@@ -236,8 +233,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('39-000-1048561-CITY-000'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
@@ -295,8 +291,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('39-000-0000-SCHL-4102'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
@@ -354,8 +349,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('39-000-0000-JEDD-137'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
@@ -413,8 +407,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('41-051-0000-SST-002'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
@@ -472,8 +465,7 @@ END;
 
 IF NOT EXISTS(SELECT 1 FROM CapsPay.Pr_Tax_Type WHERE Tax_Type IN ('42-133-1217310-EIT-674603'))
 BEGIN
-DECLARE @max_symmetry_id INT=(SELECT MAX(symmetry_id)
-        FROM   CapsPay.Pr_Tax_Type)
+SET @max_symmetry_id=@max_symmetry_id+1
 INSERT INTO CapsPay.Pr_Tax_Type ( Tax_Type,
                           Description,
                           Symmetry_Id,
