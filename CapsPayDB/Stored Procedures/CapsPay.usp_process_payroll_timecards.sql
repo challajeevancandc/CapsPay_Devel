@@ -1404,7 +1404,7 @@ AS
                                    MAX( projectLocationID )                 AS Project_Location_Id,
                                    NULL                                     AS Client_Prod_Job_Num_Id,
                                    MAX( updatedBy )                         AS Created_By,
-                                   MAX( startOfWeek )                       AS Start_Of_Week,
+                                   startOfWeek                       AS Start_Of_Week,
                                    NULL                                     AS Contract_Id,
                                    0                                        AS Is_No_Pension,
                                    MAX( occupationId  )                     AS Occupation_Id,
@@ -1429,7 +1429,7 @@ AS
                                    MAX( estimatedGross)                     AS Estimated_Gross,
                                    NULL                                     AS Pay_Freq,
                                     NULL                                    AS Voucher_Number,
-                                   MAX( 0 )                                 AS Is_New_Commercial,
+                                   0                                 AS Is_New_Commercial,
                                    MAX( hireLocationId )                    AS Hire_Location_Id,
                                    MAX(CONVERT(int,isAllowPartialWorkWeek)) AS Is_Allow_Partial_Work_Week,
                                    NULL                                     AS Pay_Sheet_Id,
@@ -1440,7 +1440,7 @@ AS
                                    MAX( updateCount )                       AS Update_Count,
                                    MAX( updatedOn  )                        AS Updated_On,
                                    MAX( updatedBy  )                        AS Updated_By,
-                                   MAX( batchId   )                         AS Batch_Id,
+                                   batchId                         AS Batch_Id,
                                    MAX( projectEmployeeId )                 AS Project_Employee_Id,
                                    MAX( eorEmployeeId )                     AS Eor_Employee_Id,
                                     NULL                                    AS Timecard_Header_Adjusted_From_Id,
@@ -1459,26 +1459,31 @@ AS
                                    0                                        AS Is_Flagged,
                                    0                                        AS Is_Cfwt_Exempt,
                                    0                                        AS Is_Sick_Time_Accrual,
-                                   MAX( unionLocalId )                      AS Union_Local_Id,
-                                   MAX( timecardTypeId)                     AS Timecard_Type_Id,
+                                   unionLocalId                      AS Union_Local_Id,
+                                   timecardTypeId                     AS Timecard_Type_Id,
                                    NULL                                     AS Prev_Timecard_Type_Id,
                                    MAX(CONVERT(int,isErrored))              AS Is_Calc_Error,
                                    NULL                                     AS Timecard_Header_Overriden_From_Id,
                                    0                                        AS Is_Sick_Time_Processed,
                                    MAX( updatedOn )                         AS Created_On,
                                    0                                        AS Is_Auto,
-                                    MAX(timecardTrackingId)                 AS Tc_Automation_Tracking_Id,
+                                    timecardTrackingId                 AS Tc_Automation_Tracking_Id,
                                    MAX(tcDocumentPageNumbers )              AS Tc_Doc_Page_Num
                             FROM
                                     #timecard_details tc
 
 							GROUP BY 
-									timecardTrackingId
+									startOfWeek,
+batchId,
+unionLocalId,
+timecardTypeId,
+timecardTrackingId
 									
                             ORDER BY
-                                   MAX(eorEmployeeId),
-                                   MAX(projectEmployeeId),
-                                   MAX(startOfWeek);
+                                   Eor_Employee_Id,
+                                   Project_Employee_Id,
+                                   Start_Of_Week,
+								   Tc_Automation_Tracking_Id;
 
                 INSERT INTO CapsPay.Tc_Timecard_Day
                     (
