@@ -2225,7 +2225,8 @@ AS
                 UPDATE
                         tc
                 SET
-                        tc.defaultMsgs = 'Review expenses and recalculate the timecard;'
+				       tc.isexpense=1,
+                        tc.defaultMsgs = CONCAT(defaultMsgs,'  EXPENSES -- '+'Review expenses and recalculate the timecard;')
                 FROM
                         #earnings         e
                     JOIN
@@ -2255,14 +2256,14 @@ AS
                         tc
                 SET
 				   tc.isexpense=1,
-                        tc.defaultMsgs = IIF(e.PayRateOther != 0, 'Timecard automation not added Other expenses;', '')
+                        tc.defaultMsgs = CONCAT(defaultMsgs,' '+IIF(e.PayRateOther != 0, 'Timecard automation not added Other expenses;', '')
                                          + IIF(e.PayRatePerdiemAdv != 0,
                                            'Timecard automation not added perdiem advance expenses;',
                                            '')
                                          + IIF(e.PayRateSalAdv != 0, 'Timecard automation not added salary advance;', '')
                                          + IIF(e.PayRateMileageAdv != 0,
                                            'Timecard automation not added mileage advance;',
-                                           '')
+                                           ''))
                 FROM
                         #earnings         e
                     JOIN
