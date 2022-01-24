@@ -3061,7 +3061,7 @@ AS
 
       CREATE TABLE #nonbmpearnings
         (
-           id                   INT IDENTITY,			
+           id                   INT,			
            work_start_date      DATE,
            work_end_date        DATE,
            union_number         VARCHAR(50),
