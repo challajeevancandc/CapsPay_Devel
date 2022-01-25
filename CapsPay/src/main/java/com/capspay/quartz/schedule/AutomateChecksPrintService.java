@@ -100,11 +100,12 @@ public class AutomateChecksPrintService {
 					obj.setUpdateUser(updateUser);
 
 					if ((obj.getIsFinalized()==0) && (!StringUtils.isEmpty(obj.getCreditTerms()) 
-							&& !(((obj.getCreditTerms().equalsIgnoreCase("COD CK") || obj.getCreditTerms().equalsIgnoreCase("COD EFT"))  
+							&& ((!(((obj.getCreditTerms().equalsIgnoreCase("COD CK") || obj.getCreditTerms().equalsIgnoreCase("COD EFT"))  
 									&& obj.getIsAchDebitApproved() == 0) 
-									||(obj.getCreditTerms().equalsIgnoreCase("COD ACH") && obj.getIsAchDebit()==0)
-									)
-								)) {
+									||(obj.getCreditTerms().equalsIgnoreCase("COD ACH") && obj.getIsAchDebit()==0))
+									&& obj.getApprovalStatus().equals("1") || obj.getApprovalStatus().equals("2"))
+									|| obj.getApprovalStatus().equals("3")
+							))) {
 						finalizeGrpIds.add(obj.getInvoiceGroupId());
 					}else {
 						chkPrintGrpIds.add(obj.getInvoiceGroupId());
@@ -122,10 +123,12 @@ public class AutomateChecksPrintService {
 						for(PreInvoiceAuditDto preInvoiceAuditDto : finalizeList) {
 							
 							if(StringUtils.isNotEmpty(preInvoiceAuditDto.getCreditTerms()) 
-									&& !(((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT"))  
+									&& ((!(((preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD CK") || preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD EFT"))  
 											&& preInvoiceAuditDto.getIsAchDebitApproved() == 0) 
-											||(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") && preInvoiceAuditDto.getIsAchDebit()==0)
-											)) {
+											||(preInvoiceAuditDto.getCreditTerms().equalsIgnoreCase("COD ACH") && preInvoiceAuditDto.getIsAchDebit()==0)) 
+											&& (preInvoiceAuditDto.getApprovalStatus().equals("1") || preInvoiceAuditDto.getApprovalStatus().equals("2")))
+											|| preInvoiceAuditDto.getApprovalStatus().equals("3")
+									)) {
 								
 								boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(preInvoiceAuditDto), ApplicationConstants.QUEUE_TYPE_INVOICE, Priority.NORMAL, preInvoiceAuditDto.getInvoiceGroupId()+"");
 								if (!status) {
