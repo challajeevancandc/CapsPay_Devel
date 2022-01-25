@@ -171,6 +171,8 @@ AS
         GROUP BY
                 tch.Timecard_Header_Id;
 
+				DROP TABLE IF EXISTS  #Tc_occ_code
+
         SELECT  DISTINCT
                 tch.Timecard_Header_Id,
                 Sched_occ.Occ_Code AS occ_code
@@ -189,6 +191,9 @@ AS
         WHERE
                 tch.Is_Deleted   = 0
                 AND tch.Batch_Id = @P_Batch_Id;
+               
+				DROP TABLE IF EXISTS  #Tc_occ_desc
+
         SELECT  DISTINCT
                 tch.Timecard_Header_Id,
                 Sched_occ.Description AS occ_desc
@@ -210,6 +215,8 @@ AS
 
         --WITH Tcd_union_id(timecard_header_id, union_local_id)
         --     AS (
+		DROP TABLE IF EXISTS #Tcd_union_id
+
         SELECT  DISTINCT
                 itch.Timecard_Header_Id,
                 ISNULL(tcg.Union_Local_Id, itch.Union_Local_Id) AS union_local_id
@@ -226,6 +233,8 @@ AS
                 AND itch.Batch_Id = @P_Batch_Id;
         --Tc_unions(timecard_header_id, unions)
         --AS (
+
+		DROP TABLE IF EXISTS  #Tc_unions
         SELECT  DISTINCT
                 tcdu.Timecard_Header_Id,
                 STUFF(
@@ -247,12 +256,18 @@ AS
         FROM
                 #Tcd_union_id tcdu;
 
-        ;WITH Tc_notes
-            (timecard_header_id, nt_count)
-        AS (   SELECT
+        --;WITH Tc_notes
+        --    (timecard_header_id, nt_count)
+        --AS (  
+		
+		DROP TABLE IF EXISTS #Tc_notes
+		SELECT
                         Parent_Key AS Timecard_Header_Id,
                         COUNT(*)   AS notes
-               FROM
+
+               INTO #Tc_notes
+			   
+			   FROM
                         CapsPay.Su_Text            txt
                    JOIN
                         CapsPay.Tc_Timecard_Header tch
@@ -264,12 +279,17 @@ AS
                         AND txt.Comment IS NOT NULL
                         AND txt.Comment <> ''
                GROUP BY
-                        txt.Parent_Key),
-              Tc_work_loc
-            (timecard_header_id, work_loc)
-        AS (   SELECT   DISTINCT
+                        txt.Parent_Key
+        --      Tc_work_loc
+        --    (timecard_header_id, work_loc)
+        --AS (  
+		DROP TABLE IF EXISTS #Tc_work_loc
+
+		SELECT   DISTINCT
                         tch.Timecard_Header_Id,
                         loc.Loc_Code AS work_loc
+                    INTO
+						#Tc_work_loc
                FROM
                         CapsPay.Tc_Timecard_Header tch
                    JOIN
@@ -278,7 +298,7 @@ AS
                                AND  loc.Is_Deleted = 0
                WHERE
                         tch.Is_Deleted   = 0
-                        AND tch.Batch_Id = @P_Batch_Id)
+                        AND tch.Batch_Id = @P_Batch_Id
         --------------------------------------------------------------------------------------
 
         INSERT INTO #tc_list
@@ -304,7 +324,7 @@ AS
                             tch.Check_Memo                                                                             AS checkMemo,
                             IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch_adj_from.Batch_Id, ''))                        AS batchAdjustedFrom,
                             IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch_adj_to.Batch_Id, ''))                          AS batchAdjustedTo,
-                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(tc_n.nt_count, 0))                                 AS notes,
+                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(tc_n.notes, 0))                                 AS notes,
                             IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch.Eor_Employee_Id, ''))                          AS eorEmployeeId,
                             IIF(@P_Is_Client_User = 1,
                                 NULL,
@@ -486,7 +506,7 @@ AS
                                 ON ig.Invoice_Group_Id                         = inv.Invoice_Group_Id
                                    AND  ig.Is_Deleted                          = 0
                         LEFT OUTER JOIN
-                            Tc_notes                              tc_n
+                            #Tc_notes                              tc_n
                                 ON tc_n.timecard_header_id                     = tch.Timecard_Header_Id
                         LEFT OUTER JOIN
                             #Tc_unions                            tc_u
@@ -504,7 +524,7 @@ AS
                             #tmp_eff_scale_rate_msg
                                 ON #tmp_eff_scale_rate_msg.Timecard_Header_Id  = tch.Timecard_Header_Id
                         LEFT OUTER JOIN
-                            Tc_work_loc
+                            #Tc_work_loc AS Tc_work_loc
                                 ON Tc_work_loc.timecard_header_id              = tch.Timecard_Header_Id
                     WHERE
                             tch.Batch_Id                                  = @P_Batch_Id
@@ -520,7 +540,7 @@ AS
                                     OR
                                         (
                                             @P_Show_Notes                 = 1
-                                            AND tc_n.nt_count             >= 1
+                                            AND tc_n.notes            >= 1
                                         )
                                 )
                             AND
@@ -574,7 +594,7 @@ AS
                             ISNULL(tch.Check_Memo, '')                                                                 AS checkMemo,
                             IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch_adj_from.Batch_Id, ''))                        AS batchAdjustedFrom,
                             IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch_adj_to.Batch_Id, ''))                          AS batchAdjustedTo,
-                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(NULL, 0))                                          AS notes,
+                            IIF(@P_Is_Client_User = 1, NULL, ISNULL(tc_n.notes, 0))                                          AS notes,
                             IIF(@P_Is_Client_User = 1, NULL, ISNULL(tch.Eor_Employee_Id, ''))                          AS eorEmployeeId,
                             IIF(@P_Is_Client_User = 1,
                                 NULL,
@@ -758,7 +778,7 @@ AS
                             CapsPay.Pr_Invoice_Group              ig
                                 ON ig.Invoice_Group_Id                         = inv.Invoice_Group_Id
                                    AND  ig.Is_Deleted                          = 0
-                        --LEFT OUTER JOIN Tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
+                        LEFT OUTER JOIN #Tc_notes tc_n ON tc_n.timecard_header_id = tch.timecard_header_id
                         LEFT OUTER JOIN
                             #Tc_unions                            tc_u
                                 ON tc_u.Timecard_Header_Id                     = tch.Timecard_Header_Id
@@ -774,7 +794,7 @@ AS
                         LEFT OUTER JOIN
                             #tmp_eff_scale_rate_msg
                                 ON #tmp_eff_scale_rate_msg.Timecard_Header_Id  = tch.Timecard_Header_Id
-                    --LEFT OUTER JOIN Tc_work_loc ON Tc_work_loc.timecard_header_id = tch.Timecard_Header_Id
+                    LEFT OUTER JOIN #Tc_work_loc AS Tc_work_loc ON Tc_work_loc.timecard_header_id = tch.Timecard_Header_Id
                     WHERE
                             tch.Batch_Id                                  = @P_Batch_Id
                             AND @payroll_source                           = 10
@@ -902,5 +922,7 @@ AS
 
 
 GO
+
+
 
 
