@@ -143,7 +143,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			Date tempDate = sdf.parse(crewTimecardDto.getStartOfWeek());
 			tempDate = new Date(tempDate.getTime() + (4 * 3600000));
 			
-			if (crewTimecardDto.getTimecardSOW().equals("SUNPRIOR")) {
+			if ("SUNPRIOR".equals(crewTimecardDto.getTimecardSOW())) {
 				// back date start of week to Sunday prior
 				cal.setTime(tempDate);
 				int dow = cal.get(Calendar.DAY_OF_WEEK) - 1;
