@@ -2336,7 +2336,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 
 				timecardDayDto.setTimecardHeaderId(crewTimecardDto.getTimecardHeaderId());
-				BeanUtils.copyProperties(timecardDay, timecardDayDto);
+				org.springframework.beans.BeanUtils.copyProperties(timecardDay, timecardDayDto);
 
 				if (timecardDayDto.getLocationId() == null || timecardDayDto.getLocationId() == 0) {
 					timecardDay.setLocationId(null);
