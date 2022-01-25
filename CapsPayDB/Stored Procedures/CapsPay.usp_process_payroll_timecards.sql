@@ -1013,8 +1013,8 @@ AS
                         ON loc.Location_Id         = projloc.Location_Id
                            AND  loc.Is_Deleted     = 0
             WHERE
-                    projloc.Zip = tc.zipCode;
-
+                   ( projloc.Zip = tc.zipCode OR  LEFT(projloc.Zip,5) = tc.zipCode )
+                  
             UPDATE
                     tc
             SET
@@ -1093,7 +1093,7 @@ AS
                     #timecard_details                 tc
                 INNER JOIN
                     CapsPay.Cl_Project_Location       projloc
-                        ON tc.zipCode                  = projloc.Zip
+                        ON ( projloc.Zip = tc.zipCode OR  LEFT(projloc.Zip,5) = tc.zipCode )
                            AND  tc.projectId           = projloc.Project_Id
                            AND  projloc.Is_Deleted     = 0
                 INNER JOIN
