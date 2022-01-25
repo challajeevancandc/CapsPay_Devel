@@ -115,12 +115,12 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 	},
 	
 	checkSessionTimeout : function(counter) {
-		Ext.Msg.alert('Inside login users Timedout','inside timeout - '+counter);
+		//Ext.Msg.alert('Inside login users Timedout','inside timeout - '+counter);
 		var me = this;
 		var status = false;
 		var timeout = setTimeout(function() {
 			me.checkSessionTimeout(counter=+1);
-		}, (121*60*1000));//121*60*1000
+		}, (61*60*1000));//121*60*1000
 		
 		Ext.Ajax.request({
 			url : 'loginController/checkSession',
@@ -160,10 +160,13 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 				    			icon : Ext.Msg.Error,
 				    			fn : function(btn) {
 				    				//Ext.widget('login');
-				    				Ext.Msg.alert('Session Timedout','');
+				    				//Ext.Msg.alert('Session Timedout','');
 				    				location.href = window.oktaLoginUrl+"?fromURI="+window.currentHost;
 				    			}
 							});
+							
+							Ext.Ajax.setDefaultHeaders({'securedToken': ''});
+							clearTimeout(timeout);
 							
 						},
 						failure : function(response) {
@@ -171,8 +174,7 @@ Ext.define('CapsPay.view.loginusers.LoginUsersController', {
 		            		return;
 						}
 					});
-					Ext.Ajax.setDefaultHeaders({'securedToken': ''});
-					clearTimeout(timeout);
+					
 					//Ext.Msg.alert('Session Timedout','');
 				}
 			},

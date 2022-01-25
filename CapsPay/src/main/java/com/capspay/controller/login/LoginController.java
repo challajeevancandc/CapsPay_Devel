@@ -258,9 +258,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		} else {
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 			Long currentTime = new Date().getTime();
-
 			Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
-			if ( timeLogin.intValue() <= 120) {//120
+			
+			if ( timeLogin.intValue() <= 60) {//120
 				//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 				dto.setSalt("");
