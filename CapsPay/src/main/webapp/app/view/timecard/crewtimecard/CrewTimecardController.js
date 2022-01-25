@@ -1801,7 +1801,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 				me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
 			}
-			if(payrollSource!=10 || timecardDetail.timecardHeaderId == null){
+			else{
 				try {
 				Helper.showProgressWin('Loading...', 'Please wait...');
 				var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
@@ -1836,7 +1836,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				throw e;
 			}
 		 }
-	   }	
+	  }	
 	});
 	},
 
