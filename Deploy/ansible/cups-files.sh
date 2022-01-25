@@ -35,8 +35,17 @@ cups_class_list:
       - "test-printer"
 EOT
 else [ ${EnvironmentalVar} == qa ];
-	tee -a /tmp/ansible/cupstest.txt > /dev/null <<EOT
+	tee ${filename} > /dev/null <<EOT
+---
+cups_daemon_name: cups
 
+# Cups Config
+cups_cupsd_conf_template: ../files/cups/cupsd.conf.j2
+cups_cups_browsed_conf_template: ../files/cups/cups-browsed.conf.j2
+cups_cups_files_conf_template: ../files/cups/cups-files.conf.j2
+
+cups_printers_and_classes_to_be_removed:
+  - "test-printer"
 cups_printer_list:
   - name: "test-printer"
     printer_or_class: "printer"
