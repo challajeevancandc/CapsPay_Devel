@@ -12,10 +12,6 @@
     state: directory
 
 - block:
-  - name: install lsb
-    yum:
-      name: lsb
-      state: present
 
   - name: Add Openprinting Repo
     yum_repository:
