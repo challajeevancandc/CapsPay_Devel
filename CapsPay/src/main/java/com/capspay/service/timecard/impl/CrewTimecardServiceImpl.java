@@ -2170,7 +2170,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				logger.info("copying properties to timeCardHeader - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				org.springframework.beans.BeanUtils.copyProperties(timecardList.get(0), crewTimecardHeaderDto, "timecardDayList");
 				crewTimecardHeaderDto.setNotes("Timecard page number "+timecardList.get(0).getTcDocumentPageNumbers()+" in payroll file");
-				//crewTimecardHeaderDto.setCreatedOn(strDate);
+				crewTimecardHeaderDto.setCreatedOn(strDate);
 				crewTimecardHeaderDto.setUpdateDatetime(strDate);
 				//crewTimecardHeaderDto.setUnionLocalId(621);
 				//crewTimecardHeaderDto.setUnionId("399");
@@ -2192,8 +2192,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 					}
 				}
-				
-				
 
 				saveAutomateCrewTimecard(crewTimecardHeaderDto);
 				//logger.info("call to saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId());
@@ -2211,6 +2209,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}		
 		}
 		
+		ConvertUtils.deregister();
 	}
 	
 	public void saveAutomateCrewTimecard(CrewTimecardHeaderDto crewTimecardDto) throws Exception {
@@ -2455,11 +2454,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		
-		ConvertUtils.deregister();
-		
 		// insert notes
 		if (StringUtils.isNotBlank(crewTimecardDto.getNotes()) || (crewTimecardDto.getTextId() != null && crewTimecardDto.getTextId() > 0)) {
-			BeanUtils.copyProperties(noteDto, crewTimecardDto);
+			org.springframework.beans.BeanUtils.copyProperties(noteDto, crewTimecardDto);
 			Note note = new Note();
 			note.setDeleted(noteDto.getDeleted());
 			note.setNote(noteDto.getNote());
@@ -2468,7 +2465,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			note.setUpdateUser(crewTimecardDto.getUpdateUser());
 			note.setDeleted(timecardHeader.getDeleted());
 			note.setUpdateDatetime(new Date());
-//			BeanUtils.copyProperties(note, noteDto);
 			
 			if (note.getTextId() == null || note.getTextId() < 1) {
 				note.setTextId(null);
