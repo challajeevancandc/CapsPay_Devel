@@ -4105,7 +4105,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 
 	onJobTitleSelect : function(combo, record) {
 		var me = this;
-		if (me.crewTimecardData.jobTitle == record.get('jobTitle')) {
+			if (me.crewTimecardData.jobTitle == record.get('jobTitle')) {
 			me.lookupReference('negotiatedRateField').setValue(me.crewTimecardData.negotiationRate);
 			me.lookupReference('rateUnitCombo').setValue(me.crewTimecardData.rateUnit);
 			me.lookupReference('guaranteedHoursField').setValue(me.crewTimecardData.guaranteeHours);
@@ -4119,19 +4119,19 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('guaranteedHoursDspField').setValue(me.crewTimecardData.guaranteeHours);
 		} else {
 			if (me.crewTimecardData.clientType == "COMMERCIAL") {
-				me.lookupReference('negotiatedRateField').setValue();
-				me.lookupReference('rateUnitCombo').setValue();
-				me.lookupReference('guaranteedHoursField').setValue();
-				me.lookupReference('scaleOTRateField').setValue();
-				me.lookupReference('scaleOTRateField').hide();
-
-				me.lookupReference('negotiatedRateDspField').setValue();
-				me.lookupReference('rateUnitComboDspField').setValue();
-				me.lookupReference('guaranteedHoursDspField').setValue();
-				me.lookupReference('scaleOTRateDspField').setValue();
+				if(!(me.crewTimecardData.payrollSourceId == 10 && me.crewTimecardData.isCalcError == 1)){
+					me.lookupReference('negotiatedRateField').setValue();
+					me.lookupReference('rateUnitCombo').setValue();
+					me.lookupReference('guaranteedHoursField').setValue();
+					me.lookupReference('scaleOTRateField').setValue();
+					me.lookupReference('scaleOTRateField').hide();
+					me.lookupReference('negotiatedRateDspField').setValue();
+					me.lookupReference('rateUnitComboDspField').setValue();
+					me.lookupReference('guaranteedHoursDspField').setValue();
+					me.lookupReference('scaleOTRateDspField').setValue();
+				}
 			}
-		}
-
+		}		
 		var hideDriveTimeButton = me.lookupReference('hideDriveTimeButton'); 
 		if (Helper.isCommercialClient()) {
 			if (hideDriveTimeButton && record.get('isHideDriveTime') == 1) {
