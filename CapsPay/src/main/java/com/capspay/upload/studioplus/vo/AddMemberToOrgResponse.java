@@ -11,22 +11,22 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  */
 public class AddMemberToOrgResponse {
 	
-	@JsonProperty("API_addUser")
-	private APIAddUser apiAddUser;
+	@JsonProperty("API_addCapsUser")
+	private APIAddCapsUser apiAddCapsUser;
 
-	public APIAddUser getApiAddUser() {
-		return apiAddUser;
+	public APIAddCapsUser getApiAddCapsUser() {
+		return apiAddCapsUser;
 	}
 
-	public void setApiAddUser(APIAddUser apiAddUser) {
-		this.apiAddUser = apiAddUser;
+	public void setApiAddCapsUser(APIAddCapsUser apiAddCapsUser) {
+		this.apiAddCapsUser = apiAddCapsUser;
 	}
 	
 	
 
 }
 
-class APIAddUser{
+class APIAddCapsUser{
 	
 	private String status;
 

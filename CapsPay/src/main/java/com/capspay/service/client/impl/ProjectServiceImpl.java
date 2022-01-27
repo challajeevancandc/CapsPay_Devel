@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.dto.projects.ProjectLocationDto;
 import com.capspay.dto.security.SecurityUserDto;
@@ -24,12 +25,16 @@ import com.capspay.dto.security.UserRolesMappingDto;
 import com.capspay.model.client.Project;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.projects.ProjectLocationService;
 import com.capspay.service.security.UserService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.StudioPlusUserService;
+import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
+import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
@@ -51,6 +56,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	
 	@Autowired
 	StudioPlusOrganizationService studioPlusOrganizationService;
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
+	
+	@Autowired
+	ClientService clientService;
 
 	@Override
 	public List<ProjectHeaderComboDto> getProjectHeaderComboList(Integer clientId, Integer projectId, Integer isClientUser, String projectName) throws Exception {
@@ -545,6 +556,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
 			projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
+
 		}
 		return projectDto;
 	}
@@ -569,6 +581,34 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 	@Override
 	public Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId) throws Exception {
 		return projectDao.isSentToGLProject(projectId,prevContractTypeId);
+	}
+
+	@Override
+	public ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception {
+
+		FileDataVO fileDataVO = new FileDataVO();
+		fileDataVO.setClientId(projectDto.getClientId());
+		fileDataVO.setProjectId(projectDto.getProjectId());
+		fileDataVO.setProjectName(projectDto.getProjectName());
+		List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDataVO.getClientId());
+		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {	
+			logger.info("Add user for project on Studio+");
+			AddMemberToOrgResponse addMemberToOrgResponse  = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
+			if(addMemberToOrgResponse != null) {
+				projectDao.updateStudioPlusUserStatusForProject(projectDto.getClientId(), 1);
+			}
+		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
+			RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
+			fileDataVO.setProjectId(projectDto.getProjectId());
+			fileDataVO.setProjectName(projectDto.getProjectName());
+			logger.info("Remove User Provision to the folder in Studio+");
+			removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
+			if(removeMemberToOrgResponse != null) {
+				projectDao.updateStudioPlusUserStatusForProject(projectDto.getClientId(), 0);
+			}
+		}
+		return projectDto;
+	
 	}
 
 }

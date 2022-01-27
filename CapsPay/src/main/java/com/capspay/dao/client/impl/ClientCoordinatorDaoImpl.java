@@ -15,6 +15,7 @@ import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
@@ -103,6 +104,18 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	@Override
+	public Integer checkIsClientOnboardedToStudioPlus(Integer clientId) throws Exception {
+		return sessionTemplate.selectOne("clientCoordinatorSqlMap.checkIsClientOnboardedToStudioPlus", clientId);
+	}
+
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer clientCoordinatorId)
+			throws Exception {
+		logger.info("ClientDaoImpl -> getStudioPlusClientCoordinatorList");
+		return sessionTemplate.selectList("clientCoordinatorSqlMap.getStudioPlusClientCoordinatorList", clientCoordinatorId);
 	}
 
 }

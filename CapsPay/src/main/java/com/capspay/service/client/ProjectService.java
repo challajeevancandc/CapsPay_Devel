@@ -22,4 +22,6 @@ public interface ProjectService {
 	Integer isSentToGLProject(Integer projectId, Integer prevContractTypeId) throws Exception;
 	
 	ProjectDto createFolderOnStusioPlus(ProjectDto projectDto) throws Exception;
+
+	ProjectDto addUserProvisionToFolders(ProjectDto projectDto) throws Exception;
 }

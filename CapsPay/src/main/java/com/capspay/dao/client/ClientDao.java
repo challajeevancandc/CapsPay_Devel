@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
@@ -47,4 +48,7 @@ public interface ClientDao {
 	
 	List<ProjectDto> getProjectsForClient(Integer clientId);
 	
+	List<StudioPlusClientCoordinatorDto> getclientCoordinatorList(Integer clientId) throws Exception;
+	
+	List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception;
 }

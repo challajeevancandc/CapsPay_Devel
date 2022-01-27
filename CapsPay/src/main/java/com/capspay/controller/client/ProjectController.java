@@ -1,8 +1,11 @@
 package com.capspay.controller.client;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,9 +19,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.quartz.schedule.CreateOrgService;
+import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
+import com.capspay.utils.EmailService;
 import com.capspay.utils.ResponseList;
 
 /**
@@ -41,6 +47,12 @@ public class ProjectController extends ErrorHandlingController {
 	
 	@Autowired
 	Environment environment;
+	
+	@Autowired
+	private ClientService clientService;
+	
+	@Autowired
+	EmailService emailService;
 	
 	@RequestMapping(value = "/projectController/getProjectHeaderComboList", method = RequestMethod.GET)
 	public @ResponseBody
@@ -127,13 +139,53 @@ public class ProjectController extends ErrorHandlingController {
 				}
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
-			projectDto = projectService.createFolderOnStusioPlus(projectDto);
+				try {
+					projectDto = projectService.createFolderOnStusioPlus(projectDto);
+					projectDto=projectService.addUserProvisionToFolders(projectDto);
+				}catch (Exception e) {
+					String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
+						"Error while creating folders on Studio+ for client OR while adding coordinators to the folders  "+projectDto.getProjectId();
+					throw new Exception(msg);
+				}
+	             sendEmailToCoordinators(projectDto);
 			return projectDto;
 		} catch (Exception e) {
 			throw e;
 		}
 	}
 	
+	private void sendEmailToCoordinators(ProjectDto projectDto) throws Exception {
+		List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(projectDto.getClientId());
+		if(!coordinatorList.isEmpty()) {
+			StringBuilder toAddresses = new StringBuilder();
+			for(StudioPlusClientCoordinatorDto clientCoordinatorDto : coordinatorList){
+				toAddresses.append(clientCoordinatorDto.getEmail()+",");
+			}
+			toAddresses.deleteCharAt(toAddresses.length() - 1);
+			String toAddress = toAddresses.toString();
+			String subject = EMPTY_STRING;
+			StringBuilder message = new StringBuilder();
+			String ccAddress = EMPTY_STRING;
+			if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
+					&& environment.getProperty("NON_PROD_EMAILS") != null
+					&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
+				toAddress = environment.getProperty("NON_PROD_EMAILS");
+			} 
+			if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {
+				subject = "Studio+ Foloder Access";
+				message.append("Hi,\n\nYou have granted access to the below project folder under below client folder" );
+			}
+			else if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
+				subject = "Studio+ Foloder Access Removed";
+				message.append("Hi,\n\nStudio+ Foloder Access Removed for below project folder under below client folder" );
+			}
+			message.append("\nClient: ").append(projectDto.getClientName());
+			message.append("\nProject: ").append(projectDto.getProjectName());
+			message.append("\n\nThanks\nCapsPay Team");
+			emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
+		}
+	}
+
 	@RequestMapping(value = "/projectController/turnOffPmLogOn", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
 	Integer turnOffPmLogOn(@RequestParam Integer projectId) throws Exception {

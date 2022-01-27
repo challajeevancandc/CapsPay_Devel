@@ -144,6 +144,21 @@
 		WHERE   Client_Id = #{clientId}
 				AND is_deleted = 0;
 	</update>
-	 
+    <update id="updateStudioPlusUserStatusForClient" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Client
+		SET     Is_User_Added_To_Studio_Plus_Folder = #{status},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Client_Id = #{clientId}
+				AND is_deleted = 0;
+	</update>
+	<update id="updateStudioPlusUserStatusForProject" parameterType="java.util.Map">
+	    UPDATE  CapsPay.Cl_Project
+		SET     Is_User_Added_To_Studio_Plus_Folder = #{status},
+		        update_count = update_count + 1,
+		        updated_on = GETDATE()
+		WHERE   Project_Id = #{projectId}
+				AND is_deleted = 0;
+	</update>
 </mapper>
 
