@@ -17,6 +17,7 @@ import org.springframework.stereotype.Repository;
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
@@ -197,6 +198,18 @@ public class ClientDaoImpl implements ClientDao {
 
 	public void setSessionTemplate(SqlSessionTemplate sessionTemplate) {
 		this.sessionTemplate = sessionTemplate;
+	}
+
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getclientCoordinatorList(Integer clientId) throws Exception {
+		logger.info("ClientDaoImpl -> getclientCoordinatorList");
+		return sessionTemplate.selectList("clientSqlMap.getclientCoordinatorList", clientId);
+	}
+
+	@Override
+	public List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception {
+		logger.info("ClientDaoImpl -> getOnboardedToStudioPlusProjectsForClient");
+		return sessionTemplate.selectList("clientSqlMap.getOnboardedToStudioPlusProjectsForClient", clientId);
 	}
 
 }

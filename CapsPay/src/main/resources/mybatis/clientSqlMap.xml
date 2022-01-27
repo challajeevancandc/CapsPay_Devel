@@ -287,4 +287,28 @@
 		WHERE Client_Id= #{clientId} AND Is_Deleted=0 AND Is_Active=1 AND ISNULL(Is_Studio_Plus_Folder_Created,0)=0
     </select>
     
+     <select id="getclientCoordinatorList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
+		SELECT su.First_Name AS firstName,
+				su.Last_Name AS lastName,
+				su.Email AS email
+		FROM   CapsPay.Cl_Client cl WITH(NOLOCK)
+				INNER JOIN CapsPay.Cl_Client_Coordinators co WITH(NOLOCK)
+					    ON co.Client_Id = cl.Client_Id
+					    AND co.Is_Deleted = 0
+				INNER JOIN CapsPay.Sys_Security_User su WITH(NOLOCK)
+					    ON su.Security_User_Id = co.Coordinator_User_Id
+					    AND su.Is_Deleted = 0
+		WHERE  cl.Client_Id = #{clientId}
+				AND Isnull(su.First_Name, '') != ''
+				AND Isnull(su.Last_Name, '') != ''
+				AND Isnull(su.Email, '') != ''
+				AND cl.Is_Deleted = 0
+    </select>
+    
+   	<select id="getOnboardedToStudioPlusProjectsForClient" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">
+		   	SELECT project_id as projectId, proj_name as ProjectName, ISNULL(Is_Studio_Plus_Folder_Created,0) as isOnboardedToStudioPlus 
+			FROM capspay.Cl_Project with (nolock) 
+			WHERE Client_Id= #{clientId} AND Is_Deleted=0 AND Is_Active=1 AND ISNULL(Is_Studio_Plus_Folder_Created,0)=1
+    </select>
+    
 </mapper>

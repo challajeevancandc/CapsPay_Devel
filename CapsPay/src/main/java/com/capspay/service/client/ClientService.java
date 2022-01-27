@@ -3,6 +3,8 @@ package com.capspay.service.client;
 import java.util.List;
 
 import com.capspay.dto.client.ClientDto;
+import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
@@ -31,4 +33,13 @@ public interface ClientService {
 	boolean checkClientHasChilds(ClientDto client)throws Exception;
 	
 	ClientDto createFoldersForProjectsOnStudioPlus(ClientDto clientDto) throws Exception;
+
+	List<StudioPlusClientCoordinatorDto> getclientCoordinatorList(Integer clientId) throws Exception;
+
+	ClientDto addUserProvisionToFolders(ClientDto clientDto) throws Exception;
+
+	List<ProjectDto> getProjectsForClient(Integer clientId) throws Exception;
+
+	List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception;
+
 }

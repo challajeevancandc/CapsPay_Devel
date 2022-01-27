@@ -12,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
@@ -109,6 +110,17 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	
 	public void setClientCoordinatorDao(ClientCoordinatorDao clientCoordinatorDao) {
 		this.clientCoordinatorDao = clientCoordinatorDao;
+	}
+
+	@Override
+	public Integer checkIsClientOnboardedToStudioPlus(Integer clientId) throws Exception {
+		return clientCoordinatorDao.checkIsClientOnboardedToStudioPlus(clientId);
+	}
+
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer clientCoordinatorId)
+			throws Exception {
+		return clientCoordinatorDao.getStudioPlusClientCoordinatorList(clientCoordinatorId);
 	}
 
 }

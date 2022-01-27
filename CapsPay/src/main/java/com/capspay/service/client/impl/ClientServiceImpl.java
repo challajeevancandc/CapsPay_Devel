@@ -17,6 +17,7 @@ import com.capspay.dao.client.ProjectDao;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ClientTrainingTrustLimitMetDto;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
@@ -27,8 +28,11 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
+import com.capspay.upload.studioplus.StudioPlusUserService;
+import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.Error;
+import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.Filter;
 import com.capspay.utils.JsonUtil;
@@ -54,6 +58,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 	@Autowired
 	StudioPlusOrganizationService studioPlusOrganizationService;
+	
+	@Autowired
+	StudioPlusUserService studioPlusUserService;
 
 	@Override
 	public List<ClientHeaderComboDto> getClientHeaderComboList(Integer eorId, Integer clientId, String clientName) throws Exception {
@@ -400,7 +407,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+project.getProjectId();
 						logger.error(errorMsg);	
 					}	
-				}	
+				}
 			}
 			
 		}else if (clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
@@ -415,6 +422,59 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			throw new Exception(errorMsg);
 		}
 		return clientDto;
+	}
+
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getclientCoordinatorList(Integer clientId) throws Exception {
+		return clientDao.getclientCoordinatorList(clientId);
+	}
+
+	@Override
+	public ClientDto addUserProvisionToFolders(ClientDto clientDto) throws Exception {
+		List<ProjectDto> projectList = clientDao.getOnboardedToStudioPlusProjectsForClient(clientDto.getClientId());
+		FileDataVO fileDataVO = new FileDataVO();
+		fileDataVO.setClientId(clientDto.getClientId());
+		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getclientCoordinatorList(fileDataVO.getClientId());
+		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
+			if(projectList.size()>0) {
+				AddMemberToOrgResponse addMemberToOrgResponse =  null;
+				for(ProjectDto project : projectList) {
+					fileDataVO.setProjectId(project.getProjectId());
+					fileDataVO.setProjectName(project.getProjectName());
+					logger.info("Add User Provision to the folder in Studio+");
+					addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
+				}
+				if(addMemberToOrgResponse != null) {
+					projectDao.updateStudioPlusUserStatusForClient(clientDto.getClientId(), 1);
+				}
+			}
+		
+		}
+		else if (clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
+			if(projectList.size()>0) {
+				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
+				for(ProjectDto project : projectList) {
+					fileDataVO.setProjectId(project.getProjectId());
+					fileDataVO.setProjectName(project.getProjectName());
+					logger.info("Remove User Provision to the folder in Studio+");
+					removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
+				}
+				if(removeMemberToOrgResponse != null) {
+					projectDao.updateStudioPlusUserStatusForClient(clientDto.getClientId(), 0);
+				}
+			}
+		}
+		return clientDto;
+	}
+	
+	@Override
+	public List<ProjectDto> getProjectsForClient(Integer clientId) throws Exception {
+		return clientDao.getProjectsForClient(clientId);
+	}
+
+	@Override
+	public List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception {
+		return clientDao.getOnboardedToStudioPlusProjectsForClient(clientId);
 	}
 
 }

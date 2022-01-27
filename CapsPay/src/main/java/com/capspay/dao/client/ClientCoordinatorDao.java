@@ -3,6 +3,7 @@ package com.capspay.dao.client;
 import java.util.List;
 
 import com.capspay.dto.client.ClientCoordinatorDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.UserClientCoordinatorComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientCoordinator;
@@ -23,4 +24,8 @@ public interface ClientCoordinatorDao {
 	Integer checkDuplicateCoOrdinator(Integer clientId, Integer securityUserId);
 	
 	List<ClientCoordinatorDto> getClientCoordinatorComboWorkList(Integer eorId);
+	
+	Integer checkIsClientOnboardedToStudioPlus(Integer clientId) throws Exception;
+	
+	List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer clientCoordinatorId) throws Exception;
 }
