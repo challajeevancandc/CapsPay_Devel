@@ -131,7 +131,7 @@ Ext.define('CapsPay.view.login.LoginController', {
 		var status = false;
 		var timeout = setTimeout(function() {
 			me.checkSession(counter=+1);
-		}, (61*60*1000));//121*60*1000
+		}, (32*60*1000));//121*60*1000
 		
 		
 		Ext.Ajax.request({
@@ -174,16 +174,14 @@ Ext.define('CapsPay.view.login.LoginController', {
 				    				Ext.widget('login');
 				    			}
 							});
-							
+							Ext.Ajax.setDefaultHeaders({'securedToken': ''});
+							clearTimeout(timeout);
 						},
 						failure : function(response) {
 							window.localStorage.clear();
 		            		return;
 						}
 					});
-
-					Ext.Ajax.setDefaultHeaders({'securedToken': ''});
-					clearTimeout(timeout);
 					//Ext.Msg.alert('Session Timedout','');
 				}
 			},
