@@ -172,12 +172,12 @@ public class ProjectController extends ErrorHandlingController {
 				toAddress = environment.getProperty("NON_PROD_EMAILS");
 			} 
 			if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {
-				subject = "Studio+ Foloder Access";
+				subject = "Studio+ Folder Access";
 				message.append("Hi,\n\nYou have granted access to the below project folder under below client folder" );
 			}
 			else if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
-				subject = "Studio+ Foloder Access Removed";
-				message.append("Hi,\n\nStudio+ Foloder Access Removed for below project folder under below client folder" );
+				subject = "Studio+ Folder Access Removed";
+				message.append("Hi,\n\nStudio+ Folder Access Removed for below project folder under below client folder" );
 			}
 			message.append("\nClient: ").append(projectDto.getClientName());
 			message.append("\nProject: ").append(projectDto.getProjectName());

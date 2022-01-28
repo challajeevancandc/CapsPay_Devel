@@ -100,7 +100,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 				String subject = EMPTY_STRING;
 				StringBuilder message = new StringBuilder();
 				String ccAddress = EMPTY_STRING;
-				subject = "Studio+ Foloder Access";
+				subject = "Studio+ Folder Access";
 
 				if(clientCoordinatorDto.getDeleted() == 0) {
 					for(ProjectDto project : projectList) {
@@ -117,9 +117,9 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 						fileDataVO.setProjectName(project.getProjectName());
 						logger.info("Remove User Provision to the folder in Studio+");
 						studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
-						subject = "Studio+ Foloder Access Removed";
+						subject = "Studio+ Folder Access Removed";
 					}
-					message.append("Hi,\n\nStudio+ Foloder Access Removed for below client folder and all project folders under this client" );
+					message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 				}
 				if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
 						&& environment.getProperty("NON_PROD_EMAILS") != null

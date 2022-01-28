@@ -130,7 +130,7 @@ public class ClientController extends ErrorHandlingController {
 				message.append("\nClient: ").append(clientDto.getClientName());
 			}else if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
 				subject = "Studio+ Folder Access Removed";
-				message.append("Hi,\n\nStudio+ Foloder Access Removed for below client folder and all project folders under this client" );
+				message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 				message.append("\nClient: ").append(clientDto.getClientName());
 			}
 			if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
