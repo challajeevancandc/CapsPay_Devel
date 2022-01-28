@@ -129,7 +129,7 @@
     </bean>
     
 	<bean id="mailSender" class="org.springframework.mail.javamail.JavaMailSenderImpl">
-		<property name="host" value="mail.capsop.local" />
+		<property name="host" value="${SMTP_SERVER}" />
 		<property name="javaMailProperties">
 			<props>
 				<prop key="mail.transport.protocol">smtp</prop>
