@@ -1789,7 +1789,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 		if (success) {
 			var timecardDetail = Ext.decode(operation._response.responseText);
 			var payrollSource = timecardDetail.payrollSourceId;
-			
+			var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 			// Call to get payroll source id
 			if(payrollSource == 10){
 				me.lookupReference('eorEmployeeIdField').setValue(selectedRecord.get('eorEmployeeId'));
@@ -1800,11 +1800,38 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 				me.lookupReference('employeeTypeField').setValue(selectedRecord.get('employeeType'));
 				me.lookupReference('addressField').setValue(selectedRecord.get('fullAddress'));
 				me.lookupReference('corporationNameField').setValue(selectedRecord.get('corporationName'));
+				if(me.crewTimecardData == null){
+					Helper.showProgressWin('Loading...', 'Please wait...');					
+					var extraParams = {
+					'eorId' : eorId.getValue(),
+					'clientId' : Helper.getCurrentClientData().clientId,
+					'projectId' : Helper.getCurrentProjectData().projectId,
+					'batchId' : Helper.getBatchId(),
+					'sscn' : selectedRecord.get('ssn'),
+					'eorEmployeeId' : selectedRecord.get('eorEmployeeId'),
+					'timecardHeaderId' : null,
+					'timecardType' : Helper.getTimecardType(),
+					'isExternalUser' : (Helper.isClientUser() || Helper.isExternalUser()) ? 1 : 0
+				};
+					var storeObject = Helper.getStoreObject("crewTimecardController/getCrewTimecardDefaultsSettingBySsn", 'CapsPay.model.timecard.CrewTimecard', extraParams, false);
+				storeObject.load(function(records, operation, success) {
+					if (success) {
+						if (operation._response.responseText != "") {
+							if (eorEmployeeSearchWindow != null) {
+								eorEmployeeSearchWindow.destroy();
+							}
+							var crewTimecardData = Ext.decode(operation._response.responseText);
+							me.crewTimecardData = crewTimecardData;
+							// load crew timecard
+							me.loadTimecard(crewTimecardData, 'Read');
+						}
+					}
+				});
+				}
 			}
 			else{
 				try {
 				Helper.showProgressWin('Loading...', 'Please wait...');
-				var eorId = Ext.ComponentQuery.query('#headerEorComboItemId')[0];
 				var extraParams = {
 					'eorId' : eorId.getValue(),
 					'clientId' : Helper.getCurrentClientData().clientId,
