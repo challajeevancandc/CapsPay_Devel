@@ -47,7 +47,7 @@ public class PrinterServiceImpl implements PrinterService {
 	@Override
 	public void printJob(PrintJobDto printJob, File file) throws InvalidPrinterException, FileNotFoundException {
 		try {
-
+			logger.info("PrinterServiceImpl -> printJob");
 			
 			Map<String, PrintService> printServices = new HashMap<String, PrintService>();
 			PrintService[] cupsPrinters = PrintServiceLookup.lookupPrintServices(null, null);
