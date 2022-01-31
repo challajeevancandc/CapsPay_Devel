@@ -86,7 +86,6 @@ public class StudioPlusUserService {
 				Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,clientCoordinatorDto);
 
 				String varString = CommonUtil.convertObjectToStr(removeUserRequest);
-				System.out.println(varString);
 				logger.info("RemoveUserRequest:"+varString);
 				//Call remove user API
 				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_REMOVE_MEMBER_TO_ORG_SCHEMA"), 
@@ -122,7 +121,7 @@ public class StudioPlusUserService {
 	}
 
 	private Request prepareRemoveUserRequest(FileDataVO  fileDataVO, StudioPlusClientCoordinatorDto clientCoordinatorDto) {
-		String clientId = fileDataVO.getClientId().toString();
+		String clientId = environment.getProperty("STUDIO_PLUS_CLIENT_ID");
 		StringBuilder str  = new StringBuilder(clientId).append(STUDIO_PLUS_CLIENT_PREFIX_RAW);
 		Request request  = new Request();
 		Input input = new Input();
