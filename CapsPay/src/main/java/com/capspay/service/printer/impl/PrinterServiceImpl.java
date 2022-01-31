@@ -52,6 +52,7 @@ public class PrinterServiceImpl implements PrinterService {
 			Map<String, PrintService> printServices = new HashMap<String, PrintService>();
 			PrintService[] cupsPrinters = PrintServiceLookup.lookupPrintServices(null, null);
 			for (PrintService ps : cupsPrinters) {
+				logger.debug("PrintService - "+ps.getName());
 				printServices.put(ps.getName(), ps);
 			}
 			
