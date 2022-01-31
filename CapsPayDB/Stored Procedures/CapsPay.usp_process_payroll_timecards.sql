@@ -118,8 +118,8 @@ AS
                     gridDate                          DATE,
                     gridIndex                         TINYINT,
                     dayLocationCode                   VARCHAR(10)    NULL,
-                    timeIn                            DECIMAL(4, 2)  NULL,
-                    timeOut                           DECIMAL(4, 2)  NULL,
+                    timeIn                            VARCHAR(100)  NULL,
+                    timeOut                           VARCHAR(100)  NULL,
                     AICPCode                          VARCHAR(20),
                     GlCCode                           VARCHAR(20),
                     isHourcardDay                     BIT            NOT NULL
@@ -128,12 +128,12 @@ AS
                         DEFAULT ((0)),
                     isHalfDay                         BIT            NOT NULL
                         DEFAULT ((0)),
-                    NDBTimeOut                        DECIMAL(4, 2)  NULL,
-                    NDBTimeIn                         DECIMAL(4, 2)  NULL,
-                    meal1TimeOut                      DECIMAL(4, 2)  NULL,
-                    meal1TimeIn                       DECIMAL(4, 2)  NULL,
-                    meal2TimeOut                      DECIMAL(4, 2)  NULL,
-                    meal2TimeIn                       DECIMAL(4, 2)  NULL,
+                    NDBTimeOut                        VARCHAR(100)  NULL,
+                    NDBTimeIn                         VARCHAR(100)  NULL,
+                    meal1TimeOut                      VARCHAR(100)  NULL,
+                    meal1TimeIn                       VARCHAR(100)  NULL,
+                    meal2TimeOut                      VARCHAR(100)  NULL,
+                    meal2TimeIn                       VARCHAR(100)  NULL,
                     isApplyGracePeriod1               BIT            NOT NULL
                         DEFAULT ((0)),
                     isApplyGracePeriod2               BIT            NOT NULL
@@ -818,6 +818,38 @@ AS
                                         )
                         ORDER BY
                                 startOfWeek;
+
+				UPDATE tc SET tc.timeIn=SUBSTRING(tc.timeIn,1,CHARINDEX(':',tc.timeIn,1)-1)+(SUBSTRING(tc.timeIn,CHARINDEX(':',tc.timeIn,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',timeIn,1)>1
+
+				UPDATE tc SET tc.timeOut=SUBSTRING(tc.timeOut,1,CHARINDEX(':',tc.timeOut,1)-1)+(SUBSTRING(tc.timeOut,CHARINDEX(':',tc.timeOut,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',tc.timeOut,1)>1
+
+				UPDATE tc SET tc.NDBTimeOut=SUBSTRING(tc.NDBTimeOut,1,CHARINDEX(':',tc.NDBTimeOut,1)-1)+(SUBSTRING(tc.NDBTimeOut,CHARINDEX(':',tc.NDBTimeOut,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',tc.NDBTimeOut,1)>1
+
+				UPDATE tc SET tc.NDBTimeIn=SUBSTRING(tc.NDBTimeIn,1,CHARINDEX(':',tc.NDBTimeIn,1)-1)+(SUBSTRING(tc.NDBTimeIn,CHARINDEX(':',tc.NDBTimeIn,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',tc.NDBTimeIn,1)>1
+
+				UPDATE tc SET tc.meal1TimeOut=SUBSTRING(tc.meal1TimeOut,1,CHARINDEX(':',tc.meal1TimeOut,1)-1)+(SUBSTRING(tc.meal1TimeOut,CHARINDEX(':',tc.meal1TimeOut,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',tc.meal1TimeOut,1)>1
+
+				UPDATE tc SET tc.meal1TimeIn=SUBSTRING(tc.meal1TimeIn,1,CHARINDEX(':',tc.meal1TimeIn,1)-1)+(SUBSTRING(tc.meal1TimeIn,CHARINDEX(':',tc.meal1TimeIn,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',tc.meal1TimeIn,1)>1
+
+				UPDATE tc SET tc.meal2TimeOut=SUBSTRING(tc.meal2TimeOut,1,CHARINDEX(':',tc.meal2TimeOut,1)-1)+(SUBSTRING(tc.meal2TimeOut,CHARINDEX(':',tc.meal2TimeOut,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',tc.meal2TimeOut,1)>1
+
+				UPDATE tc SET tc.meal2TimeIn=SUBSTRING(tc.meal2TimeIn,1,CHARINDEX(':',tc.meal2TimeIn,1)-1)+(SUBSTRING(tc.meal2TimeIn,CHARINDEX(':',tc.meal2TimeIn,1)+1,2)/60.00)
+				FROM #timecard_details tc
+				WHERE CHARINDEX(':',tc.meal2TimeIn,1)>1
 
             DROP TABLE IF EXISTS #startOfWeeks;
 
@@ -2331,9 +2363,7 @@ timecardTrackingId
                                     0,
                                     @P_User_Id
                             FROM
-                                    #timecard_details tc
-                            WHERE
-                                    isErrored = 1 OR isexpense=1; 
+                                    #timecard_details tc; 
 
                 COMMIT TRANSACTION defaultmessages;
             END TRY
