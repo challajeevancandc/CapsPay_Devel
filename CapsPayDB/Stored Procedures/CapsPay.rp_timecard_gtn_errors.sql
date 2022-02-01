@@ -256,7 +256,8 @@ AS
                                                         AND em.is_deleted = 0
             JOIN   CapsPay.Tc_Timecard_Msgs tc ON tch.timecard_header_id = tc.timecard_header_id
                                                   AND tc.is_deleted = 0
-            WHERE  invg.invoice_group_id = @P_Invoice_Group_Id_From
+            WHERE  invg.invoice_group_id = @P_Invoice_Group_Id_From AND
+             inv.Invoice_Num=@P_Invoice_Num_From
                    AND invg.eor_id = @P_Eor_Id
                    AND invg.is_deleted = 0
                    AND tc.severity IN ('E','W')
