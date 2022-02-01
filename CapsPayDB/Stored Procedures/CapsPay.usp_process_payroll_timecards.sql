@@ -1779,7 +1779,7 @@ AS
                                     updatedOn              AS Updated_On,
                                     updatedBy              AS Updated_By,
                                     NULL                   AS Temp_Id,
-                                    0                      AS Sick_Or_Vacation,
+                                    NULL                   AS Sick_Or_Vacation,
                                     0                      AS Sick_Or_Vacation_Hrs,
                                     NULL                   AS Ot_Rule_Id,
                                     NULL                   AS Meal_Penalty_Id,
