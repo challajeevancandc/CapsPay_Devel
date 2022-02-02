@@ -2363,7 +2363,8 @@ timecardTrackingId
                                     0,
                                     @P_User_Id
                             FROM
-                                    #timecard_details tc; 
+                                    #timecard_details tc
+									where iserrored=1;
 
                 COMMIT TRANSACTION defaultmessages;
             END TRY
