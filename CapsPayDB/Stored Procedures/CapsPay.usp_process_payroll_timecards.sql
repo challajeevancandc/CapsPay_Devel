@@ -310,7 +310,8 @@ AS
                     AcctOtherAICP                     VARCHAR(20)    NULL,
                     PayRateOther                      DECIMAL(32, 6),
 					isexpense                          BIT   NOT NULL
-					 DEFAULT ((0))
+					                                  DEFAULT ((0)),
+					Dayrate                           DECIMAL(32, 6)
                 );
             INSERT INTO #timecard_details
                 (
@@ -480,7 +481,8 @@ AS
                     AcctLodgingTaxAICP,
                     PayRateLodgingTax,
                     AcctOtherAICP,
-                    PayRateOther
+                    PayRateOther,
+					Dayrate
 					
                 )
                         SELECT  DISTINCT
@@ -693,7 +695,8 @@ AS
                                 AcctLodgingTaxAICP,
                                 PayRateLodgingTax,
                                 AcctOtherAICP,
-                                PayRateOther
+                                PayRateOther,
+								timecardDetailsRate                                           AS   Dayrate
 								
                         FROM
                                 OPENJSON(@json, '$.Timecards')
@@ -1440,7 +1443,7 @@ AS
                                    NULL                                     AS Contract_Id,
                                    0                                        AS Is_No_Pension,
                                    MAX( occupationId  )                     AS Occupation_Id,
-                                   MAX( negotiationRate  )                  AS Pay_Rate,
+                                   MAX( Dayrate )                          AS Pay_Rate,
                                    MAX( tc.rateUnit )                       AS Rate_Units,
                                    MAX( hourlyPayRate )                     AS Hourly_Pay_Rate,
                                    MAX(CONVERT(int,isPayPremiumOt))	        AS Is_Pay_Premium_Ot,
@@ -1680,7 +1683,7 @@ timecardTrackingId
                                     tc.gridIndex           AS G_Day_Of_Week,
                                     NULL                   AS G_Work_Day_Num,
                                     'Work'                 AS Work_Status,
-                                    negotiationRate        AS Pay_Rate,
+                                    Dayrate                AS Pay_Rate,
                                     hourlyPayRate          AS Hourly_Pay_Rate,
                                     NULL                   AS Ot_Premium_Based_On,
                                     hourlyOTRate           AS Hourly_Ot_Rate,
