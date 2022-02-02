@@ -760,6 +760,7 @@ public class GtnServiceHelper {
 										&& !state.equals(GtnConstants.GEORGIA) 
 										&& !state.equals(GtnConstants.MASSACHUSETTS)
 										&& !state.equals(GtnConstants.MONTANA)
+										&& !state.equals(GtnConstants.NEW_JERSEY)
 										&& !getStateUnregisteredCorp(state, gtnData.getStateUnregisteredCorps())) {
 									//GA & MA Corps always have SWT
 									taxable = BigDecimal.ZERO;
