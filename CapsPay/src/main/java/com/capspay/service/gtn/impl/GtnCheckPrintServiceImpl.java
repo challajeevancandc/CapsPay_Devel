@@ -628,11 +628,14 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			if (StringUtils.isBlank(job.getErrorMessage())) {
 				logger.info("updatingInvoiceProcessStatus as 'QUEUE_TYPE_CHKPRINT'" + job.getInvoiceGroupId());
 				gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+			}else {
+				throw new Exception(job.getErrorMessage());
 			}			
 		} catch (Exception e) {
 			logger.info("Entered Into catch block");
 			logger.info("updatingInvoiceProcessStatus as 'ERRORED'" +job.getInvoiceGroupId());
 			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+			throw new Exception(e.getMessage());
 		}
 		logger.info("returing job : " + job.getInvoiceGroupId());
 		return job;	
