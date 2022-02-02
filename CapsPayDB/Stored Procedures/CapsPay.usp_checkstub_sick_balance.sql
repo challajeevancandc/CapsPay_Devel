@@ -384,7 +384,8 @@ BEGIN
            stapd.City,
            SUM(   (IIF(
                        (
-                           (stapd.prev_year_sick_time_available + stapd.Total_Sick_Time_Availble) > (CASE
+                           (stapd.prev_year_sick_time_available + stapd.Total_Sick_Time_Availble) > (CASE WHEN poolemprule.Available_Balance_Cap IS NOT NULL
+						   AND poolemprule.Available_Balance_Cap>0 THEN poolemprule.Available_Balance_Cap
                                                                                                          WHEN poolclrule.Available_Balance_Cap IS NOT NULL
                                                                                                               AND poolclrule.Available_Balance_Cap > 0 THEN
                                                                                                              poolclrule.Available_Balance_Cap
@@ -392,7 +393,8 @@ BEGIN
                                                                                                              sick.Available_Balance_Cap
                                                                                                      END
                                                                                                     )
-                           AND (CASE
+                           AND (CASE WHEN poolemprule.Available_Balance_Cap IS NOT NULL
+						   AND poolemprule.Available_Balance_Cap>0 THEN poolemprule.Available_Balance_Cap
                                     WHEN poolclrule.Available_Balance_Cap IS NOT NULL
                                          AND poolclrule.Available_Balance_Cap > 0 THEN
                                         poolclrule.Available_Balance_Cap
@@ -401,7 +403,8 @@ BEGIN
                                 END
                                ) != 0
                        ),
-                       (CASE
+                       (CASE WHEN poolemprule.Available_Balance_Cap IS NOT NULL
+						   AND poolemprule.Available_Balance_Cap>0 THEN poolemprule.Available_Balance_Cap
                             WHEN poolclrule.Available_Balance_Cap IS NOT NULL
                                  AND poolclrule.Available_Balance_Cap > 0 THEN
                                 poolclrule.Available_Balance_Cap
@@ -504,6 +507,13 @@ BEGIN
                AND poolclrule.Is_Active = 1
                AND poolclrule.Is_Deleted = 0
                AND t1.Last_Worked_Date >= poolclrule.Effective_Date
+        LEFT JOIN CapsPay.Pool_Employee_Sick_Time_Accrual poolemprule
+            ON poolemprule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id
+               AND poolemprule.Sick_Time_Rule_Id = stapd.rule_id
+			   AND poolemprule.Eor_Employee_Id = stapd.Eor_Employee_Id
+               AND poolemprule.Is_Active = 1
+               AND poolemprule.Is_Deleted = 0
+               AND t1.Last_Worked_Date >= poolemprule.Effective_Date
     WHERE clpool.Client_Sick_Time_Pool_Id IS NOT NULL
           AND
           (
