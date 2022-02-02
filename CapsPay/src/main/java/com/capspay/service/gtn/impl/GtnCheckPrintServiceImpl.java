@@ -572,9 +572,12 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			if (StringUtils.isBlank(job.getErrorMessage())) {
 				
 				gtnCalculationService.updateInvoiceProcesStatus(job.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
+			}else {
+				throw new Exception(job.getErrorMessage());
 			}			
 		} catch (Exception e) {
 			gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+			throw new Exception(e.getMessage());
 		}
 		
 		return job;	
