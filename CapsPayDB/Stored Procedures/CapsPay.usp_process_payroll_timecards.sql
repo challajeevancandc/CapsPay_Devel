@@ -1443,7 +1443,7 @@ AS
                                    NULL                                     AS Contract_Id,
                                    0                                        AS Is_No_Pension,
                                    MAX( occupationId  )                     AS Occupation_Id,
-                                   MAX( Dayrate )                          AS Pay_Rate,
+                                   MAX( negotiationRate )                   AS Pay_Rate,
                                    MAX( tc.rateUnit )                       AS Rate_Units,
                                    MAX( hourlyPayRate )                     AS Hourly_Pay_Rate,
                                    MAX(CONVERT(int,isPayPremiumOt))	        AS Is_Pay_Premium_Ot,
