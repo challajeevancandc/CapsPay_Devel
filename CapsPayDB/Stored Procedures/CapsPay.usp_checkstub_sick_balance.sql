@@ -511,9 +511,9 @@ BEGIN
             ON poolemprule.Client_Sick_Time_Pool_Id = clpool.Client_Sick_Time_Pool_Id
                AND poolemprule.Sick_Time_Rule_Id = stapd.rule_id
 			   AND poolemprule.Eor_Employee_Id = stapd.Eor_Employee_Id
-               AND poolemprule.Is_Active = 1
+               AND poolemprule.Is_Apply_Sick_Time = 1
                AND poolemprule.Is_Deleted = 0
-               AND t1.Last_Worked_Date >= poolemprule.Effective_Date
+               --AND t1.Last_Worked_Date >= poolemprule.Effective_Date
     WHERE clpool.Client_Sick_Time_Pool_Id IS NOT NULL
           AND
           (
