@@ -407,10 +407,15 @@ public class GtnController  extends ErrorHandlingController {
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		
 		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT"))) {
-			for(PrintJobDto printJob : printJobs) {
-				printJob.setPrintType(PrintType.CHECK);
-				printJob = gtnCheckPrintService.printAutochecks(printJob);
+			try {
+				for(PrintJobDto printJob : printJobs) {
+					printJob.setPrintType(PrintType.CHECK);
+					printJob = gtnCheckPrintService.printAutochecks(printJob);
+				}
+			}catch (Exception e) {
+				throw new Exception(e.getMessage().contains(":") ? e.getMessage().split(":")[1] : e.getMessage());
 			}
+			
 		}else {
 			for(PrintJobDto printJob : printJobs) {
 				gtnCalculationService.updateInvoiceProcesStatus(printJob.getInvoiceGroupId(), ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_CHKPRINT));
