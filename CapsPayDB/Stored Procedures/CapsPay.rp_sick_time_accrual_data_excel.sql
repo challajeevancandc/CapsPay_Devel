@@ -245,9 +245,6 @@ AS
                 FROM    #tmp_employee_sick_time_data sr
                         JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
                                                               AND srle.Is_Deleted = 0
-                FROM    #tmp_employee_sick_time_data sr
-                        JOIN CapsPay.Sick_Time_Accrual_Rule srle ON srle.Rule_Id = sr.rule_id
-                                                              AND srle.Is_Deleted = 0
                         LEFT JOIN CapsPay.Pool_Sick_Time_Accrual_Rule poolclrule ON poolclrule.Client_Sick_Time_Pool_Id = sr.client_sick_time_pool_id
                                                               AND sr.rule_id = poolclrule.Sick_Time_Rule_Id
                                                               AND poolclrule.Is_Deleted = 0
@@ -257,10 +254,10 @@ AS
                         LEFT JOIN CapsPay.Pool_Employee_Sick_Time_Accrual poolemprule ON poolemprule.Client_Sick_Time_Pool_Id = sr.client_sick_time_pool_id
                                                               AND sr.rule_id = poolemprule.Sick_Time_Rule_Id
                                                               AND poolemprule.Is_Deleted = 0
-                                                              AND sr.last_worked_date >= poolemprule.Effective_Date
+                                                              --AND sr.last_worked_date >= poolemprule.Effective_Date
                                                               AND poolemprule.Sick_Time_Rule_Id = sr.rule_id
 															  AND poolemprule.Eor_Employee_Id = sr.eor_employee_id
-															  and poolemprule.Is_Active=1
+															  and poolemprule.Is_Apply_Sick_Time=1
                 WHERE   sr.is_pool = 1;
 
         CREATE TABLE #tresult
