@@ -118,8 +118,8 @@ AS
                     gridDate                          DATE,
                     gridIndex                         TINYINT,
                     dayLocationCode                   VARCHAR(10)    NULL,
-                    timeIn                            VARCHAR(100)   NULL,
-                    timeOut                           VARCHAR(100)   NULL,
+                    timeIn                            DECIMAL(4,2)   NULL,
+                    timeOut                           DECIMAL(4,2)   NULL,
                     AICPCode                          VARCHAR(20),
                     GlCCode                           VARCHAR(20),
                     isHourcardDay                     BIT            NOT NULL
@@ -128,12 +128,12 @@ AS
                         DEFAULT ((0)),
                     isHalfDay                         BIT            NOT NULL
                         DEFAULT ((0)),
-                    NDBTimeOut                        VARCHAR(100)   NULL,
-                    NDBTimeIn                         VARCHAR(100)   NULL,
-                    meal1TimeOut                      VARCHAR(100)   NULL,
-                    meal1TimeIn                       VARCHAR(100)   NULL,
-                    meal2TimeOut                      VARCHAR(100)   NULL,
-                    meal2TimeIn                       VARCHAR(100)   NULL,
+                    NDBTimeOut                        DECIMAL(4,2)   NULL,
+                    NDBTimeIn                         DECIMAL(4,2)   NULL,
+                    meal1TimeOut                      DECIMAL(4,2)   NULL,
+                    meal1TimeIn                       DECIMAL(4,2)   NULL,
+                    meal2TimeOut                      DECIMAL(4,2)   NULL,
+                    meal2TimeIn                       DECIMAL(4,2)   NULL,
                     isApplyGracePeriod1               BIT            NOT NULL
                         DEFAULT ((0)),
                     isApplyGracePeriod2               BIT            NOT NULL
