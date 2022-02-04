@@ -691,10 +691,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			}
 		} else {
 			if (!Helper.isClientUser()) {
-				Helper.showProgressWin('Loading...', 'Please wait...');
 				me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), 0);
 			} else if (!Helper.isProjectUser()) {
-				Helper.showProgressWin('Loading...', 'Please wait...');
 				me.getBatchDetailByBatchNumber(field.getRawValue().trim(), me.lookupReference('headerEorCombo').getValue(), me.lookupReference('headerClientCombo').getValue());
 			}
 		}
