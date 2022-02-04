@@ -1,8 +1,8 @@
-CREATE  PROCEDURE CapsPay.usp_process_payroll_timecards
+CREATE PROCEDURE CapsPay.usp_process_payroll_timecards
     (
         @P_Payroll_Input_Id BIGINT,
         @P_Batch_Id         BIGINT,
-		@P_User_Id INT
+        @P_User_Id          INT
     )
 AS
     BEGIN
@@ -118,8 +118,8 @@ AS
                     gridDate                          DATE,
                     gridIndex                         TINYINT,
                     dayLocationCode                   VARCHAR(10)    NULL,
-                    timeIn                            VARCHAR(100)  NULL,
-                    timeOut                           VARCHAR(100)  NULL,
+                    timeIn                            VARCHAR(100)   NULL,
+                    timeOut                           VARCHAR(100)   NULL,
                     AICPCode                          VARCHAR(20),
                     GlCCode                           VARCHAR(20),
                     isHourcardDay                     BIT            NOT NULL
@@ -128,12 +128,12 @@ AS
                         DEFAULT ((0)),
                     isHalfDay                         BIT            NOT NULL
                         DEFAULT ((0)),
-                    NDBTimeOut                        VARCHAR(100)  NULL,
-                    NDBTimeIn                         VARCHAR(100)  NULL,
-                    meal1TimeOut                      VARCHAR(100)  NULL,
-                    meal1TimeIn                       VARCHAR(100)  NULL,
-                    meal2TimeOut                      VARCHAR(100)  NULL,
-                    meal2TimeIn                       VARCHAR(100)  NULL,
+                    NDBTimeOut                        VARCHAR(100)   NULL,
+                    NDBTimeIn                         VARCHAR(100)   NULL,
+                    meal1TimeOut                      VARCHAR(100)   NULL,
+                    meal1TimeIn                       VARCHAR(100)   NULL,
+                    meal2TimeOut                      VARCHAR(100)   NULL,
+                    meal2TimeIn                       VARCHAR(100)   NULL,
                     isApplyGracePeriod1               BIT            NOT NULL
                         DEFAULT ((0)),
                     isApplyGracePeriod2               BIT            NOT NULL
@@ -309,9 +309,17 @@ AS
                     PayRateLodgingTax                 DECIMAL(32, 6),
                     AcctOtherAICP                     VARCHAR(20)    NULL,
                     PayRateOther                      DECIMAL(32, 6),
-					isexpense                          BIT   NOT NULL
-					                                  DEFAULT ((0)),
-					Dayrate                           DECIMAL(32, 6)
+                    isexpense                         BIT            NOT NULL
+                        DEFAULT ((0)),
+                    Dayrate                           DECIMAL(32, 6),
+                    mTimeIn                           DECIMAL(4, 2),
+                    mTimeOut                          DECIMAL(4, 2),
+                    mNDBTimeOut                       DECIMAL(4, 2),
+                    mNDBTimeIn                        DECIMAL(4, 2),
+                    mMeal1TimeOut                     DECIMAL(4, 2),
+                    mMeal1TimeIn                      DECIMAL(4, 2),
+                    mMeal2TimeOut                     DECIMAL(4, 2),
+                    mMeal2TimeIn                      DECIMAL(4, 2)
                 );
             INSERT INTO #timecard_details
                 (
@@ -482,8 +490,7 @@ AS
                     PayRateLodgingTax,
                     AcctOtherAICP,
                     PayRateOther,
-					Dayrate
-					
+                    Dayrate
                 )
                         SELECT  DISTINCT
                                 3                                                                                               AS timecardTypeId,
@@ -510,7 +517,7 @@ AS
                                 unionId                                                                                         AS unionId,
                                 NULL                                                                                            AS contractType,
                                 occCode                                                                                         AS occupationCode,
-                                @P_User_Id                                                                                           updateUser,
+                                @P_User_Id                                                                                      updateUser,
                                 0                                                                                               AS isClientUser,
                                 NULL                                                                                            AS hireLocationId,
                                 dmRate                                                                                          AS negotiationRate,
@@ -659,7 +666,7 @@ AS
                                 0                                                                                               AS isdeleted,
                                 0                                                                                               AS updateCount,
                                 GETDATE()                                                                                       AS updatedOn,
-                                @P_User_Id                                                                                           AS updatedBy,
+                                @P_User_Id                                                                                      AS updatedBy,
                                 timecardTrackingId,
                                 timecardDetailsLocation                                                                         AS zipCode,
                                 tcDocumentPageNumbers,
@@ -696,8 +703,7 @@ AS
                                 PayRateLodgingTax,
                                 AcctOtherAICP,
                                 PayRateOther,
-								timecardDetailsRate                                           AS   Dayrate
-								
+                                timecardDetailsRate                                                                             AS Dayrate
                         FROM
                                 OPENJSON(@json, '$.Timecards')
                                     WITH
@@ -822,37 +828,161 @@ AS
                         ORDER BY
                                 startOfWeek;
 
-				UPDATE tc SET tc.timeIn=SUBSTRING(tc.timeIn,1,CHARINDEX(':',tc.timeIn,1)-1)+(SUBSTRING(tc.timeIn,CHARINDEX(':',tc.timeIn,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',timeIn,1)>1
 
-				UPDATE tc SET tc.timeOut=SUBSTRING(tc.timeOut,1,CHARINDEX(':',tc.timeOut,1)-1)+(SUBSTRING(tc.timeOut,CHARINDEX(':',tc.timeOut,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',tc.timeOut,1)>1
 
-				UPDATE tc SET tc.NDBTimeOut=SUBSTRING(tc.NDBTimeOut,1,CHARINDEX(':',tc.NDBTimeOut,1)-1)+(SUBSTRING(tc.NDBTimeOut,CHARINDEX(':',tc.NDBTimeOut,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',tc.NDBTimeOut,1)>1
+            UPDATE
+                tc
+            SET
+                tc.mTimeIn = CONVERT(INT, tc.timeIn)
+                             + (CONVERT(DECIMAL(4, 2), tc.timeIn - CONVERT(INT, tc.timeIn)) / 0.6)
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.timeIn IS NOT NULL;
 
-				UPDATE tc SET tc.NDBTimeIn=SUBSTRING(tc.NDBTimeIn,1,CHARINDEX(':',tc.NDBTimeIn,1)-1)+(SUBSTRING(tc.NDBTimeIn,CHARINDEX(':',tc.NDBTimeIn,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',tc.NDBTimeIn,1)>1
+            UPDATE
+                tc
+            SET
+                tc.mNDBTimeOut = IIF(tc.NDBTimeOut < tc.timeIn, 24, 0)
+                                 + (CONVERT(INT, tc.NDBTimeOut)
+                                    + (CONVERT(DECIMAL(4, 2), tc.NDBTimeOut - CONVERT(INT, tc.NDBTimeOut)) / 0.6)
+                                   )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.NDBTimeOut IS NOT NULL;
 
-				UPDATE tc SET tc.meal1TimeOut=SUBSTRING(tc.meal1TimeOut,1,CHARINDEX(':',tc.meal1TimeOut,1)-1)+(SUBSTRING(tc.meal1TimeOut,CHARINDEX(':',tc.meal1TimeOut,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',tc.meal1TimeOut,1)>1
+            UPDATE
+                tc
+            SET
+                tc.mNDBTimeIn = IIF((tc.NDBTimeIn < COALESCE(tc.NDBTimeOut, tc.timeIn) OR   tc.NDBTimeIn < tc.timeIn),
+                                    24,
+                                    0)
+                                + (CONVERT(INT, tc.NDBTimeIn)
+                                   + (CONVERT(DECIMAL(4, 2), tc.NDBTimeIn - CONVERT(INT, tc.NDBTimeIn)) / 0.6)
+                                  )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.NDBTimeIn IS NOT NULL;
 
-				UPDATE tc SET tc.meal1TimeIn=SUBSTRING(tc.meal1TimeIn,1,CHARINDEX(':',tc.meal1TimeIn,1)-1)+(SUBSTRING(tc.meal1TimeIn,CHARINDEX(':',tc.meal1TimeIn,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',tc.meal1TimeIn,1)>1
+            UPDATE
+                tc
+            SET
+                tc.mMeal1TimeOut = IIF(
+                                       (
+                                           tc.meal1TimeOut < COALESCE(tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn)
+                                           OR   tc.meal1TimeOut < tc.NDBTimeOut
+                                           OR   tc.meal1TimeOut < tc.timeIn
+                                       ),
+                                       24,
+                                       0)
+                                   + (CONVERT(INT, tc.meal1TimeOut)
+                                      + (CONVERT(DECIMAL(4, 2), tc.meal1TimeOut - CONVERT(INT, tc.meal1TimeOut)) / 0.6)
+                                     )
+            FROM
+                #timecard_details tc
+            WHERE
+                meal1TimeOut IS NOT NULL;
 
-				UPDATE tc SET tc.meal2TimeOut=SUBSTRING(tc.meal2TimeOut,1,CHARINDEX(':',tc.meal2TimeOut,1)-1)+(SUBSTRING(tc.meal2TimeOut,CHARINDEX(':',tc.meal2TimeOut,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',tc.meal2TimeOut,1)>1
+            UPDATE
+                tc
+            SET
+                tc.mMeal1TimeIn = IIF(
+                                      (
+                                          tc.meal1TimeIn < COALESCE(
+                                                                       tc.meal1TimeOut, tc.NDBTimeIn, tc.NDBTimeOut,
+                                                                       tc.timeIn
+                                                                   )
+                                          OR tc.meal1TimeIn < tc.NDBTimeIn
+                                          OR tc.meal1TimeIn < tc.NDBTimeOut
+                                          OR tc.meal1TimeIn < tc.timeIn
+                                      ),
+                                      24,
+                                      0)
+                                  + (CONVERT(INT, tc.meal1TimeIn)
+                                     + (CONVERT(DECIMAL(4, 2), tc.meal1TimeIn - CONVERT(INT, tc.meal1TimeIn)) / 0.6)
+                                    )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.meal1TimeIn IS NOT NULL;
 
-				UPDATE tc SET tc.meal2TimeIn=SUBSTRING(tc.meal2TimeIn,1,CHARINDEX(':',tc.meal2TimeIn,1)-1)+(SUBSTRING(tc.meal2TimeIn,CHARINDEX(':',tc.meal2TimeIn,1)+1,2)/60.00)
-				FROM #timecard_details tc
-				WHERE CHARINDEX(':',tc.meal2TimeIn,1)>1
+            UPDATE
+                tc
+            SET
+                tc.mMeal2TimeOut = IIF(
+                                       (
+                                           tc.meal2TimeOut < COALESCE(
+                                                                         tc.meal1TimeIn, tc.meal1TimeOut, tc.NDBTimeIn,
+                                                                         tc.NDBTimeOut, tc.timeIn
+                                                                     )
+                                           OR   tc.meal2TimeOut < tc.meal1TimeOut
+                                           OR   tc.meal2TimeOut < tc.NDBTimeIn
+                                           OR   tc.meal2TimeOut < tc.NDBTimeOut
+                                           OR   tc.meal2TimeOut < tc.timeIn
+                                       ),
+                                       24,
+                                       0)
+                                   + (CONVERT(INT, tc.meal2TimeOut)
+                                      + (CONVERT(DECIMAL(4, 2), tc.meal2TimeOut - CONVERT(INT, tc.meal2TimeOut)) / 0.6)
+                                     )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.meal2TimeOut IS NOT NULL;
+
+            UPDATE
+                tc
+            SET
+                tc.mMeal2TimeIn = IIF(
+                                      (
+                                          tc.meal2TimeIn < COALESCE(
+                                                                       tc.meal2TimeOut, tc.meal1TimeIn,
+                                                                       tc.meal1TimeOut, tc.NDBTimeIn, tc.NDBTimeOut,
+                                                                       tc.timeIn
+                                                                   )
+                                          OR tc.meal2TimeIn < tc.meal1TimeIn
+                                          OR tc.meal2TimeIn < tc.meal1TimeOut
+                                          OR tc.meal2TimeIn < tc.NDBTimeIn
+                                          OR tc.meal2TimeIn < tc.NDBTimeOut
+                                          OR tc.meal2TimeIn < tc.timeIn
+                                      ),
+                                      24,
+                                      0)
+                                  + (CONVERT(INT, tc.meal2TimeIn)
+                                     + (CONVERT(DECIMAL(4, 2), tc.meal2TimeIn - CONVERT(INT, tc.meal2TimeIn)) / 0.6)
+                                    )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.meal2TimeIn IS NOT NULL;
+
+            UPDATE
+                tc
+            SET
+                tc.mTimeOut = IIF(
+                                  (
+                                      tc.timeOut < COALESCE(
+                                                               tc.meal2TimeIn, tc.meal2TimeOut, tc.meal1TimeIn,
+                                                               tc.meal1TimeOut, tc.NDBTimeIn, tc.NDBTimeOut, tc.timeIn
+                                                           )
+                                      OR tc.timeOut < tc.meal2TimeOut
+                                      OR tc.timeOut < tc.meal1TimeIn
+                                      OR tc.timeOut < tc.meal1TimeOut
+                                      OR tc.timeOut < tc.NDBTimeIn
+                                      OR tc.timeOut < tc.NDBTimeOut
+                                      OR tc.timeOut < tc.timeIn
+                                  ),
+                                  24,
+                                  0)
+                              + (CONVERT(INT, tc.timeOut)
+                                 + (CONVERT(DECIMAL(4, 2), tc.timeOut - CONVERT(INT, tc.timeOut)) / 0.6)
+                                )
+            FROM
+                #timecard_details tc
+            WHERE
+                tc.timeOut IS NOT NULL;
 
             DROP TABLE IF EXISTS #startOfWeeks;
 
@@ -913,7 +1043,7 @@ AS
                                             st.id = @j;
                             SET @i = @i + 1;
                         END;
-						SET @i=0;
+                    SET @i = 0;
                     SET @j = @j + 1;
                 END;
 
@@ -1048,8 +1178,11 @@ AS
                         ON loc.Location_Id         = projloc.Location_Id
                            AND  loc.Is_Deleted     = 0
             WHERE
-                   ( projloc.Zip = tc.zipCode OR  LEFT(projloc.Zip,5) = tc.zipCode )
-                  
+                    (
+                        projloc.Zip = tc.zipCode
+                        OR  LEFT(projloc.Zip, 5) = tc.zipCode
+                    );
+
             UPDATE
                     tc
             SET
@@ -1128,46 +1261,49 @@ AS
                     #timecard_details                 tc
                 INNER JOIN
                     CapsPay.Cl_Project_Location       projloc
-                        ON ( projloc.Zip = tc.zipCode OR  LEFT(projloc.Zip,5) = tc.zipCode )
-                           AND  tc.projectId           = projloc.Project_Id
-                           AND  projloc.Is_Deleted     = 0
+                        ON (
+                               projloc.Zip               = tc.zipCode
+                               OR   LEFT(projloc.Zip, 5) = tc.zipCode
+                           )
+                           AND  tc.projectId             = projloc.Project_Id
+                           AND  projloc.Is_Deleted       = 0
                 INNER JOIN
                     CapsPay.Hg_Contract_Work_Location contworkloc WITH (NOLOCK)
-                        ON projloc.Location_Id         = contworkloc.Location_Id
-                           AND  contworkloc.Is_Deleted = 0
+                        ON projloc.Location_Id           = contworkloc.Location_Id
+                           AND  contworkloc.Is_Deleted   = 0
                 INNER JOIN
                     CapsPay.Hg_Union_Contract         t1 WITH (NOLOCK)
-                        ON contworkloc.Contract_Id     = t1.Contract_Id
-                           AND  t1.Is_Deleted          = 0
+                        ON contworkloc.Contract_Id       = t1.Contract_Id
+                           AND  t1.Is_Deleted            = 0
                 INNER JOIN
                     CapsPay.Ax_Union_Local            t2 WITH (NOLOCK)
-                        ON t1.Union_Local_Id           = t2.Union_Local_Id
-                           AND  t2.Is_Deleted          = 0
+                        ON t1.Union_Local_Id             = t2.Union_Local_Id
+                           AND  t2.Is_Deleted            = 0
                 --INNER JOIN CapsPay.Hg_Contract_Work_Location t4  WITH (NOLOCK) ON t4.Contract_Id = t1.Contract_Id AND t4.Is_Deleted = 0
                 INNER JOIN
                     CapsPay.Hg_Contract               co WITH (NOLOCK)
-                        ON co.Contract_Id              = t1.Contract_Id
-                           AND  co.Is_Deleted          = 0
+                        ON co.Contract_Id                = t1.Contract_Id
+                           AND  co.Is_Deleted            = 0
                 INNER JOIN
                     CapsPay.Hg_Schedule               s WITH (NOLOCK)
-                        ON s.Union_Contract_Id         = t1.Union_Contract_Id
-                           AND  s.Is_Deleted           = 0
+                        ON s.Union_Contract_Id           = t1.Union_Contract_Id
+                           AND  s.Is_Deleted             = 0
                 LEFT OUTER JOIN
                     CapsPay.Cl_Client_Contract        cc WITH (NOLOCK)
-                        ON cc.Contract_Id              = t1.Contract_Id
-                           AND  cc.Is_Deleted          = 0
-                           AND  cc.Client_Id           = tc.clientId
+                        ON cc.Contract_Id                = t1.Contract_Id
+                           AND  cc.Is_Deleted            = 0
+                           AND  cc.Client_Id             = tc.clientId
                 LEFT OUTER JOIN
                     CapsPay.Cl_Project_Contract       prc WITH (NOLOCK)
-                        ON prc.Contract_Id             = t1.Contract_Id
-                           AND  prc.Is_Deleted         = 0
-                           AND  prc.Project_Id         = tc.projectId
+                        ON prc.Contract_Id               = t1.Contract_Id
+                           AND  prc.Is_Deleted           = 0
+                           AND  prc.Project_Id           = tc.projectId
                 INNER JOIN
                     CapsPay.Hg_Contract_Type          cont_type WITH (NOLOCK)
-                        ON cont_type.Contract_Type_Id  = co.Contract_Type_Id
+                        ON cont_type.Contract_Type_Id    = co.Contract_Type_Id
                 INNER JOIN
                     CapsPay.Tc_Timecard_Type          tc_type WITH (NOLOCK)
-                        ON tc_type.Timecard_Type_Id    = s.Timecard_Type_Id
+                        ON tc_type.Timecard_Type_Id      = s.Timecard_Type_Id
             WHERE
                     t1.Is_Deleted               = 0
                     AND cont_type.Contract_Type = tc.contractType
@@ -1434,86 +1570,89 @@ AS
                         Tc_Automation_Tracking_Id,
                         Tc_Doc_Page_Num
                     )
-                            SELECT  
-                                   MAX( locationId )                        AS Location_Id,
-                                   MAX( projectLocationID )                 AS Project_Location_Id,
-                                   NULL                                     AS Client_Prod_Job_Num_Id,
-                                   MAX( updatedBy )                         AS Created_By,
-                                   MAX( startOfWeek )                       AS Start_Of_Week,
-                                   NULL                                     AS Contract_Id,
-                                   0                                        AS Is_No_Pension,
-                                   MAX( occupationId  )                     AS Occupation_Id,
-                                   MAX( negotiationRate )                   AS Pay_Rate,
-                                   MAX( tc.rateUnit )                       AS Rate_Units,
-                                   MAX( hourlyPayRate )                     AS Hourly_Pay_Rate,
-                                   MAX(CONVERT(int,isPayPremiumOt))	        AS Is_Pay_Premium_Ot,
-                                    0                                       AS Ot_Premium_Based_On,
-                                    0                                       AS Hourly_Ot_Rate,
-                                    NULL                                    AS Prior_Period_Work_Days,
-                                    0                                       AS Is_Override_Consec_Days,
-                                   MAX( guaranteeHours)                     AS Guarantee_Hours,
-                                   MAX( guaranteeDays )                     AS Guarantee_Days,
-                                   MAX( minimumCallHours)                   AS Min_Call_Hrs,
-                                    0								        AS Is_Payout_Holiday,
-                                    0								        AS Is_Payout_Vacation,
-                                    0								        AS Is_Payout_Ot_Only,
-                                    0								        AS Is_Payout_St_Only,
-                                   MAX( totalGross )				        AS Total_Gross,
-                                    0								        AS Total_Expenses,
-                                    0                                       AS Total_Otherpay,
-                                   MAX( estimatedGross)                     AS Estimated_Gross,
-                                   NULL                                     AS Pay_Freq,
-                                    NULL                                    AS Voucher_Number,
-                                   MAX( 0 )                                 AS Is_New_Commercial,
-                                   MAX( hireLocationId )                    AS Hire_Location_Id,
-                                   MAX(CONVERT(int,isAllowPartialWorkWeek)) AS Is_Allow_Partial_Work_Week,
-                                   NULL                                     AS Pay_Sheet_Id,
-                                   MAX(CONVERT(int,isDeductionCalculated))  AS Is_Deductions_Calced,
-                                    0                                       AS Is_Fringes_Calced,
-                                   NULL                                     AS Temp_Id,
-                                   MAX(CONVERT(int,isdeleted))              AS Is_Deleted,
-                                   MAX( updateCount )                       AS Update_Count,
-                                   MAX( updatedOn  )                        AS Updated_On,
-                                   MAX( updatedBy  )                        AS Updated_By,
-                                   MAX( batchId   )                         AS Batch_Id,
-                                   MAX( projectEmployeeId )                 AS Project_Employee_Id,
-                                   MAX( eorEmployeeId )                     AS Eor_Employee_Id,
-                                    NULL                                    AS Timecard_Header_Adjusted_From_Id,
-                                   0                                        AS Is_Reduce_Fwt_To_Avoid_Recoup,
-                                   0                                        AS Is_Reduce_Swt_To_Avoid_Recoup,
-                                   NULL                                     AS Resident_Geocode,
-                                   NULL                                     AS Work_Period_D,
-                                   NULL                                     AS Work_Period_W,
-                                   NULL                                     AS Work_Period_Bw,
-                                   NULL                                     AS Work_Period_Sm,
-                                   NULL                                     AS Work_Period_M,
-                                   NULL                                     AS Work_Period_Q,
-                                   NULL                                     AS Work_Period_Sa,
-                                   NULL                                     AS Work_Period_A,
-                                   NULL                                     AS Check_Memo,
-                                   0                                        AS Is_Flagged,
-                                   0                                        AS Is_Cfwt_Exempt,
-                                   0                                        AS Is_Sick_Time_Accrual,
-                                   MAX( unionLocalId )                      AS Union_Local_Id,
-                                   MAX( timecardTypeId)                     AS Timecard_Type_Id,
-                                   NULL                                     AS Prev_Timecard_Type_Id,
-                                   MAX(CONVERT(int,isErrored))              AS Is_Calc_Error,
-                                   NULL                                     AS Timecard_Header_Overriden_From_Id,
-                                   0                                        AS Is_Sick_Time_Processed,
-                                   MAX( updatedOn )                         AS Created_On,
-                                   0                                        AS Is_Auto,
-                                    MAX(timecardTrackingId)                 AS Tc_Automation_Tracking_Id,
-                                   MAX(tcDocumentPageNumbers )              AS Tc_Doc_Page_Num
+                            SELECT
+                                MAX(locationId)                           AS Location_Id,
+                                MAX(projectLocationID)                    AS Project_Location_Id,
+                                NULL                                      AS Client_Prod_Job_Num_Id,
+                                MAX(updatedBy)                            AS Created_By,
+                                startOfWeek                               AS Start_Of_Week,
+                                NULL                                      AS Contract_Id,
+                                0                                         AS Is_No_Pension,
+                                MAX(occupationId)                         AS Occupation_Id,
+                                MAX(negotiationRate)                      AS Pay_Rate,
+                                MAX(tc.rateUnit)                          AS Rate_Units,
+                                MAX(hourlyPayRate)                        AS Hourly_Pay_Rate,
+                                MAX(CONVERT(INT, isPayPremiumOt))         AS Is_Pay_Premium_Ot,
+                                0                                         AS Ot_Premium_Based_On,
+                                0                                         AS Hourly_Ot_Rate,
+                                NULL                                      AS Prior_Period_Work_Days,
+                                0                                         AS Is_Override_Consec_Days,
+                                MAX(guaranteeHours)                       AS Guarantee_Hours,
+                                MAX(guaranteeDays)                        AS Guarantee_Days,
+                                MAX(minimumCallHours)                     AS Min_Call_Hrs,
+                                0                                         AS Is_Payout_Holiday,
+                                0                                         AS Is_Payout_Vacation,
+                                0                                         AS Is_Payout_Ot_Only,
+                                0                                         AS Is_Payout_St_Only,
+                                MAX(totalGross)                           AS Total_Gross,
+                                0                                         AS Total_Expenses,
+                                0                                         AS Total_Otherpay,
+                                MAX(estimatedGross)                       AS Estimated_Gross,
+                                NULL                                      AS Pay_Freq,
+                                NULL                                      AS Voucher_Number,
+                                0                                         AS Is_New_Commercial,
+                                MAX(hireLocationId)                       AS Hire_Location_Id,
+                                MAX(CONVERT(INT, isAllowPartialWorkWeek)) AS Is_Allow_Partial_Work_Week,
+                                NULL                                      AS Pay_Sheet_Id,
+                                MAX(CONVERT(INT, isDeductionCalculated))  AS Is_Deductions_Calced,
+                                0                                         AS Is_Fringes_Calced,
+                                NULL                                      AS Temp_Id,
+                                MAX(CONVERT(INT, isdeleted))              AS Is_Deleted,
+                                MAX(updateCount)                          AS Update_Count,
+                                MAX(updatedOn)                            AS Updated_On,
+                                MAX(updatedBy)                            AS Updated_By,
+                                batchId                                   AS Batch_Id,
+                                MAX(projectEmployeeId)                    AS Project_Employee_Id,
+                                MAX(eorEmployeeId)                        AS Eor_Employee_Id,
+                                NULL                                      AS Timecard_Header_Adjusted_From_Id,
+                                0                                         AS Is_Reduce_Fwt_To_Avoid_Recoup,
+                                0                                         AS Is_Reduce_Swt_To_Avoid_Recoup,
+                                NULL                                      AS Resident_Geocode,
+                                NULL                                      AS Work_Period_D,
+                                NULL                                      AS Work_Period_W,
+                                NULL                                      AS Work_Period_Bw,
+                                NULL                                      AS Work_Period_Sm,
+                                NULL                                      AS Work_Period_M,
+                                NULL                                      AS Work_Period_Q,
+                                NULL                                      AS Work_Period_Sa,
+                                NULL                                      AS Work_Period_A,
+                                NULL                                      AS Check_Memo,
+                                0                                         AS Is_Flagged,
+                                0                                         AS Is_Cfwt_Exempt,
+                                0                                         AS Is_Sick_Time_Accrual,
+                                unionLocalId                              AS Union_Local_Id,
+                                timecardTypeId                            AS Timecard_Type_Id,
+                                NULL                                      AS Prev_Timecard_Type_Id,
+                                MAX(CONVERT(INT, isErrored))              AS Is_Calc_Error,
+                                NULL                                      AS Timecard_Header_Overriden_From_Id,
+                                0                                         AS Is_Sick_Time_Processed,
+                                MAX(updatedOn)                            AS Created_On,
+                                0                                         AS Is_Auto,
+                                timecardTrackingId                        AS Tc_Automation_Tracking_Id,
+                                MAX(tcDocumentPageNumbers)                AS Tc_Doc_Page_Num
                             FROM
-                                    #timecard_details tc
-
-							GROUP BY 
-									timecardTrackingId
-									
+                                #timecard_details tc
+                            GROUP BY
+                                startOfWeek,
+                                batchId,
+                                unionLocalId,
+                                timecardTypeId,
+                                timecardTrackingId
                             ORDER BY
-                                   MAX(eorEmployeeId),
-                                   MAX(projectEmployeeId),
-                                   MAX(startOfWeek);
+                                Eor_Employee_Id,
+                                Project_Employee_Id,
+                                Start_Of_Week,
+                                Tc_Automation_Tracking_Id;
 
                 INSERT INTO CapsPay.Tc_Timecard_Day
                     (
@@ -1670,7 +1809,7 @@ AS
                                     NULL                   AS Tk9_Val,
                                     NULL                   AS Tk10_Val,
                                     tc.locationId          AS Location_Id,
-                                    tc.projectLocationId   AS Project_Location_Id,
+                                    tc.projectLocationID   AS Project_Location_Id,
                                     NULL                   AS Client_Prod_Job_Num_Id,
                                     Occupation_Id          AS Occupation_Id,
                                     NULL                   AS Schedule_Occupation_Id,
@@ -1699,19 +1838,19 @@ AS
                                     NULL                   AS G_Unpaid_Travel_Hours_To,
                                     NULL                   AS Sag_Makeup_Ward_To_In,
                                     NULL                   AS Sag_Makeup_Ward_To_Out,
-                                    timeIn                 AS G_Time_In,
+                                    tc.mTimeIn                 AS G_Time_In,
                                     isNdb                  AS G_Is_Ndb,
                                     NULL                   AS G_Is_Half_Day,
-                                    NDBTimeIn              AS G_Time_Ndb_In,
-                                    NDBTimeOut             AS G_Time_Ndb_Out,
-                                    meal1TimeOut           AS G_Time_M1_Out,
-                                    meal1TimeIn            AS G_Time_M1_In,
+                                    tc.mNDBTimeIn              AS G_Time_Ndb_In,
+                                    tc.mNDBTimeOut             AS G_Time_Ndb_Out,
+                                    tc.mMeal1TimeOut           AS G_Time_M1_Out,
+                                    tc.mMeal1TimeIn            AS G_Time_M1_In,
                                     NULL                   AS G_Is_Walking_M1,
-                                    meal2TimeOut           AS G_Time_M2_Out,
-                                    meal2TimeIn            AS G_Time_M2_In,
+                                    tc.mMeal2TimeOut           AS G_Time_M2_Out,
+                                    tc.mMeal2TimeIn            AS G_Time_M2_In,
                                     0                      AS G_Is_Walking_M2,
                                     NULL                   AS G_Time_Set_Dismissal,
-                                    timeOut                AS G_Time_Out,
+                                    tc.mTimeOut                AS G_Time_Out,
                                     NULL                   AS G_Travel_Hours,
                                     NULL                   AS G_Unpaid_Travel_Hours_From,
                                     NULL                   AS Sag_Makeup_Ward_From_In,
@@ -1974,7 +2113,7 @@ AS
                                 0                     AS Is_Deleted,
                                 1                     AS Update_Count,
                                 GETDATE()             AS Updated_On,
-                                @P_User_Id                 AS Updated_By,
+                                @P_User_Id            AS Updated_By,
                                 NULL                  AS Temp_Id,
                                 NULL                  AS Expense_Location,
                                 a.projectLocationID   AS Project_Location_Id,
@@ -2260,8 +2399,11 @@ AS
                 UPDATE
                         tc
                 SET
-				       tc.isexpense=1,
-                        tc.defaultMsgs = CONCAT(defaultMsgs,'  EXPENSES -- '+'Review expenses and recalculate the timecard;')
+                        tc.isexpense = 1,
+                        tc.defaultMsgs = CONCAT(
+                                                   defaultMsgs,
+                                                   '  EXPENSES -- ' + 'Review expenses and recalculate the timecard;'
+                                               )
                 FROM
                         #earnings         e
                     JOIN
@@ -2290,15 +2432,23 @@ AS
                 UPDATE
                         tc
                 SET
-				   tc.isexpense=1,
-                        tc.defaultMsgs = CONCAT(defaultMsgs,' '+IIF(e.PayRateOther != 0, 'Timecard automation not added Other expenses;', '')
-                                         + IIF(e.PayRatePerdiemAdv != 0,
-                                           'Timecard automation not added perdiem advance expenses;',
-                                           '')
-                                         + IIF(e.PayRateSalAdv != 0, 'Timecard automation not added salary advance;', '')
-                                         + IIF(e.PayRateMileageAdv != 0,
-                                           'Timecard automation not added mileage advance;',
-                                           ''))
+                        tc.isexpense = 1,
+                        tc.defaultMsgs = CONCAT(
+                                                   defaultMsgs,
+                                                   ' '
+                                                   + IIF(e.PayRateOther != 0,
+                                                     'Timecard automation not added Other expenses;',
+                                                     '')
+                                                   + IIF(e.PayRatePerdiemAdv != 0,
+                                                     'Timecard automation not added perdiem advance expenses;',
+                                                     '')
+                                                   + IIF(e.PayRateSalAdv != 0,
+                                                     'Timecard automation not added salary advance;',
+                                                     '')
+                                                   + IIF(e.PayRateMileageAdv != 0,
+                                                     'Timecard automation not added mileage advance;',
+                                                     '')
+                                               )
                 FROM
                         #earnings         e
                     JOIN
@@ -2333,12 +2483,13 @@ AS
                                     'E'                                                                AS Severity,
                                     CONCAT(tc.defaultMsgs, ' please fix and re-compute the timecard.') AS Compute_Msg,
                                     0                                                                  AS Is_Deleted,
-                                    @P_User_Id                                                              AS Updated_By
+                                    @P_User_Id                                                         AS Updated_By
                             FROM
                                     #timecard_details tc
-									WHERE
-                                    isErrored = 1 OR isexpense=1
-                           
+                            WHERE
+                                    isErrored     = 1
+                                    OR  isexpense = 1;
+
 
                 INSERT INTO CapsPay.Su_Text
                     (
@@ -2362,7 +2513,8 @@ AS
                                     @P_User_Id
                             FROM
                                     #timecard_details tc
-									where iserrored=1;
+                            WHERE
+                                    isErrored = 1;
 
                 COMMIT TRANSACTION defaultmessages;
             END TRY
