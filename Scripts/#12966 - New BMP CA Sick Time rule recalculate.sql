@@ -169,7 +169,7 @@ FROM #tmp_impcated_gross_ids;
 IF OBJECT_ID('tempdb..#yeprocess') IS NOT NULL
     DROP TABLE #yeprocess;
 
-SELECT 1 AS yeprocess
+SELECT 0 AS yeprocess
 INTO #yeprocess;
 
 PRINT 'start date';
@@ -191,7 +191,7 @@ UPDATE sp set
         sp.Last_Run_Date=spr.Last_Run_Date,
         sp.Num_Worked_Days=spr.Num_Worked_Days,
         sp.Is_Eligible=spr.Is_Eligible,
-        sp.prev_year_sick_time_available=spr.prev_year_sick_time_available,
+        sp.prev_year_sick_time_available=0,
         sp.partial_hours=spr.partial_hours,
         sp.is_deleted=spr.is_deleted,
         sp.processed_week_number=spr.processed_week_number,
@@ -239,7 +239,7 @@ SELECT  spr.Client_Sick_Time_Pool_Id,
         spr.Last_Run_Date,
         spr.Num_Worked_Days,
         spr.Is_Eligible,
-        spr.prev_year_sick_time_available,
+        0 as prev_year_sick_time_available,
         spr.partial_hours,
         spr.rule_id,
         spr.is_deleted,
@@ -290,7 +290,7 @@ SELECT         Client_Sick_Time_Pool_Id,
         Last_Run_Date,
         Num_Worked_Days,
         Is_Eligible,
-        prev_year_sick_time_available,
+        0 as prev_year_sick_time_available,
         partial_hours,
         rule_id,
         is_deleted,
