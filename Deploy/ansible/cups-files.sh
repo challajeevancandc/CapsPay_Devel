@@ -17,9 +17,9 @@ cups_cups_browsed_conf_template: ../files/cups/cups-browsed.conf.j2
 cups_cups_files_conf_template: ../files/cups/cups-files.conf.j2
 
 cups_printers_and_classes_to_be_removed:
-  - "test-printer"
+  - "test"
 cups_printer_list:
-  - name: "test-printer"
+  - name: "test"
     printer_or_class: "printer"
     info: "HP Laserjet M604 M605 M606 Postscript"
     location: "New Orleans"
@@ -32,8 +32,10 @@ cups_class_list:
     location: "helpdesk area"
     info: "black and white printers near helpdesk"
     members:
-      - "test-printer"
+      - "test"
 EOT
+expect /tmp/ansible/files/expect-script.exp 10.20.72.243 TESTPRINTER-BURBANK
+expect /tmp/ansible/files/expect-script.exp 10.51.96.45 TEST-PRINTER
 else [ ${EnvironmentalVar} == qa ];
 	tee ${filename} > /dev/null <<EOT
 ---
