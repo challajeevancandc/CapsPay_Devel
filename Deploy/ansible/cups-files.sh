@@ -34,8 +34,9 @@ cups_class_list:
     members:
       - "test"
 EOT
-expect /tmp/ansible/files/expect-script.exp 10.20.72.243 TESTPRINTER-BURBANK
 expect /tmp/ansible/files/expect-script.exp 10.51.96.45 TEST-PRINTER
+expect /tmp/ansible/files/expect-script.exp 10.20.72.243 TESTPRINTER-BURBANK
+
 else [ ${EnvironmentalVar} == qa ];
 	tee ${filename} > /dev/null <<EOT
 ---
