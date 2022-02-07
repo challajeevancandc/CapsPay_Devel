@@ -838,6 +838,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	},
 	getBatchDetailByBatchNumber : function(batchId, eorId, clientId) {
 		var me = this;
+		Helper.showProgressWin('Loading...', 'Please wait...');
 		var batchDetailStore = this.getStore('batchDetailByBatchNumber');
 		batchDetailStore.getProxy().setExtraParams({
 			'batchId' : batchId,
