@@ -1306,8 +1306,9 @@ AS
                         ON tc_type.Timecard_Type_Id      = s.Timecard_Type_Id
             WHERE
                     t1.Is_Deleted               = 0
-                    AND cont_type.Contract_Type = tc.contractType
-                    AND
+                    AND (cont_type.Contract_Type = tc.contractType
+					      or t2.Union_Local_Id = tc.unionlocalid)
+                    
                         (
                             cc.Contract_Id IS NOT NULL
                             OR  prc.Contract_Id IS NOT NULL
