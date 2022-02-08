@@ -234,7 +234,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 		} else if (searchType == "ClientEmployeeID") {
 			var clientEmployeeID = me.lookupReference('txtEmployee').getValue();
 			var clientId = customerNumCombo.getValue();
-			if(clientId && clientEmployeeID == null){
+			if((clientId && clientEmployeeID) == null || (clientId && clientEmployeeID) == ""){
 				Helper.showMessage('Invalid Search', "Search must be required for both fields.", null, Ext.MessageBox.INFO);
 				return;
 			}
@@ -270,7 +270,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtSSN.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "AlternateEmployeeID") {
-						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with this ETC Employee ID ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + txtEmployee.getValue() + ' and Last Name with ' + txtEmployee1.getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
@@ -282,7 +282,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchController', 
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + txtEmployee.getValue() + '.', null, Ext.MessageBox.ERROR);
 					}else if (searchType == "ClientEmployeeID") {
-						Helper.showMessage('No Employee', 'No Employee with Client Employee ID ' + txtEmployee.getValue() + ' and Client ID with ' + customerNumCombo.getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with Alternate ID ' + txtEmployee.getValue() + ' and Customer Number Search ' + customerNumCombo.lastMutatedValue + '.', null, Ext.MessageBox.ERROR);
 					} 
 				} else if (employeeSearchStore.getCount() == 1) {
 					var ssn = txtSSN.getValue();

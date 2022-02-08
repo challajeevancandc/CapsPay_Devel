@@ -297,7 +297,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 		} else if (searchType == "ClientEmployeeID") {
 			var clientEmployeeID = me.lookupReference('txtEmployee').getValue();
 			var clientId = customerNumCombo.getValue();
-			if(clientId && clientEmployeeID == null){
+			if((clientId && clientEmployeeID) == null || (clientId && clientEmployeeID) == ""){
 				Helper.showMessage('Invalid Search', "Search must be required for both fields.", null, Ext.MessageBox.INFO);
 				return;
 			}
@@ -336,7 +336,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					if (searchType == "SSN") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtSSN').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "AlternateEmployeeID") {
-						Helper.showMessage('No Employee', 'No Employee with this Alternate Employee ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with this ETC Employee ID ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "SSN4LastName") {
 						Helper.showMessage('No Employee', 'No Employee with this SSN ' + me.lookupReference('txtEmployee').getValue() + ' and Last Name with ' + me.lookupReference('txtEmployee1').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "Names") {
@@ -348,7 +348,7 @@ Ext.define('CapsPay.view.mainview.inquiry.payrollhistory.PayrollHistoryControlle
 					} else if (searchType == "CorpFedId") {
 						Helper.showMessage('No Employee', 'No Employee with Fed Id like ' + me.lookupReference('txtEmployee').getValue() + '.', null, Ext.MessageBox.ERROR);
 					} else if (searchType == "ClientEmployeeID") {
-						Helper.showMessage('No Employee', 'No Employee with Client Employee ID ' + me.lookupReference('txtEmployee').getValue() + ' and Client ID with ' + me.lookupReference('customerNumCombo').getValue() + '.', null, Ext.MessageBox.ERROR);
+						Helper.showMessage('No Employee', 'No Employee with Alternate ID ' + me.lookupReference('txtEmployee').getValue() + ' and Customer Number Search ' + me.lookupReference('customerNumCombo').lastMutatedValue + '.', null, Ext.MessageBox.ERROR);
 					}
 				} else if (eorEmployeeSearchStore.getCount() == 1) {
 					var ssn = me.lookupReference('txtSSN').getValue();
