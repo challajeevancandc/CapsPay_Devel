@@ -254,7 +254,7 @@ public class FmsController extends ErrorHandlingController {
 								}
 								
 								if (eorEmployeeDto.getEmployeeType().equalsIgnoreCase("CORP") && ((!(corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId())) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) 
-										|| (corporationDtoList.get(0).getFedId().equalsIgnoreCase(eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId()) && eorEmployeeDataDto.getIsW9VerificationSuccess() == 0))) {
+										|| eorEmployeeDataDto.getIsW9VerificationSuccess() == 0)) {
 									inactivateExistCorp = 1;
 								}
 								if (eorEmployeeDataDto.getIsW9VerificationSuccess() == 0 && isW2RecordExist == 0 && (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1 )) {
@@ -264,26 +264,11 @@ public class FmsController extends ErrorHandlingController {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-									eorEmployeeDataDto.setEorEmployeeId(eorEmployeeData.getEorEmployeeId());
-									eorEmployeeDataDto.setInactiveCorpEmployeeId(eorEmployeeData.getEorEmployeeId());
-									eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
-									eorEmployeeDataDto.setEorEmployeeCurrentW4FederalId(eorEmployeeData.getEorEmployeeCurrentW4FederalId());
-									eorEmployeeDataDto.setEorEmployeeW4FederalId(eorEmployeeData.getEorEmployeeW4FederalId());
-									eorEmployeeDataDto.setpEorEmployeeAddressId(eorEmployeeData.getpEorEmployeeAddressId());
-									eorEmployeeDataDto.setMailingEorEmployeeAddressId(eorEmployeeData.getMailingEorEmployeeAddressId());
-									eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
-									eorEmployeeDataDto.setDeleted(0);
-									eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
-									eorEmployeeDataDto.setCitizenStatus(eorEmployeeData.getCitizenStatus());
-									eorEmployeeDataDto.setEmployeeStatus("I");
-									eorEmployeeDataDto.setEorEmployeeCorporationId(corporationDtoList.get(0).getEorEmployeeCorporationId());
-									eorEmployeeDataDto.setInactiveEmployeeLOCorpId(corporationDtoList.get(0).getEorEmployeeCorporationId());
-									eorEmployeeDataDto.setEorEmployeeCorporationDto(corporationDtoList.get(0));
-									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
-									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
-									eorEmployeeDataDto.setDeleted(0);
-									eorEmployeeDataDto.setLastW9VerifiedDate(eorEmployeeData.getLastW9VerifiedDate());
-									eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
+									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
+									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
+									inActiveEorEmployeeDataDto.setDeleted(0);
+									inActiveEorEmployeeDataDto.setEmployeeStatus("I");
+									this.eorEmployeeService.saveOrUpdateEorEmployeeData(inActiveEorEmployeeDataDto);
 									eorEmployeeDataDto.setEmployeeStatus("A");
 									if(corporationDto == null) {
 										eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
@@ -347,10 +332,74 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEmployeeType("W2");
 						eorEmployeeDataDto.setEmployeeTypeId(1);
 						eorEmployeeDataDto.setEmployeeStatus("D");
+						eorEmployeeDataDto.setCitizenStatus("");
+						if (StringUtils.isBlank(eorEmployeeDataDto.getSsn())) {
+							throw new Exception("SSN cannot be empty");
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getFirstName()) || StringUtils.isBlank(eorEmployeeDataDto.getLastName())) {
+							throw new Exception("Last Name and First name cannot be empty");
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getBirthDate())) {
+							throw new Exception("DOB cannot be empty");
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getGender())) {
+							throw new Exception("Gender cannot be empty");
+						}
+						if (eorEmployeeDataDto.getAlternateEmployeeID() == null) {
+							eorEmployeeDataDto.setAlternateEmployeeID("");
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
+							eorEmployeeDataDto.setNraExpiryDate(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getTermDate())) {
+							eorEmployeeDataDto.setTermDate(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getEthnicity())) {
+							eorEmployeeDataDto.setEthnicity(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getEmployeeStatus())) {
+							eorEmployeeDataDto.setEmployeeStatus(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getCheckMemo())) {
+							eorEmployeeDataDto.setCheckMemo(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getWarningMessage())) {
+							eorEmployeeDataDto.setWarningMessage(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getMiddleInitial())) {
+							eorEmployeeDataDto.setMiddleInitial(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getHomeDepartment())) {
+							eorEmployeeDataDto.setHomeDepartment(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getHomeDivision())) {
+							eorEmployeeDataDto.setHomeDivision(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getHomeVenue())) {
+							eorEmployeeDataDto.setHomeVenue(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getEmail())) {
+							eorEmployeeDataDto.setEmail(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getPhone1())) {
+							eorEmployeeDataDto.setPhone1(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getPhone2())) {
+							eorEmployeeDataDto.setPhone2(null);
+						}
+						if (StringUtils.isBlank(eorEmployeeDataDto.getAlternateEmployeeID())) {
+							eorEmployeeDataDto.setAlternateEmployeeID(null);
+						}
+						if (eorEmployeeDataDto.getEorHireDate() == null || StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
+							eorEmployeeDataDto.setEorHireDate("1900-01-01");
+						}
+						eorEmployeeDataDto.setIsCompletedI9Received(0);
+						eorEmployeeDataDto.setDeleted(0);
+						eorEmployeeDataDto.setEmployeeDeleted(0);
+						eorEmployeeDataDto.setIsSsnVerified(0);
 						eorEmployeeDataDto.setEorEmployeeId(null);
 						eorEmployeeDataDto.setEorEmployeeCorporationDto(null);
 						eorEmployeeDataDto.setEorEmployeeCorporationId(null);
-						eorEmployeeDataDto.setDeleted(0);
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 						eorEmployeeDataDto.setW2EmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
