@@ -596,6 +596,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			AddMemberToOrgResponse addMemberToOrgResponse  = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
 			if(addMemberToOrgResponse != null) {
 				projectDao.updateStudioPlusUserStatusForProject(projectDto.getClientId(), 1);
+			}else if(addMemberToOrgResponse == null) {
+				throw new Exception("Error while adding coordinators to the folders for client "+projectDto.getClientName());
 			}
 		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
 			RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
@@ -605,6 +607,8 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
 			if(removeMemberToOrgResponse != null) {
 				projectDao.updateStudioPlusUserStatusForProject(projectDto.getClientId(), 0);
+			}else if(removeMemberToOrgResponse == null) {
+				throw new Exception("Error while removing coordinators to the folders for client "+projectDto.getClientName());
 			}
 		}
 		return projectDto;

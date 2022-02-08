@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -166,17 +167,23 @@ public class ProjectController extends ErrorHandlingController {
 			String subject = EMPTY_STRING;
 			StringBuilder message = new StringBuilder();
 			String ccAddress = EMPTY_STRING;
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			String environmentName = "";
+			if (!"PROD".equals(serverEnvironment)) {
+				environmentName = " in "+serverEnvironment;
+			}
 			if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
 					&& environment.getProperty("NON_PROD_EMAILS") != null
 					&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
 				toAddress = environment.getProperty("NON_PROD_EMAILS");
 			} 
 			if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {
-				subject = "Studio+ Folder Access";
+				subject = "Studio+ Folder Access"+environmentName;
 				message.append("Hi,\n\nYou have granted access to the below project folder under below client folder" );
 			}
 			else if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
-				subject = "Studio+ Folder Access Removed";
+				subject = "Studio+ Folder Access Removed"+environmentName;
 				message.append("Hi,\n\nStudio+ Folder Access Removed for below project folder under below client folder" );
 			}
 			message.append("\nClient: ").append(projectDto.getClientName());

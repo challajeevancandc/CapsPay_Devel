@@ -446,6 +446,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 				if(addMemberToOrgResponse != null) {
 					projectDao.updateStudioPlusUserStatusForClient(clientDto.getClientId(), 1);
+				}else if(addMemberToOrgResponse == null){
+					throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
 				}
 			}
 		
@@ -461,6 +463,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 				if(removeMemberToOrgResponse != null) {
 					projectDao.updateStudioPlusUserStatusForClient(clientDto.getClientId(), 0);
+				}else if(removeMemberToOrgResponse == null) {
+					throw new Exception("Error while removing coordinators to the folders for client "+clientDto.getClientName());
 				}
 			}
 		}

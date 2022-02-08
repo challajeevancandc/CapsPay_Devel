@@ -3,6 +3,7 @@ package com.capspay.controller.client;
 import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -105,7 +106,7 @@ public class ClientController extends ErrorHandlingController {
 			clientDto=clientService.addUserProvisionToFolders(clientDto);
 		}catch (Exception e) {
 			String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
-				"Error while creating folders on Studio+ for client OR while adding coordinators to the folders  "+clientDto.getClientId();
+				"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
 			throw new Exception(msg);
 		}
 		sendEmailToCoordinators(clientDto);
@@ -123,13 +124,19 @@ public class ClientController extends ErrorHandlingController {
 			toAddresses.deleteCharAt(toAddresses.length() - 1);
 			String toAddress = toAddresses.toString();
 			String ccAddress = EMPTY_STRING;
-			String subject = "Studio+ Folder Access";
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			String environmentName = "";
+			if (!"PROD".equals(serverEnvironment)) {
+				environmentName = " in "+serverEnvironment;
+			}
+			String subject = "Studio+ Folder Access"+environmentName;
 			StringBuilder message = new StringBuilder();
 			if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
 				message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
 				message.append("\nClient: ").append(clientDto.getClientName());
 			}else if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
-				subject = "Studio+ Folder Access Removed";
+				subject = "Studio+ Folder Access Removed"+environmentName;
 				message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 				message.append("\nClient: ").append(clientDto.getClientName());
 			}
