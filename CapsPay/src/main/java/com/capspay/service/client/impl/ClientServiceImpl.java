@@ -436,7 +436,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		fileDataVO.setClientId(clientDto.getClientId());
 		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getclientCoordinatorList(fileDataVO.getClientId());
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
-			if(projectList.size()>0) {
+			if(projectList.size() > 0 && coordinatorList.size() > 0) {
 				AddMemberToOrgResponse addMemberToOrgResponse =  null;
 				for(ProjectDto project : projectList) {
 					fileDataVO.setProjectId(project.getProjectId());
@@ -452,8 +452,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 		
 		}
-		else if (clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
-			if(projectList.size()>0) {
+		else if (clientDto.getIsOnboardedToStudioPlus() != null && clientDto.getIsOnboardedToStudioPlus()==0) {
+			if(projectList.size() > 0 && coordinatorList.size() > 0) {
 				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 				for(ProjectDto project : projectList) {
 					fileDataVO.setProjectId(project.getProjectId());

@@ -100,23 +100,29 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getOriginalSetupDate() == null || clientDto.getOriginalSetupDate().isEmpty()) {
 			clientDto.setOriginalSetupDate(null);
 		}
-		clientDto = this.clientService.saveOrUpdateClient(clientDto);
-		try {
-			clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
-			clientDto=clientService.addUserProvisionToFolders(clientDto);
-		}catch (Exception e) {
-			String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
-				"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
-			throw new Exception(msg);
+		Integer isNewClient = 0;
+		if(clientDto.getClientId() == null) {
+			isNewClient = 1;
 		}
-		sendEmailToCoordinators(clientDto);
+		clientDto = this.clientService.saveOrUpdateClient(clientDto);
+		if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
+			try {
+				clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
+				clientDto=clientService.addUserProvisionToFolders(clientDto);
+			}catch (Exception e) {
+				String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
+					"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
+				throw new Exception(msg);
+			}
+			sendEmailToCoordinators(clientDto);
+		}
 		return clientDto;
 	}
 	
 	private void sendEmailToCoordinators(ClientDto clientDto) throws Exception {
 		List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(clientDto.getClientId());
 		List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientDto.getClientId());
-		if(!(coordinatorList.isEmpty() && projectList.isEmpty())) {
+		if(!(coordinatorList.isEmpty() || projectList.isEmpty())) {
 			StringBuilder toAddresses = new StringBuilder();
 			for(StudioPlusClientCoordinatorDto clientCoordinatorDto : coordinatorList){
 				toAddresses.append(clientCoordinatorDto.getEmail()+",");
