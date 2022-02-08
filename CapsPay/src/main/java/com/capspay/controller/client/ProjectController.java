@@ -139,7 +139,12 @@ public class ProjectController extends ErrorHandlingController {
 					return projectDto;
 				}
 			}
+			Integer isNewProject = 0;
+			if(projectDto.getProjectId() == null) {
+				isNewProject = 1;
+			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
+			if(!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) {
 				try {
 					projectDto = projectService.createFolderOnStusioPlus(projectDto);
 					projectDto=projectService.addUserProvisionToFolders(projectDto);
@@ -148,7 +153,8 @@ public class ProjectController extends ErrorHandlingController {
 						"Error while creating folders on Studio+ for client OR while adding coordinators to the folders  "+projectDto.getProjectId();
 					throw new Exception(msg);
 				}
-	             sendEmailToCoordinators(projectDto);
+				sendEmailToCoordinators(projectDto);
+			}
 			return projectDto;
 		} catch (Exception e) {
 			throw e;
