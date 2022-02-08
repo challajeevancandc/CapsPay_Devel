@@ -4,6 +4,7 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.apache.ibatis.annotations.Param;
 import org.slf4j.Logger;
@@ -28,6 +29,8 @@ import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
 import com.capspay.upload.studioplus.StudioPlusUserService;
+import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
+import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
 import com.capspay.utils.EmailService;
 
 
@@ -100,14 +103,24 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 				String subject = EMPTY_STRING;
 				StringBuilder message = new StringBuilder();
 				String ccAddress = EMPTY_STRING;
-				subject = "Studio+ Folder Access";
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String serverEnvironment = resource.getString("serverEnvironment");
+				String environmentName = "";
+				if (!"PROD".equals(serverEnvironment)) {
+					environmentName = " in "+serverEnvironment;
+				}
+				subject = "Studio+ Folder Access"+environmentName;
 
 				if(clientCoordinatorDto.getDeleted() == 0) {
 					for(ProjectDto project : projectList) {
 						fileDataVO.setProjectId(project.getProjectId());
 						fileDataVO.setProjectName(project.getProjectName());
+						AddMemberToOrgResponse addMemberToOrgResponse =  null;
 						logger.info("Add User Provision to the folder in Studio+");
-						studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
+						addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
+						if(addMemberToOrgResponse == null) {
+							throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
+						}
 					}
 					message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
 				}
@@ -115,9 +128,13 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 					for(ProjectDto project : projectList) {
 						fileDataVO.setProjectId(project.getProjectId());
 						fileDataVO.setProjectName(project.getProjectName());
+						RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;;
 						logger.info("Remove User Provision to the folder in Studio+");
-						studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
-						subject = "Studio+ Folder Access Removed";
+						removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
+						if(removeMemberToOrgResponse == null) {
+							throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
+						}
+						subject = "Studio+ Folder Access Removed"+environmentName;
 					}
 					message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 				}
