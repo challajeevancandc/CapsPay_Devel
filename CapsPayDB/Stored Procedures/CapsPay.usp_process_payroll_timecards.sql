@@ -1430,6 +1430,51 @@ AS
                         ON tc.projectEmployeeId                      = occ.Project_Employee_Id
                            AND  tc.contractUnionScheduleOccupationId = occ.Schedule_Occupation_Id
                            AND  occ.Is_Deleted                       = 0;
+
+						   
+            UPDATE
+                    tc
+            SET
+             tc.contractUnionScheduleOccupationId=hso.Schedule_Occupation_Id,
+            tc.occupationId=eo.Occupation_Id
+            FROM
+                    #timecard_details           tc
+                JOIN
+                    CapsPay.Em_Employee         clemp
+                        ON tc.clientId             = clemp.Client_Id
+                           AND  tc.ssn             = clemp.Ssn
+                           AND  clemp.Is_Deleted   = 0
+                JOIN
+                    CapsPay.Em_Project_Employee projemp
+                        ON clemp.Employee_Id       = projemp.Employee_Id
+                           AND  projemp.Project_Id = tc.projectId
+                           AND  projemp.Is_Deleted = 0
+                JOIN 
+				 CapsPay.Em_Occupation Eo
+				        ON  eo.Project_Employee_Id = projemp.Project_Employee_Id AND eo.Is_Deleted=0
+
+                JOIN 
+				   CapsPay.Hg_Schedule_Occupation Hso 
+				            ON Hso.Schedule_Occupation_Id = Eo.Schedule_Occupation_Id
+						JOIN CapsPay.Hg_Schedule AS hs ON hs.Schedule_Id = Hso.Schedule_Id AND hs.Is_Deleted=0
+                JOIN 
+				    CapsPay.Hg_Union_Contract AS huc 
+					         ON huc.Union_Contract_Id = projemp.Union_Contract_Id
+							 AND hs.Union_Contract_Id=huc.Union_Contract_Id AND hs.Is_Deleted=0
+                JOIN 
+				     CapsPay.Ax_Union_Local AS aul 
+					         ON  aul.Union_Local_Id = huc.Union_Local_Id AND aul.Is_Deleted=0
+
+                     WHERE 
+					     tc.unionId=aul.Union_Id
+						 AND 
+						 (
+                        tc.occupationCode     = Hso.Occ_Code
+                        OR  tc.occupationCode = Hso.Description
+                    )
+					AND 
+					 tc.contractUnionScheduleOccupationId IS NULL;
+						
             WITH distinctOccupationCodes
             AS (   SELECT   DISTINCT
                             Occ_Code,
@@ -1494,6 +1539,17 @@ AS
                         ON tc.batchId = pb.Batch_Id
             WHERE
                     tc.startOfWeek IS NULL;
+					
+					UPDATE 
+					tc 
+					 SET 
+					 tc.unionlocalid=td.unionLocalId
+					 FROM 
+					  #timecard_details tc
+					JOIN  #timecard_details AS td ON td.timecardTrackingId = tc.timecardTrackingId
+
+					WHERE 
+	                        tc.unionLocalId IS NULL AND tc.unionLocalId IS NOT NULL
 
             BEGIN TRY
                 BEGIN TRANSACTION timecard;
