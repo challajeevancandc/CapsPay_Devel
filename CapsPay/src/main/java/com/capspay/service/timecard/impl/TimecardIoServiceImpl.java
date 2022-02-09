@@ -153,7 +153,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			Integer monthOfStartOfweek = cal.get(Calendar.MONTH) + 1;
 			Integer dayOfStartOfweek = cal.get(Calendar.DAY_OF_MONTH);
 			Integer quarterOfStartOfweek = ((monthOfStartOfweek - 1) / 3) + 1;
-
+			// Set weekOfStartOfweek as maximum number of weeks in current year
+			if(weekOfStartOfweek == 1 && dayOftheYear > 300) {
+				weekOfStartOfweek = cal.getWeeksInWeekYear();
+			}
 			timecardHeader.setWorkPeriodD(yearOfStartOfweek * 1000 + dayOftheYear);
 			timecardHeader.setWorkPeriodW(yearOfStartOfweek * 100 + weekOfStartOfweek);
 			timecardHeader.setWorkPeriodBW((int) (yearOfStartOfweek * 100 + java.lang.Math.floor(weekOfStartOfweek / 2)));
