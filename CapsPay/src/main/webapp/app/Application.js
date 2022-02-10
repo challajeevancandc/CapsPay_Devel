@@ -294,6 +294,7 @@ Ext.define('CapsPay.Application', {
 	},
 	
 	launch: function () {
+		debugger;
     	//initialize the tooltip
 		var me = this;
     	Ext.tip.QuickTipManager.init();
