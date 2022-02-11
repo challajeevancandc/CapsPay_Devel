@@ -993,22 +993,18 @@ BEGIN
             SET @i = 0;
             SET @j = @j + 1;
         END;
-
+		UPDATE tc
+        SET defaultMsgs = CONCAT('xxx-xx-', RIGHT(tc.ssn, 4), ' ', tc.employeeName, ' : ')
+        FROM #timecard_details tc;
         UPDATE tc
         SET tc.isErrored = 1,
-            tc.defaultMsgs = 'input earned date is null or not in date format; '
+            tc.defaultMsgs = defaultMsgs + 'input earned date is null or not in date format; '
         FROM #timecard_details tc
         WHERE tc.gridDate IS NULL;
 
         UPDATE tc
         SET tc.isErrored = 1,
-            tc.defaultMsgs = 'start of week is null or not in date format; '
-        FROM #timecard_details tc
-        WHERE tc.startOfWeek IS NULL;
-
-        UPDATE tc
-        SET tc.isErrored = 1,
-            tc.defaultMsgs = 'start of week is null; '
+            tc.defaultMsgs = defaultMsgs + 'start of week is null or not in date format; '
         FROM #timecard_details tc
         WHERE tc.startOfWeek IS NULL;
 
@@ -1019,9 +1015,7 @@ BEGIN
                 ON gi.startOfWeek = tc.startOfWeek
                    AND gi.gridDate = tc.gridDate;
 
-        UPDATE tc
-        SET defaultMsgs = CONCAT('xxx-xx-', RIGHT(tc.ssn, 4), ' ', tc.employeeName, ' : ')
-        FROM #timecard_details tc;
+ 
 
         /*****eor id mapping******************************************************/
         UPDATE tc
