@@ -561,9 +561,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 			me.getBatchComboList(me.lookupReference('headerProjectCombo').getValue());
 		}
 
-		Helper.setProjectId(me.lookupReference('headerProjectCombo').getSelectedRecord().get('projectId'));
-		Helper.setContractType(me.lookupReference('headerProjectCombo').getSelectedRecord().get('contractType'));
-		Helper.setTrackingKeySetId(me.lookupReference('headerProjectCombo').getSelectedRecord().get('trackingKeySetId'));
+		Helper.setProjectId(me.lookupReference('headerProjectCombo').selection.get('projectId'));
+		Helper.setContractType(me.lookupReference('headerProjectCombo').selection.get('contractType'));
+		Helper.setTrackingKeySetId(me.lookupReference('headerProjectCombo').selection.get('trackingKeySetId'));
 		me.getTrackingKeyDetail(Helper.getClientId(), Helper.getProjectId(), Helper.getTrackingKeySetId());
 		me.closeProjectTabs();
 
@@ -838,7 +838,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
 	},
 	getBatchDetailByBatchNumber : function(batchId, eorId, clientId) {
 		var me = this;
-		Helper.showProgressWin('Loading...', 'Please wait...');
 		var batchDetailStore = this.getStore('batchDetailByBatchNumber');
 		batchDetailStore.getProxy().setExtraParams({
 			'batchId' : batchId,
@@ -847,6 +846,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		});
 		batchDetailStore.load(function(store, records, success) {
 			if (success) {
+				Helper.showProgressWin('Loading...', 'Please wait...');
 				if (store.length > 0) {
 					var batchId = store[0].get('batchId');
 					var eorId = store[0].get('eorId');
