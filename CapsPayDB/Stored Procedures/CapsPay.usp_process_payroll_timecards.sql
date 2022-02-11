@@ -1226,7 +1226,26 @@ BEGIN
             JOIN CapsPay.Eo_Eor_Employee_Master empm
                 ON tc.ssn = empm.SSN
                    AND empm.Is_Deleted = 0;
-
+         UPDATE tc
+        SET tc.eorEmployeeId = clemp.Eor_Employee_Id,
+            tc.employeeId = clemp.Employee_Id,
+            tc.firstName = clemp.First_Name,
+            tc.lastName = clemp.Last_Name,
+            tc.projectEmployeeId = projemp.Project_Employee_Id
+        FROM #timecard_details tc
+            JOIN CapsPay.Em_Employee clemp
+                ON tc.clientId = clemp.Client_Id
+                   AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
+                   AND tc.employeeName = CONCAT(clemp.First_Name, ' ', clemp.Last_Name)
+                   AND clemp.Is_Deleted = 0
+            JOIN CapsPay.Em_Project_Employee projemp
+                ON clemp.Employee_Id = projemp.Employee_Id
+                   AND projemp.Project_Id = tc.projectId
+                   AND projemp.Is_Deleted = 0
+        WHERE (
+                  tc.projectEmployeeId IS NULL
+                  OR tc.employeeId IS NULL
+              );
         UPDATE tc
         SET tc.isErrored = 1,
             tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
@@ -1335,33 +1354,8 @@ BEGIN
             JOIN CapsPay.Pa_Batch pb
                 ON tc.batchId = pb.Batch_Id
         WHERE tc.startOfWeek IS NULL;
-
-
-        UPDATE tc
-        SET tc.eorEmployeeId = clemp.Eor_Employee_Id,
-            tc.employeeId = clemp.Employee_Id,
-            tc.firstName = clemp.First_Name,
-            tc.lastName = clemp.Last_Name,
-            tc.projectEmployeeId = projemp.Project_Employee_Id
-        FROM #timecard_details tc
-            JOIN CapsPay.Em_Employee clemp
-                ON tc.clientId = clemp.Client_Id
-                   AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
-                   AND tc.employeeName = CONCAT(clemp.First_Name, ' ', clemp.Last_Name)
-                   AND clemp.Is_Deleted = 0
-            JOIN CapsPay.Em_Project_Employee projemp
-                ON clemp.Employee_Id = projemp.Employee_Id
-                   AND projemp.Project_Id = tc.projectId
-                   AND projemp.Is_Deleted = 0
-        WHERE (
-                  tc.projectEmployeeId IS NULL
-                  OR tc.employeeId IS NULL
-              );
-
-
-
-
-        BEGIN TRY
+         
+		 BEGIN TRY
             BEGIN TRANSACTION timecard;
 
             INSERT INTO CapsPay.Tc_Timecard_Header
