@@ -203,6 +203,7 @@
 	    	window.stop();
 	    	window.location.href="about:blank";
 	    }
+	 debugger;
 		var currentToken = "<%=securedToken%>";
 		
 		
@@ -224,6 +225,7 @@
 				}
 			}
 			window.currentHost=currentHost;
+			debugger;
 			var oktaAuthConfig = {		
 				url: "<%=issuerUrl%>", //issuerUrl
 				// Optional config
@@ -255,12 +257,14 @@
 			authClient.session.exists()
 			.then(function(exists) {
 				if (exists) {
+					debugger;
 					if (accessToken === "undefined") {
 						location.href =	oktaLoginUrl+"?fromURI="+currentHost;
 					} else {
 						//console.log('session exists: ', exists);
 					}
 			  	} else {
+			  		debugger;
 			  		//console.log('no okta session');
 			  		location.href =	oktaLoginUrl+"?fromURI="+currentHost;
 			  	}
