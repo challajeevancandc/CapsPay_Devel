@@ -90,7 +90,6 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 		logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
 		try {
 			clientCoordinatorDto = encodeClass(ClientCoordinatorDto.class, clientCoordinatorDto);
-			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
 			Integer isClientOnboardedToStudioPlus = 0;
 			isClientOnboardedToStudioPlus = clientCoordinatorService.checkIsClientOnboardedToStudioPlus(clientCoordinatorDto.getClientId());
 			if(isClientOnboardedToStudioPlus != null && isClientOnboardedToStudioPlus.intValue() == 1) {
@@ -149,6 +148,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 				message.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
 			}
+			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
 			return clientCoordinatorDto;
 		} catch (Exception e) {
 			throw e;
