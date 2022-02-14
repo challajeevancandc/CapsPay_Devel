@@ -846,7 +846,6 @@ Ext.define('CapsPay.view.header.HeaderController', {
 		});
 		batchDetailStore.load(function(store, records, success) {
 			if (success) {
-				Helper.showProgressWin('Loading...', 'Please wait...');
 				if (store.length > 0) {
 					var batchId = store[0].get('batchId');
 					var eorId = store[0].get('eorId');
@@ -859,6 +858,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 					Helper.removeDependentTabItem('isClientHeaderDependent');
 					// set header combo detail
 					me.setAllHeaderComboDetail(clientId, projectId, batchId);
+					Helper.showProgressWin('Loading...', 'Please wait...');
 				} else {
 					// resetting local storage value
 					me.resetLocalStorageValue();
