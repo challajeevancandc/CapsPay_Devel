@@ -490,7 +490,9 @@ BEGIN
             PayRateLodgingTax,
             AcctOtherAICP,
             PayRateOther,
-            Dayrate
+            Dayrate,
+		    taxId,
+            loanOutCorporation
         )
         SELECT DISTINCT
                3 AS timecardTypeId,
