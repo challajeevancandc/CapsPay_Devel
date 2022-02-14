@@ -12,6 +12,7 @@ import java.text.DateFormat;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -29,6 +30,8 @@ import org.apache.commons.beanutils.converters.DateConverter;
 import org.apache.commons.beanutils.converters.DateTimeConverter;
 import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang.time.DateUtils;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,8 +51,11 @@ import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.htg.HtgDayScheduleRate;
 import com.capspay.dto.htg.HtgSpecialRuleDto;
 import com.capspay.dto.projects.BatchDefaultDto;
+import com.capspay.dto.projects.ProjectEmployeeDto;
+import com.capspay.dto.projects.ProjectEmployeeOccupationDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
+import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.CrewTimeCardHtgDetails;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
@@ -57,14 +63,12 @@ import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.common.Note;
+import com.capspay.model.projects.ProjectEmployee;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.TimecardDay;
-import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
-import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
@@ -75,8 +79,6 @@ import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
-import com.capspay.utils.GtnConstants;
-import com.capspay.utils.HtgConstants;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -2139,6 +2141,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		 * List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
 		 */
 		logger.info("TimecardServiceImpl -> AutomateSaveOrUpdateTimecard");
+		//saveProjectEmployee(payrollInputId, userId);
 		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId, userId);
 		List<CrewTimecardHeaderDto> timecardsToCompute = new ArrayList<CrewTimecardHeaderDto>();
 		Set<String> trackingIds = new HashSet<String>();
@@ -2417,7 +2420,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (StringUtils.isBlank(timecardDay.getTk10Value())) {
 					timecardDay.setTk10Value(null);
 				}
-
+				if(timecardDay.getPayRate()==null) {
+					timecardDay.setPayRate(BigDecimal.ZERO);
+				}
+				
 				timecardDay.setDeleted(timecardDayDto.getDeleted());
 				
 				if (!crewTimecardDto.getRateUnit().equals("W")) {
@@ -2477,6 +2483,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDao.saveOrUpdateTimecardNotes(note);
 		}
 	}
+	
+	
+	
 	
 	public void sendEmail(String message, Long timecardId) {
 		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
