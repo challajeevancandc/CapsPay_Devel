@@ -1,118 +1,85 @@
-CREATE TABLE [CapsPay].[Ps_Payment](
-	[Ps_Payment_Id] [bigint] IDENTITY(2826997,1) NOT FOR REPLICATION NOT NULL,
-	[Pay_Sheet_Id] [bigint] NULL,
-	[Bank_Id] [tinyint] NULL,
-	[Ps_Payment_Void_From_Id] [bigint] NULL,
-	[Ps_Payment_Reissue_From_Id] [bigint] NULL,
-	[Payment_Type] [varchar](1) NULL,
-	[Is_Sep_Expense] [bit] NULL,
-	[Payment_Status] [varchar](1) NULL,
-	[Payment_Number] [smallint] NULL,
-	[Amount] [decimal](18, 2) NULL,
-	[Check_Number] [int] NULL,
-	[Bank_Name] [varchar](45) NULL,
-	[Bank_Route] [varchar](15) NULL,
-	[Acct_Type] [varchar](10) NULL,
-	[Bank_Acct] [varchar](20) NULL,
-	[Limit_Amount] [decimal](18, 2) NULL,
-	[Memo_Line] [varchar](80) NULL,
-	[Is_Deleted] [bit] NULL,
-	[Update_Count] [int] NULL,
-	[Created_On] [datetime] NULL,
-	[Cleared_Datetime] [datetime] NULL,
-	[Updated_On] [datetime] NULL,
-	[Updated_By] [int] NULL,
-	[Timecard_Header_Void_Id] [bigint] NULL,
-	[Is_Sent_To_Bank] [bit] NOT NULL,
-	[Dd_Batch_Num] [int] NULL,
-	[Stop_Payment_Status_Id] [int] NULL,
-	[Payment_Status_Id] [int] NULL,
-	[Sent_To_Bank_On] [datetime] NULL,
-	[StartTime] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-	[EndTime] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
- CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED 
+CREATE TABLE [CapsPay].[Ps_Payment]
 (
-	[Ps_Payment_Id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([StartTime], [EndTime])
+[Ps_Payment_Id] [bigint] NOT NULL IDENTITY(2826997, 1) NOT FOR REPLICATION,
+[Pay_Sheet_Id] [bigint] NULL,
+[Bank_Id] [tinyint] NULL,
+[Ps_Payment_Void_From_Id] [bigint] NULL,
+[Ps_Payment_Reissue_From_Id] [bigint] NULL,
+[Payment_Type] [varchar] (1) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Sep_Expense] [bit] NULL CONSTRAINT [DF_Ps_Payment_Is_Sep_Expense] DEFAULT ((0)),
+[Payment_Status] [varchar] (1) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Payment_Number] [smallint] NULL CONSTRAINT [DF_Ps_Payment_Payment_Number] DEFAULT ((0)),
+[Amount] [decimal] (18, 2) NULL,
+[Check_Number] [int] NULL,
+[Bank_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Bank_Route] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Acct_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Bank_Acct] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Limit_Amount] [decimal] (18, 2) NULL CONSTRAINT [DF_Ps_Payment_Limit_Amount] DEFAULT ((0.00)),
+[Memo_Line] [varchar] (80) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Deleted] [bit] NULL CONSTRAINT [DF_Ps_Payment_Is_Deleted] DEFAULT ((0)),
+[Update_Count] [int] NULL CONSTRAINT [DF_Ps_Payment_Update_Count] DEFAULT ((0)),
+[Created_On] [datetime] NULL,
+[Cleared_Datetime] [datetime] NULL,
+[Updated_On] [datetime] NULL,
+[Updated_By] [int] NULL,
+[Timecard_Header_Void_Id] [bigint] NULL,
+[Is_Sent_To_Bank] [bit] NOT NULL CONSTRAINT [DF__Ps_Paymen__Is_Se__4C701D42] DEFAULT ((0)),
+[Dd_Batch_Num] [int] NULL,
+[Stop_Payment_Status_Id] [int] NULL,
+[Payment_Status_Id] [int] NULL,
+[Sent_To_Bank_On] [datetime] NULL
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [Hist].[Ps_Payment] )
-)
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  CONSTRAINT [DF_Ps_Payment_Is_Sep_Expense]  DEFAULT ((0)) FOR [Is_Sep_Expense]
+ALTER TABLE [CapsPay].[Ps_Payment] ADD CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED  ([Ps_Payment_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  CONSTRAINT [DF_Ps_Payment_Payment_Number]  DEFAULT ((0)) FOR [Payment_Number]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Check_Number_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Check_Number], [Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Ps_Payment_Reissue_From_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  CONSTRAINT [DF_Ps_Payment_Limit_Amount]  DEFAULT ((0.00)) FOR [Limit_Amount]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Created_On] ON [CapsPay].[Ps_Payment] ([Created_On]) INCLUDE ([Ps_Payment_Id], [Updated_By]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  CONSTRAINT [DF_Ps_Payment_Is_Deleted]  DEFAULT ((0)) FOR [Is_Deleted]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Is_Deleted]) INCLUDE ([Amount], [Bank_Id], [Bank_Name], [Check_Number], [Cleared_Datetime], [Memo_Line], [Pay_Sheet_Id], [Payment_Number], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  CONSTRAINT [DF_Ps_Payment_Update_Count]  DEFAULT ((0)) FOR [Update_Count]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Pay_Sheet_Id_Check_Number] ON [CapsPay].[Ps_Payment] ([Is_Deleted]) INCLUDE ([Check_Number], [Pay_Sheet_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  DEFAULT ((0)) FOR [Is_Sent_To_Bank]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Is_Deleted_Cleared_Datetime] ON [CapsPay].[Ps_Payment] ([Is_Deleted], [Cleared_Datetime]) INCLUDE ([Pay_Sheet_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  DEFAULT (sysutcdatetime()) FOR [StartTime]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Is_Sep_Expense_Is_Deleted_Payment_Status] ON [CapsPay].[Ps_Payment] ([Is_Sep_Expense], [Is_Deleted], [Payment_Status]) INCLUDE ([Amount], [Pay_Sheet_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] ADD  DEFAULT (CONVERT([datetime2],'9999-12-31 23:59:59.9999999')) FOR [EndTime]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Pay_Sheet_Id] ON [CapsPay].[Ps_Payment] ([Pay_Sheet_Id]) INCLUDE ([Acct_Type], [Amount], [Bank_Acct], [Bank_Id], [Bank_Name], [Bank_Route], [Check_Number], [Cleared_Datetime], [Created_On], [Is_Deleted], [Is_Sent_To_Bank], [Is_Sep_Expense], [Limit_Amount], [Memo_Line], [Payment_Number], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Bank_Id_Aa_Bank] FOREIGN KEY([Bank_Id])
-REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Payment_Status_Cleared_Datetime] ON [CapsPay].[Ps_Payment] ([Payment_Status], [Cleared_Datetime]) INCLUDE ([Pay_Sheet_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] CHECK CONSTRAINT [FK_Ps_Payment_Bank_Id_Aa_Bank]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Payment_Status_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Payment_Status], [Is_Deleted]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Pay_Sheet_Id_Ps_Pay_Sheet] FOREIGN KEY([Pay_Sheet_Id])
-REFERENCES [CapsPay].[Ps_Pay_Sheet] ([Pay_Sheet_Id])
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Payment_Type_Bank_Id_Is_Deleted_Cleared_Datetime_Is_Sent_To_Bank] ON [CapsPay].[Ps_Payment] ([Payment_Type], [Bank_Id], [Is_Deleted], [Cleared_Datetime], [Is_Sent_To_Bank]) INCLUDE ([Amount], [Check_Number], [Pay_Sheet_Id], [Payment_Status]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] CHECK CONSTRAINT [FK_Ps_Payment_Pay_Sheet_Id_Ps_Pay_Sheet]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Payment_Type_Is_Deleted_Amount] ON [CapsPay].[Ps_Payment] ([Payment_Type], [Is_Deleted], [Amount]) INCLUDE ([Acct_Type], [Bank_Acct], [Bank_Route], [Pay_Sheet_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Payment_Status_Id_Ps_Payment_Status] FOREIGN KEY([Payment_Status_Id])
-REFERENCES [CapsPay].[Ps_Payment_Status] ([Payment_Status_Id])
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Payment_Type_Is_Deleted_Cleared_Datetime_Is_Sent_To_Bank] ON [CapsPay].[Ps_Payment] ([Payment_Type], [Is_Deleted], [Cleared_Datetime], [Is_Sent_To_Bank]) INCLUDE ([Pay_Sheet_Id], [Payment_Status]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] CHECK CONSTRAINT [FK_Ps_Payment_Payment_Status_Id_Ps_Payment_Status]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Reissue_From_Id_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Ps_Payment_Reissue_From_Id], [Is_Deleted]) INCLUDE ([Ps_Payment_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment] FOREIGN KEY([Ps_Payment_Reissue_From_Id])
-REFERENCES [CapsPay].[Ps_Payment] ([Ps_Payment_Id])
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Ps_Payment_Void_From_Id_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Ps_Payment_Void_From_Id], [Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Payment_Status]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] CHECK CONSTRAINT [FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Ps_Payment_Void_From_Id_Payment_Type_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Ps_Payment_Void_From_Id], [Payment_Type], [Is_Deleted]) INCLUDE ([Amount], [Check_Number], [Pay_Sheet_Id], [Payment_Status], [Ps_Payment_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment] FOREIGN KEY([Ps_Payment_Void_From_Id])
-REFERENCES [CapsPay].[Ps_Payment] ([Ps_Payment_Id])
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Timecard_Header_Void_Id] ON [CapsPay].[Ps_Payment] ([Timecard_Header_Void_Id]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] CHECK CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment]
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Updated_By] ON [CapsPay].[Ps_Payment] ([Updated_By]) INCLUDE ([Acct_Type], [Amount], [Bank_Acct], [Bank_Id], [Bank_Name], [Bank_Route], [Check_Number], [Cleared_Datetime], [Created_On], [Is_Deleted], [Is_Sep_Expense], [Limit_Amount], [Memo_Line], [Pay_Sheet_Id], [Payment_Number], [Payment_Status], [Payment_Type], [Ps_Payment_Id], [Ps_Payment_Reissue_From_Id], [Ps_Payment_Void_From_Id], [Timecard_Header_Void_Id], [Update_Count], [Updated_On]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Stop_Payment_Status_Id_Ps_Stop_Payment_Status] FOREIGN KEY([Stop_Payment_Status_Id])
-REFERENCES [CapsPay].[Ps_Stop_Payment_Status] ([Stop_Payment_Status_Id])
+CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Updated_On] ON [CapsPay].[Ps_Payment] ([Updated_On]) INCLUDE ([Ps_Payment_Id], [Updated_By]) ON [PRIMARY]
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] CHECK CONSTRAINT [FK_Ps_Payment_Stop_Payment_Status_Id_Ps_Stop_Payment_Status]
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Bank_Id_Aa_Bank] FOREIGN KEY ([Bank_Id]) REFERENCES [CapsPay].[Aa_Bank] ([Bank_Id])
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment]  WITH NOCHECK ADD  CONSTRAINT [FK_Ps_Payment_Timecard_Header_Void_Id_Tc_Timecard_Header] FOREIGN KEY([Timecard_Header_Void_Id])
-REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Pay_Sheet_Id_Ps_Pay_Sheet] FOREIGN KEY ([Pay_Sheet_Id]) REFERENCES [CapsPay].[Ps_Pay_Sheet] ([Pay_Sheet_Id])
 GO
-
-ALTER TABLE [CapsPay].[Ps_Payment] CHECK CONSTRAINT [FK_Ps_Payment_Timecard_Header_Void_Id_Tc_Timecard_Header]
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Ps_Payment_Reissue_From_Id_Ps_Payment] FOREIGN KEY ([Ps_Payment_Reissue_From_Id]) REFERENCES [CapsPay].[Ps_Payment] ([Ps_Payment_Id])
 GO
-
-
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Ps_Payment_Void_From_Id_Ps_Payment] FOREIGN KEY ([Ps_Payment_Void_From_Id]) REFERENCES [CapsPay].[Ps_Payment] ([Ps_Payment_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Timecard_Header_Void_Id_Tc_Timecard_Header] FOREIGN KEY ([Timecard_Header_Void_Id]) REFERENCES [CapsPay].[Tc_Timecard_Header] ([Timecard_Header_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Stop_Payment_Status_Id_Ps_Stop_Payment_Status] FOREIGN KEY ([Stop_Payment_Status_Id]) REFERENCES [CapsPay].[Ps_Stop_Payment_Status] ([Stop_Payment_Status_Id])
+GO
+ALTER TABLE [CapsPay].[Ps_Payment] WITH NOCHECK ADD CONSTRAINT [FK_Ps_Payment_Payment_Status_Id_Ps_Payment_Status] FOREIGN KEY ([Payment_Status_Id]) REFERENCES [CapsPay].[Ps_Payment_Status] ([Payment_Status_Id])
+GO
