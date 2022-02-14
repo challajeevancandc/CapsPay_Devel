@@ -1234,7 +1234,10 @@ BEGIN
                 ON tc.ssn = empm.SSN
                    AND empm.Is_Deleted = 0;
          UPDATE tc
-        SET tc.eorEmployeeId = clemp.Eor_Employee_Id,
+        SET 
+		    tc.isErrored=1,
+		    tc.defaultMsgs = CONCAT(defaultMsgs, 'Empployee SSN is masked;'),
+			tc.eorEmployeeId = clemp.Eor_Employee_Id,
             tc.employeeId = clemp.Employee_Id,
             tc.firstName = clemp.First_Name,
             tc.lastName = clemp.Last_Name,
