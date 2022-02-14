@@ -94,7 +94,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 			isClientOnboardedToStudioPlus = clientCoordinatorService.checkIsClientOnboardedToStudioPlus(clientCoordinatorDto.getClientId());
 			if(isClientOnboardedToStudioPlus != null && isClientOnboardedToStudioPlus.intValue() == 1) {
 				List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientCoordinatorDto.getClientId());
-				List<StudioPlusClientCoordinatorDto> coordinatorList = clientCoordinatorService.getStudioPlusClientCoordinatorList(clientCoordinatorDto.getClientCoordinatorId());
+				List<StudioPlusClientCoordinatorDto> coordinatorList = clientCoordinatorService.getStudioPlusClientCoordinatorList(clientCoordinatorDto.getSecurityUserId());
 				FileDataVO fileDataVO = new FileDataVO();
 				fileDataVO.setClientId(clientCoordinatorDto.getClientId());
 				fileDataVO.setClientName(clientCoordinatorDto.getClientName());

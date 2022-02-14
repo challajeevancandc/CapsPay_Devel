@@ -120,9 +120,9 @@ public class ClientCoordinatorServiceImpl implements ClientCoordinatorService {
 	}
 
 	@Override
-	public List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer clientCoordinatorId)
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer securityUserId)
 			throws Exception {
-		return clientCoordinatorDao.getStudioPlusClientCoordinatorList(clientCoordinatorId);
+		return clientCoordinatorDao.getStudioPlusClientCoordinatorList(securityUserId);
 	}
 
 }
