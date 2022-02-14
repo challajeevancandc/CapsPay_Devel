@@ -52,8 +52,4 @@ public interface ProjectDao {
 	void updateStudioPlusOrgStatusForClient(Integer clientId, int status);
 	
 	void updateStudioPlusOrgStatusforProjects(String projectIds, int status);
-
-	void updateStudioPlusUserStatusForClient(Integer clientId, int status);
-
-	void updateStudioPlusUserStatusForProject(Integer projectId, int status);
 }

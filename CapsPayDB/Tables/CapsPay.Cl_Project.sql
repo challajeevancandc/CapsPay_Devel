@@ -79,8 +79,7 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Is_Exclude_From_WComp_Validation] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Exclude_From_WComp_Validation] DEFAULT ((0)),
 [Project_Org_Edits_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Project_Org_Edits_Id] DEFAULT (NULL),
 [Project_Org_Invoices_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Project_Org_Invoices_Id] DEFAULT (NULL),
-[Is_Studio_Plus_Folder_Created] [bit] NULL,
-[Is_User_Added_To_Studio_Plus_Folder] [bit] NULL
+[Is_Studio_Plus_Folder_Created] [bit] NULL
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
