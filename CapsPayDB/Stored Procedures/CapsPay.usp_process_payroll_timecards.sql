@@ -317,7 +317,9 @@ BEGIN
             mMeal1TimeOut DECIMAL(4, 2),
             mMeal1TimeIn DECIMAL(4, 2),
             mMeal2TimeOut DECIMAL(4, 2),
-            mMeal2TimeIn DECIMAL(4, 2)
+            mMeal2TimeIn DECIMAL(4, 2),
+			taxId VARCHAR(50) ,
+            loanOutCorporation VARCHAR(200)
         );
         INSERT INTO #timecard_details
         (
@@ -686,7 +688,9 @@ BEGIN
                PayRateLodgingTax,
                AcctOtherAICP,
                PayRateOther,
-               timecardDetailsRate AS Dayrate
+               timecardDetailsRate AS Dayrate,
+			    taxId,
+               loanOutCorporation
         FROM
             OPENJSON(@json, '$.Timecards')
             WITH
@@ -1025,14 +1029,6 @@ BEGIN
                 ON tc.clientId = cl.Client_Id
                    AND cl.Is_Deleted = 0;
 
-        /*****union local id mapping******************************************************/
-        UPDATE tc
-        SET tc.unionLocalId = un.Union_Local_Id
-        FROM #timecard_details tc
-            JOIN CapsPay.Ax_Union_Local un
-                ON tc.unionId = un.Union_Id
-        WHERE tc.unionId IS NOT NULL;
-
         UPDATE tc
         SET tc.contractType = conttype.Contract_Type
         FROM CapsPay.Cl_Project proj
@@ -1177,6 +1173,14 @@ BEGIN
               AND (s.Timecard_Type_Id != 5)
         ORDER BY t2.Union_Id,
                  t2.Description;
+				 
+				 UPDATE tc
+        SET tc.unionLocalId = def.UnionLocalId
+        FROM #timecard_details tc
+            JOIN #defaultUnions def
+                ON tc.unionId = def.UnionId
+        WHERE tc.unionId IS NOT NULL;	 
+				 
 
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
@@ -1202,6 +1206,7 @@ BEGIN
             JOIN CapsPay.Em_Employee clemp
                 ON tc.clientId = clemp.Client_Id
                    AND tc.ssn = clemp.Ssn
+				    AND ((tc.taxId IS NOT NULL AND clemp.Is_Corp_Ind=1) OR tc.taxId IS NULL)
                    AND clemp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -1237,6 +1242,7 @@ BEGIN
                 ON tc.clientId = clemp.Client_Id
                    AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
                    AND tc.employeeName = CONCAT(clemp.First_Name, ' ', clemp.Last_Name)
+				     AND ((tc.taxId IS NOT NULL AND clemp.Is_Corp_Ind=1) OR tc.taxId IS NULL)
                    AND clemp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -1255,7 +1261,7 @@ BEGIN
             JOIN #defaultUnions defunion
                 ON tc.timecardTrackingId = defunion.timecardTrackingId
                    AND tc.projectLocationID = defunion.projectLocationID
-        WHERE tc.unionId IS NULL;
+        WHERE tc.unionLocalId IS NULL;
 
         UPDATE tc
         SET tc.isErrored = 1,
