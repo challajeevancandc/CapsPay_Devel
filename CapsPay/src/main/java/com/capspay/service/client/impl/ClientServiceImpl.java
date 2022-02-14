@@ -444,9 +444,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					logger.info("Add User Provision to the folder in Studio+");
 					addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
 				}
-				if(addMemberToOrgResponse != null) {
-					projectDao.updateStudioPlusUserStatusForClient(clientDto.getClientId(), 1);
-				}else if(addMemberToOrgResponse == null){
+				if(addMemberToOrgResponse == null){
 					throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
 				}
 			}
@@ -461,9 +459,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					logger.info("Remove User Provision to the folder in Studio+");
 					removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
 				}
-				if(removeMemberToOrgResponse != null) {
-					projectDao.updateStudioPlusUserStatusForClient(clientDto.getClientId(), 0);
-				}else if(removeMemberToOrgResponse == null) {
+				if(removeMemberToOrgResponse == null) {
 					throw new Exception("Error while removing coordinators to the folders for client "+clientDto.getClientName());
 				}
 			}
