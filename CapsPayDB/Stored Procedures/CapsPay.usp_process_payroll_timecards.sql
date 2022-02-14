@@ -1236,7 +1236,7 @@ BEGIN
          UPDATE tc
         SET 
 		    tc.isErrored=1,
-		    tc.defaultMsgs = CONCAT(defaultMsgs, 'Empployee SSN is masked;'),
+		    tc.defaultMsgs = CONCAT(defaultMsgs, 'Employee SSN is masked;'),
 			tc.eorEmployeeId = clemp.Eor_Employee_Id,
             tc.employeeId = clemp.Employee_Id,
             tc.firstName = clemp.First_Name,
