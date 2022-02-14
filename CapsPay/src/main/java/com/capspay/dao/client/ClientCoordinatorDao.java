@@ -27,5 +27,5 @@ public interface ClientCoordinatorDao {
 	
 	Integer checkIsClientOnboardedToStudioPlus(Integer clientId) throws Exception;
 	
-	List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer clientCoordinatorId) throws Exception;
+	List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer securityUserId) throws Exception;
 }
