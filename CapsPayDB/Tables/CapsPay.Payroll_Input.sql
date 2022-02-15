@@ -7,7 +7,8 @@ CREATE TABLE [CapsPay].[Payroll_Input](
 	[Is_Deleted] [bit] NULL,
 	[Created_On] [datetime] NULL,
 	[Created_by] [int] NULL,
-	[Is_Errored] [bit] NOT NULL CONSTRAINT DF_Payroll_Input_Is_Errored DEFAULT ((0))
+	[Is_Errored] [bit] NOT NULL CONSTRAINT DF_Payroll_Input_Is_Errored DEFAULT ((0)),
+	[Is_Processed] [bit] NOT NULL CONSTRAINT DF_Payroll_Input_Is_Processed DEFAULT ((0))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Payroll_Input] ADD CONSTRAINT [PK_Payroll_Input] PRIMARY KEY CLUSTERED  ([Payroll_Input_Id]) ON [PRIMARY]
