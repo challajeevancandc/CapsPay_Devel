@@ -57,14 +57,11 @@ import com.capspay.dto.timecard.ExpenseDto;
 import com.capspay.dto.timecard.GrossDto;
 import com.capspay.dto.timecard.HomeStateDto;
 import com.capspay.dto.timecard.TimecardDetailDto;
-import com.capspay.dto.timecard.TimecardGrossDto;
 import com.capspay.dto.timecard.TimecardOccupationComboDto;
 import com.capspay.model.common.Note;
 import com.capspay.model.setup.Contract;
 import com.capspay.model.timecard.TimecardDay;
-import com.capspay.model.timecard.TimecardGross;
 import com.capspay.model.timecard.TimecardHeader;
-import com.capspay.model.timecard.TimecardHeaderTrackingKeys;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
 import com.capspay.service.htg.HtgService;
@@ -75,8 +72,6 @@ import com.capspay.service.timecard.TimecardIoService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.EmailService;
-import com.capspay.utils.GtnConstants;
-import com.capspay.utils.HtgConstants;
 
 @Service(value = "crewTimecardService")
 @Transactional
@@ -2134,6 +2129,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		 * List<ProjectDto> projLst = (List<ProjectDto>) testTimecards.get(1);
 		 */
 		logger.info("TimecardServiceImpl -> AutomateSaveOrUpdateTimecard");
+		//saveProjectEmployee(payrollInputId, userId);
 		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId, userId);
 		List<CrewTimecardHeaderDto> timecardsToCompute = new ArrayList<CrewTimecardHeaderDto>();
 		Set<String> trackingIds = new HashSet<String>();
@@ -2412,7 +2408,10 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				if (StringUtils.isBlank(timecardDay.getTk10Value())) {
 					timecardDay.setTk10Value(null);
 				}
-
+				if(timecardDay.getPayRate()==null) {
+					timecardDay.setPayRate(BigDecimal.ZERO);
+				}
+				
 				timecardDay.setDeleted(timecardDayDto.getDeleted());
 				
 				if (!crewTimecardDto.getRateUnit().equals("W")) {
@@ -2472,6 +2471,9 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			hourTimecardDao.saveOrUpdateTimecardNotes(note);
 		}
 	}
+	
+	
+	
 	
 	public void sendEmail(String message, Long timecardId) {
 		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
