@@ -1,0 +1,14 @@
+package com.capspay.dao.rules;
+
+import java.util.List;
+
+import com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto;
+import com.capspay.dto.rules.SickTimeAccrualRulesDto;
+import com.capspay.model.rules.PoolEmployeeSickTimeAccrual;
+
+public interface PoolEmployeeSickTimeAccrualDao {
+
+	List<PoolEmployeeSickTimeAccrualDto> getPoolEmployeeSickTimeAccrualList(Integer sickTimeAccrualRuleId);
+
+	List<SickTimeAccrualRulesDto> getRuleNameByPoolId(Integer clientSickTimePoolId) throws Exception;
+}

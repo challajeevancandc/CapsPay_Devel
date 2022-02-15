@@ -1,0 +1,13 @@
+package com.capspay.service.rules;
+
+import java.util.List;
+
+import com.capspay.dto.rules.PoolEmployeeSickTimeAccrualDto;
+import com.capspay.dto.rules.SickTimeAccrualRulesDto;
+
+public interface PoolEmployeeSickTimeAccrualService {
+
+	List<PoolEmployeeSickTimeAccrualDto> getPoolEmployeeSickTimeAccrualList(Integer sickTimeAccrualRuleId) throws Exception;
+
+	List<SickTimeAccrualRulesDto> getRuleNameByPoolId(Integer clientSickTimePoolId) throws Exception;
+}

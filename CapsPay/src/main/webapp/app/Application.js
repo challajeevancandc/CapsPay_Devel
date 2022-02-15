@@ -157,6 +157,7 @@ Ext.define('CapsPay.Application', {
               'CapsPay.view.adminview.rules.clientsicktimepool.ClientSickTimePool',
               'CapsPay.view.adminview.rules.poolsicktimeaccrualrules.PoolSickTimeAccrualRules',
               'CapsPay.view.adminview.rules.sicktimezipcodes.SickTimeZipCodes',
+			  'CapsPay.view.adminview.rules.poolemployeesicktimeaccrual.PoolEmployeeSickTimeAccrual',
               /*SOH Rule*/
               'CapsPay.view.adminview.rules.sohrules.SOHRule',
               
