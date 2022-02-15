@@ -217,6 +217,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"statusId" : "D",
 				"statusDescription" : "Draft"
+			}, {
+				"statusId" : "P",
+				"statusDescription" : "Pending"
 			}]
 		},
 		// For Filing Status Combo List
