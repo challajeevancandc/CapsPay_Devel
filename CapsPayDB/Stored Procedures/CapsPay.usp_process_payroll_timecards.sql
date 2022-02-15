@@ -491,7 +491,7 @@ BEGIN
             AcctOtherAICP,
             PayRateOther,
             Dayrate,
-		    taxId,
+            taxId,
             loanOutCorporation
         )
         SELECT DISTINCT
@@ -691,7 +691,7 @@ BEGIN
                AcctOtherAICP,
                PayRateOther,
                timecardDetailsRate AS Dayrate,
-			    taxId,
+               taxId,
                loanOutCorporation
         FROM
             OPENJSON(@json, '$.Timecards')
@@ -999,7 +999,7 @@ BEGIN
             SET @i = 0;
             SET @j = @j + 1;
         END;
-		UPDATE tc
+        UPDATE tc
         SET defaultMsgs = CONCAT('xxx-xx-', RIGHT(tc.ssn, 4), ' ', tc.employeeName, ' : ')
         FROM #timecard_details tc;
         UPDATE tc
@@ -1021,7 +1021,7 @@ BEGIN
                 ON gi.startOfWeek = tc.startOfWeek
                    AND gi.gridDate = tc.gridDate;
 
- 
+
 
         /*****eor id mapping******************************************************/
         UPDATE tc
@@ -1175,14 +1175,16 @@ BEGIN
               AND (s.Timecard_Type_Id != 5)
         ORDER BY t2.Union_Id,
                  t2.Description;
-				 
-				 UPDATE tc
-        SET tc.unionLocalId = def.UnionLocalId
+
+        UPDATE tc
+        SET tc.unionLocalId = def.unionLocalId
         FROM #timecard_details tc
             JOIN #defaultUnions def
-                ON tc.unionId = def.UnionId
-        WHERE tc.unionId IS NOT NULL;	 
-				 
+                ON tc.unionId = def.unionId
+                   AND def.projectLocationID = tc.projectLocationID
+                   AND def.timecardTrackingId = tc.timecardTrackingId
+        WHERE tc.unionId IS NOT NULL;
+
 
         UPDATE tc
         SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
@@ -1199,7 +1201,7 @@ BEGIN
               )
               AND tc.unionLocalId = def.unionLocalId;
 
-              UPDATE tc
+        UPDATE tc
         SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
             tc.jobTitle = schedocc.Description
         FROM #timecard_details tc
@@ -1209,9 +1211,10 @@ BEGIN
                 ON schedocc.Schedule_Id = def.Schedule_Id
                    AND schedocc.Is_Deleted = 0
         WHERE (
-                  REPLACE(tc.occupationCode,' ','') = REPLACE(schedocc.Occ_Code,' ','')
-                  OR REPLACE(tc.occupationCode,' ','') =  REPLACE(schedocc.Description,' ',''))
-                  AND tc.unionLocalId = def.unionLocalId;
+                  REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Occ_Code, ' ', '')
+                  OR REPLACE(tc.occupationCode, ' ', '') = REPLACE(schedocc.Description, ' ', '')
+              )
+              AND tc.unionLocalId = def.unionLocalId;
 
         UPDATE tc
         SET tc.employeeId = clemp.Employee_Id,
@@ -1222,7 +1225,14 @@ BEGIN
             JOIN CapsPay.Em_Employee clemp
                 ON tc.clientId = clemp.Client_Id
                    AND tc.ssn = clemp.Ssn
-				    AND ((tc.taxId IS NOT NULL AND clemp.Is_Corp_Ind=1) OR tc.taxId IS NULL)
+                   AND
+                   (
+                       (
+                           tc.taxId IS NOT NULL
+                           AND clemp.Is_Corp_Ind = 1
+                       )
+                       OR tc.taxId IS NULL
+                   )
                    AND clemp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -1247,22 +1257,28 @@ BEGIN
             JOIN CapsPay.Eo_Eor_Employee_Master empm
                 ON tc.ssn = empm.SSN
                    AND empm.Is_Deleted = 0;
-         UPDATE tc
-        SET 
-		    tc.isErrored=1,
-		    tc.defaultMsgs = CONCAT(defaultMsgs, 'Employee SSN is masked;'),
-			tc.eorEmployeeId = clemp.Eor_Employee_Id,
+        UPDATE tc
+        SET tc.isErrored = 1,
+            tc.defaultMsgs = CONCAT(defaultMsgs, 'Employee SSN is masked;'),
+            tc.eorEmployeeId = clemp.Eor_Employee_Id,
             tc.employeeId = clemp.Employee_Id,
             tc.firstName = clemp.First_Name,
             tc.lastName = clemp.Last_Name,
             tc.projectEmployeeId = projemp.Project_Employee_Id,
-			tc.ssn=clemp.ssn
+            tc.ssn = clemp.Ssn
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee clemp
                 ON tc.clientId = clemp.Client_Id
                    AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
                    AND tc.employeeName = CONCAT(clemp.First_Name, ' ', clemp.Last_Name)
-				     AND ((tc.taxId IS NOT NULL AND clemp.Is_Corp_Ind=1) OR tc.taxId IS NULL)
+                   AND
+                   (
+                       (
+                           tc.taxId IS NOT NULL
+                           AND clemp.Is_Corp_Ind = 1
+                       )
+                       OR tc.taxId IS NULL
+                   )
                    AND clemp.Is_Deleted = 0
             JOIN CapsPay.Em_Project_Employee projemp
                 ON clemp.Employee_Id = projemp.Employee_Id
@@ -1294,6 +1310,15 @@ BEGIN
                    AND tc.projectLocationID = defunion.projectLocationID
         WHERE tc.unionId != defunion.unionId
               AND tc.unionId IS NULL;
+
+        UPDATE tc
+        SET tc.isErrored = 1,
+            tc.defaultMsgs = CONCAT(defaultMsgs, 'Union not mapped with the available setup; ')
+        FROM #timecard_details tc
+            JOIN CapsPay.Ax_Union_Local AS aul
+                ON tc.unionId = aul.Union_Id
+        WHERE tc.unionLocalId IS NULL;
+
 
         UPDATE tc
         SET tc.occupationId = occ.Occupation_Id
@@ -1339,7 +1364,7 @@ BEGIN
               )
               AND tc.contractUnionScheduleOccupationId IS NULL;
 
-			   UPDATE tc
+        UPDATE tc
         SET tc.contractUnionScheduleOccupationId = Hso.Schedule_Occupation_Id,
             tc.occupationId = Eo.Occupation_Id
         FROM #timecard_details tc
@@ -1369,10 +1394,11 @@ BEGIN
         WHERE tc.unionId = aul.Union_Id
               AND
               (
-                  REPLACE(tc.occupationCode,' ','') = REPLACE(Hso.Occ_Code,' ','')
-                  OR REPLACE(tc.occupationCode,' ','') =  REPLACE(Hso.Description,' ',''))
-               AND tc.contractUnionScheduleOccupationId IS NULL;
-       WITH distinctOccupationCodes
+                  REPLACE(tc.occupationCode, ' ', '') = REPLACE(Hso.Occ_Code, ' ', '')
+                  OR REPLACE(tc.occupationCode, ' ', '') = REPLACE(Hso.Description, ' ', '')
+              )
+              AND tc.contractUnionScheduleOccupationId IS NULL;
+        WITH distinctOccupationCodes
         AS (SELECT DISTINCT
                    Occ_Code,
                    Description AS occDescription
@@ -1413,8 +1439,8 @@ BEGIN
             JOIN CapsPay.Pa_Batch pb
                 ON tc.batchId = pb.Batch_Id
         WHERE tc.startOfWeek IS NULL;
-         
-		 BEGIN TRY
+
+        BEGIN TRY
             BEGIN TRANSACTION timecard;
 
             INSERT INTO CapsPay.Tc_Timecard_Header
