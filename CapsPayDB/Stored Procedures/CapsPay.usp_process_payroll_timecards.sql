@@ -1313,7 +1313,7 @@ BEGIN
 
         UPDATE tc
         SET tc.isErrored = 1,
-            tc.defaultMsgs = CONCAT(defaultMsgs, 'Union not mapped with the available setup; ')
+            tc.defaultMsgs = CONCAT(defaultMsgs, 'Union is not mapped with the available setup; ')
         FROM #timecard_details tc
             JOIN CapsPay.Ax_Union_Local AS aul
                 ON tc.unionId = aul.Union_Id
