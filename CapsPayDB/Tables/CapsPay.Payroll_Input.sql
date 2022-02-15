@@ -1,5 +1,5 @@
 CREATE TABLE [CapsPay].[Payroll_Input](
-	[Payroll_Input_Id] [bigint] IDENTITY(1,1) NOT NULL,
+	[Payroll_Input_Id] [bigint] IDENTITY(1,1) NOT FOR REPLICATION NOT NULL,
 	[Payroll_Input] [varchar](max) NULL,
 	[Payroll_Input_Type] [varchar](100) NULL,
 	[Payroll_Input_Source] [varchar](50) NULL,
