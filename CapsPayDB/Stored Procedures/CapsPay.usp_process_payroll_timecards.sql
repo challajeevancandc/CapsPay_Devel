@@ -1108,7 +1108,7 @@ BEGIN
             tc.workState = defloc.Loc_State,
             tc.geocode = defloc.Geocode,
             tc.locationCode = defloc.Loc_Code,
-            tc.defaultMsgs = defaultMsgs + 'Location details defaulted; '
+            tc.defaultMsgs = defaultMsgs + 'Location details defaulted for the date '+ CONVERT(VARCHAR(50),tc.gridDate)+'; '
         FROM #timecard_details tc
             JOIN defaultLocationDetails defloc
                 ON tc.timecardTrackingId = defloc.timecardTrackingId
