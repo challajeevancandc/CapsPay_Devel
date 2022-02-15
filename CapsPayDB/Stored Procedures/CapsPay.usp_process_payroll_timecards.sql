@@ -1199,6 +1199,20 @@ BEGIN
               )
               AND tc.unionLocalId = def.unionLocalId;
 
+              UPDATE tc
+        SET tc.contractUnionScheduleOccupationId = schedocc.Schedule_Occupation_Id,
+            tc.jobTitle = schedocc.Description
+        FROM #timecard_details tc
+            JOIN #defaultUnions def
+                ON tc.timecardTrackingId = def.timecardTrackingId
+            JOIN CapsPay.Hg_Schedule_Occupation schedocc
+                ON schedocc.Schedule_Id = def.Schedule_Id
+                   AND schedocc.Is_Deleted = 0
+        WHERE (
+                  REPLACE(tc.occupationCode,' ','') = REPLACE(schedocc.Occ_Code,' ','')
+                  OR REPLACE(tc.occupationCode,' ','') =  REPLACE(schedocc.Description,' ',''))
+                  AND tc.unionLocalId = def.unionLocalId;
+
         UPDATE tc
         SET tc.employeeId = clemp.Employee_Id,
             tc.firstName = clemp.First_Name,
@@ -1241,7 +1255,8 @@ BEGIN
             tc.employeeId = clemp.Employee_Id,
             tc.firstName = clemp.First_Name,
             tc.lastName = clemp.Last_Name,
-            tc.projectEmployeeId = projemp.Project_Employee_Id
+            tc.projectEmployeeId = projemp.Project_Employee_Id,
+			tc.ssn=clemp.ssn
         FROM #timecard_details tc
             JOIN CapsPay.Em_Employee clemp
                 ON tc.clientId = clemp.Client_Id
@@ -1324,7 +1339,40 @@ BEGIN
               )
               AND tc.contractUnionScheduleOccupationId IS NULL;
 
-        WITH distinctOccupationCodes
+			   UPDATE tc
+        SET tc.contractUnionScheduleOccupationId = Hso.Schedule_Occupation_Id,
+            tc.occupationId = Eo.Occupation_Id
+        FROM #timecard_details tc
+            JOIN CapsPay.Em_Employee clemp
+                ON tc.clientId = clemp.Client_Id
+                   AND tc.ssn = clemp.Ssn
+                   AND clemp.Is_Deleted = 0
+            JOIN CapsPay.Em_Project_Employee projemp
+                ON clemp.Employee_Id = projemp.Employee_Id
+                   AND projemp.Project_Id = tc.projectId
+                   AND projemp.Is_Deleted = 0
+            JOIN CapsPay.Em_Occupation Eo
+                ON Eo.Project_Employee_Id = projemp.Project_Employee_Id
+                   AND Eo.Is_Deleted = 0
+            JOIN CapsPay.Hg_Schedule_Occupation Hso
+                ON Hso.Schedule_Occupation_Id = Eo.Schedule_Occupation_Id
+            JOIN CapsPay.Hg_Schedule AS hs
+                ON hs.Schedule_Id = Hso.Schedule_Id
+                   AND hs.Is_Deleted = 0
+            JOIN CapsPay.Hg_Union_Contract AS huc
+                ON huc.Union_Contract_Id = projemp.Union_Contract_Id
+                   AND hs.Union_Contract_Id = huc.Union_Contract_Id
+                   AND hs.Is_Deleted = 0
+            JOIN CapsPay.Ax_Union_Local AS aul
+                ON aul.Union_Local_Id = huc.Union_Local_Id
+                   AND aul.Is_Deleted = 0
+        WHERE tc.unionId = aul.Union_Id
+              AND
+              (
+                  REPLACE(tc.occupationCode,' ','') = REPLACE(Hso.Occ_Code,' ','')
+                  OR REPLACE(tc.occupationCode,' ','') =  REPLACE(Hso.Description,' ',''))
+               AND tc.contractUnionScheduleOccupationId IS NULL;
+       WITH distinctOccupationCodes
         AS (SELECT DISTINCT
                    Occ_Code,
                    Description AS occDescription
