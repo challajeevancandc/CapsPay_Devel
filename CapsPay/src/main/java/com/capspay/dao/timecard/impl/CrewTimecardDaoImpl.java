@@ -13,7 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.EnableTransactionManagement;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -174,6 +173,13 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		params.put("batchId", batchId);
 		params.put("userId", userId);
 		return sessionTemplate.selectList("crewTimecardSqlMap.getAutomateTimecards", params); 
+	}
+	
+	
+	@Override
+	public void updatePayrollInputProcessed(Long payrollInputId) {
+		logger.info("TimecardDaoImpl -> updatePayrollInputProcessed");
+		sessionTemplate.update("crewTimecardSqlMap.updatePayrollInputProcessed", payrollInputId);
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {

@@ -400,4 +400,8 @@
 		 <!-- EXEC CapsPay.usp_get_payroll_input_timecard_details #{PayrollInputId}, #{batchId} -->
 		 EXEC Capspay.usp_process_payroll_timecards #{PayrollInputId}, #{batchId}, #{userId};
 	</select>
+	
+	<update id="updatePayrollInputProcessed" parameterType = "java.util.Map">     
+	    UPDATE CapsPay.Payroll_Input SET Is_Processed=1 WHERE Payroll_Input_Id= #{payrollInputId}	     
+    </update> 
 </mapper>
