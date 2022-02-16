@@ -1267,42 +1267,62 @@
 				tc.projectEmployeeId = projemp.Project_Employee_Id,
 				tc.ssn = clemp.Ssn
 			FROM #timecard_details tc
-				JOIN CapsPay.Em_Employee clemp
-					ON tc.clientId = clemp.Client_Id
-					   AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
-					   AND 		tc.clientId = clemp.Client_Id and
-					   ((tc.employeeName = CONCAT(clemp.First_Name, ' ', clemp.Last_Name)) OR (tc.employeeName = CONCAT(clemp.Last_Name, ' ', clemp.First_Name) ) 
-					   OR
-					   (tc.employeeName = CONCAT(clemp.First_Name, ',', clemp.Last_Name)) 
-					   OR (tc.employeeName = CONCAT(clemp.Last_Name, ',', clemp.First_Name) ) 
-
-					   OR
-					   (tc.employeeName = CONCAT(clemp.First_Name, ', ', clemp.Last_Name)) 
-					   OR (tc.employeeName = CONCAT(clemp.Last_Name, ', ', clemp.First_Name) ) 
-					   OR 
-					   (tc.employeeName =REPLACE(REPLACE(CONCAT(TRIM(clemp.First_Name),TRIM(clemp.Last_Name)),' ',''),',',''))
-					   OR 			   
-					   (tc.employeeName =REPLACE(REPLACE(CONCAT(TRIM(clemp.Last_Name),TRIM(clemp.First_Name)),' ',''),',',''))
-					   )
-
-					   AND
-					   (                   (
-						   (
-							   tc.taxId IS NOT NULL AND ISNULL(tc.taxId,'')!='N/A'
-							   AND clemp.Is_Corp_Ind = 1
-						   )
-						   OR (tc.taxId IS NULL OR ISNULL(tc.taxId,'')='N/A')
-					   )
-					   AND clemp.Is_Deleted = 0
-				JOIN CapsPay.Em_Project_Employee projemp
-					ON clemp.Employee_Id = projemp.Employee_Id
-					   AND projemp.Project_Id = tc.projectId
-					   AND projemp.Is_Deleted = 0
-			WHERE (
-					  tc.projectEmployeeId IS NULL
-					  OR tc.employeeId IS NULL
-				  );
-			UPDATE tc
+            JOIN CapsPay.Em_Employee clemp
+                ON tc.clientId = clemp.Client_Id
+                   AND RIGHT(tc.ssn, 4) = RIGHT(clemp.Ssn, 4)
+                   AND tc.clientId = clemp.Client_Id
+                   AND
+                   (
+                       (tc.employeeName = CONCAT(clemp.First_Name, ' ', clemp.Last_Name))
+                       OR (tc.employeeName = CONCAT(clemp.Last_Name, ' ', clemp.First_Name))
+                       OR (tc.employeeName = CONCAT(clemp.First_Name, ',', clemp.Last_Name))
+                       OR (tc.employeeName = CONCAT(clemp.Last_Name, ',', clemp.First_Name))
+                       OR (tc.employeeName = CONCAT(clemp.First_Name, ', ', clemp.Last_Name))
+                       OR (tc.employeeName = CONCAT(clemp.Last_Name, ', ', clemp.First_Name))
+                       OR (tc.employeeName = REPLACE(
+                                                        REPLACE(
+                                                                   CONCAT(TRIM(clemp.First_Name), TRIM(clemp.Last_Name)),
+                                                                   ' ',
+                                                                   ''
+                                                               ),
+                                                        ',',
+                                                        ''
+                                                    )
+                          )
+                       OR (tc.employeeName = REPLACE(
+                                                        REPLACE(
+                                                                   CONCAT(TRIM(clemp.Last_Name), TRIM(clemp.First_Name)),
+                                                                   ' ',
+                                                                   ''
+                                                               ),
+                                                        ',',
+                                                        ''
+                                                    )
+                          )
+                   )
+                   AND
+                   (
+                       (
+                           tc.taxId IS NOT NULL
+                           AND ISNULL(tc.taxId, '') != 'N/A'
+                           AND clemp.Is_Corp_Ind = 1
+                       )
+                       OR
+                       (
+                           tc.taxId IS NULL
+                           OR ISNULL(tc.taxId, '') = 'N/A'
+                       )
+                   )
+                   AND clemp.Is_Deleted = 0
+            JOIN CapsPay.Em_Project_Employee projemp
+                ON clemp.Employee_Id = projemp.Employee_Id
+                   AND projemp.Project_Id = tc.projectId
+                   AND projemp.Is_Deleted = 0
+        WHERE (
+                  tc.projectEmployeeId IS NULL
+                  OR tc.employeeId IS NULL
+              );
+        UPDATE tc
 			SET tc.isErrored = 1,
 				tc.defaultMsgs = CONCAT(defaultMsgs, 'Union details defaulted; '),
 				tc.unionLocalId = defunion.unionLocalId,
