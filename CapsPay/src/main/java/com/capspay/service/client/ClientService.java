@@ -9,6 +9,7 @@ import com.capspay.dto.combo.ClientComboDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
+import com.capspay.quartz.schedule.vo.FileDataVO;
 
 public interface ClientService {
 
@@ -41,5 +42,12 @@ public interface ClientService {
 	List<ProjectDto> getProjectsForClient(Integer clientId) throws Exception;
 
 	List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception;
-
+	
+	List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception;
+	
+	public void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
+			Integer updateUser, Integer permisionValue) throws Exception;
+	
+	public void updateStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
+			Integer updateUser, Integer permisionValue) throws Exception;
 }

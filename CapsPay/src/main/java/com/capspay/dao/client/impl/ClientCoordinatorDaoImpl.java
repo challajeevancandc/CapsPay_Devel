@@ -12,6 +12,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientCoordinatorDao;
 import com.capspay.dto.client.ClientCoordinatorDto;
@@ -45,6 +47,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	 * saving or update Client Coordinators data to database .
 	 */
 	@Override
+	@Transactional (propagation = Propagation.REQUIRES_NEW)
 	public ClientCoordinator saveOrUpdateClientCoordinator(ClientCoordinator clientCoordinator) {
 		logger.info("ClientCoordinatorDaoImpl -> saveOrUpdateClientCoordinator");
 		return entityManager.merge(clientCoordinator);
