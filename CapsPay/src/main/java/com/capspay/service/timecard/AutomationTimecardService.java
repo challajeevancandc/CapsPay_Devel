@@ -10,4 +10,5 @@ public interface AutomationTimecardService {
 	
 	public void sendToQueue(AutomationInput input, String id);
 	
+	public void saveProjectEmployee(Long payrollInputId, Integer UserId) throws Exception;
 }

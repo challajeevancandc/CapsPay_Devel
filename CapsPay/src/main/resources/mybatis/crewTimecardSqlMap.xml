@@ -404,4 +404,9 @@
 	<update id="updatePayrollInputProcessed" parameterType = "java.util.Map">     
 	    UPDATE CapsPay.Payroll_Input SET Is_Processed=1 WHERE Payroll_Input_Id= #{payrollInputId}	     
     </update> 
+    
+    <select id="getPayrollInput" parameterType="java.lang.Long" resultType="java.lang.String">
+		 SELECT Payroll_Input FROM CapsPay.Payroll_Input WITH (NOLOCK) 
+			WHERE Payroll_Input=#{payrollInputId}
+	</select>
 </mapper>

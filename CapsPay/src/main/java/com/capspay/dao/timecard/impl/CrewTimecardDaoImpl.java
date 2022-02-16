@@ -21,6 +21,7 @@ import com.capspay.dto.common.KeyValuePairDto;
 import com.capspay.dto.projects.BatchDefaultDto;
 import com.capspay.dto.setup.HolidayDateDto;
 import com.capspay.dto.timecard.AutomateIngestionTimecardDto;
+import com.capspay.dto.timecard.AutomationProjectEmployeeDto;
 import com.capspay.dto.timecard.CrewTimecardDayDto;
 import com.capspay.dto.timecard.CrewTimecardHeaderDto;
 import com.capspay.dto.timecard.GrossDto;
@@ -180,6 +181,32 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	public void updatePayrollInputProcessed(Long payrollInputId) {
 		logger.info("TimecardDaoImpl -> updatePayrollInputProcessed");
 		sessionTemplate.update("crewTimecardSqlMap.updatePayrollInputProcessed", payrollInputId);
+	}
+	
+	@Override
+	public String getPayrollInput(Long payrollInputId) {
+		logger.info("TimecardDaoImpl -> getPayrollInput");
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", payrollInputId); 
+	}
+	
+	@Override
+	public AutomationProjectEmployeeDto getAutomationProjectEmpDetails(AutomationProjectEmployeeDto projectEmpDto) {
+		logger.info("TimecardDaoImpl -> getAutomationProjectEmpDetails");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("firstName", projectEmpDto.getFirstName());
+		params.put("lastName", projectEmpDto.getLastName());
+		params.put("ssn", projectEmpDto.getSsn());
+		params.put("clientId", projectEmpDto.getClientId());
+		params.put("projectId", projectEmpDto.getProjectId());
+		params.put("zip", projectEmpDto.getZip());
+		params.put("union", projectEmpDto.getUnion());
+		
+		AutomationProjectEmployeeDto projDto = sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", params);
+		projectEmpDto.setContractId(projDto.getContractId());
+		projectEmpDto.setClientEmpId(projDto.getClientEmpId());
+		projectEmpDto.setProjectEmpId(projDto.getProjectEmpId());
+		
+		return projectEmpDto;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
