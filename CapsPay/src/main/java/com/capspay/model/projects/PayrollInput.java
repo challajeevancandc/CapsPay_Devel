@@ -45,6 +45,9 @@ public class PayrollInput implements Serializable {
 	@Column(name = "Is_Errored")
 	private Integer isErrored;
 	
+	@Column(name="Is_Processed")
+	private Integer isProcessed;
+	
 	
 	public Long getPayrollInputId() {
 		return payrollInputId;
@@ -116,6 +119,14 @@ public class PayrollInput implements Serializable {
 
 	public void setIsErrored(Integer isErrored) {
 		this.isErrored = isErrored;
+	}
+
+	public Integer getIsProcessed() {
+		return isProcessed;
+	}
+
+	public void setIsProcessed(Integer isProcessed) {
+		this.isProcessed = isProcessed;
 	}
 	
 }

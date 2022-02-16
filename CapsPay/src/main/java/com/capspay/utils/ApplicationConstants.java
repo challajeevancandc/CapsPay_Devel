@@ -127,5 +127,7 @@ public class ApplicationConstants {
 	public static final String SFTP_HOST_KEY="StrictHostKeyChecking";
 	public static final String STUDIO_PLUS_INVOICE_TYPE_AUDIT = "Audit";
 	public static final String STUDIO_PLUS_INVOICE_TYPE_NORMAL = "Normal";
-		
+	public static final String AUTOMATION = "Automation Ingestion";
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_PROJECT="project";
+	public static final String QUEUE_MESSAGE_ATTRIBUTE_PACKAGE_ID="package_tracking_id";
 }

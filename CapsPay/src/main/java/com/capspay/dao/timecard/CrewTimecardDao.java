@@ -45,4 +45,6 @@ public interface CrewTimecardDao {
 	void unDeleteTimecards(Integer updateUser, String timecardHeaderId, String hourTimecardHeaderId);
 	
 	List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId, Integer userId);
+	
+	void updatePayrollInputProcessed(Long payrollInputId);
 }

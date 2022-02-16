@@ -37,6 +37,7 @@ import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.dto.projects.BatchDto;
+import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.eor.PreInvoiceAuditService;
@@ -45,6 +46,7 @@ import com.capspay.service.gtn.GtnCheckPrintService;
 import com.capspay.service.gtn.GtnService;
 import com.capspay.service.projects.BatchService;
 import com.capspay.service.reports.SubmitReportService;
+import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
@@ -123,6 +125,9 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	BatchDao batchDao;
+	
+	@Autowired
+	AutomationTimecardService automationTimecardService;
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
@@ -235,7 +240,7 @@ public class ConsumerProcessService {
 				preInvoiceAuditService.performRerunGtnProcessFromQueue(invoiceGroupDto.getClientId(), invoiceGroupDto.getInvoiceGroupId(), invoiceGroupDto.getEorId(), invoiceGroupDto.getUpdateUser(), invoiceGroupDto.getDate(), invoiceGroupDto.getBatchList(), invoiceGroupDto.getInvoiceList());
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_TIMECARD)) {
 				if(StringUtils.isNotEmpty(messageData)) {
-					logger.info("Porcess start for TC creation");
+					/*
 					String inputData = messageData.substring(18, messageData.indexOf(",\"payrollInputSource")-1);
 					Boolean isErrored=false;
 					JSONObject result = new JSONObject("{"+inputData);
@@ -250,78 +255,35 @@ public class ConsumerProcessService {
 					PayrollInput payrollInput = mapper.readValue(jMessageData.toString(), PayrollInput.class);
 					payrollInput.setIsErrored(0);
 					payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
-					logger.info("Insterting Json into Payroll_input table");
-					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
-					if(payrollInput.getPayrollInputId()!= null) {
-						logger.info("Creating batch for Json on -"+payrollInput.getPayrollInputId());
-						batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId(), payrollInput.getCreatedUser());
-						if(batchId!=null) {
-							logger.info("Creating timecard for batch - "+batchId);
-							crewTimecardService.automateSaveOrUpdateTimecard(payrollInput.getPayrollInputId(), batchId, payrollInput.getCreatedUser());
+					logger.info("Inserting Json into Payroll_input table");
+					payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);*/
+					logger.info("Porcess start for TC creation");
+					Long payrolInputId = Long.parseLong(messageData.trim());
+					Integer userId = Integer.parseInt(environment.getProperty("IPCP_USER"));
+					try {
+						if(payrolInputId!=null && payrolInputId>0) {
+							logger.info("Creating batch for Json on - "+payrolInputId);
+							batchId = batchService.automateSaveOrUpdateBatch(payrolInputId, userId);
+							if(batchId!=null) {
+								logger.info("Creating timecard for batch - "+batchId);
+								crewTimecardService.automateSaveOrUpdateTimecard(payrolInputId, batchId, userId);
+							}
 						}
+						logger.info("Process end for TC creation");	
+						
+					}catch (Exception e) {
+						if(batchId==null) {
+							AutomationInput inputObj = new AutomationInput();
+							JSONObject json = new JSONObject(((TextMessage) message).getText());
+							JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
+							inputObj.setProject(queueAttributes.getJSONObject("project").getString("Value"));
+							inputObj.setPackageTrackingId(queueAttributes.getJSONObject("package_tracking_id").getString("Value"));
+							automationTimecardService.createDefaultBatch(inputObj, payrolInputId);
+						}
+						throw e;
 					}
-					logger.info("Process end for TC creation");
 					
-				}else {
-					Boolean isErrored=true;
-					String queueInputMsg = ((TextMessage) message).getText();
-					String erroredInput = null;
-					PayrollInput payrollInput = new PayrollInput();
-					String subject = "";
-	        		StringBuilder msg = new StringBuilder();
-	        		String url = "";
-	        		
-					erroredInput = queueInputMsg.substring(queueInputMsg.indexOf("\"Message\":")+11, queueInputMsg.indexOf("\"MessageAttributes\":")-3);
-					queueInputMsg = queueInputMsg.substring(0, queueInputMsg.indexOf("\"Message\":"))+"\"Message\":"+null+","+queueInputMsg.substring(queueInputMsg.indexOf("\"MessageAttributes\":")-1);
-					 
-					JSONObject json = new JSONObject(queueInputMsg);
-					String inputMsg = json.getString("Message");
-	        		JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
-	        		String packageTrackingId = queueAttributes.getJSONObject("package_tracking_id").getString("Value");
-	        		String project = queueAttributes.getJSONObject("project").getString("Value");
-	        		Date date = Calendar.getInstance().getTime();  
-	        		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");  
-	        		String strDate = dateFormat.format(date).toString();
-	        				
-	        		payrollInput.setPayrollInput(erroredInput);
-	        		payrollInput.setPackageTrackingId(packageTrackingId);
-	        		payrollInput.setPayrollInputSource("STUDIOPLUS");
-	        		payrollInput.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
-	        		payrollInput.setIsErrored(1);
-	        		payrollInput = payrollInputDao.saveOrUpdatePayrollInput(payrollInput);
-	        		
-	        		if(payrollInput.getPayrollInputId()!= null) {
-						logger.info("Creating batch for Json on - "+payrollInput.getPayrollInputId());
-						//batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
-						BatchDto batchDto = batchDao.getProjectLocationForBatch(Integer.parseInt(project.split("\\|")[2]));
-						batchDto.setProjectId(Integer.parseInt(project.split("\\|")[2]));
-						batchDto.setWorkStartDate(strDate.substring(0,11));
-						batchDto.setArrivalDate(strDate.substring(0, 11));
-						batchDto.setArrivalTime(strDate.substring(11));
-						batchDto.setOfficeId(1);
-						batchDto.setBatchType("CREW");
-						batchDto.setIsAllowWalkingMeals(0);
-						batchDto.setIsInternalUse(1);
-						batchDto.setPayrollSourceId(10);
-						batchDto.setPayrollInputId(payrollInput.getPayrollInputId());
-						batchDto.setLiveChecksOnly(0);
-						batchDto.setBatchStatus(ApplicationConstants.STATUS_OPEN);
-						batchDto.setErrorMessage("");
-						batchDto.setBatchDescription("Batch Created by Automation process with default values.");
-						
-						batchDto=batchService.saveOrUpdateBatch(batchDto);
-						batchId=batchDto.getBatchId();
-						
-						if(batchDto.getBatchId()!=null) {
-							url = timecardService.getPreSignedURLByFileID(packageTrackingId);	
-			        		subject = "Batch Id:"+batchDto.getBatchId()+" - Payroll file failed to create timecards in Capspay application";
-			        		msg.append("Hi,\n\nPayroll file failed to create timecards in capspay application for the file mentioned within the below link. " ).append("\n\n" );
-			        		msg.append(url);
-			        		msg.append("\n\nThanks\nCapsPay Team");
-			        		sendEmail(subject, msg.toString());
-						}
-	        		}
-				}
+				}else {}
 				
 			} 
 			if(message != null) {
@@ -468,18 +430,5 @@ public class ConsumerProcessService {
 		}
 	}
 	
-	public void sendEmail(String subject, String message) {
-		String toAddresses = environment.getProperty("AUTOMATION_INGESTION_EMAIL");
-		String ccAddresses = EMPTY_STRING;
-		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-		String serverEnvironment = resource.getString("serverEnvironment");
-		String environmentName = "";
-		if (!"PROD".equals(serverEnvironment)) {
-			environmentName = " in "+serverEnvironment;
-		}
-		subject = subject+environmentName;
-		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
-	}
-
 
 }

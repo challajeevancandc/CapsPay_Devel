@@ -33,11 +33,17 @@ import com.capspay.dto.eor.EorEmployeeMinorTrustFundDto;
 import com.capspay.dto.eor.EorEmployeeSearchDto;
 import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
+import com.capspay.dto.timecard.AutomationInput;
+import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.queue.Priority;
 import com.capspay.service.eor.EorEmployeeService;
+import com.capspay.service.timecard.AutomationTimecardService;
+import com.capspay.service.timecard.impl.AutomationTimecardServiceImpl;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.DateUtil;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
@@ -47,6 +53,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
     private EorEmployeeService eorEmployeeService;
+	
+	@Autowired
+	AutomationTimecardService automationTimecardService;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -608,4 +617,35 @@ public class FmsController extends ErrorHandlingController {
 				throw e;
 			}
 		}
+	 
+	 
+	 @RequestMapping(value = "/fmsController/processAutomationTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
+	 @ResponseBody
+	 public Integer processIpcpPayload(@RequestBody AutomationInput inputJson) {
+		 logger.info("Porcess start for TC creation");
+		 logger.info("fmsController -> processIpcpPayload");
+		 AutomationInput input = null;
+		 ObjectMapper mapper = new ObjectMapper();
+ 
+		 Long payrollInputId = 0L;
+		 try {
+			input = encodeClass(AutomationInput.class, inputJson);
+			mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
+			 
+			System.out.println(mapper.writeValueAsString(inputJson));
+			System.out.println(mapper.writeValueAsString(inputJson).length());
+			
+			payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
+			
+			automationTimecardService.sendToQueue(input, payrollInput+"");
+			
+		} catch (Exception e) {
+			automationTimecardService.createDefaultBatch(input, payrollInputId);
+			e.printStackTrace();
+		}finally {
+			return payrollInputId>0 ? 1 : 0;
+		}
+	 }
+	 
 }

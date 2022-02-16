@@ -2192,7 +2192,6 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				saveAutomateCrewTimecard(crewTimecardHeaderDto);
 				//logger.info("call to saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				//crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
-					
 			}catch (Exception e) {
 				e.printStackTrace();
 				sendEmail(e.toString()+"\nat\n"+e.getStackTrace()[0], crewTimecardHeaderDto.getTimecardHeaderId());
@@ -2204,7 +2203,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}		
 		}
-		
+		crewTimecardDao.updatePayrollInputProcessed(payrollInputId);
 		ConvertUtils.deregister();
 	}
 	
