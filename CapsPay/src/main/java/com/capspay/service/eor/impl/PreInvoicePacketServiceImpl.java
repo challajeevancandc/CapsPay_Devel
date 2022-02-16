@@ -187,7 +187,9 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
 						logger.info("Folder creation done");
 						List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDetailsVo.getClientId());
-						studioPlusUserService.addUserToOrgProcess(fileDetailsVo,coordinatorList);
+						for(StudioPlusClientCoordinatorDto coordinator : coordinatorList ) {
+							studioPlusUserService.addUserToOrgProcess(fileDetailsVo, coordinator);
+						}
 					}else {
 						errorMsg = errorMsg+"Error contacting Studio+ for Invoice group ID "+preInvoiceAuditDto.getInvoiceGroupId();
 						logger.error(errorMsg);

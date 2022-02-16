@@ -143,7 +143,6 @@ public class ProjectController extends ErrorHandlingController {
 			if(projectDto.getProjectId() == null) {
 				isNewProject = 1;
 			}
-			projectDto = projectService.saveOrUpdateProject(projectDto);
 			if(!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) {
 				try {
 					projectDto = projectService.createFolderOnStusioPlus(projectDto);
@@ -153,49 +152,13 @@ public class ProjectController extends ErrorHandlingController {
 						"Error while creating folders on Studio+ for client OR while adding coordinators to the folders  "+projectDto.getProjectId();
 					throw new Exception(msg);
 				}
+
 				//sendEmailToCoordinators(projectDto);
 			}
+			projectDto = projectService.saveOrUpdateProject(projectDto);
 			return projectDto;
 		} catch (Exception e) {
 			throw e;
-		}
-	}
-	
-	private void sendEmailToCoordinators(ProjectDto projectDto) throws Exception {
-		List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(projectDto.getClientId());
-		if(!coordinatorList.isEmpty()) {
-			StringBuilder toAddresses = new StringBuilder();
-			for(StudioPlusClientCoordinatorDto clientCoordinatorDto : coordinatorList){
-				toAddresses.append(clientCoordinatorDto.getEmail()+",");
-			}
-			toAddresses.deleteCharAt(toAddresses.length() - 1);
-			String toAddress = toAddresses.toString();
-			String subject = EMPTY_STRING;
-			StringBuilder message = new StringBuilder();
-			String ccAddress = EMPTY_STRING;
-			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-			String serverEnvironment = resource.getString("serverEnvironment");
-			String environmentName = "";
-			if (!"PROD".equals(serverEnvironment)) {
-				environmentName = " in "+serverEnvironment;
-			}
-			if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
-					&& environment.getProperty("NON_PROD_EMAILS") != null
-					&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
-				toAddress = environment.getProperty("NON_PROD_EMAILS");
-			} 
-			if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {
-				subject = "Studio+ Folder Access"+environmentName;
-				message.append("Hi,\n\nYou have granted access to the below project folder under below client folder" );
-			}
-			else if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
-				subject = "Studio+ Folder Access Removed"+environmentName;
-				message.append("Hi,\n\nStudio+ Folder Access Removed for below project folder under below client folder" );
-			}
-			message.append("\nClient: ").append(projectDto.getClientName());
-			message.append("\nProject: ").append(projectDto.getProjectName());
-			message.append("\n\nThanks\nCapsPay Team");
-			emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
 		}
 	}
 
