@@ -11,6 +11,8 @@ import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
+import com.capspay.quartz.schedule.vo.FileDataVO;
+import com.capspay.upload.studioplus.StudioPlusPermisionEnum;
 
 public interface ClientDao {
 	
@@ -51,4 +53,12 @@ public interface ClientDao {
 	List<StudioPlusClientCoordinatorDto> getclientCoordinatorList(Integer clientId) throws Exception;
 	
 	List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception;
+
+	List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception;
+
+	void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
+			Integer updateUser, Integer permisionValue) throws Exception;
+
+	void updateStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
+			Integer updateUser, Integer permisionValue) throws Exception;
 }
