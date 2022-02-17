@@ -447,8 +447,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(clientDto.getClientId());
 		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getclientCoordinatorList(fileDataVO.getClientId());
-		List<StudioPlusClientCoordinatorDto> existUserPermisionList = this.getStudioPlusUserPermisionList(fileDataVO.getClientId());
-		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<>();
+		List<StudioPlusClientCoordinatorDto> existUserPermisionList = this.getStudioPlusUserPermisionList(fileDataVO.getClientId(),null);
+		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
 			for(StudioPlusClientCoordinatorDto one : coordinatorList) {
 				for(StudioPlusClientCoordinatorDto two : existUserPermisionList) {
 					if(!(one.getUserId().equals(two.getUserId()))) {
@@ -469,9 +469,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						logger.info("Add User Provision to the folder in Studio+");
 						addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 						this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-					}
-					if(addMemberToOrgResponse == null){
-						throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
+						if(addMemberToOrgResponse == null){
+							throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
+						}
 					}
 					sendEmailToCoordinators(coordinator,clientDto);
 				}		
@@ -537,8 +537,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		clientDao.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser, permisionValue);
 	}
 
-	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception {
-		return clientDao.getStudioPlusUserPermisionList(clientId);
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId, Integer projectId) throws Exception {
+		return clientDao.getStudioPlusUserPermisionList(clientId, projectId);
 	}
 
 	@Override
