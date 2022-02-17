@@ -483,7 +483,9 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			if ((StringUtils.isNotBlank(gtnData.getSutaStateCode()) && !gtnData.getSutaStateCode().equals("00"))  
 					|| gtnData.getIsSuiResState() == 1 || gtnData.getIsForceSuiOnRes() == 1) {
 				// Calculate SUTA/SUI/SDI/FLI taxes based on EOR employee SUTA state
-				calculatedTaxes.addAll(loadSutaBasedTaxes(ste, gtnData));
+				if(!(gtnData.getResStateCode() == "99")) {
+					calculatedTaxes.addAll(loadSutaBasedTaxes(ste, gtnData));
+				}
 			}
 			
 			// Check FUTA Supp taxes 
