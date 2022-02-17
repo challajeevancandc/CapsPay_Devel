@@ -153,7 +153,7 @@ public class ProjectController extends ErrorHandlingController {
 						"Error while creating folders on Studio+ for client OR while adding coordinators to the folders  "+projectDto.getProjectId();
 					throw new Exception(msg);
 				}
-				sendEmailToCoordinators(projectDto);
+				//sendEmailToCoordinators(projectDto);
 			}
 			return projectDto;
 		} catch (Exception e) {

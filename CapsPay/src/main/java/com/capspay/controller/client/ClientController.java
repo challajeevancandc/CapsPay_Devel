@@ -114,7 +114,7 @@ public class ClientController extends ErrorHandlingController {
 					"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
 				throw new Exception(msg);
 			}
-			sendEmailToCoordinators(clientDto);
+			//sendEmailToCoordinators(clientDto);
 		}
 		return clientDto;
 	}
