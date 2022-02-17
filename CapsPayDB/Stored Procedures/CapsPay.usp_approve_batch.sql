@@ -500,6 +500,28 @@ AS
 
             RETURN;
         END;
+		INSERT INTO @V_Error_Msg
+
+      SELECT DISTINCT CONCAT('xxx-xx-', RIGHT(empm.ssn, 4) ,'-','employee does not have a valid status') ,
+             0
+      FROM  CapsPay.Tc_Timecard_Header  tch JOIN
+	  CapsPay.Eo_Eor_Employee  emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+	  JOIN CapsPay.Eo_Eor_Employee_Master  empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
+	 
+      WHERE tch.batch_id =@P_Batch_Id
+             AND emp.status='P'
+			 AND tch.Is_Deleted=0;
+                  
+      IF EXISTS (SELECT 1
+                 FROM   @V_Error_Msg
+                 WHERE  iswarning = 0)
+        BEGIN
+            SELECT error_message
+            FROM   @V_Error_Msg;
+
+            RETURN;
+        END;
+		
 
       -- Ticket #1481
       INSERT INTO @V_Error_Msg
