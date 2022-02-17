@@ -278,13 +278,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 				clientDto.setClientTrainingTrustLimitMetDtoList(clientTrainingTrustLimitMetDtoList);
 			}
 			
-			//re-setting Client studio plus status
-			try {
-				projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 0);
-			} catch (Exception e) {
-				e.printStackTrace();
-			}
-			
 			return clientDto;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -391,8 +384,11 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		String errorMsg = "";
 		String projectIds = "";
 		int counter = 0;
+		Client client = null;
+		int updateCount=clientDto.getUpdateCount();
 		
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
+			updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 			if(projectList.size()>0) {
 				for(ProjectDto project : projectList) {
 					counter+=1;
@@ -405,9 +401,8 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDataVO);
 					if(createOrgResponse.getErrors() == null) {
-						if(counter==1) {
-							projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 1);
-						}
+						/* if(counter==1) {
+						 * projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 1); }*/
 						projectIds = projectIds+project.getProjectId()+",";
 					}else {
 						for(Error er : createOrgResponse.getErrors()) {
@@ -423,7 +418,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			
 		}else if (clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
-			projectDao.updateStudioPlusOrgStatusForClient(clientDto.getClientId(), 0);
+			updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 0);
 		}
 		
 		if(projectIds.length() >0) {
@@ -433,7 +428,22 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if(errorMsg.length()>0) {
 			throw new Exception(errorMsg);
 		}
+		clientDto.setUpdateCount(updateCount);
 		return clientDto;
+	}
+	
+	@Override
+	public Integer updateClientStudioPlusOnboarededFlag(Integer clientId, Integer Status) throws Exception {
+		
+		Client client;
+		try {
+			projectDao.updateStudioPlusOrgStatusForClient(clientId, Status);
+			client = getEntityById(Client.class, clientId);
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		return client.getUpdateCount();
 	}
 
 	@Override

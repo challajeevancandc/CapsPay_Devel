@@ -50,4 +50,6 @@ public interface ClientService {
 	
 	public void updateStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
 			Integer updateUser, Integer permisionValue) throws Exception;
+	
+	public Integer updateClientStudioPlusOnboarededFlag(Integer clientId, Integer Status) throws Exception;
 }
