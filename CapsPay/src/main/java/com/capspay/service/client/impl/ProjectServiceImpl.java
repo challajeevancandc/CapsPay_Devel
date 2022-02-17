@@ -601,11 +601,11 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		fileDataVO.setProjectId(projectDto.getProjectId());
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDataVO.getClientId());
-		List<StudioPlusClientCoordinatorDto> existUserPermisionList = clientService.getStudioPlusUserPermisionList(fileDataVO.getClientId());
-		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<>();
+		List<StudioPlusClientCoordinatorDto> existUserPermisionList = clientService.getStudioPlusUserPermisionList(fileDataVO.getClientId(),fileDataVO.getProjectId());
+		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
 		for(StudioPlusClientCoordinatorDto one : coordinatorList) {
 			for(StudioPlusClientCoordinatorDto two : existUserPermisionList) {
-				if(!((one.getUserId().equals(two.getUserId()))) && (projectDto.getProjectId().equals(two.getProjectId()))) {
+				if(!(one.getUserId().equals(two.getUserId()))) {
 					userPermisionList.add(one);
 				}
 			}
@@ -631,14 +631,12 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
 				logger.info("Add User Provision to the folder in Studio+");
-				if(coordinator.getProjectId().equals(projectDto.getProjectId())) {
 					removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 					clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,projectDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 					if(removeMemberToOrgResponse == null){
 						throw new Exception("Error while removing coordinators to the folders for project "+projectDto.getProjectName());
 					}	
 					sendEmailToCoordinators(coordinator,projectDto);
-				}
 			}
 		}
 		return projectDto;
