@@ -26,7 +26,7 @@ public class ScheduleAutoTimecardCreation extends QuartzJobBean{
 	}
 
 	public void setAutomateTimecardCreationService(AutomateTimecardCreationService automateTimecardCreationService) {
-		this.automateTimecardCreationService = automateTimecardCreationService;
+		this.automateTimecardCreationService = automateTimecardCreationService ;
 	}
 
 }

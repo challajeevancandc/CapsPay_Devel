@@ -29,7 +29,7 @@ public class AutomateTimecardCreationService {
 	private static final Logger logger = LoggerFactory.getLogger(AutomateTimecardCreationService.class);
 	
 	public void createTimecards() {
-		System.out.println("Inside tc scheduler");
+		logger.info("Inside tc scheduler");
 		List<AutomationInput> AutomationInputs = timecardDao.getUnprocessedPayrollIds();
 		
 		//AutomationInputs.stream().forEach(s -> System.out.println(s.getPayrollInputId()));
