@@ -12,6 +12,7 @@ import com.capspay.dto.eor.EorEmployeeCloneSSNListDto;
 import com.capspay.dto.eor.TimeCardMessageDto;
 import com.capspay.dto.projects.ETCProjectAdminDataDto;
 import com.capspay.dto.security.ClientUserEmailDto;
+import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.model.timecard.TimecardHeader;
 
 public interface TimecardDao {
@@ -87,4 +88,6 @@ public interface TimecardDao {
 	void updatePayrollSourceForETCBatch(Long batchId);
 
 	public String getPayrollSourcePackageId(Long batchId);
+	
+	public List<AutomationInput> getUnprocessedPayrollIds();
 }

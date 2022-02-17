@@ -615,7 +615,7 @@ public class FmsController extends ErrorHandlingController {
 			
 			payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
 			
-			automationTimecardService.sendToQueue(input, payrollInputId+"");
+			//automationTimecardService.sendToQueue(input, payrollInputId+"");
 			
 		} catch (Exception e) {
 			automationTimecardService.createDefaultBatch(input, payrollInputId);
