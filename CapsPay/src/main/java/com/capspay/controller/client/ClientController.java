@@ -82,6 +82,8 @@ public class ClientController extends ErrorHandlingController {
 	ClientDto saveOrUpdateClients(@RequestBody ClientDto clientDto)  throws Exception {
 		logger.info("clientController -> saveOrUpdateClients");
 		clientDto = encodeClass(ClientDto.class, clientDto);
+		ClientDto studioClientDto = null;
+		int updateCount;
 		if(clientDto.getDeleted() != null && clientDto.getDeleted() == 1) {
 			boolean status = clientService.checkClientHasChilds(clientDto);
 			if(status) {
@@ -98,9 +100,11 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getClientId() == null) {
 			isNewClient = 1;
 		}
+
 		if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
 			try {
-				clientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
+				studioClientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
+				clientDto.setUpdateCount(studioClientDto.getUpdateCount());
 				clientDto=clientService.addUserProvisionToFolders(clientDto);
 			}catch (Exception e) {
 				String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
@@ -111,6 +115,12 @@ public class ClientController extends ErrorHandlingController {
 			//sendEmailToCoordinators(clientDto);
 		}
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
+		if(studioClientDto!=null) {
+			clientDto.setIsOnboardedToStudioPlus(studioClientDto.getIsOnboardedToStudioPlus());
+		}else {
+			updateCount=clientService.updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 0);
+			clientDto.setUpdateCount(updateCount);
+		}
 		return clientDto;
 	}
 
