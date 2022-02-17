@@ -724,5 +724,12 @@
 		WHERE	pi.is_deleted = 0
 		        AND pb.batch_id = #{batchId}
      </select>
+     
+     <select id="getUnprocessedPayrollIds" parameterType="java.lang.Long" resultType="com.capspay.dto.timecard.AutomationInput">
+		SELECT JSON_VALUE(Payroll_Input, '$.PackageHeader.Project') AS project,
+		Payroll_Input_Id AS payrollInputId , Package_Tracking_Id AS packageTrackingId
+		FROM CapsPay.Payroll_Input WITH (NOLOCK)
+		WHERE is_processed=0 AND Is_Errored=0 AND Payroll_Input_Id>843
+     </select>
     
 </mapper>

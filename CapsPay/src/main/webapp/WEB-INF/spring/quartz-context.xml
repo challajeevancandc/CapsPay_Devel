@@ -76,6 +76,13 @@
         <property name="jobDataMap">
             <map>
                 <entry key="automateSendInvoicePacketEmailService" value-ref="automateSendInvoicePacketEmailService" />
+    
+     <!-- Schedule Job For Time Card Creation -->
+    <bean name="AutoTimeCardCreationJobDetails"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleAutoTimecardCreation" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateTimecardCreationService" value-ref="automateTimecardCreationService" />
             </map>
         </property>
         <property name="durability" value="true" />
@@ -140,7 +147,7 @@
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
     </bean>
     
-    <!-- Run at 12 AM M-F -->
+    <!-- Run at 12 AM M-F "0 0/30 * 1/1 * ? *" -->
      <bean id="cronTriggerAutoChecksPrint"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="AutoChecksPrintJobDetails" />
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
@@ -150,6 +157,10 @@
      <bean id="cronTriggerAutoSendInvoiceEmail"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="AutoSendInvoicePacketEmail" />
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
+    <!-- Run every minute -->
+     <bean id="cronTriggerAutoTcCreation"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="AutoTimeCardCreationJobDetails" />
+        <property name="cronExpression" value="0 0/1 * 1/1 * ? *" />
     </bean>
     
     
@@ -164,12 +175,13 @@
                  <ref bean="fundsReceiveJobDetails" />
                  <ref bean="AutoChecksPrintJobDetails"/>  
                  <ref bean="AutoSendInvoicePacketEmail"/>
+                 <ref bean="AutoTimeCardCreationJobDetails"/>
             </list>
         </property>
  
         <property name="triggers">
             <list>
-                <ref bean="cronTrigger10AM" />
+              	<ref bean="cronTrigger10AM" />
                 <ref bean="cronTrigger4PM" />
                 <ref bean="cronTrigger6PM" />
                 <ref bean="cronTrigger7PM"/>
@@ -181,6 +193,7 @@
                 <ref bean="cronTriggerAutoChecksPrint" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
 
+                <ref bean="cronTriggerAutoTcCreation" />
             </list>
         </property>
         <property name="quartzProperties">

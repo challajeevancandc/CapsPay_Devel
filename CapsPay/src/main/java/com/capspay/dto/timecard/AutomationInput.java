@@ -5,7 +5,8 @@ public class AutomationInput {
 	private String payrollInputStr;
 	private String project;
 	private String packageTrackingId;
-	
+	private Long payrollInputId;
+
 	public AutomationInput() {}
 
 	public String getPayrollInputStr() {
@@ -30,6 +31,14 @@ public class AutomationInput {
 
 	public void setPackageTrackingId(String packageTrackingId) {
 		this.packageTrackingId = packageTrackingId;
+	}
+
+	public Long getPayrollInputId() {
+		return payrollInputId;
+	}
+
+	public void setPayrollInputId(Long payrollInputId) {
+		this.payrollInputId = payrollInputId;
 	}
 
 }
