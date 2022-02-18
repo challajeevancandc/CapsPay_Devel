@@ -144,5 +144,9 @@
 		WHERE   Client_Id = #{clientId}
 				AND is_deleted = 0;
 	</update>
+	
+	<select id="getUpdateCount" parameterType="java.lang.Integer" resultType="java.lang.Integer">
+	    SELECT Update_Count FROM CapsPay.Cl_Client WITH (NOLOCK) WHERE Client_Id=#{clientId}
+	</select>
 </mapper>
 
