@@ -145,8 +145,14 @@ public class ProjectController extends ErrorHandlingController {
 					projectDto = projectService.createFolderOnStusioPlus(projectDto);
 					projectDto=projectService.addUserProvisionToFolders(projectDto);
 				}catch (Exception e) {
-					String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
-						"Error while creating folders on Studio+ for client OR while adding coordinators to the folders  "+projectDto.getProjectId();
+					String msg = null;
+					if(StringUtils.isNotBlank(e.getMessage())) {
+						msg = e.getMessage();
+					}else if(projectDto.getDeleted() == 0) {
+						msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
+					}else {
+						msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
+					}
 					throw new Exception(msg);
 				}
 
