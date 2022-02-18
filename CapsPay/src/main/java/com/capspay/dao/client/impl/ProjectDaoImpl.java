@@ -271,4 +271,10 @@ public class ProjectDaoImpl implements ProjectDao {
 		param.put("status", status);
 		sessionTemplate.update("projectSqlMap.updateStudioPlusOrgStatusForClient",param);
 	}
+	
+	@Override
+	public Integer getUpdateCount (Integer clientId) {
+		logger.info("ClientDaoImpl -> getUpdateCount");
+		return sessionTemplate.selectOne("projectSqlMap.getUpdateCount", clientId);
+	}
 }

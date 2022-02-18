@@ -14,6 +14,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;
@@ -384,8 +385,10 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		String errorMsg = "";
 		String projectIds = "";
 		int counter = 0;
-		Client client = null;
+		Client client = getEntityById(Client.class, clientDto.getClientId());;
 		int updateCount=clientDto.getUpdateCount();
+		
+		checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 		
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
 			updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
@@ -433,17 +436,18 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	}
 	
 	@Override
+	//@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public Integer updateClientStudioPlusOnboarededFlag(Integer clientId, Integer Status) throws Exception {
 		
-		Client client;
+		Integer updateCount;
 		try {
 			projectDao.updateStudioPlusOrgStatusForClient(clientId, Status);
-			client = getEntityById(Client.class, clientId);
+			updateCount = projectDao.getUpdateCount(clientId);
 		} catch (Exception e) {
 			e.printStackTrace();
 			throw e;
 		}
-		return client.getUpdateCount();
+		return updateCount;
 	}
 
 	@Override
