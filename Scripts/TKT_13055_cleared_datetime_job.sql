@@ -28,6 +28,7 @@ JOIN CapsPay.Tc_Timecard_Header tch  (NOLOCK) ON tch.Pay_Sheet_Id = ps.Pay_Sheet
 WHERE  ps.Pay_Year = YEAR(getdate())
 AND CAST(Pmt.cleared_datetime AS DATE) < ps.pay_date
 AND pmt.amount>0
+and ig.Is_Sent_To_Accounting=0
 
 
 SET @TableTail = '</table><br>Thank You <br> Your CAPS Team</body></html>' ;
