@@ -7,7 +7,7 @@ DECLARE	@TableTail NVARCHAR(1000);
 DECLARE @Batches TABLE(Batch_ID BIGINT,Check_Number BIGINT);
 DECLARE @recipients VARCHAR(100) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_Test' THEN 'mahender.muske@castandcrew.com.com'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' OR DB_NAME(DB_ID()) ='Caps_Pay_Payroll_STAGE' THEN 'mahender.muske@castandcrew.com.com'
-										ELSE '' END ;
+										ELSE 'mahender.muske@castandcrew.com;Dwayne.Bilka@castandcrew.com;billc@mediaservices.com; sasealu@capspayroll.com;systemsupport@capspayroll.com' END ;
 DECLARE @environment VARCHAR(10) = CASE WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Dev_Redesign' THEN 'DEV'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_Test' THEN 'TEST'
 										WHEN  DB_NAME(DB_ID()) = 'Caps_Pay_Payroll_UAT' THEN 'UAT'
