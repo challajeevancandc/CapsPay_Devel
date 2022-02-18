@@ -5,6 +5,7 @@ public class AutomationInput {
 	private String payrollInputStr;
 	private String project;
 	private String packageTrackingId;
+	private String source;
 	private Long payrollInputId;
 
 	public AutomationInput() {}
@@ -39,6 +40,14 @@ public class AutomationInput {
 
 	public void setPayrollInputId(Long payrollInputId) {
 		this.payrollInputId = payrollInputId;
+	}
+
+	public String getSource() {
+		return source;
+	}
+
+	public void setSource(String source) {
+		this.source = source;
 	}
 
 }

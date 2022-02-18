@@ -626,16 +626,13 @@ public class FmsController extends ErrorHandlingController {
 		 logger.info("fmsController -> processIpcpPayload");
 		 AutomationInput input = null;
 		 ObjectMapper mapper = new ObjectMapper();
- 
 		 Long payrollInputId = 0L;
 		 try {
 			input = encodeClass(AutomationInput.class, inputJson);
-			mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+			System.out.println(inputJson.getPayrollInputStr());
+			System.out.println(inputJson.getPayrollInputStr().length());
+			//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
-			 
-			System.out.println(mapper.writeValueAsString(inputJson));
-			System.out.println(mapper.writeValueAsString(inputJson).length());
-			
 			payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
 			
 			//automationTimecardService.sendToQueue(input, payrollInputId+"");

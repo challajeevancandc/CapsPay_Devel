@@ -26,6 +26,10 @@ public class ScheduleErrorLog implements Serializable {
 	// Auto Checks Print
 	public static final String AUTO_CHECKS_PRINT_SCHEDULE_JOB = "Auto_Checks_Print";
 	
+	// Auto Checks Print
+	public static final String AUTO_TC_CREATION_SCHEDULE_JOB = "Auto_Timecard_Creation";
+
+	
 	//Auto Send Invoice Reports Mail
 	public static final String AUTO_SEND_INVOICE_REPORTS_MAIL_JOB = "Auto_Send_Invoice_Report_Mail";
 

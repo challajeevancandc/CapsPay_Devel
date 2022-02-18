@@ -157,10 +157,10 @@
      <bean id="cronTriggerAutoSendInvoiceEmail"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="AutoSendInvoicePacketEmail" />
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
-    <!-- Run every minute -->
+    <!-- Runs every 5 minutes -->
      <bean id="cronTriggerAutoTcCreation"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="AutoTimeCardCreationJobDetails" />
-        <property name="cronExpression" value="0 0/1 * 1/1 * ? *" />
+        <property name="cronExpression" value="0 0/5 * 1/1 * ? *" />
     </bean>
     
     
