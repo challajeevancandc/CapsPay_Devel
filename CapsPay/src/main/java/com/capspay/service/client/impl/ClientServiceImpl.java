@@ -459,6 +459,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getclientCoordinatorList(fileDataVO.getClientId());
 		List<StudioPlusClientCoordinatorDto> existUserPermisionList = this.getStudioPlusUserPermisionList(fileDataVO.getClientId(),null);
 		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
+		if(coordinatorList.size() != existUserPermisionList.size()) {
 			for(StudioPlusClientCoordinatorDto one : coordinatorList) {
 				for(StudioPlusClientCoordinatorDto two : existUserPermisionList) {
 					if(!(one.getUserId().equals(two.getUserId()))) {
@@ -466,7 +467,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}
 				}
 			}
-			
+		}	
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
 				AddMemberToOrgResponse addMemberToOrgResponse =  null;
 				if(userPermisionList.isEmpty() && existUserPermisionList.isEmpty()) {
