@@ -58,7 +58,8 @@
 				AND cl.Is_Studio_Plus_Folder_Created = 1
    </select>
    <select id="getStudioPlusClientCoordinatorList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
-		SELECT  su.First_Name AS firstName,
+		SELECT DISTINCT su.Security_User_Id AS userId,
+				su.First_Name AS firstName,
 				su.Last_Name AS lastName,
 				su.Email AS email
 		FROM   CapsPay.Sys_Security_User su WITH(NOLOCK)    
