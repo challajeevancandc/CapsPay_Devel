@@ -33,5 +33,5 @@ expect {
 }
 
 # Finally exiting the shell created above.
-expect eof
+exit 0
 
