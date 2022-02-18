@@ -108,12 +108,12 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		try {
 			payrollIp = new PayrollInput();
 			if(isErrored==0) {
-				mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+				//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
 			}
 			payrollIp.setPayrollInput(isErrored==0 ? mapper.writeValueAsString(payrollInput) : input.getPayrollInputStr());
 			payrollIp.setPackageTrackingId(input.getPackageTrackingId());
-			payrollIp.setPayrollInputSource("STUDIOPLUS");
+			payrollIp.setPayrollInputSource(input.getSource());
 			payrollIp.setCreatedUser(Integer.parseInt(environment.getProperty("IPCP_USER")));
 			payrollIp.setIsErrored(isErrored);
 			payrollIp.setIsProcessed(0);
@@ -148,7 +148,6 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			
 			if(payrollInputId>0) {
 				logger.info("Creating batch for Json on - "+payrollInputId);
-				//batchId = batchService.automateSaveOrUpdateBatch(payrollInput.getPayrollInputId());
 				BatchDto batchDto = batchDao.getProjectLocationForBatch(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setProjectId(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setWorkStartDate(strDate.substring(0,11));
