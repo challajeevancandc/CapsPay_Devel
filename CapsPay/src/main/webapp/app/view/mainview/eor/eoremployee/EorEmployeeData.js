@@ -533,6 +533,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							reference : 'dfNraExpiryDate',
 							name : 'nraExpiryDate',
 							tabIndex : 3
+						},{
+							xtype : 'combo',
+							selectOnFocus : true,
+							fieldLabel : 'Corporation Type',
+							margin : '0 0 0 10',
+							hidden : true,
+							forceSelection : true,
+							width : 295,
+							bind : {
+								store : '{corporationTypeComboList}'
+							},
+							listConfig : {
+								minWidth : 500
+							},
+							valueField : 'corpType',
+							displayField : 'corporationTypeValue',
+							queryMode : 'local',
+							reference : 'corpType',
+							name : 'corpType',
+							tabIndex : 3
 						}]
 					}, {
 					xtype : 'container',

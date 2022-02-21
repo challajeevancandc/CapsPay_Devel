@@ -106,6 +106,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 				}
 			}
 		},
+		// For Corporation Type Combo List
+		corporationTypeComboList : {
+			fields : ['corpType', 'corporationTypeValue'],
+			data : [{
+				"corpType" : "C",
+				"corporationTypeValue" : "C Corporation"
+			}, {
+				"corpType" : "S",
+				"corporationTypeValue" : "S Corporation"
+			}, {
+				"corpType" : "L",
+				"corporationTypeValue" : "LLC Taxed as corp"
+			}, {
+				"corpType" : "K",
+				"corporationTypeValue" : "LLC Taxed as partnership"
+			}, {
+				"corpType" : "P",
+				"corporationTypeValue" : "Partnership (LP or GP)"
+			}]
+		},
 		// For Employee Pay Frequency Combo List
 		payFrequencyList : {
 			fields : ['payFrequencyId', 'payFrequencyValue'],

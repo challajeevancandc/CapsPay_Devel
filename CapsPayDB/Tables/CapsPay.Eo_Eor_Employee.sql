@@ -30,7 +30,8 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [LOI_Received_Date] [date] NULL,
 [LOI_Expiry_Date] [date] NULL,
 [LOI_Updated_By] [int] NULL,
-[LOI_Updated_On] [datetime] NULL
+[LOI_Updated_On] [datetime] NULL,
+[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED  ([Eor_Employee_Id]) ON [PRIMARY]

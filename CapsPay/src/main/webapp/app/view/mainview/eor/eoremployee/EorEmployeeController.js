@@ -117,6 +117,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getRawValue();
 		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
 		eorEmployeeDataList.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()? 1 : 0;
+		eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}
@@ -187,6 +188,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (eorEmployeeDataList.lastW9VerifiedDate == "") {
 			eorEmployeeDataList.lastW9VerifiedDate = null;
+		}
+		if (eorEmployeeDataList.corpType == "") {
+			eorEmployeeDataList.corpType = null;
 		}
 		if (eorEmployeeDataList.isW9Received == "") {
 			eorEmployeeDataList.isW9Received = 0;
@@ -1200,7 +1204,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			clientTermDate2 : record.clientTermDate2,
 			isCompletedI9Received : record.isCompletedI9Received,
 			lastW9VerifiedDate : record.lastW9VerifiedDate,
-			paystubNotificationOptIn : record.paystubNotificationOptIn
+			paystubNotificationOptIn : record.paystubNotificationOptIn,
+			corpType : record.corpType
 		};
 	},
 
@@ -1646,6 +1651,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 			currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 			currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+			currentForm.corpType = me.lookupReference('corpType').getValue();
 			currentForm.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
 			
 			//w4 federal
@@ -2264,6 +2270,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.employeeTypeId = me.lookupReference('cmbEorDataEmployeeType').getValue();
 				currentForm.eorHireDate = me.lookupReference('dtEorHireDate').getRawValue();
 				currentForm.employeeType = me.lookupReference('cmbEorDataEmployeeType').getSelectedRecord().get('employeeType');
+				currentForm.corpType = me.lookupReference('corpType').getValue();
 				currentForm.clientEmployeeAlternateID = me.lookupReference('tfClientEmployeeAlternateID').getValue();
 				
 				//w4 federal
@@ -3305,12 +3312,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		
 		var w9Received = me.lookupReference('w9Received');
 		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
+		var corpType = me.lookupReference('corpType');
 		if(cmb.getRawValue().startsWith("Corp")){
 			w9Received.show();
 			lastW9VerifiedDate.show();
+			corpType.show();
 		} else {
 			w9Received.hide();
 			lastW9VerifiedDate.hide();
+			corpType.hide();
 		}
 	},
 
