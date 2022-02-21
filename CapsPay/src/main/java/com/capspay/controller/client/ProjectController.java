@@ -135,14 +135,16 @@ public class ProjectController extends ErrorHandlingController {
 					return projectDto;
 				}
 			}
-			projectDto = projectService.saveOrUpdateProject(projectDto);
 			Integer isNewProject = 0;
 			if(projectDto.getProjectId() == null) {
 				isNewProject = 1;
 			}
-			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) && (projectDto.getMessage().isEmpty())) {
+			projectDto = projectService.saveOrUpdateProject(projectDto);
+			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) && (projectDto.getMessage() == null || projectDto.getMessage().isEmpty())) {
 				try {
-					projectDto = projectService.createFolderOnStusioPlus(projectDto);
+					if(projectDto.getDeleted() == 0) {
+						projectDto = projectService.createFolderOnStusioPlus(projectDto);
+					}
 					projectDto=projectService.addUserProvisionToFolders(projectDto);
 				}catch (Exception e) {
 					String msg = null;
