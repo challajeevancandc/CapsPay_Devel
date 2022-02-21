@@ -136,7 +136,9 @@ AS
 					  COALESCE(emp.Is_Completed_I9_Received,0) AS isCompletedI9Received,
 					  ISNULL(Emp.Is_W9_Received, 0) AS isW9Received,
 					  Emp.Last_W9_Verified_Date AS lastW9VerifiedDate,
-					  Emp_m.Paystub_Notification_Opt_In AS paystubNotificationOptIn
+					  Emp_m.Paystub_Notification_Opt_In AS paystubNotificationOptIn,
+					  Cur_Emp_w4_fed.Job_Pension_Total AS currentW4FederalJobPensionTotal,
+					  Emp.Corporation_Type_Id AS corpType
       FROM            Capspay.Eo_Eor_Employee_Master Emp_m
       INNER JOIN      Capspay.Eo_Eor_Employee Emp ON Emp.eor_employee_master_id = Emp_m.eor_employee_master_id
                                                      AND Emp.is_deleted = 0

@@ -96,6 +96,9 @@ public class EorEmployeeData implements Serializable {
 	
 	@Column(name = "Last_W9_Verified_Date")
 	private String lastW9VerifiedDate;
+	
+	@Column(name = "Corporation_Type_Id")
+	private String corpType;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -305,4 +308,11 @@ public class EorEmployeeData implements Serializable {
 		this.lastW9VerifiedDate = lastW9VerifiedDate;
 	}
 
+	public String getCorpType() {
+		return corpType;
+	}
+
+	public void setCorpType(String corpType) {
+		this.corpType = corpType;
+	}
 }
