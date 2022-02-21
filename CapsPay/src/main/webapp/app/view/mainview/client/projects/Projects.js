@@ -599,6 +599,11 @@ Ext.define('CapsPay.view.mainview.client.projects.Projects', {
 			dataIndex : 'isOnboardedToStudioPlus',
 			minWidth : 100,
 			hidden : true
+		}, {
+			text : 'Client Name',
+			dataIndex : 'clientName',
+			minWidth : 100,
+			hidden : true
 		}],
 		bind : {
 			store : '{projectsList}'
