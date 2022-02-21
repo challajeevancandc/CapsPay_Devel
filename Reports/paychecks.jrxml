@@ -49,7 +49,7 @@
 	</parameter>
 	<parameter name="pPrintCheck" class="java.lang.Boolean">
 		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
-		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
+		<defaultValueExpression><![CDATA[true]]></defaultValueExpression>
 	</parameter>
 	<parameter name="pCheckType" class="java.lang.String" isForPrompting="false"/>
 	<parameter name="pRadioButton" class="java.lang.String" isForPrompting="false"/>
