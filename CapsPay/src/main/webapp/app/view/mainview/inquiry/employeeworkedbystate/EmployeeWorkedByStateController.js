@@ -309,7 +309,7 @@ Ext.define('CapsPay.view.mainview.inquiry.employeeworkedbystate.EmployeeWorkedBy
 			var clientEmployeeID = me.lookupReference('txtEmployee').getValue();
 			var clientId = customerNumCombo.getValue();
 			if((clientId && clientEmployeeID) == null || (clientId && clientEmployeeID) == ""){
-				Helper.showMessage('Invalid Search', "Search must be required for both fields.", null, Ext.MessageBox.INFO);
+				Helper.showMessage('Invalid Search', "Search requires data in both fields.", null, Ext.MessageBox.INFO);
 				return;
 			}
 			params.searchBy = clientEmployeeID;
