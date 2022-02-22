@@ -185,6 +185,9 @@ public class FmsController extends ErrorHandlingController {
 				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
 					eorEmployeeDataDto.setCitizenStatus("N");
 				}
+				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("L") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("P")) {
+					eorEmployeeDataDto.setEmployeeStatus("P");
+				}
 				LocalDateTime ldt = LocalDateTime.now();
 				if(StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
 					eorEmployeeDataDto.setEorHireDate(DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ENGLISH).format(ldt));
