@@ -169,7 +169,7 @@
  
         <property name="triggers">
             <list>
-              	<ref bean="cronTrigger10AM" />
+              	<!-- <ref bean="cronTrigger10AM" />
                 <ref bean="cronTrigger4PM" />
                 <ref bean="cronTrigger6PM" />
                 <ref bean="cronTrigger7PM"/>
@@ -179,7 +179,7 @@
                 <ref bean="cronTriggerInvoiceUpload" />
                 <ref bean="cronTriggerFundsReceived" /> 
                 <ref bean="cronTriggerAutoChecksPrint" />  
-                <ref bean="cronTriggerAutoTcCreation" />
+                <ref bean="cronTriggerAutoTcCreation" /> -->
             </list>
         </property>
         <property name="quartzProperties">
