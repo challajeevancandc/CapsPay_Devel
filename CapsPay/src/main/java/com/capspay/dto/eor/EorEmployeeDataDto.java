@@ -169,6 +169,13 @@ public class EorEmployeeDataDto implements Serializable {
 	private Integer inactiveEmployeeLOCorpId;
 	private Integer paystubNotificationOptIn = 0;
 	
+	/* Letter of Indemnification (LOI) fields */
+	private Integer isLOIReceived;
+	private String isLOIReceivedDate;
+	private String isLOIExpiryDate;
+	private String loiUserId;
+	private Date loiUpdateDatetime;
+	
 	public Integer getIsEmergencyContactFormEmpty() {
 		return isEmergencyContactFormEmpty;
 	}
@@ -1322,5 +1329,45 @@ public class EorEmployeeDataDto implements Serializable {
 
 	public void setCurrentW4FederalJobPensionTotal(BigDecimal currentW4FederalJobPensionTotal) {
 		this.currentW4FederalJobPensionTotal = currentW4FederalJobPensionTotal;
+	}
+
+	public Integer getIsLOIReceived() {
+		return isLOIReceived;
+	}
+
+	public void setIsLOIReceived(Integer isLOIReceived) {
+		this.isLOIReceived = isLOIReceived;
+	}
+
+	public String getIsLOIReceivedDate() {
+		return isLOIReceivedDate;
+	}
+
+	public void setIsLOIReceivedDate(String isLOIReceivedDate) {
+		this.isLOIReceivedDate = isLOIReceivedDate;
+	}
+
+	public String getIsLOIExpiryDate() {
+		return isLOIExpiryDate;
+	}
+
+	public void setIsLOIExpiryDate(String isLOIExpiryDate) {
+		this.isLOIExpiryDate = isLOIExpiryDate;
+	}
+
+	public String getLoiUserId() {
+		return loiUserId;
+	}
+
+	public void setLoiUserId(String loiUserId) {
+		this.loiUserId = loiUserId;
+	}
+
+	public Date getLoiUpdateDatetime() {
+		return loiUpdateDatetime;
+	}
+
+	public void setLoiUpdateDatetime(Date loiUpdateDatetime) {
+		this.loiUpdateDatetime = loiUpdateDatetime;
 	}
 }

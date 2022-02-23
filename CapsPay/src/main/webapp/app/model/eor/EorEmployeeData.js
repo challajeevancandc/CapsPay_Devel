@@ -399,5 +399,25 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 	}, {
 		name : 'paystubNotificationOptIn',
 		type : 'int'
+	},
+	//Letter of Indemnification (LOI) fields
+	{
+		name : 'isLOIReceived',
+		type : 'int'
+	}, {
+		name : 'isLOIReceivedDate',
+		type : 'string'
+	}, {
+		name : 'isLOIExpiryDate',
+		type : 'string'
+	}, {
+		name : 'loiUserId',
+		type : 'string'
+	}, {
+		name : 'loiUpdateDatetime',
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.loiUpdateDatetime), Helper.getDefaultDateTimeFormat());
+		}
 	}]
 });

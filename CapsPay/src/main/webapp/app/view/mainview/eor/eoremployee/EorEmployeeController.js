@@ -118,6 +118,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
 		eorEmployeeDataList.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()? 1 : 0;
 		eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
+		eorEmployeeDataList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
+		eorEmployeeDataList.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getRawValue();
+		eorEmployeeDataList.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}
@@ -197,6 +200,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (eorEmployeeDataList.paystubNotificationOptIn == "") {
 			eorEmployeeDataList.paystubNotificationOptIn = 0;
+		}
+		if (eorEmployeeDataList.isLOIReceived == "") {
+			eorEmployeeDataList.isLOIReceived = 0;
+		}
+		if (eorEmployeeDataList.isLOIReceivedDate == "") {
+			eorEmployeeDataList.isLOIReceivedDate = null;
+		}
+		if (eorEmployeeDataList.isLOIExpiryDate == "") {
+			eorEmployeeDataList.isLOIExpiryDate = null;
 		}
 		delete eorEmployeeDataList.employeeUpdateCount;
 		delete eorEmployeeDataList.eorEmployeeCorporationId;
@@ -513,6 +525,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var paystubNotification = me.lookupReference('paystubNotification');
 		if (!Permission.isUserAuthorized('EorEmployeePaystubOptIn', null)) {
 			paystubNotification.disable();
+		}
+		var loiExpiryDate = me.lookupReference('loiExpiryDate');
+		if (!Permission.isUserAuthorized('EorEmployeeLOI', null)) {
+			loiExpiryDate.disable();
 		}
 	},
 
@@ -1044,6 +1060,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						w9Received.enable();
 						lastW9VerifiedDate.enable();	
 					}
+					var loiExpiryDate = me.lookupReference('loiExpiryDate');
+					if (!Permission.getIsMasterAdmin()){
+						loiExpiryDate.disable();
+					}else {
+						loiExpiryDate.enable();	
+					}
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
 						txtAlternateID.setDisabled(false);
 					} else if (!Permission.getIsMasterAdmin()) {
@@ -1205,7 +1227,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			isCompletedI9Received : record.isCompletedI9Received,
 			lastW9VerifiedDate : record.lastW9VerifiedDate,
 			paystubNotificationOptIn : record.paystubNotificationOptIn,
-			corpType : record.corpType
+			corpType : record.corpType,
+			isLOIReceived : record.isLOIReceived,
+			isLOIReceivedDate : record.isLOIReceivedDate,
+			isLOIExpiryDate : record.isLOIExpiryDate,
 		};
 	},
 
@@ -2337,6 +2362,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
 				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 				currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue() ? 1 : 0;
+				currentForm.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
+				currentForm.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
+				currentForm.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();
+				if (currentForm.isLOIReceived == 1 && currentForm.isLOIReceivedDate == null) {
+					Ext.Msg.alert('Error', 'Please enter LOI Received Date');
+					return;
+				}
 				this.showProgressWindow('Updating, please wait...', 'Updating...');
 
 				Ext.Ajax.request({
@@ -3312,15 +3344,18 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		
 		var w9Received = me.lookupReference('w9Received');
 		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
+		var loiFields = me.lookupReference('letterOfIndemnification');
 		var corpType = me.lookupReference('corpType');
 		if(cmb.getRawValue().startsWith("Corp")){
 			w9Received.show();
 			lastW9VerifiedDate.show();
 			corpType.show();
+			loiFields.show();
 		} else {
 			w9Received.hide();
 			lastW9VerifiedDate.hide();
 			corpType.hide();
+			loiFields.hide();
 		}
 	},
 
@@ -6720,5 +6755,33 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (w9Received==1 && lastW9VerifiedDateValue==null){
 				lastW9VerifiedDate.setValue(new Date());
 		}
+	},
+	
+	onLOIReceivedChange : function(checkbox, newValue, oldValue, eOpts){
+		var me = this;
+		var loiReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
+		var loiReceivedDate = me.lookupReference('loiReceivedDate');
+		var loiReceivedDateValue =loiReceivedDate.getValue();
+		if (loiReceived==1 && loiReceivedDateValue==null){
+				loiReceivedDate.setValue(new Date());
+		}
+		if(loiReceived==0){
+			loiReceivedDate.setValue('');
+		}
+	},
+	
+	onChangeLOIReceivedDate : function(newValue, oldValue, eOpts){
+		var me = this;
+		var loiReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
+		var loiExpiryDate = me.lookupReference('loiExpiryDate');
+		var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
+		if(loiReceived==1){
+			var loiExpiryDate = me.lookupReference('loiExpiryDate');
+			var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
+			loiExpiryDate.setValue(Ext.Date.add(loiReceivedDate, Ext.Date.YEAR, 1));
+		}else{
+			loiExpiryDate.setValue('');
+		}
+		
 	}
 });

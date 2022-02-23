@@ -455,12 +455,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						xtype : 'container',
 						layout : 'hbox',
 						defaults : {
-							labelSeparator : '',
-							labelWidth : 120
+							labelSeparator : ''
 						},
 						items : [{
 							xtype : 'datefield',
 							fieldLabel : 'Term Date',
+							labelWidth : 120,
 							disabled : true,
 							width : 230,
 							format : Helper.getDefaultDateFormat(),
@@ -479,8 +479,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						}, {
 							xtype: 'checkbox',
 							fieldLabel: 'W9 Received',
-							labelWidth : 80,
-							width : 100,
+							labelWidth : 70,
+							width : 90,
 							margin : '0 0 0 10',
 							inputValue : 1,
 							uncheckedValue : 0,
@@ -490,6 +490,17 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 								change : 'onW9ReceivedChange'
 							},
 							name : 'isW9Received'
+						}, {
+							xtype : 'datefield',
+							fieldLabel : 'Last W9 Verified Date',
+							margin : '0 0 0 10',
+							labelWidth : 120,
+							width : 230,
+							format : Helper.getDefaultDateFormat(),
+							hidden : true,
+							reference : 'lastW9VerifiedDate',
+							name : 'lastW9VerifiedDate',
+							tabIndex : 4
 						}]
 					}, {
 						xtype : 'container',
@@ -577,17 +588,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							queryMode : 'local',
 							name : 'ethnicity',
 							tabIndex : 4
-						}, {
-							xtype : 'datefield',
-							fieldLabel : 'Last W9 Verified Date',
-							margin : '0 0 0 10',
-							labelWidth : 120,
-							width : 230,
-							format : Helper.getDefaultDateFormat(),
-							hidden : true,
-							reference : 'lastW9VerifiedDate',
-							name : 'lastW9VerifiedDate',
-							tabIndex : 4
 						}]
 					}, {
 						xtype : 'textfield',
@@ -674,7 +674,114 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 				}]
 			}]
 		},
-
+		
+	// Letter of Indemnification (LOI)
+		{
+			xtype : 'fieldset',
+			title : 'Letter of Indemnification (LOI)',
+			reference : 'letterOfIndemnification',
+			hidden : true,
+			items : [{
+				xtype : 'form',
+				border : false,
+				items : [{
+					xtype : 'container',
+					margin : 5,
+					layout : {
+						type : 'column',
+						pack : 'start'
+					},
+					items : [{
+						xtype : 'container',
+						layout : 'vbox',
+						defaults : {
+							labelWidth : 100,
+							labelSeparator : ''
+						},
+						items : [{
+							xtype : 'checkbox',
+							fieldLabel : 'LOI Received',
+							reference : 'loiReceived',
+							name : 'isLOIReceived',
+							inputValue : 1,
+							width : 100,
+							uncheckedValue : 0,
+							labelWidth : 80,
+							listeners : {
+							change : 'onLOIReceivedChange'
+							},
+							tabIndex : 11
+						}]
+					},{
+						xtype : 'container',
+						layout : 'vbox',
+						defaults : {
+							labelWidth : 100,
+							labelSeparator : ''
+						},
+						items : [{
+							xtype : 'datefield',
+							fieldLabel : 'LOI Received Date',
+							margin : '0 0 0 20',
+							labelWidth : 100,
+							width : 210,
+							format : Helper.getDefaultDateFormat(),
+							hidden : false,
+							reference : 'loiReceivedDate',
+							name : 'isLOIReceivedDate',
+							listeners : {
+								change : 'onChangeLOIReceivedDate'
+							},
+							tabIndex : 12
+						}]
+					}, {
+						xtype : 'container',
+						margin : '0 0 0 10',
+						layout : 'vbox',
+						defaults : {
+							labelWidth : 100,
+							labelSeparator : ''
+						},
+						items : [{
+							xtype : 'datefield',
+							fieldLabel : 'LOI Expiry Date',
+							margin : '0 0 0 10',
+							labelWidth : 90,
+							width : 210,
+							format : Helper.getDefaultDateFormat(),
+							hidden : false,
+							reference : 'loiExpiryDate',
+							name : 'isLOIExpiryDate',
+							tabIndex : 13
+						}]
+					}]
+				},{
+				xtype : 'container',
+				layout : {
+					type : 'hbox',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 120,
+					labelSeparator : ''
+				},
+				items : [{
+					xtype : 'displayfield',
+					fieldLabel : 'Update UserId',
+					margin : '5 0 0 5',
+					width : 300,
+					name : 'loiUserId'
+				}, {
+					xtype : 'displayfield',
+					fieldLabel : 'Update Date',
+					margin : '5 0 0 10',
+					width : 300,
+					name : 'loiUpdateDatetime'
+				}]
+			}]
+		  }]
+		},
+		
 		// Permanent Address
 		{
 			xtype : 'fieldset',
