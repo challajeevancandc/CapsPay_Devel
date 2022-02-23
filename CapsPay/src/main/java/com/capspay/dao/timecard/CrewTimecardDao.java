@@ -47,10 +47,12 @@ public interface CrewTimecardDao {
 	
 	List<AutomateIngestionTimecardDto> getAutomateTimecards(Long PayrollInputId, Long batchId, Integer userId);
 	
-	void updatePayrollInputProcessed(Long payrollInputId);
+	void updatePayrollInputProcessed(Long payrollInputId, Integer status);
 	
 	String getPayrollInput(Long payrollInputId);
 	
 	AutomationProjectEmployeeDto getAutomationProjectEmpDetails(AutomationProjectEmployeeDto projectEmpDto);
+
+	void updatePayrollInputErrored(Long payrollInputId, Integer status);
 	
 }

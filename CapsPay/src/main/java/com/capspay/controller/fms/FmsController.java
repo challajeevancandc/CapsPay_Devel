@@ -601,7 +601,7 @@ public class FmsController extends ErrorHandlingController {
 	 
 	 @RequestMapping(value = "/fmsController/processAutomationTimecards", method = RequestMethod.POST, headers = "Accept=application/json")
 	 @ResponseBody
-	 public Integer processIpcpPayload(@RequestBody AutomationInput inputJson) {
+	 public Integer processAutomationPayload(@RequestBody AutomationInput inputJson) {
 		 logger.info("Porcess start for TC creation");
 		 logger.info("fmsController -> processIpcpPayload");
 		 AutomationInput input = null;

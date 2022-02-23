@@ -2130,7 +2130,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		 */
 		logger.info("TimecardServiceImpl -> AutomateSaveOrUpdateTimecard");
 		//saveProjectEmployee(payrollInputId, userId);
-		List<AutomateIngestionTimecardDto> automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId, userId);
+		List<AutomateIngestionTimecardDto> automateTimecards =null;
 		List<CrewTimecardHeaderDto> timecardsToCompute = new ArrayList<CrewTimecardHeaderDto>();
 		Set<String> trackingIds = new HashSet<String>();
 		List<AutomateIngestionTimecardDto> timecardList = null;
@@ -2142,7 +2142,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		DateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");  
 		String strDate = dateFormat.format(date).toString();
 		
-		
+		try {
+			automateTimecards = crewTimecardDao.getAutomateTimecards(payrollInputId, batchId, userId);
+		} catch (Exception ex) {
+			throw ex;
+		}
 		for(AutomateIngestionTimecardDto tc : automateTimecards) {
 			trackingIds.add(tc.getTimeCardTrackingId());
 		}
@@ -2189,6 +2193,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				//crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			}catch (Exception e) {
 				e.printStackTrace();
+				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
 				sendEmail(e.toString()+"\nat\n"+e.getStackTrace()[0], crewTimecardHeaderDto.getTimecardHeaderId());
 			}
 				
@@ -2198,7 +2203,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}		
 		}
-		crewTimecardDao.updatePayrollInputProcessed(payrollInputId);
+		crewTimecardDao.updatePayrollInputProcessed(payrollInputId, 1);
 		ConvertUtils.deregister();
 	}
 	
