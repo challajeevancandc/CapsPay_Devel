@@ -624,7 +624,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				if(addMemberToOrgResponse == null){
 					throw new Exception("Error while adding coordinators to the folders for project "+projectDto.getProjectName());
 				}
-				sendEmailToCoordinators(coordinator,projectDto);
+				//sendEmailToCoordinators(coordinator,projectDto);
 			}
 		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && (projectDto.getIsOnboardedToStudioPlus() == 0 || (projectDto.getIsOnboardedToStudioPlus()==1 && projectDto.getDeleted() == 1))) {
 			RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
@@ -638,7 +638,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 					if(removeMemberToOrgResponse == null){
 						throw new Exception("Error while removing coordinators to the folders for project "+projectDto.getProjectName());
 					}	
-					sendEmailToCoordinators(coordinator,projectDto);
+					//sendEmailToCoordinators(coordinator,projectDto);
 			}
 		}
 		return projectDto;
