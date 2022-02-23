@@ -4,6 +4,7 @@ import java.text.SimpleDateFormat;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -34,14 +35,12 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
-import com.capspay.queue.Priority;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.AutomationTimecardService;
-import com.capspay.service.timecard.impl.AutomationTimecardServiceImpl;
 import com.capspay.utils.ApplicationConstants;
+import com.capspay.utils.DateUtil;
 import com.capspay.utils.ResponseList;
 import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @RestController
@@ -197,6 +196,12 @@ public class FmsController extends ErrorHandlingController {
 				}
 				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("L") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("P")) {
 					eorEmployeeDataDto.setEmployeeStatus("P");
+				}
+				if(eorEmployeeDataDto.getIsLOIReceivedDate() != null) {
+					Calendar cal = Calendar.getInstance();
+					cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
+					cal.add(Calendar.YEAR, 1);
+					eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
 				}
 				LocalDateTime ldt = LocalDateTime.now();
 				if(StringUtils.isBlank(eorEmployeeDataDto.getEorHireDate())) {
