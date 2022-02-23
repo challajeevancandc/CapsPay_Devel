@@ -1,1 +1,1 @@
-UPDATE CapsPay.Payroll_Input SET is_processed=1 WHERE Payroll_Input_Id<844
+UPDATE CapsPay.Payroll_Input SET is_processed=1
