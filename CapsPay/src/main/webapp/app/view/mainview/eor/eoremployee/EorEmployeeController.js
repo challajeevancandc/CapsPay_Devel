@@ -983,7 +983,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					me.lookupReference('eorEmployeeEmergencyContactForm').reset();
 					me.clearAllEorEmployeeInfo();
 					me.lookupReference('tfClientEmployeeAlternateID').disable();
-					if (eorEmployeeDataRecord.get('employeeStatus') == 'D') {
+					if (eorEmployeeDataRecord.get('employeeStatus') == 'D' || eorEmployeeDataRecord.get('employeeStatus') == 'P') {
 						eorEmployeeDataForm.getEl().setCls('updateEOREmployeeFontColor');
 					}
 					me.eorEmployeeDataDetail = eorEmployeeDataRecord;
