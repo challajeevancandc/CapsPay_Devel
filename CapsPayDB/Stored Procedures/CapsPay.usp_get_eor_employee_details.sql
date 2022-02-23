@@ -141,11 +141,11 @@ BEGIN
            Emp.Last_W9_Verified_Date AS lastW9VerifiedDate,
            Emp_m.Paystub_Notification_Opt_In AS paystubNotificationOptIn,
            Emp.Corporation_Type_Id AS corpType,
-           Emp.LOI_Received_Date AS Loireceiveddate,
-           Emp.LOI_Expiry_Date AS loiexpirydate,
-           Emp.LOI_Updated_By AS Loiupdatedby,
-           Emp.LOI_Updated_On AS Loiupdatedon,
-           Emp.Is_LOI_Received AS Loireceived
+           Emp.LOI_Received_Date AS isLOIReceivedDate,
+           Emp.LOI_Expiry_Date AS isLOIExpiryDate,
+           Emp.LOI_Updated_By AS loiUserId,
+           Emp.LOI_Updated_On AS loiUpdateDatetime,
+           ISNULL(Emp.Is_LOI_Received) AS isLOIReceived
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
         INNER JOIN CapsPay.Eo_Eor_Employee Emp
             ON Emp.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id

@@ -99,6 +99,21 @@ public class EorEmployeeData implements Serializable {
 	
 	@Column(name = "Corporation_Type_Id")
 	private String corpType;
+	
+	@Column(name = "Is_LOI_Received")
+	private Integer isLOIReceived;
+	
+	@Column(name = "LOI_Received_Date")
+	private String isLOIReceivedDate;
+	
+	@Column(name = "LOI_Expiry_Date")
+	private String isLOIExpiryDate;
+	
+	@Column(name = "LOI_Updated_By")
+	private String loiUserId;
+	
+	@Column(name = "LOI_Updated_On")
+	private Date loiUpdateDatetime;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -315,4 +330,45 @@ public class EorEmployeeData implements Serializable {
 	public void setCorpType(String corpType) {
 		this.corpType = corpType;
 	}
+
+	public Integer getIsLOIReceived() {
+		return isLOIReceived;
+	}
+
+	public void setIsLOIReceived(Integer isLOIReceived) {
+		this.isLOIReceived = isLOIReceived;
+	}
+
+	public String getIsLOIReceivedDate() {
+		return isLOIReceivedDate;
+	}
+
+	public void setIsLOIReceivedDate(String isLOIReceivedDate) {
+		this.isLOIReceivedDate = isLOIReceivedDate;
+	}
+
+	public String getIsLOIExpiryDate() {
+		return isLOIExpiryDate;
+	}
+
+	public void setIsLOIExpiryDate(String isLOIExpiryDate) {
+		this.isLOIExpiryDate = isLOIExpiryDate;
+	}
+
+	public String getLoiUserId() {
+		return loiUserId;
+	}
+
+	public void setLoiUserId(String loiUserId) {
+		this.loiUserId = loiUserId;
+	}
+
+	public Date getLoiUpdateDatetime() {
+		return loiUpdateDatetime;
+	}
+
+	public void setLoiUpdateDatetime(Date loiUpdateDatetime) {
+		this.loiUpdateDatetime = loiUpdateDatetime;
+	}
+
 }
