@@ -46,12 +46,12 @@ public class AutomateTimecardCreationService {
 		String scheduleStatus = environment.getProperty("AUTOMATION_TIMECARD_CREATION");
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 
-		logger.info("Entry into Auto Checks Print process  scheduleStatus : " + scheduleStatus);
+		logger.info("Entry into Automation timecad creation process  scheduleStatus : " + scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.AUTO_TC_CREATION_SCHEDULE_JOB;
 			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			if (isCheckIntervalEnabled == 0) {
-				logger.info("Auto Checks Print Job Schedule is not enabled for the Interval : " + interval);
+				logger.info("Automation timecard creation Job Schedule is not enabled for the Interval : " + interval);
 			}
 		}
 		List<AutomationInput> AutomationInputs = timecardDao.getUnprocessedPayrollIds();

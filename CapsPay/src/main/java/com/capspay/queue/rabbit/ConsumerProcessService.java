@@ -33,6 +33,7 @@ import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
+import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
@@ -128,6 +129,10 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	AutomationTimecardService automationTimecardService;
+	
+	@Autowired
+	CrewTimecardDao crewTimecardDao;
+
 	
 
 	public void processConsumer(String type, String messageStr, Message message, String invoiceGroupId, int retryCount)throws Exception  {
@@ -284,6 +289,8 @@ public class ConsumerProcessService {
 							inputObj.setProject(queueAttributes.getJSONObject("project").getString("Value"));
 							inputObj.setPackageTrackingId(queueAttributes.getJSONObject("package_tracking_id").getString("Value"));
 							automationTimecardService.createDefaultBatch(inputObj, payrolInputId);
+						}else {
+							crewTimecardDao.updatePayrollInputErrored(payrolInputId, 1);
 						}
 						throw e;
 					}
