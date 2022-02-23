@@ -53,7 +53,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	private CrewTimecardDao crewTimecardDao;
 
 	@Autowired
-	private HtgCalculationDao htgCalculationDao;
+	HtgCalculationDao htgCalculationDao;
 	
 	@Autowired
 	HourTimecardService hourTimecardService;
@@ -132,10 +132,11 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			
 			if(payrollInputId==0) {
 				payrollInputId = saveAutomationPayload(input, 1);
-			}
-			
-			if(payrollInputId>0) {
-				logger.info("Creating batch for Json on - "+payrollInputId);
+				
+			}else if (payrollInputId>0) {
+				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
+				
+				logger.info("Creating default batch for Json on payroll id - "+payrollInputId);
 				BatchDto batchDto = batchDao.getProjectLocationForBatch(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setProjectId(Integer.parseInt(project.split("\\|")[2]));
 				batchDto.setWorkStartDate(strDate.substring(0,11));
@@ -161,14 +162,13 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 	        		msg.append("\n\nThanks\nCapsPay Team");
 	        		sendEmail(subject, msg.toString());
 				}
+			}
 			
-			} 
 		}catch (Exception e) {
 				e.printStackTrace();
 				throw e;
 			}
 	}
-	
 	
 	
 	public void sendEmail(String subject, String message) {
@@ -183,6 +183,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		subject = subject+environmentName;
 		emailService.sendEmail(toAddresses, ccAddresses, subject, message);
 	}
+	
 	
 	@Override
 	public void sendToQueue(AutomationInput input, String id) {

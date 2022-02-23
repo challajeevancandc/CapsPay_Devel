@@ -177,9 +177,49 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 	
 	
 	@Override
-	public void updatePayrollInputProcessed(Long payrollInputId) {
+	public void updatePayrollInputProcessed(Long payrollInputId, Integer status) {
 		logger.info("TimecardDaoImpl -> updatePayrollInputProcessed");
-		sessionTemplate.update("crewTimecardSqlMap.updatePayrollInputProcessed", payrollInputId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("status", status);
+		sessionTemplate.update("crewTimecardSqlMap.updatePayrollInputProcessed", params);
+	}
+	
+	
+	@Override
+	public void updatePayrollInputErrored(Long payrollInputId, Integer status) {
+		logger.info("TimecardDaoImpl -> updatePayrollInputErrored");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("payrollInputId", payrollInputId);
+		params.put("status", status);
+		sessionTemplate.update("crewTimecardSqlMap.updatePayrollInputErrored", params);
+	}
+	
+	@Override
+	public String getPayrollInput(Long payrollInputId) {
+		logger.info("TimecardDaoImpl -> getPayrollInput");
+		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", payrollInputId); 
+	}
+	
+	
+	@Override
+	public AutomationProjectEmployeeDto getAutomationProjectEmpDetails(AutomationProjectEmployeeDto projectEmpDto) {
+		logger.info("TimecardDaoImpl -> getAutomationProjectEmpDetails");
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("firstName", projectEmpDto.getFirstName());
+		params.put("lastName", projectEmpDto.getLastName());
+		params.put("ssn", projectEmpDto.getSsn());
+		params.put("clientId", projectEmpDto.getClientId());
+		params.put("projectId", projectEmpDto.getProjectId());
+		params.put("zip", projectEmpDto.getZip());
+		params.put("union", projectEmpDto.getUnion());
+		
+		AutomationProjectEmployeeDto projDto = sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", params);
+		projectEmpDto.setContractId(projDto.getContractId());
+		projectEmpDto.setClientEmpId(projDto.getClientEmpId());
+		projectEmpDto.setProjectEmpId(projDto.getProjectEmpId());
+		
+		return projectEmpDto;
 	}
 	
 	public void setEntityManager(EntityManager entityManager) {
