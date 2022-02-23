@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="paychecks_earnings" pageWidth="572" pageHeight="752" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" scriptletClass="com.capspay.JRScriptlet.DateUtil" uuid="7e6db9ac-f471-476e-a3ad-8f996068978c">
 	<property name="ireport.zoom" value="2.143588810000006"/>
-	<property name="ireport.x" value="118"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<parameter name="pid_paysheet" class="java.lang.Long"/>
 	<parameter name="pvoid_status" class="java.lang.Integer">
@@ -304,6 +304,15 @@
 				<textFieldExpression><![CDATA[$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== -1  ? "CA Covid Sick Time available balance variable "+ $F{hours1}+ " Hours":
 $F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== 1 || $F{hours1}.compareTo(new BigDecimal(80))== 0  ? "CA Covid Sick Time available balance  "+ $F{hours1}+ " Hours"
 :""]]></textFieldExpression>
+			</textField>
+		</band>
+		<band height="10">
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="12edcc5c-6fbd-4b4a-af1d-91be2f592534" x="0" y="0" width="569" height="9"/>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["CA COVID-19 Supp Sick Usage – 0"]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
