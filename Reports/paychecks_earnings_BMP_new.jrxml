@@ -262,15 +262,6 @@ $F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== 1 || $F{hours1}
 :""]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10">
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="bc237e83-2bb9-449e-bd31-a3b9464f1ac3" x="0" y="0" width="569" height="10"/>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA["CA COVID-19 Supp Sick Usage – 0"]]></textFieldExpression>
-			</textField>
-		</band>
 	</detail>
 	<columnFooter>
 		<band height="35" splitType="Stretch">
