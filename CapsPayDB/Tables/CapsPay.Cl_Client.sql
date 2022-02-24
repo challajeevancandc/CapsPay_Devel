@@ -76,22 +76,11 @@ AKA_Name VARCHAR(100) NULL,
 [External_Id] INT NULL,
 [Is_Self_Insured] [bit] NULL CONSTRAINT [DF__Cl_Client__Is_Self_Insured] DEFAULT ((0)),
 [Original_Setup_Date] [date] NULL,
-[Is_Volume_Based_Rebate] [bit] NULL,
-[Start_Time] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL CONSTRAINT DF_Cl_Client_Start_Time DEFAULT (GETDATE()),
-[End_Time] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL CONSTRAINT DF_Cl_Client_End_Time DEFAULT (CONVERT([datetime2],'9999-12-31 23:59:59.9999999')),
- CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED 
-(
-	[Client_Id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Start_Time], [End_Time])
+[Is_Volume_Based_Rebate] [bit] NULL
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [Hist].[Cl_Client] )
-)
 GO
---ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
---GO
+ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Am_Customer_Num] ON [CapsPay].[Cl_Client] ([Am_Customer_Num]) INCLUDE ([Client_Id], [Client_Name], [Client_Parent_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Billing_Pool_Id] ON [CapsPay].[Cl_Client] ([Client_Billing_Pool_Id]) INCLUDE ([Client_Id], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
