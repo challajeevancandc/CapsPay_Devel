@@ -34,7 +34,7 @@ public interface ClientDao {
 	
 	String checkClientProdCoNumberExist(Integer clientId, Long ccProdCo);
 	
-	void deleteClientUser(Integer clientId);
+	void deleteClientUser(Integer clientId, Integer updateUser);
 	
 	List<ClientProdCoHierarchyDto> getProdCoNumbers(final Integer clientId, final Long ccProdCo);
 	
