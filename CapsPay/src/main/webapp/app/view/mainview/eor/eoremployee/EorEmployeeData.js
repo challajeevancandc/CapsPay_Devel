@@ -489,7 +489,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							listeners : {
 								change : 'onW9ReceivedChange'
 							},
-							name : 'isW9Received'
+							name : 'isW9Received',
+							tabIndex : 2
 						}, {
 							xtype : 'datefield',
 							fieldLabel : 'Last W9 Verified Date',
@@ -500,7 +501,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							hidden : true,
 							reference : 'lastW9VerifiedDate',
 							name : 'lastW9VerifiedDate',
-							tabIndex : 4
+							tabIndex : 2
 						}]
 					}, {
 						xtype : 'container',
@@ -681,6 +682,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 			items : [{
 				xtype : 'form',
 				border : false,
+				reference : 'eorEmployeeDataLOIForm',
 				items : [{
 					xtype : 'container',
 					margin : 5,
@@ -767,13 +769,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 					fieldLabel : 'Update UserId',
 					margin : '5 0 0 5',
 					width : 300,
-					name : 'loiUserId'
+					name : 'loiUserId',
+					reference : 'loiUpdateUserId'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Update Date',
 					margin : '5 0 0 10',
 					width : 300,
-					name : 'loiUpdateDatetime'
+					name : 'loiUpdateDatetime',
+					reference : 'loiUpdateDate'
 				}]
 			}]
 		  }]

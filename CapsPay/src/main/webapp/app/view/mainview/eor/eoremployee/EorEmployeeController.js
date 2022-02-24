@@ -22,6 +22,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 	prevMailingAddress : null,
 	prevPermanentAddress : null,
 	prevW4Federal : null,
+	prevLOIData : null,
 	prevCurrentW4Federal : null,
 	prevIrsStatusLock : null,
 	deleteCorpState : [],
@@ -119,9 +120,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		eorEmployeeDataList.isW9Received = me.lookupReference('w9Received').getValue()? 1 : 0;
 		eorEmployeeDataList.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue()? 1 : 0;
 		eorEmployeeDataList.corpType = me.lookupReference('corpType').getValue();
-		eorEmployeeDataList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
-		eorEmployeeDataList.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getRawValue();
-		eorEmployeeDataList.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
 		if (eorEmployeeDataList.clientEmployeeAlternateID == "") {
 			eorEmployeeDataList.clientEmployeeAlternateID = null;
 		}
@@ -201,15 +199,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		}
 		if (eorEmployeeDataList.paystubNotificationOptIn == "") {
 			eorEmployeeDataList.paystubNotificationOptIn = 0;
-		}
-		if (eorEmployeeDataList.isLOIReceived == "") {
-			eorEmployeeDataList.isLOIReceived = 0;
-		}
-		if (eorEmployeeDataList.isLOIReceivedDate == "") {
-			eorEmployeeDataList.isLOIReceivedDate = null;
-		}
-		if (eorEmployeeDataList.isLOIExpiryDate == "") {
-			eorEmployeeDataList.isLOIExpiryDate = null;
 		}
 		delete eorEmployeeDataList.employeeUpdateCount;
 		delete eorEmployeeDataList.eorEmployeeCorporationId;
@@ -385,6 +374,26 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				}
 			}
 			
+			// check whether LOI Fields are modified or not			
+			var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
+			currentLOIList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
+			currentLOIList.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getRawValue();
+			currentLOIList.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
+			if (currentLOIList.isLOIReceived == "") {
+			currentLOIList.isLOIReceived = 0;
+			}
+			if (currentLOIList.isLOIReceivedDate == "") {
+				currentLOIList.isLOIReceivedDate = null;
+			}
+			if (currentLOIList.isLOIExpiryDate == "") {
+				currentLOIList.isLOIExpiryDate = null;
+			}
+			if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
+				validateMsg = 'Changes have been made to the LOI Fields Data but not saved.<br/>';
+					msgTitle = 'Letter of Indemnification (LOI)';
+					me.showValidateMessage(validateMsg, msgTitle);
+					return false;
+			}
 			return true;
 		} else {
 			return true;
@@ -910,6 +919,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		me.prevW4Federal = null;
 		me.prevCurrentW4Federal = null;
 		me.eorEmployeeDataDetail = null;
+		me.prevLOIData = null;
 		me.isDDModified = false;
 		me.lookupReference('onReloadEmployeeBtn').setDisabled(true);
 		me.lookupReference('tbDeleteBtn').setDisabled(true);
@@ -1186,7 +1196,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			isCompletedI9Received : record.isCompletedI9Received,
 			lastW9VerifiedDate : record.lastW9VerifiedDate,
 			paystubNotificationOptIn : record.paystubNotificationOptIn,
-			corpType : record.corpType,
+			corpType : record.corpType
+		};
+		//LOI Fields
+		me.prevLOIData = {
 			isLOIReceived : record.isLOIReceived,
 			isLOIReceivedDate : record.isLOIReceivedDate,
 			isLOIExpiryDate : record.isLOIExpiryDate,
@@ -2172,6 +2185,24 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else {
 				currentW4FederalIsLatest = true;
 			}
+			// check whether LOI Fields are modified or not			
+			var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
+			currentLOIList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
+			currentLOIList.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getRawValue();
+			currentLOIList.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
+			if (currentLOIList.isLOIReceived == "") {
+			currentLOIList.isLOIReceived = 0;
+			}
+			if (currentLOIList.isLOIReceivedDate == "") {
+				currentLOIList.isLOIReceivedDate = null;
+			}
+			if (currentLOIList.isLOIExpiryDate == "") {
+				currentLOIList.isLOIExpiryDate = null;
+			}
+			if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
+				me.lookupReference('loiUpdateUserId').setValue(Helper.getLoginUserId());
+				me.lookupReference('loiUpdateDate').setValue(Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat()));
+			}
 			
 			var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
 			delete currentForm.unlockSSN;
@@ -2311,6 +2342,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
 				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 				currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue() ? 1 : 0;
+				currentForm.loiUserId = Helper.getLoginUserId();
+				currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
 				currentForm.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
 				currentForm.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
 				currentForm.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();

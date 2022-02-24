@@ -173,6 +173,7 @@ public class EorEmployeeDataDto implements Serializable {
 	private String isLOIReceivedDate;
 	private String isLOIExpiryDate;
 	private String loiUserId;
+	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
 	private Date loiUpdateDatetime;
 	
 	public Integer getIsEmergencyContactFormEmpty() {
