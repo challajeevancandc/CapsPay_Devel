@@ -22,7 +22,10 @@ CREATE TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data]
 All_Years_Worked_Hours DECIMAL(18,6),
 First_Worked_Date DATE NULL,
 [Am_Customer_Num] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-Is_Covid_Sick_Time INT NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_History_Data_Is_Covid_Sick_Time] DEFAULT ((0))
+Is_Covid_Sick_Time INT NULL CONSTRAINT [DF_Sick_Time_Accrual_Processed_History_Data_Is_Covid_Sick_Time] DEFAULT ((0)),
+[Pay_Type_Id] [INT] NULL,
+[Employee_Work_Type] [VARCHAR](5) NULL,
+[Verbiage] [VARCHAR](100) NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Sick_Time_Accrual_Processed_History_Data] ADD CONSTRAINT [PK_Sick_Time_Accrual_Processed_History_Data] PRIMARY KEY CLUSTERED  ([Processeed_History_Id]) ON [PRIMARY]
