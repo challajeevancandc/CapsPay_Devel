@@ -1,4 +1,7 @@
-CREATE PROCEDURE CapsPay.usp_checkstub_sick_balance
+SET QUOTED_IDENTIFIER ON
+SET ANSI_NULLS ON
+GO
+CREATE PROCEDURE [CapsPay].[usp_checkstub_sick_balance]
 (@P_Pay_Sheet_Id BIGINT,
  @P_Invoice_Group_ID BIGINT)
 AS
@@ -541,7 +544,8 @@ BEGIN
 		total_accrued_hours,
 		Is_Show_Last_Pay_Period_Balance,
 		Is_Covid_Sick_Time,
-		pay_sheet_id
+		pay_sheet_id,
+		Verbiage
     )
     SELECT MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
            stapd.Work_State,
@@ -556,7 +560,8 @@ BEGIN
               ) AS total_accrued_hours,
 		   0 AS Is_Show_Last_Pay_Period_Balance,
 				1,
-				t1.pay_sheet_id
+				t1.pay_sheet_id,
+				stapd.Verbiage
     FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
         INNER JOIN
         (
@@ -567,7 +572,8 @@ BEGIN
                    MAX(stapd.Processeed_History_Id) AS Employee_accrual_id,
                    MAX(stapd.Last_Paid_Date) AS Last_paid_date,
                    MAX(stapd.Last_Worked_Date) AS Last_Worked_Date,
-				   sheet.pay_sheet_id
+				   sheet.pay_sheet_id,
+				   stapd.Pay_Type_Id
             FROM CapsPay.Sick_Time_Accrual_Processed_History_Data stapd
                 INNER JOIN CapsPay.Sick_Time_Accrual_Rule sickrule
                     ON sickrule.Rule_Id = stapd.rule_id
@@ -608,7 +614,8 @@ BEGIN
                      stapd.Am_Customer_Num,
                      Work_State,
                      stapd.City,
-					 sheet.pay_sheet_id
+					 sheet.pay_sheet_id,
+					 stapd.Pay_Type_Id
         ) t1
             ON t1.Employee_accrual_id = stapd.Processeed_History_Id
                AND stapd.Is_Eligible = 1 AND stapd.Is_Covid_Sick_Time=1
@@ -626,5 +633,7 @@ BEGIN
     GROUP BY stapd.Work_State,
              stapd.City,
              stapd.rule_id,
-			 t1.pay_sheet_id;
+			 t1.pay_sheet_id,
+			 stapd.Verbiage;
 END;
+GO
