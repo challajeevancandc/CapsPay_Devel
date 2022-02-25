@@ -3,8 +3,8 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
-	<property name="ireport.zoom" value="2.0"/>
-	<property name="ireport.x" value="113"/>
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="336"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -1054,13 +1054,22 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{check_stub_notes}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="9">
+		<band height="18">
 			<textField>
 				<reportElement uuid="81f20b7e-7421-4287-9383-12d12221b9c4" x="0" y="0" width="572" height="9"/>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="7" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{payment_memo_line}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="0fff78cb-8605-4814-b2f4-f14db9993fa1" x="0" y="9" width="576" height="9">
+					<printWhenExpression><![CDATA[$F{payment_memo_line} == null || $F{payment_memo_line}.equals("") ? false : $F{payment_memo_line}.length() < 50 ? false : $F{payment_memo_line}.substring(0,50).equalsIgnoreCase("CBA Return to Work Paid Sick Leave Available Hours")]]></printWhenExpression>
+				</reportElement>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="7" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA["*This amount may be superseded by your Controlling Employer’s sick leave policy, pursuant to a CBA or Return to Work Agreement with your union, as applicable."]]></textFieldExpression>
 			</textField>
 		</band>
 		<band height="36">

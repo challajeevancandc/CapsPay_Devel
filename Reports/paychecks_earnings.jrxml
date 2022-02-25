@@ -48,6 +48,8 @@
 	<field name="accrued_hours2" class="java.math.BigDecimal"/>
 	<field name="accrued_hours3" class="java.math.BigDecimal"/>
 	<field name="is_covid_sick_time" class="java.lang.Boolean"/>
+	<field name="Verbiage1" class="java.lang.String"/>
+	<field name="Verbiage2" class="java.lang.String"/>
 	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
 		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
 	</variable>
@@ -294,16 +296,25 @@
 				<textFieldExpression><![CDATA[$F{accrued_hours3} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours3}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10">
+		<band height="18">
 			<printWhenExpression><![CDATA[$F{is_covid_sick_time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="d51c0598-391f-4b42-be2e-8551798134cd" x="0" y="0" width="569" height="9"/>
+				<reportElement uuid="4d9a7f99-ae3a-4653-b3dc-4bff626023fd" x="0" y="0" width="569" height="9" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{Verbiage1}!=null]]></printWhenExpression>
+				</reportElement>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
-				<textFieldExpression><![CDATA[$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== -1  ? "CA Covid-19 Supp. Variable Available Balance "+ $F{hours1}+ "hours":
-$F{hours1} != null && $F{hours1}.compareTo(new BigDecimal(80))== 1 || $F{hours1}.compareTo(new BigDecimal(80))== 0  ? "CA Covid-19 Supp. Available Balance  "+ $F{hours1}+ "hours"
-:""]]></textFieldExpression>
+				<textFieldExpression><![CDATA[$F{Verbiage1} + " usage - "+$F{hours1}+" Hours"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="52203b9f-a11f-449f-bff9-32d76e0ff44b" x="0" y="9" width="569" height="9" isRemoveLineWhenBlank="true">
+					<printWhenExpression><![CDATA[$F{Verbiage2}!= null]]></printWhenExpression>
+				</reportElement>
+				<textElement>
+					<font fontName="Arial" size="7" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{Verbiage2} + " usage - "+$F{hours2}+" Hours"]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
