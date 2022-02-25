@@ -225,7 +225,7 @@ AS
                               Tch.pay_sheet_id,
                               0 AS Is_hide_rate
              FROM            CapsPay.Ps_Pay_Sheet ps 
-			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      Capspay.Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tco.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = Tch.occupation_id
@@ -393,7 +393,7 @@ AS
                               Tch.pay_sheet_id,
                               0 AS Is_hide_rate
              FROM            CapsPay.Ps_Pay_Sheet ps 
-			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id and tch.is_deleted=0
+			 INNER JOIN Capspay.Tc_Timecard_Header tch ( NOLOCK ) ON ps.pay_sheet_id = tch.pay_sheet_id AND tch.is_deleted=0
               INNER JOIN      Capspay.Tc_Other_Pay tco ( NOLOCK ) ON Tco.timecard_header_id = Tch.timecard_header_id
                                                                      AND Tco.is_deleted = 0
               INNER JOIN      Capspay.Em_Occupation occ ( NOLOCK ) ON Occ.occupation_id = Tch.occupation_id
@@ -647,7 +647,8 @@ AS
 			 Verbiage
       FROM   #taccrual2
       ORDER  BY
-        work_state
+        work_state,
+		IIF(Verbiage='CA COVID-19 Supp Sick – COVID-19',1,IIF(Verbiage='CA COVID-19 Supp Sick – Covered Reason',2,0))
 
       UPDATE #taccrual
       SET    row_num = IIF((table_id % 3) != 0, table_id % 3, 3)
@@ -669,7 +670,7 @@ AS
             INSERT INTO #tworking1
                         (is_accrual,
                          pay_date,pay_sheet_id)
-            SELECT top 1 1,
+            SELECT TOP 1 1,
                    pay_date,pay_sheet_id
             FROM   Capspay.Ps_Pay_Sheet ps
             WHERE (@V_Pay_Sheet_Id IS NULL OR  ps.pay_sheet_id = @V_Pay_Sheet_Id)
@@ -770,6 +771,92 @@ AS
 									  AND ISNULL(a2.Is_Covid_Sick_Time,0)=1
       WHERE           a1.Is_Covid_Sick_Time=1
 	  AND a1.row_num=1;
+	  INSERT INTO #tworking1
+	      (
+	          pay_sheet_id,
+	          timecard_gross_id,
+	          work_start_date,
+	          work_end_date,
+	          union_number,
+	          work_state,
+	          city,
+	          earnings_description,
+	          tk1_name,
+	          tk1_val,
+	          units,
+	          pen_units,
+	          rate,
+	          earnings_amount,
+	          client_check_stub_detail,
+	          eor_id,
+	          cost_group_id,
+	          pay_card_gross_tk1_val,
+	          is_hide_rate,
+	          is_accrual,
+	          pay_date,
+	          work_state1,
+	          city1,
+	          hours1,
+	          accrued_hours1,
+	          work_state2,
+	          city2,
+	          hours2,
+	          accrued_hours2,
+	          work_state3,
+	          city3,
+	          hours3,
+	          accrued_hours3,
+	          Is_Show_Last_Pay_Period_Balance1,
+	          Is_Show_Last_Pay_Period_Balance2,
+	          Is_Show_Last_Pay_Period_Balance3,
+	          Is_Covid_Sick_Time,
+	          Verbiage1,
+	          Verbiage2
+	      )
+	  SELECT  @V_Pay_Sheet_Id AS pay_sheet_id,
+	          NULL AS timecard_gross_id,
+	          NULL AS work_start_date,
+	          NULL AS work_end_date,
+	          NULL AS union_number,
+	          NULL AS work_state,
+	          NULL AS city,
+	          NULL AS earnings_description,
+	          NULL AS tk1_name,
+	          NULL AS tk1_val,
+	          NULL AS units,
+	          NULL AS pen_units,
+	          NULL AS rate,
+	          NULL AS earnings_amount,
+	          NULL AS client_check_stub_detail,
+	          NULL AS eor_id,
+	          NULL AS cost_group_id,
+	          NULL AS pay_card_gross_tk1_val,
+	          0 AS is_hide_rate,
+	          1 AS is_accrual,
+	          NULL AS pay_date,
+	          'CA' AS work_state1,
+	          '' AS city1,
+	          0 AS hours1,
+	          0 AS accrued_hours1,
+	          'CA' AS work_state2,
+	          '' AS city2,
+	          0 AS hours2,
+	          0 AS accrued_hours2,
+	          '' AS work_state3,
+	          '' AS city3,
+	          0 AS hours3,
+	          0 AS accrued_hours3,
+	          0 AS Is_Show_Last_Pay_Period_Balance1,
+	          0 AS Is_Show_Last_Pay_Period_Balance2,
+	          0 AS Is_Show_Last_Pay_Period_Balance3,
+	          1 AS Is_Covid_Sick_Time,
+	          'CA COVID-19 Supp Sick – COVID-19' AS Verbiage1,
+	          'CA COVID-19 Supp Sick – Covered Reason' AS Verbiage2
+	  WHERE NOT EXISTS(SELECT 1
+	  FROM #tworking1
+	  WHERE Is_Covid_Sick_Time=1)
+	  AND EXISTS(SELECT 1
+	  FROM #tworking1 WHERE work_state LIKE 'CA%')
 
       SET @V_Check_Page = CASE
                             WHEN @V_Check_Page IS NULL
