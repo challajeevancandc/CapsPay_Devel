@@ -290,7 +290,8 @@ AS
            row_num             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
-		   pay_sheet_id INT
+		   pay_sheet_id INT,
+		  Verbiage VARCHAR(100) null
         );
 
       CREATE TABLE #taccrual2
@@ -305,7 +306,8 @@ AS
            rule_id             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
-		   pay_sheet_id INT
+		   pay_sheet_id INT,
+		   Verbiage VARCHAR(100) null
         )
 
       CREATE TABLE #tWorkingerf
@@ -419,7 +421,9 @@ AS
 		   Is_Show_Last_Pay_Period_Balance1 BIT NULL DEFAULT ((0)),
 		   Is_Show_Last_Pay_Period_Balance2 BIT NULL DEFAULT ((0)),
 		   Is_Show_Last_Pay_Period_Balance3 BIT NULL DEFAULT ((0)),
-		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
+		   Verbiage1 VARCHAR(100) NULL,
+		   Verbiage2 VARCHAR(100) NULL
         );
 
       CREATE INDEX Ix_tworkingcons
@@ -686,17 +690,22 @@ AS
                    city,
                    hours,
                    accrued_hours,
+				   taken_hours,
 				   Is_Show_Last_Pay_Period_Balance,
 				   Is_Covid_Sick_Time,
-				   pay_sheet_id)
+				   pay_sheet_id,
+				   Verbiage
+				   )
       SELECT employee_accrual_id,
              work_state,
              city,
             hours,
              accrued_hours,
+			 taken_hours,
 			 Is_Show_Last_Pay_Period_Balance,
 			 Is_Covid_Sick_Time,
-			 pay_sheet_id
+			 pay_sheet_id,
+			 Verbiage
       FROM   #taccrual2
       ORDER  BY
         work_state
@@ -792,16 +801,18 @@ AS
 				   accrued_hours3,
 				   Is_Show_Last_Pay_Period_Balance3,
 				   Is_Covid_Sick_Time,
-				   pay_sheet_id)
+				   pay_sheet_id,
+				   Verbiage1,
+				   Verbiage2)
       SELECT          1,
                       A1.work_state,
                       A1.city,
-                      A1.hours,
+                      A1.taken_hours,
 					  a1.accrued_hours,
                       a1.Is_Show_Last_Pay_Period_Balance,
-					  '' AS work_state,
-                      '' AS city,
-                      0 AS hours,
+					  a2.work_state AS work_state,
+                      a2.city AS city,
+                      a2.taken_hours AS hours,
 					  0 AS accrued_hours,
                       0 AS Is_Show_Last_Pay_Period_Balance,
 					  '' AS work_state,
@@ -810,9 +821,14 @@ AS
 					  0 AS accrued_hours,
 					  0 AS Is_Show_Last_Pay_Period_Balance,
 					  a1.Is_Covid_Sick_Time,
-					  a1.pay_sheet_id
+					  a1.pay_sheet_id,
+					  a1.Verbiage,
+					  a2.Verbiage
       FROM            #taccrual a1
-      WHERE           ISNULL(a1.Is_Covid_Sick_Time,0)=1;
+      LEFT OUTER JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
+                                      AND A1.row_num = A2.row_num - 1
+									  AND ISNULL(a2.Is_Covid_Sick_Time,0)=1
+      WHERE           A1.row_num = 1 AND ISNULL(a1.Is_Covid_Sick_Time,0)=1;
 
       CREATE TABLE #tresultserf
         (
@@ -848,7 +864,10 @@ AS
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
 		   isShowLastPPBalance3 BIT DEFAULT ((0)),
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
-		   pay_sheet_id INT
+		   pay_sheet_id INT,
+		   Verbiage1 VARCHAR(100) NULL,
+		   Verbiage2 VARCHAR(100) NULL 
+		   
         );
 
       INSERT INTO #tresultserf
@@ -883,7 +902,9 @@ AS
 			 Is_Show_Last_Pay_Period_Balance2,
 			 Is_Show_Last_Pay_Period_Balance3,
 			 Is_Covid_Sick_Time,
-			 pay_sheet_id
+			 pay_sheet_id,
+			  Verbiage1,
+			  Verbiage2
       FROM   #tWorkingerfcons
       GROUP  BY
         union_number,
@@ -911,7 +932,10 @@ AS
 			 Is_Show_Last_Pay_Period_Balance2,
 			 Is_Show_Last_Pay_Period_Balance3,
 			 Is_Covid_Sick_Time,
-			 pay_sheet_id
+			 pay_sheet_id,
+			 Verbiage1,
+			 Verbiage2
+			
       ORDER  BY pay_sheet_id,
         is_accrual,
         accrual_order,

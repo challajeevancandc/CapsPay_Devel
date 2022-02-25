@@ -3056,7 +3056,9 @@ AS
 		   isShowLastPPBalance3 BIT DEFAULT ((0)),
 		   Pay_Year INT NULL,
            paysheetid           INT,
-		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
+		   Verbiage1 VARCHAR(100) NULL,
+		   Verbiage2 VARCHAR(100) NULL
         );
 
       CREATE TABLE #nonbmpearnings
@@ -3092,7 +3094,9 @@ AS
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
 		   isShowLastPPBalance3 BIT DEFAULT ((0)),
            paysheetid               INT,
-		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
+		   Verbiage1 VARCHAR(100) NULL,
+		   Verbiage2 VARCHAR(100) NULL
         );
 
       DECLARE @elist INT = 1;
@@ -3138,10 +3142,12 @@ AS
 									accrued_hours3,
 									isShowLastPPBalance1,
 									isShowLastPPBalance2,
-									isShowLastPPBalance3,
-									Pay_Year,
+									isShowLastPPBalance3,									
 									Is_Covid_Sick_Time,
-									paysheetid
+									paysheetid,
+									Verbiage1,
+									Verbiage2,
+									Pay_Year
 									)
 
                         EXEC CapsPay.rp_print_pr_checks_earnings_bmp
@@ -3187,7 +3193,9 @@ AS
 									isShowLastPPBalance2,
 									isShowLastPPBalance3,
 									Is_Covid_Sick_Time,
-									paysheetid
+									paysheetid,
+									Verbiage1,
+									Verbiage2
 									)
                     EXEC CapsPay.rp_print_pr_checks_features_earnings
                         @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
@@ -3231,7 +3239,9 @@ AS
 									isShowLastPPBalance2,
 									isShowLastPPBalance3,
 									Is_Covid_Sick_Time,
-									paysheetid)
+									paysheetid,
+									Verbiage1,
+									Verbiage2)
                     EXEC CapsPay.rp_print_pr_checks_earnings
                         @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
 						@P_Pay_Sheet_Id = NULL,-- bigint
@@ -3288,9 +3298,11 @@ AS
 									isShowLastPPBalance1,
 									isShowLastPPBalance2,
 									isShowLastPPBalance3,
-									Pay_Year,
 									Is_Covid_Sick_Time,
-									paysheetid)
+									paysheetid,
+									Verbiage1,
+									Verbiage2,
+									Pay_Year)
 
 
                     EXEC CapsPay.rp_print_pr_checks_earnings_bmp
@@ -3337,7 +3349,9 @@ AS
 									isShowLastPPBalance2,
 									isShowLastPPBalance3,
 									Is_Covid_Sick_Time,
-									paysheetid)
+									paysheetid,
+									Verbiage1,
+									Verbiage2)
                     EXEC CapsPay.rp_print_pr_checks_features_earnings
 					    @P_Invoice_Group_ID = NULL, --bigint
                         @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
@@ -3381,7 +3395,9 @@ AS
 									isShowLastPPBalance2,
 									isShowLastPPBalance3,
 									Is_Covid_Sick_Time,
-									paysheetid)
+									paysheetid,
+									Verbiage1,
+									Verbiage2)
                     EXEC CapsPay.rp_print_pr_checks_earnings
                         @P_Invoice_Group_ID = NULL, --bigint
 						@P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
