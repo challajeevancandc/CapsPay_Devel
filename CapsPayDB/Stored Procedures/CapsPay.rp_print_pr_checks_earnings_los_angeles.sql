@@ -473,7 +473,8 @@ AS
            rule_id             INT,
 		   Is_Show_Last_Pay_Period_Balance BIT NULL DEFAULT ((0)),
 		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
-		   pay_sheet_id int
+		   pay_sheet_id int,
+		   Verbiage VARCHAR(100)
         )
 
       -- We need this here because when running report, crystal does a database verify
