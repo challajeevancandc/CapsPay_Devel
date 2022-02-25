@@ -1028,7 +1028,7 @@ AS
 			
       ORDER  BY pay_sheet_id,
         is_accrual,
-        accrual_order,
+        --accrual_order,
         work_start_date,
         is_hide_rate,
         sort_order,
