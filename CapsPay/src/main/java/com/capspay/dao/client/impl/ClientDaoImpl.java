@@ -130,9 +130,12 @@ public class ClientDaoImpl implements ClientDao {
 	}
 	
 	@Override
-	public void deleteClientUser(Integer clientId) {
+	public void deleteClientUser(Integer clientId, Integer updateUser) {
 		logger.info("ClientDaoImpl -> deleteClientUser");
-		sessionTemplate.update("userSqlMap.deleteClientUser", clientId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("clientId", clientId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("userSqlMap.deleteClientUser", params);
 	}
 	
 	@Override

@@ -29,20 +29,19 @@ CREATE TABLE [CapsPay].[Ps_Payment]
 [Stop_Payment_Status_Id] [int] NULL,
 [Payment_Status_Id] [int] NULL,
 [Sent_To_Bank_On] [datetime] NULL,
-[Start_Time] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL CONSTRAINT DF_Ps_Payment_Start_Time DEFAULT (GETDATE()),
-[End_Time] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL CONSTRAINT DF_Ps_Payment_End_Time DEFAULT (CONVERT([datetime2],'9999-12-31 23:59:59.9999999')),
+[StartTime] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[EndTime] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
  CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED 
 (
 	[Ps_Payment_Id] ASC
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Start_Time], [End_Time])
+	PERIOD FOR SYSTEM_TIME ([StartTime], [EndTime])
 ) ON [PRIMARY]
 WITH
 (
 SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [Hist].[Ps_Payment] )
 )
 GO
-
 --ALTER TABLE [CapsPay].[Ps_Payment] ADD CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED  ([Ps_Payment_Id]) ON [PRIMARY]
 --GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Check_Number_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Check_Number], [Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Ps_Payment_Reissue_From_Id]) ON [PRIMARY]

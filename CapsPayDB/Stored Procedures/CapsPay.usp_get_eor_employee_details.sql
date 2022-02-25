@@ -145,9 +145,9 @@ BEGIN
            Emp.Corporation_Type_Id AS corpType,
            Emp.LOI_Received_Date AS isLOIReceivedDate,
            Emp.LOI_Expiry_Date AS isLOIExpiryDate,
-           Emp.LOI_Updated_By AS loiUserId,
+           SecUsr.user_id AS loiUserId,
            Emp.LOI_Updated_On AS loiUpdateDatetime,
-           ISNULL(Emp.Is_LOI_Received) AS isLOIReceived
+           ISNULL(Emp.Is_LOI_Received, 0) AS isLOIReceived
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
         INNER JOIN CapsPay.Eo_Eor_Employee Emp
             ON Emp.Eor_Employee_Master_Id = Emp_m.Eor_Employee_Master_Id
@@ -167,6 +167,9 @@ BEGIN
         LEFT OUTER JOIN CapsPay.Sys_Security_User Usr
             ON Usr.Security_User_Id = Emp_m.Updated_By
                AND Usr.Is_Deleted = 0
+		LEFT OUTER JOIN CapsPay.Sys_Security_User SecUsr
+            ON SecUsr.Security_User_Id = Emp.LOI_Updated_By
+               AND SecUsr.Is_Deleted = 0
         LEFT OUTER JOIN CapsPay.Eo_Eor_Employee_Address Emp_perm_addr
             ON Emp_perm_addr.Eor_Employee_Id = Emp.Eor_Employee_Id
                AND Emp_perm_addr.Is_Deleted = 0
