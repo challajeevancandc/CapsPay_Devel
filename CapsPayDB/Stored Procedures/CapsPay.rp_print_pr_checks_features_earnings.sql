@@ -722,10 +722,6 @@ AS
             SELECT 1,ps.pay_sheet_id
 			From CapsPay.ps_pay_sheet ps
 			Where (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.invoice_group_id = @V_Invoice_Group_ID)
-            UNION ALL
-            SELECT 1,ps.pay_sheet_id
-			From CapsPay.ps_pay_sheet ps
-			Where (ps.pay_sheet_id = @V_Pay_Sheet_Id OR ps.invoice_group_id = @V_Invoice_Group_ID)
 
             INSERT INTO #tWorkingerfcons
                         (is_accrual,
