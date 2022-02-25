@@ -460,6 +460,12 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 				handler : 'onClearBtnClick'
 			}, {
 				xtype : 'button',
+				text : 'Upload TCR',
+				reference : 'btnUploadTcr',
+				handler : 'onUploadReportBtnClick'
+			}
+			,{
+				xtype : 'button',
 				text : 'Update Due Date',
 				iconCls : 'save-icon',
 				reference : 'btnUpdateDueDate',

@@ -27,6 +27,7 @@ import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ClientHeaderComboDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ReportGroupAutomationDetailDto;
 import com.capspay.quartz.schedule.CreateOrgServiceV2;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -34,13 +35,13 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.eor.PreInvoicePacketService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.upload.studioplus.StudioPlusOrganizationService;
 import com.capspay.upload.studioplus.StudioPlusUserService;
-import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.CreateOrgResponse;
 import com.capspay.upload.studioplus.vo.FileUploadFinishResponseDto;
 import com.capspay.utils.ApplicationConstants;
@@ -108,6 +109,9 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 	@Autowired
 	private ClientService clientService;
 	
+	@Autowired
+	TimecardService timecardService;
+	
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
@@ -118,10 +122,14 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		try {
 			String reportNameFromDB = null;
 			String fileName = null;
+			BatchDto batchDto = null;
 			if (preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE || preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE) {
 				reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
-			} else {
+			} else if (preInvoiceAuditDto.getType()==UploadTypeEnum.CLIENTBEA) {
 				reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.CLIENT_BATCH_ENTRY);
+			}else {
+				batchDto = invoiceDao.getTcRptParams(preInvoiceAuditDto.getInvoiceGroupId());
+				reportNameFromDB = this.getTcRptName(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), batchDto);
 			}
 			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
 				fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
@@ -193,6 +201,8 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA) {
 						preInvoiceAuditDto.setClientBatchEntryRpName(fileName);
 						this.generateClientBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
+					}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.TCRPT){
+						generateTcReport(reportNameFromDB, preInvoiceAuditDto.getInvoiceGroupId(), batchDto);
 					}else {
 						PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
 						submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
@@ -492,6 +502,39 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				logger.error("File delete failed");
 			}
 		}
+	}
+	
+	public String getTcRptName(String clientName, String projName, BatchDto batchDto) {
+		clientName = clientName.toString().replaceAll("[^a-zA-Z0-9 ]", "");
+		projName = projName.toString().replaceAll("[^a-zA-Z0-9 ]", "");
+		StringBuffer reportName = new StringBuffer();
+		reportName.append(clientName).append("_").append(projName).append("_").append("TCR").append("_").append(batchDto.getBatchId());
+		return reportName.toString();
+	}
+	
+	public void generateTcReport(String fileName, Long invoiceGroupId, BatchDto batchDto) throws Exception {
+		Map<String, String> parameter = new HashMap<String, String>();
+		Map<String, String> results;
+		
+		
+		parameter.put("reportName", "caps_tc_batch");
+		parameter.put("batch_key", batchDto.getBatchId()+"");
+		parameter.put("header_key", null);
+		parameter.put("only_flagged", "0");
+		parameter.put("only_having_notes", "0");
+		
+		try {
+			results = timecardService.generateTcReport(parameter);
+			File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), results.get("reportName"));
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),  fileName+".pdf");
+			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
+		
+		} catch (Exception e) {
+			e.printStackTrace();
+			throw e;
+		}
+		
+		
 	}
 
 }
