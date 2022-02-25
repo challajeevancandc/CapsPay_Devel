@@ -2923,7 +2923,9 @@ AS
 		   isShowLastPPBalance2 BIT DEFAULT ((0)),
 		   isShowLastPPBalance3 BIT DEFAULT ((0)),
            paysheetid               INT,
-		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0))
+		   Is_Covid_Sick_Time BIT NOT NULL DEFAULT((0)),
+		   Verbiage1 VARCHAR(100) NULL,
+		   Verbiage2 VARCHAR(100) NULL
         );
 
 	  IF (@P_Is_GTN = 1)
@@ -2960,7 +2962,9 @@ AS
 									 isShowLastPPBalance2,
 									 isShowLastPPBalance3,
 									 Is_Covid_Sick_Time,
-									 paysheetid
+									 paysheetid,
+									 Verbiage1,
+									 Verbiage2
 									 )
                         EXEC CapsPay.rp_print_pr_checks_earnings
                           @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
@@ -3017,7 +3021,9 @@ AS
 									 isShowLastPPBalance2,
 									 isShowLastPPBalance3,
 									 Is_Covid_Sick_Time,
-									 paysheetid
+									 paysheetid,
+									 Verbiage1,
+									 Verbiage2
 									 )
                         EXEC CapsPay.rp_print_pr_checks_earnings
 						  @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
