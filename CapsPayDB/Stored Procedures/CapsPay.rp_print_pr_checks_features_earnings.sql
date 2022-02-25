@@ -708,7 +708,8 @@ AS
 			 Verbiage
       FROM   #taccrual2
       ORDER  BY
-        work_state
+        work_state,
+		IIF(Verbiage='CA COVID-19 Supp Sick – COVID-19',1,IIF(Verbiage='CA COVID-19 Supp Sick – Covered Reason',2,0))
 
       UPDATE #taccrual
       SET    row_num = IIF((table_id % 3) != 0, table_id % 3, 3)
@@ -829,6 +830,99 @@ AS
                                       AND A1.row_num = A2.row_num - 1
 									  AND ISNULL(a2.Is_Covid_Sick_Time,0)=1
       WHERE           A1.row_num = 1 AND ISNULL(a1.Is_Covid_Sick_Time,0)=1;
+
+	  INSERT INTO #tWorkingerfcons
+	      (
+	          consecutive_group_id,
+	          pay_sheet_id,
+	          timecard_gross_id,
+	          work_start_date,
+	          work_end_date,
+	          union_number,
+	          work_state,
+	          sort_order,
+	          earnings_description,
+	          tk1_name,
+	          tk1_val,
+	          units,
+	          pen_units,
+	          rate,
+	          is_hide_rate,
+	          earnings_amount,
+	          client_check_stub_detail,
+	          eor_id,
+	          cost_group_id,
+	          pay_card_gross_tk1_val,
+	          is_accrual,
+	          accrual_order,
+	          pay_date,
+	          work_state1,
+	          city1,
+	          hours1,
+	          accrued_hours1,
+	          work_state2,
+	          city2,
+	          hours2,
+	          accrued_hours2,
+	          work_state3,
+	          city3,
+	          hours3,
+	          accrued_hours3,
+	          Is_Show_Last_Pay_Period_Balance1,
+	          Is_Show_Last_Pay_Period_Balance2,
+	          Is_Show_Last_Pay_Period_Balance3,
+	          Is_Covid_Sick_Time,
+	          Verbiage1,
+	          Verbiage2
+	      )
+		  SELECT 	          
+		      null as consecutive_group_id,
+	          @P_Pay_Sheet_Id as pay_sheet_id,
+	          null as timecard_gross_id,
+	          null as work_start_date,
+	          null as work_end_date,
+	          null as union_number,
+	          null as work_state,
+	          null as sort_order,
+	          null as earnings_description,
+	          null as tk1_name,
+	          null as tk1_val,
+	          null as units,
+	          null as pen_units,
+	          null as rate,
+	          null as is_hide_rate,
+	          null as earnings_amount,
+	          null as client_check_stub_detail,
+	          null as eor_id,
+	          null as cost_group_id,
+	          null as pay_card_gross_tk1_val,
+	          1 AS is_accrual,
+	          null as accrual_order,
+	          null as pay_date,
+	          'CA' AS work_state1,
+	          '' AS city1,
+	          0 AS hours1,
+	          0 AS accrued_hours1,
+	          'CA' AS work_state2,
+	          '' AS city2,
+	          0 AS hours2,
+	          0 AS accrued_hours2,
+	          '' AS work_state3,
+	          '' AS city3,
+	          0 AS hours3,
+	          0 AS accrued_hours3,
+	          0 AS Is_Show_Last_Pay_Period_Balance1,
+	          0 AS Is_Show_Last_Pay_Period_Balance2,
+	          0 AS Is_Show_Last_Pay_Period_Balance3,
+	          1 AS Is_Covid_Sick_Time,
+	          'CA COVID-19 Supp Sick – COVID-19' AS Verbiage1,
+	          'CA COVID-19 Supp Sick – Covered Reason' AS Verbiage2
+	  WHERE NOT EXISTS(SELECT 1
+	  FROM #tWorkingerfcons
+	  WHERE Is_Covid_Sick_Time=1)
+	  AND EXISTS(SELECT 1
+	  FROM #tWorkingerfcons WHERE work_state LIKE 'CA%')
+
 
       CREATE TABLE #tresultserf
         (
