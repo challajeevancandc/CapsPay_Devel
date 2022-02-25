@@ -436,4 +436,11 @@
 		SET Std_Pls_Cbea_Fl_Id = #{clientBEAFileId} 
 		WHERE invoice_group_id = #{invoiceGroupId};
 	</update>
+	
+	<select id="getTcRptParams" parameterType="java.lang.Long" resultType="com.capspay.dto.projects.BatchDto">
+		SELECT pb.Batch_Id as batchId, pb.Batch_Type as batchType
+		FROM CapsPay.Pr_Invoice inv WITH (NOLOCK)
+		JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
+		WHERE inv.Is_Deleted=0 AND inv.Invoice_Group_Id=#{invoiceGroupId}
+	</select>
 </mapper>

@@ -1667,8 +1667,10 @@ onSaveAutoClick : function() {
 			type = 'PREINVOICE';
 		} else if(type == 'btnUploadInvoice'){
 			type = 'INVOICE';
-		} else{
+		} else if(type == 'btnUploadCBEA'){
 			type = 'CLIENTBEA'
+		}else{
+			type = 'TCRPT'
 		}
 		var invoiceGroupIds="";
 		var invoiceGroupList = [];
@@ -1705,6 +1707,10 @@ onSaveAutoClick : function() {
 			Ext.Msg.alert('Error Uploading File', 'Cannot process more than 10 Invoices at a time');
 			return;
 		}
+		
+	},
+	
+	onUploadTCRBtnClick : function() {
 		
 	},
 
