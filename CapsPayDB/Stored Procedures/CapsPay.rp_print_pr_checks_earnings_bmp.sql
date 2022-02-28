@@ -692,7 +692,7 @@ AS
 		AND isnull(city, '') = ''
       ORDER  BY
         work_state,
-		IIF(Verbiage=REPLACE('CA COVID-19 Supp Sick – COVID-19',CHAR(63),'–'),1,IIF(Verbiage=REPLACE('CA COVID-19 Supp Sick – Covered Reason',CHAR(63),'–'),2,0))
+		IIF(Verbiage='CA COVID-19 Supp Sick - COVID-19',1,IIF(Verbiage='CA COVID-19 Supp Sick - Covered Reason',2,0))
 
       UPDATE #taccrual
       SET    row_num = iif((table_id % 3) != 0, table_id % 3, 3)
@@ -882,8 +882,8 @@ AS
 	          0 as Is_Show_Last_Pay_Period_Balance2,
 	          0 as Is_Show_Last_Pay_Period_Balance3,
 	          1 AS Is_Covid_Sick_Time,
-	          REPLACE('CA COVID-19 Supp Sick – COVID-19',CHAR(63),'–') AS Verbiage1,
-	          REPLACE('CA COVID-19 Supp Sick – Covered Reason',CHAR(63),'–') AS Verbiage2
+	          'CA COVID-19 Supp Sick - COVID-19' AS Verbiage1,
+	          'CA COVID-19 Supp Sick - Covered Reason' AS Verbiage2
 	  WHERE NOT EXISTS(SELECT 1
 	  FROM #tWorkingercons
 	  WHERE Is_Covid_Sick_Time=1)
