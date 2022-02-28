@@ -3314,7 +3314,7 @@ AS
                         @P_Check_Page = 1
 						--WITH recompile; -- bigint
                 END;
-                ELSE IF (@P_Is_Bmp = 1 AND @P_Is_Features_Checks = 1 )
+                ELSE IF (@P_Is_Features_Checks = 1 )
                 BEGIN
                     INSERT INTO #bmpfeaturesearnings
                                 (	id,

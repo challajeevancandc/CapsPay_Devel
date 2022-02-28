@@ -28,6 +28,8 @@ AS
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
   DROP TABLE #tworking_pp; 
 
+IF @P_Show_Dd_Details IS NULL
+ SET @P_Show_Dd_Details = 0;
 
 CREATE TABLE #tworking_pp
         (
