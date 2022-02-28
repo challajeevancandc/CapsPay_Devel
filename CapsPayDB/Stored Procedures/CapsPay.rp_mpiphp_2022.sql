@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_mpiphp_2022] 
+CREATE PROCEDURE [capspay].[rp_mpiphp_2022]
 (
 									  @P_Office            VARCHAR(50),
                                       @P_Client_Id         VARCHAR(2000),
@@ -43,8 +43,8 @@ DECLARE @P_Invoice_Num_From bigint
 DECLARE @P_Invoice_Num_To bigint
 DECLARE @P_Batch_Id_From bigint
 DECLARE @P_Batch_Id_To bigint
-DECLARE @P_Invoice_Date_From date='2021-08-01'
-DECLARE @P_Invoice_Date_To date='2021-08-07'
+DECLARE @P_Invoice_Date_From date='2022-02-13'
+DECLARE @P_Invoice_Date_To date='2022-02-19'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Transmission_Date varchar(10)
@@ -52,7 +52,7 @@ DECLARE @P_Rpt_Fmt varchar(50)='=TXT'
 DECLARE @P_User_Id int=707
 DECLARE @P_Eor tinyint=1
 
-EXECUTE @RC = [CapsPay].[rp_mpiphp_2022] 
+EXECUTE @RC = capspay.rp_mpiphp_2022
    @P_Office
   ,@P_Client_Id
   ,@P_Union_From
@@ -2463,7 +2463,7 @@ SELECT #tmptcunits.pay_sheet_id,
 			 Capspay.rpad('2 ', 2, ' '), @Swgv_Field_Delimiter,
              Capspay.rpad(mpi.rate_group, 4, ' '), @Swgv_Field_Delimiter, 
 			 Capspay.rpad('', 8, ' '), @Swgv_Field_Delimiter, -- filler: rate group ext
-             Capspay.rpad(mpi.plan_code, 2, ' '), @Swgv_Field_Delimiter, 
+             Capspay.rpad(isnull(mpi.plan_code, ''), 2, ' '), @Swgv_Field_Delimiter, 
 			 Capspay.rpad(CAST(mpi.ref_id AS CHAR), 18, ' '), @Swgv_Field_Delimiter, 
 			 Capspay.rpad(CAST(mpi.mpiphp_production_code AS CHAR), 5, ' '), @Swgv_Field_Delimiter, 
 			 Capspay.rpad('', 83, ' '), @Swgv_Record_Start_End)
