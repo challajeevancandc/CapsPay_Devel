@@ -1080,7 +1080,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["*This amount may be superseded by your Controlling Employer’s sick leave policy, pursuant to a CBA or Return to Work Agreement with your union, as applicable."]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="36">
+		<band height="27">
 			<line>
 				<reportElement uuid="fb1ae5c6-398d-4a4f-ab68-f4c8f6aaec1f" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
