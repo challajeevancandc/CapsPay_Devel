@@ -2918,9 +2918,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 							 clientBatchEntryAuditReportFileName = sanitizePathTraversal(clientBatchEntryAuditReportFile.getName());
 						}
 						if (job.getEorId() == 1) {
-							dir = new File("/mnt/capswin/caps/" + userName);	
+							dir = new File(environment.getProperty("MOUNT_PATH")+"caps/" + userName);		
 						} else {
-							dir = new File("/mnt/capswin/pai/" + userName);
+							dir = new File(environment.getProperty("MOUNT_PATH")+"pai/" + userName);
 						}
 						if (dir != null && !dir.exists()) {
 							dir.mkdirs();
