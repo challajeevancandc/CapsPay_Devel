@@ -35,8 +35,6 @@ AS
       DECLARE @V_Is_Pay_Sheet_Reprint_Id INT = 1;
       DECLARE @Sql NVARCHAR(MAX);
 
-	  SET @P_Show_Dd_Details = ISNULL(@P_Show_Dd_Details,0);
-
       SELECT @V_Host_Name = DB_NAME();
 
       IF @P_Order_By IS NULL
