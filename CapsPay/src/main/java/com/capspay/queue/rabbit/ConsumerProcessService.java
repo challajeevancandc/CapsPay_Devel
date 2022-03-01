@@ -4,19 +4,13 @@ import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import javax.jms.Message;
 import javax.jms.TextMessage;
@@ -29,18 +23,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
 
+import com.capspay.dao.client.ProjectDao;
 import com.capspay.dao.gtn.InvoiceMessageDao;
 import com.capspay.dao.projects.BatchDao;
 import com.capspay.dao.projects.PayrollInputDao;
 import com.capspay.dao.security.UserDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
+import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.PreInvoiceBatchDataVO;
 import com.capspay.dto.gtn.PrintJobDto;
-import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.timecard.AutomationInput;
-import com.capspay.model.projects.PayrollInput;
 import com.capspay.service.batch.TimecardService;
+import com.capspay.service.client.ClientService;
+import com.capspay.service.client.ProjectService;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.gtn.GtnCalculationService;
 import com.capspay.service.gtn.GtnCheckPrintService;
@@ -126,6 +123,15 @@ public class ConsumerProcessService {
 	
 	@Autowired
 	BatchDao batchDao;
+	
+	@Autowired
+	ClientService clientService;
+	
+	@Autowired
+	ProjectDao projectDao;
+	
+	@Autowired
+	private ProjectService projectService;
 	
 	@Autowired
 	AutomationTimecardService automationTimecardService;
@@ -272,6 +278,32 @@ public class ConsumerProcessService {
 							if(batchId!=null) {
 								logger.info("Creating timecard for batch - "+batchId);
 								crewTimecardService.automateSaveOrUpdateTimecard(payrolInputId, batchId, userId);
+								AutomationInput inputObj = new AutomationInput();
+								JSONObject json = new JSONObject(((TextMessage) message).getText());
+								JSONObject queueAttributes = json.getJSONObject("MessageAttributes");
+								inputObj.setProject(queueAttributes.getJSONObject("project").getString("Value"));
+								Integer projectId = Integer.parseInt(inputObj.getProject().split("\\|")[2]);
+								Integer clientId = Integer.parseInt(inputObj.getProject().split("\\|")[1]);
+								List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(clientId);
+								for(StudioPlusClientCoordinatorDto coordinator : coordinatorList) {
+									List<ProjectDto> projectDto = projectService.getProjectList(clientId, projectId, 0, 1, 0, null, "ASC", null);
+									String toAddress = coordinator.getEmail();
+									String ccAddresses = EMPTY_STRING;
+									StringBuilder msg = new StringBuilder();
+									ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+									String serverEnvironment = resource.getString("serverEnvironment");
+									String environmentName = "";
+									if(!"PROD".equals(serverEnvironment)) {
+									   environmentName = " in "+serverEnvironment; 
+									 }
+									String subject = "Auto Ingestion - Batch # " + batchId + environmentName;
+									msg.append("\nAuto Ingestion Batch Created: ");						
+									msg.append("\n\nClient: ").append(projectDto.get(0).getClientName());
+									msg.append("\nProject: ").append(projectDto.get(0).getProjectName());
+									msg.append("\nBatch Number: ").append(batchId);
+									msg.append("\n\nThanks\nCapsPay Team");
+									emailService.sendEmail(toAddress, ccAddresses, subject, msg.toString());
+								    }
 							}
 						}
 						logger.info("Process end for TC creation");	
@@ -435,7 +467,5 @@ public class ConsumerProcessService {
 		if(duplicateCheckNumberErrorMessage.length() > 0) {
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
-	}
-	
-
+	}	 
 }
