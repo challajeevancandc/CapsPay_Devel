@@ -589,7 +589,7 @@ AS
 			 pay_sheet_id
       FROM   (SELECT DENSE_RANK()
                        OVER (
-                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
+                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment,IIF(@V_Invoice_Group_ID IS not NULL, pay_sheet_id,null ) ) AS Consecutive_group_id,
                      table_id,
                      prev_work_end_date,
                      pay_sheet_id,
