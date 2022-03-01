@@ -208,7 +208,7 @@ AS
 
         
 		--Report group ID
-        SELECT     Tig.invoice_group_id,
+        SELECT     DISTINCT Tig.invoice_group_id,
                    isnull(proj.report_group_id, cli.report_group_id) AS reportGroupId
         INTO       #tmp_report_grp_id
         FROM       #tmp_ig_list tig
@@ -293,7 +293,9 @@ AS
             Tig.invoice_group_id
 
           --Result
-          SELECT          Ofc.office_id AS Officeid,
+          SELECT     DISTINCT
+		                  
+		                   Ofc.office_id AS Officeid,
                           Ofc.office_abrev AS Officename,
                           LEFT(Igbi.clientname, Len(Igbi.clientname) - 1) AS Clientname,
                           Ig.client_id AS Clientid,
@@ -350,8 +352,10 @@ AS
 					 ig.Invoice_Rpt_Name as invoiceRptName,
 					 ig.Cl_Batch_Entry_Rpt_Name as clientBatchEntryRptName,
 					 ig.batch_entry_rpt_name as batchEntryRptName,
-					 isnull(inv.Credit_Terms, '') as creditTerms
-          FROM            #tmp_ig_list tig
+					 isnull(inv.Credit_Terms, '') as creditTerms,
+					 pb.Batch_Type AS batchType
+					
+		 FROM            #tmp_ig_list tig
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON Tig.invoice_group_id = Ig.invoice_group_id
                                                          AND Ig.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice inv ON Inv.invoice_group_id = Ig.invoice_group_id
@@ -388,11 +392,12 @@ AS
 		LEFT OUTER JOIN #tmp_ACH_ig_notes igachnotes ON igachnotes.invoice_group_id = ig.Invoice_Group_Id
 		LEFT OUTER JOIN #tmp_report_grp_id rgi ON rgi.invoice_group_id = ig.Invoice_Group_Id
           WHERE           Ig.is_deleted = 0
-          ORDER           BY
-            Cl.client_name,
-            Proj.proj_name,
-            Ig.pay_date DESC,
-            Pb.batch_id DESC
+       
+           ORDER  BY
+		  ig.Client_Id,
+          Projectname,
+          Paydate DESC,
+          Batchlist DESC
 
           --Drop Temp tables 
           IF Object_id('tempdb..#tmp_Ig_List') IS NOT NULL
