@@ -575,6 +575,24 @@ AS
         work_start_date,
         work_end_date;
 
+		DROP TABLE IF EXISTS #tmpps;
+		CREATE TABLE #tmpps
+		(id INT IDENTITY(1,1),
+		pay_sheet_id BIGINT)
+
+		INSERT INTO #tmpps(pay_sheet_id)
+		SELECT DISTINCT pay_sheet_id
+		FROM #tWorkingerft
+
+		DECLARE @paysheetcount INT = (SELECT COUNT(DISTINCT pay_sheet_id) FROM #tWorkingerft)
+		DECLARE @iterator INT =1;
+		DECLARE @paysheetid BIGINT;
+		IF (@V_Invoice_Group_ID is NOT null)
+		Begin
+		WHILE (@iterator<=@paysheetcount)
+		BEGIN
+        SELECT @paysheetid=pay_sheet_id FROM #tmpps WHERE id=@iterator;
+
       INSERT INTO #working_table
       SELECT table_id,
              consecutive_group_id,
@@ -589,7 +607,61 @@ AS
 			 pay_sheet_id
       FROM   (SELECT DENSE_RANK()
                        OVER (
-                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment,IIF(@V_Invoice_Group_ID IS not NULL, pay_sheet_id,null ) ) AS Consecutive_group_id,
+                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
+                     table_id,
+                     prev_work_end_date,
+                     pay_sheet_id,
+                     timecard_gross_id,
+                     work_start_date,
+                     work_end_date,
+                     union_number,
+                     work_state,
+                     city,
+                     earnings_description,
+                     tk1_name,
+                     tk1_val,
+                     units,
+                     pen_units,
+                     rate,
+                     is_hide_rate,
+                     earnings_amount,
+                     client_check_stub_detail,
+                     eor_id,
+                     cost_group_id,
+                     pay_card_gross_tk1_val
+              FROM   #tWorkingerft
+			  WHERE pay_sheet_id=@paysheetid) AS Temp1;			  
+			  --SELECT @iterator,@paysheetcount,* FROM #working_table;
+      EXEC Capspay.rp_consecutive_day_grouping;
+
+      UPDATE #tWorkingerft
+      SET    consecutive_group_id = #working_Table.consecutive_group_calc_id
+      FROM   #tWorkingerft
+             JOIN #working_table ON #tworkingerft.table_id = #working_Table.table_id
+			 where #tWorkingerft.pay_sheet_id=@paysheetid;
+
+			 TRUNCATE TABLE #working_table;
+			 SET @iterator=@iterator+1;
+			 END
+
+		END
+		ELSE
+        begin
+      INSERT INTO #working_table
+      SELECT table_id,
+             consecutive_group_id,
+             ROW_NUMBER()
+               OVER (
+                 PARTITION BY consecutive_group_id
+                 ORDER BY work_start_date ),
+             consecutive_group_id,
+             prev_work_end_date,
+             work_start_date,
+             1 AS is_exempt,
+			 pay_sheet_id
+      FROM   (SELECT DENSE_RANK()
+                       OVER (
+                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
                      table_id,
                      prev_work_end_date,
                      pay_sheet_id,
@@ -612,14 +684,14 @@ AS
                      cost_group_id,
                      pay_card_gross_tk1_val
               FROM   #tWorkingerft) AS Temp1;
-
+			  
       EXEC Capspay.rp_consecutive_day_grouping;
 
       UPDATE #tWorkingerft
       SET    consecutive_group_id = #working_Table.consecutive_group_calc_id
       FROM   #tWorkingerft
              JOIN #working_table ON #tworkingerft.table_id = #working_Table.table_id;
-
+		end
       ----------------------------------------------------------
       INSERT INTO #tWorkingerfcons
                   (consecutive_group_id,
@@ -871,9 +943,9 @@ AS
 	          Verbiage1,
 	          Verbiage2
 	      )
-		  SELECT 	          
+		  SELECT distinct   
 		      null as consecutive_group_id,
-	          @P_Pay_Sheet_Id as pay_sheet_id,
+	          pay_sheet_id as pay_sheet_id,
 	          null as timecard_gross_id,
 	          null as work_start_date,
 	          null as work_end_date,
@@ -893,7 +965,7 @@ AS
 	          null as cost_group_id,
 	          null as pay_card_gross_tk1_val,
 	          1 AS is_accrual,
-	          null as accrual_order,
+	          0 as accrual_order,
 	          null as pay_date,
 	          'CA' AS work_state1,
 	          '' AS city1,
@@ -913,11 +985,15 @@ AS
 	          1 AS Is_Covid_Sick_Time,
 	          'CA COVID-19 Supp Sick - COVID-19' AS Verbiage1,
 	          'CA COVID-19 Supp Sick - Covered Reason' AS Verbiage2
+	  FROM #tWorkingerfcons o
 	  WHERE NOT EXISTS(SELECT 1
-	  FROM #tWorkingerfcons
-	  WHERE Is_Covid_Sick_Time=1)
+	  FROM #tWorkingerfcons i
+	  WHERE o.pay_sheet_id=i.pay_sheet_id
+	  AND i.Is_Covid_Sick_Time=1)
 	  AND EXISTS(SELECT 1
-	  FROM #tWorkingerfcons WHERE work_state LIKE 'CA%')
+	  FROM #tWorkingerfcons ii
+	  WHERE ii.work_state LIKE 'CA%'
+	  AND o.pay_sheet_id=ii.pay_sheet_id)
 
 
       CREATE TABLE #tresultserf
@@ -1028,7 +1104,7 @@ AS
 			
       ORDER  BY pay_sheet_id,
         is_accrual,
-        --accrual_order,
+        accrual_order,
         work_start_date,
         is_hide_rate,
         sort_order,
@@ -1055,6 +1131,7 @@ AS
       EXEC sp_executesql
         @Statement = @V_Sql;
 
+		
       ----------------------------------------------------------------------------------------------------
       -- Drop Temp tables
       IF OBJECT_ID('tempdb..#tAccrual') IS NOT NULL
