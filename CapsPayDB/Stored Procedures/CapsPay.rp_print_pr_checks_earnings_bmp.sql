@@ -559,13 +559,31 @@ AS
       SELECT NULL,
              lag(work_end_date)
                OVER (
-                 PARTITION BY union_number, work_state, earnings_description, rate, is_negative_adjustment
+                 PARTITION BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment
                  ORDER BY work_start_date, work_end_date, timecard_gross_id ) Prev_work_end_date,
              *
       FROM   #tWorkinger
       ORDER  BY
         work_start_date,
         work_end_date;
+
+		DROP TABLE IF EXISTS #tmpps;
+		CREATE TABLE #tmpps
+		(id INT IDENTITY(1,1),
+		pay_sheet_id BIGINT)
+
+		INSERT INTO #tmpps(pay_sheet_id)
+		SELECT DISTINCT pay_sheet_id
+		FROM #tWorkingert
+
+		DECLARE @paysheetcount INT = (SELECT COUNT(DISTINCT pay_sheet_id) FROM #tWorkingert)
+		DECLARE @iterator INT =1;
+		DECLARE @paysheetid BIGINT;
+		IF (@V_Invoice_Group_ID is NOT null)
+		Begin
+		WHILE (@iterator<=@paysheetcount)
+		BEGIN
+        SELECT @paysheetid=pay_sheet_id FROM #tmpps WHERE id=@iterator;
 
       INSERT INTO #working_table
       SELECT table_id,
@@ -581,7 +599,62 @@ AS
 			 pay_sheet_id
       FROM   (SELECT dense_rank()
                        OVER (
-                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
+                         ORDER BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
+                     table_id,
+                     prev_work_end_date,
+                     pay_sheet_id,
+                     timecard_gross_id,
+                     work_start_date,
+                     work_end_date,
+                     union_number,
+                     work_state,
+                     earnings_description,
+                     tk1_name,
+                     tk1_val,
+                     units,
+                     pen_units,
+                     rate,
+                     is_hide_rate,
+                     earnings_amount,
+                     client_check_stub_detail,
+                     eor_id,
+                     cost_group_id,
+                     pay_card_gross_tk1_val
+              FROM   #tWorkingert
+			  where pay_sheet_id=@paysheetid) AS Temp1;
+
+      EXEC CapsPay.rp_consecutive_day_grouping;
+
+      UPDATE #tWorkingert
+      SET    consecutive_group_id = #working_Table.consecutive_group_calc_id
+      FROM   #tWorkingert
+             JOIN #working_table ON #tworkingert.table_id = #working_Table.table_id
+			 AND #tWorkingert.pay_sheet_id=@paysheetid;
+
+			 TRUNCATE TABLE #working_table;
+			 SET @iterator=@iterator+1;
+			 END
+
+		END
+		ELSE
+        begin
+
+
+      INSERT INTO #working_table
+      SELECT table_id,
+             consecutive_group_id,
+             row_number()
+               OVER (
+                 PARTITION BY consecutive_group_id
+                 ORDER BY work_start_date ),
+             consecutive_group_id,
+             prev_work_end_date,
+             work_start_date,
+             1 AS is_exempt,
+			 pay_sheet_id
+      FROM   (SELECT dense_rank()
+                       OVER (
+                         ORDER BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
                      table_id,
                      prev_work_end_date,
                      pay_sheet_id,
@@ -610,7 +683,7 @@ AS
       SET    consecutive_group_id = #working_Table.consecutive_group_calc_id
       FROM   #tWorkingert
              JOIN #working_table ON #tworkingert.table_id = #working_Table.table_id;
-
+	END
       ----------------------------------------------------------
       INSERT INTO #tWorkingercons
                   (consecutive_group_id,
