@@ -39,9 +39,6 @@ AS
       IF @P_Order_By IS NULL
         SET @P_Order_By = 'Check';
 
-
-		SET @P_Show_Dd_Details = ISNULL(@P_Show_Dd_Details,0);
-
       --IF @V_Host_Name != 'Caps_Pay_Payroll_PROD'
       --  SET @P_Print_Check = 0
       --SET @V_Is_Prod = iif(@V_Host_Name = 'Caps_Pay_Payroll_PROD', 1, 0)
