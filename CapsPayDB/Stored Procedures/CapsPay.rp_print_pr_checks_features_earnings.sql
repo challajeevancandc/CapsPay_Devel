@@ -567,7 +567,7 @@ AS
       SELECT NULL,
              LAG(work_end_date)
                OVER (
-                 PARTITION BY union_number, work_state, earnings_description, rate, is_negative_adjustment
+                 PARTITION BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment
                  ORDER BY work_start_date, work_end_date, timecard_gross_id ) Prev_work_end_date,
              *
       FROM   #tWorkingerf
@@ -607,7 +607,7 @@ AS
 			 pay_sheet_id
       FROM   (SELECT DENSE_RANK()
                        OVER (
-                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
+                         ORDER BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
                      table_id,
                      prev_work_end_date,
                      pay_sheet_id,
@@ -661,7 +661,7 @@ AS
 			 pay_sheet_id
       FROM   (SELECT DENSE_RANK()
                        OVER (
-                         ORDER BY union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
+                         ORDER BY pay_sheet_id,union_number, work_state, earnings_description, rate, is_negative_adjustment ) AS Consecutive_group_id,
                      table_id,
                      prev_work_end_date,
                      pay_sheet_id,
