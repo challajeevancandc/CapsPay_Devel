@@ -355,7 +355,7 @@ private static final Logger logger = LoggerFactory.getLogger(InvoiceServiceImpl.
 	@Override
 	public void saveInvoiceMessage(Long invoiceGroupId, int updateUser, String messageType, String message) throws Exception {
 		InvoiceMessage invoiceMessage = new InvoiceMessage();
-		invoiceMessage.setSeverity("I");
+		invoiceMessage.setSeverity("E");
 		invoiceMessage.setMessageType(messageType);
 		invoiceMessage.setDeleted(0);
 		invoiceMessage.setMessage(message);
