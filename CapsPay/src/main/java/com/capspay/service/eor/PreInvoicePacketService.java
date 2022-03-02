@@ -5,6 +5,7 @@ import java.util.Map;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
 
 /**
  * 
@@ -13,7 +14,8 @@ import com.capspay.quartz.schedule.vo.FMSDataVO;
  *
  */
 public interface PreInvoicePacketService {
-	
-	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse, Map<String, FMSDataVO> map)throws Exception;
+
+	Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto, AuthResponse authResponse,
+			Map<String, FMSDataVO> responseMap, StudioPlusFileUploadVO uploadVO) throws Exception;
 
 }

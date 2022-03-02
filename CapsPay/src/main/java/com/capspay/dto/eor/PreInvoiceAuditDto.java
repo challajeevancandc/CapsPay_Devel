@@ -115,7 +115,16 @@ public class PreInvoiceAuditDto implements Serializable {
 	private Integer isReadyToPrint;
 	private Integer bankId;
 	private String clientCoordinatorName;
+	private String batchListType;
 	
+	public String getBatchListType() {
+		return batchListType;
+	}
+
+	public void setBatchListType(String batchListType) {
+		this.batchListType = batchListType;
+	}
+
 	public Integer getOfficeId() {
 		return officeId;
 	}

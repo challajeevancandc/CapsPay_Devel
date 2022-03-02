@@ -141,12 +141,14 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.enableDisablebuttons(null);
 			me.lookupReference('btnUploadPreInvoice').enable();
 			me.lookupReference('btnUploadCBEA').enable();
+			me.lookupReference('btnUploadTcr').enable();
 			me.lookupReference('btnExportReports').enable();
 			me.lookupReference('btnSaveAuto').enable();
 		}
 		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnUploadTcr').disable();
 			me.lookupReference('btnRegenerateReports').disable();
 			me.lookupReference('btnPreInvoiceDisplayReports').disable();
 			me.lookupReference('btnSaveAuto').disable();
@@ -154,6 +156,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if (selectedRecord.invoiceGroupStatus.toUpperCase() == "RUNNING" || selectedRecord.invoiceGroupStatus.toUpperCase() == "QUEUE") {
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnUploadTcr').disable();
 			me.lookupReference('btnSaveAuto').disable();
 		}
 	},
@@ -243,6 +246,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 		if (selectedRecord.invoiceGroupStatus.toUpperCase().indexOf("ERRORED") !== -1) {
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnUploadTcr').disable();
 		}
 	},
 	
@@ -262,7 +266,8 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnClientBatchAuditEntryReport').enable();
 			me.lookupReference('btnExportReports').enable();
 			me.lookupReference('btnUploadCBEA').enable();
-			me.lookupReference('btnUploadPreInvoice').enable();	
+			me.lookupReference('btnUploadPreInvoice').enable();
+			me.lookupReference('btnUploadTcr').enable();
 			me.lookupReference('btnSaveAuto').enable();
 		} else {
 			me.lookupReference('btnShowErrorWarnings').disable();
@@ -283,6 +288,7 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAuditController'
 			me.lookupReference('btnExportReports').disable();
 			me.lookupReference('btnUploadCBEA').disable();
 			me.lookupReference('btnUploadPreInvoice').disable();
+			me.lookupReference('btnUploadTcr').disable();
 			me.lookupReference('btnSaveAuto').disable();	
 			if(!Permission.getIsMasterAdmin()){
 				me.lookupReference('achDebitBtnUnclick').hide();
@@ -1670,7 +1676,7 @@ onSaveAutoClick : function() {
 		} else if(type == 'btnUploadCBEA'){
 			type = 'CLIENTBEA'
 		}else{
-			type = 'TCRPT'
+			type = 'TCRPT';
 		}
 		var invoiceGroupIds="";
 		var invoiceGroupList = [];
@@ -1682,7 +1688,31 @@ onSaveAutoClick : function() {
 			for(var i=0; i<selectedRecord.length; i++){
 				
 				if(selectedRecord[i].get('invoiceGroupStatus').toUpperCase()== "PROCESSED"){
-					invoiceGroupList.push(selectedRecord[i].get('invoiceGroupId'));
+					var uploadDto = "";
+					uploadDto = selectedRecord[i].get('invoiceGroupId');
+					var batches = selectedRecord[i].get('batchList');
+					if(batches.search(/,/)>1){
+						batches=batches.replace(/,/gi, "-");
+					}
+					uploadDto=uploadDto+"~"+batches
+					if(type == 'TCRPT'){
+						var batchType = selectedRecord[i].get('batchListType');
+						var reportName = "caps_tc_batch";
+
+						if (batchType.toUpperCase() == "Extras".toUpperCase()) {
+							reportName = "caps_tc_1day";
+						} else {
+							if (!Helper.isCommercialClient()) {
+								if (Helper.isVenueClient()) {
+									reportName = "caps_tc_batch_venue";
+								} else {
+									reportName = "caps_tc_batch_crew";
+								}
+							}
+						}	
+					}
+					uploadDto = uploadDto+"~"+reportName;
+					invoiceGroupList.push(uploadDto);
 				}else{
 					message.push(selectedRecord[i].get('invoiceGroupId')+" - Cannot process this record. File upload can only be performed on 'Processed' records.");
 				}

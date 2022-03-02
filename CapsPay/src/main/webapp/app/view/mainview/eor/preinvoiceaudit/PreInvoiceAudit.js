@@ -438,6 +438,11 @@ Ext.define('CapsPay.view.mainview.eor.preinvoiceaudit.PreInvoiceAudit', {
 			minWidth : 200,
 			hidden : true,
 			dataIndex : 'batchEntryRptName'
+		}, {
+			text : 'Batch Type',
+			width : 70,
+			hidden : true,
+			dataIndex : 'batchListType'
 		}],
 		bind : {
 			store : '{preInvoiceGroupList}'
