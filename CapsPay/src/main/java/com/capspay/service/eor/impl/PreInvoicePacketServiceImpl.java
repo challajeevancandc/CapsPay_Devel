@@ -35,6 +35,7 @@ import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.ProjectInfoVO;
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
 import com.capspay.service.batch.TimecardService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.eor.PreInvoicePacketService;
@@ -115,37 +116,53 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 
 	@Override
 	public Map<String, FMSDataVO> processInvoicePacket(PreInvoiceAuditDto preInvoiceAuditDto,
-			AuthResponse authResponse, Map<String, FMSDataVO> responseMap) throws Exception{
+			AuthResponse authResponse, Map<String, FMSDataVO> responseMap, StudioPlusFileUploadVO uploadVO) throws Exception{
 		logger.info("PreInvoicePacketServiceImpl -> processInvoicePacket");
 		String errorMsg="";
 		boolean status=false;
 		try {
 			String reportNameFromDB = null;
 			String fileName = null;
-			BatchDto batchDto = null;
+			Map<String, String> reportFilesMap = new HashMap<String, String>();
+			
 			if (preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE || preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE) {
 				reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
 			} else if (preInvoiceAuditDto.getType()==UploadTypeEnum.CLIENTBEA) {
 				reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.CLIENT_BATCH_ENTRY);
-			}else {
-				batchDto = invoiceDao.getTcRptParams(preInvoiceAuditDto.getInvoiceGroupId());
-				reportNameFromDB = this.getTcRptName(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), batchDto);
 			}
+			
 			if(reportNameFromDB == null || reportNameFromDB.trim().isEmpty()) {
 				fileName = getReportName(preInvoiceAuditDto.getProjectId(), preInvoiceAuditDto.getReportGroupId(), preInvoiceAuditDto.getInvoiceGroupId(), preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName());
 				if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA) {
 					fileName = this.getClientBatchEntryAuditFileName(fileName, preInvoiceAuditDto.getBatchList());
+					reportFilesMap.put(uploadVO.getBatches(), fileName);
 				} else if(preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE) {
 					fileName = this.getPreInvoiceFileName(fileName, preInvoiceAuditDto.getBatchList());
+					reportFilesMap.put(uploadVO.getBatches(), fileName);
+				}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.TCRPT) {
+					if(!uploadVO.getBatches().contains("-")) {
+						fileName = this.getTcRptName(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), uploadVO.getBatches());
+						reportFilesMap.put(uploadVO.getBatches(), fileName);
+					}else {
+						String [] batches = uploadVO.getBatches().split("-");
+						for(String batch : batches) {
+							reportNameFromDB = this.getTcRptName(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), batch);
+							reportFilesMap.put(batch, reportNameFromDB);
+							reportNameFromDB=null;
+						}
+					}
 				}
 			} else {
 				fileName = reportNameFromDB;
+				reportFilesMap.put(uploadVO.getBatches(), fileName);
 			}
+			
+			
 			logger.info(preInvoiceAuditDto.getInvoiceGroupId()+"->"+fileName);
 			ProjectInfoVO projectInfoVO = projectDao.getProjectNameByIdFromXml(preInvoiceAuditDto.getProjectId());
 			FileDataVO fileDetailsVo = new FileDataVO();
 			
-			fileDetailsVo.setFileName(fileName);
+			fileDetailsVo.setFileName(fileName!=null ? fileName : "");
 			fileDetailsVo.setProjectId(preInvoiceAuditDto.getProjectId());
 			fileDetailsVo.setProjectName(projectInfoVO.getProjectName());
 			fileDetailsVo.setProjectOrganizationId(projectInfoVO.getProjectOrgId());
@@ -196,37 +213,47 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				}
 				
 				//If files not available on Capspay-directory then below process will re-generate them
-				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), fileName + ".pdf");
-				if (!resultFile.exists()) {
-					if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA) {
-						preInvoiceAuditDto.setClientBatchEntryRpName(fileName);
-						this.generateClientBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
-					}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.TCRPT){
-						generateTcReport(reportNameFromDB, preInvoiceAuditDto.getInvoiceGroupId(), batchDto);
-					}else {
-						PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
-						submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
-						submitReportService.generateReports(preAuditDtoForReports, false);
+				if(reportFilesMap.keySet()!=null) {
+					for(String batchFile : reportFilesMap.keySet()) {
+						
+						File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportFilesMap.get(batchFile) + ".pdf");
+						if (!resultFile.exists()) {
+							if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA) {
+								preInvoiceAuditDto.setClientBatchEntryRpName(reportFilesMap.get(batchFile));
+								this.generateClientBatchEntryAuditReportFromSubmitReport(preInvoiceAuditDto);
+							}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.TCRPT) {
+								generateTcReport(reportFilesMap.get(batchFile), preInvoiceAuditDto.getInvoiceGroupId(), batchFile, uploadVO.getReportName());
+							}else{
+								PreInvoiceAuditDto preAuditDtoForReports = this.preparePreAuditDtoForReports(preInvoiceAuditDto);
+								submitReportService.updateBatchInvoiceOffice(preAuditDtoForReports.getInvoiceGroupId());
+								submitReportService.generateReports(preAuditDtoForReports, false);
+							}
+							
+						}
+						//Start file Upload to Studio+ 
+						fileDetailsVo.setFileName(reportFilesMap.get(batchFile));
+						fileName=fileName;
+						fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
+						if(responseMap == null) {
+							responseMap = new HashMap<String, FMSDataVO>();
+						}
+						//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
+						
+						FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
+						System.out.println(response.toString());
+						logger.info("file uoload status - "+response.getStatus());
+						status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
+						fileDetailsVo.setFileUploadedtoStudioPlus(status);
+						
+						if(preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE || preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE) {
+							invoiceDao.updateStudioPlusInvoiceUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
+						}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.CLIENTBEA){
+							invoiceDao.updateStudioPlusClientBEAUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
+						}
+						
 					}
 				}
 				
-				//Start file Upload to Studio+ 
-				fileDetailsVo = prepareUploadMetaData(preInvoiceAuditDto, fileDetailsVo);
-				if(responseMap == null) {
-					responseMap = new HashMap<String, FMSDataVO>();
-				}
-				//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
-				
-				FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-				System.out.println(response.toString());
-				logger.info("file uoload status - "+response.getStatus());
-				status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
-				fileDetailsVo.setFileUploadedtoStudioPlus(status);
-				if(preInvoiceAuditDto.getType() == UploadTypeEnum.PREINVOICE || preInvoiceAuditDto.getType() == UploadTypeEnum.INVOICE) {
-					invoiceDao.updateStudioPlusInvoiceUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
-				}else {
-					invoiceDao.updateStudioPlusClientBEAUploadRefId(preInvoiceAuditDto.getInvoiceGroupId(), response.getFileReferenceId());
-				}
 				
 				FMSDataVO fmsDataVO = new FMSDataVO();
 				fmsDataVO.setUploadedtoFMS(status);
@@ -504,21 +531,21 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 		}
 	}
 	
-	public String getTcRptName(String clientName, String projName, BatchDto batchDto) {
+	public String getTcRptName(String clientName, String projName, String batch) {
 		clientName = clientName.toString().replaceAll("[^a-zA-Z0-9 ]", "");
 		projName = projName.toString().replaceAll("[^a-zA-Z0-9 ]", "");
 		StringBuffer reportName = new StringBuffer();
-		reportName.append(clientName).append("_").append(projName).append("_").append("TCR").append("_").append(batchDto.getBatchId());
+		reportName.append(clientName).append("_").append(projName).append("_").append("TCR").append("_").append(batch);
 		return reportName.toString();
 	}
 	
-	public void generateTcReport(String fileName, Long invoiceGroupId, BatchDto batchDto) throws Exception {
+	public void generateTcReport(String fileName, Long invoiceGroupId, String batch, String reportName) throws Exception {
 		Map<String, String> parameter = new HashMap<String, String>();
 		Map<String, String> results;
 		
 		
-		parameter.put("reportName", "caps_tc_batch");
-		parameter.put("batch_key", batchDto.getBatchId()+"");
+		parameter.put("reportName", reportName);
+		parameter.put("batch_key", batch);
 		parameter.put("header_key", null);
 		parameter.put("only_flagged", "0");
 		parameter.put("only_having_notes", "0");

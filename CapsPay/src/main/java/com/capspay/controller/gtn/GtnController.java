@@ -20,7 +20,6 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.TimeUnit;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
@@ -61,6 +60,8 @@ import com.capspay.service.batch.TimecardService;
 
 import com.capspay.model.security.User;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
+
+import com.capspay.quartz.schedule.vo.StudioPlusFileUploadVO;
 
 import com.capspay.queue.CommonProducer;
 import com.capspay.queue.Priority;
@@ -698,10 +699,12 @@ public class GtnController  extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/gtnController/uploadFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	@ResponseBody
-	public String uploadFile(@RequestParam List<String> invoiceGroupList, @RequestParam Integer eorId, @RequestParam String type, @RequestParam Integer showActive) throws Exception {
+	public String uploadFile(@RequestParam List<String> invoiceGroupList,@RequestParam Integer eorId,@RequestParam String type,@RequestParam Integer showActive) throws Exception {
 		logger.info("InvoiceController -> uploadFile");
 			Integer invoiceGroupId;
 		JSONObject result = new JSONObject();
+		StudioPlusFileUploadVO uploadVO;
+		String[] strArr;
 		result.put("status", "Status for File Upload");
 		result.put("msg", "");
 		
@@ -709,13 +712,17 @@ public class GtnController  extends ErrorHandlingController {
 			throw new Exception("Invalid request");
 		}
 		
-		for(String id : invoiceGroupList) {
-			logger.info("upload start - "+id);
-			if(StringUtils.isBlank(id.trim())) {
+		for(String str : invoiceGroupList) {
+			strArr = str.split("\\~");
+			uploadVO = new StudioPlusFileUploadVO();
+			uploadVO.setInvoiceGroupId(Integer.parseInt(strArr[0].trim()));
+			uploadVO.setBatches(strArr[1]);
+			uploadVO.setReportName(strArr[2]);
+			logger.info("upload start - "+uploadVO.getInvoiceGroupId());
+			if(StringUtils.isBlank(strArr[0].trim())) {
 				throw new Exception("Invalid request");
 			}else {
-				invoiceGroupId = Integer.parseInt(id.trim());
-				JSONObject res=uploadFile(invoiceGroupId, eorId, type, showActive);			
+				JSONObject res=uploadFile(uploadVO, eorId, type, showActive);			
 				result.put("msg", result.get("msg")+"</br>"+res.get("msg")+"");//System.lineSeparator()
 			}
 		}
@@ -723,7 +730,7 @@ public class GtnController  extends ErrorHandlingController {
 		return result.toJSONString();
 	}
 	
-	JSONObject uploadFile(Integer invoiceGroupId,Integer eorId,String type, Integer showActive) throws Exception {
+	JSONObject uploadFile(StudioPlusFileUploadVO uploadVO,Integer eorId,String type, Integer showActive) throws Exception {
 		JSONObject jsonVo = new JSONObject();
 		Map<String, FMSDataVO> responseMap = null;
 		int count=0;
@@ -732,25 +739,25 @@ public class GtnController  extends ErrorHandlingController {
 			List<PreInvoiceAuditDto> preInvoiceAuditDtos = null;
 		
 			if(type.equalsIgnoreCase(UploadTypeEnum.INVOICE.name())) {
-				 preInvoiceAuditDtos = invoiceService.getInvoiceList(eorId, invoiceGroupId.longValue(), 
+				 preInvoiceAuditDtos = invoiceService.getInvoiceList(eorId, uploadVO.getInvoiceGroupId().longValue(), 
 						null, null,null, null, null, null, null, showActive, 0, null, null, null, 0, 400, 1);
 			
 			} else {
-				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, invoiceGroupId.longValue(), 
+				preInvoiceAuditDtos = preInvoiceAuditService.getPreInvoiceAuditList(eorId, uploadVO.getInvoiceGroupId().longValue(), 
 						null, null, null,0, null, null, null, null, null, 0, 200, "", "");
 			}	 
 			if(preInvoiceAuditDtos != null && !preInvoiceAuditDtos.isEmpty()) {
 				preInvoiceAuditDtos.get(0).setType(UploadTypeEnum.valueOf(type));
-				responseMap = preInvoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null);					
+				responseMap = preInvoicePacketService.processInvoicePacket(preInvoiceAuditDtos.get(0), null, null, uploadVO);					
 			}
 			
 			jsonVo.put("status", "Success" );
-			jsonVo.put("msg", "Reports uploaded successfully for Invoice group "+invoiceGroupId);
+			jsonVo.put("msg", "Reports uploaded successfully for Invoice group "+uploadVO.getInvoiceGroupId());
 			
 		} catch (Exception e) {
-			jsonVo.put("status", "Error Uploading File for "+invoiceGroupId);
+			jsonVo.put("status", "Error Uploading File for "+uploadVO.getInvoiceGroupId());
 			jsonVo.put("msg", e.getMessage());
-			throw new Exception("Error while uploading file for "+invoiceGroupId+"\n"+e.getMessage());
+			throw new Exception("Error while uploading file for "+uploadVO.getInvoiceGroupId()+"\n"+e.getMessage());
 		}
 		finally {
 			return jsonVo;
