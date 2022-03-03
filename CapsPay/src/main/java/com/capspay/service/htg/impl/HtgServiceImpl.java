@@ -3366,7 +3366,7 @@ public class HtgServiceImpl implements HtgService
 						if (hoursWorked.add(htgDayPunchData.getPunchTime()).compareTo(otRuleMultiplier.getRuleHours()) <= 0) {
 							break;
 						} else if (hoursWorked.compareTo(otRuleMultiplier.getRuleHours()) < 0) {
-							//System.out.println("Allocated partial Meal hours " + otRuleMultiplier.getRuleHours().subtract(hoursWorked) + " in " + otRuleMultiplier.getRuleMultiplier() + STR_X);
+							////System.out.println("Allocated partial Meal hours " + otRuleMultiplier.getRuleHours().subtract(hoursWorked) + " in " + otRuleMultiplier.getRuleMultiplier() + STR_X);
 							// do nothing
 						}
 						htgDayPunchData.setPunchTime(BigDecimal.ZERO);
