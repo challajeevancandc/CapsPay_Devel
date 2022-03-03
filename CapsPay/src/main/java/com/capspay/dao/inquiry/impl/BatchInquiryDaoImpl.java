@@ -62,7 +62,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		try {
 			projectHeaderComboDto = rptSessionTemplate.selectList("batchInquirySqlMap.getProjectComboListByClientId", clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return projectHeaderComboDto;

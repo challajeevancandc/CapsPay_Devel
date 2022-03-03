@@ -43,7 +43,7 @@ public class NonSymmetryTaxLocationServiceImpl extends ConcurrencyControllServic
 			nonSymmetryTaxLocationDtoList = this.nonSymmetryTaxLocationDao.getNonSymmetryTaxLocationList();
 			return nonSymmetryTaxLocationDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -70,7 +70,7 @@ public class NonSymmetryTaxLocationServiceImpl extends ConcurrencyControllServic
 			BeanUtils.copyProperties(nonSymmetryTaxLocation,nonSymmetryTaxLocationDto);
 			return nonSymmetryTaxLocationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

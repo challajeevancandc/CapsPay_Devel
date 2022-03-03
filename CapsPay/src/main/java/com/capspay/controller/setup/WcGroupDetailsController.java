@@ -207,7 +207,7 @@ public class WcGroupDetailsController extends ErrorHandlingController {
 			wcGroupDetailList = encodeClassList(new TypeReference< List<WcGroupDetailDto>>() {}, wcGroupDetailList);
 			wcGroupDetailService.saveOrUpdateImportedWcGroupDetails(wcGroupDetailList);
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return "success";

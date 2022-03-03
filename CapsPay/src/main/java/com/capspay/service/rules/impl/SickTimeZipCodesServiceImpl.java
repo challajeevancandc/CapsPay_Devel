@@ -90,7 +90,7 @@ public class SickTimeZipCodesServiceImpl implements SickTimeZipCodesService {
 			String key = sickTimeZipCodesDto.getZipCodeFrom() + "#" + sickTimeZipCodesDto.getZipCodeTo();
 			if(!duplicateList.contains(key)) {
 				List<String> inUse = null;
-				System.out.println("Zip code id  " + sickTimeZipCodesDto.getSickTimeZipCodeId());
+				//System.out.println("Zip code id  " + sickTimeZipCodesDto.getSickTimeZipCodeId());
 				if(sickTimeZipCodesDto.getSickTimeZipCodeId() != null) {
 				 inUse = sickTimeZipCodesDao.validateSickTimeZipCodeFromToWithId(sickTimeZipCodesDto);
 				} else {

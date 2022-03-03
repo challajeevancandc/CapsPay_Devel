@@ -80,7 +80,7 @@ public class WcGroupDaoImpl implements WcGroupDao {
 		try {
 			productLineComboList = sessionTemplate.selectList("wcGroupComboSqlMap.getWcGroupComboList");
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return productLineComboList;

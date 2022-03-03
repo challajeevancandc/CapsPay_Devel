@@ -56,7 +56,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectLocationDto> projectLocationList = projectLocationDao.getProjectLocationList(projectId, isExternalUser);
 			return projectLocationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -141,10 +141,10 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 					projectLocation.setUpdateCount(projectLocationDto.getUpdateCount() + 1);
 				}
 				projectLocation.setUpdateDatetime(new Date());
-				System.out.println(projectLocation.getProjectLocationId());
-				System.out.println(projectLocation.getMunicipalityCode());
-				System.out.println(projectLocation.getSchoolDistrictCode());
-				System.out.println(projectLocation.getTransitDistrictCode());
+				//System.out.println(projectLocation.getProjectLocationId());
+				//System.out.println(projectLocation.getMunicipalityCode());
+				//System.out.println(projectLocation.getSchoolDistrictCode());
+				//System.out.println(projectLocation.getTransitDistrictCode());
 				projectLocation = this.projectLocationDao.saveOrUpdateProjectLocation(projectLocation);
 				BeanUtils.copyProperties(projectLocation, projectLocationDto);			
 			
@@ -269,7 +269,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			return projectLocationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}		
 	}
@@ -317,7 +317,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<LocationComboDto> locationComboDto = projectLocationDao.getClientWorkLocationList(clientId, isExternalUser);
 			return locationComboDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -329,7 +329,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectLocationDto> projectLocationDtos = projectLocationDao.getProjectWorkLocationComboList(projectId, isExternalUser);
 			return projectLocationDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -341,7 +341,7 @@ public class ProjectLocationServiceImpl extends ConcurrencyControllServiceUtilit
 			List<ProjectLocationComboDto> projectLocationComboList = projectLocationDao.getProjectLocationComboList(projectId, isExternalUser);
 			return projectLocationComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

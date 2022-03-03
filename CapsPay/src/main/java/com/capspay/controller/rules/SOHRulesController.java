@@ -95,7 +95,7 @@ public class SOHRulesController extends ErrorHandlingController {
 		
 			sohRulesDto = sohRulesService.saveOrUpdateSOHRules(sohRulesDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return sohRulesDto;

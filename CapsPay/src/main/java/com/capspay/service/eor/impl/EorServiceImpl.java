@@ -46,7 +46,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 			List<EorDto> eorList = eorDao.getEorList();
 			return eorList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 			BeanUtils.copyProperties(eor, eorDto);
 			return eorDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -101,7 +101,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 		try {
 			return eorDao.getEorComboList(filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -112,7 +112,7 @@ public class EorServiceImpl extends ConcurrencyControllServiceUtility implements
 		try {
 			return eorDao.getEorStatusList(eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

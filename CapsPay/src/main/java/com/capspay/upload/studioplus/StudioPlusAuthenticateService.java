@@ -67,7 +67,7 @@ public class StudioPlusAuthenticateService {
 				ObjectMapper objectMapper = new ObjectMapper(); 
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				StudioPlusAuthenticationResponseVO vo = objectMapper.readValue(responseEntity.getContent(), StudioPlusAuthenticationResponseVO.class);
-				System.out.println(vo.getAccessToken());
+				//System.out.println(vo.getAccessToken());
 				return vo.getAccessToken();
 			}
 			return null;

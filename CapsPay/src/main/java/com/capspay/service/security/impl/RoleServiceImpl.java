@@ -46,7 +46,7 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 		try {
 			return roleDao.getRolesList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -88,7 +88,7 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 			BeanUtils.copyProperties(role, securityRoleDto);
 			return securityRoleDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -109,7 +109,7 @@ public class RoleServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 			return roleDao.getSecurableList(securityRoleId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

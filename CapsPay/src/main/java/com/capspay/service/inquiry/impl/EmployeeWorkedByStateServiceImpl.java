@@ -28,7 +28,7 @@ public class EmployeeWorkedByStateServiceImpl implements EmployeeWorkedByStateSe
 			List<EmployeeWorkedByStateDto> employeeWorkedByStateList = employeeWorkedByStateDao.getEmployeeWorkedByStateList(eorEmployeeId, officeId, workState, allCheckDates, checkDateFrom, checkDateTo, allWorkDates, workDateFrom, workDateTo, sortColumn, sortOrder, consolidatedBy, weekStartDay, pageOffset, pageLimit);
 			return employeeWorkedByStateList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

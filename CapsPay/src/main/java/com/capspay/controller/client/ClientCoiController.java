@@ -33,7 +33,7 @@ public class ClientCoiController extends ErrorHandlingController {
 			clientCoiDto = clientCoiService.getClientCOIList(clientId);
 			return clientCoiDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

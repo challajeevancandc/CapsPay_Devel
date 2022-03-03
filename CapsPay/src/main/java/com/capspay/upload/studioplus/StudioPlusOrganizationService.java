@@ -61,7 +61,7 @@ public class StudioPlusOrganizationService {
 				ObjectMapper objectMapper = CommonUtil.mapper;
 				objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 				CreateOrgResponse createOrgResponse   = objectMapper.readValue(entity.getContent(), CreateOrgResponse.class);
-				//System.out.println(response);
+				////System.out.println(response);
 				return createOrgResponse;
 			}
 		} catch (Exception e) {
@@ -151,7 +151,7 @@ public class StudioPlusOrganizationService {
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -180,7 +180,7 @@ public class StudioPlusOrganizationService {
 		try {
 			//Prepare file upload request
 			File file = new File(environment.getProperty("FILESERVER_OUTPATH"), fileDataVO.getFileName() + ".pdf");
-			//System.out.println(file.getName()+" | "+file.getName()+".pdf");
+			////System.out.println(file.getName()+" | "+file.getName()+".pdf");
 			HttpEntity entity = GraphQLUtil.callPutAPI(uploadUrl, file, fileDataVO.getFileName()+".pdf");
 
 			if(entity != null) {
@@ -196,7 +196,7 @@ public class StudioPlusOrganizationService {
 				throw new Exception("Unable to Put file on Presigned URL Location.");
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw new Exception(e.getMessage());
 		}
 		return fileUploadFinishResponse;
@@ -248,7 +248,7 @@ public class StudioPlusOrganizationService {
 			}	
 		
 		}catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw new Exception(e.getMessage());
 		}
 		

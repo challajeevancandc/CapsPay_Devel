@@ -168,7 +168,7 @@ public class ClientBillingSuiController extends ErrorHandlingController {
 			clientBillingSuiList = encodeClassList(new TypeReference<List<ClientBillingSuiDto>>() {}, clientBillingSuiList);
 			clientBillingSuiService.saveImportedClientBillingSuiList(clientBillingSuiList);
 		} catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return "success";

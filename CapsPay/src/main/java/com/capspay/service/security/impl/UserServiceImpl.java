@@ -88,7 +88,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			}
 			return userDao.getUserList(isShowClientUser, startIndex, pageSize, sortColumn + " " + sortOrder, filter);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -103,7 +103,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		try {
 			return userDao.getUserRoleList(securityUserId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -225,7 +225,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 			
 			return securityUserDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -385,7 +385,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 				List<URLInfoDTO> urlInfoDTOs =  sysSecurityRoleSecurableAPIURLDao.getUserURLInfoBySecurable(userDto.getSecurables());
 				redisDao.insertBulkForURL(urlInfoDTOs, userDto.getUserId());
 			} catch (Exception e) {
-				System.out.println("Error occurred while updating roles");
+				//System.out.println("Error occurred while updating roles");
 			}
 			
 		});
@@ -398,7 +398,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 		Boolean status = false;
 		
 		if(userDto == null) {
-			System.out.println("user dto null");
+			//System.out.println("user dto null");
 			return false;
 		}
 		if(userDto.isAdmin()) {
@@ -414,7 +414,7 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 					try {
 						this.updateRedisDataBySecurable(userDto);
 					} catch (Exception e) {
-						System.out.println("Error occurred while upload roles into redis");
+						//System.out.println("Error occurred while upload roles into redis");
 					}
 					
 				});

@@ -75,7 +75,7 @@ public class CommonServiceImpl implements CommonService {
 			List<EmployeeTypeComboDto> employeeTypeComboList = this.commonDao.getEmployeeTypeComboList();
 			return employeeTypeComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

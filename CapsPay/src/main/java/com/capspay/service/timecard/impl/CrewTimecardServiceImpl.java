@@ -350,7 +350,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto = getGridButtonsInformation(crewTimecardDto);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return crewTimecardDto;
@@ -422,7 +422,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			crewTimecardDto = this.crewTimecardDao.getCrewTimecardDefaultsSettingByBatchId(batchId);
 			return crewTimecardDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -435,7 +435,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDetailDtos = this.crewTimecardDao.getTimecardDetails(timecardHeaderId, isClientUser);
 			return timecardDetailDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -448,7 +448,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			timecardDayDtos = this.crewTimecardDao.getTimecardGrossList(timecardHeaderId);
 			return timecardDayDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -461,7 +461,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			occupationDtos = this.crewTimecardDao.getProjectEmployeeOccupationComboListForTimecard(projectEmployeeId);
 			return occupationDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -497,7 +497,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		
@@ -624,7 +624,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			return this.crewTimecardDao.getCrewTimecardDayList(timecardHeaderId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -660,7 +660,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return timecardHeaderDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -1685,7 +1685,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return crewTimeCardHtgDetails;
@@ -2109,7 +2109,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				holidayList = crewTimecardDao.getWorkWeeksHolidayList(timecardHeaderId, projectEmployeeId, startOfWeek, endOfWeek);
 			}
 		} catch(Exception e){
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return holidayList;
@@ -2155,8 +2155,8 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.info("processing timecards for tracking id - "+trackingId);
 			timecardList = automateTimecards.stream().filter(e->trackingId.equals(e.getTimeCardTrackingId()))
 							.collect(Collectors.toList());
-			System.out.println(timecardList.get(0).getTimecardHeaderId());
-			System.out.println(timecardList.get(0).getTimecardDayId());
+			//System.out.println(timecardList.get(0).getTimecardHeaderId());
+			//System.out.println(timecardList.get(0).getTimecardDayId());
 			try {
 				crewTimecardHeaderDto = getCrewTimecardDefaultsSettingBySsn(timecardList.get(0).getEorId(), 
 						timecardList.get(0).getClientId(), timecardList.get(0).getProjectId(), batchId, timecardList.get(0).getSsn(), 
@@ -2192,7 +2192,7 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 				//logger.info("call to saveOrUpdateCrewTimecard - "+crewTimecardHeaderDto.getTimecardHeaderId());
 				//crewTimecardHeaderDto = saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
 			}catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 				crewTimecardDao.updatePayrollInputErrored(payrollInputId, 1);
 				sendEmail(e.toString()+"\nat\n"+e.getStackTrace()[0], crewTimecardHeaderDto.getTimecardHeaderId());
 			}

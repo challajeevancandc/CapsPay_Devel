@@ -85,7 +85,7 @@ public class ReportUtil {
 			try {
 				date = simpleDateFormat.parse(value);
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			}
 			return date;
 		}
@@ -94,7 +94,7 @@ public class ReportUtil {
 			try {
 				date = simpleDateFormat.parse(value);
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			}
 			Timestamp ts = new Timestamp(date.getTime());
 			return ts;
@@ -140,7 +140,7 @@ public class ReportUtil {
 		}
 		
 		String finalStr = colName.toString().replaceAll(" +", " ");
-		System.out.println(finalStr);
+		//System.out.println(finalStr);
 		return finalStr;
 	}
 

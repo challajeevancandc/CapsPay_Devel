@@ -483,7 +483,7 @@ private static final Logger logger = LoggerFactory.getLogger(GtnBillingTaxServic
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			return false;
 		} finally {
 			if (ste != null) {

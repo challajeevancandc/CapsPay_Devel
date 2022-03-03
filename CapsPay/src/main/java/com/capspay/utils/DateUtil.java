@@ -48,7 +48,7 @@ public class DateUtil {
 	 public static int getHour24HourFormat() {
         Date date = new Date();
         // date.setHours(date.getHours() + 8);
-        System.out.println(date);
+        //System.out.println(date);
         SimpleDateFormat simpDate;
         simpDate = new SimpleDateFormat("kk");
         String dateStr = simpDate.format(date);

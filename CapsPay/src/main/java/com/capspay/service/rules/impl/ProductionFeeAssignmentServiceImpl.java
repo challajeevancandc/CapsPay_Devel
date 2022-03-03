@@ -36,7 +36,7 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 			List<ProductionFeeAssignmentDto> productionFeeAssignmentList = productionFeeAssignmentDao.getProductionFeeAssignmentList(contractId);	
 			return productionFeeAssignmentList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -87,7 +87,7 @@ public class ProductionFeeAssignmentServiceImpl extends ConcurrencyControllServi
 			BeanUtils.copyProperties(productionFeeAssignment, productionFeeAssignmentDto);
 			return productionFeeAssignmentDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

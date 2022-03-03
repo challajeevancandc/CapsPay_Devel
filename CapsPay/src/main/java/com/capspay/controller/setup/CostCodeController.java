@@ -36,7 +36,7 @@ public class CostCodeController extends ErrorHandlingController {
 			tk5Value = escapeHtml(tk5Value);
 			costCodeComboDtoList = this.costCodeService.getCostCodeComboList(tk1Value, tk2Value, tk3Value, tk4Value, tk5Value);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return costCodeComboDtoList;

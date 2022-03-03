@@ -63,7 +63,7 @@ public class WorkListDaoImpl implements WorkListDao {
 		try {
 			projectHeaderComboDto = sessionTemplate.selectList("workListSqlMap.getProjectComboByClientId", clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return projectHeaderComboDto;

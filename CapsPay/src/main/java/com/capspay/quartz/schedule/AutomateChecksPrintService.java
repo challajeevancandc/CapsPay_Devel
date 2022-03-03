@@ -188,7 +188,7 @@ public class AutomateChecksPrintService {
 				submitReportService.saveErrorLogData(autoChecksPrintErrorLog, ScheduleErrorLog.AUTO_CHECKS_PRINT_SCHEDULE_JOB);
 			}
 			logger.error("Error occurred in Auto Checks Print process");
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");

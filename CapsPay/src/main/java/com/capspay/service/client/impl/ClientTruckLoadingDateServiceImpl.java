@@ -40,7 +40,7 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 			List<ClientTruckLoadingDateDto> clientTruckLoadingDateList = clientTruckLoadingDateDao.getClientTruckLoadingDateList(clientId, yearKey);
 			return clientTruckLoadingDateList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -68,7 +68,7 @@ public class ClientTruckLoadingDateServiceImpl extends ConcurrencyControllServic
 			BeanUtils.copyProperties(clientTruckLoadingDate, clientTruckLoadingDateDto);
 			return clientTruckLoadingDateDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

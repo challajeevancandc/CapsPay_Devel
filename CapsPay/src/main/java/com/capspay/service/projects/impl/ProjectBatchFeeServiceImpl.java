@@ -31,7 +31,7 @@ public class ProjectBatchFeeServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			return this.projectBatchFeeDao.getProjectBatchFeeList(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -66,7 +66,7 @@ public class ProjectBatchFeeServiceImpl extends ConcurrencyControllServiceUtilit
 			BeanUtils.copyProperties(projectBatchFee, projectBatchFeeDto);
 			return projectBatchFeeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

@@ -827,7 +827,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		try {
 			projectHeaderComboDtoList = this.batchInquiryService.getProjectComboListByClientId(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return projectHeaderComboDtoList;
@@ -1528,7 +1528,7 @@ public class SubmitReportController extends ErrorHandlingController {
 		result.put("isFMSFile", "true");
 		try {
 			String fileReferenceId = this.fetchFileReferenceIdByCheckNumber(checkNumber, eorEmployeeId);
-			System.out.println("fileReferenceId : "  + fileReferenceId);
+			//System.out.println("fileReferenceId : "  + fileReferenceId);
 			if(fileReferenceId == null) {
 				//generate report and get file ref id
 				

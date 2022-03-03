@@ -33,7 +33,7 @@ public class ClientRebatesController extends ErrorHandlingController {
 			clientRebatesDto = clientRebatesService.getClientRebatesList(clientId);
 			return clientRebatesDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

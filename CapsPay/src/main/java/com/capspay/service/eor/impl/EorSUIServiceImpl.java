@@ -48,7 +48,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -78,7 +78,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(eorSUI, eorSUIDto);
 			return eorSUIDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class EorSUIServiceImpl extends ConcurrencyControllServiceUtility impleme
 			//Reading EOR SUI List for Combo
 			return eorSUIDao.getYearComboList(eorId, filterParam);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

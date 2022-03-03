@@ -9,17 +9,21 @@ import javax.persistence.PersistenceContext;
 
 import org.apache.commons.lang.StringUtils;
 import org.mybatis.spring.SqlSessionTemplate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.venueInterface.VenueInterfaceEmployeeDao;
 import com.capspay.dto.client.ClientEmployeeDto;
 import com.capspay.dto.venueInterface.VenueInterfaceEmployeeDto;
+import com.capspay.utils.PasswordEncryptionService;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @Repository
 public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao {
 
+	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceEmployeeDaoImpl.class);
 	
 	@PersistenceContext
 	private EntityManager entityManager;
@@ -33,7 +37,7 @@ public class VenueInterfaceEmployeeDaoImpl implements VenueInterfaceEmployeeDao 
 		venueInterfaceEmployeeDto = sessionTemplate.selectList("venueInterfaceEmployeeSqlMap.getVenueInterfaceEmployeeById", interfaceBatchId);
 		}
 		catch(Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return venueInterfaceEmployeeDto;

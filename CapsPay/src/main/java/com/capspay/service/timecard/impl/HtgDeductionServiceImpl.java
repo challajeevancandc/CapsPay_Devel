@@ -209,10 +209,10 @@ public class HtgDeductionServiceImpl extends DeductionHelperService implements H
 				}
 			}
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		} catch (Exception ex) {
-			ex.printStackTrace();
+			logger.error("Error message : " + ex.getStackTrace());
 			throw ex;
 		}
 		return message;

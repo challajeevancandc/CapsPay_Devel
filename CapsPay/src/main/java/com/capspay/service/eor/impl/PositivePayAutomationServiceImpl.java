@@ -67,7 +67,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 			List<PositivePayAutomationFileDto> positivePayAutomationList = positivePayAutomationDao.getPositivePayAutomationList(bankId, pageOffset, sortColumn, sortOrder, pageLimit, filterParams.toString(), eorId);
 			return positivePayAutomationList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -164,7 +164,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 				
 				isSuccess = true;
 			} catch (IOException e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			} finally {
 				IOUtils.closeQuietly(bfw);
 			}
@@ -179,7 +179,7 @@ private static final Logger logger = LoggerFactory.getLogger(PositivePayAutomati
 							environment.getProperty("DD_DIRECTORY"), sourceFileName);
 				} catch (Exception e) {
 					isSuccess = false;
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 				}
 			}*/
 			

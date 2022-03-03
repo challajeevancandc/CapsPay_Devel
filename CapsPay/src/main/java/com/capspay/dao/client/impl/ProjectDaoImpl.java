@@ -56,7 +56,7 @@ public class ProjectDaoImpl implements ProjectDao {
 				projectHeaderComboDto = sessionTemplate.selectList("projectHeaderComboSqlMap.getExternalProjectHeaderComboList", params);
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return projectHeaderComboDto;
@@ -69,7 +69,7 @@ public class ProjectDaoImpl implements ProjectDao {
 		try {
 			projectHeaderComboDto = sessionTemplate.selectList("projectHeaderComboSqlMap.getRecentProjectHeaderComboListByClientId", clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return projectHeaderComboDto;

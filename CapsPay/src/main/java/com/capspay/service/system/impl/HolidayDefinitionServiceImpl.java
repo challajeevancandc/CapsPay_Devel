@@ -42,7 +42,7 @@ public class HolidayDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			List<HolidayDefinitionDto> holidayDefinitionList = holidayDefinitionDao.getAllHolidayDetails();
 			return holidayDefinitionList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -69,7 +69,7 @@ public class HolidayDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			BeanUtils.copyProperties(holidayDefinition, holidayDefinitionDto);
 			return holidayDefinitionDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

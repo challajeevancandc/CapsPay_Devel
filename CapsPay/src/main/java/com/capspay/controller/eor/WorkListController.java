@@ -416,7 +416,7 @@ public class WorkListController extends ErrorHandlingController {
 		try {
 			projectHeaderComboDtoList = this.workListService.getProjectComboListByClientId(clientId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return projectHeaderComboDtoList;

@@ -13,6 +13,8 @@ import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,10 +23,13 @@ import org.w3c.dom.Element;
 
 import com.capspay.dao.reports.SubmitReportDao;
 import com.capspay.service.reports.SagEcFileService;
+import com.capspay.service.venueInterface.impl.VenueInterfaceEmployeeUtilServiceImpl;
 
 @Service(value = "sagEcFileService")
 @Transactional
 public class SagEcFileServiceImpl implements SagEcFileService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(SagEcFileServiceImpl.class);
 	
 	@Autowired
 	SubmitReportDao submitReportDao;
@@ -389,10 +394,10 @@ public class SagEcFileServiceImpl implements SagEcFileService {
 			transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
 			transformer.transform(source, result);
 			
-			System.out.println("File saved Successfully!");
+			//System.out.println("File saved Successfully!");
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 		}
 	}
 

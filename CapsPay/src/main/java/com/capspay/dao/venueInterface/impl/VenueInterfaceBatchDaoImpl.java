@@ -34,7 +34,7 @@ public class VenueInterfaceBatchDaoImpl implements VenueInterfaceBatchDao {
 			venueInterfaceBatchDto = sessionTemplate.selectOne("venueInterfaceBatchSqlMap.getVenueInterfaceBatchById", interfaceBatchId);
 		}
 		catch(Exception e){
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return venueInterfaceBatchDto;

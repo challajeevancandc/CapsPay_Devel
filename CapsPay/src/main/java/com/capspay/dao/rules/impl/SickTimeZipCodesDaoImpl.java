@@ -69,7 +69,7 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 			sickTimeZipCodes.setEffectiveDate(sickTimeAccrualRules.getEffectiveDate());
 			sickTimeZipCodes = entityManager.merge(sickTimeZipCodes);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return sickTimeZipCodes;
@@ -87,7 +87,7 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	@Override
 	public List<String> validateSickTimeZipCodeFromToWithId(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateSickTimeZipCodeFromToWithId method");
-		System.out.println("Entry into validateSickTimeZipCodeFromToWithId method");
+		//System.out.println("Entry into validateSickTimeZipCodeFromToWithId method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("Sick_Time_City_Zip_Code_Mapping_Id", sickTimeZipCodesDto.getSickTimeZipCodeId());
 		parameterMap.put("zipCodeFrom", sickTimeZipCodesDto.getZipCodeFrom());
@@ -98,7 +98,7 @@ public class SickTimeZipCodesDaoImpl implements SickTimeZipCodesDao {
 	@Override
 	public Integer validateZipCodeUsingOrNot(SickTimeZipCodesDto sickTimeZipCodesDto)	throws Exception {
 		logger.info("Entry into validateZipCodeUsingOrNot method");
-		System.out.println("Entry into validateSickTimeZipCodeFromToWithId method");
+		//System.out.println("Entry into validateSickTimeZipCodeFromToWithId method");
 		Map<String, Object> parameterMap = new HashMap<String, Object>();
 		parameterMap.put("Sick_Time_City_Zip_Code_Mapping_Id", sickTimeZipCodesDto.getSickTimeZipCodeId());
 		return sessionTemplate.selectOne("sickTimeZipCodeSqlMap.getZipCodeUsageStatus", parameterMap);

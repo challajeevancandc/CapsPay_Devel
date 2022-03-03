@@ -92,7 +92,7 @@ public class AutomateDDService {
 			
 		} catch (Exception e) {
 			logger.error("Error occurred processDirectDepositGeneration");
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 		}
 
 	}

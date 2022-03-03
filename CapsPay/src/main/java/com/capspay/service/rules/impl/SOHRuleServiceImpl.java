@@ -45,7 +45,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return sohRulesDao.getSOHRuleList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -56,7 +56,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return sohRulesDao.getSOHRuleEfectiveDateList(sohRuleId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -74,7 +74,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			return sohRulesDao.getSOHRuleHeaderList(sohRuleId, dbEffectiveDate);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -135,7 +135,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			return sohRulesDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -145,7 +145,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return sohRulesDao.getSOHRulesComboList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -155,7 +155,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return sohRulesDao.checkSOHInUse(sohRuleId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -165,7 +165,7 @@ public class SOHRuleServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return sohRulesDao.checkDuplicateSOH(sohRuleId, locationId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

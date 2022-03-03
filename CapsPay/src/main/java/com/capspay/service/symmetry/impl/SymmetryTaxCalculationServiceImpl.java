@@ -119,7 +119,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				try {
 					period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring((EMPTY_STRING + gtnData.getWorkPeriod()).length() - 1));
 				} catch (Exception ex) {
-					ex.printStackTrace();
+					logger.error("Error message : " + ex.getStackTrace());
 					logger.error(ex.getMessage());
 				}
 			}
@@ -378,8 +378,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			while(iter.hasNext())
 			{
 				TaxItem tx = (TaxItem) iter.next();
-				System.out.println("After Local Taxes ---" + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
-				//System.out.println(tx.getRate());
+				//System.out.println("After Local Taxes ---" + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
+				////System.out.println(tx.getRate());
 			}
 			
 			// calculate taxes
@@ -394,7 +394,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if ((locationStateCode.equals("53") && gtnData.getEorId() == 1) || (gtnData.getResStateCode().equals("53") && gtnData.getEorId() == 3)) {
 					ArrayList<JurisdictionCalculation> steCalcs = ste.getJurisdictionCalculations();
 					for (int i = 0; i < steCalcs.size(); i++) {
-						System.out.println("Jurisdiction Calc for WA FLI --" + steCalcs.get(i).getUniqueTaxID() + ": " + steCalcs.get(i).getDescription()
+						//System.out.println("Jurisdiction Calc for WA FLI --" + steCalcs.get(i).getUniqueTaxID() + ": " + steCalcs.get(i).getDescription()
 								+ ", Gross wages = " + steCalcs.get(i).getGrossWages() + ", Subject wages = "
 								+ steCalcs.get(i).getSubjectWages() + ", tax amount = " + steCalcs.get(i).getTax());
 						ste.getJurisdictionCalculation(steCalcs.get(i).getUniqueTaxID(), steCalcs.get(i).getWageType());
@@ -534,7 +534,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				try {
 					period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring((EMPTY_STRING + gtnData.getWorkPeriod()).length() - 1));
 				} catch (Exception ex) {
-					ex.printStackTrace();
+					logger.error("Error message : " + ex.getStackTrace());
 					logger.error(ex.getMessage());
 				}
 			}
@@ -621,8 +621,8 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			while(iter.hasNext())
 			{
 				TaxItem tx = (TaxItem) iter.next();
-				System.out.println("Calc FLI Fn after local taxes -- " + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
-				//System.out.println(tx.getRate());
+				//System.out.println("Calc FLI Fn after local taxes -- " + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
+				////System.out.println(tx.getRate());
 			}
 			
 			// calculate taxes
@@ -746,7 +746,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				invoiceService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), gtnData.getUpdateUser(), messageType, message);
 			} catch (Exception e) {
 				// TODO Auto-generated catch block
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			}
 		}
 		
@@ -1176,7 +1176,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxData.setCalcBy(calcBy);
 					taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
 
-					System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
+					//System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
 					calculatedTaxes.add(taxData);
 			    }
 			}
@@ -1315,7 +1315,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 					taxData.setCalcBy(calcBy);
 					taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
 
-					System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
+					//System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
 					calculatedTaxes.add(taxData);
 					
 					if (foundOptTax && gtnData.getIsBilling() == 0) {
@@ -1516,7 +1516,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				taxData.setCalcBy(calcBy);
 				taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
 
-				System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
+				//System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
 				calculatedTaxes.add(taxData);
 			}
 
@@ -1680,7 +1680,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				taxData.setTaxPercentage(percent);
 				taxData.setCalcBy(calcBy);
 				taxData.setTimecardHeaderId(gtnData.getTimecardHeaderId());
-				System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
+				//System.out.println("taxId : " + taxId + " gross Wages : " + taxData.getTaxGrossWages() + " subject Wages: " + taxData.getTaxSubjectWages() + " tax Amount : " + taxData.getTaxAmount());
 				calculatedTaxes.add(taxData);
 				}
 			}
@@ -1874,7 +1874,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.error(e.getMessage());
 		}
 		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
@@ -2664,7 +2664,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		if (stateParmsList != null && !stateParmsList.isEmpty()) {
 			
 			for (GtnStateW4Dto stateParam : stateParmsList) {
-				System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
+				//System.out.println("Loaded State miscellaneous parameters " + stateParam.getInternalParmName() + " with value " + stateParam.getParmValue()) ;
 				try {
 					if (stateParam.getuTaxId() == null) {
 						ste.setStateMiscellaneousParameters(stateCode + DEFAULT_TAX_CODE, stateParam.getInternalParmName(), stateParam.getParmValue());
@@ -2687,7 +2687,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		
 		if (fedParmsList != null && !fedParmsList.isEmpty()) {
 			for (GtnStateW4Dto fedParam : fedParmsList) {
-				System.out.println("Loaded Federal miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
+				//System.out.println("Loaded Federal miscellaneous parameters " + fedParam.getInternalParmName() + " with value " + fedParam.getParmValue()) ;
 				try {
 					ste.setStateMiscellaneousParameters(fedParam.getStateNum() + DEFAULT_TAX_CODE, fedParam.getInternalParmName(), fedParam.getParmValue());
 				} catch (Exception e) {
@@ -2946,7 +2946,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.error(e.getMessage());
 		}
 		

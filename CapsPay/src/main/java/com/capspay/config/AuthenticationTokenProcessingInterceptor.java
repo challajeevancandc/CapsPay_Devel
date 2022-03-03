@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
 import org.springframework.web.servlet.handler.HandlerInterceptorAdapter;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.capspay.dto.security.UserDto;
 import com.capspay.service.security.UserService;
@@ -29,6 +31,8 @@ import com.capspay.utils.DateUtil;
 
 @PropertySource("file:///var/capspay/login.properties")
 public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptorAdapter {
+	
+	private static final Logger logger = LoggerFactory.getLogger(AuthenticationTokenProcessingInterceptor.class);
 	
 	@Autowired
 	Environment environment;
@@ -202,7 +206,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			//If Redis services down or any error from Redis it will use below flow
 			status = userService.authorizeUser(userDto.getSecurables(), shortURL, userDto.getSecurityUserId());
 		}

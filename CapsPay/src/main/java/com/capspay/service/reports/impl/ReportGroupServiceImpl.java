@@ -48,7 +48,7 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 			BeanUtils.copyProperties(reportGroup, reportGroupDto);
 			return reportGroupDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -93,7 +93,7 @@ public class ReportGroupServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return reportGroupDao.getReportGroupComboWithDetailList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

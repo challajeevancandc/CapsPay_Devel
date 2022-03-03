@@ -42,7 +42,7 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			ClientExpenseCostCodeDtoList = clientExpenseCostCodeDao.getClientExpenseCostCodeList(clientId, contractId);
 			return ClientExpenseCostCodeDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -93,7 +93,7 @@ public class ClientExpenseCostCodeServiceImpl extends ConcurrencyControllService
 			}*/
 			return clientExpenseCostCodeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

@@ -113,7 +113,7 @@ public class UploadFileToS3Service {
 		} catch (Exception e) {
 			// The call was transmitted successfully, but Amazon S3 couldn't process 
 			// it, so it returned an error response.
-			e.printStackTrace();
+			LOGGER.error("Error message : " + e.getStackTrace());
 			return false;
 		} 
 		return false;
@@ -127,7 +127,7 @@ public class UploadFileToS3Service {
 	    }
 	    catch (IOException ioException)
 	    {
-	    	ioException.printStackTrace();
+	    	LOGGER.error("Error message : " + ioException.getStackTrace());
 	    }
 	    if(fileType == null) {
 	    	fileType = "text/plain";

@@ -174,7 +174,7 @@ public class UploadAPIService {
 			result = mapper.writeValueAsString(FmsMetaVo);
 			//LOGGER.info(result);
 		} catch (JsonProcessingException e) {
-			e.printStackTrace();
+			LOGGER.error("Error message : " + e.getStackTrace());
 		}
 		return result;
 	}
@@ -328,7 +328,7 @@ public class UploadAPIService {
 		try {
 			referenceId = URLEncoder.encode(referenceId, "UTF-8");
 		} catch (UnsupportedEncodingException e1) {
-			e1.printStackTrace();
+			LOGGER.error("Error message : " + e1.getStackTrace());
 		}
 		LOGGER.info("Tenant exist in FMS ");
 		AuthResponse authResponse = authenticate();
@@ -424,7 +424,7 @@ public class UploadAPIService {
 			builder.setCharset(Consts.UTF_8);
 			builder.addBinaryBody("file", file, contentType, file.getName());
 			HttpEntity multipart = builder.build();
-			//System.out.println("meta : " +  meta);
+			////System.out.println("meta : " +  meta);
 			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId())
@@ -480,7 +480,7 @@ public class UploadAPIService {
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOGGER.error("Error message : " + e.getStackTrace());
 			return null;
 		}
 
@@ -568,7 +568,7 @@ public class UploadAPIService {
 			}
 					
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOGGER.error("Error message : " + e.getStackTrace());
 			return false;
 		}
 	}
@@ -591,7 +591,7 @@ public class UploadAPIService {
 
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			LOGGER.error("Error message : " + e.getStackTrace());
 			return null;
 		}
 
@@ -614,7 +614,7 @@ public class UploadAPIService {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		System.out.println("meta : " +  meta);
+		//System.out.println("meta : " +  meta);
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.REPLACE_FILE_URL);
 		
 		uriBuilder.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null?String.valueOf(fileDataVO.getProjectOrganizationId()):environment.getProperty("INVOICE_ORGANIZATION_ID"))

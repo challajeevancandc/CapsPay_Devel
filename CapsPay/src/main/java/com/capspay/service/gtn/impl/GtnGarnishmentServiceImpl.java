@@ -560,7 +560,7 @@ public class GtnGarnishmentServiceImpl implements GtnGarnishmentService {
 			
 		} catch (Exception e) {
 			logger.error(e.getLocalizedMessage());
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			gtnCalculationService.saveInvoiceMessage(invoiceGroupId, "GTN-TAX", ApplicationConstants.ERROR,  updateUser, "Error while processing garnishment for invoice group id " + invoiceGroupId);
 		}
 		

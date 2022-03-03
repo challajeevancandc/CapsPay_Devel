@@ -43,7 +43,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			clientBillingContactList = clientBillingContactDao.getClientBillingContactList(clientId);
 			return clientBillingContactList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -117,7 +117,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			BeanUtils.copyProperties(clientBillingContact, clientBillingContactDto);
 			return clientBillingContactDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -130,7 +130,7 @@ public class ClientBillingContactServiceImpl extends ConcurrencyControllServiceU
 			clientBillingContactComboList = clientBillingContactDao.getClientBillingContactComboList(clientId);
 			return clientBillingContactComboList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

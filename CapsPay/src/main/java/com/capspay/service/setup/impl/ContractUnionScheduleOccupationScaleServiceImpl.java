@@ -46,7 +46,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			}
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -92,7 +92,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 			BeanUtils.copyProperties(occupationScale, occupationScaleDto);
 			return occupationScaleDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -139,7 +139,7 @@ public class ContractUnionScheduleOccupationScaleServiceImpl extends Concurrency
 				this.occupationScaleDao.saveOrUpdateContractUnionScheduleOccupationScale(occupationScale);
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

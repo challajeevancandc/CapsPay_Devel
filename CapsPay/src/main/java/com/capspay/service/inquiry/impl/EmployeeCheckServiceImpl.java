@@ -28,7 +28,7 @@ public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 			List<EmployeeCheckDto> EmployeeCheckList = employeeCheckDao.getEmployeeCheckList(eorId, eorEmployeeId, checkNumber, allCheckDates, checkDateFrom, checkDateTo, taxYear, quarter, checks, sortColumn, sortOrder, pageOffset, pageLimit);
 			return EmployeeCheckList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -39,7 +39,7 @@ public class EmployeeCheckServiceImpl implements EmployeeCheckService {
 		try {
 			employeeCheckDao.stopPaymentRequest(checkNumber, stopPaymentActionType, userId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}	

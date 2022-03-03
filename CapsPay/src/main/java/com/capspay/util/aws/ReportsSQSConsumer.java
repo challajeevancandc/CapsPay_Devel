@@ -11,6 +11,9 @@ import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.capspay.queue.rabbit.ConsumerProcessService;
 
 /**
@@ -22,9 +25,10 @@ public class ReportsSQSConsumer {
 	private Connection connection;
 	private String queueName;
 	private ConsumerProcessService consumerProcessService;
+	private static final Logger logger = LoggerFactory.getLogger(ReportsSQSConsumer.class);
 	
 	public void processConsumer() throws JMSException, InterruptedException {
-		System.out.println("****************************Inside Report listener*****************************************");
+		//System.out.println("****************************Inside Report listener*****************************************");
 
 		Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
@@ -41,7 +45,7 @@ public class ReportsSQSConsumer {
 						connection.close();
 					} catch (JMSException e) {
 						// TODO Auto-generated catch block
-						e.printStackTrace();
+						logger.error("Error message : " + e.getStackTrace());
 					}
 		        }
 		    });

@@ -380,7 +380,7 @@ public class EtcController extends ErrorHandlingController {
 		try {
 			return timecardService.generateTcReportForEtc(parameters);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -469,7 +469,7 @@ public class EtcController extends ErrorHandlingController {
 			}
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.error(e.getMessage());
 			throw e;
 		}
@@ -481,10 +481,10 @@ public class EtcController extends ErrorHandlingController {
 			byte[] b = FileUtils.readFileToByteArray(reportFile);
 			return b;
 		} catch (FileNotFoundException e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		} catch (IOException e1) {
-			e1.printStackTrace();
+			logger.error("Error message : " + e1.getStackTrace());
 			throw e1;
 		}
 		

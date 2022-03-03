@@ -242,7 +242,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 						//responseMap = UploadAPIService.uploadPreInvoiceCall(fileDetailsVo, fileDetailsVo.getInvoiceAuditMetadataMap(), responseMap);
 						
 						FileUploadFinishResponseDto response = studioPlusOrganizationService.uploadFileToStudioPlus(fileDetailsVo);
-						System.out.println(response.toString());
+						//System.out.println(response.toString());
 						logger.info("file uoload status - "+response.getStatus());
 						status = "ok".equalsIgnoreCase(response.getStatus()) ? true : false;
 						fileDetailsVo.setFileUploadedtoStudioPlus(status);
@@ -274,7 +274,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			}	
 			
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			errorMsg = errorMsg.isEmpty() ? "Error Processing Invoice group id " + preInvoiceAuditDto.getInvoiceGroupId() +"\n" : errorMsg;
 			throw new Exception(errorMsg);
 		}
@@ -391,7 +391,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 				try {
 					cal.setTime(ft.parse(preInvoiceAuditDto.getPayDate()));
 				} catch (java.text.ParseException e) {
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 				}
 				//Calculate weekending date, cal.add(current date, No of days till weekend)
 				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
@@ -416,7 +416,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getClientId()))) {
 				clientIds.add(preInvoiceAuditDto.getClientId());
 				map.put(String.valueOf(preInvoiceAuditDto.getClientId()), preInvoiceAuditDto.getClientName());
-				//System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
+				////System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
 			}
 		}
 		Collections.sort(clientIds);
@@ -559,7 +559,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
 		
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		

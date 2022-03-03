@@ -35,7 +35,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return fringeRuleLineDao.getFringeRuleLineList(fringeRuleId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -52,7 +52,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			}
 			return fringeRuleLineDao.getFringeRuleLineDetails(fringeLineId, dbEffectiveDate);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -131,7 +131,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			
 			return fringeRuleLineDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -142,7 +142,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 			logger.info("FringeRuleLineServiceImpl -> getOtRuleEffectiveDateList");
 			return fringeRuleLineDao.getFringeLineEffectiveDateList(fringeLineId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -153,7 +153,7 @@ public class FringeRuleLineServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return fringeRuleLineDao.getFringeRuleLineDetailList(fringeLineId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

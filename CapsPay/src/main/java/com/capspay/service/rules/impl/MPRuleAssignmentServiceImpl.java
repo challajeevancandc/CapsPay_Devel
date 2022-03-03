@@ -40,7 +40,7 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 		try {
 			return this.mpRuleAssignmentDao.getMPRuleAssignmentList(contractId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class MPRuleAssignmentServiceImpl extends ConcurrencyControllServiceUtili
 			BeanUtils.copyProperties(mpRuleAssignment, mpRuleAssignmentDto);
 			return mpRuleAssignmentDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

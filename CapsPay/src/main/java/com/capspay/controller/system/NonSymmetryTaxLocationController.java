@@ -39,7 +39,7 @@ public class NonSymmetryTaxLocationController extends ErrorHandlingController {
 			nonSymmetryTaxLocationDtoList = this.nonSymmetryTaxLocationService.getNonSymmetryTaxLocationList();
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return nonSymmetryTaxLocationDtoList;
@@ -53,7 +53,7 @@ public class NonSymmetryTaxLocationController extends ErrorHandlingController {
 			nonSymmetryTaxLocationDto = encodeClass(NonSymmetryTaxLocationDto.class, nonSymmetryTaxLocationDto);
 			nonSymmetryTaxLocationDto = this.nonSymmetryTaxLocationService.saveOrUpdateNonSymmetryTaxLocation(nonSymmetryTaxLocationDto);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return nonSymmetryTaxLocationDto;

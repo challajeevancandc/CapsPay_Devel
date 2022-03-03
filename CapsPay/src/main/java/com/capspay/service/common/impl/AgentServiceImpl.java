@@ -32,7 +32,7 @@ public class AgentServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			return agentDao.getAgentList(filterParams.toString());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

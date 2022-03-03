@@ -44,7 +44,7 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 			return result;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -74,7 +74,7 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 			BeanUtils.copyProperties(diskFormat, diskFormatDto);
 			return diskFormatDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class DiskFormatServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			diskFormatList = diskFormatDao.getDiskFormatComboList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return diskFormatList;

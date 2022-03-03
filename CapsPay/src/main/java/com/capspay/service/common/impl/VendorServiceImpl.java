@@ -36,7 +36,7 @@ public class VendorServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return vendorDao.getVendorList(vendorName, vendorNumber, eorId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

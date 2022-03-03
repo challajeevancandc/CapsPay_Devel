@@ -68,7 +68,7 @@ public class ContractHireLocationServiceImpl extends ConcurrencyControllServiceU
 			}
 			return contractHireLocationDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

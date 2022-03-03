@@ -677,7 +677,7 @@ public enum URLDetails {
 	}
 
 public static void main(String[] args) {
-	System.out.println(getUrlIdByURL("messageQueuController/purgeAll"));
+	//System.out.println(getUrlIdByURL("messageQueuController/purgeAll"));
 }
 
 	public static int getUrlIdByURL(String url) {

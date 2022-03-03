@@ -1126,7 +1126,7 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 			return projectEmployeeOccupationDto;
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}	

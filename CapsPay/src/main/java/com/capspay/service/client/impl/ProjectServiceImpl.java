@@ -88,7 +88,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getProjectHeaderComboList(clientId, projectId, isClientUser, projectName);
 			return projectHeaderComboDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -100,7 +100,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			List<ProjectHeaderComboDto> projectHeaderComboDto = projectDao.getRecentProjectHeaderComboListByClientId(clientId);
 			return projectHeaderComboDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -111,7 +111,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return projectDao.getCurrentProjectDetailByProjectId(projectId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -155,7 +155,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			return projectDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -498,13 +498,13 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				try {
 					projectDao.updateStudioPlusOrgStatus(projectDto.getProjectId(), 0);
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 				}
 			}
 //			BeanUtils.copyProperties(project, projectDto);
 			return projectDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

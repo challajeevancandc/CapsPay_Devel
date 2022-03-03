@@ -11,11 +11,16 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import org.apache.poi.poifs.crypt.HashAlgorithm;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import com.capspay.util.aws.TimecardSQSConsumer;
  
 public class AES {
  
     private static SecretKeySpec secretKey;
     private static byte[] key;
+    private static final Logger logger = LoggerFactory.getLogger(AES.class);
  
     public static void setKey(String myKey) 
     {
@@ -28,7 +33,7 @@ public class AES {
             secretKey = new SecretKeySpec(key, AES.class.getSimpleName());
         } 
         catch (NoSuchAlgorithmException e) {
-            e.printStackTrace();
+            logger.error("Error message : " + e.getStackTrace());
         } 
         
     }
@@ -44,7 +49,7 @@ public class AES {
         } 
         catch (Exception e) 
         {
-            System.out.println("Error while encrypting: " + e.toString());
+            //System.out.println("Error while encrypting: " + e.toString());
         }
         return null;
     }
@@ -60,7 +65,7 @@ public class AES {
         } 
         catch (Exception e) 
         {
-            System.out.println("Error while decrypting: " + e.toString());
+            //System.out.println("Error while decrypting: " + e.toString());
         }
         return null;
     }

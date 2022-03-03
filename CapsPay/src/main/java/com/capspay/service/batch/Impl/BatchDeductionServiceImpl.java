@@ -33,7 +33,7 @@ public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return this.batchDeductionDao.getDeductionTypeComboList(lookup, isUnionDeduction, isAllowForBatch, isAllowForTc, isRestrictToClient);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -44,7 +44,7 @@ public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return this.batchDeductionDao.getBatchDeductionList(batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -101,7 +101,7 @@ public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility
 			BeanUtils.copyProperties(batchDeduction, batchDeductionDto);
 			return batchDeductionDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -112,7 +112,7 @@ public class BatchDeductionServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return this.batchDeductionDao.getBatchStatusById(batchId);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

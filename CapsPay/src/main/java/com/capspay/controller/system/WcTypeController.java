@@ -39,7 +39,7 @@ public class WcTypeController extends ErrorHandlingController {
 			List<WcTypeDto> wcTypeDtos = wcTypeService.getAllWcTypeList(contractType);
 			return wcTypeDtos;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -53,7 +53,7 @@ public class WcTypeController extends ErrorHandlingController {
 			wcTypeDto = this.wcTypeService.saveOrUpdateWcType(wcTypeDto);
 			return wcTypeDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -68,7 +68,7 @@ public class WcTypeController extends ErrorHandlingController {
 			wcTypeComboDtoList = wcTypeService.getWcTypeComboListByContractType(contractType);
 			return wcTypeComboDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 

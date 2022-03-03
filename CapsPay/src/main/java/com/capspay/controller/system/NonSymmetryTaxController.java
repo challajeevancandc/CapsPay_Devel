@@ -41,7 +41,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 		try {
 			nonSymmetryTaxDtoList = this.nonSymmetryTaxService.getNonSymmetryTaxList();
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return nonSymmetryTaxDtoList;
@@ -56,7 +56,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 			nonSymmetryTaxClientDtoList = this.nonSymmetryTaxService.getNonSymmetryTaxClientListForTax(nonSymmetryTaxId);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return nonSymmetryTaxClientDtoList;
@@ -71,7 +71,7 @@ public class NonSymmetryTaxController extends ErrorHandlingController {
 			nonSymmetryTaxDto = this.nonSymmetryTaxService.saveOrUpdateNonSymmetryTax(nonSymmetryTaxDto);
 			return nonSymmetryTaxDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}

@@ -198,7 +198,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			reportComboList = this.submitReportDao.getSubmitReportComboList();
 			return reportComboList;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -210,7 +210,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			reportParamDtoList = this.submitReportDao.getSubmitReportParams(reportCode);
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return reportParamDtoList;
@@ -223,7 +223,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		try {
 			paramsComboDtoList = this.submitReportDao.populateReportParamCombo(sourceTable, sourceDisplayValue, sourceReportValue, sourceSql, filter, searchValue, defaultSql, eorId);
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return paramsComboDtoList;
@@ -236,7 +236,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 
 			return reportDto;
 		} catch (BeansException e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -272,7 +272,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		} catch (Exception ex) {
 			logger.info(ex.getLocalizedMessage());
-			ex.printStackTrace();
+			logger.error("Error message : " + ex.getStackTrace());
 		}
 
 		return reports;
@@ -374,7 +374,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			} catch (Exception e) {
 				logger.error(e.getLocalizedMessage(), e);
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 				results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 				return results;
 			}
@@ -426,7 +426,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				} catch (Exception e) {
 					logger.error(e.getLocalizedMessage(), e);
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 					results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 					return results;
 				}
@@ -521,7 +521,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			} catch (Exception e) {
 				logger.error(e.getLocalizedMessage(), e);
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 				results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 				return results;
 			}
@@ -567,7 +567,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				} catch (Exception e) {
 					logger.error(e.getLocalizedMessage(), e);
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 					results.put("ERROR", "An Error occurred while creating the directory '" + baseDir.getPath() + "' could not be created!" + "<br/><br/>" + e.toString());
 					return results;
 				}
@@ -841,7 +841,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			if (auditRow != null && auditRow.getReportAuditId() != null) {
@@ -850,7 +850,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
@@ -869,7 +869,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			}
 			IOUtils.closeQuietly(inputStream);
 			if (logger.isDebugEnabled()) {
@@ -1117,7 +1117,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						try {
 							parameterFieldController.setCurrentValue("", pName, " ");
 						} catch (Exception exc) {
-							ex.printStackTrace();
+							logger.error("Error message : " + ex.getStackTrace());
 						}
 							
 					}
@@ -1193,7 +1193,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			ReportEvent reportError = new ReportEvent("'" + reportName + "' BUILD ERROR", new DateTime(),
 					new DateTime());
 			reportEvents.add(reportError);
@@ -1203,7 +1203,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			logger.error(e.toString(), e);
 			results.put("ERROR", e.getMessage());
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.error(e.getMessage());
 			logger.error(ExceptionUtils.getStackTrace(e));
 			buildStartEvent.setEndTime();
@@ -1223,7 +1223,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			}
 			IOUtils.closeQuietly(inputStream);
 			IOUtils.closeQuietly(fos);
@@ -1448,7 +1448,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 					}
 				}
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			}
 			fileWrite.setEndTime();
 			buildStart.setEndTime();
@@ -1469,7 +1469,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		  catch (Exception e) {
 			buildStart.setEndTime();
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
@@ -1479,14 +1479,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					cs.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 				}
 			}
 			if (con != null) {
 				try {
 					con.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 				}
 			}
 			IOUtils.closeQuietly(bfw);
@@ -1560,7 +1560,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.debug(e.toString(), e);
 			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
@@ -1568,7 +1568,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
 				logger.error(ex.toString(), ex);
-				ex.printStackTrace();
+				logger.error("Error message : " + ex.getStackTrace());
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {
@@ -1639,7 +1639,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.debug(e.toString(), e);
 			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
@@ -1647,7 +1647,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
 				logger.error(ex.toString(), ex);
-				ex.printStackTrace();
+				logger.error("Error message : " + ex.getStackTrace());
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {
@@ -1769,7 +1769,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
 			} catch (Exception ex) {
 				logger.error(ex.toString(), ex);
-				ex.printStackTrace();
+				logger.error("Error message : " + ex.getStackTrace());
 			}
 		} finally {
 			if (logger.isDebugEnabled()) {
@@ -1896,7 +1896,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						//Updating Invoice report
 						preInvoiceAudit.setInvoiceRpName(collatedName);
 						
-						//System.out.println("collatedName :: " + collatedName);
+						////System.out.println("collatedName :: " + collatedName);
 						// The unique name for Collated Automatic report type is the collated name
 						parameters.put("uniqFilename", collatedName);
 						parameters.put("fileExt", "pdf");
@@ -2013,7 +2013,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										}
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										e.printStackTrace();
+										logger.error("Error message : " + e.getStackTrace());
 										logger.info(e.getLocalizedMessage());
 										continue;
 									}
@@ -2037,7 +2037,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										preInvoiceAudit.setBatchEntryRpName(rpName);
 									}
 								} catch (Exception e) {
-									e.printStackTrace();
+									logger.error("Error message : " + e.getStackTrace());
 									logger.info(e.getLocalizedMessage());
 									continue;
 								}
@@ -2060,7 +2060,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
 												finalReports.put(reportOrder + fileName, invoiceGroupReport);
 											} catch (Exception e) {
-												e.printStackTrace();
+												logger.error("Error message : " + e.getStackTrace());
 												logger.info(e.getLocalizedMessage());
 												continue;
 											}
@@ -2081,7 +2081,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
 									} catch (Exception e) {
-										e.printStackTrace();
+										logger.error("Error message : " + e.getStackTrace());
 										logger.info(e.getLocalizedMessage());
 										continue;
 									}
@@ -2197,7 +2197,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 								}
 							}
 						} catch (Exception e) {
-							e.printStackTrace();
+							logger.error("Error message : " + e.getStackTrace());
 						}
 					}
 				}
@@ -2231,7 +2231,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getProjectId())) && !projectIds.contains(preInvoiceAuditDto.getProjectId())) {
 				projectIds.add(preInvoiceAuditDto.getProjectId());
 				map.put(String.valueOf(preInvoiceAuditDto.getProjectId()), preInvoiceAuditDto.getProjectName());
-				//System.out.println(" data debug proj :: " +String.valueOf(preInvoiceAuditDto.getProjectId()) + "         " +  preInvoiceAuditDto.getProjectName());
+				////System.out.println(" data debug proj :: " +String.valueOf(preInvoiceAuditDto.getProjectId()) + "         " +  preInvoiceAuditDto.getProjectName());
 			}
 		}
 		Collections.sort(projectIds);
@@ -2249,7 +2249,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				namesStr = namesStr+map.get(String.valueOf(name));
 			}
 		}
-		//System.out.println("Prepared name   : " +namesStr.toString() );
+		////System.out.println("Prepared name   : " +namesStr.toString() );
 		return namesStr;
 	}
 
@@ -2260,7 +2260,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getClientId()))) {
 				clientIds.add(preInvoiceAuditDto.getClientId());
 				map.put(String.valueOf(preInvoiceAuditDto.getClientId()), preInvoiceAuditDto.getClientName());
-				//System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
+				////System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
 			}
 		}
 		Collections.sort(clientIds);
@@ -2372,7 +2372,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				String msg = e.toString() + " during JasperFillManager.fillReportToFile() for report " + report.getReportName() + " in idReportGroup " + report.getReportGroupId();
 				logger.error("************************* JASPER FILL MANAGER ERROR !!! ****************************");
 				logger.error(msg);
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 				throw new RuntimeException(msg);
 			}
 
@@ -2426,7 +2426,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 				logger.error(ExceptionUtils.getStackTrace(e));
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			}
 
 			buildStart.setEndTime();
@@ -2582,13 +2582,13 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				outputPdf.setEndTime();
 
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 			} finally {
 				IOUtils.closeQuietly(fos);
 			}
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 		}
 
 		return uniqFilename + ".pdf";
@@ -2612,7 +2612,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				outputStream.close();
 			}
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			logger.error(e.getLocalizedMessage());
 		}
 		return pointZeroFile;
@@ -2693,10 +2693,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			return copy;
 		} catch (InstantiationException e) {
 			logger.error(e.getLocalizedMessage(), e);
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 		} catch (IllegalAccessException e) {
 			logger.error(e.getLocalizedMessage(), e);
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 		}
 		return null;
 	}
@@ -2813,7 +2813,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	
 	@Override
 	public ReportAuditDto getBatchEntryAuditDataByFuzzyName(Long invoiceGroupId, String reportName) throws Exception {
-		System.out.println("SubmitReportServiceImpl -> displayBatchEntryAuditReport");	
+		//System.out.println("SubmitReportServiceImpl -> displayBatchEntryAuditReport");	
 		String fuzzyName = null;
 		if(reportName.equalsIgnoreCase("Batch Entry Audit")  || reportName.equalsIgnoreCase("Client Batch Entry Audit")) {
 			fuzzyName = reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
@@ -2835,7 +2835,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	 */
 	@Override
 	public Map<String, Object> getBatchEntryAuditIdByFuzzyNameNew(Long invoiceGroupId, String reportName) throws Exception {
-		System.out.println("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyNameNew");
+		//System.out.println("SubmitReportServiceImpl -> getBatchEntryAuditIdByFuzzyNameNew");
 		String fuzzyName = null;
 		if(reportName.equalsIgnoreCase("Batch Entry Audit")  || reportName.equalsIgnoreCase("Client Batch Entry Audit")) {
 			fuzzyName = prepareReportNameByType(reportName, invoiceGroupId.toString());
@@ -2845,7 +2845,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		Map<String, Object> map = new HashMap<String, Object>();
 		if(fuzzyName.length() > 200) {
-			System.out.println("Old format file name more than 200 chars");
+			//System.out.println("Old format file name more than 200 chars");
 			String dataName =  reportName.contains("Client") ? "client_batch_entry_audit%" : "batch_entry_audit%";
 			fuzzyName = getGroupFilename(dataName, String.valueOf(invoiceGroupId), null);
 			map.put("REPORT_NAME", fuzzyName);
@@ -2940,7 +2940,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						}
 						
 					} catch (IOException e) {
-						e.printStackTrace();
+						logger.error("Error message : " + e.getStackTrace());
 					}
 				}
 		}
@@ -3187,7 +3187,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 		  catch (Exception e) {
 			buildStart.setEndTime();
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			ReportEvent reportError = new ReportEvent("'" + rptName + "' BUILD ERROR", new DateTime(), new DateTime());
 			reportEvents.add(reportError);
 			String msg = e.getMessage() == null ? "Error caused by " + e.toString() : e.getMessage();
@@ -3197,14 +3197,14 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				try {
 					cs.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 				}
 			}
 			if (con != null) {
 				try {
 					con.close();
 				} catch (Exception e) {
-					e.printStackTrace();
+					logger.error("Error message : " + e.getStackTrace());
 				}
 			}
 		}
@@ -3298,7 +3298,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				}
 				files.add(resultFile.getName());
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 				logger.error("Error while generating/fetching file");
 			}			
 		}

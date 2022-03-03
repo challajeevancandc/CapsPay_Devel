@@ -566,7 +566,7 @@ public class FmsController extends ErrorHandlingController {
 				ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
 				return responseEorEmployeeList;
 			} catch (Exception e) {
-				e.printStackTrace();
+				logger.error("Error message : " + e.getStackTrace());
 				return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
 			}
 		}
@@ -614,8 +614,8 @@ public class FmsController extends ErrorHandlingController {
 		 Long payrollInputId = 0L;
 		 try {
 			input = encodeClass(AutomationInput.class, inputJson);
-			System.out.println(inputJson.getPayrollInputStr());
-			System.out.println(inputJson.getPayrollInputStr().length());
+			//System.out.println(inputJson.getPayrollInputStr());
+			//System.out.println(inputJson.getPayrollInputStr().length());
 			//mapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 			PayrollInputDto payrollInput = mapper.readValue(input.getPayrollInputStr(), PayrollInputDto.class);
 			payrollInputId = automationTimecardService.saveAutomationPayload(input, 0);
@@ -624,7 +624,7 @@ public class FmsController extends ErrorHandlingController {
 			
 		} catch (Exception e) {
 			automationTimecardService.createDefaultBatch(input, payrollInputId);
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 		}finally {
 			return payrollInputId>0 ? 1 : 0;
 		}

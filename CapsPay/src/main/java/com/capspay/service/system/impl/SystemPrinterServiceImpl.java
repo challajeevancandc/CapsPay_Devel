@@ -46,7 +46,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 			}*/
 			return systemPrinterDtoList;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 
@@ -85,7 +85,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return systemPrinterDto;
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 	}
@@ -98,7 +98,7 @@ public class SystemPrinterServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			checkPrinterList = systemPrinterDao.getCheckPrinterListByOfficeId(officeId, printerType);
 		} catch (Exception e) {
-			e.printStackTrace();
+			logger.error("Error message : " + e.getStackTrace());
 			throw e;
 		}
 		return checkPrinterList;

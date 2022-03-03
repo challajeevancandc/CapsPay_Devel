@@ -70,7 +70,7 @@ public class RoleController extends ErrorHandlingController {
 			try {
 				redisDAO.deleteAllKeys();
 			} catch (Exception e) {
-				System.out.println("Error occurred while delete all keys");
+				//System.out.println("Error occurred while delete all keys");
 			}
 			
 		});
