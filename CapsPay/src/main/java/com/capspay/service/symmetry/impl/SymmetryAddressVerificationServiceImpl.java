@@ -78,13 +78,16 @@ public class SymmetryAddressVerificationServiceImpl implements SymmetryAddressVe
 	   			ste.setOption(OptionType.LOGFILE_DIRECTORY, environment.getProperty("SYMMETRY_ADDR_LOGS"));
 			}
 			ste.setWebService (WebServiceType.STE_LOC_CODE, environment.getProperty("STE_ADDR_URL"), null,  environment.getProperty("STE_ADDR_USER") , environment.getProperty("STE_ADDR_PWD"), null);
-			//System.out.println("Address -- " + addressVerificationData.getOriginalAddress1() + " , " +
-					addressVerificationData.getOriginalAddress2() + " , " +
-					addressVerificationData.getOriginalCity() + " , " +
-					addressVerificationData.getOriginalState() + " , " +
-					addressVerificationData.getOriginalZip() + " , " +
-					addressVerificationData.getOriginalLatitude() + " , " +
-					addressVerificationData.getOriginalLongitude());
+			/*
+			 * System.out.println("Address -- " +
+			 * addressVerificationData.getOriginalAddress1() + " , " +
+			 * addressVerificationData.getOriginalAddress2() + " , " +
+			 * addressVerificationData.getOriginalCity() + " , " +
+			 * addressVerificationData.getOriginalState() + " , " +
+			 * addressVerificationData.getOriginalZip() + " , " +
+			 * addressVerificationData.getOriginalLatitude() + " , " +
+			 * addressVerificationData.getOriginalLongitude());
+			 */
 			
 			WebServiceLocationCodeV2 serviceLocationCodeV2 = ste.webServiceLocationCodeV2(
 					addressVerificationData.getOriginalAddress1(),

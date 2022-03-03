@@ -1896,7 +1896,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 						//Updating Invoice report
 						preInvoiceAudit.setInvoiceRpName(collatedName);
 						
-						////System.out.println("collatedName :: " + collatedName);
+						//System.out.println("collatedName :: " + collatedName);
 						// The unique name for Collated Automatic report type is the collated name
 						parameters.put("uniqFilename", collatedName);
 						parameters.put("fileExt", "pdf");
@@ -2231,7 +2231,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getProjectId())) && !projectIds.contains(preInvoiceAuditDto.getProjectId())) {
 				projectIds.add(preInvoiceAuditDto.getProjectId());
 				map.put(String.valueOf(preInvoiceAuditDto.getProjectId()), preInvoiceAuditDto.getProjectName());
-				////System.out.println(" data debug proj :: " +String.valueOf(preInvoiceAuditDto.getProjectId()) + "         " +  preInvoiceAuditDto.getProjectName());
+				//System.out.println(" data debug proj :: " +String.valueOf(preInvoiceAuditDto.getProjectId()) + "         " +  preInvoiceAuditDto.getProjectName());
 			}
 		}
 		Collections.sort(projectIds);
@@ -2249,7 +2249,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 				namesStr = namesStr+map.get(String.valueOf(name));
 			}
 		}
-		////System.out.println("Prepared name   : " +namesStr.toString() );
+		//System.out.println("Prepared name   : " +namesStr.toString() );
 		return namesStr;
 	}
 
@@ -2260,7 +2260,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getClientId()))) {
 				clientIds.add(preInvoiceAuditDto.getClientId());
 				map.put(String.valueOf(preInvoiceAuditDto.getClientId()), preInvoiceAuditDto.getClientName());
-				////System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
+				//System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
 			}
 		}
 		Collections.sort(clientIds);
