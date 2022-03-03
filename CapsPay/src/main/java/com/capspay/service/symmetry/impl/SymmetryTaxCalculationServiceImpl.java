@@ -389,9 +389,13 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				if ((locationStateCode.equals("53") && gtnData.getEorId() == 1) || (gtnData.getResStateCode().equals("53") && gtnData.getEorId() == 3)) {
 					ArrayList<JurisdictionCalculation> steCalcs = ste.getJurisdictionCalculations();
 					for (int i = 0; i < steCalcs.size(); i++) {
-						System.out.println("Jurisdiction Calc for WA FLI --" + steCalcs.get(i).getUniqueTaxID() + ": " + steCalcs.get(i).getDescription()
-								+ ", Gross wages = " + steCalcs.get(i).getGrossWages() + ", Subject wages = "
-								+ steCalcs.get(i).getSubjectWages() + ", tax amount = " + steCalcs.get(i).getTax());
+						/*
+						 * System.out.println("Jurisdiction Calc for WA FLI --" +
+						 * steCalcs.get(i).getUniqueTaxID() + ": " + steCalcs.get(i).getDescription() +
+						 * ", Gross wages = " + steCalcs.get(i).getGrossWages() + ", Subject wages = " +
+						 * steCalcs.get(i).getSubjectWages() + ", tax amount = " +
+						 * steCalcs.get(i).getTax());
+						 */
 						ste.getJurisdictionCalculation(steCalcs.get(i).getUniqueTaxID(), steCalcs.get(i).getWageType());
 					}
 				}
@@ -616,7 +620,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			while(iter.hasNext())
 			{
 				TaxItem tx = (TaxItem) iter.next();
-				System.out.println("Calc FLI Fn after local taxes -- " + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
+				//System.out.println("Calc FLI Fn after local taxes -- " + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
 				//System.out.println(tx.getRate());
 			}
 			
