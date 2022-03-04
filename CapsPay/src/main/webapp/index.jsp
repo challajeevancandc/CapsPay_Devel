@@ -187,7 +187,22 @@
     
     <script type="text/javascript">
   //  console.log("Hello " + (window === window.parent) ? false : true);
+  
+  	/* $.urlParam = function(name){
+    var results = new RegExp('[\?&]' + name + '=([^&#]*)').exec(window.location.href);
+    window.alert(results);
+    if (results==null) {
+       return null;
+    }
+    return decodeURI(results[1]) || 0;
+	} */
     
+	var searchParams = window.location.search;
+	//window.alert(searchParams+"-"+searchParams.length+searchParams!=null);
+	if(searchParams.length>0){
+		window.location.replace("400.html");
+	}
+	
     if(window === window.parent) {
     	//console.log("Same site");
     } else {

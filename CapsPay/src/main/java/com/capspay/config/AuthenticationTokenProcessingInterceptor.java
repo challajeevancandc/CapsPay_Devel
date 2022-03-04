@@ -8,6 +8,8 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.servlet.http.Cookie;
 import javax.servlet.http.HttpServletRequest;
@@ -42,6 +44,14 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		response.setHeader("Server", "***");
 		response.setHeader("X-Frame-Option", "SAMEORIGIN");
 		// No security for Java scripts and login page.
+		String params = request.getQueryString();
+		if(params!=null) {
+			Pattern p = Pattern.compile("[`~@#^*|{}]");
+			Matcher hasSpecialChar = p.matcher(params);
+			if(hasSpecialChar.find()) {
+				return false;
+			}
+		}
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
 				&& !request.getRequestURL().toString().contains("/loginController/")
 				&& !request.getRequestURL().toString().contains("/logout")
