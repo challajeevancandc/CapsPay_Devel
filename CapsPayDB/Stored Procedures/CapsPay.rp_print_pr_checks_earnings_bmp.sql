@@ -824,53 +824,6 @@ AS
 									  AND ISNULL(a3.Is_Covid_Sick_Time,0)=0
       WHERE           A1.row_num = 1 AND ISNULL(a1.Is_Covid_Sick_Time,0)=0;
 
-      INSERT INTO #tWorkingercons
-                  (is_accrual,
-                   work_state1,
-                   city1,
-                   hours1,
-				   accrued_hours1,
-                   Is_Show_Last_Pay_Period_Balance1,
-				   work_state2,
-                   city2,
-                   hours2,
-				   accrued_hours2,
-				   Is_Show_Last_Pay_Period_Balance2,
-                   work_state3,
-                   city3,
-                   hours3,
-				   accrued_hours3,
-				   Is_Show_Last_Pay_Period_Balance3,
-				   Is_Covid_Sick_Time,
-				   pay_sheet_id,
-				   Verbiage1,
-				   Verbiage2)
-      SELECT          1,
-                      A1.work_state,
-                      A1.city,
-                      A1.taken_hours,
-					  a1.accrued_hours,
-                      a1.Is_Show_Last_Pay_Period_Balance,
-					  a2.work_state AS work_state,
-                      a2.city AS city,
-                      a2.taken_hours AS hours,
-					  a2.accrued_hours AS accrued_hours,
-                      a2.Is_Show_Last_Pay_Period_Balance AS Is_Show_Last_Pay_Period_Balance,
-					  '' AS work_state,
-                      '' AS city,
-                      0 AS hours,
-					  0 AS accrued_hours,
-					  0 AS Is_Show_Last_Pay_Period_Balance,
-					  a1.Is_Covid_Sick_Time,
-					  a1.pay_sheet_id,
-					  a1.Verbiage,
-					  a2.Verbiage
-      FROM            #taccrual a1
-	      left JOIN #taccrual a2 ON A1.table_id = A2.table_id - 1
-                                      AND A1.row_num = A2.row_num - 1
-									  AND ISNULL(a2.Is_Covid_Sick_Time,0)=1
-      WHERE           A1.row_num = 1 AND ISNULL(a1.Is_Covid_Sick_Time,0)=1;
-
 	  INSERT INTO #tWorkingercons
 	      (
 	          consecutive_group_id,
@@ -962,6 +915,16 @@ AS
 	  WHERE Is_Covid_Sick_Time=1)
 	  AND EXISTS(SELECT 1
 	  FROM #tWorkingercons WHERE work_state LIKE 'CA%')
+
+	  UPDATE wc SET wc.hours1=acc.taken_hours
+	  FROM #tWorkingercons wc
+	  JOIN #taccrual acc ON acc.pay_sheet_id = wc.pay_sheet_id
+	  WHERE acc.Verbiage='CA COVID-19 Supp Sick - COVID-19' AND wc.Is_Covid_Sick_Time=1
+
+	  UPDATE wc SET wc.hours2=acc.taken_hours
+	  FROM #tWorkingercons wc
+	  JOIN #taccrual acc ON acc.pay_sheet_id = wc.pay_sheet_id
+	  WHERE acc.Verbiage='CA COVID-19 Supp Sick - Covered Reason' AND wc.Is_Covid_Sick_Time=1
 
       CREATE TABLE #tresultser
         (
