@@ -1740,10 +1740,6 @@ onSaveAutoClick : function() {
 		
 	},
 	
-	onUploadTCRBtnClick : function() {
-		
-	},
-
 	uploadFile : function(serviceUrl, paramsObject) {
 		var me = this;
 		Ext.Ajax.request({
