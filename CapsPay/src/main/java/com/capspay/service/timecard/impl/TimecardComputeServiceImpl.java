@@ -781,7 +781,9 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			
 			htgDetails.setIsPaidFullWeek(1);
 			
+			if (!(lastTcd.getTimecardGrossList() ==  null)){
 			lastTcd.getTimecardGrossList().add(tcg);
+			}
 			
 		}
 
