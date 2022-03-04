@@ -140,6 +140,9 @@ public class ProjectController extends ErrorHandlingController {
 				isNewProject = 1;
 			}
 			projectDto = projectService.saveOrUpdateProject(projectDto);
+			if(projectDto.getIsOnboardedToStudioPlus() == null) {
+				projectDto.setIsOnboardedToStudioPlus(0);
+			}
 			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) && (projectDto.getMessage() == null || projectDto.getMessage().isEmpty())) {
 				try {
 					if(projectDto.getDeleted() == 0) {
