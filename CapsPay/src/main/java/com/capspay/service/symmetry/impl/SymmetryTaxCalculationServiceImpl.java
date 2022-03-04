@@ -744,7 +744,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 
 		if(gtnData.getResStateCode() == "99") {
 			String messageType = "GTN";
-			String message = "Symmetry tax calculation error, Non-US Resident location.";
+			String message = "Employee - " + gtnData.getFirstName() + " " + gtnData.getLastName()+ " " + " Symmetry tax calculation error, Non-US Resident location.";
 			try {
 				invoiceService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), gtnData.getUpdateUser(), messageType, message);
 			} catch (Exception e) {
