@@ -266,8 +266,7 @@
 				timecardTrackingId VARCHAR(300) NOT NULL,
 				zipCode VARCHAR(50) NULL,
 				tcDocumentPageNumbers VARCHAR(100),
-				defaultMsgs VARCHAR(8000) NOT NULL
-					DEFAULT (('')),
+				defaultMsgs VARCHAR(8000) NULL,
 				isErrored BIT NOT NULL
 					DEFAULT ((0)),
 				projectEmployeeId INT NULL,
@@ -1112,7 +1111,7 @@
 			FROM #timecard_details tc
 				JOIN defaultLocationDetails defloc
 					ON tc.timecardTrackingId = defloc.timecardTrackingId
-			WHERE tc.projectLocationID IS NULL;
+			WHERE tc.projectLocationID IS NULL AND tc.gridDate IS NOT NULL;
 
 			DROP TABLE IF EXISTS #defaultUnions;
 
