@@ -770,7 +770,8 @@ AS
       UPDATE #taccrual
       SET    row_num = iif((table_id % 3) != 0, table_id % 3, 3)
 
-
+	  IF EXISTS(SELECT 1 FROM #taccrual WHERE ISNULL(Is_Covid_Sick_Time,0)=0)
+	  BEGIN
       INSERT INTO #tWorkingercons
                   (is_accrual,
                    pay_date,pay_sheet_id)
@@ -778,7 +779,7 @@ AS
              pay_date,pay_sheet_id
       FROM   Capspay.Ps_Pay_Sheet
       WHERE  pay_sheet_id = @V_Pay_Sheet_Id
-
+	  END
 
       INSERT INTO #tWorkingercons
                   (is_accrual,
@@ -889,7 +890,7 @@ AS
 	          null as eor_id,
 	          null as cost_group_id,
 	          null as pay_card_gross_tk1_val,
-	          1 as is_accrual,
+	          0 as is_accrual,
 	          null as accrual_order,
 	          null as pay_date,
 	          'CA' as work_state1,
@@ -1036,7 +1037,7 @@ AS
 			 Verbiage1,
 			 Verbiage2
       ORDER  BY pay_sheet_id,
-        is_accrual,
+        IIF(Is_Covid_Sick_Time=1,99, is_accrual),
         work_start_date,
         is_hide_rate,
         sort_order,
