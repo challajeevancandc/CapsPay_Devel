@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="656"/>
+	<property name="ireport.y" value="307"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -944,7 +944,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["Controlling Employer :"]]></textFieldExpression>
 			</textField>
 			<subreport>
-				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="148"/>
+				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="80"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -1071,6 +1071,12 @@ $F{check_pay_period_override}]]></textFieldExpression>
 					<font size="7" isBold="false"/>
 				</textElement>
 				<textFieldExpression><![CDATA["*This amount may be superseded by your Controlling Employer’s sick leave policy, pursuant to a CBA or Return to Work Agreement with your union, as applicable."]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="fde88e49-2a64-4f81-8c70-8a763f5eae73" x="0" y="80" width="572" height="68"/>
+				<textElement verticalAlignment="Top" markup="none">
+					<font size="7" isBold="false"/>
+				</textElement>
 			</textField>
 		</band>
 		<band/>
@@ -1363,7 +1369,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="30"/>
+		<band height="40"/>
 	</detail>
 	<summary>
 		<band height="20">
