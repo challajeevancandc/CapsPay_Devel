@@ -168,6 +168,14 @@ permissions:
     type:
       - file
   
+  - object: /opt/docs/
+    pattern: "*.*"
+    owner: tomcat
+    group: root
+    mode: 644
+    type:
+      - file
+
   - object: /opt/docs/tmp/
     pattern: "*.*"
     owner: tomcat
