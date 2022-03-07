@@ -556,9 +556,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							bind : {
 								store : '{corporationTypeComboList}'
 							},
-							listConfig : {
-								minWidth : 500
-							},
 							valueField : 'corpType',
 							displayField : 'corporationTypeValue',
 							queryMode : 'local',

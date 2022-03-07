@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="411"/>
+	<property name="ireport.y" value="487"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -932,9 +932,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="280">
+		<band height="270">
 			<textField isBlankWhenNull="false">
-				<reportElement uuid="ab260436-95d3-4555-810c-c43758d0a395" positionType="FixRelativeToBottom" x="0" y="269" width="80" height="11">
+				<reportElement uuid="ab260436-95d3-4555-810c-c43758d0a395" positionType="FixRelativeToBottom" x="0" y="257" width="80" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle" markup="none">
@@ -943,7 +943,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["Controlling Employer :"]]></textFieldExpression>
 			</textField>
 			<subreport>
-				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="188"/>
+				<reportElement uuid="2889d670-2667-470d-ae2d-afeb83a2f5d2" x="0" y="0" width="572" height="178"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -969,7 +969,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_earnings_new.jasper"]]></subreportExpression>
 			</subreport>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="cf3f9ecd-bc8b-4671-b181-c30d05ad10f7" positionType="FixRelativeToBottom" x="82" y="269" width="303" height="11">
+				<reportElement uuid="cf3f9ecd-bc8b-4671-b181-c30d05ad10f7" positionType="FixRelativeToBottom" x="82" y="257" width="303" height="11">
 					<printWhenExpression><![CDATA[($F{controlling_employer_address} != null && !$F{controlling_employer_address}.equals(""))]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle" markup="none">
@@ -978,7 +978,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{customer_name}+", "+$F{controlling_employer_address}]]></textFieldExpression>
 			</textField>
 			<subreport>
-				<reportElement uuid="d10b059f-9ba3-4720-8c4c-ea1d39d0c7b6" positionType="FixRelativeToBottom" x="0" y="188" width="572" height="79"/>
+				<reportElement uuid="d10b059f-9ba3-4720-8c4c-ea1d39d0c7b6" positionType="FixRelativeToBottom" x="0" y="178" width="572" height="79"/>
 				<subreportParameter name="check_page">
 					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -989,7 +989,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<staticText>
-				<reportElement uuid="af25548f-131b-431d-a9f0-66a3cb44d40d" x="395" y="267" width="80" height="11">
+				<reportElement uuid="af25548f-131b-431d-a9f0-66a3cb44d40d" x="395" y="257" width="80" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -998,7 +998,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Worked Hours]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="6b0c4174-338e-46e0-a343-918f99881ed9" x="475" y="267" width="48" height="11">
+				<reportElement uuid="6b0c4174-338e-46e0-a343-918f99881ed9" x="475" y="257" width="48" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1007,7 +1007,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Hours]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="a5b658b2-b725-448c-845f-ba341d68f5ba" x="523" y="267" width="47" height="11">
+				<reportElement uuid="a5b658b2-b725-448c-845f-ba341d68f5ba" x="523" y="257" width="47" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
 				</reportElement>
 				<textElement textAlignment="Right">
@@ -1076,7 +1076,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA["*This amount may be superseded by your Controlling Employer’s sick leave policy, pursuant to a CBA or Return to Work Agreement with your union, as applicable."]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="27">
+		<band height="37">
 			<line>
 				<reportElement uuid="c46ad5f0-6bb2-4019-a233-f7a5e47a563e" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
