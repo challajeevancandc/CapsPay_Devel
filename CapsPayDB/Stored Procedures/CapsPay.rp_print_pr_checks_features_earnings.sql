@@ -1070,7 +1070,7 @@ AS
         work_start_date,
         is_hide_rate,
         sort_order,
-        IIF(Is_Covid_Sick_Time=1,'Z',work_state1),
+        work_state1,
 		Is_Covid_Sick_Time;
 
       SET @V_Check_Page = (CASE
