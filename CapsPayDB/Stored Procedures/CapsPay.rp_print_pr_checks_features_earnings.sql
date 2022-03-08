@@ -787,8 +787,7 @@ AS
       SET    row_num = IIF((table_id % 3) != 0, table_id % 3, 3)
 
       IF EXISTS (SELECT 1
-                 FROM   #taccrual
-				 WHERE ISNULL(Is_Covid_Sick_Time,0)=0)
+                 FROM   #taccrual)
         BEGIN
             INSERT INTO #tWorkingerfcons
                         (is_accrual,pay_sheet_id)
@@ -918,7 +917,7 @@ AS
 	          null as eor_id,
 	          null as cost_group_id,
 	          null as pay_card_gross_tk1_val,
-	          0 AS is_accrual,
+	          1 AS is_accrual,
 	          0 as accrual_order,
 	          null as pay_date,
 	          'CA' AS work_state1,
@@ -1066,7 +1065,7 @@ AS
 			 Verbiage2
 			
       ORDER  BY pay_sheet_id,
-        IIF(Is_Covid_Sick_Time=1,99, is_accrual),
+        is_accrual,
         accrual_order,
         work_start_date,
         is_hide_rate,
