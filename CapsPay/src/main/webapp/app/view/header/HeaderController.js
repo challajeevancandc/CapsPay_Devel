@@ -61,24 +61,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						  	con.setWithCredentials(true);
 						}); 
 
-/*						Ext.Ajax.request({
-						    url : internalOktaSessionCloseUrl,
-							timeout : 360000,
-							method : 'DELETE',
-							cors : true,
-							async : false,
-							headers : {
-								'Access-Control-Allow-Origin': "*"
-							},
-							success : function(response) {							
-								console.log("internal okta logout");
-							},
-							failure : function(response) {
-								console.error("Failed internalOktaSessionCloseUrl");
-							}
-						});*/
-						
-						
+
 						Ext.Ajax.request({
 						    url : externalOktaSessionCloseUrl,
 							timeout : 360000,
@@ -93,6 +76,23 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							},
 							failure : function(response) {
 								console.error("error occurred external session close");
+							}
+						});
+						
+						Ext.Ajax.request({
+						    url : internalOktaSessionCloseUrl,
+							timeout : 360000,
+							method : 'DELETE',
+							cors : true,
+							async : false,
+							headers : {
+								'Access-Control-Allow-Origin': "*"
+							},
+							success : function(response) {							
+								console.log("internal okta logout");
+							},
+							failure : function(response) {
+								console.error("Failed internalOktaSessionCloseUrl");
 							}
 						});
 						Ext.Ajax.request({
