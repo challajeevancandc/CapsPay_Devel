@@ -654,8 +654,7 @@ AS
       SET    row_num = IIF((table_id % 3) != 0, table_id % 3, 3)
 
       IF EXISTS(SELECT 1
-                FROM   #taccrual
-				WHERE ISNULL(Is_Covid_Sick_Time,0)=0)
+                FROM   #taccrual)
         BEGIN
             INSERT INTO #tWorking1
                         (is_accrual,pay_sheet_id)
@@ -786,7 +785,7 @@ AS
 	          NULL AS cost_group_id,
 	          NULL AS pay_card_gross_tk1_val,
 	          0 AS is_hide_rate,
-	          0 AS is_accrual,
+	          1 AS is_accrual,
 	          NULL AS pay_date,
 	          'CA' AS work_state1,
 	          '' AS city1,
@@ -915,7 +914,7 @@ AS
                   AND (pay_date IS NOT NULL
                         OR work_state1 IS NOT NULL))
       ORDER  BY
-        IIF(Is_Covid_Sick_Time=1,99, is_accrual),
+        is_accrual,
         work_start_date,
         timecard_gross_id,
 		Is_Covid_Sick_Time
