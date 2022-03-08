@@ -2393,7 +2393,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
 				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 				currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue() ? 1 : 0;
-				currentForm.loiUserId = Helper.getLoginUserId();
+				currentForm.loiUserId = me.lookupReference('loiUpdateUserId').getValue();
 				currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
 				currentForm.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
 				currentForm.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
