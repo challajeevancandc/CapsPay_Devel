@@ -135,7 +135,7 @@
 	</columnHeader>
 	<detail>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$F{is_accrual}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[!$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="4d5507ce-308e-4074-af7f-a5dd68480656" mode="Opaque" x="0" y="0" width="572" height="9" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>

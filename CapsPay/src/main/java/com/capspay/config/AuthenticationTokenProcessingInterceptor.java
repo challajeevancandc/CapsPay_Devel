@@ -50,7 +50,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		// No security for Java scripts and login page.
 		String params = request.getQueryString();
 		if(params!=null) {
-			Pattern p = Pattern.compile("[`~@#^*|{}]");
+			Pattern p = Pattern.compile("[`~@^*|{}]");
 			Matcher hasSpecialChar = p.matcher(params);
 			if(hasSpecialChar.find()) {
 				return false;

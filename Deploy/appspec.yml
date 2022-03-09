@@ -168,10 +168,18 @@ permissions:
     type:
       - file
   
+  - object: /opt/docs/
+    pattern: "*.*"
+    owner: tomcat
+    group: deploy
+    mode: 644
+    type:
+      - file
+
   - object: /opt/docs/tmp/
     pattern: "*.*"
     owner: tomcat
-    group: root
+    group: deploy
     mode: 644
     type:
       - file

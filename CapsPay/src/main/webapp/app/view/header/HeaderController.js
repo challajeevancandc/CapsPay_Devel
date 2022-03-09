@@ -63,6 +63,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 
 						Ext.Ajax.request({
 						    url : internalOktaSessionCloseUrl,
+						    postLogoutRedirectUri : currentHost,
 							timeout : 360000,
 							method : 'DELETE',
 							cors : true,

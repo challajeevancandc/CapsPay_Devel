@@ -133,7 +133,7 @@
 	</columnHeader>
 	<detail>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$F{is_accrual}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[!$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="96197e41-11db-44bb-ac53-281f39da970f" mode="Opaque" x="0" y="0" width="572" height="9" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>
@@ -200,7 +200,7 @@
 			</textField>
 		</band>
 		<band height="15" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} != null && !$P{pis_reissue_prior_year_check} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<textField>
 				<reportElement uuid="c420444a-4d16-42e0-929b-ccd29abd04c0" x="0" y="5" width="569" height="10"/>
 				<textElement>
