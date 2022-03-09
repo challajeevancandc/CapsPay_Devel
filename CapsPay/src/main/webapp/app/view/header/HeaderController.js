@@ -68,7 +68,8 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							cors : true,
 							async : false,
 							headers : {
-								'Access-Control-Allow-Origin': "*"
+								'Access-Control-Allow-Origin': currentHost,
+								'Access-Control-Allow-Methods': 'GET, POST,PUT'
 							},
 							success : function(response) {							
 								console.log("internal okta logout");
