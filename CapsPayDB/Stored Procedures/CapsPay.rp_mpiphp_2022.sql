@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE #rp_mpiphp_2022
+CREATE PROCEDURE [capspay].[rp_mpiphp_2022]
 (
 									  @P_Office            VARCHAR(50),
                                       @P_Client_Id         VARCHAR(2000),
