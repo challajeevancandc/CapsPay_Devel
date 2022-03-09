@@ -30,9 +30,6 @@ CREATE PROCEDURE [capspay].[rp_mpiphp_2022]
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  /*
-	  select * from capspay.rp_report where is_deleted = 0 and report_name like '%mpip%';
-	  SELECT count(*), pay_date from capspay.pr_invoice_group where is_deleted = 0 and is_sent_to_accounting = 1 and pay_date >= '2022-01-01' group by pay_date order by pay_date desc
-
 DECLARE @RC int
 DECLARE @P_Office varchar(50)
 DECLARE @P_Client_Id varchar(max)
