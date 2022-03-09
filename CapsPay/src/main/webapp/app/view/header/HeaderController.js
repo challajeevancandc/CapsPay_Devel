@@ -61,8 +61,9 @@ Ext.define('CapsPay.view.header.HeaderController', {
 						  	con.setWithCredentials(true);
 						}); 
 
-/*						Ext.Ajax.request({
+						Ext.Ajax.request({
 						    url : internalOktaSessionCloseUrl,
+						    postLogoutRedirectUri : currentHost,
 							timeout : 360000,
 							method : 'DELETE',
 							cors : true,
@@ -76,7 +77,7 @@ Ext.define('CapsPay.view.header.HeaderController', {
 							failure : function(response) {
 								console.error("Failed internalOktaSessionCloseUrl");
 							}
-						});*/
+						});
 						
 						
 						Ext.Ajax.request({
