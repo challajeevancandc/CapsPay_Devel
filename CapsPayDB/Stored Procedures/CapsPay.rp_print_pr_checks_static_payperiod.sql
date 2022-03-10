@@ -1,4 +1,4 @@
-CREATE  PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id                TINYINT,
+CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id                TINYINT,
                                                 @P_User_Id               INT,
                                                 @P_Client_Id             VARCHAR(MAX),
                                                 @P_Invoice_Group_Id_From BIGINT,
@@ -19,10 +19,9 @@ CREATE  PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id     
                                                 @P_Is_Check_Stub         BIT = 0,
                                                 @P_Is_Features_Checks    SMALLINT = 0,
                                                 @P_Is_Bmp                BIT = 0,
-				     							@P_Is_GTN				 BIT = 0,
-												@P_Report_Id             INT
- AS
- BEGIN
+												@P_Is_GTN				 BIT = 0
+AS
+  BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -185,22 +184,12 @@ EXECUTE CapsPay.rp_print_pr_checks
     @P_Is_Bmp,
 	@P_Is_GTN; -- bit;
 
+UPDATE #tworking_pp
+SET pay_period_start=DATEADD(DAY,(-1*DATEPART(WEEKDAY,pay_period_start))+1,pay_period_start),
+    pay_period_end=DATEADD(DAY,7-DATEPART(WEEKDAY,pay_period_end),pay_period_end)
 
-IF (@P_Report_Id = 1)
-BEGIN
-    UPDATE #tworking_pp
-    SET pay_period_start = DATEADD(DAY, (-1 * DATEPART(WEEKDAY, pay_period_start)) + 1, pay_period_start),
-        pay_period_end = DATEADD(DAY, 7 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
-END;
-IF (@P_Report_Id = 2)
-BEGIN
-    UPDATE #tworking_pp
-    SET pay_period_start = DATEADD(DAY, (-1 * DATEPART(WEEKDAY, pay_period_start)) + 1, pay_period_start),
-        pay_period_end = DATEADD(DAY, 15 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
-END;
-SELECT *
-FROM #tworking_pp
-ORDER BY id;
+SELECT * FROM #tworking_pp
+ORDER BY Id;
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 DROP TABLE #tworking_pp;
