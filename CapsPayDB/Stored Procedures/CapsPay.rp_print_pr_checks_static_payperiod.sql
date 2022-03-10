@@ -193,6 +193,7 @@ BEGIN
         pay_period_end = DATEADD(DAY, 7 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
 END;
 IF (@P_Report_Id = 2)
+BEGIN
 UPDATE #tworking_pp
 SET pay_period_start = CASE
                            WHEN DATEPART(DAY, pay_period_start) < 15 THEN
