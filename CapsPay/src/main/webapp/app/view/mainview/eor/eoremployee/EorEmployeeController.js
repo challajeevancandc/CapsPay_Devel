@@ -2248,11 +2248,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			if (currentLOIList.isLOIExpiryDate == "") {
 				currentLOIList.isLOIExpiryDate = null;
 			}
-			if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
+			if(me.prevLOIData != null){
+				if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
 				me.lookupReference('loiUpdateUserId').setValue(Helper.getLoginUserId());
 				me.lookupReference('loiUpdateDate').setValue(Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat()));
+				}
 			}
-			
+						
 			var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
 			delete currentForm.unlockSSN;
 			delete currentForm.lockSSN;
