@@ -196,22 +196,21 @@ IF (@P_Report_Id = 2)
 BEGIN
 UPDATE #tworking_pp
 SET pay_period_start = CASE
-                           WHEN DATEPART(DAY, pay_period_start) <= 15 THEN
-                               DATEADD(DAY, 1 - DATEPART(DAY, pay_period_start), pay_period_start)
+                           WHEN DATEPART(DAY, pay_period_start) < 15 THEN
+                               DATEADD(DAY, 1 - DATEPART(DAY, pay_period_end), pay_period_end)
                            ELSE
-                               DATEADD(DAY, 16 - DATEPART(DAY, pay_period_start), pay_period_start)
+                               DATEADD(DAY, 16 - DATEPART(DAY, pay_period_end), pay_period_end)
                        END,
     pay_period_end = CASE
-                         WHEN DATEPART(DAY, pay_period_end) <= 15 THEN
+                         WHEN DATEPART(DAY, pay_period_end) < 15 THEN
                              DATEADD(DAY, 15 - DATEPART(DAY, pay_period_end), pay_period_end)
                          ELSE
                              EOMONTH(pay_period_end)
                      END;
-END
 SELECT *
 FROM #tworking_pp
 ORDER BY id;
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 DROP TABLE #tworking_pp;
-END
+END
