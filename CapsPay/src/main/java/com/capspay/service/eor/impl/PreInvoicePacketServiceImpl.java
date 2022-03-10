@@ -141,11 +141,13 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 					reportFilesMap.put(uploadVO.getBatches(), fileName);
 				}else if(preInvoiceAuditDto.getType() == UploadTypeEnum.TCRPT) {
 					if(!uploadVO.getBatches().contains("-")) {
-						fileName = this.getTcRptName(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), uploadVO.getBatches());
-						reportFilesMap.put(uploadVO.getBatches(), fileName);
+						String batch = uploadVO.getBatches().contains("*") ? uploadVO.getBatches().replaceAll("\\*", "") : uploadVO.getBatches();
+						fileName = this.getTcRptName(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), batch);
+						reportFilesMap.put(batch, fileName);
 					}else {
 						String [] batches = uploadVO.getBatches().split("-");
 						for(String batch : batches) {
+							batch=batch.contains("*") ? batch.replaceAll("\\*", "") : batch;
 							reportNameFromDB = this.getTcRptName(preInvoiceAuditDto.getClientName(), preInvoiceAuditDto.getProjectName(), batch);
 							reportFilesMap.put(batch, reportNameFromDB);
 							reportNameFromDB=null;
