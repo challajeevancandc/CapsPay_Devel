@@ -41,12 +41,12 @@ DECLARE @P_Invoice_Num_From bigint
 DECLARE @P_Invoice_Num_To bigint
 DECLARE @P_Batch_Id_From bigint
 DECLARE @P_Batch_Id_To bigint
-DECLARE @P_Invoice_Date_From date='2022-02-27'
-DECLARE @P_Invoice_Date_To date='2022-03-05'
+DECLARE @P_Invoice_Date_From date='2022-02-06'
+DECLARE @P_Invoice_Date_To date='2022-02-12'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Transmission_Date varchar(10)
-DECLARE @P_Rpt_Fmt varchar(50)='TXT'
+DECLARE @P_Rpt_Fmt varchar(50)='CSV'
 DECLARE @P_User_Id int=707
 DECLARE @P_Eor tinyint=1
 
@@ -318,7 +318,7 @@ GO
            period_end_date        VARCHAR(10) DEFAULT NULL,
            qual_period            BIGINT,
            pay_rate               DECIMAL(20, 4) NOT NULL,
-           iap_hours              DECIMAL(20, 6) DEFAULT NULL,
+           iap_hours              DECIMAL(13, 4) DEFAULT NULL,
            iap_amount             DECIMAL(20, 2) DEFAULT NULL,
            union_code             VARCHAR(20) DEFAULT NULL,
            occ_code               VARCHAR(20) NOT NULL,
@@ -691,7 +691,7 @@ GO
                    ELSE
                      MAX(tcDay.hourly_pay_rate)
                  END AS Pay_rate,
-                 CAST(0 AS DECIMAL(20, 6)) AS Iap_hours,
+                 CAST(0 AS DECIMAL(13, 4)) AS Iap_hours,
                  SUM(iif(frType.fringe_sub_type LIKE '%IAP%', isnull(billing.fringe_amount, 0), 0)) AS Fringe_amount,
                  billing.fr_fringe_line_id,
                  frLine.fr_fringe_rule_id,
@@ -960,7 +960,7 @@ GO
                  CAST(Billing.fringe_effective_date AS DATETIME) AS Fringe_effective_date,
                  CAST(Billing.fringe_effective_date AS DATETIME) AS Group_effective_date,
                  CAST(0000000.00000 AS DECIMAL(20, 6)) AS Effective_scale_rate,
-                 CAST(0000000.00000 AS DECIMAL(20, 6)) AS Iap_hours,
+                 CAST(0000000.00000 AS DECIMAL(13, 4)) AS Iap_hours,
                  CAST(iif(Frtype.fringe_sub_type LIKE '%IAP%', isnull(Billing.fringe_amount, 0), 0) AS DECIMAL(18, 2)) AS Iap_amount
       INTO       #mpip_keys
       FROM       [CapsPay].Pr_Invoice_Group Inv_grp
@@ -2042,10 +2042,11 @@ SELECT #tmptcunits.pay_sheet_id,
              pcg.work_start_date,
              CASE
                WHEN isnull(pcg.g_pension_hours, 0) = 0 THEN
-                 ROUND(COALESCE(pcg.g_hours, pcg.actual_work_hours, 0), 4)
+                 pcg.g_hours
 				 -- ROUND(COALESCE(pcg.g_hours, pcg.actual_work_hours, 0), 1)
                ELSE
-                 ROUND(pcg.g_pension_hours, 4)
+                 pcg.g_pension_hours
+				 -- ROUND(pcg.g_pension_hours, 4)
              END AS Pension_units
       INTO   #t_pension_units
       FROM   (SELECT DISTINCT
@@ -2287,7 +2288,7 @@ SELECT #tmptcunits.pay_sheet_id,
              period_begin_date AS period_begin_date,
              period_end_date AS period_end_date,
              effective_scale_rate,
-             SUM(iap_hours) AS iap_hours,
+			 ROUND(SUM(ISNULL(iap_hours, 0)), 1) AS iap_hours,
              SUM(iap_amount) AS iap_amount,
              union_code,
              rate_group,
@@ -2347,8 +2348,12 @@ SELECT #tmptcunits.pay_sheet_id,
 	on m.ssn = eem.SSN
 	and eem.is_deleted = 0
 
-
-
+	-- ## ## ##
+--	DROP TABLE IF EXISTS tempdb..mpi_data_out
+--	SELECT * INTO tempdb..mpi_data_out FROM #mpi_data_2
+--	select sum(iap_hours) from tempdb..mpi_data_out
+	-- txt -> 83879.650000
+	-- csv -> 83879.700000
       --  ---------------------------------
       --  output table
       --  ---------------------------------
@@ -2458,7 +2463,8 @@ SELECT #tmptcunits.pay_sheet_id,
                             ELSE
                               CONVERT(VARCHAR, mpi.effective_scale_rate)
                           END, 10, ' '), @Swgv_Field_Delimiter, 
-			 Capspay.rpad(CAST(ROUND(mpi.iap_hours, 1) AS CHAR), 10, ' '), @Swgv_Field_Delimiter, 
+			 -- Capspay.rpad(CAST(ROUND(mpi.iap_hours, 2) AS CHAR), 10, ' '), @Swgv_Field_Delimiter, 
+			 Capspay.rpad(CAST(mpi.iap_hours AS CHAR), 10, ' '), @Swgv_Field_Delimiter, 
 			 Capspay.rpad(CAST(mpi.iap_amount AS CHAR), 10, ' '),@Swgv_Field_Delimiter, 
 			 Capspay.rpad(mpi.union_code, 2, ' '), @Swgv_Field_Delimiter, 
 			 Capspay.rpad('00  ', 4, ' '), @Swgv_Field_Delimiter, 
