@@ -502,7 +502,7 @@ AS
         END;
 		INSERT INTO @V_Error_Msg
 
-      SELECT DISTINCT CONCAT('xxx-xx-', RIGHT(empm.ssn, 4) ,'-','employee does not have a valid status') ,
+      SELECT DISTINCT CONCAT('xxx-xx-',RIGHT(empm.ssn, 4), ' ', empm.First_Name + ', ' + empm.Last_Name  ,'-','Employee does not have a Valid Status') ,
              0
       FROM  CapsPay.Tc_Timecard_Header  tch JOIN
 	  CapsPay.Eo_Eor_Employee  emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
@@ -560,7 +560,7 @@ AS
       --  END;
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 'SSN # ' + emp_m.ssn
+                 'SSN # ' + emp_m.ssn 
                  + ' - employee''s NRA status has been expired.' AS Compute_Msg,
                  0
       FROM       Capspay.Tc_Timecard_Header tch
