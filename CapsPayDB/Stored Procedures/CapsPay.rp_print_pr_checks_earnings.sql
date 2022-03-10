@@ -920,7 +920,7 @@ AS
         timecard_gross_id,
 		Is_Covid_Sick_Time
       OFFSET  @V_Offset ROWS  FETCH NEXT  @V_Return_Rows ROWS ONLY
-      SET @V_Sql = 'Select * From #tresultser';
+      SET @V_Sql = 'Select * From #tresultser WHERE is_accrual = 0 AND Is_Covid_Sick_Time =0' ;
 
       EXEC sp_executesql
         @Statement = @V_Sql;
