@@ -1,27 +1,33 @@
 CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id                TINYINT,
-                                                @P_User_Id               INT,
-                                                @P_Client_Id             VARCHAR(MAX),
-                                                @P_Invoice_Group_Id_From BIGINT,
-                                                @P_Invoice_Group_Id_To   BIGINT,
-                                                @P_Batch_Id_From         BIGINT,
-                                                @P_Batch_Id_To           BIGINT,
-                                                @P_Ssn_From              VARCHAR(10),
-                                                @P_Ssn_To                VARCHAR(10),
-                                                @P_Check_Number_From     INT,
-                                                @P_Check_Number_To       INT,
-                                                @P_Check_Date_From       DATE,
-                                                @P_Check_Date_To         DATE,
-                                                @P_Print_Check           BIT = 1,
-                                                @P_Display_Deductions    BIT = 1,-- Used for pDeductionsDisplay parameter in subreport stored procedure
-                                                @P_Is_Sent_To_Gl_Only    VARCHAR(5),
-                                                @P_Order_By              VARCHAR(50),
-                                                @P_Show_Dd_Details       BIT,
-                                                @P_Is_Check_Stub         BIT = 0,
-                                                @P_Is_Features_Checks    SMALLINT = 0,
-                                                @P_Is_Bmp                BIT = 0,
-												@P_Is_GTN				 BIT = 0
-AS
-  BEGIN
+                                                                 @P_User_Id               INT,
+                                                                 @P_Client_Id             VARCHAR(MAX),
+                                                                 @P_Invoice_Group_Id_From BIGINT,
+                                                                 @P_Invoice_Group_Id_To   BIGINT,
+                                                                 @P_Batch_Id_From         BIGINT,
+                                                                 @P_Batch_Id_To           BIGINT,
+                                                                 @P_Ssn_From              VARCHAR(10),
+                                                                 @P_Ssn_To                VARCHAR(10),
+                                                                 @P_Check_Number_From     INT,
+                                                                 @P_Check_Number_To       INT,
+                                                                 @P_Check_Date_From       DATE,
+                                                                 @P_Check_Date_To         DATE,
+                                                                 @P_Print_Check           BIT = 1,
+                                                                 @P_Display_Deductions    BIT = 1,-- Used for pDeductionsDisplay parameter in subreport stored procedure
+                                                                 @P_Is_Sent_To_Gl_Only    VARCHAR(5),
+                                                                 @P_Order_By              VARCHAR(50),
+                                                                 @P_Show_Dd_Details       BIT,
+                                                                 @P_Is_Check_Stub         BIT = 0,
+                                                                 @P_Is_Features_Checks    SMALLINT = 0,
+                                                                 @P_Is_Bmp                BIT = 0,
+				     						                     @P_Is_GTN				 BIT = 0,
+											                     @P_Report_Id             INT
+
+/*
+@P_Report_Id             INT = 1 Payroll Check Generic - Static Pay Period
+@P_Report_Id             INT = 2 Payroll Check Generic -Semi-monthly
+*/
+ AS
+ BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -184,12 +190,32 @@ EXECUTE CapsPay.rp_print_pr_checks
     @P_Is_Bmp,
 	@P_Is_GTN; -- bit;
 
-UPDATE #tworking_pp
-SET pay_period_start=DATEADD(DAY,(-1*DATEPART(WEEKDAY,pay_period_start))+1,pay_period_start),
-    pay_period_end=DATEADD(DAY,7-DATEPART(WEEKDAY,pay_period_end),pay_period_end)
 
-SELECT * FROM #tworking_pp
-ORDER BY Id;
+IF (@P_Report_Id = 1)
+BEGIN
+    UPDATE #tworking_pp
+    SET pay_period_start = DATEADD(DAY, (-1 * DATEPART(WEEKDAY, pay_period_start)) + 1, pay_period_start),
+        pay_period_end = DATEADD(DAY, 7 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
+END;
+IF (@P_Report_Id = 2)
+BEGIN
+UPDATE #tworking_pp
+SET pay_period_start = CASE
+                           WHEN DATEPART(DAY, pay_period_start) <= 15 THEN
+                               DATEADD(DAY, 1 - DATEPART(DAY, pay_period_start), pay_period_start)
+                           ELSE
+                               DATEADD(DAY, 16 - DATEPART(DAY, pay_period_start), pay_period_start)
+                       END,
+    pay_period_end = CASE
+                         WHEN DATEPART(DAY, pay_period_end) <= 15 THEN
+                             DATEADD(DAY, 15 - DATEPART(DAY, pay_period_end), pay_period_end)
+                         ELSE
+                             EOMONTH(pay_period_end)
+                     END;
+END
+SELECT *
+FROM #tworking_pp
+ORDER BY id;
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 DROP TABLE #tworking_pp;
