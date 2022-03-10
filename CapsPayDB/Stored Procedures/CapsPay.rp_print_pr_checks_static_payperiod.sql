@@ -193,19 +193,11 @@ BEGIN
         pay_period_end = DATEADD(DAY, 7 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
 END;
 IF (@P_Report_Id = 2)
-UPDATE #tworking_pp
-SET pay_period_start = CASE
-                           WHEN DATEPART(DAY, pay_period_start) < 15 THEN
-                               DATEADD(DAY, 1 - DATEPART(DAY, pay_period_end), pay_period_end)
-                           ELSE
-                               DATEADD(DAY, 16 - DATEPART(DAY, pay_period_end), pay_period_end)
-                       END,
-    pay_period_end = CASE
-                         WHEN DATEPART(DAY, pay_period_end) < 15 THEN
-                             DATEADD(DAY, 15 - DATEPART(DAY, pay_period_end), pay_period_end)
-                         ELSE
-                             EOMONTH(pay_period_end)
-                     END;
+BEGIN
+    UPDATE #tworking_pp
+    SET pay_period_start = DATEADD(DAY, (-1 * DATEPART(WEEKDAY, pay_period_start)) + 1, pay_period_start),
+        pay_period_end = DATEADD(DAY, 15 - DATEPART(WEEKDAY, pay_period_end), pay_period_end);
+END;
 SELECT *
 FROM #tworking_pp
 ORDER BY id;
