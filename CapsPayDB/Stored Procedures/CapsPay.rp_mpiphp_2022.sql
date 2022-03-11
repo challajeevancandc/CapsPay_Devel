@@ -4,7 +4,7 @@ GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [capspay].[rp_mpiphp_2022]
+CREATE PROCEDURE [CapsPay].[rp_mpiphp_2022]
 (
 									  @P_Office            VARCHAR(50),
                                       @P_Client_Id         VARCHAR(2000),
@@ -41,8 +41,8 @@ DECLARE @P_Invoice_Num_From bigint
 DECLARE @P_Invoice_Num_To bigint
 DECLARE @P_Batch_Id_From bigint
 DECLARE @P_Batch_Id_To bigint
-DECLARE @P_Invoice_Date_From date='2022-02-06'
-DECLARE @P_Invoice_Date_To date='2022-02-12'
+DECLARE @P_Invoice_Date_From date='2022-02-27'
+DECLARE @P_Invoice_Date_To date='2022-03-05'
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Transmission_Date varchar(10)
@@ -51,7 +51,6 @@ DECLARE @P_User_Id int=707
 DECLARE @P_Eor tinyint=1
 
 EXECUTE @RC = capspay.rp_mpiphp_2022
--- EXECUTE @RC = #rp_mpiphp_2022
    @P_Office
   ,@P_Client_Id
   ,@P_Union_From
@@ -72,10 +71,10 @@ EXECUTE @RC = capspay.rp_mpiphp_2022
   ,@P_Eor
 GO
 
+*/
 
 
-
-	  */
+	  
 
       --  ---------------------------------
       --  check parameters/variables
@@ -1841,6 +1840,7 @@ SELECT #tmptcunits.pay_sheet_id,
              mpi.period_end_date,
              mpi.schedule_occupation_id,
              mpi.iap_amount,
+			 mpi.iap_hours,
              fringe_rate,
              fringe_rate_group,
              effective_scale_rate,
@@ -1952,7 +1952,8 @@ SELECT #tmptcunits.pay_sheet_id,
              fringe_rate_group,
              effective_scale_rate,
              fringe_effective_date,
-             SUM(fringe_amount) Iap_amount
+             SUM(fringe_amount) Iap_amount,
+			 SUM(Fringe_Quantity) Iap_hours
       INTO   #mpi_data_fringe_agg
       FROM   #mpi_data_fringe
       GROUP  BY
@@ -2101,10 +2102,12 @@ SELECT #tmptcunits.pay_sheet_id,
              timecard_header_id
       FROM   #mpi_data;
 
+
       SELECT     billing.timecard_header_id,
                  billing.schedule_occupation_id,
                  --frType.description AS fringe_description,
-                 SUM(iif(frType.fringe_sub_type LIKE '%IAP%', isnull(billing.fringe_amount, 0), 0)) Fringe_amount
+                 SUM(iif(frType.fringe_sub_type LIKE '%IAP%', isnull(billing.fringe_amount, 0), 0)) Fringe_amount,
+				 SUM(iif(frType.fringe_sub_type LIKE '%IAP%', isnull(billing.fringe_quantity, 0), 0)) Fringe_quantity
       INTO       #iap_amount2
       FROM       #mpip_keys2
       INNER JOIN [CapsPay].Tc_Fringe billing ON #mpip_Keys2.timecard_header_id = billing.timecard_header_id
@@ -2132,7 +2135,8 @@ SELECT #tmptcunits.pay_sheet_id,
       --,frType.description
       SELECT     tcHeader.timecard_header_id,
                  tcg.schedule_occupation_id,
-                 SUM([g_pension_hours]) Pension_hours
+				 ROUND(SUM(ISNULL([g_pension_hours], 0)), 1) AS Pension_hours
+                 -- SUM([g_pension_hours]) Pension_hours
       INTO       #iap_hours2
       FROM       #mpip_keys2
       INNER JOIN [CapsPay].Tc_Timecard_Header tcHeader ON tcHeader.timecard_header_id = #mpip_Keys2.timecard_header_id
@@ -2149,7 +2153,8 @@ SELECT #tmptcunits.pay_sheet_id,
                  tcf.schedule_occupation_id,
                  frl.fr_fringe_line_id,
                  --fr_type.description AS fringe_description,
-                 SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', tcf.fringe_quantity, NULL)) AS Pension_hours
+                 ROUND(SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', isnull(tcf.fringe_quantity, 0), NULL)), 1) AS Pension_hours
+				 -- SUM(iif(isnull(lkp.description, tcf.calc_by) = 'Per Hour', tcf.fringe_quantity, NULL)) AS Pension_hours
       INTO       #iap_fringe_hours2
       FROM       #mpip_keys2
       JOIN       Capspay.Tc_Timecard_Header tch ON tch.timecard_header_id = #mpip_Keys2.timecard_header_id
@@ -2190,7 +2195,7 @@ SELECT #tmptcunits.pay_sheet_id,
       FROM   #mpi_data
              JOIN #iap_fringe_hours2 ON #mpi_Data.timecard_header_id = #iap_Fringe_Hours2.timecard_header_id
                                         AND #iap_Fringe_Hours2.schedule_occupation_id = #mpi_Data.schedule_occupation_id
-      WHERE  #iap_Fringe_Hours2.pension_hours IS NOT NULL;
+      WHERE  #iap_Fringe_Hours2.pension_hours IS NOT NULL AND ISNULL(#mpi_data.iap_hours, 0) = 0;
 
       UPDATE #mpi_data
       SET    iap_amount = #iap_Amount2.fringe_amount
@@ -2348,12 +2353,6 @@ SELECT #tmptcunits.pay_sheet_id,
 	on m.ssn = eem.SSN
 	and eem.is_deleted = 0
 
-	-- ## ## ##
---	DROP TABLE IF EXISTS tempdb..mpi_data_out
---	SELECT * INTO tempdb..mpi_data_out FROM #mpi_data_2
---	select sum(iap_hours) from tempdb..mpi_data_out
-	-- txt -> 83879.650000
-	-- csv -> 83879.700000
       --  ---------------------------------
       --  output table
       --  ---------------------------------
@@ -2493,12 +2492,10 @@ SELECT #tmptcunits.pay_sheet_id,
              concat(@Swgv_Record_Start_End, 'T ', @Swgv_Field_Delimiter, 
 			 Capspay.rpad(CAST(COUNT(*) AS CHAR), 20, ' '), @Swgv_Field_Delimiter, 
 			 Capspay.rpad(CAST(SUM(iap_amount) AS CHAR), 14, ' '), @Swgv_Field_Delimiter,
-             -- Capspay.rpad(CAST(SUM(iap_hours) AS CHAR), 14, ' '), 
-			 FORMAT(SUM(iap_hours), '############.#0'), 
-			 @Swgv_Record_Start_End, 
-			 Capspay.rpad('', 48, ' '))
-      FROM   #mpi_data_2 mpi;
-
+             -- Capspay.rpad(CAST(SUM(iap_hours) AS CHAR), 14, ' '), @Swgv_Record_Start_End, 
+			 SUBSTRING(CONCAT(FORMAT(SUM(ISNULL(iap_hours, 0)), '###########.##'), SPACE(14)), 1, 14), 
+			 SPACE(48), CHAR(13), CHAR(10))
+      FROM   #mpi_data_2 mpi
       --  for CSV, remove the header and footer records  
 --      IF UPPER(@P_Rpt_Fmt) = 'CSV'
 --        DELETE FROM #mpi_export
