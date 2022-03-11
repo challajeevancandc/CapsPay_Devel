@@ -126,9 +126,12 @@ public class UserDaoImpl implements UserDao {
 	}
 	
 	@Override
-	public void deleteProjectUser(Integer projectId) {
+	public void deleteProjectUser(Integer projectId, Integer updateUser) {
 		logger.info("UserDaoImpl -> deleteProjectUser");
-		sessionTemplate.update("userSqlMap.deleteProjectUser", projectId);
+		Map<String, Object> params = new HashMap<String, Object>();
+		params.put("projectId", projectId);
+		params.put("updateUser", updateUser);
+		sessionTemplate.update("userSqlMap.deleteProjectUser", params);
 	}
 	
 	@Override
