@@ -313,7 +313,9 @@
     
     <update id="deleteProjectUser" parameterType="java.lang.Integer">
 		UPDATE capspay.sys_security_user 
-		SET is_deleted = 1
+		SET Is_Active = 0, 
+		Updated_By = #{updateUser},
+		Updated_On = GETDATE()
 		WHERE project_id = #{projectId}
 	</update>
 	

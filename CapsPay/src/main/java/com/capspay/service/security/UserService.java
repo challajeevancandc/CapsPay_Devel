@@ -18,7 +18,7 @@ public interface UserService {
 
 	void sendResetPassword(String toAddresses, String ccAddresses, String userId, String oneTimePassword, Integer clientId, Integer isOktaExternal);
 
-	void deleteProjectUser(Integer projectId);
+	void deleteProjectUser(Integer projectId, Integer updateUser);
 
 	boolean getUserSecurityAccess(Integer securityUserId);
 

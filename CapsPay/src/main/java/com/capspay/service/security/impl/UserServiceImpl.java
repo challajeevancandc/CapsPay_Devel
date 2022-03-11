@@ -300,9 +300,9 @@ public class UserServiceImpl extends ConcurrencyControllServiceUtility implement
 	}
 	
 	@Override
-	public void deleteProjectUser(Integer projectId) {
+	public void deleteProjectUser(Integer projectId, Integer updateUser) {
 		logger.info("UserServiceImpl -> deleteProjectUser");
-		userDao.deleteProjectUser(projectId);
+		userDao.deleteProjectUser(projectId, updateUser);
 	}
 	
 	private StringBuilder getFilterParams(String filterParam) {

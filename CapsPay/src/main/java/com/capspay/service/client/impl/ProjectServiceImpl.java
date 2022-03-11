@@ -343,7 +343,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 						project = this.projectDao.saveOrUpdateProject(project);
 						BeanUtils.copyProperties(project, projectDto);
 						if (projectDto.getDeleted() == 1) {
-							userService.deleteProjectUser(projectDto.getProjectId());
+							userService.deleteProjectUser(projectDto.getProjectId(),projectDto.getUpdateUser());
 						}
 					}
 				}

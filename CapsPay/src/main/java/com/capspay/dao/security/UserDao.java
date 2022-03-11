@@ -39,7 +39,7 @@ public interface UserDao {
 	
 	ClientUserEmailDto getclientUserEmail (Integer projectId);
 	
-	void deleteProjectUser(Integer projectId);
+	void deleteProjectUser(Integer projectId,Integer updateUser);
 
 	List<String> getUserRoleNames(Integer securityUserId);
 
