@@ -54,21 +54,28 @@ public class AutomateTimecardCreationService {
 				logger.info("Automation timecard creation Job Schedule is not enabled for the Interval : " + interval);
 			}
 		}
-		List<AutomationInput> AutomationInputs = timecardDao.getUnprocessedPayrollIds();
-		//AutomationInputs.stream().forEach(s -> System.out.println(s.getPayrollInputId()));
 		
-		if(AutomationInputs.size()>0 && (queueStatus != null && queueStatus.equals("true"))) {
-			for(AutomationInput input : AutomationInputs) {
-				
-				String attributes = input.getProject()+"_"+input.getPackageTrackingId();
-				try {
-					gtnProducer.sendToQueue(input.getPayrollInputId()+"", ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
-				} catch (Exception e) {
-					e.printStackTrace();
+		if(isCheckIntervalEnabled==1) {
+			logger.info("Retrieving payroll Id's to be processed");
+			List<AutomationInput> AutomationInputs = timecardDao.getUnprocessedPayrollIds();
+			//AutomationInputs.stream().forEach(s -> //System.out.println(s.getPayrollInputId()));
+			
+			if(AutomationInputs.size()>0 && (queueStatus != null && queueStatus.equals("true"))) {
+				for(AutomationInput input : AutomationInputs) {
+					
+					String attributes = input.getProject()+"_"+input.getPackageTrackingId();
+					try {
+						logger.info("inserting into queue, payroll Id - "+input.getPayrollInputId());
+						gtnProducer.sendToQueue(input.getPayrollInputId()+"", ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
+					} catch (Exception e) {
+						logger.error("Error message : " + e.getStackTrace());
+					}
 				}
+				
 			}
 			
 		}
+		
 	}
 
 }
