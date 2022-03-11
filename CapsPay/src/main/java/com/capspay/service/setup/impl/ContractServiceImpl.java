@@ -39,7 +39,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			return contractDao.getContractList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -91,7 +91,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			
 			return contractDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -102,7 +102,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			return contractDao.getContractComboList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -114,7 +114,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			List<ContractComboDto> contractComboDto = contractDao.getContractComboListForClient(clientId, contractType, projectId);
 			return contractComboDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -126,7 +126,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			List<ContractComboDto> contractComboDto = contractDao.getContractComboListForHourcard(clientId, contractType, projectId);
 			return contractComboDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -138,7 +138,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			List<ContractComboDto> contractComboDto = contractDao.getContractListByContractType(contractType);
 			return contractComboDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -150,7 +150,7 @@ public class ContractServiceImpl extends ConcurrencyControllServiceUtility imple
 			List<ContractTypeComboDto> contractTypeComboDto = contractDao.getContractTypeComboList(clientId, projectId);
 			return contractTypeComboDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

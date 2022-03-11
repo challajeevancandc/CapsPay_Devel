@@ -115,7 +115,7 @@ public class AutomateInvoicePacketsService {
 						}						
 			    	}
 				} catch(Exception e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 					logger.error("Error occurred in processInvoiceReporstsAutomation  ", e.getMessage());
 				}
 			}
@@ -175,7 +175,7 @@ public class AutomateInvoicePacketsService {
 			}
 
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			sshPassword = null;
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();

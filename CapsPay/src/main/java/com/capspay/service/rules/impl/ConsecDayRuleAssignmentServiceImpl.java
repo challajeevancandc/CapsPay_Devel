@@ -40,7 +40,7 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			consecDayRuleAssignmentDtoList = this.consecDayRuleAssignmentDao.getConsecDayRuleAssignmentList(contractId);
 			return consecDayRuleAssignmentDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -95,7 +95,7 @@ public class ConsecDayRuleAssignmentServiceImpl extends ConcurrencyControllServi
 			BeanUtils.copyProperties(consecDayRuleAssignment, consecDayRuleAssignmentDto);
 			return consecDayRuleAssignmentDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

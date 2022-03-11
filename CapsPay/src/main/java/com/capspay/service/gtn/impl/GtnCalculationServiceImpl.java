@@ -597,7 +597,7 @@ import com.symmetry.ste.FederalFilingStatus;
 		try {
 			bdValue = new BigDecimal(value);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		return bdValue;	
 	}

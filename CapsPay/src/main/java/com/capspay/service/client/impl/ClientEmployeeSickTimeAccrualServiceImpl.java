@@ -32,7 +32,7 @@ public class ClientEmployeeSickTimeAccrualServiceImpl extends ConcurrencyControl
 		try {
 			return clientEmployeeSickTimeAccrualDao.getClientEmployeeSickTimeAccrualList(clientId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -59,7 +59,7 @@ public class ClientEmployeeSickTimeAccrualServiceImpl extends ConcurrencyControl
 			BeanUtils.copyProperties(clientEmployeeSickTimeAccrual, clientEmployeeSickTimeAccrualDto);
 			return clientEmployeeSickTimeAccrualDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

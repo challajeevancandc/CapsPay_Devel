@@ -18,8 +18,6 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -33,8 +31,6 @@ import net.sf.jasperreports.engine.JasperPrint;
 @PropertySource("file:///var/capspay/login.properties")
 public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility {
 
-	private static final Logger logger = LoggerFactory.getLogger(TimecardReportServiceImpl.class);
-	
 	@Autowired
 	Environment environment;
 
@@ -105,13 +101,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			JasperFillManager.fillReportToFile(reportFileName, destinationFile, parameters, connection);
 
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		} finally {
 			if (connection != null) {
 				try {
 					connection.close();
 				} catch (SQLException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 			}
 		}
@@ -155,13 +151,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			JasperFillManager.fillReportToFile(reportFileName, destinationFile, params, connection);
 
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		} finally {
 			if (connection != null) {
 				try {
 					connection.close();
 				} catch (SQLException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 			}
 		}
@@ -235,13 +231,13 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			jasperPrint = JasperFillManager.fillReport(reportFileName, parameters, connection);
 
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		} finally {
 			if (connection != null) {
 				try {
 					connection.close();
 				} catch (SQLException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 			}
 		}
@@ -256,14 +252,14 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			byte[] pdfasbytes = JasperExportManager.exportReportToPdf(jasperPrint);
 			return pdfasbytes;
 		} catch (JRException e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			return e.getMessage().getBytes();
 		} finally {
 			if (ouputStream != null) {
 				try {
 					ouputStream.close();
 				} catch (IOException ex) {
-					logger.error("Error message : " + ex.getStackTrace());
+					ex.printStackTrace();
 				}
 			}
 		}

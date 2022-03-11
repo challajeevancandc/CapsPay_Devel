@@ -37,7 +37,7 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 		try {
 			return clientOtPremiumMultiplierDao.getClientOtPremiumMultiplierList(clientId, otPremiumBasedOn);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -68,7 +68,7 @@ public class ClientOtPremiumMultiplierServiceImpl extends ConcurrencyControllSer
 			BeanUtils.copyProperties(clientOtPremiumMultiplier, clientOtPremiumMultiplierDto);
 			return clientOtPremiumMultiplierDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

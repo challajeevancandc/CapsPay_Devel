@@ -11,9 +11,6 @@ import javax.jms.JMSException;
 import javax.jms.MessageConsumer;
 import javax.jms.Session;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import com.capspay.queue.rabbit.ConsumerProcessService;
 
 /*import org.springframework.beans.factory.annotation.Autowired;
@@ -41,7 +38,7 @@ public class GTNSQSConsumer {
 	private Connection connection;
 	private String queueName;
 	private ConsumerProcessService consumerProcessService;
-	private static final Logger logger = LoggerFactory.getLogger(GTNSQSConsumer.class);
+	
 	
 	public void processConsumer() throws JMSException, InterruptedException {
 		
@@ -69,7 +66,7 @@ public class GTNSQSConsumer {
 		 * Thread.sleep(30000);
 		 */
 		
-		//System.out.println("****************************Inside gtn listener*****************************************");
+		System.out.println("****************************Inside gtn listener*****************************************");
 		Session session = connection.createSession(false, Session.CLIENT_ACKNOWLEDGE);
 		MessageConsumer messageConsumer = session.createConsumer(session.createQueue(queueName));
 		messageConsumer.setMessageListener(new JMSMessageListener(consumerProcessService));
@@ -85,7 +82,7 @@ public class GTNSQSConsumer {
 						connection.close();
 					} catch (JMSException e) {
 						// TODO Auto-generated catch block
-						logger.error("Error message : " + e.getStackTrace());
+						e.printStackTrace();
 					}
 		        }
 		    });

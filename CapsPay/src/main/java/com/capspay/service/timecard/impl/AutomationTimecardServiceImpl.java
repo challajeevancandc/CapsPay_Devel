@@ -120,7 +120,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			payrollIp = payrollInputDao.saveOrUpdatePayrollInput(payrollIp);
 		
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		
@@ -177,7 +177,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 			}
 			
 		}catch (Exception e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 				throw e;
 			}
 	}
@@ -204,7 +204,7 @@ public class AutomationTimecardServiceImpl implements AutomationTimecardService{
 		try {
 			gtnProducer.sendToQueue(id, ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 	}
 	

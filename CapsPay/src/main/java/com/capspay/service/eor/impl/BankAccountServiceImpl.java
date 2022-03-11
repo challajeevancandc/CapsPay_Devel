@@ -38,7 +38,7 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 			List<BankAccountDto> bankAccountList = bankAccountDao.getBankAccountList(eorId);
 			return bankAccountList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -54,7 +54,7 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboListAP(eorId, bankNumber);
 			return bankAccountList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -70,7 +70,7 @@ public class BankAccountServiceImpl extends ConcurrencyControllServiceUtility im
 			List<BankAccountComboDto> bankAccountList = bankAccountDao.getBankAccountComboList(eorId, bankNumber);
 			return bankAccountList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

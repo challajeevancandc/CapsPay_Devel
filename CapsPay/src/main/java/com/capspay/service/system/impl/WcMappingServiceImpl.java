@@ -39,7 +39,7 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 			List<WcMappingDto> wcMappingsList = wcMappingDao.getAllWcMappingList(workersCompensationId);
 			return wcMappingsList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -66,7 +66,7 @@ public class WcMappingServiceImpl extends ConcurrencyControllServiceUtility impl
 			BeanUtils.copyProperties(wcMapping, wcMappingDto);
 			return wcMappingDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

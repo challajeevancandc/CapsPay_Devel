@@ -175,7 +175,7 @@ public class ConsumerProcessService {
 				invoiceMessageDao.saveInvoiceMessage(map);
 				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
 			}
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -265,7 +265,7 @@ public class ConsumerProcessService {
 					inputData=m.replaceAll("\\\\\"");
 					messageData=messageData.substring(0, 18)+inputData+messageData.substring(messageData.indexOf(",\"payrollInputSource")-1);
 					JSONObject jMessageData = new JSONObject(messageData);
-					////System.out.println(messageData);
+					//System.out.println(messageData);
 					jMessageData.put("packageTrackingId", result.getJSONObject("PackageHeader").get("PackageTrackingId")+"");
 				
 					PayrollInput payrollInput = mapper.readValue(jMessageData.toString(), PayrollInput.class);
@@ -371,7 +371,7 @@ public class ConsumerProcessService {
 			if(invoiceGroupId != null) {
 				gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.ERRORED);
 			} else {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 		}
 		
@@ -452,7 +452,7 @@ public class ConsumerProcessService {
 						submitReportService.generateReports(invoiceData, true);
 						//submitReportService.updateDDEffectiveDateInInvoiceGroup(job.getInvoiceGroupId());
 					} catch (Exception e) {
-						logger.error("Error message : " + e.getStackTrace());
+						e.printStackTrace();
 					}
 				}
 				else {

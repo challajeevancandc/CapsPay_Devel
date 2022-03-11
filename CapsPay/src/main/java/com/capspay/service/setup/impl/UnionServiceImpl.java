@@ -37,7 +37,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 		try {
 			return this.unionDao.getUnionList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			}
 			return unionDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -88,7 +88,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<UnionComboDto> unionComboList = unionDao.getUnionComboList(filterParam);
 			return unionComboList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -100,7 +100,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<UnionComboDto> unionComboListByContractType = unionDao.getUnionComboListByContractType(contractType);
 			return unionComboListByContractType;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -112,7 +112,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<UnionComboDto> unionComboList = unionDao.getUnionComboListForDeductions(unionId);
 			return unionComboList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -123,7 +123,7 @@ public class UnionServiceImpl extends ConcurrencyControllServiceUtility implemen
 			List<UnionComboDto> unionLocalComboList = unionDao.getUnionLocalComboListForTimecard(clientId, projectId, locationId, contractType, isHRCSchedules);
 			return unionLocalComboList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

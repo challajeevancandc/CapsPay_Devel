@@ -47,7 +47,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 			ResponseList<List<ProjectEmployeeDto>> responseProjectEmployeeList = new ResponseList<List<ProjectEmployeeDto>>(projectEmployeeList, totalRecords, true);
 			return responseProjectEmployeeList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			return new ResponseList<List<ProjectEmployeeDto>>(null, 0, false);
 		}
     }
@@ -104,7 +104,7 @@ public class ProjectEmployeeController extends ErrorHandlingController {
 			projectEmployeeDto = encodeClass(ProjectEmployeeDto.class, projectEmployeeDto);
 			projectEmployeeDto = projectEmployeeService.saveOrUpdateProjectEmployee(projectEmployeeDto);	
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return projectEmployeeDto;

@@ -54,7 +54,7 @@ public class CostCodeDaoImpl implements CostCodeDao {
 		//params.put("desc", desc);
 		params.put("eorId", eorId);
 		params.put("costGroupId" , costGroupId);
-		//System.out.println("params  :  " + params);
+		System.out.println("params  :  " + params);
 		costCodeComboDto = sessionTemplate.selectOne("costCodeComboSqlMap.getCostCodeComboListByTKValueAndCatType", params);
 		return costCodeComboDto;
 	}

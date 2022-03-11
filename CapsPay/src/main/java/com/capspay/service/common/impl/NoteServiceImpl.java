@@ -30,7 +30,7 @@ public class NoteServiceImpl extends ConcurrencyControllServiceUtility implement
 			
 			return noteDao.getNoteList(parentTable, parentKey);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -58,7 +58,7 @@ public class NoteServiceImpl extends ConcurrencyControllServiceUtility implement
 			BeanUtils.copyProperties(note, noteDto);
 			return noteDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

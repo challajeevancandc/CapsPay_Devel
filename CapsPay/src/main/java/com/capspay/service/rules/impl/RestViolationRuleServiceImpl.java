@@ -60,7 +60,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			return restViolationRulesComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -75,7 +75,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			logger.info("RestViolationRulesServiceImpl -> getRestViolationRuleList");
 			return this.restViolationRuleDao.getRestViolationRuleList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -87,7 +87,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			List<RulesEffectiveDateComboDto> effectiveDateList = restViolationRuleDao.geRestViolationRuleEffectiveDateList(restViolationRuleId);
 			return effectiveDateList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -106,7 +106,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			RestViolationRuleDetailDto restViolationRuleDetailDto = this.restViolationRuleDao.getRestViolationRuleDetail(restViolationRuleId, dbEffectiveDate);
 			return restViolationRuleDetailDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -149,7 +149,7 @@ public class RestViolationRuleServiceImpl extends ConcurrencyControllServiceUtil
 			BeanUtils.copyProperties(restViolationRule, restViolationRuleDto);
 			return restViolationRuleDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

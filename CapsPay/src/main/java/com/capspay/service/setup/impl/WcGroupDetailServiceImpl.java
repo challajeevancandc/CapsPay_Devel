@@ -33,7 +33,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			List<WcGroupDetailDto> wcGroupDetailList = wcGroupDetailDao.getWcGroupDetailList(wcGroupId, state);
 			return wcGroupDetailList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -72,7 +72,7 @@ public class WcGroupDetailServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return wcGroupDetailDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

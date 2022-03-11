@@ -48,7 +48,7 @@ public class FringeRuleDaoImpl implements FringeRuleDao {
 		try {
 			fringeRule = entityManager.merge(fringeRule);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return fringeRule;
@@ -68,7 +68,7 @@ public class FringeRuleDaoImpl implements FringeRuleDao {
 			Query query = entityManager.createNamedQuery(FringeRule.GET_FRINGE_RULE_COMBO_LIST_BY_RULES);
 			fringeRuleComboList = query.getResultList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return fringeRuleComboList;

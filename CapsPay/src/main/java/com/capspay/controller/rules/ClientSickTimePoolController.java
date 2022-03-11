@@ -39,7 +39,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 		try {
 			clientSickTimePoolList = clientSickTimePoolService.getClientSickTimePoolList(eorId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return clientSickTimePoolList;
@@ -53,7 +53,7 @@ public class ClientSickTimePoolController extends ErrorHandlingController {
 			clientSickTimePoolDto = encodeClass(ClientSickTimePoolDto.class, clientSickTimePoolDto);
 			clientSickTimePoolDto = this.clientSickTimePoolService.saveOrUpdateClientSickTimePool(clientSickTimePoolDto);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return clientSickTimePoolDto;

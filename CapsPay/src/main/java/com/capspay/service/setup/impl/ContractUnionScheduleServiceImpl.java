@@ -39,7 +39,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 			List<ContractUnionScheduleDto> contractUnionScheduleDtoList = this.contractUnionScheduleDao.getContractUnionScheduleList(contractUnionId);
 			return contractUnionScheduleDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -118,7 +118,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 			}
 			return contractUnionScheduleDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -130,7 +130,7 @@ public class ContractUnionScheduleServiceImpl extends ConcurrencyControllService
 			List<ContractUnionScheduleComboDto> contractUnionScheduleComboListByUnionId = contractUnionScheduleDao.getContractUnionScheduleComboListByUnionId(contractUnionId);
 			return contractUnionScheduleComboListByUnionId;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

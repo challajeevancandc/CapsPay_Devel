@@ -45,7 +45,7 @@ public class PoolEmployeeSickTimeAccrualServiceImpl implements PoolEmployeeSickT
 			List<PoolEmployeeSickTimeAccrualDto> PoolEmployeeSickTimeAccrualList = poolEmployeeSickTimeAccrualDao.getPoolEmployeeSickTimeAccrualList(sickTimeAccrualRuleId);
 			return PoolEmployeeSickTimeAccrualList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -57,7 +57,7 @@ public class PoolEmployeeSickTimeAccrualServiceImpl implements PoolEmployeeSickT
 			List<SickTimeAccrualRulesDto> RuleNameByPoolId = poolEmployeeSickTimeAccrualDao.getRuleNameByPoolId(clientSickTimePoolId);
 			return RuleNameByPoolId;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

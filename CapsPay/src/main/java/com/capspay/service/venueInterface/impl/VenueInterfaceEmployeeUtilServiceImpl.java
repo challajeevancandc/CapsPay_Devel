@@ -10,8 +10,6 @@ import java.util.regex.Pattern;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -30,15 +28,12 @@ import com.capspay.dto.venueInterface.VenueInterfaceJobDto;
 import com.capspay.dto.venueInterface.VenueInterfaceTimecardDto;
 import com.capspay.model.client.ClientEmployee;
 import com.capspay.model.eor.EorEmployeeData;
-import com.capspay.service.timecard.impl.TimecardComputeServiceImpl;
 import com.capspay.service.venueInterface.VenueInterfaceEmployeeUtilService;
 import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @Service(value = "VenueInterfaceEmployeeUtilService")
 @Transactional
 public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmployeeUtilService {
-	
-	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceEmployeeUtilServiceImpl.class);
 	
 	@Autowired
 	CommonDao commonDao;
@@ -195,7 +190,7 @@ public class VenueInterfaceEmployeeUtilServiceImpl implements VenueInterfaceEmpl
 				BeanUtils.copyProperties(newEmployee, clientEmployee);
 
 			} catch (Exception e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 				failedEmp.add(interfaceEmployee.getInterfaceEmployeeId());
 			}
 		}

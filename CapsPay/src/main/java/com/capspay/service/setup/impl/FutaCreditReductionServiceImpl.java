@@ -45,7 +45,7 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 			}
 			return result;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class FutaCreditReductionServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(futaCreditReduction,futaCreditReductionDto);
 			return futaCreditReductionDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

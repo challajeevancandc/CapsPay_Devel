@@ -38,7 +38,7 @@ public class StateMinimumWageServiceImpl extends ConcurrencyControllServiceUtili
 		try {
 			return stateMinimumWageDao.getStateMinimumWageList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -68,7 +68,7 @@ public class StateMinimumWageServiceImpl extends ConcurrencyControllServiceUtili
 			BeanUtils.copyProperties(stateMinimumWage, stateMinimumWageDto);
 			return stateMinimumWageDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

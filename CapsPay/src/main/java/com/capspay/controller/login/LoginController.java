@@ -305,7 +305,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				throw new Exception("Link expired");
 			}
 			String time = decrypteData.split("#")[2];
-			////System.out.println(decrypteData);
+			//System.out.println(decrypteData);
 			long currenttime =  Calendar.getInstance().getTimeInMillis();
 			long timeDiff = currenttime - Long.parseLong(time);
 			long hours = TimeUnit.MILLISECONDS.toHours(timeDiff);

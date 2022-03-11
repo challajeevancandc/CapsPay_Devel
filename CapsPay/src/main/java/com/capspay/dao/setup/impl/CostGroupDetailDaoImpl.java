@@ -83,7 +83,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		try {
 		CostGroupDetail = entityManager.merge(CostGroupDetail);
 		}catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return CostGroupDetail;
@@ -120,7 +120,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		try {
 		costCode = entityManager.merge(costCode);
 		}catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return costCode;
@@ -146,7 +146,7 @@ public class CostGroupDetailDaoImpl implements CostGroupDetailDao {
 		parameterMap.put("costGroupId", costGroupId);
 		parameterMap.put("categoryTypeId", categoryTypeId);
 		parameterMap.put("tk1Value", tk1Value);
-		//System.out.println(parameterMap);
+		System.out.println(parameterMap);
 		costGroupDetailList = sessionTemplate.selectList("costGroupDetailSqlMap.getExportData", parameterMap);
 		return costGroupDetailList;
 	}

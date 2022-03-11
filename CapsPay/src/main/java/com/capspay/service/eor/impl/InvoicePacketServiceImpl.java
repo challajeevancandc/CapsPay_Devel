@@ -249,7 +249,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 		} catch (Exception e) {
 			errorMsg = errorMsg+" | "+"Error while Processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id";
 			logger.error("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			//throw new Exception("Error while processing " + preInvoiceAuditDto.getInvoiceGroupId() + " Invoice group id");
 		}
 		return responseMap;
@@ -415,7 +415,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 				try {
 					cal.setTime(ft.parse(preInvoiceAuditDto.getPayDate()));
 				} catch (java.text.ParseException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 				//Calculate weekending date, cal.add(current date, No of days till weekend)
 				cal.add(Calendar.DATE, cal.get(Calendar.DAY_OF_WEEK) != Calendar.SATURDAY  ?  Calendar.FRIDAY - cal.get(Calendar.DAY_OF_WEEK) : 6 );
@@ -440,7 +440,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getClientId()))) {
 				clientIds.add(preInvoiceAuditDto.getClientId());
 				map.put(String.valueOf(preInvoiceAuditDto.getClientId()), preInvoiceAuditDto.getClientName());
-				////System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
+				//System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
 			}
 		}
 		Collections.sort(clientIds);

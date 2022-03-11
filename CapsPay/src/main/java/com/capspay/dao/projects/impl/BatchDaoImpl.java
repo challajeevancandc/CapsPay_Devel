@@ -58,7 +58,7 @@ public class BatchDaoImpl implements BatchDao {
 			}
 
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchHeaderComboDtoList;
@@ -82,7 +82,7 @@ public class BatchDaoImpl implements BatchDao {
 		try {
 			batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getBatchHeaderComboByBatchNumber", params);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchHeaderComboDtoList;
@@ -106,7 +106,7 @@ public class BatchDaoImpl implements BatchDao {
 		try {
 			batchDtoList = sessionTemplate.selectList("batchSqlMap.getBatchList", params);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchDtoList;
@@ -119,7 +119,7 @@ public class BatchDaoImpl implements BatchDao {
 		try {
 			batchDefaultDtoList = sessionTemplate.selectList("batchSqlMap.getBatchDefaultList", batchId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchDefaultDtoList;
@@ -188,7 +188,7 @@ public class BatchDaoImpl implements BatchDao {
 				batchComboDtoList = sessionTemplate.selectList("batchComboSqlMap.getBatchComboListOpenDiffProject", batchId);
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchComboDtoList;
@@ -237,7 +237,7 @@ public class BatchDaoImpl implements BatchDao {
 		try {
 			batchHeaderComboDtoList = sessionTemplate.selectList("batchHeaderComboSqlMap.getWorkListBatchComboList", projectId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchHeaderComboDtoList;
@@ -250,7 +250,7 @@ public class BatchDaoImpl implements BatchDao {
 		try {
 			userDtoList = sessionTemplate.selectList("batchSqlMap.getBatchesLastUpdatedByComboList", updatedBy);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return userDtoList;
@@ -267,7 +267,7 @@ public class BatchDaoImpl implements BatchDao {
 		try {
 			batchDto = sessionTemplate.selectOne("batchSqlMap.getAutomateBatchDetails", params);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchDto;
@@ -285,7 +285,7 @@ public class BatchDaoImpl implements BatchDao {
 		try {
 			batchDto = sessionTemplate.selectOne("batchSqlMap.getProjectLocationForBatch", projectId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return batchDto;

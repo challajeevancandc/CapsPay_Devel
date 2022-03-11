@@ -118,7 +118,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			return this.preInvoiceAuditDao.updateDueDateOfInvoiceGroup(payDate, updateUser, invoiceGroupId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -151,7 +151,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			submitReportService.updateInvoiceReportName(preInvoiceAuditDto);
 			return preInvoiceAuditDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -162,7 +162,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			return this.preInvoiceAuditDao.getMessagesOrWarnings(invoiceGroupId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -175,7 +175,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			return this.preInvoiceAuditDao.getInvoiceNotes(invoiceGroupId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -220,7 +220,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 //								gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
 							}
 						} catch (Exception e) {
-							logger.error("Error message : " + e.getStackTrace());
+							e.printStackTrace();
 							result.setStatus(ERRORED);
 							gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 							return result;
@@ -247,7 +247,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 					String str[] = previousInvoceDate.split("-");
 			        String year = str[0];
 					final String reissuePayDate = year+"-12-31";	
-					//System.out.println("reissuePayDate: "+reissuePayDate);
+					System.out.println("reissuePayDate: "+reissuePayDate);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, reissuePayDate, result.getStatus(), isFinalized);
 					result.setPayDate(reissuePayDate);
 					gtnService.updateInvoiceGroupPayDate(batchInfo.getInvoiceGroupId(), reissuePayDate, updateUser);
@@ -354,7 +354,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 //						gtnService.processInvoiceGroupAdjustments(invoiceGroupId, updateUser);
 					}
 				} catch (Exception e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 					result.setStatus(ERRORED);
 					gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, payDate, result.getStatus(), isFinalized);
 				}
@@ -442,7 +442,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 //					gtnService.processInvoiceGroupAdjustments(batchInfo.getInvoiceGroupId(), updateUser);
 				}
 			} catch (Exception e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 				result.setStatus(ERRORED);
 				gtnService.updateInvoiceGroupStatus(batchInfo.getInvoiceGroupId(), updateUser, invoiceDate, result.getStatus(), 0);
 				return result;
@@ -868,7 +868,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			
 			return PROCESSED;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			
 		}
 		return ERRORED;

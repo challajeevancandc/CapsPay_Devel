@@ -55,7 +55,7 @@ public class AutomateTimecardCreationService {
 			}
 		}
 		List<AutomationInput> AutomationInputs = timecardDao.getUnprocessedPayrollIds();
-		//AutomationInputs.stream().forEach(s -> //System.out.println(s.getPayrollInputId()));
+		//AutomationInputs.stream().forEach(s -> System.out.println(s.getPayrollInputId()));
 		
 		if(AutomationInputs.size()>0 && (queueStatus != null && queueStatus.equals("true"))) {
 			for(AutomationInput input : AutomationInputs) {
@@ -64,7 +64,7 @@ public class AutomateTimecardCreationService {
 				try {
 					gtnProducer.sendToQueue(input.getPayrollInputId()+"", ApplicationConstants.QUEUE_TYPE_TIMECARD, Priority.VERYHIGH, attributes);
 				} catch (Exception e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 			}
 			

@@ -7,14 +7,10 @@ import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 import org.json.simple.parser.ParseException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 
 public class JsonUtil {
-	
-	private static final Logger logger = LoggerFactory.getLogger(JsonUtil.class);
-	
+
 	public static List<Filter> getJsonFilterObject(final String filterParam) {
 		 JSONParser parser = new JSONParser();
 		 List<Filter> filterList = new ArrayList<Filter>();
@@ -37,7 +33,7 @@ public class JsonUtil {
 			 }
 			 
 		 } catch (ParseException  pe) {
-			 logger.error("Error message : " + pe.getStackTrace());
+			 pe.printStackTrace();
 		 }
 		 
 		return filterList;

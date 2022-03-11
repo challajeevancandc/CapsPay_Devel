@@ -63,7 +63,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 			}
 			return result;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -102,7 +102,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 			BeanUtils.copyProperties(otherPayDefinition, otherPayDefinitionDto);
 			return otherPayDefinitionDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -114,7 +114,7 @@ public class OtherPayDefinitionServiceImpl extends ConcurrencyControllServiceUti
 		try {
 			return otherPayDefinitionDao.getOtherPayDefinitionComboList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -588,7 +588,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 			}
 			logger.info("processEmployees - Completed");
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			return false;			
 		} finally {
 			if (ste != null) {
@@ -631,7 +631,7 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 		try {
 			tempInt = Integer.parseInt(s);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		return tempInt;
 	}

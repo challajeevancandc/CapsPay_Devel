@@ -70,7 +70,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			StringBuilder filterParams = getFilterParams(filter);
 			return feeTypeDao.getFeeTypeList(page, startIndex, pageSize, orderCols.toString(), filterParams.toString());
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			StringBuilder filterParams = getFilterParams(filter);
 			return feeTypeDao.getTotalFeeType(filterParams.toString());
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -183,7 +183,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			}
 			return feeTypeDto;
 		} catch (BeansException e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -200,7 +200,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 			isGlBreakdown = 0;
 			feeTypeComboList = feeTypeDao.getFeeTypeComboList(feeType, feeTypeId, isGlBreakdown, isBatchFee);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return feeTypeComboList;
@@ -212,7 +212,7 @@ public class FeeTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return feeTypeDao.getFeeWcCompList(feeTypeId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

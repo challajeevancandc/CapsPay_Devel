@@ -106,7 +106,7 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 
 			} catch (Exception e) {
 				logger.info("File does not exist");
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 			InputStream inputStream = new FileInputStream(file.getCanonicalPath());
 			response.setContentType("APPLICATION/OCTET-STREAM");   
@@ -114,11 +114,11 @@ public class SickTimeZipCodesController  extends ErrorHandlingController {
 			IOUtils.copy(inputStream, response.getOutputStream());
 			response.flushBuffer();
 			inputStream.close();
-			//System.out.println("Your excel file has been generated!");
+			System.out.println("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
-			logger.error("Error message : " + ex.getStackTrace());
-			//System.out.println(ex);
+			ex.printStackTrace();
+			System.out.println(ex);
 			throw ex;
 		}
 	}

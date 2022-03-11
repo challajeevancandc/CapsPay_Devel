@@ -45,7 +45,7 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return result;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -73,7 +73,7 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(wcCode, wcCodeDto);
 			return wcCodeDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -93,7 +93,7 @@ public class WcCodeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return wcCodeComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

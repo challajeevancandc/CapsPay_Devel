@@ -1319,7 +1319,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			
 			return oneDaySagDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	
@@ -1348,7 +1348,7 @@ public class OneDaySagTimecardServiceImpl extends ConcurrencyControllServiceUtil
 			oneDaySagHeaderDto = this.oneDaySagTimecardDao.getTimecardDefaultsSettingByBatchId(batchId);
 			return oneDaySagHeaderDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

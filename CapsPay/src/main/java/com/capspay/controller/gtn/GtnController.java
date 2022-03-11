@@ -312,7 +312,7 @@ public class GtnController  extends ErrorHandlingController {
 					IsFMSFileRefidExist = true;
 				} 
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return IsFMSFileRefidExist;
@@ -349,7 +349,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			invoiceService.updateFileRefIdByInvoiceGroupID(selectedId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return selectedId;
@@ -460,7 +460,7 @@ public class GtnController  extends ErrorHandlingController {
 						submitReportService.generateReports(invoiceData, true);
 					}
 				} catch (Exception e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 			}
 			else {
@@ -613,7 +613,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			return null;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			return null;
 		}
 	}
@@ -772,7 +772,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 			return fileName;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw new Exception("Error while uploading file");
 		}
 	}
@@ -900,8 +900,8 @@ public class GtnController  extends ErrorHandlingController {
 					}					
 					printJobDto.setUserId(preInvoiceAuditDto.getUpdateUser());
 					printJobLst.add(printJobDto);
-//					//System.out.println("bank id is "+bankId);
-					//System.out.println("date is "+ date);
+//					System.out.println("bank id is "+bankId);
+					System.out.println("date is "+ date);
 					if (date.toString().equals(preInvoiceAuditDto.getCheckPrintDate())) {
 						logger.info("gtnController -> inserting into queue");
 						gtnCalculationService.updateInvoiceGroupStatus(preInvoiceAuditDto.getInvoiceGroupId(), GtnConstants.QUEUE);
@@ -929,7 +929,7 @@ public class GtnController  extends ErrorHandlingController {
 	
 		Date date1 = new Date();
 		date1 = formatter.parse(formatter.format(date1));
-		//System.out.println(date1.toString());
+		System.out.println(date1.toString());
 		*/
 		DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
 		LocalDate date = LocalDate.now();
@@ -999,7 +999,7 @@ public class GtnController  extends ErrorHandlingController {
 								logger.info("gtnController -> Resume Request after 5 minutes ");
 							}
 						} catch (Exception e) {
-							logger.error("Error message : " + e.getStackTrace());
+							e.printStackTrace();
 						}*/
 						submitReportService.updateInvoiceStatusAsRunning(invGroupIds, false, invoiceGroupList.get(0).getUpdateUser(), ProcessTypeEnum.INVOICE);
 						invGroupIds.clear();

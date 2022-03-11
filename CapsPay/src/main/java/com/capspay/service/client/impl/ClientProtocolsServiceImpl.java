@@ -35,7 +35,7 @@ public class ClientProtocolsServiceImpl extends ConcurrencyControllServiceUtilit
 		try {
 			return clientProtocolsDao.getClientProtocolsList(clientId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

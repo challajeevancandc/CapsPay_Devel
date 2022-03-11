@@ -60,7 +60,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return changeOfDayComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -71,7 +71,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return changeOfDayDao.getChangeOfDayList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 		try {
 			return changeOfDayDao.getChangeOfDayEffectiveDateList(changeOfDayRuleId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -99,7 +99,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			return changeOfDayDao.getChangeOfDayRulesDetails(changeOfDayRuleId, dbEffectiveDate);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -139,7 +139,7 @@ public class ChangeOfDayServiceImpl extends ConcurrencyControllServiceUtility im
 			BeanUtils.copyProperties(changeOfDayRule, changeOfDayDto);
 			return changeOfDayDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -38,7 +38,7 @@ public class LocationController extends ErrorHandlingController {
 		try {
 			locationDtos = locationService.getAllLocationDetails();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		return locationDtos;
 	}
@@ -64,7 +64,7 @@ public class LocationController extends ErrorHandlingController {
 		try {
 			locationComboDtoList = this.locationService.getLocationComboList(filterParam);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return locationComboDtoList;

@@ -35,7 +35,7 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 			batchExpenseCostCodeDtoList = batchExpenseCostCodeDao.getBatchExpenseCostCodeList(batchId, contractId);
 			return batchExpenseCostCodeDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -81,7 +81,7 @@ public class BatchExpenseCostCodeServiceImpl extends ConcurrencyControllServiceU
 			BeanUtils.copyProperties(batchExpenseCostCode, batchExpenseCostCodeDto);
 			return batchExpenseCostCodeDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

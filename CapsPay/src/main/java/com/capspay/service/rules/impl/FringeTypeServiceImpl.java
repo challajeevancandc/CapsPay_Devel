@@ -47,7 +47,7 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 		try {
 			return fringeTypeDao.getFringeTypeList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 			BeanUtils.copyProperties(fringeType, fringeTypeDto);
 			return fringeTypeDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		
@@ -108,7 +108,7 @@ public class FringeTypeServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 			return fringeTypeComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

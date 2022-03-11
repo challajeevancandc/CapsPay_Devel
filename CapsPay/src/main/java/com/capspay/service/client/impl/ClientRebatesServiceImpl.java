@@ -31,7 +31,7 @@ public class ClientRebatesServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return clientRebatesDao.getClientRebatesList(clientId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -58,7 +58,7 @@ public class ClientRebatesServiceImpl extends ConcurrencyControllServiceUtility 
 			BeanUtils.copyProperties(clientRebates, clientRebatesDto);
 			return clientRebatesDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

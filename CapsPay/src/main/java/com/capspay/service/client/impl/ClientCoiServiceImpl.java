@@ -31,7 +31,7 @@ public class ClientCoiServiceImpl extends ConcurrencyControllServiceUtility impl
 		try {
 			return clientCoiDao.getClientCOIList(clientId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class ClientCoiServiceImpl extends ConcurrencyControllServiceUtility impl
 			BeanUtils.copyProperties(clientCoi, clientCoiDto);
 			return clientCoiDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -44,7 +44,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return nonSymmetryTaxDao.getNonSymmetryTaxList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -56,7 +56,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return nonSymmetryTaxDao.getNonSymmetryTaxClientListForTax(nonSymmetryTaxId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -136,7 +136,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 
 			return nonSymmetryTaxDto;
 		} catch (BeansException e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -148,7 +148,7 @@ public class NonSymmetryTaxServiceImpl extends ConcurrencyControllServiceUtility
 		try {
 			return nonSymmetryTaxDao.getHeadTaxComboList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

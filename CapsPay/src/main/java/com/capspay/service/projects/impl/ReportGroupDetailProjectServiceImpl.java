@@ -33,7 +33,7 @@ public class ReportGroupDetailProjectServiceImpl extends ConcurrencyControllServ
 			resultList = reportGroupDetailProjectDao.getReportGroupDetailList(projectId);
             return resultList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -66,7 +66,7 @@ public class ReportGroupDetailProjectServiceImpl extends ConcurrencyControllServ
 			BeanUtils.copyProperties(reportGroupDetail, reportGroupDetailProjectDto);
 			return reportGroupDetailProjectDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -32,7 +32,7 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 		try {
 			return contractUnionBenefitDao.getContractUnionBenefitList(contractUnionId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class ContractUnionBenefitServiceImpl extends ConcurrencyControllServiceU
 			}
 			return contractUnionBenefitDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

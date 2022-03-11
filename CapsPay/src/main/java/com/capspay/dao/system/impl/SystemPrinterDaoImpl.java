@@ -70,7 +70,7 @@ public class SystemPrinterDaoImpl implements SystemPrinterDao {
 		try {
 			checkPrinterList = this.sessionTemplate.selectList("checkPrintSqlMap.getCheckPrinterListByOfficeId", params);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return checkPrinterList;

@@ -2205,7 +2205,7 @@ public class GtnServiceHelper {
 			return adjustmentTax;
 		} catch (Exception e) {
 			logger.error(e.getMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 
 		return null;

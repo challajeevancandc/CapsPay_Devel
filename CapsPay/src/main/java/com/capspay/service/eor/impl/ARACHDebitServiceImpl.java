@@ -37,7 +37,7 @@ public class ARACHDebitServiceImpl implements ARACHDebitService {
 					eorId, userId);
 			return arachDebitInvoiceList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

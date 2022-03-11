@@ -102,7 +102,7 @@ public class PayrollHistoryServiceImpl implements PayrollHistoryService {
 
 			return payrollHistoryDetail;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

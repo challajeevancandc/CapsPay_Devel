@@ -57,7 +57,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    StringBuilder filterParams = getFilterParams(filter);
 	    return glAccountDao.getGLAccountList(page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 	} catch (Exception e) {
-	    logger.error("Error message : " + e.getStackTrace());
+	    e.printStackTrace();
 	    throw e;
 	}
     }
@@ -91,7 +91,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    
 	    return glAccountDao.getTotalGLAccount(filterParams.toString());
 	} catch (Exception e) {
-	    logger.error("Error message : " + e.getStackTrace());
+	    e.printStackTrace();
 	    throw e;
 	}
     }
@@ -128,7 +128,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    BeanUtils.copyProperties(glAccount, glAccountDto);
 	    return glAccountDto;
 	} catch (Exception e) {
-	    logger.error("Error message : " + e.getStackTrace());
+	    e.printStackTrace();
 	    throw e;
 	}
     }
@@ -149,7 +149,7 @@ public class GLAccountServiceImpl extends ConcurrencyControllServiceUtility
 	    }
 	    return glAccountComboDtoList;
 	} catch (Exception e) {
-	    logger.error("Error message : " + e.getStackTrace());
+	    e.printStackTrace();
 	    throw e;
 	}
     }

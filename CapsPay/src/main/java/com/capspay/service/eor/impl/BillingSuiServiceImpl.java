@@ -39,7 +39,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 			// Reading Billing SUI list
 			return billingSuiDao.getBillingSuiList(eorId, year);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -72,7 +72,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 			BeanUtils.copyProperties(billingSui, billingSuiDto);
 			return billingSuiDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -84,7 +84,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 			// Reading Billing SUI list for Combo
 			return billingSuiDao.getYearBillingSuiComboList(eorId, filterParam);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -121,7 +121,7 @@ public class BillingSuiServiceImpl extends ConcurrencyControllServiceUtility imp
 				billingSuiDao.saveOrUpdateBillingSui(billingSui);
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 	}
 

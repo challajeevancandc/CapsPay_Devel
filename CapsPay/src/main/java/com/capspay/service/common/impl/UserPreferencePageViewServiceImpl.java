@@ -48,7 +48,7 @@ public class UserPreferencePageViewServiceImpl extends ConcurrencyControllServic
 			BeanUtils.copyProperties(pageView, pageViewDto);			
 			return pageViewDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

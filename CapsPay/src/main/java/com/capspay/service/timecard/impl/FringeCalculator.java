@@ -142,7 +142,7 @@ public class FringeCalculator {
 			}
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -173,7 +173,7 @@ public class FringeCalculator {
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Employer Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -196,7 +196,7 @@ public class FringeCalculator {
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -219,7 +219,7 @@ public class FringeCalculator {
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC_TIMECARD_GROSS for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {

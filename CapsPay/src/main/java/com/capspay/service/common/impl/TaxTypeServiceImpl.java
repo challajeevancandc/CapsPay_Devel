@@ -33,7 +33,7 @@ public class TaxTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return this.taxTypeDao.getTaxTypeComboList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -44,7 +44,7 @@ public class TaxTypeServiceImpl extends ConcurrencyControllServiceUtility implem
 		try {
 			return this.taxTypeDao.getTaxTypeSearchList(paramType, paramValue, isFederal, isEmployer, state, isState, isLocal, excludeBilling, excludeEor);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

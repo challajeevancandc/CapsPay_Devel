@@ -83,7 +83,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			fringeDtoList = fringeDao.getTimecardFringeList(timecardHeaderId, isShowFringesByDay, isShowEmployeeFringes);		
 			return fringeDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -199,7 +199,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -229,7 +229,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Employer Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -252,7 +252,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC Fringes for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -275,7 +275,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		} catch (Exception e) {
 			result = false;
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error deleting Fringe TC_TIMECARD_GROSS for TCH " + timecardHeaderId + " for IdUser " + userId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -814,7 +814,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				}
 	    	
 			} catch (Exception e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 				timecardMessage.setSeverity("E");
 				timecardMessage.setComputeMessage("Error with client costcode lookup for TCH " + fringeDetails.getTimecardHeaderId() + ", contact System Support");
 				if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -1456,7 +1456,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 				try {
 					maxHours = fringeDao.getActualWorkedHours(fringeDetails.getTimecardHeaderId(), fringeDetails.getTimecardDayId());
 				} catch (Exception e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 				hasGross = false;
 			}
@@ -2040,7 +2040,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Exception during Fringe processing");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -2070,7 +2070,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 
 		} catch (Exception e) {
 			logger.info(e.getLocalizedMessage());
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error updating Total Gross with Employee Fringes on TC_TIMECARD_HEADER for TCH " + timecardHeaderId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {
@@ -2104,7 +2104,7 @@ public class FringeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		catch (Exception ex) {
 			logger.info(ex.getLocalizedMessage());
-			logger.error("Error message : " + ex.getStackTrace());
+			ex.printStackTrace();
 			timecardMessage.setSeverity("E");
 			timecardMessage.setComputeMessage("Error updating Error Flag on TC_TIMECARD_HEADER for TCH " + timecardHeaderId + ", contact System Support");
 			if (timecardMessage.getBatchId() == null || timecardMessage.getBatchId() == 0) {

@@ -29,7 +29,7 @@ public class BatchInquiryServiceImpl implements BatchInquiryService {
 			
 			return batchInquiryList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -40,7 +40,7 @@ public class BatchInquiryServiceImpl implements BatchInquiryService {
 			List<ProjectHeaderComboDto> projectHeaderComboDto = batchInquiryDao.getProjectComboListByClientId(clientId);
 			return projectHeaderComboDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

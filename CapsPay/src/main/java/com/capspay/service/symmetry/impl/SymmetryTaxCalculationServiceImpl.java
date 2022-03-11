@@ -119,7 +119,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				try {
 					period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring((EMPTY_STRING + gtnData.getWorkPeriod()).length() - 1));
 				} catch (Exception ex) {
-					logger.error("Error message : " + ex.getStackTrace());
+					ex.printStackTrace();
 					logger.error(ex.getMessage());
 				}
 			}
@@ -379,7 +379,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			{
 				TaxItem tx = (TaxItem) iter.next();
 				//System.out.println("After Local Taxes ---" + tx.getUniqueTaxID() + "--- " + tx.getTaxLimitPeriod() + " -- " + tx.getDescription() + " -- " + tx.getRate() + " -- " + tx.getTaxLimitAmount() + " -- ");
-				////System.out.println(tx.getRate());
+				//System.out.println(tx.getRate());
 			}
 			
 			// calculate taxes
@@ -538,7 +538,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				try {
 					period = Integer.parseInt((EMPTY_STRING + gtnData.getWorkPeriod()).substring((EMPTY_STRING + gtnData.getWorkPeriod()).length() - 1));
 				} catch (Exception ex) {
-					logger.error("Error message : " + ex.getStackTrace());
+					ex.printStackTrace();
 					logger.error(ex.getMessage());
 				}
 			}
@@ -750,7 +750,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 				invoiceService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), gtnData.getUpdateUser(), messageType, message);
 			} catch (Exception e) {
 				// TODO Auto-generated catch block
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 		}
 		
@@ -1878,7 +1878,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
 		if (gtnData.getStateGrossDetails() != null && !gtnData.getStateGrossDetails().isEmpty()) {
@@ -2950,7 +2950,7 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 		try {
 			year = DateUtil.getYear(gtnData.getPayDate());
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
 		

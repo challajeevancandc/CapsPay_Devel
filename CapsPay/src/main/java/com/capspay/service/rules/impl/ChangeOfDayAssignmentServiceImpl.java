@@ -40,7 +40,7 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 			List<ChangeOfDayAssignmentDto> changeOfDayAssignmentList = changeOfDayAssignmentDao.getChangeOfDayAssignmentList(contractId);
 			return changeOfDayAssignmentList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -92,7 +92,7 @@ public class ChangeOfDayAssignmentServiceImpl extends ConcurrencyControllService
 			BeanUtils.copyProperties(changeOfDayAssignment,changeOfDayAssignmentDto);
 			return changeOfDayAssignmentDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

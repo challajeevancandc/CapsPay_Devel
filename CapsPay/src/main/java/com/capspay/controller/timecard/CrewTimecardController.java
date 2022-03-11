@@ -161,7 +161,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			
 			return crewTimecardHeaderDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getMessage());
 			throw e;
 		}
@@ -302,7 +302,7 @@ public class CrewTimecardController extends ErrorHandlingController  {
 			crewTimecardService.unDeleteTimecards(updateUser, timecardHeaderOverridenFromId, timecardHeaderId);
 			return timecardService.deleteTimecards(updateUser, timecardHeaderId, 0);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

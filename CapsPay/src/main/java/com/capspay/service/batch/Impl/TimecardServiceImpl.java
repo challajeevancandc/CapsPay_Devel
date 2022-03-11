@@ -130,7 +130,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			tcList = timecardDao.getTimecardsList(batchId, lastName, isShowFlagged, isShowErrored, isShowNotes, startIndex, sortColumn, sortOrder, isClientUser, pageSize, filterParams.toString());
 			return tcList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -211,7 +211,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			}
 			return timecardDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -310,7 +310,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			} 
 			return timecardDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -386,7 +386,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 			timecardDao.updateTchOccupation(occupationId, updateUser, timecardHeaderId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -404,7 +404,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setIsKodakReport(0);
 			return buildJasperReport(report, parameters);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -418,7 +418,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setReportName((String) parameters.get("reportName"));
 			return buildBatchEntryAuditReport(report, parameters);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -435,7 +435,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setIsKodakReport(0);
 			return buildJasperReportForEtc(report, parameters);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -453,7 +453,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			parameters.put("only_flagged", String.valueOf(isOnlyFlagged));
 			return buildJasperReport(report, parameters);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -528,7 +528,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			projectEmployeeDao.matchNewEmployee(batchId, projectEmployeeId, oldProjectEmployeeDto.getClientEmployeeId(), newProjectEmployeeId, timecardHeaderId, updateUser);
 			
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 			throw e;
 		}
@@ -600,7 +600,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			}
 			return message;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -642,7 +642,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			}
 			return resultLookupEmployeeList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -752,7 +752,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 				crewTimecardDtoList = crewTimecardDao.getCrewTimecardHeaderDetailListByBatch(batchId);
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return crewTimecardDtoList;
@@ -784,7 +784,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 			batchDao.updateBatchStatus(batchId, batchStatus, updateUserId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -795,7 +795,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 			return timecardDao.getMessagesOrWarnings(invoiceGroupId, batchId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -806,7 +806,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 			return timecardDao.getErrorsListForBatch(batchId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -831,7 +831,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		try {
 			return timecardDao.getTimecardsWithNullEorEmployee(batchId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -120,7 +120,7 @@ public class RedisDAOImpl implements RedisDAO {
 						}
 					});
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		} finally {
 			this.closeConnection(template);
 		}
@@ -146,7 +146,7 @@ public class RedisDAOImpl implements RedisDAO {
 						}
 					});
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		} finally {
 			this.closeConnection(template);
 		}

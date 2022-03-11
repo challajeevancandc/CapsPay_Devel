@@ -38,7 +38,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			deductionDtoList = deductionDao.getTimecardDeductionList(timecardHeaderId);		
 			return deductionDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -51,7 +51,7 @@ public class DeductionServiceImpl extends ConcurrencyControllServiceUtility impl
 			deductionTypeDtoList = deductionDao.getTimecardDeductionTypeComboList(deductionTypeSearch, isBillableDeduction);		
 			return deductionTypeDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -66,7 +66,7 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 			StringBuilder filterParams = getFilterParams(filter);
 			return paymentTypeDao.getPaymentTypeList(page, startIndex, pageSize, sortParams.toString(), filterParams.toString());
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -78,7 +78,7 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 			StringBuilder filterParams = getFilterParams(filterParam);
 			return paymentTypeDao.getTotalPaymentType(filterParams.toString());
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -108,7 +108,7 @@ public class PaymentTypeServiceImpl extends ConcurrencyControllServiceUtility im
 			BeanUtils.copyProperties(paymentType, paymentTypeDto);
 			return paymentTypeDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

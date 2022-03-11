@@ -43,7 +43,7 @@ public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceU
 			}*/
 			return contractWorkLocationList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -81,7 +81,7 @@ public class ContractWorkLocationServiceImpl extends ConcurrencyControllServiceU
 			}
 			return contractWorkLocationDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -39,7 +39,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return clientProdJobNumberDao.getClientProdJobNumberList(clientId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -69,7 +69,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(clientProdJobNumber, clientProdJobNumberDto);
 			return clientProdJobNumberDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 			clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberComboList(clientId);
 			return clientProdJobNumberList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -95,7 +95,7 @@ public class ClientProdJobNumberServiceImpl extends ConcurrencyControllServiceUt
 			clientProdJobNumberList = clientProdJobNumberDao.getClientProdJobNumberComboListForTimecard(clientId, projectId, batchId);
 			return clientProdJobNumberList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

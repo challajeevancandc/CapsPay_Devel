@@ -37,7 +37,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			clientFeesDtoList = clientFeesDao.getClientFeesList(clientId);
 			return clientFeesDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -73,7 +73,7 @@ public class ClientFeesServiceImpl extends ConcurrencyControllServiceUtility imp
 			BeanUtils.copyProperties(clientFees, clientFeesDto);
 			return clientFeesDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

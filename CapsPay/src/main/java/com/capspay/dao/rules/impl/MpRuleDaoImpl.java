@@ -52,7 +52,7 @@ public class MpRuleDaoImpl implements MpRuleDao {
 		try {
 			mpRulesComboList = (List<MpRule>) entityManager.createNamedQuery(MpRule.GET_MP_RULES_COMBO_LIST).getResultList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return mpRulesComboList;

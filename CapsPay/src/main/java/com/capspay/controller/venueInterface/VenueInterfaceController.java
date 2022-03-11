@@ -3,8 +3,6 @@ package com.capspay.controller.venueInterface;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
@@ -15,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.capspay.config.AuthenticationTokenProcessingInterceptor;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
@@ -41,8 +38,6 @@ import com.capspay.utils.VenueInterfaceStatusEnum;
 
 @RestController
 public class VenueInterfaceController extends ErrorHandlingController {
-	
-	private static final Logger logger = LoggerFactory.getLogger(VenueInterfaceController.class);
 	
 	public static enum ReturnStatus {
 		SUCCESSFUL_SUBMISSION, FAIL_SUBMISSION;
@@ -120,7 +115,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			clientHeaderComboDto = clientService.getCurrentClientDetailByClientId(venueInterfaceBatchDto.getClientId()).get(0);
 			BeanUtils.copyProperties(clientDto, clientHeaderComboDto);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		
 		try {
@@ -128,7 +123,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			projectHeaderComboDto = projectService.getCurrentProjectDetailByProjectId(venueInterfaceBatchDto.getProjectId()).get(0);
 			BeanUtils.copyProperties(projectDto, projectHeaderComboDto);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		// Retrieve and initially validate the employees
 		List<VenueInterfaceEmployeeDto> viEmpList = null;
@@ -197,7 +192,7 @@ public class VenueInterfaceController extends ErrorHandlingController {
 			}
 			return successMessage;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			return "Timecards not imported because of Exceptions";
 		}
 		

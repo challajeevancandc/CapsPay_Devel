@@ -39,7 +39,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			unionHolidayDtoList = unionHolidayDao.getUnionHolidayList(contractId, unionLocalId);
 			return unionHolidayDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -75,7 +75,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			}
 			return unionHolidayDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 				getUnionHolidayList(contractId, unionLocalId);
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -103,7 +103,7 @@ public class UnionHolidayServiceImpl extends ConcurrencyControllServiceUtility i
 			unionHolidayDtoList = unionHolidayDao.getUnionHolidayCombo(contractId, unionLocalId);
 			return unionHolidayDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

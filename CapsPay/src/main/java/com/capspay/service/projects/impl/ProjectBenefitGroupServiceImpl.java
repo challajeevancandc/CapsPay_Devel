@@ -34,7 +34,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return this.projectBenefitGroupDao.getProjectBenefitGroupList(projectId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -45,7 +45,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return this.projectBenefitGroupDao.getProjectBenefitGroupListOnlySAGAFRA(projectId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -89,7 +89,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(projectBenefitGroup, projectBenefitGroupDto);
 			return projectBenefitGroupDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -99,7 +99,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return this.projectBenefitGroupDao.getXMLContractTypeList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -131,7 +131,7 @@ public class ProjectBenefitGroupServiceImpl extends ConcurrencyControllServiceUt
 				return xmlContractTypeComboDtos;
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

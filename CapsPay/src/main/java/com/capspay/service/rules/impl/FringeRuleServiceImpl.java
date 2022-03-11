@@ -54,7 +54,7 @@ public class FringeRuleServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 			return result;
 		} catch (BeansException e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e; 
 		}
 	}
@@ -84,7 +84,7 @@ public class FringeRuleServiceImpl extends ConcurrencyControllServiceUtility imp
 			BeanUtils.copyProperties(fringeRule, fringeRuleDto);
 			return fringeRuleDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -109,7 +109,7 @@ public class FringeRuleServiceImpl extends ConcurrencyControllServiceUtility imp
 			}
 			return fringeRuleComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -178,7 +178,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 
 			} catch (Exception e) {
 				logger.info("File does not exist");
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 
 			InputStream inputStream = new FileInputStream(excelFile);
@@ -191,7 +191,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			logger.info("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
-			logger.error("Error message : " + ex.getStackTrace());
+			ex.printStackTrace();
 			throw ex;
 		}
 	}

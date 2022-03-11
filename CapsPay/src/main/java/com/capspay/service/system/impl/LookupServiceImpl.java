@@ -50,7 +50,7 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 			List<LookupDto> lookupList = lookupDao.getAllLookupDetails();
 			return lookupList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -122,7 +122,7 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 			
 			return lookupDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -135,7 +135,7 @@ public class LookupServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			lookupComboList = lookupDao.getLookupComboList(lookupName);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 
 		}

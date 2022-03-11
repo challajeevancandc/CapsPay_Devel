@@ -45,7 +45,7 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			List<OfficeDto> officeList = officeDao.getOfficeList(eorId);
 			return officeList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -75,7 +75,7 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(office, officeDto);
 			return officeDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -110,7 +110,7 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(officeBankMapping, officeBankMappingDto);
 			return officeBankMappingDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -121,7 +121,7 @@ public class OfficeServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return officeDao.getOfficeComboList(isVirtualOffice);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

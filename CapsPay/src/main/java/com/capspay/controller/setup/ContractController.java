@@ -65,7 +65,7 @@ public class ContractController extends ErrorHandlingController {
 				contractDto.setMessage(ApplicationConstants.EMPTY_STRING);
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return contractDto;
@@ -96,7 +96,7 @@ public class ContractController extends ErrorHandlingController {
 		try {
 			contractComboDtoList = this.contractService.getContractComboListForClient(clientId, contractType, projectId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return contractComboDtoList;
@@ -111,7 +111,7 @@ public class ContractController extends ErrorHandlingController {
 		try {
 			contractComboDtoList = this.contractService.getContractComboListForHourcard(clientId, contractType, projectId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return contractComboDtoList;
@@ -125,7 +125,7 @@ public class ContractController extends ErrorHandlingController {
 		try {
 			contractTypeComboDtoList = this.contractService.getContractTypeComboList(clientId, projectId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return contractTypeComboDtoList;

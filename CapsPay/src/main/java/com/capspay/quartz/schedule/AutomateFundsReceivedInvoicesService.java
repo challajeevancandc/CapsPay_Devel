@@ -151,7 +151,7 @@ public class AutomateFundsReceivedInvoicesService {
 				submitReportService.saveErrorLogData(autoFundsErrorLog, ScheduleErrorLog.AUTO_FUNDS_REC_INV_SCHEDULE_JOB);
 			}
 			logger.error("Error occurred in Automate Funds Receive Invoices process");
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd hh:mm:ss aa");
 			Date date = new Date();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");

@@ -109,7 +109,7 @@ public class WorkListServiceImpl extends ConcurrencyControllServiceUtility imple
 			List<ProjectHeaderComboDto> projectHeaderComboDto = workListDao.getProjectComboListByClientId(clientId);
 			return projectHeaderComboDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

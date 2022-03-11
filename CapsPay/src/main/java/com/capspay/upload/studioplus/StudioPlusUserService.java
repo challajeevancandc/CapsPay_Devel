@@ -59,7 +59,7 @@ public class StudioPlusUserService {
 				}
 			return addMemberToOrgResponse;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		return null;
 	}
@@ -93,7 +93,7 @@ public class StudioPlusUserService {
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		return null;
 	}

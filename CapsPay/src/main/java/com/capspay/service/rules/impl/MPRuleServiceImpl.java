@@ -65,7 +65,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return mpRulesComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -79,7 +79,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return this.mpRuleDao.getMpRulesList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -90,7 +90,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 		try {
 			return mpRuleDao.getMpRulesEffectiveDates(mpRuleId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -114,7 +114,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			}
 			return mpRuleHeaderDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -214,7 +214,7 @@ public class MPRuleServiceImpl extends ConcurrencyControllServiceUtility impleme
 			BeanUtils.copyProperties(mpRule, mpRuleDto);
 			return mpRuleDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

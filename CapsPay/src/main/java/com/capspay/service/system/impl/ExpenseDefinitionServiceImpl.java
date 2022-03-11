@@ -65,7 +65,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			}
 			return result;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -122,7 +122,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 			expenseDefinitionDto.setExpenseScaleRateList(expenseScaleRatesDtoList);
 			return expenseDefinitionDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -134,7 +134,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		try {
 			return expenseDefinitionDao.getExpenseDefinitionComboList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -146,7 +146,7 @@ public class ExpenseDefinitionServiceImpl extends ConcurrencyControllServiceUtil
 		try {
 			return expenseDefinitionDao.getExpenseDefinitionComboListForTimecard(isOtherExpenseOnly);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

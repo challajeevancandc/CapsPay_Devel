@@ -41,7 +41,7 @@ public class EmailService {
 			smm.setText(message);
 			mailSender.send(smm);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
 		
@@ -78,7 +78,7 @@ public class EmailService {
 			
 			mailSender.send(message);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
 		
@@ -102,7 +102,7 @@ public class EmailService {
 			
 			mailSender.send(message);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getMessage());
 		}
 	}

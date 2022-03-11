@@ -44,7 +44,7 @@ public class CostCodeServiceImpl implements CostCodeService {
 			List<CostCodeComboDto> costCodeComboDtoList = this.costCodeDao.getCostCodeComboList(tk1Value, tk2Value, tk3Value, tk4Value, tk5Value);
 			return costCodeComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -43,7 +43,7 @@ public class PoolEmployeeSickTimeAccrualDaoImpl implements PoolEmployeeSickTimeA
 		try {
 			PoolEmployeeSickTimeAccrualList = sessionTemplate.selectList("poolEmployeeSickTimeAccrualSqlMap.getPoolEmployeeSickTimeAccrualList", sickTimeAccrualRuleId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return PoolEmployeeSickTimeAccrualList;
@@ -56,7 +56,7 @@ public class PoolEmployeeSickTimeAccrualDaoImpl implements PoolEmployeeSickTimeA
 		try {
 			RuleNameByPoolId = sessionTemplate.selectList("poolEmployeeSickTimeAccrualSqlMap.getRuleNameByPoolId", clientSickTimePoolId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return RuleNameByPoolId;

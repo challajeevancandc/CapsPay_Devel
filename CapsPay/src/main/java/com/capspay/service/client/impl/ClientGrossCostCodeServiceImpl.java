@@ -35,7 +35,7 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 			clientGrossCostCodeDtoList = clientGrossCostCodeDao.getClientGrossCostCodeList(clientId);
 			return clientGrossCostCodeDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -80,7 +80,7 @@ public class ClientGrossCostCodeServiceImpl extends ConcurrencyControllServiceUt
 			BeanUtils.copyProperties(clientGrossCostCode, clientGrossCostCodeDto);
 			return clientGrossCostCodeDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

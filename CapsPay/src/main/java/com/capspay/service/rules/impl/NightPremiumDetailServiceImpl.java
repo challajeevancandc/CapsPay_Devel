@@ -52,7 +52,7 @@ public class NightPremiumDetailServiceImpl extends ConcurrencyControllServiceUti
 			}
 			return result;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -82,7 +82,7 @@ public class NightPremiumDetailServiceImpl extends ConcurrencyControllServiceUti
 			BeanUtils.copyProperties(nightPremiumDetail, nightPremiumDetailDto);
 			return nightPremiumDetailDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -95,7 +95,7 @@ public class LoginServiceImpl implements LoginService {
 
 	public List<UserDto> verifyUserOktaCredentials(String acessToken) throws Exception {
 		try {
-		//System.out.println("acessToken :  " +  acessToken);
+		System.out.println("acessToken :  " +  acessToken);
 		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
 		String issuer = resource.getString("issuer");
 		//CapsPayCache.securedTokenCache.clear();
@@ -149,7 +149,7 @@ public class LoginServiceImpl implements LoginService {
         return usersdataList;
 		}
 		catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -234,7 +234,7 @@ public class LoginServiceImpl implements LoginService {
 		try {
 			return loginDao.getSystemSecurityQuestionList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -253,7 +253,7 @@ public class LoginServiceImpl implements LoginService {
 				return userSecurityQuestionList.get(ran.nextInt(3));
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return null;

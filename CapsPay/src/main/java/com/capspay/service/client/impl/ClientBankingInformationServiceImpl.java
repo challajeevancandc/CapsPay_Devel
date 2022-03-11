@@ -41,7 +41,7 @@ public class ClientBankingInformationServiceImpl extends ConcurrencyControllServ
 			List<ClientBankingInformationDto> clientBankingInformationList = clientBankingInformationDao.getClientBankingInformationList(clientId);
 			return clientBankingInformationList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -78,7 +78,7 @@ public class ClientBankingInformationServiceImpl extends ConcurrencyControllServ
 			BeanUtils.copyProperties(clientBankingInformation, clientBankingInformationDto);
 			return clientBankingInformationDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -89,7 +89,7 @@ public class ClientBankingInformationServiceImpl extends ConcurrencyControllServ
 		try {
 			return clientBankingInformationDao.clientACHDebitUpdate(clientId, isACHDebitConsolidateToOneTransaction, isACHDebitSpecialRequirements, achDebitNotes);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}		
 	}

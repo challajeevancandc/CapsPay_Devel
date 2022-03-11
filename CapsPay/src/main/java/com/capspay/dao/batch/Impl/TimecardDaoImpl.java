@@ -367,7 +367,7 @@ public class TimecardDaoImpl implements TimecardDao {
 				}
 			}	
 		} catch (SQLException e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}finally {
 			try {
@@ -384,7 +384,7 @@ public class TimecardDaoImpl implements TimecardDao {
 					con.close();
 				}
 			} catch (SQLException e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 		}
 		return projectdto;
@@ -398,7 +398,7 @@ public class TimecardDaoImpl implements TimecardDao {
 			conn = DriverManager.getConnection(dburl, environment.getProperty("ETC_USER"),
 					environment.getProperty("ETC_PASS"));
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw new Exception(ApplicationConstants.ETC_DB_ERROR);
 		}
 		return conn;

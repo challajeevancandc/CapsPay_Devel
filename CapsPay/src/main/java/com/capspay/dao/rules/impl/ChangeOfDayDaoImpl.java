@@ -50,7 +50,7 @@ public class ChangeOfDayDaoImpl implements ChangeOfDayDao {
 		try {
 			changeOfDayComboList = (List<ChangeOfDay>) entityManager.createNamedQuery(ChangeOfDay.GET_CHANGE_OF_DAY_COMBO_LIST_BY_RULES).getResultList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return changeOfDayComboList;

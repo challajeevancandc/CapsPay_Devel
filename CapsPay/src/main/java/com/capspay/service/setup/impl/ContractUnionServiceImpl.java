@@ -38,7 +38,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return contractUnionDao.getContractUnionList(contractId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return contractUnionDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -97,7 +97,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return contractUnionDao.getMissingContractUnionComboListByContractId(contractId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -110,7 +110,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			contractUnionDao.copyUnion(contractId, unionLocalId, contractIdTo, unionLocalIdTo, updateUser);
 			return null;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -122,7 +122,7 @@ public class ContractUnionServiceImpl extends ConcurrencyControllServiceUtility 
 			List<ContractUnionComboDto> contractUnionComboListByContractId = contractUnionDao.getContractUnionComboListByContractId(contractId);
 			return contractUnionComboListByContractId;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

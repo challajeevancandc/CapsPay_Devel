@@ -59,7 +59,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				}
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		return reportParamsList;
 	}
@@ -147,7 +147,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 				
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -190,7 +190,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return report;
@@ -221,7 +221,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			}
 		} catch (Exception ex) {
 			logger.error(ex.getLocalizedMessage());
-			logger.error("Error message : " + ex.getStackTrace());
+			ex.printStackTrace();
 			throw ex;
 		}
 		return auditRow;
@@ -234,7 +234,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 			sessionTemplate.update("reportAuditSqlMap.deleteRowById", deleteParams);
 		} catch (Exception ex) {
 			logger.info(ex.getLocalizedMessage());
-			logger.error("Error message : " + ex.getStackTrace());
+			ex.printStackTrace();
 			throw ex;
 		}
 
@@ -268,7 +268,7 @@ public class SubmitReportDaoImpl extends ConcurrencyControllServiceUtility imple
 		try {
 			automatedReport = sessionTemplate.selectOne("reportSqlMap.getReportGroupAutomationDetailByName", automatedReportName);
 		} catch (Exception e){
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			logger.error(e.getLocalizedMessage());
 			throw e;
 		}

@@ -54,7 +54,7 @@ public class InvoiceBalanceServiceImpl extends ConcurrencyControllServiceUtility
 			}			
 			return invoiceBalanceDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

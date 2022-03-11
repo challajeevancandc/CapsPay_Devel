@@ -71,7 +71,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		try {
 			costGroupDetailDtoList = costGroupDetailService.getCostGroupCostCodeList(eorId, costGroupId, tk1Value, categoryTypeId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return costGroupDetailDtoList;
@@ -85,7 +85,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 		try {
 			costGroupOverHeadList = costGroupDetailService.getCostGroupOverHeadList(costGroupId, eorId, categoryTypeId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return costGroupOverHeadList;
@@ -115,7 +115,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			costGroupOverHeadDto = this.costGroupDetailService.saveOrUpdateCostGroupOverHead(costGroupOverHeadDto);
 			return costGroupOverHeadDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -180,7 +180,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				return "Success";
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw new Exception("Error occurred while Importing excel file");
 		}
 	}
@@ -261,7 +261,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			} catch (Exception e) {
 				logger.info("File does not exist");
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 
 			InputStream inputStream = new FileInputStream(excelFile);
@@ -274,7 +274,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			logger.info("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
-			logger.error("Error message : " + ex.getStackTrace());
+			ex.printStackTrace();
 			throw ex;
 		}
 	}
@@ -337,7 +337,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 				return "Success";
 			}
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw new Exception("Error occurred while Importing excel file");
 		}
 	}
@@ -422,7 +422,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 
 			} catch (Exception e) {
 				logger.info("File does not exist");
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 				throw e;
 			}
 			InputStream inputStream = new FileInputStream(file);
@@ -434,7 +434,7 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			logger.info("Your excel file has been generated!");
 			workbook.close();
 		} catch ( Exception ex ) {
-			logger.error("Error message : " + ex.getStackTrace());
+			ex.printStackTrace();
 			throw ex;
 		}
 	}

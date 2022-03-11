@@ -28,7 +28,7 @@ public class TimeCardTypeServiceImpl implements TimeCardTypeService {
 		try {
 			return this.timeCardTypeDao.getTimeCardTypeList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

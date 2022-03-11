@@ -27,7 +27,7 @@ public class MonthlyWageCountServiceImpl implements MonthlyWageCountService {
 		try {
 			return monthlyWageCountDao.getMonthlyWageCountList(eorId, workStartDate, workEndDate, isAllWorkDates, checkDateFrom, checkDateTo, isAllCheckDates);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

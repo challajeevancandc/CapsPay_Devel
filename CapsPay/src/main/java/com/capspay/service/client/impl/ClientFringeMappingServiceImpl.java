@@ -38,7 +38,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return clientFringeMappingDao.getAllClientFringeMappingList(clientId, fringeRuleId);
 		} catch (BeansException e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -83,7 +83,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 			}
 			return clientFringeMappingDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -94,7 +94,7 @@ public class ClientFringeMappingServiceImpl extends ConcurrencyControllServiceUt
 		try {
 			return clientFringeMappingDao.getFringeLineComboListByFringeRule(fringeRuleId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

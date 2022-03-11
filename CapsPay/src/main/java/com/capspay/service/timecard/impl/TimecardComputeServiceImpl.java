@@ -54,8 +54,6 @@ import java.util.Map;
 import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.beanutils.BeanUtilsBean;
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -63,7 +61,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.capspay.dao.setup.ContractDao;
 import com.capspay.dao.system.PayTypeMappingDao;
 import com.capspay.dao.timecard.HtgCalculationDao;
-import com.capspay.dao.venueInterface.impl.VenueInterfaceEmployeeDaoImpl;
 import com.capspay.dto.common.MessageDto;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.htg.HtgCdRule;
@@ -96,7 +93,6 @@ import com.capspay.utils.HtgServiceHelper;
 @Service
 public class TimecardComputeServiceImpl implements TimecardComputeService {
 
-	private static final Logger logger = LoggerFactory.getLogger(TimecardComputeServiceImpl.class);
 	private BigDecimal multiplier = BigDecimal.ZERO;
 	private BigDecimal additionalMultiplier = BigDecimal.ZERO;
 	private BigDecimal rate = BigDecimal.ZERO;
@@ -150,7 +146,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					}
 				}
 			} catch (ParseException e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 		}
 
@@ -165,7 +161,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				Date gridDate = sdf.parse(timecardDay.getGridDate());
 				dow = sdfDow.format(gridDate);
 			} catch (Exception e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 			
 			if (RATE_UNIT_WEEK.equals(tch.getRateUnit()) && ((totalWorkDays == 7 && (SUNDAY.equalsIgnoreCase(dow) || SATURDAY.equalsIgnoreCase(dow)))
@@ -1184,7 +1180,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			}
 		} catch (Exception e) {
 			tch.setIsSucces(0);
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		}
 		return tch;
 	}
@@ -1621,7 +1617,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			try {
 				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			} catch (ParseException e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 			if (cal.get(Calendar.DAY_OF_WEEK) == 1) {
 				// Sunday
@@ -1658,7 +1654,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			try {
 				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			} catch (ParseException e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 			dayOfWeek = EMPTY_STRING + cal.get(Calendar.DAY_OF_WEEK);
 		}
@@ -1746,7 +1742,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			try {
 				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			} catch (ParseException e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 			int intDOW = cal.get(Calendar.DAY_OF_WEEK);
 			if (intDOW == 1 || intDOW == 7) {
@@ -1818,7 +1814,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			try {
 				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			} catch (ParseException e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 			int intDOW = cal.get(Calendar.DAY_OF_WEEK);
 			if (intDOW == 1 || intDOW >= 5) {
@@ -1923,7 +1919,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				try {
 					cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
 				} catch (ParseException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 				if (cal.get(Calendar.DAY_OF_WEEK) == 1 || cal.get(Calendar.DAY_OF_WEEK) == 7) {
 					dayOfWeek = EMPTY_STRING + cal.get(Calendar.DAY_OF_WEEK);
@@ -2193,7 +2189,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 			try {
 				cal.setTime(DateUtil.parseDate(tcd.getGridDate()));
 			} catch (ParseException e) {
-				logger.error("Error message : " + e.getStackTrace());
+				e.printStackTrace();
 			}
 			int intDOW = cal.get(Calendar.DAY_OF_WEEK);
 			if (intDOW == 1 || intDOW == 7) {
@@ -2279,7 +2275,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 				try {
 					cal.setTime(DateUtil.parseDate(gridDate));
 				} catch (ParseException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 
 				if (cal.get(Calendar.DAY_OF_WEEK) == 1 || cal.get(Calendar.DAY_OF_WEEK) == 7) {
@@ -2540,7 +2536,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					cal.add(Calendar.DATE, -1); 
 					gridDate = DateUtil.getFormatDate(cal.getTime());
 				} catch (ParseException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 				
 				if (sdf.parse(tcd.getGridDate()).after(previousTimecardDetails.get(0).getGridDate()) && previousTimecardDetails.get(0).getTchStartOfWeek().equals(crewTimecardDto.getStartOfWeek())) {
@@ -2686,7 +2682,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 					crewTimeCardHtgDetails.setPrevWorkDate(new SimpleDateFormat("yyyy-MM-dd").parse(prevTcd.getGridDate()));
 					crewTimeCardHtgDetails.setConsecutiveDayNum(prevTcd.getGridConsecutiveDay());
 				} catch (ParseException e) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 				if (prevTcd.getTravelFromArrive().compareTo(BigDecimal.ZERO) > 0 && prevTcd.getTravelFromArrive().compareTo(prevDayTimeout) > 0) {
 					prevDayTimeout =prevTcd.getTravelFromArrive();
@@ -2744,7 +2740,7 @@ public class TimecardComputeServiceImpl implements TimecardComputeService {
 		try {
 			currentWorkDate = new SimpleDateFormat("yyyy-MM-dd").parse(tcd.getGridDate());
 		} catch (ParseException e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		} 
 		if(crewTimeCardHtgDetails.getPrevWorkDate()!= null) {
 			long difference_In_Time = currentWorkDate.getTime() - crewTimeCardHtgDetails.getPrevWorkDate().getTime();

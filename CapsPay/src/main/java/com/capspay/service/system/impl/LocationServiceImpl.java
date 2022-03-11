@@ -47,7 +47,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			List<LocationDto> locationList = locationDao.getAllLocationDetails();
 			return locationList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -110,7 +110,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			BeanUtils.copyProperties(location, locationDto);
 			return locationDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -136,7 +136,7 @@ public class LocationServiceImpl extends ConcurrencyControllServiceUtility imple
 			}
 			return locationComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -102,7 +102,7 @@ public class EorEmployeeController extends ErrorHandlingController {
 			ResponseList<List<EorEmployeeSearchDto>> responseEorEmployeeList = new ResponseList<List<EorEmployeeSearchDto>>(employeeSearchList, totalRecords, null);
 			return responseEorEmployeeList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			return new ResponseList<List<EorEmployeeSearchDto>>(null, 0, null);
 		}
 	}

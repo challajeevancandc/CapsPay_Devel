@@ -192,7 +192,7 @@ public class EorSUIController extends ErrorHandlingController {
 			eorSUIList = encodeClassList(new TypeReference<List<EorSUIDto>>() {}, eorSUIList);
 			eorSUIService.saveOrUpdateEorSuiList(eorSUIList);
 		} catch(Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 		return "success";

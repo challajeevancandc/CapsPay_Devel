@@ -35,7 +35,7 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 			//Reading Client Benefit Group List
 			return clientBenefitGroupDao.getClientBenefitGroupList(clientId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -73,7 +73,7 @@ public class ClientBenefitGroupServiceImpl extends ConcurrencyControllServiceUti
 			}
 			return clientBenefitGroupDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

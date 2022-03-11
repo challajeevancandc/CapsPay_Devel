@@ -61,7 +61,7 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 			}
 			return consecDayPayBandComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -75,7 +75,7 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 		try {
 			return consecDayPayBandDao.getConsecDayPayBandList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -129,7 +129,7 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 			BeanUtils.copyProperties(consecDayPayBand, consecDayPayBandDto);
 			return consecDayPayBandDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -146,7 +146,7 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 			}
 			return consecDayPayBandDao.getConsecDayPayBandDetailList(consecutiveDayPayBandId, dbEffectiveDate);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -156,7 +156,7 @@ public class ConsecDayPayBandServiceImpl extends ConcurrencyControllServiceUtili
 		try {
 			return this.consecDayPayBandDao.getConsecDayPayBandRuleEfectiveDateList(consecutiveDayPayBandId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

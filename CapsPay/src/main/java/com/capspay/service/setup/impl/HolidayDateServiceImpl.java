@@ -42,7 +42,7 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 			//Reading Holiday dates
 			return holidayDateDao.getHolidayDateList(year);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -71,7 +71,7 @@ public class HolidayDateServiceImpl extends ConcurrencyControllServiceUtility im
 			BeanUtils.copyProperties(holidayDate, holidayDateDto);
 			return holidayDateDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

@@ -105,7 +105,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 			BeanUtils.copyProperties(costGroupOverHead, costGroupOverHeadDto);
 			return costGroupOverHeadDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -146,7 +146,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 					code.setUpdateDatetime(new Date());
 					logger.info("CostGroupServiceImpl -> saveOrUpdateCostCode");
 
-					//System.out.println(mapper.writeValueAsString(code));
+					System.out.println(mapper.writeValueAsString(code));
 					code = this.costGroupDetailDao.saveOrUpdateCostCode(code);
 					if (code.getCostCodeId() > 0) {
 						costCodeId = code.getCostCodeId();
@@ -171,7 +171,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 					costGroupDetailDto.setUpdateCount(-1);
 					return costGroupDetailDto;
 				} else {
-					//System.out.println(mapper.writeValueAsString(costGroupDetail));
+					System.out.println(mapper.writeValueAsString(costGroupDetail));
 					costGroupDetail = this.costGroupDetailDao.saveOrUpdateCostGroupDetail(costGroupDetail);
 					// BeanUtils.copyProperties(costGroupDetail,
 					// costGroupDetailDto);
@@ -188,7 +188,7 @@ ConcurrencyControllServiceUtility implements CostGroupDetailService {
 			// }
 			return costGroupDetailDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

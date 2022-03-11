@@ -63,7 +63,7 @@ public class ConsecDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return consecDayRulesComboDtoList;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 
@@ -75,7 +75,7 @@ public class ConsecDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return this.consecDayRulesDao.getConsecDayRuleList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -86,7 +86,7 @@ public class ConsecDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 		try {
 			return consecDayRulesDao.getConsecDayRuleEfectiveDateList(consecutiveDayRuleId);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -104,7 +104,7 @@ public class ConsecDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 			}
 			return this.consecDayRulesDao.getConsecDayRuleHeaderDetailsList(consecutiveDayRuleId, dbEffectiveDate);
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -264,7 +264,7 @@ public class ConsecDayRuleServiceImpl extends ConcurrencyControllServiceUtility 
 			BeanUtils.copyProperties(consecDayRule, consecDayRulesDto);
 			return consecDayRulesDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

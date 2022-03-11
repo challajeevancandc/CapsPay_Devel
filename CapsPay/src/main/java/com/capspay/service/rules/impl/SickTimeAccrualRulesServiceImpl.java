@@ -50,7 +50,7 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 			}
 			return result;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -76,7 +76,7 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 			BeanUtils.copyProperties(sickTimeAccrualRules, sickTimeAccrualRulesDto);
 			return sickTimeAccrualRulesDto;
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}
@@ -87,7 +87,7 @@ public class SickTimeAccrualRulesServiceImpl implements SickTimeAccrualRulesServ
 		try {
 			return sickTimeAccrualRulesDao.getSickTimeAccrualRulesComboList();
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			throw e;
 		}
 	}

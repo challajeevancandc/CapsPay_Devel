@@ -91,7 +91,7 @@ public class JMSMessageListener implements MessageListener {
 					
 	        		
 				} catch (Exception e ) {
-					logger.error("Error message : " + e.getStackTrace());
+					e.printStackTrace();
 				}
 	           // throw new RuntimeException(ex);
 	        }
@@ -120,7 +120,7 @@ public class JMSMessageListener implements MessageListener {
 			}
 			
 		} catch (Exception e) {
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 			message.acknowledge();
 		}
 
@@ -148,7 +148,7 @@ public class JMSMessageListener implements MessageListener {
 			Transport.send(jMessage);
 		} catch (Exception e) {
 			// TODO Auto-generated catch block
-			logger.error("Error message : " + e.getStackTrace());
+			e.printStackTrace();
 		} 
 	}
 	 
