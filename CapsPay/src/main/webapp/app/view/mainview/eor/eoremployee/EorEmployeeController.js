@@ -2185,6 +2185,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			} else {
 				currentW4FederalIsLatest = true;
 			}
+			
+						
+			var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
+			delete currentForm.unlockSSN;
+			delete currentForm.lockSSN;
+			
 			// check whether LOI Fields are modified or not			
 			var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
 			currentLOIList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
@@ -2204,12 +2210,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				me.lookupReference('loiUpdateUserId').setValue(Helper.getLoginUserId());
 				me.lookupReference('loiUpdateDate').setValue(Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat()));
 				}
-			}
-						
-			var currentForm = me.lookupReference('eorEmployeeDataForm').getValues();
-			delete currentForm.unlockSSN;
-			delete currentForm.lockSSN;
-
+				currentForm.loiUserId = Helper.getLoginUserId();
+				currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
+			}			
 			// Corporation Tab data
 			if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 				w4FederalIsLatest = false;
@@ -2344,8 +2347,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 				currentForm.isW9Received = me.lookupReference('w9Received').getValue() ? 1 : 0;
 				currentForm.lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate').getValue();
 				currentForm.paystubNotificationOptIn = me.lookupReference('paystubNotification').getValue() ? 1 : 0;
-				currentForm.loiUserId = me.lookupReference('loiUpdateUserId').getValue();
-				currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
+				
 				currentForm.isLOIReceived = me.lookupReference('loiReceived').getValue() ? 1 : 0;
 				currentForm.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getValue();
 				currentForm.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getValue();
@@ -6748,7 +6750,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
 			loiExpiryDate.setValue(Ext.Date.add(loiReceivedDate, Ext.Date.YEAR, 1));
 			loiExpiryDate.enable();
-		}else{
+		}else if(loiReceived==0 && loiReceivedDate == null){
 			loiExpiryDate.setValue('');
 			loiExpiryDate.disable();
 		}
