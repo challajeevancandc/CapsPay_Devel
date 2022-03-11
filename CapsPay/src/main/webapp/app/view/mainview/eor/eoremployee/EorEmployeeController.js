@@ -6799,9 +6799,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var loiReceivedDateValue =loiReceivedDate.getValue();
 		if (loiReceived==1 && loiReceivedDateValue==null){
 				loiReceivedDate.setValue(new Date());
+				loiReceivedDate.enable();
 		}
 		if(loiReceived==0){
-			loiReceivedDate.setValue('');
+			loiReceivedDate.setValue(''); 
+			loiReceivedDate.disable();
 		}
 	},
 	
@@ -6814,9 +6816,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var loiExpiryDate = me.lookupReference('loiExpiryDate');
 			var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
 			loiExpiryDate.setValue(Ext.Date.add(loiReceivedDate, Ext.Date.YEAR, 1));
+			loiExpiryDate.enable();
 		}else{
 			loiExpiryDate.setValue('');
+			loiExpiryDate.disable();
 		}
-		
 	}
 });
