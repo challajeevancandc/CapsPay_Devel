@@ -14,7 +14,7 @@ SELECT DISTINCT j.Schedule_Job_Id,d.Schedule_Day_Id,i.Schedule_Interval_Id,1,GET
 FROM CapsPay.Schedule_Days d
 JOIN CapsPay.Schedule_Jobs j ON 1=1
 JOIN CapsPay.Schedule_Intervals i ON 1=1
-WHERE j.Schedule_Job_Id=5
+WHERE j.Schedule_Job='Auto_Timecard_Creation'
 
 
 
