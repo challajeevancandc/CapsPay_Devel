@@ -1072,6 +1072,48 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					maxWidth : 270,
 					name : 'originalSetupDate'
 				}]
+			},{
+				xtype : 'fieldcontainer',
+				layout : {
+					type : 'hbox',
+					align : 'stretch',
+					pack : 'start'
+				},
+				defaults : {
+					labelWidth : 160,
+					width : '50%'
+				},
+				items : [{
+					xtype : 'checkbox',
+					fieldLabel : "Auto Send Invoice",
+					maxWidth : 200,
+					readOnly : false,
+					inputValue : 1,
+					uncheckedValue : 0,
+					name : 'isAutoSendInvoice',
+					reference : 'isAutoSendInvoice',
+					listeners : {
+					change : 'onAutoSendInvoiceCheck'
+					}
+				}, {
+					xtype : 'combo',
+					selectOnFocus : true,
+					fieldLabel : 'Auto Invoice Report Group',
+					reference : 'autoInvoiceReportGroupId',
+					name : 'autoInvoiceReportGroupId',
+					allowBlank : false,
+					valueField : 'autoInvoiceReportGroupId',
+					displayField : 'reportGroupCode',
+					queryMode : 'local',
+					bind : {
+						store : '{reportGroupComboList}'
+					},
+					maxWidth : 350,
+					margin : '0 0 20 0',
+					flex : 1,
+					labelWidth : 175,
+					readOnly : false
+				}]
 			}]
 		}]
 	}]

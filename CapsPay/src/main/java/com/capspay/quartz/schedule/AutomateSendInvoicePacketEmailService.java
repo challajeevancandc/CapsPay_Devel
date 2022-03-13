@@ -1,0 +1,224 @@
+package com.capspay.quartz.schedule;
+
+import static com.capspay.utils.GtnConstants.PROCESSED;
+
+import java.io.File;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.ResourceBundle;
+import java.util.stream.Collectors;
+
+import org.apache.commons.lang.StringEscapeUtils;
+import org.joda.time.DateTime;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.env.Environment;
+import org.springframework.stereotype.Component;
+
+import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.AutoInvoiceReportDto;
+import com.capspay.dto.gtn.FileAttachmentDto;
+import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.service.eor.PreInvoiceAuditService;
+import com.capspay.service.reports.SubmitReportService;
+import com.capspay.utils.EmailService;
+import com.capspay.utils.reports.ReportEvent;
+
+import net.sf.jasperreports.engine.JasperExportManager;
+
+@Component("automateSendInvoicePacketEmailService")
+public class AutomateSendInvoicePacketEmailService {
+	
+	private static final Logger logger = LoggerFactory.getLogger(AutomateSendInvoicePacketEmailService.class);
+	
+	@Autowired
+	Environment environment;
+	
+	@Autowired
+	InvoiceDao invoiceDao;
+	
+	@Autowired
+	SubmitReportService submitReportService;
+	
+	@Autowired
+	EmailService emailService;
+	
+	@Autowired
+	PreInvoiceAuditService preInvoiceAuditService;
+	
+	
+	public void sendInvoicePacketEmails() {
+		System.out.println("**********Inside auto send emails********");
+		
+		List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
+		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
+		Map<String, List<AutoInvoiceReportDto>> resultMap = new HashMap<>();
+		List<AutoInvoiceReportDto> unconsolidatedReports = new ArrayList<AutoInvoiceReportDto>();
+		
+		for(AutoInvoiceReportDto dto : invoiceReports) {
+			if(resultMap.keySet().contains(dto.getBatchId())) {
+				resultMap.get(dto.getBatchId()).add(dto);
+			}else {
+				resultMap.put(dto.getBatchId(), new ArrayList<AutoInvoiceReportDto>());
+				resultMap.get(dto.getBatchId()).add(dto);
+			}	
+		}
+		for(String batchId : resultMap.keySet()) {
+			if(resultMap.get(batchId).size()==1) {
+				unconsolidatedReports.add(resultMap.get(batchId).get(0));
+			}
+			
+		}
+		for(AutoInvoiceReportDto reportDto : unconsolidatedReports) {
+			String reportName ="Invoice Report";
+			Map<String, Object> result = null;
+			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+			preInvoiceAudit.setInvoiceGroupId(reportDto.getInvoiceGroupId().longValue());
+			preInvoiceAudit.setClientId(reportDto.getClientId());
+			preInvoiceAudit.setUserId(updateUser.toString());
+			preInvoiceAudit.setEorId(reportDto.getEorId());
+			preInvoiceAudit.setReportGroupId(reportDto.getAutoInvoiceReportGroupId());
+			preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
+			preInvoiceAudit.setStatus(PROCESSED);
+			
+			try {
+				submitReportService.generateReports(preInvoiceAudit, true);	
+				
+				result = submitReportService.checkReportFileExistOrNot(reportDto.getInvoiceNumber(), reportDto.getBatchId(), 
+						reportDto.getInvoiceGroupId(), reportName);
+				if(result == null) {
+					//result = getFMSUploadURL(invoiceGroupId);
+					boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(reportDto.getInvoiceGroupId());
+					if(isConsolidatedAdjustment) {
+						Map<String, Object> map = new HashMap<String, Object>();
+						if(reportName.equalsIgnoreCase("Pre Invoice Audit") || reportName.equalsIgnoreCase("Invoice Report")){
+							result= submitReportService.prepareReportNameForConsolidate(reportDto.getInvoiceGroupId());
+						}else {
+							map.put("REPORT_NAME", reportName);
+							result= map;
+						}
+					}else {
+						result= submitReportService.getReportAuditIdByFuzzyNameForInvoice(reportDto.getInvoiceNumber(), reportDto.getBatchId(),
+								reportDto.getInvoiceGroupId(), reportName);
+					}
+				}
+				
+				File report = null;
+				reportName = result.get("REPORT_NAME").toString();
+				if(reportName != null && !reportName.isEmpty()) {
+					 report = displayReportNew(null, updateUser, reportName);
+				} else {
+					// report = submitReportService.displayReport(null, userId, response);
+				}
+				
+				sendMail(report, reportDto);
+				
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+		}
+		
+	}
+	
+	
+	public File displayReportNew(String tcReportName, Integer userId, String reportName) {
+
+		reportName = StringEscapeUtils.escapeHtml(reportName);
+		logger.info("Entry into displayReportNew " , reportName);
+		Deque<ReportEvent> reportEvents = new ArrayDeque<ReportEvent>();
+		SubmitReportAuditDto auditRow = new SubmitReportAuditDto();
+		File resultFile = null;
+		String inputFilename = null;
+		try {
+			if (tcReportName != null) {
+				inputFilename = tcReportName;
+				auditRow.setFileExt("jprint");
+			} else {
+				inputFilename = reportName;
+				auditRow.setFileExt("pdf");
+			}	
+			logger.info("inputFilename ::  " + inputFilename);
+			// Export all .jprint files to PDF if they don't already exist
+			if (auditRow.getFileExt().equals("jprint")) {
+				File jprintFile = new File(environment.getProperty("FILESERVER_TMPPATH"), inputFilename);
+				if (jprintFile.exists() && jprintFile.canRead() && jprintFile.length() != 0) {
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), auditRow.getFileName() + ".pdf");
+					JasperExportManager.exportReportToPdfFile(jprintFile.getAbsolutePath(), resultFile.getAbsolutePath());
+				} else {
+					// Jprint file not found
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			} else {
+				String contentDisposition = "attachment";
+				resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), inputFilename);
+				if(!resultFile.exists()) {
+					resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportName+".pdf");
+				}
+				if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+
+					// Set the ContentType
+					String fileExt = auditRow.getFileExt();
+					if (fileExt.equalsIgnoreCase("PDF")) {
+						contentDisposition = "inline";
+					} else if (fileExt.equalsIgnoreCase("CSV") || fileExt.equalsIgnoreCase("XLS")) {
+						
+					} else if (fileExt.equalsIgnoreCase("TXT")) {
+						contentDisposition = "attachment";
+					}
+				} else {
+					// File not found
+					resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+				}
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+			logger.debug(e.toString(), e);
+			ReportEvent reportError = new ReportEvent("'" + inputFilename + "' CLIENT OUTPUT ERROR", new DateTime(), new DateTime());
+			reportEvents.add(reportError);
+			try {
+				resultFile = new File(environment.getProperty("FILESERVER_RPTPATH"), environment.getProperty("FILESERVER_ERRORFILE"));
+			} catch (Exception ex) {
+				logger.error(ex.toString(), ex);
+				ex.printStackTrace();
+			}
+		} finally {
+			if (logger.isDebugEnabled()) {
+				logger.debug("******************* ReportControllerService EVENTS");
+				for (ReportEvent event : reportEvents) {
+					logger.debug(event.getEventDescription() + " elapsed time = " + event.elapsed());
+				}
+				logger.debug("******************* END ReportControllerService EVENTS");
+			}
+		}
+		return resultFile;
+	
+	}
+	
+	public void sendMail (File report, AutoInvoiceReportDto reportDto) {
+		String subject = reportDto.getAmCustNum()+" - "+reportDto.getInvoiceNumber(); 
+		String message = "If there is an issue opening or reading the attachment or if this invoice has been routed in error and should be sent to another address please reach out to LiveEvents@capspayroll.com for assistance";
+		String toAddresses = reportDto.getOtherInvoiceDelivery();
+		String ccAddresses = environment.getProperty("CAPSPAY_iNVOICE_PACKET_EMAIL");
+		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
+		FileAttachmentDto file = new FileAttachmentDto();
+		file.setFile(report);
+		file.setFileName(report.getName());
+		fileList.add(file);
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = " in "+serverEnvironment;
+		}
+		subject = subject+environmentName;
+		emailService.sendEmailWithAttachments(toAddresses, ccAddresses, subject, message, fileList);
+	}
+
+}
