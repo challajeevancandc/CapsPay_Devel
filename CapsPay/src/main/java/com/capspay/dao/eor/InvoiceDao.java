@@ -6,6 +6,7 @@ import java.util.List;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.AutoInvoiceReportDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
@@ -94,4 +95,6 @@ public interface InvoiceDao {
 	public void updateStudioPlusClientBEAUploadRefId(Long invoiceGroupId, String fileReferenceId);
 	
 	public BatchDto getTcRptParams(Long invoiceGroupId);
+
+	List<AutoInvoiceReportDto> getInvoiceReportDto();
 }

@@ -89,6 +89,8 @@ public class ClientDto implements Serializable {
 	private Integer isSelfInsured;
 	private String originalSetupDate;
 	private Integer isVolumeBasedRebate;
+	private Integer isAutoSendInvoice;
+	private Integer autoInvoiceReportGroupId;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -729,6 +731,22 @@ public class ClientDto implements Serializable {
 
 	public void setIsVolumeBasedRebate(Integer isVolumeBasedRebate) {
 		this.isVolumeBasedRebate = isVolumeBasedRebate;
+	}
+
+	public Integer getIsAutoSendInvoice() {
+		return isAutoSendInvoice;
+	}
+
+	public void setIsAutoSendInvoice(Integer isAutoSendInvoice) {
+		this.isAutoSendInvoice = isAutoSendInvoice;
+	}
+
+	public Integer getAutoInvoiceReportGroupId() {
+		return autoInvoiceReportGroupId;
+	}
+
+	public void setAutoInvoiceReportGroupId(Integer autoInvoiceReportGroupId) {
+		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
 
 }

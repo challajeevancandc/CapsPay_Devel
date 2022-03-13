@@ -444,5 +444,21 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		}
 
 		return true;
+	},
+	
+	onAutoSendInvoiceCheck : function() {
+		var me = this;
+		me.currentForm = me.lookupReference('clientsForm');
+		me.currentGrid = me.lookupReference('clientsGrid');
+		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
+		if(me.lookupReference('isAutoSendInvoice').getValue()==0){
+			me.lookupReference('autoInvoiceReportGroupId').disable();
+		}else{
+			me.lookupReference('autoInvoiceReportGroupId').enable();
+			if(me.lookupReference('autoInvoiceReportGroupId').getValue()==null){
+				me.lookupReference('autoInvoiceReportGroupId').setValue(selectedRecord.reportGroupId);
+			}
+		}
+		
 	}
 });

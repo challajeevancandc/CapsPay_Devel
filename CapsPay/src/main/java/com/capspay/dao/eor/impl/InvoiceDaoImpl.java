@@ -20,6 +20,7 @@ import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.FundsReceiveDto;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
+import com.capspay.dto.gtn.AutoInvoiceReportDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.projects.BatchDto;
 import com.capspay.dto.projects.ClientCoordinatorEmailDto;
@@ -505,6 +506,12 @@ public class InvoiceDaoImpl implements InvoiceDao {
 	public BatchDto getTcRptParams(Long invoiceGroupId) {
 		logger.info("InvoiceDaoImpl -> getTcRptParams");
 		return sessionTemplate.selectOne("invoiceSqlMap.getTcRptParams", invoiceGroupId);
+	}
+	
+	@Override
+	public List<AutoInvoiceReportDto> getInvoiceReportDto () {
+		logger.info("InvoiceDaoImpl -> getInvoiceReportDto");
+		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceReportDto");
 	}
 	
 }

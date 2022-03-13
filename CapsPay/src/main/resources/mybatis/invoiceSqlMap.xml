@@ -443,4 +443,23 @@
 		JOIN CapsPay.Pa_Batch pb WITH (NOLOCK) ON pb.Invoice_Id = inv.Invoice_Id AND pb.Is_Deleted=0
 		WHERE inv.Is_Deleted=0 AND inv.Invoice_Group_Id=#{invoiceGroupId}
 	</select>
+	
+	<select id="getInvoiceReportDto"  resultType="com.capspay.dto.gtn.AutoInvoiceReportDto">
+		SELECT 
+		inv.Invoice_Num AS invoiceNumber,inv_grp.Invoice_Group_Id AS invoiceGroupId,
+		b.Batch_Id AS batchId, cl.Client_Id AS clientId,
+		ISNULL(inv_grp.Is_Finalized, 0) AS isFinalized,
+		ISNULL(inv_grp.Is_Sent_To_Accounting, 0) AS isSentToAccounting,
+		cl.Auto_Invoice_Report_Group_Id AS autoInvoiceReportGroupId,
+		ISNULL(inv_grp.is_auto_invoice_report_sent, 0) AS isInvoiceReportSent, 
+		cl.Am_Customer_Num AS amCustNum, inv_grp.Invoice_Rpt_Name AS reportName,
+		inv_grp.Eor_Id AS eorId, cp.Other_Invoice_Delivery AS otherInvoiceDelivery
+		FROM CapsPay.Pr_Invoice_Group inv_grp
+		INNER JOIN CapsPay.Pr_Invoice inv ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id AND inv.Is_Deleted=0
+		INNER JOIN CapsPay.Pa_Batch b ON b.Invoice_Id = inv.Invoice_Id AND b.Is_Deleted=0
+		INNER JOIN CapsPay.Cl_Project pr ON pr.Project_Id = b.Project_Id AND pr.Is_Deleted=0
+		INNER JOIN CapsPay.Cl_Client cl ON cl.Client_Id = pr.Client_Id AND cl.Is_Deleted=0
+		INNER JOIN CapsPay.Cl_Client_Protocol cp ON cp.Client_Id = cl.Client_Id AND cp.Is_Deleted=0
+		WHERE inv_grp.is_auto_invoice_report_sent=0 AND ISNULL(inv_grp.Is_Sent_To_Accounting, 0)=1
+	</select>
 </mapper>
