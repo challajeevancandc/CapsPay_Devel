@@ -3,17 +3,18 @@ package com.capspay.quartz.schedule;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 
 import java.io.File;
+import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringEscapeUtils;
+import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -21,11 +22,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
+import com.capspay.dao.eor.EorDao;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.AutoInvoiceReportDto;
 import com.capspay.dto.gtn.FileAttachmentDto;
 import com.capspay.dto.reports.SubmitReportAuditDto;
+import com.capspay.model.system.ScheduleErrorLog;
 import com.capspay.service.eor.PreInvoiceAuditService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.utils.EmailService;
@@ -53,77 +56,89 @@ public class AutomateSendInvoicePacketEmailService {
 	@Autowired
 	PreInvoiceAuditService preInvoiceAuditService;
 	
+	@Autowired
+	EorDao eorDao;
+	
 	
 	public void sendInvoicePacketEmails() {
 		System.out.println("**********Inside auto send emails********");
 		
-		List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
+		int isCheckIntervalEnabled = 1;
+		String scheduleStatus = environment.getProperty("AUTO_CHECKS_PRINT");
 		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
-		Map<String, List<AutoInvoiceReportDto>> resultMap = new HashMap<>();
-		List<AutoInvoiceReportDto> unconsolidatedReports = new ArrayList<AutoInvoiceReportDto>();
-		
-		for(AutoInvoiceReportDto dto : invoiceReports) {
-			if(resultMap.keySet().contains(dto.getBatchId())) {
-				resultMap.get(dto.getBatchId()).add(dto);
-			}else {
-				resultMap.put(dto.getBatchId(), new ArrayList<AutoInvoiceReportDto>());
-				resultMap.get(dto.getBatchId()).add(dto);
-			}	
-		}
-		for(String batchId : resultMap.keySet()) {
-			if(resultMap.get(batchId).size()==1) {
-				unconsolidatedReports.add(resultMap.get(batchId).get(0));
+		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
+		logger.info("Entry into Auto Send Invoice reports scheduleStatus : " + scheduleStatus);
+		if(scheduleStatus != null && scheduleStatus.equals("true")) {
+			String scheduleJob = ScheduleErrorLog.AUTO_SEND_INVOICE_REPORTS_MAIL_JOB;
+			//isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+			if (isCheckIntervalEnabled == 0) {
+				logger.info("Auto Invoice reports Job Schedule is not enabled for the Interval : " + interval);
 			}
-			
 		}
-		for(AutoInvoiceReportDto reportDto : unconsolidatedReports) {
-			String reportName ="Invoice Report";
-			Map<String, Object> result = null;
-			PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
-			preInvoiceAudit.setInvoiceGroupId(reportDto.getInvoiceGroupId().longValue());
-			preInvoiceAudit.setClientId(reportDto.getClientId());
-			preInvoiceAudit.setUserId(updateUser.toString());
-			preInvoiceAudit.setEorId(reportDto.getEorId());
-			preInvoiceAudit.setReportGroupId(reportDto.getAutoInvoiceReportGroupId());
-			preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
-			preInvoiceAudit.setStatus(PROCESSED);
+
+		if(isCheckIntervalEnabled == 1) {
+			List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
 			
-			try {
-				submitReportService.generateReports(preInvoiceAudit, true);	
+			/*Map<String, List<AutoInvoiceReportDto>> resultMap = new HashMap<>();
+			List<AutoInvoiceReportDto> unconsolidatedReports = new ArrayList<AutoInvoiceReportDto>();
+			
+			for(AutoInvoiceReportDto dto : invoiceReports) {
+				if(resultMap.keySet().contains(dto.getBatchId())) {
+					resultMap.get(dto.getBatchId()).add(dto);
+				}else {
+					resultMap.put(dto.getBatchId(), new ArrayList<AutoInvoiceReportDto>());
+					resultMap.get(dto.getBatchId()).add(dto);
+				}	
+			}
+			for(String batchId : resultMap.keySet()) {
+				if(resultMap.get(batchId).size()==1) {
+					unconsolidatedReports.add(resultMap.get(batchId).get(0));
+				}	
+			}*/
+			for(AutoInvoiceReportDto reportDto : invoiceReports) {
 				
-				result = submitReportService.checkReportFileExistOrNot(reportDto.getInvoiceNumber(), reportDto.getBatchId(), 
-						reportDto.getInvoiceGroupId(), reportName);
-				if(result == null) {
-					//result = getFMSUploadURL(invoiceGroupId);
-					boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(reportDto.getInvoiceGroupId());
-					if(isConsolidatedAdjustment) {
-						Map<String, Object> map = new HashMap<String, Object>();
-						if(reportName.equalsIgnoreCase("Pre Invoice Audit") || reportName.equalsIgnoreCase("Invoice Report")){
-							result= submitReportService.prepareReportNameForConsolidate(reportDto.getInvoiceGroupId());
-						}else {
-							map.put("REPORT_NAME", reportName);
-							result= map;
-						}
-					}else {
-						result= submitReportService.getReportAuditIdByFuzzyNameForInvoice(reportDto.getInvoiceNumber(), reportDto.getBatchId(),
+				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
+					String reportName ="Invoice Report";
+					Map<String, Object> result = null;
+					PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
+					preInvoiceAudit.setInvoiceGroupId(reportDto.getInvoiceGroupId().longValue());
+					preInvoiceAudit.setClientId(reportDto.getClientId());
+					preInvoiceAudit.setUserId(updateUser.toString());
+					preInvoiceAudit.setEorId(reportDto.getEorId());
+					preInvoiceAudit.setReportGroupId(reportDto.getAutoInvoiceReportGroupId());
+					preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
+					preInvoiceAudit.setStatus(PROCESSED);
+					
+					try {
+						submitReportService.generateReports(preInvoiceAudit, true);	
+						result = submitReportService.checkReportFileExistOrNot(reportDto.getInvoiceNumber(), reportDto.getBatchId(), 
 								reportDto.getInvoiceGroupId(), reportName);
+						if(result == null) {
+							boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(reportDto.getInvoiceGroupId());
+							if(isConsolidatedAdjustment) {
+								Map<String, Object> map = new HashMap<String, Object>();
+								result= submitReportService.prepareReportNameForConsolidate(reportDto.getInvoiceGroupId());
+							}else {
+								result= submitReportService.getReportAuditIdByFuzzyNameForInvoice(reportDto.getInvoiceNumber(), reportDto.getBatchId(),
+										reportDto.getInvoiceGroupId(), reportName);
+							}
+						}
+						
+						File report = null;
+						reportName = result.get("REPORT_NAME").toString();
+						report = displayReportNew(null, updateUser, reportName);
+						sendMail(report, reportDto);
+						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
+						
+					} catch (Exception e) {
+						e.printStackTrace();
 					}
-				}
-				
-				File report = null;
-				reportName = result.get("REPORT_NAME").toString();
-				if(reportName != null && !reportName.isEmpty()) {
-					 report = displayReportNew(null, updateUser, reportName);
-				} else {
-					// report = submitReportService.displayReport(null, userId, response);
-				}
-				
-				sendMail(report, reportDto);
-				
-			} catch (Exception e) {
-				e.printStackTrace();
+				}else {
+					logger.error("OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");
+				}	
 			}
 		}
+		
 		
 	}
 	

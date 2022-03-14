@@ -51,8 +51,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		// code to show hide sick time accrual field
 		if (Permission.getIsMasterAdmin()) {
 			me.lookupReference('sickTimeAccrualField').show();
+			me.lookupReference('isAutoSendInvoice').show();
+			me.lookupReference('autoInvoiceReportGroupId').show();
 		} else {
 			me.lookupReference('sickTimeAccrualField').hide();
+			me.lookupReference('isAutoSendInvoice').hide();
+			me.lookupReference('autoInvoiceReportGroupId').hide();
 		}
 
 	},
