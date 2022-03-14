@@ -46,23 +46,21 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 		// No security for Java scripts and login page.
 		String params = request.getQueryString();
 		if(params!=null) {
-			Pattern p = Pattern.compile("[`~@^*|{}]");
+			Pattern p = Pattern.compile("[`~@^|{}]");
 			Matcher hasSpecialChar = p.matcher(params);
 			if(hasSpecialChar.find()) {
-				if(params.contains("\\*")) {
-					String[] arr = params.split("\\&");
-					for(String str : arr) {
-						if(str.contains("\\*")) {
-							try {
-								Integer.parseInt(str.split("=")[1].replace("*", "").trim());
-							}catch(Exception e) {
-								return false;
-							}
+				return false;
+			}else if(params.contains("*")) {
+				String[] arr = params.split("\\&");
+				for(String str : arr) {
+					if(str.contains("*")) {
+						try {
+							Integer.parseInt(str.split("=")[1].replace("*", "").trim());
+						}catch(Exception e) {
+							return false;
 						}
 					}
 				}
-				
-				return false;
 			}
 		}
 		if (isMainServer && request.getRequestURL() != null && request.getRequestURL().toString().matches("(.*)CapsPay/(.*)Controller/(.*)")
