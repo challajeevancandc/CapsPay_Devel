@@ -514,4 +514,13 @@ public class InvoiceDaoImpl implements InvoiceDao {
 		return sessionTemplate.selectList("invoiceSqlMap.getInvoiceReportDto");
 	}
 	
+	@Override
+	public Integer updateAutoInvoiceReportSent(Integer invoiceGroupId, Integer status) {
+		logger.info("InvoiceDaoImpl -> updateAutoInvoiceReportSent");
+		Map<String, Object> parameters = new HashMap<String, Object>();
+		parameters.put("invoiceGroupId", invoiceGroupId);
+		parameters.put("status", status);
+		return sessionTemplate.update("invoiceSqlMap.updateAutoInvoiceReportSent", parameters);
+	}
+	
 }

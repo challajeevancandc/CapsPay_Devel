@@ -98,4 +98,6 @@ public interface InvoiceDao {
 	public BatchDto getTcRptParams(Long invoiceGroupId);
 
 	List<AutoInvoiceReportDto> getInvoiceReportDto();
+	
+	public Integer updateAutoInvoiceReportSent(Integer invoiceGroupId, Integer status);
 }
