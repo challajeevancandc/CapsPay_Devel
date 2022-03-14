@@ -54,7 +54,7 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 					for(String str : arr) {
 						if(str.contains("\\*")) {
 							try {
-								Integer.parseInt(str.split("=")[1]);
+								Integer.parseInt(str.split("=")[1].replace("*", "").trim());
 							}catch(Exception e) {
 								return false;
 							}
