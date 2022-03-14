@@ -1,0 +1,267 @@
+---***PREFIXING , LOOK UP DATA LOAD***-----
+DROP TABLE IF EXISTS #Client_Mapping
+CREATE TABLE #Client_Mapping ( OLD_CLIENT_ID INT NULL,OLD_AM_CUSTOM_NUM VARCHAR(50) NULL,OLD_CLIENT_NAME VARCHAR(500) NULL,NEW_AM_CUSTOM_NUM VARCHAR(50) NULL , NEW_CLIENT_ID INT NULL) 
+INSERT INTO #Client_Mapping
+VALUES
+(NULL,'AEGL40','AEG PRESENTS - LOS ANGELES','AEGP01',NULL),
+(NULL,'AEGL62','AEG PRESENTS MD, LLC','AEGP02',NULL),
+(NULL,'AEGL40','AEG PRESENTS - LOS ANGELES','AEGP03',NULL),
+(NULL,'AEGL57','AEG PRESENTS MID-ATLANTIC, LLC','AEGP04',NULL),
+(NULL,'NULL'  ,'','AEGP05',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST KESWICK','AEGP06',NULL),
+(NULL,'AEGL50','AEG PRESENTS - SF REGENCY','AEGP07',NULL),
+(NULL,'AEGL54','AEG PRESENTS - MOUNTAIN WINERY','AEGP08',NULL),
+(NULL,'AEGL45','AEG PRESENTS, LLC','AEGP09',NULL),
+(NULL,'AEGL45','AEG PRESENTS, LLC','AEGP10',NULL),
+(NULL,'NULL'  ,'','AEGP11',NULL),
+(NULL,'NULL'  ,'','AEGP12',NULL),
+(NULL,'NULL'  ,'','AEGP13',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP14',NULL),
+(NULL,'AEGL63','ELEVATE TICKETING, LLC','AEGP15',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP16',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP17',NULL),
+(NULL,'AEGL40','AEG PRESENTS - LOS ANGELES','AEGP18',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP19',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP20',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP21',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP22',NULL),
+(NULL,'AEGL43','AEG PRESENTS - EAST COAST NY REGIONAL','AEGP23',NULL),
+(NULL,'AEGL47','AEG PRESENTS NW, LLC','AEGP24',NULL),
+(NULL,'AEGL48','AEG PRESENTS - ROCKY MOUNTAINS','AEGP25',NULL),
+(NULL,'AEGL58','AEG PRESENTS, LLC','AEGP26',NULL),
+(NULL,'AEGL59','HANGOUT MUSIC FEST, LLC','AEGP27',NULL),
+(NULL,'AEGL61','AEG PRESENTS GULF COAST, LLC','AEGP28',NULL),
+(NULL,'AEGL61','AEG PRESENTS GULF COAST, LLC','AEGP29',NULL),
+(NULL,'ELFF01','ELECTRIC FOREST, LLC','AEGP30',NULL),
+(NULL,'MADI01','MADISON HOUSE PRESENTS','AEGP31',NULL),
+(NULL,'AEGL68','FIREFLY MUSIC FESTIVAL, LLC','AEGP32',NULL),
+(NULL,'AEGL70','PW REGION HOLDCO, LLC','AEGP33',NULL),
+(NULL,'AEGL46','AEG PRESENTS KC, LLC','AEGP34',NULL),
+(NULL,'AEGL42','AEG PRESENTS - TEXAS GULF/TMG ','AEGP35',NULL),
+(NULL,'AEGL42','AEG PRESENTS - TEXAS GULF/TMG ','AEGP36',NULL),
+(NULL,'AEGL40','AEG PRESENTS - LOS ANGELES','AEGP37',NULL),
+(NULL,'AEGL40','AEG PRESENTS - LOS ANGELES','AEGP38',NULL),
+(NULL,'AEGL40','AEG PRESENTS - LOS ANGELES','AEGP39',NULL),
+(NULL,'AEGL67','AEG PRESENTS NASHVILLE, LLC','AEGP40',NULL)
+
+/*
+SELECT * FROM #Client_Mapping
+
+Select CLIENT_ID , Am_Customer_Num
+from capspay.cl_client 
+where is_deleted = 0
+
+*/
+
+Update C
+SET c.NEW_CLIENT_ID = cl.Client_ID
+FROM #Client_Mapping C
+INNER JOIN capspay.cl_client cl ON C.NEW_AM_CUSTOM_NUM = cl.Am_Customer_Num
+WHERE Cl.is_deleted = 0
+
+Update C
+SET c.OLD_CLIENT_ID = cl.Client_ID
+--SELECT *
+FROM #Client_Mapping C
+INNER JOIN capspay.cl_client cl ON C.OLD_AM_CUSTOM_NUM = cl.Am_Customer_Num AND cl.client_name = c.OLD_CLIENT_NAME
+WHERE Cl.is_deleted = 0
+
+UPDATE #Client_Mapping  -- AEG PRESENTS - ROCKY MOUNTAINS
+SET OLD_CLIENT_ID = 8454
+WHERE NEW_AM_CUSTOM_NUM = 'AEGP25'
+
+UPDATE #Client_Mapping  -- ELECTRIC FOREST, LLC
+SET OLD_CLIENT_ID = 8618
+WHERE NEW_AM_CUSTOM_NUM = 'AEGP30'
+
+UPDATE #Client_Mapping  -- AEG PRESENTS - TEXAS GULF/TMG 
+SET OLD_CLIENT_ID = 8449
+WHERE NEW_AM_CUSTOM_NUM In  ('AEGP35' , 'AEGP36')
+
+----Find Historical Data-----------------
+DROP TABLE IF EXISTS #TEMP
+;WITH CTE AS (
+SELECT [Processeed_History_Id]
+      ,sp.[Client_Id]
+      ,cl.Am_Customer_Num
+      ,cl.Client_Name
+      ,sp.[Eor_Employee_Id]
+	   ,eem.last_name               
+       ,eem.first_name               
+       ,eem.ssn   
+      ,[Work_State]
+      ,[City]
+      ,[Total_Worked_Hours]
+      ,((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available )- sp.Total_Sick_Time_Taken) AS totalAvailableSickTime_New
+	   ,sp.Total_Sick_Time_Availble
+      ,[Total_Sick_Time_Taken]
+      ,[Last_Worked_Date]
+      ,[Last_Paid_Date]
+      ,[Rehire_Date]
+      ,[Last_Run_Date]
+      ,[Num_Worked_Days]
+      ,[Is_Eligible]
+      ,[prev_year_sick_time_available]
+      ,[partial_hours]
+      ,[rule_id]
+      ,sp.[is_deleted]
+      ,[processed_week_number]
+      ,[All_Years_Worked_Hours]
+      ,[First_Worked_Date]
+      ,[Is_Covid_Sick_Time]
+      ,[Pay_Type_Id]
+      ,[Employee_Work_Type]
+      ,[Verbiage]
+	  , RNO = ROW_NUMBER() OVER(PARTITION BY sp.[Eor_Employee_Id],sp.client_id,sp.rule_id ORDER BY sp.[Processeed_History_Id] DESC)
+  FROM [Caps_Pay_Payroll_Prod].[CapsPay].[Sick_Time_Accrual_Processed_History_Data] sp
+	JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
+               AND  cl.Is_Deleted = 0
+	JOIN capspay.eo_eor_employee ee(NOLOCK) ON sp.eor_employee_id = ee.eor_employee_id
+											AND ee.is_deleted = 0
+	JOIN capspay.eo_eor_employee_master eem(NOLOCK) ON ee.eor_employee_master_id = eem.eor_employee_master_id
+													AND eem.is_deleted = 0
+	WHERE
+        cl.Am_Customer_Num LIKE 'AEGL%'
+        AND ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available )- sp.Total_Sick_Time_Taken) != 0
+		AND YEAR(sp.Last_Paid_Date) IN (2019 ,2020)
+		AND YEAR(sp.last_run_date) IN (2019,2020 )
+		--AND SSN LIKE '%8591'
+		--AND ee.eor_employee_id = 1538897
+		--AND cl.Am_Customer_Num = 'AEGL54'
+
+)
+SELECT * 
+INTO #TEMP
+FROM CTE 
+WHERE Rno = 1
+
+/* for testing
+SELECT * FROM #TEMP T where  T.eor_employee_id  = 566109 --IN (1828836,1829677) 1738969--566109
+SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data sp where eor_employee_id = 1538897
+SELECT * FROM  #AEGLPData where  eor_employee_id = 566109
+*/
+------- Present Data ----------
+DROP TABLE IF EXISTS #AEGPData
+SELECT	DISTINCT 
+        cl.Am_Customer_Num,
+		CM.NEW_AM_CUSTOM_NUM,
+		CM.OLD_AM_CUSTOM_NUM,
+		cl.Client_Name AS New_Client_Name,
+        cm.NEW_Client_Id,
+		cm.OLD_CLient_ID,
+        sp.Eor_Employee_Id,
+        sp.rule_id,
+        sp.Total_Worked_Hours,
+        sp.Total_Sick_Time_Availble,
+        sp.Total_Sick_Time_Taken,
+        sp.prev_year_sick_time_available,
+        sp.Last_Paid_Date,
+        sp.Last_Run_Date,
+		sp.[Is_Eligible]
+INTO #AEGPData
+FROM
+        CapsPay.Sick_Time_Accrual_Processed_Data sp
+JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
+               AND  cl.Is_Deleted = 0
+			   AND cl.Am_Customer_Num LIKE 'AEGP%'
+JOIN #Client_Mapping CM ON CM.NEW_CLIENT_ID = cl.CLIENT_ID
+WHERE sp.is_deleted = 0
+--AND sp.eor_employee_id = 1738969
+		  
+/* Testing
+Select * from #TEMP where eor_employee_id = 564647
+SELECT * FROM  #AEGPData where eor_employee_id = 564647  (SELECT eor_employee_id from #temp )
+*/
+
+DROP TABLE IF EXISTS #finalOne2One
+SELECT DISTINCT  
+        T.Eor_Employee_ID,
+		T.[Client_Id] AS OLD_CLIENT_ID,
+		--T.Am_Customer_Num,
+		AP.OLD_AM_CUSTOM_NUM,
+		T.Client_Name as Old_Client_Name,
+		AP.NEW_CLIENT_ID,
+		AP.NEW_AM_CUSTOM_NUM,
+		AP.New_Client_Name,
+		T.last_name AS LastName,
+		T.first_name as FirstName,
+		T.ssn as SSN,
+		T.Work_State,
+		T.City,
+		T.Total_Worked_Hours AEGL_Total_Worked_Hours,
+		AP.Total_Worked_Hours AS AEGP_Total_Worked_Hours,
+		T.Is_Eligible AS Is_eligigle_for_Overide,
+		--AP.Is_Eligible AS Is_Already_eligigle,
+		T.totalAvailableSickTime_New AS AEGL_SICK_TIME_BALANCE,
+		AP.Total_Sick_Time_Availble AS AEGP_SICK_TIME_BALANCE,
+		T.Total_Sick_Time_Availble AS AEGL_SICK_ACCRUED ,
+		AP.Total_Sick_Time_Availble AS AEGP_SICK_ACCRUED ,
+		T.Total_Sick_Time_Taken AS AEGL_SICK_TAKEN,
+		AP.Total_Sick_Time_Taken AS AEGP_SICK_TAKEN,
+		T.prev_year_sick_time_available  AS AEGL_PYC,
+		AP.prev_year_sick_time_available  AS AEGP_PYC,
+--		T.Last_Worked_Date,
+--		T.Last_Paid_Date,
+		T.Rehire_Date,
+--		T.Last_Run_Date,
+		T.Num_Worked_Days AEGL_Num_Worked_Days,
+		T.partial_hours AEGL_Partial_Hours,
+		T.rule_id
+--		T.processed_week_number,
+--		T.All_Years_Worked_Hours
+--		T.First_Worked_Date
+INTO #finalOne2One
+FROM #TEMP T
+INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id AND AP.OLD_CLIENT_ID = T.[Client_Id] 
+
+-----No ClientID Mapping-----
+SELECT DISTINCT  
+        T.Eor_Employee_ID,
+		T.[Client_Id] AS OLD_CLIENT_ID,
+		--T.Am_Customer_Num,
+		AP.OLD_AM_CUSTOM_NUM,
+		T.Client_Name as Old_Client_Name,
+		AP.NEW_CLIENT_ID,
+		AP.NEW_AM_CUSTOM_NUM,
+		AP.New_Client_Name,
+		T.last_name AS LastName,
+		T.first_name as FirstName,
+		T.ssn as SSN,
+		T.Work_State,
+		T.City,
+		T.Total_Worked_Hours AEGL_Total_Worked_Hours,
+		AP.Total_Worked_Hours AS AEGP_Total_Worked_Hours,
+		T.Is_Eligible AS Is_eligigle_for_Overide,
+		--AP.Is_Eligible AS Is_Already_eligigle,
+		T.totalAvailableSickTime_New AS AEGL_SICK_TIME_BALANCE,
+		AP.Total_Sick_Time_Availble AS AEGP_SICK_TIME_BALANCE,
+		T.Total_Sick_Time_Availble AS AEGL_SICK_ACCRUED ,
+		AP.Total_Sick_Time_Availble AS AEGP_SICK_ACCRUED ,
+		T.Total_Sick_Time_Taken AS AEGL_SICK_TAKEN,
+		AP.Total_Sick_Time_Taken AS AEGP_SICK_TAKEN,
+		T.prev_year_sick_time_available  AS AEGL_PYC,
+		AP.prev_year_sick_time_available  AS AEGP_PYC,
+--		T.Last_Worked_Date,
+--		T.Last_Paid_Date,
+		T.Rehire_Date,
+--		T.Last_Run_Date,
+		T.Num_Worked_Days AEGL_Num_Worked_Days,
+		T.partial_hours AEGL_Partial_Hours,
+		T.rule_id
+--		T.processed_week_number,
+--		T.All_Years_Worked_Hours
+--		T.First_Worked_Date
+
+FROM #TEMP T
+INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id --AND AP.OLD_CLIENT_ID = T.[Client_Id] 
+WHERE NOT EXISTS (SELECT * FROM #finalOne2One f where f.eor_employee_id = T.eor_employee_id )
+
+/* Testing
+SELECT eor_employee_id , OLD_CLIENT_ID , rule_id , count(*)
+FROM #finalOne2One
+GROUP BY eor_employee_id , OLD_CLIENT_ID , rule_id
+HAVING COUNT(*) > 1
+
+select * from #finalOne2One where eor_employee_id  = 564647	and OLD_CLIENT_ID = 8162
+*/
+
