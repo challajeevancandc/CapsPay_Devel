@@ -49,6 +49,19 @@ public class AuthenticationTokenProcessingInterceptor extends HandlerInterceptor
 			Pattern p = Pattern.compile("[`~@^*|{}]");
 			Matcher hasSpecialChar = p.matcher(params);
 			if(hasSpecialChar.find()) {
+				if(params.contains("\\*")) {
+					String[] arr = params.split("\\&");
+					for(String str : arr) {
+						if(str.contains("\\*")) {
+							try {
+								Integer.parseInt(str.split("=")[1]);
+							}catch(Exception e) {
+								return false;
+							}
+						}
+					}
+				}
+				
 				return false;
 			}
 		}
