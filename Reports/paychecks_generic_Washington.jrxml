@@ -857,20 +857,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Batch]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="f62fb035-286d-4d2a-85fa-32bb0c709139" x="384" y="12" width="58" height="9"/>
-				<textElement>
-					<font size="6" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Pay Frequency]]></text>
-			</staticText>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="3147e414-d838-4c54-b4f7-f51a18fc423b" x="443" y="12" width="45" height="9"/>
-				<textElement>
-					<font size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
-			</textField>
-			<staticText>
 				<reportElement uuid="4074d64d-7cff-4136-aa0b-f2dfd0818629" x="384" y="3" width="38" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
@@ -1307,7 +1293,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 	</detail>
 	<summary>
 		<band height="20">
-			<printWhenExpression><![CDATA[$P{pPrintCheck}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</summary>
 </jasperReport>
