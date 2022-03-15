@@ -637,7 +637,12 @@ BEGIN TRY
 					   AND eor_address.Effective_Date < GETDATE()
 					   AND eor_address.Is_Deleted = 0
 			WHERE emp.Eor_Id = @P_Eor_Id
-				  AND eor_locorp.Corp_Name LIKE '%' + @P_Filter_Id + '%';
+			
+			AND  REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE
+        (REPLACE(REPLACE(REPLACE(REPLACE(LTRIM(eor_locorp.Corp_Name) ,' ',''),'-',''),'''',''),'*',''),',',''),'.',''),
+    '"',''),'/',''),'''''',''),'!',''),'(',''),')',''),'&','amp'),':',''),'•','bull'),';','')
+               LIKE '%' + REPLACE(@P_Filter_Id,'&amp','') + '%';
+
         END
       ELSE IF @P_Filter_Type = 'CorpFedId'
         BEGIN
@@ -709,6 +714,9 @@ BEGIN TRY
 					   AND eor_address.Is_Deleted = 0
 			WHERE emp.Eor_Id = @P_Eor_Id
 				  AND eor_locorp.Fed_Id = @P_Filter_Id;
+
+
+
         END
       ELSE IF @P_Filter_Type = 'ClientEmployeeID'
         BEGIN
@@ -812,7 +820,21 @@ BEGIN TRY
     FROM   #tmp_pre_results
 	END
 
-    SELECT *
+    SELECT eoremployeeid,
+           lastname,
+           firstname,
+           ssn,
+           alternateemployeeid,
+           employeetype,
+           state,
+           phone,
+           corporationname,
+           fulladdress,
+           eorloanoutcorpid,
+           employeetypeid,
+           totalcount,
+           detail_type,
+           id
     FROM   #tmp_results
     ORDER  BY
       id;
