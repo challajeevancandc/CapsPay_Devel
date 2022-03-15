@@ -532,9 +532,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.isUserAuthorized('EorEmployeePaystubOptIn', null)) {
 			paystubNotification.disable();
 		}
-		var loiExpiryDate = me.lookupReference('loiExpiryDate');
-		if (!Permission.isUserAuthorized('EorEmployeeLOI', null)) {
-			loiExpiryDate.disable();
+		var loiFields = me.lookupReference('letterOfIndemnification');
+		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null)) {
+			loiFields.enable();
+		} else if(!Permission.getIsMasterAdmin()){
+			loiFields.disable();
 		}
 	},
 
@@ -1031,12 +1033,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}else {
 						w9Received.enable();
 						lastW9VerifiedDate.enable();	
-					}
-					var loiExpiryDate = me.lookupReference('loiExpiryDate');
-					if (!Permission.getIsMasterAdmin()){
-						loiExpiryDate.disable();
-					}else {
-						loiExpiryDate.enable();	
 					}
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
 						txtAlternateID.setDisabled(false);
