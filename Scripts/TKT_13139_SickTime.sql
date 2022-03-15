@@ -1,3 +1,5 @@
+
+
 ---***PREFIXING , LOOK UP DATA LOAD***-----
 DROP TABLE IF EXISTS #Client_Mapping
 CREATE TABLE #Client_Mapping ( OLD_CLIENT_ID INT NULL,OLD_AM_CUSTOM_NUM VARCHAR(50) NULL,OLD_CLIENT_NAME VARCHAR(500) NULL,NEW_AM_CUSTOM_NUM VARCHAR(50) NULL , NEW_CLIENT_ID INT NULL) 
@@ -113,7 +115,7 @@ SELECT [Processeed_History_Id]
       ,[Employee_Work_Type]
       ,[Verbiage]
 	  , RNO = ROW_NUMBER() OVER(PARTITION BY sp.[Eor_Employee_Id],sp.client_id,sp.rule_id ORDER BY sp.[Processeed_History_Id] DESC)
-  FROM [Caps_Pay_Payroll_Prod].[CapsPay].[Sick_Time_Accrual_Processed_History_Data] sp
+  FROM [Caps_Pay_Payroll_Stage].[CapsPay].[Sick_Time_Accrual_Processed_History_Data] sp
 	JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
                AND  cl.Is_Deleted = 0
 	JOIN capspay.eo_eor_employee ee(NOLOCK) ON sp.eor_employee_id = ee.eor_employee_id
@@ -143,6 +145,7 @@ SELECT * FROM  #AEGLPData where  eor_employee_id = 566109
 ------- Present Data ----------
 DROP TABLE IF EXISTS #AEGPData
 SELECT	DISTINCT 
+		sp.Employee_Accrual_Id,
         cl.Am_Customer_Num,
 		CM.NEW_AM_CUSTOM_NUM,
 		CM.OLD_AM_CUSTOM_NUM,
@@ -175,6 +178,7 @@ SELECT * FROM  #AEGPData where eor_employee_id = 564647  (SELECT eor_employee_id
 
 DROP TABLE IF EXISTS #finalOne2One
 SELECT DISTINCT  
+		AP.Employee_Accrual_Id,
         T.Eor_Employee_ID,
 		T.[Client_Id] AS OLD_CLIENT_ID,
 		--T.Am_Customer_Num,
@@ -215,7 +219,9 @@ FROM #TEMP T
 INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id AND AP.OLD_CLIENT_ID = T.[Client_Id] 
 
 -----No ClientID Mapping-----
+DROP TABLE IF EXISTS #finalNoClient
 SELECT DISTINCT  
+		AP.Employee_Accrual_Id,
         T.Eor_Employee_ID,
 		T.[Client_Id] AS OLD_CLIENT_ID,
 		--T.Am_Customer_Num,
@@ -251,10 +257,10 @@ SELECT DISTINCT
 --		T.processed_week_number,
 --		T.All_Years_Worked_Hours
 --		T.First_Worked_Date
-
+INTO #finalNoClient
 FROM #TEMP T
 INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id --AND AP.OLD_CLIENT_ID = T.[Client_Id] 
-WHERE NOT EXISTS (SELECT * FROM #finalOne2One f where f.eor_employee_id = T.eor_employee_id )
+WHERE NOT EXISTS (SELECT * FROM #finalOne2One f where f.Employee_Accrual_Id = AP.Employee_Accrual_Id )
 
 /* Testing
 SELECT eor_employee_id , OLD_CLIENT_ID , rule_id , count(*)
@@ -262,6 +268,22 @@ FROM #finalOne2One
 GROUP BY eor_employee_id , OLD_CLIENT_ID , rule_id
 HAVING COUNT(*) > 1
 
-select * from #finalOne2One where eor_employee_id  = 564647	and OLD_CLIENT_ID = 8162
+select * from #finalOne2One where eor_employee_id  = 1738969	and OLD_CLIENT_ID = 8162
 */
 
+-- Update one2one Record
+UPDATE sp
+SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC)
+--Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+JOIN #finalOne2One AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
+--where sp.eor_employee_id  = 1738969
+
+
+-- Update one2one Record
+UPDATE sp
+SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC)
+--Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+JOIN #finalNoClient AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
+--where sp.eor_employee_id  = 1738969
