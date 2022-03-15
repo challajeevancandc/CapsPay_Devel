@@ -17,10 +17,10 @@
 		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
 	</parameter>
 	<queryString>
-		<![CDATA[EXEC capspay.rp_print_pr_checks_earnings_BMP $P{pInvoiceGroupId}, $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 15, $P{pcheck_page}]]>
+		<![CDATA[EXEC capspay.rp_checks_earnings_BMP $P{pInvoiceGroupId}, $P{pid_paysheet}, $P{pseparate_expense_check_flag}, $P{pvoid_status}, 10, $P{pcheck_page}]]>
 	</queryString>
-	<field name="work_start_date" class="java.sql.Date"/>
-	<field name="work_end_date" class="java.sql.Date"/>
+	<field name="work_start_date" class="java.util.Date"/>
+	<field name="work_end_date" class="java.util.Date"/>
 	<field name="union_number" class="java.lang.String"/>
 	<field name="work_state" class="java.lang.String"/>
 	<field name="earnings_description" class="java.lang.String"/>
@@ -29,35 +29,11 @@
 	<field name="units" class="java.math.BigDecimal"/>
 	<field name="pen_units" class="java.math.BigDecimal"/>
 	<field name="rate" class="java.math.BigDecimal"/>
-	<field name="is_hide_rate" class="java.lang.Boolean"/>
 	<field name="earnings_amount" class="java.math.BigDecimal"/>
-	<field name="is_accrual" class="java.lang.Boolean"/>
-	<field name="work_state1" class="java.lang.String"/>
-	<field name="city1" class="java.lang.String"/>
-	<field name="hours1" class="java.math.BigDecimal"/>
-	<field name="pay_date" class="java.util.Date"/>
-	<field name="pay_year" class="java.lang.Integer"/>
-	<field name="accrued_hours1" class="java.math.BigDecimal"/>
-	<field name="isShowLastPPBalance1" class="java.lang.Boolean"/>
-	<field name="Is_Covid_Sick_Time" class="java.lang.Boolean"/>
-	<field name="Verbiage1" class="java.lang.String"/>
-	<field name="Verbiage2" class="java.lang.String"/>
-	<field name="hours2" class="java.math.BigDecimal"/>
-	<variable name="total_amount" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{earnings_amount}]]></variableExpression>
-	</variable>
-	<variable name="units" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{units}]]></variableExpression>
-	</variable>
-	<variable name="pen_units" class="java.math.BigDecimal" calculation="Sum">
-		<variableExpression><![CDATA[$F{pen_units}]]></variableExpression>
-	</variable>
+	<field name="is_hide_rate" class="java.lang.Boolean"/>
 	<variable name="shading" class="java.lang.Long" resetType="None" calculation="Count">
 		<variableExpression><![CDATA[$V{shading}]]></variableExpression>
 		<initialValueExpression><![CDATA[new java.lang.Integer(0)]]></initialValueExpression>
-	</variable>
-	<variable name="sick_count" class="java.lang.Integer" incrementType="Report" calculation="Sum">
-		<variableExpression><![CDATA[$F{is_accrual} ? 1 : 0]]></variableExpression>
 	</variable>
 	<background>
 		<band splitType="Stretch"/>
@@ -135,7 +111,6 @@
 	</columnHeader>
 	<detail>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="4d5507ce-308e-4074-af7f-a5dd68480656" mode="Opaque" x="0" y="0" width="572" height="9" backcolor="#F5F2F2">
 					<printWhenExpression><![CDATA[new java.lang.Boolean(   ($V{shading}.intValue() % 2)==1   )]]></printWhenExpression>
@@ -208,114 +183,10 @@
 				<textFieldExpression><![CDATA[$F{tk1_val}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$P{pis_reissue_prior_year_check} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
-			<staticText>
-				<reportElement uuid="73778dbb-aa26-4567-9397-168976e7c857" x="0" y="0" width="70" height="10" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && $F{pay_year} > 2018 && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
-				</reportElement>
-				<textElement markup="none">
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Available Sick Time : ]]></text>
-			</staticText>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="baa4029d-eec6-4c03-8b05-13d2094ccec6" x="72" y="1" width="118" height="9" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && $F{pay_year} > 2018 && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + " hrs" : ""]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement uuid="5919acd9-6868-49be-88d3-fd679615e95d" x="0" y="0" width="569" height="10" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{pay_date} != null && $F{pay_year} < 2019]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Sick Time Hours: Up to 40 hours per occurrence, see handbook for more details]]></text>
-			</staticText>
-		</band>
-		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="19fedbb0-7391-42b2-b49c-527eb082078e" x="0" y="0" width="191" height="10">
-					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1}+ " Hours" : ""]]></textFieldExpression>
-			</textField>
-		</band>
-		<band height="18">
-			<printWhenExpression><![CDATA[$F{Is_Covid_Sick_Time}]]></printWhenExpression>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="76ddd456-1b83-4fa7-acdf-ca76ea900b82" x="0" y="0" width="569" height="9" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{Verbiage1}!=null]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{Verbiage1} + " usage - "+$F{hours1}+" Hours"]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="245989c9-af08-4f7d-b547-54114f9db277" x="0" y="9" width="569" height="9" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{Verbiage2}!=null]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{Verbiage2} + " usage - "+$F{hours2}+" Hours"]]></textFieldExpression>
-			</textField>
-		</band>
 	</detail>
 	<columnFooter>
 		<band height="35" splitType="Stretch">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</columnFooter>
-	<pageFooter>
-		<band height="54" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-		</band>
-	</pageFooter>
-	<summary>
-		<band height="17" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="d3f48c83-71ee-4c07-953b-f7b789e02b97" x="522" y="6" width="47" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{total_amount}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="c63f0f9b-f8b9-4271-a694-7a2db4443762" x="442" y="6" width="38" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{units}]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="9dc92b7d-be29-448b-9d62-b44074a49a9d" x="480" y="6" width="42" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$V{pen_units}]]></textFieldExpression>
-			</textField>
-			<staticText>
-				<reportElement uuid="91e3f138-3d0b-4696-9e1d-35eb8a3fde19" x="343" y="6" width="43" height="11"/>
-				<textElement textAlignment="Right">
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Totals]]></text>
-			</staticText>
-		</band>
-	</summary>
 </jasperReport>

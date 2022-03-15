@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="289"/>
+	<property name="ireport.y" value="367"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -47,7 +47,7 @@
 	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
 		<defaultValueExpression><![CDATA[".\\"]]></defaultValueExpression>
 	</parameter>
-	<parameter name="pPrintCheck" class="java.lang.Boolean" isForPrompting="false">
+	<parameter name="pPrintCheck" class="java.lang.Boolean">
 		<parameterDescription><![CDATA[Generate Actual Payroll Checks]]></parameterDescription>
 		<defaultValueExpression><![CDATA[false]]></defaultValueExpression>
 	</parameter>
@@ -874,20 +874,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Batch]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="33d0246c-e6bf-459e-98c9-e1809a2fffcf" x="385" y="12" width="63" height="9"/>
-				<textElement>
-					<font size="6" isBold="true"/>
-				</textElement>
-				<text><![CDATA[Pay Frequency]]></text>
-			</staticText>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="31e80176-20ab-476b-8170-99f89f533864" x="450" y="12" width="38" height="9"/>
-				<textElement>
-					<font size="7"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
-			</textField>
-			<staticText>
 				<reportElement uuid="8cee90c2-2d93-4354-b037-95d19f127356" x="385" y="3" width="63" height="9"/>
 				<textElement>
 					<font size="6" isBold="true"/>
@@ -1358,7 +1344,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 	</detail>
 	<summary>
 		<band height="20">
-			<printWhenExpression><![CDATA[$P{pPrintCheck}]]></printWhenExpression>
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 	</summary>
 </jasperReport>
