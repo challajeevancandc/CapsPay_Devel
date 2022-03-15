@@ -460,6 +460,7 @@
 		INNER JOIN CapsPay.Cl_Client cl WITH (NOLOCK) ON cl.Client_Id = pr.Client_Id AND cl.Is_Deleted=0
 		LEFT JOIN CapsPay.Cl_Client_Protocol cp WITH (NOLOCK) ON cp.Client_Id=cl.Client_Id AND cp.Is_Deleted=0
 		WHERE inv_grp.is_auto_invoice_report_sent=0 AND ISNULL(inv_grp.Is_Sent_To_Accounting, 0)=1
+		AND CONVERT(DATE, inv_grp.Hold_Release_On)>=DATEADD(DAY, -1, CONVERT(DATE, GETDATE()))
 	</select>
 	
 	<update id="updateAutoInvoiceReportSent" parameterType="java.util.Map">
