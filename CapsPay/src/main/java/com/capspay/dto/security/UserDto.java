@@ -35,7 +35,7 @@ public class UserDto implements Serializable {
 	private String pwrdHash;
 	private Integer deleted;
 	private Integer updateCount;
-	private Date updateDatetime;
+	private String updateDatetime;
 	private Integer updateUser;
 	private String updatedUserId;
 
@@ -289,11 +289,11 @@ public class UserDto implements Serializable {
 		this.updateCount = updateCount;
 	}
 
-	public Date getUpdateDatetime() {
+	public String getUpdateDatetime() {
 		return updateDatetime;
 	}
 
-	public void setUpdateDatetime(Date updateDatetime) {
+	public void setUpdateDatetime(String updateDatetime) {
 		this.updateDatetime = updateDatetime;
 	}
 
