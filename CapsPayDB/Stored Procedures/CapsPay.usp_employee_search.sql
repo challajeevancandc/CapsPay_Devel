@@ -820,21 +820,7 @@ BEGIN TRY
     FROM   #tmp_pre_results
 	END
 
-    SELECT eoremployeeid,
-           lastname,
-           firstname,
-           ssn,
-           alternateemployeeid,
-           employeetype,
-           state,
-           phone,
-           corporationname,
-           fulladdress,
-           eorloanoutcorpid,
-           employeetypeid,
-           totalcount,
-           detail_type,
-           id
+    SELECT *
     FROM   #tmp_results
     ORDER  BY
       id;
