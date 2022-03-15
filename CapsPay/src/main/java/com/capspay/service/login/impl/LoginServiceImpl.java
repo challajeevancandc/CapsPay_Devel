@@ -280,7 +280,7 @@ public class LoginServiceImpl implements LoginService {
 				userData.setSalt(PasswordEncryptionService.getSalt());
 				userData.setPwrdHash(PasswordEncryptionService.getSHA512SecurePassword(otp, userData.getSalt()));
 				userData.setDeleted(0);
-				userData.setUpdateDatetime(new Date());
+				//userData.setUpdateDatetime(new Date());
 				//userData.setUpdateCount(0);
 				userData.setIsForgotPwdLinkExpired(1);
 				org.springframework.beans.BeanUtils.copyProperties(userData, user);
