@@ -1,5 +1,4 @@
-
-INSERT INTO CapsPay. Rp_Report
+INSERT INTO CapsPay.Rp_Report
 (
     Report_Code,
     Report_Name,
@@ -24,32 +23,31 @@ INSERT INTO CapsPay. Rp_Report
     Sproc
 )
 VALUES
-(   'CHECK_GENERIC_STATIC_MONTHLY_PERIOD',    -- Report_Code - varchar(50)
-    'Payroll Check Generic -Semi-monthly',    -- Report_Name - varchar(100)
-    DEFAULT, -- Is_Usercol - bit
-    DEFAULT, -- Is_Kodak_Report - bit
-    NULL,    -- Export_Dir - varchar(100)
-    NULL,    -- Child_Report_Code - varchar(50)
-    DEFAULT, -- Is_Exportpdf - bit
-    1, -- Is_Check - bit
-    DEFAULT, -- Is_Run_By_Invoice - bit
-    DEFAULT, -- Is_Run_By_Cpjn - bit
-    DEFAULT, -- Is_Generic_Disk_Export - bit
-    DEFAULT, -- Is_Deleted - bit
-    DEFAULT, -- Update_Count - int
-    GETDATE(),    -- Updated_On - datetime
-    10347,    -- Updated_By - int
-    DEFAULT, -- Is_Crystal - bit
-    'paychecks_static_payperiod.jasper',    -- File_Name - varchar(100)
-    DEFAULT, -- Output_File_Name_Style - smallint
-    DEFAULT, -- Is_Database_Connection - bit
-    'PDF',    -- Report_Formats - varchar(45)
-    NULL     -- Sproc - varchar(45)
-    )
+(   'CHECK_GENERIC_STATIC_MONTHLY_PERIOD', -- Report_Code - varchar(50)
+    'Payroll Check Generic -Semi-monthly', -- Report_Name - varchar(100)
+    DEFAULT,                               -- Is_Usercol - bit
+    DEFAULT,                               -- Is_Kodak_Report - bit
+    NULL,                                  -- Export_Dir - varchar(100)
+    NULL,                                  -- Child_Report_Code - varchar(50)
+    DEFAULT,                               -- Is_Exportpdf - bit
+    1,                                     -- Is_Check - bit
+    DEFAULT,                               -- Is_Run_By_Invoice - bit
+    DEFAULT,                               -- Is_Run_By_Cpjn - bit
+    DEFAULT,                               -- Is_Generic_Disk_Export - bit
+    DEFAULT,                               -- Is_Deleted - bit
+    DEFAULT,                               -- Update_Count - int
+    GETDATE(),                             -- Updated_On - datetime
+    10347,                                 -- Updated_By - int
+    0,                                     -- Is_Crystal - bit
+    'paychecks_static_payperiod.jasper',   -- File_Name - varchar(100)
+    DEFAULT,                               -- Output_File_Name_Style - smallint
+    DEFAULT,                               -- Is_Database_Connection - bit
+    'PDF',                                 -- Report_Formats - varchar(45)
+    NULL                                   -- Sproc - varchar(45)
+    );
+-----------------------------------------------------------------------------------------------
 
-
-
-	INSERT INTO CapsPay.Rp_Report_Param
+INSERT INTO CapsPay.Rp_Report_Param
 (
     Report_Id,
     Param_Id,
@@ -65,18 +63,26 @@ VALUES
     Updated_On,
     Updated_By
 )
-SELECT  (SELECT Report_Id FROM CapsPay.rp_report WHERE report_code = 'CHECK_GENERIC_STATIC_MONTHLY_PERIOD' AND is_deleted = 0),
-       Param_Id,
-       Display_Order,
-       Param_Code,
-       Param_Prompt,
-       Source_Sql,
-       Default_Sql,
-       Is_Required,
-       Is_Ignore_If_Empty,
-       Is_Deleted,
-       Update_Count,
-       GETDATE(),
-       10347
+SELECT
+    (
+        SELECT Report_Id
+        FROM CapsPay.Rp_Report
+        WHERE Report_Code = 'CHECK_GENERIC_STATIC_MONTHLY_PERIOD'
+              AND Is_Deleted = 0
+    ),
+    Param_Id,
+    Display_Order,
+    Param_Code,
+    Param_Prompt,
+    Source_Sql,
+    Default_Sql,
+    Is_Required,
+    Is_Ignore_If_Empty,
+    rrp.Is_Deleted,
+    rrp.Update_Count,
+    GETDATE(),
+    10347
 FROM CapsPay.Rp_Report_Param AS rrp
-WHERE rrp.Report_Id = 1054;
+    JOIN CapsPay.Rp_Report rpr
+        ON rpr.Report_Id = rrp.Report_Id
+WHERE rpr.Report_Code = 'CHECK_GENERIC_STATIC_PAY_PERIOD';
