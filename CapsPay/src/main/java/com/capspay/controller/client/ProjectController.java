@@ -143,26 +143,31 @@ public class ProjectController extends ErrorHandlingController {
 			if(projectDto.getIsOnboardedToStudioPlus() == null) {
 				projectDto.setIsOnboardedToStudioPlus(0);
 			}
-			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) && (projectDto.getMessage() == null || projectDto.getMessage().isEmpty())) {
-				try {
-					if(projectDto.getDeleted() == 0) {
-						projectDto = projectService.createFolderOnStusioPlus(projectDto);
+			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
+				if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1))) {
+					try {
+						if(projectDto.getDeleted() == 0) {
+							projectDto = projectService.createFolderOnStusioPlus(projectDto);
+						}
+						projectDto=projectService.addUserProvisionToFolders(projectDto);
+					}catch (Exception e) {
+						String msg = null;
+						if(StringUtils.isNotBlank(e.getMessage())) {
+							msg = e.getMessage();
+						}else if(projectDto.getDeleted() == 0) {
+							msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
+						}else {
+							msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
+						}
+						throw new Exception(msg);
 					}
-					projectDto=projectService.addUserProvisionToFolders(projectDto);
-				}catch (Exception e) {
-					String msg = null;
-					if(StringUtils.isNotBlank(e.getMessage())) {
-						msg = e.getMessage();
-					}else if(projectDto.getDeleted() == 0) {
-						msg = "Error while creating folder in Studio+ for project/while giving access to the coordinators for project  "+projectDto.getProjectName();
-					}else {
-						msg = "Error while removing access to the coordinators for project  "+projectDto.getProjectName();
-					}
-					throw new Exception(msg);
 				}
 
 				//sendEmailToCoordinators(projectDto);
+			}else {
+				logger.info("Studio Plus Properties are not configured");
 			}
+			
 			return projectDto;
 		} catch (Exception e) {
 			throw e;
