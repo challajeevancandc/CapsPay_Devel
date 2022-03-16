@@ -915,6 +915,20 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{state_allowance}]]></textFieldExpression>
 			</textField>
+			<staticText>
+				<reportElement uuid="484d4f0f-c188-4a05-b84e-b4f620c991c0" x="384" y="12" width="63" height="9"/>
+				<textElement>
+					<font size="6" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Pay Frequency]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement uuid="7d119884-8ad0-4291-9b33-3cb150abdbdc" x="447" y="12" width="41" height="9"/>
+				<textElement>
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{pay_frequency}]]></textFieldExpression>
+			</textField>
 		</band>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
