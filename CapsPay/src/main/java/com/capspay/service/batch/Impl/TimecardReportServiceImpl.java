@@ -119,12 +119,15 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 
 		String reportName = report.getReportName();
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
+		System.out.println("Report Directory "+reportDir);
 		Path p = Paths.get(reportName);
+		System.out.println("Path "+p);
 		reportName = p.getFileName().toString();
 		String reportFileName = reportDir + reportName;
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new SecureRandom().nextInt(1000);
 		String printFile = uniqueFilename + ".jprint";
 		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
+		System.out.println("destinationFile "+destinationFile);
 
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
@@ -137,6 +140,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 				contextConnection = context.lookup("java:comp/env/jdbc/capspayReport");
 			}
 			File reportFile = new File(reportFileName);
+			System.out.println("reportFile "+reportFile);
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
 				results.put("ERROR", message);
@@ -148,9 +152,11 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			connection = dataSource.getConnection();
 			connection.setReadOnly(true);
 			connection.setTransactionIsolation(Connection.TRANSACTION_READ_UNCOMMITTED);
+			System.out.println("Before fillReportToFile "+params);
 			JasperFillManager.fillReportToFile(reportFileName, destinationFile, params, connection);
-
+			System.out.println("After fillReportToFile "+reportFileName);
 		} catch (Exception e) {
+			System.out.println("Exception " + e);
 			e.printStackTrace();
 		} finally {
 			if (connection != null) {
@@ -158,6 +164,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 					connection.close();
 				} catch (SQLException e) {
 					e.printStackTrace();
+					System.out.println("Exception " + e);
 				}
 			}
 		}

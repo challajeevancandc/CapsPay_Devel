@@ -418,6 +418,7 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 			report.setReportName((String) parameters.get("reportName"));
 			return buildBatchEntryAuditReport(report, parameters);
 		} catch (Exception e) {
+			System.out.println("Exception " + e);
 			e.printStackTrace();
 			throw e;
 		}
