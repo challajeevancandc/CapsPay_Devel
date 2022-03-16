@@ -128,7 +128,7 @@ SELECT [Processeed_History_Id]
 		AND YEAR(sp.Last_Paid_Date) IN (2019 ,2020)
 		AND YEAR(sp.last_run_date) IN (2019,2020 )
 		--AND SSN LIKE '%8591'
-		--AND ee.eor_employee_id = 1538897
+		AND ee.eor_employee_id = 1580523
 		--AND cl.Am_Customer_Num = 'AEGL54'
 
 )
@@ -138,8 +138,8 @@ FROM CTE
 WHERE Rno = 1
 
 /* for testing
-SELECT * FROM #TEMP T where  T.eor_employee_id  = 566109 --IN (1828836,1829677) 1738969--566109
-SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data sp where eor_employee_id = 1538897
+SELECT * FROM #TEMP T where  T.eor_employee_id  = 1580523 --IN (1828836,1829677) 1738969--566109
+SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data sp where eor_employee_id = 1580523
 SELECT * FROM  #AEGLPData where  eor_employee_id = 566109
 */
 ------- Present Data ----------
@@ -268,12 +268,15 @@ FROM #finalOne2One
 GROUP BY eor_employee_id , OLD_CLIENT_ID , rule_id
 HAVING COUNT(*) > 1
 
-select * from #finalOne2One where eor_employee_id  = 1738969	and OLD_CLIENT_ID = 8162
+select * from #finalOne2One where eor_employee_id  = 1580523	and OLD_CLIENT_ID = 8162
+
+select * from #finalOne2One where  AEGL_PYC = 0
+
 */
 
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC)
+SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
 --Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN #finalOne2One AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
@@ -282,8 +285,83 @@ JOIN #finalOne2One AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id
 
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC)
+SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
 --Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN #finalNoClient AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
 --where sp.eor_employee_id  = 1738969
+
+
+
+/*
+-- Update one2one Record
+UPDATE sp
+SET sp.Last_Run_Date = '2022-03-16'
+--Select sp.is_eligible,b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+JOIN #finalOne2One AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
+--where b.AEGL_PYC <> 0
+
+
+-- Update one2one Record
+UPDATE sp
+SET sp.Last_Run_Date = '2022-03-16'
+--Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+JOIN #finalNoClient AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
+--where sp.eor_employee_id  = 1738969
+
+*/
+
+
+-- Insert Into History
+
+INSERT INTO CapsPay.Sick_Time_Accrual_Processed_History_Data
+    (
+        Client_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        All_Years_Worked_Hours,
+        First_Worked_Date,
+        Am_Customer_Num,
+        Is_Covid_Sick_Time
+    )
+SELECT  Client_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        All_Years_Worked_Hours,
+        First_Worked_Date,
+        Am_Customer_Num,
+        Is_Covid_Sick_Time
+FROM CapsPay.Sick_Time_Accrual_Processed_Data
+WHERE Last_Run_Date=CAST(GETDATE() AS DATE)
