@@ -43,6 +43,9 @@ public class ClientController extends ErrorHandlingController {
 
 	@Autowired
 	private ClientService clientService;
+	
+	@Autowired
+	Environment environment;
 
 	/**
 	 * To get the Clients combo list for Clients page (admin's client section)
@@ -100,17 +103,20 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getClientId() == null) {
 			isNewClient = 1;
 		}
-
-		if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
-			try {
-				studioClientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
-				clientDto.setUpdateCount(studioClientDto.getUpdateCount());
-				clientDto=clientService.addUserProvisionToFolders(clientDto);
-			}catch (Exception e) {
-				String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
-					"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
-				throw new Exception(msg);
+		if(environment.getProperty("STUDIO_CLIENT")== null && environment.getProperty("STUDIO_CLIENT").isEmpty()) {
+			if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
+				try {
+					studioClientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
+					clientDto.setUpdateCount(studioClientDto.getUpdateCount());
+					clientDto=clientService.addUserProvisionToFolders(clientDto);
+				}catch (Exception e) {
+					String msg = StringUtils.isNotBlank(e.getMessage()) ? e.getMessage() : 
+						"Error while creating folders on Studio+ for client/while adding coordinators to the folders for client "+clientDto.getClientName();
+					throw new Exception(msg);
+				}
 			}
+		}else {
+			logger.info("Studio Plus Properties are not configured");
 		}
 		clientDto = this.clientService.saveOrUpdateClient(clientDto);
 		if(studioClientDto!=null) {
