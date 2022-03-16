@@ -1101,7 +1101,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsForm', {
 					fieldLabel : 'Auto Invoice Report Group',
 					reference : 'autoInvoiceReportGroupId',
 					name : 'autoInvoiceReportGroupId',
-					allowBlank : false,
+					allowBlank : true,
 					valueField : 'autoInvoiceReportGroupId',
 					displayField : 'reportGroupCode',
 					queryMode : 'local',

@@ -295,7 +295,12 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			}
 			formFieldValues.clientTrainingTrustLimitMetDtoList = clientTrainingTrustLimitMetDtoList;
 		}
-
+		
+		if(me.lookupReference('isAutoSendInvoice').getValue()==1 && me.lookupReference('autoInvoiceReportGroupId').getValue()==null){
+			Ext.Msg.alert('Warning','\'Auto Invoice Report Group\' is a required field');
+			return;
+		}
+		
 		if (me.currentForm.isValid() && me.isValidContent()) {
 			if (formFieldValues.clientId != null && formFieldValues.clientId != '') { // update the record
 				me.saveFormDetails(me.currentGrid, me.currentForm, formFieldValues, true, false, true);
