@@ -291,7 +291,7 @@ public class TimecardController extends ErrorHandlingController {
 		parameters.put("pReportId", 1);
 		parameters.put("reportName", reportName);
 		Map<String, String> results = timecardService.generateBatchEntryAuditReport(parameters);
-		System.out.println("results " + results);
+
 		if (results.get("ERROR") != null && results.get("ERROR").length() < 1) {
 			results.put("fileName", (String) parameters.get("reportName"));
 		}
