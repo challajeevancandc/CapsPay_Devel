@@ -25,6 +25,7 @@ import javax.sql.DataSource;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.StringUtils;
+import org.apache.ibatis.reflection.invoker.SetFieldInvoker;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -172,6 +173,11 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		// remove already processed job
 		jobs.removeAll(processedJobs);
 		if(jobs.size() == 0) {
+			for(PrintJobDto job : processedJobs) {
+				if(job.getErrorMessage().length()>0) {
+					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
+				}
+			}
 			return processedJobs;
 		}
 		
