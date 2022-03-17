@@ -24,7 +24,7 @@ cups_printer_list:
     info: "HP Laserjet M604 M605 M606 Postscript"
     location: "New Orleans"
     driver: "drv:///sample.drv/laserjet.ppd"
-    uri: "socket://10.51.96.101:9100"
+    uri: "socket://10.51.96.45:9100"
 
 cups_class_list:
   - name: "IT_Ops_Printers"
@@ -55,7 +55,7 @@ cups_printer_list:
     info: "HP Laserjet M604 M605 M606 Postscript"
     location: "New Orleans"
     driver: "drv:///sample.drv/laserjet.ppd"
-    uri: "socket://10.51.96.101:9100"
+    uri: "socket://10.51.96.45:9100"
 
 cups_class_list:
   - name: "IT_Ops_Printers"
