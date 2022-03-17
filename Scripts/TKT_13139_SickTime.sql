@@ -128,7 +128,7 @@ SELECT [Processeed_History_Id]
 		AND YEAR(sp.Last_Paid_Date) IN (2019 ,2020)
 		AND YEAR(sp.last_run_date) IN (2019,2020 )
 		--AND SSN LIKE '%8591'
-		AND ee.eor_employee_id = 1580523
+		--AND ee.eor_employee_id = 1580523
 		--AND cl.Am_Customer_Num = 'AEGL54'
 
 )
