@@ -65,5 +65,6 @@ cups_class_list:
     members:
       - "TEST-PRINTER"
 EOT
+expect /tmp/ansible/files/expect-script.exp 10.51.96.45 TEST-PRINTER
 fi
 
