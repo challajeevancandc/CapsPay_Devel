@@ -1,4 +1,7 @@
 
+SELECT *
+INTO CapsPay.Sick_Time_Accrual_Processed_Data_bkp_03182022
+FROM CapsPay.Sick_Time_Accrual_Processed_Data
 
 ---***PREFIXING , LOOK UP DATA LOAD***-----
 DROP TABLE IF EXISTS #Client_Mapping
@@ -319,7 +322,20 @@ AND b.NEW_CLIENT_ID=sp.Client_Id AND b.rule_id=sp.rule_id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = b.rule_id
 --where sp.eor_employee_id  = 1738969
 
+DROP TABLE IF EXISTS #roundingbymaxaccrual;
+SELECT sp.Eor_Employee_Id,sp.Client_Id,sp.rule_id,sr.Max_Accrual_Per_Year,((sp.prev_year_sick_time_available+sp.Total_Sick_Time_Availble)-sp.Total_Sick_Time_Taken) AS availablebalance
+INTO #roundingbymaxaccrual
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0
+WHERE sp.Last_Run_Date=CONVERT(DATE,GETDATE())
+AND ((sp.prev_year_sick_time_available+sp.Total_Sick_Time_Availble)-sp.Total_Sick_Time_Taken)>sr.Max_Accrual_Per_Year
 
+UPDATE sp SET sp.prev_year_sick_time_available=sp.prev_year_sick_time_available-(availablebalance-Max_Accrual_Per_Year)
+--SELECT *
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+JOIN #roundingbymaxaccrual avb ON avb.Eor_Employee_Id = sp.Eor_Employee_Id AND avb.Client_Id = sp.Client_Id
+AND avb.rule_id = sp.rule_id
+AND avb.availablebalance>avb.Max_Accrual_Per_Year
 
 /*
 -- Update one2one Record
@@ -402,6 +418,8 @@ WHERE Last_Run_Date=CAST(GETDATE() AS DATE)
 --WHERE sp.Last_Run_Date=CONVERT(DATE,GETDATE())
 --AND sp.prev_year_sick_time_available>sr.Balance_Carry_Over_Cap
 --AND sp.Eor_Employee_Id=1305765
+
+
 
 --SELECT * FROM #finalOne2One WHERE Eor_Employee_Id=1544103 AND OLD_CLIENT_ID=11913 AND rule_id=1
 
