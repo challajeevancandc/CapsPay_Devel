@@ -1,7 +1,7 @@
 
-SELECT *
-INTO CapsPay.Sick_Time_Accrual_Processed_Data_bkp_03182022
-FROM CapsPay.Sick_Time_Accrual_Processed_Data
+--SELECT *
+--INTO CapsPay.Sick_Time_Accrual_Processed_Data_bkp_03182022
+--FROM CapsPay.Sick_Time_Accrual_Processed_Data
 
 ---***PREFIXING , LOOK UP DATA LOAD***-----
 DROP TABLE IF EXISTS #Client_Mapping
@@ -58,7 +58,7 @@ where is_deleted = 0
 
 */
 
-Update C
+UPDATE C
 SET c.NEW_CLIENT_ID = cl.Client_ID
 FROM #Client_Mapping C
 INNER JOIN capspay.cl_client cl ON C.NEW_AM_CUSTOM_NUM = cl.Am_Customer_Num
@@ -133,6 +133,7 @@ SELECT [Processeed_History_Id]
 		--AND SSN LIKE '%8591'
 		--AND ee.eor_employee_id = 1580523
 		--AND cl.Am_Customer_Num = 'AEGL54'
+		AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
 
 )
 SELECT * 
@@ -174,6 +175,7 @@ JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
 			   AND cl.Am_Customer_Num LIKE 'AEGP%'
 JOIN #Client_Mapping CM ON CM.NEW_CLIENT_ID = cl.CLIENT_ID
 WHERE sp.is_deleted = 0
+AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
 --AND sp.eor_employee_id = 1738969
 		  
 /* Testing
@@ -303,24 +305,26 @@ select * from #finalOne2One where  AEGL_PYC = 0
 
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  IIF((sp.prev_year_sick_time_available+b.AEGL_PYC)>sr.Balance_Carry_Over_Cap,sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
+SET sp.prev_year_sick_time_available=  IIF(sr.Balance_Carry_Over_Cap!=0 AND ((sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)>sr.Balance_Carry_Over_Cap),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
 --Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN #finalOne2One AS b ON b.Eor_Employee_Id = sp.Eor_Employee_Id
 AND b.NEW_CLIENT_ID=sp.Client_Id AND b.rule_id=sp.rule_id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = b.rule_id
+WHERE ISNULL(sp.Is_Covid_Sick_Time,0)=0
 --where sp.eor_employee_id  = 1738969
 
 
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  IIF((sp.prev_year_sick_time_available+b.AEGL_PYC)>sr.Balance_Carry_Over_Cap,sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
+SET sp.prev_year_sick_time_available=  IIF(sr.Balance_Carry_Over_Cap!=0 AND ((sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)>sr.Balance_Carry_Over_Cap),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
 --Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN #finalNoClient AS b ON b.Eor_Employee_Id = sp.Eor_Employee_Id
 AND b.NEW_CLIENT_ID=sp.Client_Id AND b.rule_id=sp.rule_id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = b.rule_id
 --where sp.eor_employee_id  = 1738969
+WHERE ISNULL(sp.Is_Covid_Sick_Time,0)=0
 
 DROP TABLE IF EXISTS #roundingbymaxaccrual;
 SELECT sp.Eor_Employee_Id,sp.Client_Id,sp.rule_id,sr.Max_Accrual_Per_Year,((sp.prev_year_sick_time_available+sp.Total_Sick_Time_Availble)-sp.Total_Sick_Time_Taken) AS availablebalance
@@ -336,7 +340,8 @@ FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN #roundingbymaxaccrual avb ON avb.Eor_Employee_Id = sp.Eor_Employee_Id AND avb.Client_Id = sp.Client_Id
 AND avb.rule_id = sp.rule_id
 AND avb.availablebalance>avb.Max_Accrual_Per_Year
-
+AND Max_Accrual_Per_Year!=0
+AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
 /*
 -- Update one2one Record
 UPDATE sp
@@ -420,17 +425,18 @@ WHERE Last_Run_Date=CAST(GETDATE() AS DATE)
 --AND sp.Eor_Employee_Id=1305765
 
 
+--SELECT * FROM #temp WHERE eor_employee_id=1538897
+--SELECT * FROM #finalOne2One WHERE Eor_Employee_Id=1538897 --AND OLD_CLIENT_ID=11913 AND rule_id=1
 
---SELECT * FROM #finalOne2One WHERE Eor_Employee_Id=1544103 AND OLD_CLIENT_ID=11913 AND rule_id=1
+--SELECT * FROM #finalNoClient WHERE Eor_Employee_Id=1538897 --AND OLD_CLIENT_ID=11913 AND rule_id=1
 
---SELECT * FROM #finalNoClient WHERE Eor_Employee_Id=1544103 AND OLD_CLIENT_ID=11913 AND rule_id=1
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data where Eor_Employee_Id=1538897 AND Client_Id
 
---SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data where Eor_Employee_Id=564947 AND Client_Id
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE Eor_Employee_Id=1544103
+--AND Client_Id IN (8447,8456) AND rule_id=1
+--ORDER BY Client_Id,Eor_Employee_Id,1
 
 --SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE Eor_Employee_Id=1544103
 --AND Client_Id IN (8447,8456) AND rule_id=1
 --ORDER BY Client_Id,Eor_Employee_Id,1
 
---SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE Eor_Employee_Id=1544103
---AND Client_Id IN (8447,8456) AND rule_id=1
---ORDER BY Client_Id,Eor_Employee_Id,1
