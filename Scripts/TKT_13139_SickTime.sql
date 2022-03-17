@@ -126,9 +126,9 @@ SELECT [Processeed_History_Id]
         cl.Am_Customer_Num LIKE 'AEGL%'
         AND ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available )- sp.Total_Sick_Time_Taken) != 0
 		AND YEAR(sp.Last_Paid_Date) IN (2019 ,2020)
-		AND YEAR(sp.last_run_date) IN (2019,2020 )
+		--AND YEAR(sp.last_run_date) IN (2019,2020 )
 		--AND SSN LIKE '%8591'
-		AND ee.eor_employee_id = 1580523
+		--AND ee.eor_employee_id = 1580523
 		--AND cl.Am_Customer_Num = 'AEGL54'
 
 )
@@ -136,6 +136,8 @@ SELECT *
 INTO #TEMP
 FROM CTE 
 WHERE Rno = 1
+
+
 
 /* for testing
 SELECT * FROM #TEMP T where  T.eor_employee_id  = 1580523 --IN (1828836,1829677) 1738969--566109
@@ -163,7 +165,7 @@ SELECT	DISTINCT
 		sp.[Is_Eligible]
 INTO #AEGPData
 FROM
-        CapsPay.Sick_Time_Accrual_Processed_Data sp
+        CapsPay.[Sick_Time_Accrual_Processed_Data] sp
 JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
                AND  cl.Is_Deleted = 0
 			   AND cl.Am_Customer_Num LIKE 'AEGP%'
@@ -260,8 +262,10 @@ SELECT DISTINCT
 INTO #finalNoClient
 FROM #TEMP T
 INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id --AND AP.OLD_CLIENT_ID = T.[Client_Id] 
-WHERE NOT EXISTS (SELECT * FROM #finalOne2One f where f.Employee_Accrual_Id = AP.Employee_Accrual_Id )
-
+WHERE 
+NOT EXISTS (SELECT * FROM #finalOne2One f WHERE f.OLD_CLIENT_ID=t.Client_Id AND f.Eor_Employee_Id=t.Eor_Employee_Id AND f.rule_id=t.rule_id )
+--SELECT * FROM #AEGPData WHERE eor_employee_id=1544103
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data WHERE eor_employee_id=1544103
 /* Testing
 SELECT eor_employee_id , OLD_CLIENT_ID , rule_id , count(*)
 FROM #finalOne2One
@@ -274,21 +278,45 @@ select * from #finalOne2One where  AEGL_PYC = 0
 
 */
 
+--SELECT DISTINCT ft.*,st.Balance_Carry_Over_Cap,st.Max_Accrual_Per_Year FROM #finalOne2One ft
+--JOIN CapsPay.Sick_Time_Accrual_Rule st ON st.Rule_Id = ft.rule_id AND st.Is_Deleted=0
+
+--ORDER BY ft.AEGL_PYC DESC
+
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE Eor_Employee_Id=1670955 AND Client_Id=13984
+--AND rule_id=4
+--ORDER BY 1
+
+--SELECT * FROM CapsPay.[Sick_Time_Accrual_Processed_Data_Bkp_3.15] WHERE Eor_Employee_Id=1670955 AND Client_Id=13984
+--AND rule_id=4
+--ORDER BY 1
+
+--SELECT * FROM sys.tables WHERE name LIKE '%sick%'
+
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE Eor_Employee_Id=1670955 AND Client_Id=13984
+--AND rule_id=4
+--ORDER BY 1
+
+
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
+SET sp.prev_year_sick_time_available=  IIF((sp.prev_year_sick_time_available+b.AEGL_PYC)>sr.Balance_Carry_Over_Cap,sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
 --Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
-JOIN #finalOne2One AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
+JOIN #finalOne2One AS b ON b.Eor_Employee_Id = sp.Eor_Employee_Id
+AND b.NEW_CLIENT_ID=sp.Client_Id AND b.rule_id=sp.rule_id
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = b.rule_id
 --where sp.eor_employee_id  = 1738969
 
 
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  (sp.prev_year_sick_time_available+b.AEGL_PYC) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
+SET sp.prev_year_sick_time_available=  IIF((sp.prev_year_sick_time_available+b.AEGL_PYC)>sr.Balance_Carry_Over_Cap,sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
 --Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
-JOIN #finalNoClient AS b ON b.Employee_Accrual_Id = sp.Employee_Accrual_Id 
+JOIN #finalNoClient AS b ON b.Eor_Employee_Id = sp.Eor_Employee_Id
+AND b.NEW_CLIENT_ID=sp.Client_Id AND b.rule_id=sp.rule_id
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = b.rule_id
 --where sp.eor_employee_id  = 1738969
 
 
@@ -365,3 +393,26 @@ SELECT  Client_Id,
         Is_Covid_Sick_Time
 FROM CapsPay.Sick_Time_Accrual_Processed_Data
 WHERE Last_Run_Date=CAST(GETDATE() AS DATE)
+
+
+
+--SELECT sp.prev_year_sick_time_available,sr.Balance_Carry_Over_Cap,sp.*
+--FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+--JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = sp.rule_id AND sr.Is_Deleted=0
+--WHERE sp.Last_Run_Date=CONVERT(DATE,GETDATE())
+--AND sp.prev_year_sick_time_available>sr.Balance_Carry_Over_Cap
+--AND sp.Eor_Employee_Id=1305765
+
+--SELECT * FROM #finalOne2One WHERE Eor_Employee_Id=1544103 AND OLD_CLIENT_ID=11913 AND rule_id=1
+
+--SELECT * FROM #finalNoClient WHERE Eor_Employee_Id=1544103 AND OLD_CLIENT_ID=11913 AND rule_id=1
+
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data where Eor_Employee_Id=564947 AND Client_Id
+
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE Eor_Employee_Id=1544103
+--AND Client_Id IN (8447,8456) AND rule_id=1
+--ORDER BY Client_Id,Eor_Employee_Id,1
+
+--SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_History_Data WHERE Eor_Employee_Id=1544103
+--AND Client_Id IN (8447,8456) AND rule_id=1
+--ORDER BY Client_Id,Eor_Employee_Id,1
