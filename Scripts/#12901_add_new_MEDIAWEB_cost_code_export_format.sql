@@ -3,8 +3,11 @@ DECLARE @Report_Id BigInt;
 -- TICKET #12901 add new Cost Code Export for MEDIAWEB format
 --
 -- Deployment script:  copy parameters and options used in the Telemax3 format
-
-
+/*
+select * from CapsPay.Ax_Disk_Format WHERE Disk_Format = 'MEDIAWEB' AND Is_Deleted = 0
+select report_formats, report_code, report_name, sproc from CapsPay.rp_report WHERE report_code in ( 'TJ_COST_CODE_EXPORT_MEDIAWEB') AND Is_Deleted = 0
+update CapsPay.rp_report_param set is_deleted = 1 WHERE report_id = 1077
+*/
 
 IF EXISTS(SELECT 1 FROM CapsPay.Ax_Disk_Format WHERE Disk_Format = 'MEDIAWEB' AND Is_Deleted = 0)
 	BEGIN
@@ -77,7 +80,7 @@ BEGIN
 			   ,NULL
 			   ,3
 			   ,0
-			   ,'TXT'
+			   ,'MED'
 			   ,'rp_cost_code_export_mediaweb';
 
 			   SELECT @report_id = Report_Id FROM CapsPay.rp_report WHERE report_code = 'TJ_COST_CODE_EXPORT_MEDIAWEB' AND Is_Deleted = 0;
