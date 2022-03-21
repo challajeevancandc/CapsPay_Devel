@@ -48,9 +48,9 @@ cups_cups_browsed_conf_template: ../files/cups/cups-browsed.conf.j2
 cups_cups_files_conf_template: ../files/cups/cups-files.conf.j2
 
 cups_printers_and_classes_to_be_removed:
-  - "test"
+  - "TEST-PRINTER"
 cups_printer_list:
-  - name: "test"
+  - name: "TEST-PRINTER"
     printer_or_class: "printer"
     info: "HP Laserjet M604 M605 M606 Postscript"
     location: "New Orleans"
@@ -69,7 +69,7 @@ cups_class_list:
     location: "helpdesk area"
     info: "black and white printers near helpdesk"
     members:
-      - "test"
+      - "TEST-PRINTER"
   - name: "IT_Ops_Printers"
     state: "present"
     location: "BPO area"
