@@ -784,7 +784,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
           INNER JOIN CapsPay.Su_Location loc ON loc.Location_Id = tcg.Location_Id AND loc.Is_Deleted=0
           WHERE      ISNULL(tcg.Work_State,'')!=ISNULL(loc.Loc_State,'')
 		  AND loc.Country='US'
-
+          
           -- Check Invalid cc_prodco/cc_project
           INSERT INTO Capspay.Pr_Invoice_Messages
                       (invoice_id,
@@ -2665,7 +2665,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                              'GTN' AS Message_type,
-                             'Client COI is expired, please contact Client Services – CSAM Team at csteam@CastandCrew.com' AS [Message],
+                             'Client COI is expired, Please Contact certs@castandcrew.com' AS [Message],
                              0 AS Deleted,
                              GETDATE() AS Created_on,
                              @P_User_Id AS Created_by,
@@ -2700,7 +2700,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                              'GTN' AS Message_type,
-                             'Client COI is expired, please contact Client Services – CSAM Team at csteam@CastandCrew.com' AS [Message],
+                             'Client COI is expired, Please Contact certs@castandcrew.com' AS [Message],
                              0 AS Deleted,
                              GETDATE() AS Created_on,
                              @P_User_Id AS Created_by,
@@ -2735,7 +2735,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                              'GTN' AS Message_type,
-                             'Client COI is expired, please contact Client Services – CSAM Team at csteam@CastandCrew.com' AS [Message],
+                             'Client COI is expired, Please Contact certs@castandcrew.com' AS [Message],
                              0 AS Deleted,
                              GETDATE() AS Created_on,
                              @P_User_Id AS Created_by,
@@ -2770,7 +2770,7 @@ DROP TABLE IF EXISTS #tmp_canada_deductions
                              NULL AS Invoice_id,
                              NULL AS Invoice_sheet_id,
                              'GTN' AS Message_type,
-                             'Client COI is expired, please contact Client Services – CSAM Team at csteam@CastandCrew.com' AS [Message],
+                             'Client COI is expired, Please Contact certs@castandcrew.com' AS [Message],
                              0 AS Deleted,
                              GETDATE() AS Created_on,
                              @P_User_Id AS Created_by,
