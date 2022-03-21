@@ -34,7 +34,7 @@ public class BatchInquiryDaoImpl implements BatchInquiryDao {
 		parameters.put("batchId", batchId);
 		parameters.put("clientId", clientId);
 		parameters.put("projectId", projectId);
-		parameters.put("batchStatus", (batchStatus == null || batchStatus.equals(EMPTY_STRING)) ? '*' : batchStatus);
+		parameters.put("batchStatus", (batchStatus == null || batchStatus.equals(EMPTY_STRING)) ? "All" : batchStatus);
 		parameters.put("invoiceNumber", (invoiceNumber == null || invoiceNumber.equals(EMPTY_STRING)) ? null : invoiceNumber);
 		parameters.put("officeId", officeId == null || officeId == 0 ? null : officeId);
 		parameters.put("allInvoice", allInvoice == null || allInvoice == 0 ? null : allInvoice);

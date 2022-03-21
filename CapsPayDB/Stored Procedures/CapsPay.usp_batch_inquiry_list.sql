@@ -108,7 +108,7 @@ AS
                                 OR Cl.Client_id = @P_Client_Id)
                           AND (@P_Project_Id IS NULL
                                 OR Proj.Project_id = @P_Project_Id)
-                          AND (@P_Batch_Status = '*'
+                          AND (@P_Batch_Status = 'All'
                                 OR iif(@P_Batch_Status = 'Open', iif(Pb.Batch_status IN ('open', 'pre-invoiced', 'approved'), 1, 0), iif(Pb.Batch_status IN ('invoiced', 'sent'), 1, 0)) = 1)
                           AND (@P_All_Invoices = 1
                                 OR (Ig.Pay_date BETWEEN @P_Inv_Pay_Date_From AND @P_Inv_Pay_Date_To))

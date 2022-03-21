@@ -395,7 +395,7 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 		var projectCmb = Ext.ComponentQuery.query('#headerProjectComboItemId')[0];
 		var searchBatchStatus = me.lookupReference('searchBatchStatusCmb').getValue();
 		var clientUser = Helper.isClientUser() ? 1 : 0;
-
+		searchBatchStatus = searchBatchStatus == "*" ? "All" : searchBatchStatus;
 		var batchStore = me.getStore('batchesList');
 
 		// to load Batches
