@@ -4,7 +4,7 @@
 SELECT emp.Eor_Employee_Id,empm.First_Name,empm.Last_Name,*
 FROM capspay.eo_eor_employee_master empm
 JOIN capspay.eo_eor_employee emp ON empm.eor_employee_master_id=emp.eor_employee_master_id AND emp.is_deleted=0
-WHERE empm.ssn='595232077'
+WHERE empm.ssn='625097430'
 --590291302
 --590291302
 SELECT empm.SSN,emp.Eor_Employee_Id,emp.Employee_Type_Id,*
@@ -21,6 +21,11 @@ WHERE emp.Eor_Employee_Id=1296342 AND empm.Is_Deleted=0
 SELECT *
 INTO AdminDB.dbo.Sick_Time_Accrual_Processed_Data_bkp_03222022
 FROM CapsPay.Sick_Time_Accrual_Processed_Data
+
+--SELECT cl.Am_Customer_Num,cl.Client_Name,sp.*
+--FROM AdminDB.dbo.Sick_Time_Accrual_Processed_Data_bkp_03222022 sp
+--JOIN CapsPay.Cl_Client cl ON cl.Client_Id = sp.Client_Id AND cl.Is_Deleted=0
+--WHERE Eor_Employee_Id=1544103
 
 ---***PREFIXING , LOOK UP DATA LOAD***-----
 DROP TABLE IF EXISTS #Client_Mapping
@@ -246,7 +251,7 @@ SELECT	DISTINCT
 		sp.[Is_Eligible],
 		0 as RowNumber
 INTO #AEGPData
-FROM [CapsPay].[Sick_Time_Accrual_Processed_Data] sp
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
                AND  cl.Is_Deleted = 0
 			   AND cl.Am_Customer_Num LIKE 'AEGP%'
@@ -378,6 +383,12 @@ JOIN #DuplicateCorrection DC ON Dc.eor_employee_id = T.eor_employee_id and T.New
 AND t.rule_id=dc.rule_id
 Where TotalWorkedHoursbyNewClient = 0.0
 
+UPDATE a SET a.RowNumber=1
+FROM #AEGPData a
+LEFT JOIN #DuplicateMapping dm ON dm.Eor_Employee_Id = a.Eor_Employee_Id
+AND dm.rule_id = a.rule_id
+WHERE dm.Eor_Employee_Id IS NULL;
+
 DROP TABLE IF EXISTS #finalOne2One
 SELECT DISTINCT  
 		AP.Employee_Accrual_Id,
@@ -501,7 +512,8 @@ NOT EXISTS (SELECT * FROM #finalOne2One f WHERE f.OLD_CLIENT_ID=t.Client_Id AND 
 SELECT clemp.Client_Employee_Alternate_Id,ft.* 
 FROM #finalOne2One ft
 LEFT JOIN CapsPay.Eo_Eor_Employee_Client clemp ON clemp.Eor_Employee_Id = ft.Eor_Employee_Id
-AND ft.NEW_CLIENT_ID=clemp.Client_Id AND clemp.Is_Deleted=0
+AND ft.NEW_CLIENT_ID=clemp.Client_Id AND clemp.Is_Deleted=0 
+where ft.eor_employee_id=1544103
 ORDER BY NEW_CLIENT_ID
 SELECT clemp.Client_Employee_Alternate_Id,ft.* 
 FROM #finalNoClient ft
