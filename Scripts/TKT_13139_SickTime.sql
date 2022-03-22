@@ -50,6 +50,7 @@ VALUES
 (NULL,'AEGL67','AEG PRESENTS NASHVILLE, LLC','AEGP40',NULL)
 
 /*
+
 SELECT * FROM #Client_Mapping
 
 Select CLIENT_ID , Am_Customer_Num
@@ -131,8 +132,9 @@ SELECT [Processeed_History_Id]
 		AND YEAR(sp.Last_Paid_Date) IN (2019 ,2020)
 		--AND YEAR(sp.last_run_date) IN (2019,2020 )
 		--AND SSN LIKE '%8591'
-		--AND ee.eor_employee_id = 1580523
+		--AND ee.eor_employee_id = 1586144
 		--AND cl.Am_Customer_Num = 'AEGL54'
+		--AND [Last_Run_Date]<= '02-06-2022'
 		AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
 		AND sp.Eor_Employee_Id NOT IN (
 											1411675,
@@ -206,12 +208,53 @@ INTO #TEMP
 FROM CTE 
 WHERE Rno = 1
 
+--SELECT * FROM #TEMP
+
+DROP TABLE IF EXISTS #TEMP1
+;WITH CTE AS
+(
+SELECT eor_employee_id , rule_id, COUNT(DISTINCT Client_id) as Cnt
+FROM #TEMP
+--WHERE eor_employee_id = 1586144
+GROUP BY eor_employee_id , rule_id
+),
+CTE2 AS (
+	SELECT p.eor_employee_id , 
+		   p.rule_id , max(p.client_id) AS client_id ,
+		   SUM((p.Total_Sick_Time_Availble+p.prev_year_sick_time_available )- p.Total_Sick_Time_Taken) totalAvailableSickTime_New
+	FROM CTE C
+	JOIN #TEMP P ON C.eor_employee_id = P.eor_employee_id AND C.rule_id = p.rule_id 
+	GROUP BY p.eor_employee_id , p.rule_id)
+SELECT * 
+INTO #TEMP1
+FROM CTE2
+
+/*
+Select * from #TEMP1
+Select * from #TEMP
+*/
+---- ** Update Amount ****-----------
+UPDATE T
+SET T.totalAvailableSickTime_New = T1.totalAvailableSickTime_New
+--SELECT *
+FROM #TEMP T
+JOIN #TEMP1 T1 ON T.Eor_employee_id = T1.Eor_employee_id AND T.rule_id = T1.rule_id AND T.client_id = T1.client_id
+
+--*** DELETE UNWANTED DUPLICATE ROWS****-----------
+
+DELETE T FROM #TEMP T
+--SELECT * FROM #TEMP T
+LEFT JOIN #TEMP1 T1 ON T.Eor_employee_id = T1.Eor_employee_id AND T.rule_id = T1.rule_id AND T.client_id = T1.client_id
+Where   T1.Eor_employee_id IS NULL 
+		AND T1.rule_id IS NULL 
+		AND T1.client_id IS NULL
+--AND		T.eor_employee_id = 1586144
 
 
 /* for testing
-SELECT * FROM #TEMP T where  T.eor_employee_id  = 1580523 --IN (1828836,1829677) 1738969--566109
-SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data sp where eor_employee_id = 1580523
-SELECT * FROM  #AEGLPData where  eor_employee_id = 566109
+SELECT * FROM #TEMP T where  T.eor_employee_id  = 1296342 --IN (1828836,1829677) 1738969--566109
+SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data sp where eor_employee_id = 1296342
+SELECT * FROM  #AEGPData where  eor_employee_id = 1296342
 */
 ------- Present Data ----------
 DROP TABLE IF EXISTS #AEGPData
@@ -232,7 +275,7 @@ SELECT	DISTINCT
         sp.Last_Paid_Date,
         sp.Last_Run_Date,
 		sp.[Is_Eligible],
-		0 as RowNumber
+		1 as RowNumber
 INTO #AEGPData
 FROM
         [CapsPay].[Sick_Time_Accrual_Processed_Data] sp
@@ -242,11 +285,11 @@ JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
 JOIN #Client_Mapping CM ON CM.NEW_CLIENT_ID = cl.CLIENT_ID
 WHERE sp.is_deleted = 0
 AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
---AND sp.eor_employee_id = 1738969
-		  
+--AND sp.eor_employee_id = 1586144
+
 /* Testing
-Select * from #TEMP where eor_employee_id = 564647
-SELECT * FROM  #AEGPData where eor_employee_id = 564647  (SELECT eor_employee_id from #temp )
+Select * from #TEMP --where eor_employee_id = 1691249
+SELECT * FROM  #AEGPData --where eor_employee_id = 1691249  (SELECT eor_employee_id from #temp )
 */
 
 ----***FIND ONE TO MULTIPLE MAPPING***--------
@@ -268,16 +311,18 @@ JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
 JOIN #Client_Mapping CM ON CM.NEW_CLIENT_ID = cl.CLIENT_ID
 WHERE sp.is_deleted = 0
 AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
---AND sp.eor_employee_id = 1654971--1654971
+--AND sp.eor_employee_id  = 1586144
+
 GROUP BY    sp.Eor_Employee_Id,cm.OLD_CLient_ID,sp.Rule_ID
 HAVING COUNT(DISTINCT cm.NEW_Client_Id) > 1
 )
 SELECT DISTINCT t.ssn,s.*
 INTO #DuplicateMapping
-FROm SSN s
+FROM SSN s
 INNER JOIN #TEMP T on S.eor_employee_id = t.eor_employee_id AND s.rule_id = T.Rule_id AND s.OLD_CLIENT_ID = T.[Client_Id] 
-order by 1
+ORDER BY 1
 
+--Select * from #DuplicateMapping
 
 ----***RANK THE DUPLICATE BY WORKED HOURS***--------
 DROP TABLE IF EXISTS #DuplicateCorrection
@@ -286,32 +331,40 @@ DROP TABLE IF EXISTS #DuplicateCorrection
 Select DM.ssn,DM.eor_employee_id,DM.OLD_CLIENT_ID,AP.New_Client_ID ,SUM(AP.Total_worked_Hours) AS TotalWorkedHoursbyNewClient
 From #DuplicateMapping DM
 INNER JOIN #AEGPData AP ON AP.eor_employee_id = DM.eor_employee_id  AND AP.rule_id = DM.Rule_id AND AP.OLD_CLIENT_ID = DM.OLD_CLIENT_ID 
---WHere DM.eor_employee_id = 1296342
+--WHere DM.eor_employee_id = 1691249
 GROUP BY  DM.ssn,DM.eor_employee_id,DM.OLD_CLIENT_ID,AP.New_Client_ID
 )
-SELECT *  
+Select * 
 INTO #DuplicateCorrection
+FROM (SELECT eor_employee_id , old_client_id,TotalWorkedHoursbyNewClient , MAX(New_client_id) aS New_client_id
 FROM DuplicateCorrection
+Group by eor_employee_id , old_client_id,TotalWorkedHoursbyNewClient )A
+
 
 /*
-SELECT * FROM #DuplicateMapping  where eor_employee_id = 1290928
-SELECT * FROM #DuplicateCorrection where eor_employee_id = 1290928
-SELECT * FROM #AEGPData T  WHERE eor_employee_id = 1296342
+SELECT * FROM #DuplicateMapping -- where eor_employee_id = 1691249
+SELECT * FROM #DuplicateCorrection --where eor_employee_id = 1691249
+SELECT * FROM #AEGPData T  WHERE eor_employee_id = 1586144
+SELECT * FROM #TEMP WHERE eor_employee_id = 1586
 */
 
 -- ** Update ROw Number to 1 duplcate row by employee**----
 
+
 UPDATE T
-SET T.RowNumber = 1
---SELECT * 
+SET T.RowNumber = 0
+--SELECT T.* 
 FROM #AEGPData T
-INNER JOIN (SELECT SSN, Eor_Employee_ID, OLD_Client_ID,New_Client_ID
-			FROM #DuplicateCorrection a
-			WHERE  TotalWorkedHoursbyNewClient = (SELECT MIN(TotalWorkedHoursbyNewClient) 
-												  FROM #DuplicateCorrection b
-												WHERE a.Eor_Employee_ID =b.Eor_Employee_ID 
-			))S 
-ON S.eor_employee_id= T.eor_employee_id AND S.OLD_CLIENT_ID = T.OLD_CLIENT_ID AND S.New_Client_ID = T.New_Client_ID
+JOIN #DuplicateCorrection DC ON Dc.eor_employee_id = T.eor_employee_id and T.New_Client_ID = Dc.New_Client_ID
+Where TotalWorkedHoursbyNewClient = 0.0
+--INNER JOIN (SELECT SSN, Eor_Employee_ID, OLD_Client_ID,New_Client_ID
+--			FROM #DuplicateCorrection a
+--			WHERE  TotalWorkedHoursbyNewClient = (SELECT MAX(TotalWorkedHoursbyNewClient) 
+--												  FROM #DuplicateCorrection b
+--												WHERE a.Eor_Employee_ID =b.Eor_Employee_ID
+--												ANd a.new_client_id = b.New_Client_ID
+--			))S 
+--ON S.eor_employee_id= T.eor_employee_id AND S.OLD_CLIENT_ID = T.OLD_CLIENT_ID AND S.New_Client_ID = T.New_Client_ID
 --order by ssn
 
 
@@ -347,7 +400,7 @@ SELECT DISTINCT
 		AP.Total_Sick_Time_Availble AS AEGP_SICK_ACCRUED ,
 		T.Total_Sick_Time_Taken AS AEGL_SICK_TAKEN,
 		AP.Total_Sick_Time_Taken AS AEGP_SICK_TAKEN,
-		CASE WHEN AP.RowNumber = 0 THEN T.prev_year_sick_time_available  ELSE 0.0 END AS AEGL_PYC,
+		CASE WHEN AP.RowNumber = 1 THEN T.prev_year_sick_time_available  ELSE 0.0 END AS AEGL_PYC,
 		AP.prev_year_sick_time_available  AS AEGP_PYC,
 --		T.Last_Worked_Date,
 --		T.Last_Paid_Date,
@@ -363,6 +416,7 @@ SELECT DISTINCT
 INTO #finalOne2One
 FROM #TEMP T
 INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id AND AP.OLD_CLIENT_ID = T.[Client_Id] 
+--Where t.eor_employee_id = 1691249
 
 -----No ClientID Mapping-----
 DROP TABLE IF EXISTS #finalNoClient
@@ -391,7 +445,7 @@ SELECT DISTINCT
 		AP.Total_Sick_Time_Availble AS AEGP_SICK_ACCRUED ,
 		T.Total_Sick_Time_Taken AS AEGL_SICK_TAKEN,
 		AP.Total_Sick_Time_Taken AS AEGP_SICK_TAKEN,
-		CASE WHEN AP.RowNumber = 0 THEN T.prev_year_sick_time_available  ELSE 0.0 END AS AEGL_PYC,
+		CASE WHEN AP.RowNumber = 1 THEN T.prev_year_sick_time_available  ELSE 0.0 END AS AEGL_PYC,
 		AP.prev_year_sick_time_available  AS AEGP_PYC,
 --		T.Last_Worked_Date,
 --		T.Last_Paid_Date,
@@ -409,11 +463,15 @@ FROM #TEMP T
 INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id --AND AP.OLD_CLIENT_ID = T.[Client_Id] 
 WHERE 
 NOT EXISTS (SELECT * FROM #finalOne2One f WHERE f.OLD_CLIENT_ID=t.Client_Id AND f.Eor_Employee_Id=t.Eor_Employee_Id AND f.rule_id=t.rule_id )
+AND T.Rno = 1
 
 
---SELECT * FROM #AEGPData WHERE eor_employee_id=1544103
---SELECT * FROM CapsPay.Sick_Time_Accrual_Processed_Data WHERE eor_employee_id=1544103
 /* Testing
+
+select * from #finalOne2One 
+select * from #finalNoClient 
+
+
 SELECT eor_employee_id , OLD_CLIENT_ID , rule_id , count(*)
 FROM #finalOne2One
 GROUP BY eor_employee_id , OLD_CLIENT_ID , rule_id
@@ -447,25 +505,26 @@ select * from #finalOne2One where  AEGL_PYC = 0
 
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  IIF(sr.Balance_Carry_Over_Cap!=0 AND ((sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)>sr.Balance_Carry_Over_Cap),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
---Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
+SET sp.prev_year_sick_time_available=  IIF(sr.Balance_Carry_Over_Cap!=0 AND ((sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)>sr.Balance_Carry_Over_Cap),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 AND sp.Is_Eligible=0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
+--Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC,IIF(sr.Balance_Carry_Over_Cap!=0 AND ((sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)>sr.Balance_Carry_Over_Cap),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN #finalOne2One AS b ON b.Eor_Employee_Id = sp.Eor_Employee_Id
 AND b.NEW_CLIENT_ID=sp.Client_Id AND b.rule_id=sp.rule_id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = b.rule_id
 WHERE ISNULL(sp.Is_Covid_Sick_Time,0)=0
---where sp.eor_employee_id  = 1738969
+--where sp.eor_employee_id  = 1296342
 
 -- Update one2one Record
 UPDATE sp
-SET sp.prev_year_sick_time_available=  IIF(sr.Balance_Carry_Over_Cap!=0 AND ((sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)>sr.Balance_Carry_Over_Cap),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
---Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available , b.AEGL_PYC ,(sp.prev_year_sick_time_available+b.AEGL_PYC)
+SET sp.prev_year_sick_time_available=  IIF(sr.Balance_Carry_Over_Cap!=0 AND ((sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)>sr.Balance_Carry_Over_Cap),sr.Balance_Carry_Over_Cap,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)) , sp.is_eligible = CASE WHEN b.AEGL_PYC = 0 AND sp.Is_Eligible=0 THEN 0 ELSE 1 END , sp.Last_Run_Date = CAST(GETDATE() AS DATE)
+--Select b.Employee_Accrual_Id, sp.prev_year_sick_time_available ,(sp.prev_year_sick_time_available+b.AEGL_PYC+b.AEGL_SICK_ACCRUED-b.AEGL_SICK_TAKEN)
 FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
 JOIN #finalNoClient AS b ON b.Eor_Employee_Id = sp.Eor_Employee_Id
 AND b.NEW_CLIENT_ID=sp.Client_Id AND b.rule_id=sp.rule_id
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.Rule_Id = b.rule_id
 --where sp.eor_employee_id  = 1738969
 WHERE ISNULL(sp.Is_Covid_Sick_Time,0)=0
+
 
 DROP TABLE IF EXISTS #roundingbymaxaccrual;
 SELECT sp.Eor_Employee_Id,sp.Client_Id,sp.rule_id,sr.Max_Accrual_Per_Year,((sp.prev_year_sick_time_available+sp.Total_Sick_Time_Availble)-sp.Total_Sick_Time_Taken) AS availablebalance
@@ -556,7 +615,7 @@ SELECT  Client_Id,
         Is_Covid_Sick_Time
 FROM CapsPay.Sick_Time_Accrual_Processed_Data
 WHERE Last_Run_Date=CAST(GETDATE() AS DATE)
-
+--AND eor_employee_id = 1296342
 
 
 --SELECT sp.prev_year_sick_time_available,sr.Balance_Carry_Over_Cap,sp.*
@@ -585,3 +644,95 @@ WHERE Last_Run_Date=CAST(GETDATE() AS DATE)
 --Select * from CapsPay.Sick_Time_Accrual_Processed_Data 
 --where Eor_Employee_Id in (SELECT DISTINCT eor_employee_id FROM #TEMP WHERE ssn = 717253310)
 --Order by client_id
+
+-------------******************---------------------------
+/*
+Select * from [Caps_Pay_Payroll_UAT].[CapsPay].[Sick_Time_Accrual_Processed_History_Data] as SP
+JOIN capspay.Cl_client cl ON sp.client_id = cl.client_id
+Where eor_employee_id=1296342 
+--and Client_Id = 13991
+AND cl.Am_Customer_Num LIKE 'AEGL%'
+and rule_id = 8
+AND ISNULL(Is_Covid_Sick_Time,0)=0
+order by cl.client_id , 1
+
+Select * from #temp where eor_employee_id = 1296342
+
+;WITH ProblemRecords AS
+(
+
+SELECT sp.[Client_Id]
+	  ,sp.[Eor_Employee_Id]
+	  ,sp.[rule_id]
+	  ,MAX(sp.[Processeed_History_Id]) MaxPH_ID
+FROM [Caps_Pay_Payroll_UAT].[CapsPay].[Sick_Time_Accrual_Processed_History_Data] sp
+JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
+               AND  cl.Is_Deleted = 0
+	WHERE
+        cl.Am_Customer_Num LIKE 'AEGP%'
+		AND [Last_Run_Date]<= '02-06-2022'
+		AND sp.[Eor_Employee_Id]  = 1296342
+		--AND cl.Am_Customer_Num = 'AEGP38'
+	 GROUP BY sp.[Client_Id],sp.[Eor_Employee_Id],sp.[rule_id]
+
+)
+SELECT	DISTINCT 
+		--sp.Employee_Accrual_Id,
+        cl.Am_Customer_Num,
+		CM.NEW_AM_CUSTOM_NUM,
+		CM.OLD_AM_CUSTOM_NUM,
+		cl.Client_Name AS New_Client_Name,
+        cm.NEW_Client_Id,
+		cm.OLD_CLient_ID,
+        sp.Eor_Employee_Id,
+        sp.rule_id,
+        sp.Total_Worked_Hours,
+        sp.Total_Sick_Time_Availble,
+        sp.Total_Sick_Time_Taken,
+        sp.prev_year_sick_time_available,
+        sp.Last_Paid_Date,
+        sp.Last_Run_Date,
+		sp.[Is_Eligible],
+		0 as RowNumber
+
+FROM	ProblemRecords P
+JOIN        [Caps_Pay_Payroll_UAT].[CapsPay].[Sick_Time_Accrual_Processed_History_Data] sp ON sp.[Processeed_History_Id] = p.MaxPH_ID
+JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id      = sp.Client_Id
+               AND  cl.Is_Deleted = 0
+		
+JOIN #Client_Mapping CM ON CM.NEW_CLIENT_ID = cl.CLIENT_ID
+WHERE sp.is_deleted = 0
+AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
+
+
+SELECT sp.* 
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp where sp.eor_employee_id=1691249
+JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
+               AND  cl.Is_Deleted = 0
+			   AND cl.Am_Customer_Num LIKE 'AEGP%'
+JOIN #Client_Mapping CM ON CM.NEW_CLIENT_ID = cl.CLIENT_ID
+WHERE sp.is_deleted = 0
+AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
+AND sp.eor_employee_id=1691249
+order by 1
+
+
+
+SELECT sp.* 
+FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+WHERE  sp.eor_employee_id=1691249
+order by 1
+
+SELECT * FROM AEGPData
+
+WITH CTE AS (
+Select eor_employee_id , old_client_id , Sum(TotalWorkedHoursbyNewClient) cnt
+FROM #DuplicateCorrection
+GROUP BY eor_employee_id , old_client_id
+--HAVING Sum(TotalWorkedHoursbyNewClient) = 0
+)
+SELECT C.* 
+FROM CTE A 
+INNER JOIN #AEGPData C ON c.eor_employee_id = a.eor_employee_id
+ORDER BY Eor_employee_id
+*/
