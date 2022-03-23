@@ -185,10 +185,10 @@ permissions:
       - file
 hooks:
   ApplicationStop:
-    - location: /stop_service.sh
+    - location: /symmetry.sh
       timeout: 300
       runas: root
-    - location: /symmetry.sh
+    - location: /stop_service.sh
       timeout: 300
       runas: root    
   ApplicationStart:
