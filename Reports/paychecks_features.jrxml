@@ -913,7 +913,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="230">
 			<subreport isUsingCache="true">
-				<reportElement uuid="125a8f5b-1d4b-45ab-b7a1-b4e94ec6695a" x="0" y="0" width="572" height="120"/>
+				<reportElement uuid="125a8f5b-1d4b-45ab-b7a1-b4e94ec6695a" x="0" y="0" width="572" height="110"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -950,7 +950,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport isUsingCache="true">
-				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="120" width="572" height="50"/>
+				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="110" width="572" height="60"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -976,7 +976,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
-		<band height="40">
+		<band height="50">
 			<textField pattern="#,##0.00" isBlankWhenNull="true">
 				<reportElement uuid="153961e9-de02-4171-b2bb-a78d72bd1ed6" x="395" y="11" width="80" height="11">
 					<printWhenExpression><![CDATA[$F{check_page} == $F{check_pages_total}]]></printWhenExpression>
@@ -1080,7 +1080,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</textField>
 		</band>
 		<band/>
-		<band height="46">
+		<band height="35">
 			<line>
 				<reportElement uuid="9a19f0cb-ce5f-4094-ba36-666e1c943f87" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
@@ -1368,6 +1368,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="20"/>
+		<band height="45"/>
 	</detail>
 </jasperReport>
