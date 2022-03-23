@@ -18,9 +18,7 @@ JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Master_Id = empm.Eor_Employ
 WHERE emp.Eor_Employee_Id=1296342 AND empm.Is_Deleted=0
 */
 
-SELECT *
-INTO AdminDB.dbo.Sick_Time_Accrual_Processed_Data_bkp_03222022
-FROM CapsPay.Sick_Time_Accrual_Processed_Data
+
 
 --SELECT cl.Am_Customer_Num,cl.Client_Name,sp.*
 --FROM AdminDB.dbo.Sick_Time_Accrual_Processed_Data_bkp_03222022 sp
@@ -148,7 +146,7 @@ SELECT [Processeed_History_Id]
         cl.Am_Customer_Num LIKE 'AEGL%'
         AND ((sp.Total_Sick_Time_Availble+sp.prev_year_sick_time_available )- sp.Total_Sick_Time_Taken) != 0
 		AND YEAR(sp.Last_Paid_Date) IN (2018,2019 ,2020)
-		--AND ee.eor_employee_id = 1296342
+		--AND ee.eor_employee_id = 564947
 		--AND cl.Am_Customer_Num = 'AEGL54'
 		AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
 		--AND sp.Eor_Employee_Id=1296342
@@ -224,6 +222,22 @@ INTO #TEMP
 FROM CTE 
 WHERE Rno = 1
 
+-- Method 1 Part-1
+DROP TABLE IF EXISTS #TotalAEGLClientsWorked
+;WITH Hist AS
+(
+Select eor_employee_id , COUNT(DISTINCT Client_id) AEGLClientsCount
+from #TEMP  
+--where eor_employee_id =  1544103
+GROUP BY eor_employee_id , Client_id 
+)
+SELECT eor_employee_id, SUM(AEGLClientsCount) TotalAEGLClientsWorked
+INTO #TotalAEGLClientsWorked
+FROM Hist
+GROUP BY eor_employee_id
+HAVING SUM(AEGLClientsCount) = 1 
+
+--Select * from #TEMP where  eor_employee_id in ( 1544103)
 
 /* for testing
 SELECT * FROM #TEMP T where  T.eor_employee_id  = 1296342 --IN (1828836,1829677) 1738969--566109
@@ -251,14 +265,29 @@ SELECT	DISTINCT
 		sp.[Is_Eligible],
 		0 as RowNumber
 INTO #AEGPData
-FROM CapsPay.Sick_Time_Accrual_Processed_Data sp
+FROM AdminDB.dbo.Sick_Time_Accrual_Processed_Data_bkp_03222022 sp
 JOIN   CapsPay.Cl_Client  cl  ON cl.Client_Id       = sp.Client_Id
                AND  cl.Is_Deleted = 0
 			   AND cl.Am_Customer_Num LIKE 'AEGP%'
 JOIN #Client_Mapping CM ON CM.NEW_CLIENT_ID = cl.CLIENT_ID
 WHERE sp.is_deleted = 0
 AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
---AND sp.eor_employee_id = 1296342
+--AND sp.eor_employee_id = 564947
+
+-- Method 1 Part-2
+DROP TABLE IF EXISTS #TotalAEGPClientsWorked
+;WITH Hist AS
+(
+Select eor_employee_id , COUNT(DISTINCT NEW_Client_Id) AEGPClientsCount
+from #AEGPData  
+--where eor_employee_id =  1544103
+GROUP BY eor_employee_id , NEW_Client_Id 
+)
+SELECT eor_employee_id, SUM(AEGPClientsCount) TotalAEGPClientsWorked
+INTO #TotalAEGPClientsWorked
+FROM Hist
+GROUP BY eor_employee_id
+HAVING SUM(AEGPClientsCount) = 1 
 
 
 
@@ -313,6 +342,7 @@ JOIN #TEMP t ON t.Eor_Employee_Id = a.Eor_Employee_Id AND a.rule_id=t.rule_id AN
  ON c.Eor_Employee_Id = b.Eor_Employee_Id AND c.NEW_CLIENT_ID = b.NEW_CLIENT_ID AND c.OLD_CLIENT_ID = b.OLD_CLIENT_ID
  AND c.rule_id = b.rule_id
 
+
 ----***FIND ONE TO MULTIPLE MAPPING***--------
 DROP TABLE IF EXISTS #DuplicateMapping
 ;WITH SSN AS
@@ -335,7 +365,7 @@ AND sp.Eor_Employee_Id=t.Eor_Employee_Id AND sp.rule_id=t.rule_id
 --t.isDeleted = 0
 --AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
 --AND 
---sp.eor_employee_id = 1691249
+--sp.eor_employee_id = 1544103
 GROUP BY    sp.Eor_Employee_Id,t.mapped_client_Id,sp.Rule_ID
 HAVING COUNT(DISTINCT sp.NEW_CLIENT_ID) > 1
 )
@@ -355,7 +385,7 @@ DROP TABLE IF EXISTS #DuplicateCorrection
 Select DM.ssn,DM.eor_employee_id,DM.OLD_CLIENT_ID,AP.New_Client_ID ,SUM(AP.Total_worked_Hours) AS TotalWorkedHoursbyNewClient,DM.rule_id
 From #DuplicateMapping DM
 INNER JOIN #AEGPData AP ON AP.eor_employee_id = DM.eor_employee_id  AND AP.rule_id = DM.Rule_id AND AP.OLD_CLIENT_ID = DM.OLD_CLIENT_ID 
---WHere DM.eor_employee_id = 1691249
+--WHere DM.eor_employee_id = 1544103
 GROUP BY  DM.ssn,DM.eor_employee_id,DM.OLD_CLIENT_ID,AP.New_Client_ID,DM.rule_id
 )
 --SELECT * FROM DuplicateCorrection
@@ -388,6 +418,9 @@ FROM #AEGPData a
 LEFT JOIN #DuplicateMapping dm ON dm.Eor_Employee_Id = a.Eor_Employee_Id
 AND dm.rule_id = a.rule_id
 WHERE dm.Eor_Employee_Id IS NULL;
+ 
+ --Select * from #AEGPData where  eor_employee_id in ( 1544103)
+ --Select * from #Temp where  eor_employee_id in ( 1544103)
 
 DROP TABLE IF EXISTS #finalOne2One
 SELECT DISTINCT  
@@ -434,6 +467,30 @@ FROM #TEMP T
 INNER JOIN #AEGPData AP  ON AP.eor_employee_id = T.eor_employee_id  AND AP.rule_id = T.Rule_id AND AP.OLD_CLIENT_ID = T.[Client_Id] 
 WHERE t.isDeleted=0
 --Where t.eor_employee_id = 1691249
+
+--select * from #finalOne2One where eor_employee_id =  1544103
+--SELECT * FROM #finalOne2One where firstname = 'eric'
+
+--Select eor_employee_id , Client_id , COUNT(*) AEGLClientsCount
+--from #TEMP  
+--where eor_employee_id =  1544103
+--GROUP BY eor_employee_id , Client_id 
+
+SELECT * 
+FROM #finalOne2One f
+INNER JOIN	(Select tl.eor_employee_id
+			from #TotalAEGLClientsWorked TL
+			 INNER JOIN #TotalAEGPClientsWorked TP ON TL.eor_employee_id = TP.eor_employee_id 
+			 --where tl.eor_employee_id in ( 1544103)
+			 ) X ON f.eor_employee_id = x.eor_employee_id
+--WHERE f.eor_employee_id IN (
+--						SELECT   DISTINCT eor_employee_id --,OLD_CLIENT_ID ,rule_id,COUNT(NEW_CLIENT_ID) 
+--						FROM #finalOne2One 
+--						--where eor_employee_id in ( 1544103)
+--						GROUP BY eor_employee_id ,OLD_CLIENT_ID,rule_id
+--						HAVING COUNT(NEW_CLIENT_ID)  = 1
+--						)
+
 
 -----No ClientID Mapping-----
 DROP TABLE IF EXISTS #finalNoClient
