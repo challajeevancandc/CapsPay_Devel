@@ -70,7 +70,7 @@
 				<textFieldExpression><![CDATA["Below are the available sick time hours as of date " + new SimpleDateFormat("MM/dd/yyyy").format($P{REPORT_SCRIPTLET}.getStartOfWeek($F{pay_date}))]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10">
+		<band height="20">
 			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time} && $F{pay_date} == null]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="3e3d3541-e677-40c2-b0c9-7f6d8da63138" x="0" y="0" width="73" height="10"/>
@@ -114,11 +114,8 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{work_state3} != null ? $F{work_state3} + " " + $F{city3} : ""]]></textFieldExpression>
 			</textField>
-		</band>
-		<band height="10">
-			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time} && $F{pay_date} == null && $F{accrued_hours1}.compareTo(new BigDecimal(0)) == 1]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="8bdd4483-0ff2-45d7-8c13-c249467cb2bd" x="0" y="0" width="191" height="10">
+				<reportElement uuid="c318b03f-53ae-4097-9e29-efd33aa966b8" x="0" y="10" width="191" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance1}]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
@@ -127,7 +124,7 @@
 				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="d459ac99-c965-4a3b-b150-28951e839b68" x="191" y="0" width="191" height="10">
+				<reportElement uuid="680ec087-2b0a-44d3-99d0-bdd28d746256" x="191" y="10" width="191" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance2}]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
@@ -136,7 +133,7 @@
 				<textFieldExpression><![CDATA[$F{accrued_hours2} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours2}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="555ac595-aab7-4eba-a3e1-f430804e114a" x="382" y="0" width="190" height="10">
+				<reportElement uuid="275f361a-b34d-45b2-a75e-73af88ad02e3" x="382" y="10" width="190" height="10">
 					<printWhenExpression><![CDATA[$F{isShowLastPPBalance3}]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
@@ -145,10 +142,11 @@
 				<textFieldExpression><![CDATA[$F{accrued_hours3} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours3}+ " Hours" : ""]]></textFieldExpression>
 			</textField>
 		</band>
+		<band/>
 		<band height="18">
 			<printWhenExpression><![CDATA[$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="f8cca038-4505-458b-b71e-553ebf3fb79f" x="0" y="0" width="569" height="9" isRemoveLineWhenBlank="true">
+				<reportElement uuid="f8cca038-4505-458b-b71e-553ebf3fb79f" x="0" y="0" width="569" height="9">
 					<printWhenExpression><![CDATA[$F{Verbiage1}!= null]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
@@ -157,7 +155,7 @@
 				<textFieldExpression><![CDATA[$F{Verbiage1} + " usage - "+$F{hours1}+" Hours"]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="e62a5598-3dfa-41a2-abd3-1bb6dcdd9b37" x="0" y="9" width="569" height="9" isRemoveLineWhenBlank="true">
+				<reportElement uuid="e62a5598-3dfa-41a2-abd3-1bb6dcdd9b37" x="0" y="9" width="569" height="9">
 					<printWhenExpression><![CDATA[$F{Verbiage2}!=null]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Middle">
