@@ -280,7 +280,7 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					return eorEmployeeDataDto;
 				}
 				if (alternateIDExists != null && alternateIDExists) {
-					eorEmployeeDataDto.setMessage("Alternate Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
+					eorEmployeeDataDto.setMessage("ETC Employee ID " + eorEmployeeDataDto.getAlternateEmployeeID() + " already exists as an Employee and cannot be duplicated.");
 					return eorEmployeeDataDto;
 				}
 				if (StringUtils.isBlank(eorEmployeeDataDto.getNraExpiryDate())) {
