@@ -222,7 +222,7 @@ INTO #TEMP
 FROM CTE 
 WHERE Rno = 1
 
--- Method 1 Part-1
+-- Method 1 Part-1 ( for report purpose only)
 DROP TABLE IF EXISTS #TotalAEGLClientsWorked
 ;WITH Hist AS
 (
@@ -274,7 +274,7 @@ WHERE sp.is_deleted = 0
 AND ISNULL(sp.Is_Covid_Sick_Time,0)=0
 --AND sp.eor_employee_id = 564947
 
--- Method 1 Part-2
+-- Method 1 Part-2 ( for report purpose only)
 DROP TABLE IF EXISTS #TotalAEGPClientsWorked
 ;WITH Hist AS
 (
@@ -475,6 +475,8 @@ WHERE t.isDeleted=0
 --from #TEMP  
 --where eor_employee_id =  1544103
 --GROUP BY eor_employee_id , Client_id 
+
+-- Method 1 - Part 3 ( for report purpose only)
 
 SELECT * 
 FROM #finalOne2One f
