@@ -193,11 +193,11 @@
     </div>
     
     <script>
-    var searchParams = window.location.search;
+    //var searchParams = window.location.search;
 	//window.alert(searchParams+"-"+searchParams.length+searchParams!=null);
-	if(searchParams.length>0){
-		window.location.replace("400.html");
-	}
+	//if(searchParams.length>0){
+	//	window.location.replace("400.html");
+	//}
     </script>
     
     <script src="okta-auth-js.min.js" type="text/javascript"></script>
