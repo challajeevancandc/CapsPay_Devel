@@ -953,7 +953,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 			<subreport>
-				<reportElement uuid="afaa5779-390e-4494-927d-6b42314d68c4" x="0" y="110" width="572" height="60"/>
+				<reportElement uuid="afaa5779-390e-4494-927d-6b42314d68c4" x="0" y="110" width="572" height="40"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -963,11 +963,11 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<subreportParameter name="pvoid_status">
 					<subreportParameterExpression><![CDATA[$F{void_status}]]></subreportParameterExpression>
 				</subreportParameter>
-				<subreportParameter name="pis_reissue_prior_year_check">
-					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
-				</subreportParameter>
 				<subreportParameter name="pCheckType">
 					<subreportParameterExpression><![CDATA[$P{pCheckType}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pis_reissue_prior_year_check">
+					<subreportParameterExpression><![CDATA[$F{is_reissue_prior_year_check}]]></subreportParameterExpression>
 				</subreportParameter>
 				<subreportParameter name="pid_paysheet">
 					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
@@ -977,6 +977,14 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_bmp.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="7eff1abc-cc92-4cd5-b842-fdf92b0db984" x="0" y="150" width="572" height="20"/>
+				<subreportParameter name="pidpay_sheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_bmp_covid.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
 		<band height="50">

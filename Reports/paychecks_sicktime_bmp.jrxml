@@ -85,8 +85,7 @@
 			</textField>
 			<staticText>
 				<reportElement uuid="5919acd9-6868-49be-88d3-fd679615e95d" x="0" y="0" width="569" height="10" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{pay_date} != null && new Integer($F{pay_date}.getYear()+1900) < 2019
-]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{pay_date} != null && new Integer($F{pay_date}.getYear()+1900) < 2019]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
@@ -107,27 +106,6 @@
 					<font fontName="Arial" size="7" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{accrued_hours1} != null ? "Accrued Since Last Pay Period: "+ $F{accrued_hours1}+ " Hours" : ""]]></textFieldExpression>
-			</textField>
-		</band>
-		<band height="18">
-			<printWhenExpression><![CDATA[$F{Is_Covid_Sick_Time}]]></printWhenExpression>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="76ddd456-1b83-4fa7-acdf-ca76ea900b82" x="0" y="0" width="569" height="9" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{Verbiage1}!=null]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{Verbiage1} + " usage - "+$F{hours1}+" Hours"]]></textFieldExpression>
-			</textField>
-			<textField isBlankWhenNull="true">
-				<reportElement uuid="245989c9-af08-4f7d-b547-54114f9db277" x="0" y="9" width="569" height="9" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{Verbiage2}!=null]]></printWhenExpression>
-				</reportElement>
-				<textElement>
-					<font fontName="Arial" size="7" isBold="true"/>
-				</textElement>
-				<textFieldExpression><![CDATA[$F{Verbiage2} + " usage - "+$F{hours2}+" Hours"]]></textFieldExpression>
 			</textField>
 		</band>
 	</detail>
