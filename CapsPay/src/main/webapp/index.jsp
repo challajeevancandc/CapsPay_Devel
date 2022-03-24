@@ -197,11 +197,11 @@
     return decodeURI(results[1]) || 0;
 	} */
     
-	/*var searchParams = window.location.search;
+	var searchParams = window.location.search;
 	//window.alert(searchParams+"-"+searchParams.length+searchParams!=null);
 	if(searchParams.length>0){
 		window.location.replace("400.html");
-	}*/
+	}
 	
     if(window === window.parent) {
     	//console.log("Same site");
