@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="153"/>
+	<property name="ireport.y" value="345"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -938,19 +938,8 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "pay_checks_earnings_features.jasper"]]></subreportExpression>
 			</subreport>
-			<subreport>
-				<reportElement uuid="408185d9-7a29-44e7-9b0c-f6e0d03580d5" positionType="FixRelativeToBottom" x="0" y="170" width="572" height="60"/>
-				<subreportParameter name="pidpay_sheet">
-					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
-				</subreportParameter>
-				<subreportParameter name="check_page">
-					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
-				</subreportParameter>
-				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
-				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
-			</subreport>
 			<subreport isUsingCache="true">
-				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="110" width="572" height="60"/>
+				<reportElement uuid="5ad025e5-11d7-4f98-be65-d0dde7bd6023" x="0" y="110" width="572" height="40"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -974,6 +963,25 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</subreportParameter>
 				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
 				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport isUsingCache="true">
+				<reportElement uuid="1c7d5667-5224-49a5-ae43-1e750840b7fb" x="0" y="150" width="572" height="20"/>
+				<subreportParameter name="pid_paysheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "paychecks_sicktime_covid.jasper"]]></subreportExpression>
+			</subreport>
+			<subreport>
+				<reportElement uuid="dc8cb860-dd71-444e-8890-0b75131321ed" positionType="FixRelativeToBottom" x="0" y="170" width="572" height="60"/>
+				<subreportParameter name="check_page">
+					<subreportParameterExpression><![CDATA[$F{check_page}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="pidpay_sheet">
+					<subreportParameterExpression><![CDATA[$F{idpay_sheet}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "EmployerContributions.jasper"]]></subreportExpression>
 			</subreport>
 		</band>
 		<band height="50">
