@@ -100,6 +100,7 @@ BEGIN
 							OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
                                   AND cl.Client_Id = sp.Client_Id
                                   AND sp.Last_Paid_Date < ps.Pay_Date
+								  AND sp.is_deleted=0
                             GROUP BY sp.Client_Id,
                                      ps.Eor_Employee_Id,
                                      sp.rule_id,
@@ -182,6 +183,7 @@ BEGIN
 							OR ps.Invoice_Group_Id = @V_Invoice_Group_ID)
                                   AND cl.Client_Sick_Time_Pool_Id = sp.Client_Sick_Time_Pool_Id
                                   AND sp.Last_Paid_Date < ps.Pay_Date
+								  AND sp.is_deleted=0
                             GROUP BY sp.Client_Sick_Time_Pool_Id,
                                      ps.Eor_Employee_Id,
                                      sp.rule_id,
