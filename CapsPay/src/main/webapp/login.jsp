@@ -195,13 +195,13 @@
     <script>
      var searchParams = window.location.search;
      var issuerUrl = "<%=issuerUrl%>";
-	 window.alert("searchParams  -"+searchParams+" | searchParams len - "+searchParams.length);
+	 window.alert("searchParams  -"+searchParams+" \nsearchParams len - "+searchParams.length);
 	 window.alert(searchParams.includes("?iss=") +" | "+searchParams.split("=")[1].replace(/%2F/g, "/").replace(/%3A/g, ":"));
 	 window.alert(issuerUrl);
 	 window.alert(searchParams.split("=")[1].replace(/%2F/g, "/").replace(/%3A/g, ":")==issuerUrl);
 	 if(searchParams.length>0){
 		 if(!(searchParams.includes("?iss=") && 
-				 searchParams.split("=")[1].replace(/&2F/g, "/").replace(/&3A/g, ":")==issuerUrl)){
+				 searchParams.split("=")[1].replace(/%2F/g, "/").replace(/%3A/g, ":")==issuerUrl)){
 			 window.location.replace("400.html"); 
 		 }
 	 } 
