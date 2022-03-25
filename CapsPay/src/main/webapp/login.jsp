@@ -195,11 +195,10 @@
     <script>
      var searchParams = window.location.search;
      var issuerUrl = "<%=issuerUrl%>";
-	 window.alert("searchParams  -"+searchParams);
-	 window.alert("searchParams  - "+searchParams.length);
-	 window.alert(searchParams.includes("?iss=") +" | "+searchParams.split("=")[1].replace(/&2F/g, "/").replace(/&3A/g, ":"));
-	 window.alert(issuerUrl);
-	 window.alert(searchParams.split("=")[1].replace(/&2F/g, "/").replace(/&3A/g, ":")==issuerUrl);
+	 //window.alert("searchParams  -"+searchParams+" | searchParams len - "+searchParams.length);
+	 //window.alert(searchParams.includes("?iss=") +" | "+searchParams.split("=")[1].replace(/&2F/g, "/").replace(/&3A/g, ":"));
+	 //window.alert(issuerUrl);
+	 //window.alert(searchParams.split("=")[1].replace(/&2F/g, "/").replace(/&3A/g, ":")==issuerUrl);
 	 if(searchParams.length>0){
 		 if(!(searchParams.includes("?iss=") && 
 				 searchParams.split("=")[1].replace(/&2F/g, "/").replace(/&3A/g, ":")==issuerUrl)){
@@ -225,7 +224,7 @@
 			// used by okta auth.js
 			var currentHost = window.location.href;
 	      	window.currentHost=currentHost;
-	      	window.alert("currentHost"+"-"+currentHost);
+	      	//window.alert("currentHost"+"-"+currentHost);
 		    var oktaLoginUrl ="<%=oktaLoginUrl%>";
 		    //window.alert("oktaLoginUrl"+"-"+oktaLoginUrl);
 	        window.oktaLoginUrl = oktaLoginUrl;
@@ -258,9 +257,9 @@
 				}
 			}
 			var authClient = new OktaAuth(oktaAuthConfig);
-			window.alert("authClient"+"-"+authClient.token);
+			//window.alert("authClient"+"-"+authClient.token);
 			window.authClient = authClient;
-			window.alert("currentToken"+"-"+currentToken);
+			//window.alert("currentToken"+"-"+currentToken);
 		 if(currentToken === null || currentToken.length === 0 || currentToken == "null"){
 		    authClient.token.getWithoutPrompt({
 		    	responseType: ['token'],
@@ -268,12 +267,12 @@
 		    }).then(function(tokenOrTokens) {
 		    	console.log(tokenOrTokens);
 		    	var accessToken = tokenOrTokens[0].accessToken;
-		    	window.alert("accessToken"+"-"+accessToken);
+		    	//window.alert("accessToken"+"-"+accessToken);
 		    	//To access globally in Application 
 		    	window.myvar = accessToken;
 		    	//To decode access token
 		    	var playload = JSON.parse(atob(tokenOrTokens[0].accessToken.split('.')[1]));
-		    	window.alert("authClient playload "+"-"+playload);
+		    	//window.alert("authClient playload "+"-"+playload);
 		    	console.log(playload);
 		    }).catch(function(err) {
 		    	console.log('err', err);
@@ -281,19 +280,19 @@
 			authClient.session.exists()
 			.then(function(exists) {
 				exists=true;
-				window.alert("exists : " + exists);
+				//window.alert("exists : " + exists);
 				
 				if (exists) {
-					window.alert("accessToken : "+accessToken);
+					//window.alert("accessToken : "+accessToken);
 					if (accessToken === "undefined") {
-						window.alert("accessToken : "+accessToken+" | "+oktaLoginUrl+"?fromURI="+currentHost);
+						//window.alert("accessToken : "+accessToken+" | "+oktaLoginUrl+"?fromURI="+currentHost);
 						location.href =	oktaLoginUrl+"?fromURI="+currentHost;
 					} else {
 						//console.log('session exists: ', exists);
 					}
 			  	} else {
 			  		//console.log('no okta session');
-			  		window.alert(oktaLoginUrl+"?fromURI="+currentHost);
+			  		//window.alert(oktaLoginUrl+"?fromURI="+currentHost);
 			  		location.href =	oktaLoginUrl+"?fromURI="+currentHost;
 			  	}
 			});
