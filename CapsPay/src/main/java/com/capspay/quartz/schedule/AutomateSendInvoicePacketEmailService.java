@@ -63,14 +63,14 @@ public class AutomateSendInvoicePacketEmailService {
 	public void sendInvoicePacketEmails() {
 		System.out.println("**********Inside auto send emails********");
 		
-		int isCheckIntervalEnabled = 1;
-		String scheduleStatus = environment.getProperty("AUTO_CHECKS_PRINT");
+		int isCheckIntervalEnabled = 0;
+		String scheduleStatus = environment.getProperty("AUTO_SEND_INVOICE_REPORTS_MAIL");
 		Integer updateUser = Integer.parseInt(environment.getProperty("CAPSPAY_SCHEDULER").trim());
 		String interval = new SimpleDateFormat("HH:mm").format(Calendar.getInstance().getTime());
 		logger.info("Entry into Auto Send Invoice reports scheduleStatus : " + scheduleStatus);
 		if(scheduleStatus != null && scheduleStatus.equals("true")) {
 			String scheduleJob = ScheduleErrorLog.AUTO_SEND_INVOICE_REPORTS_MAIL_JOB;
-			//isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
+			isCheckIntervalEnabled = eorDao.fetchScheduleJobIntervalDetails(interval,scheduleJob);
 			if (isCheckIntervalEnabled == 0) {
 				logger.info("Auto Invoice reports Job Schedule is not enabled for the Interval : " + interval);
 			}
