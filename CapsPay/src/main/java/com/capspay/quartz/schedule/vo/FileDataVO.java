@@ -70,6 +70,7 @@ public class FileDataVO {
 	private boolean isStudioPlusUserRequest;
 	private boolean isFileUploadedtoStudioPlus;
 	private Map<String, String> studioPlusMetadataMap;
+	private Integer createdBy;
 	
 	
 	public String getFileName() {
@@ -420,6 +421,11 @@ public class FileDataVO {
 	public void setStudioPlusMetadataMap(Map<String, String> studioPlusMetadataMap) {
 		this.studioPlusMetadataMap = studioPlusMetadataMap;
 	}
-	
+	public Integer getCreatedBy() {
+		return createdBy;
+	}
+	public void setCreatedBy(Integer createdBy) {
+		this.createdBy = createdBy;
+	}
 	
 }
