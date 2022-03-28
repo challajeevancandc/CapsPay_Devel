@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="uploadAPISqlMap">	
+	 <update id="updateUploadFileScanStaus" parameterType = "java.util.Map">
+      UPDATE CapsPay.Upload_File_Details
+	  SET    File_Scan_Status = #{fileScanStatus},
+			 Meta_Defender = #{metaDefender},
+			 Blocked_Reason = #{blockedReason},
+			 Blocked_Code = #{blockedCode},
+			 Updated_On = GETDATE(),
+			 updated_By = #{updatedBy}
+	  WHERE  File_Reference_Id = #{fileReferenceId}
+      </update>
+</mapper>

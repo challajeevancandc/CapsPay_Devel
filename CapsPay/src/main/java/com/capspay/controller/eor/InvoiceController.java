@@ -6,7 +6,6 @@ import static com.capspay.utils.GtnConstants.RUNNING;
 
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.HashMap;
@@ -33,6 +32,7 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.quartz.schedule.UploadAPIService;
+import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoiceBalanceService;
 import com.capspay.service.eor.InvoicePacketService;
@@ -172,7 +172,7 @@ public class InvoiceController extends ErrorHandlingController {
 	}
 	@RequestMapping(value = "/invoiceController/uploadInvoiceFile", method = RequestMethod.POST, headers = "Accept=application/json")
 	public @ResponseBody
-	Object uploadInvoiceFile(@RequestParam("file") MultipartFile file, HttpServletResponse response, @RequestParam("invoiceGroupId") Integer invoiceGroupId) throws Exception {
+	Object uploadInvoiceFile(@RequestParam("file") MultipartFile file, HttpServletResponse response, @RequestParam("invoiceGroupId") Integer invoiceGroupId, @RequestParam("createdBy") Integer createdBy) throws Exception {
 		logger.info("InvoiceController -> uploadInvoiceFile");
 		String fileRefId = invoiceService.getFileRefIdByInvoiceGroupID(invoiceGroupId);
 		if(invoiceGroupId == null) {
@@ -195,6 +195,8 @@ public class InvoiceController extends ErrorHandlingController {
 			fileDataVO.setFileName(file.getOriginalFilename());
 			fileDataVO.setFileRefId(fileRefId);
 			fileDataVO.setFile(file);
+			fileDataVO.setCreatedBy(createdBy);
+			fileDataVO.setInvoiceGroupId(invoiceGroupId.longValue());
 			fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			fileDataVO.setStudioPlusRequest(false);
 			String result = uploadAPIService.uploadCall(fileDataVO, new HashMap<String, Object>());
@@ -231,4 +233,12 @@ public class InvoiceController extends ErrorHandlingController {
 		return invoiceGroupDto;
 	}
 	
+	@RequestMapping(value = "/invoiceController/uploadFileScanStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+	public @ResponseBody
+	String uploadFileScanStatus(@RequestBody UploadFileDetailsDto uploadFileDetailsDto) throws Exception {
+		logger.info("InvoiceController -> uploadFileScanStatus");
+		uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
+		return "Success";
+	}
+
 }

@@ -7,9 +7,11 @@ import java.io.UnsupportedEncodingException;
 import java.net.URISyntaxException;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
@@ -25,22 +27,23 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import com.capspay.dao.eor.InvoiceDao;
+import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.model.gtn.UploadFileDetails;
 import com.capspay.quartz.schedule.vo.AuthResponse;
 import com.capspay.quartz.schedule.vo.FMSDataVO;
 import com.capspay.quartz.schedule.vo.FMSMeta;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.FileReferenceVO;
 import com.capspay.quartz.schedule.vo.FmsMetaVo;
-import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
 import com.capspay.quartz.schedule.vo.Metadata;
 import com.capspay.quartz.schedule.vo.MetadataResponseVO;
 import com.capspay.quartz.schedule.vo.ResponseVO;
 import com.capspay.upload.fms.UploadFileToS3Service;
-import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.HttpClientUtil;
 import com.capspay.utils.URLConstants;
 import com.capspay.utils.UploadTypeEnum;
@@ -69,6 +72,9 @@ public class UploadAPIService {
 	
 	@Autowired
 	InvoiceDao invoiceDao;
+	
+	@Autowired
+	UploadAPIDao uploadAPIDao;
 	
 	@Autowired
 	UploadFileToS3Service uploadFileToS3Service;
@@ -431,10 +437,34 @@ public class UploadAPIService {
 			builder.setCharset(Consts.UTF_8);
 			builder.addBinaryBody("file", file, contentType, file.getName());
 			HttpEntity multipart = builder.build();
-			URIBuilder uriBuilder = new URIBuilder(url);
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			//String serverEnvironment = resource.getString("serverEnvironment");
+			String serverEnvironment = "TEST";
+			String appName = "";
+			switch(serverEnvironment) {
+			  case "DEV":
+				  appName = "capspay-dev";
+			    break;
+			  case "TEST":
+				  appName = "capspay-test";
+			    break ;
+			  case "UAT":
+				  appName = "capspay-uat";
+			    break;
+			  case "STAGE":
+				  appName = "capspay-stage";
+			    break;
+			  case "PROD":
+				  appName = "capspay-prod";
+			    break;
+			  default:
+				  appName = " ";
+			}
+			URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 			uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.addParameter("parentBinaryObjectId", fileDataVO.getFileRefId())
 			.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));	
+			headers.put("appName", appName);
 			headers.put("Authorization", "Bearer " + token);
 			httpResponse = HttpClientUtil.postAPI(uriBuilder.build(), multipart, headers);
 
@@ -443,8 +473,16 @@ public class UploadAPIService {
 				responseVO = objectMapper.readValue(httpResponse.getEntity().getContent(), ResponseVO.class);
 				String refId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
-				// Call save file reference id in invoiceGroup table table
 				LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
+				UploadFileDetails uploadFileDetails = new UploadFileDetails();
+				uploadFileDetails.setUploadFileId(null);
+				uploadFileDetails.setFileName(fileDataVO.getFileName());
+				uploadFileDetails.setFileReferenceId(refId);
+				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
+				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
+				uploadFileDetails.setFileScanStatus("P");
+				uploadFileDetails.setCreatedOn(new Date());
+				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
 				return refId;
 			} else {
 				throw new Exception("Upload failed from FMS");
@@ -453,7 +491,7 @@ public class UploadAPIService {
 		}
 		return null;
 	}
-	
+
 	private File convertMultiPartToFile(MultipartFile file ) throws IOException
     {
         File convFile = new File( environment.getProperty("FILESERVER_OUTPATH") +file.getOriginalFilename() );
@@ -643,6 +681,10 @@ public class UploadAPIService {
 			return false;	
 		}
 		
+	}
+
+	public void updateUploadFileScanStaus(UploadFileDetailsDto uploadFileDetailsDto) {
+		uploadAPIDao.updateUploadFileScanStaus(uploadFileDetailsDto);
 	}
 
 }

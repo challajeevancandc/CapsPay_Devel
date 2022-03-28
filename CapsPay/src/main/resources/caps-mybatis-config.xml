@@ -201,6 +201,7 @@
 		<mapper resource="mybatis/sohRuleSqlMap.xml"/>
 		<mapper resource="mybatis/userPreferencePageViewSqlMap.xml"/>
 		<mapper resource="mybatis/contractUnionBenefitSqlMap.xml"/>
+		<mapper resource="mybatis/uploadAPISqlMap.xml"/>
 	</mappers>
 	
 </configuration>

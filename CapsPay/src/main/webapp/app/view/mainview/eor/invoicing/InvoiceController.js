@@ -1993,12 +1993,15 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
     	var file = filefield.fileInputEl.dom.files[0];
     	var invoiceGroupId = this.lookupReference('invoiceGroupListGrid').getSelection()[0].getData().invoiceGroupId;
     	Ext.Msg.alert('Info', 'File upload to FMS initiated and scheduled to upload in sometime');
+
     	filefield.up('form').submit({
           url: 'invoiceController/uploadInvoiceFile',
-   		  params : {'invoiceGroupId' : invoiceGroupId},
+   		  params : {'invoiceGroupId' : invoiceGroupId,
+					'createdBy': Helper.getLoginUserId()},
    		success : function(form, action) {
    			Ext.MessageBox.hide();
-   			Ext.Msg.alert('Message', 'File uploaded successfully');
+   			/*Ext.Msg.alert('Message', 'File uploaded successfully');*/
+            Ext.Msg.alert('Info', 'File uploaded successfully and scanning is in progress. You will be receiving an email for successful file scan');
    		  },
    		  failure : function(form, action) {
    			Ext.MessageBox.hide();
