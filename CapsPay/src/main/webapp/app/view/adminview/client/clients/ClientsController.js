@@ -53,6 +53,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			me.lookupReference('sickTimeAccrualField').show();
 			me.lookupReference('isAutoSendInvoice').show();
 			me.lookupReference('autoInvoiceReportGroupId').show();
+			me.lookupReference('autoInvoiceReportGroupId').disable();
 		} else {
 			me.lookupReference('sickTimeAccrualField').hide();
 			me.lookupReference('isAutoSendInvoice').hide();

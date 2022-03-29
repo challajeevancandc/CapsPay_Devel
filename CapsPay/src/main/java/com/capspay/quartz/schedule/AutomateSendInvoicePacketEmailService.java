@@ -100,6 +100,12 @@ public class AutomateSendInvoicePacketEmailService {
 				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
 					String reportName ="Invoice Report";
 					Map<String, Object> result = null;
+					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
+					if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+						result = new HashMap<String, Object>();
+						result.put("REPORT_NAME", reportDto.getReportName());
+					}
+					
 					PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
 					preInvoiceAudit.setInvoiceGroupId(reportDto.getInvoiceGroupId().longValue());
 					preInvoiceAudit.setClientId(reportDto.getClientId());
@@ -111,8 +117,7 @@ public class AutomateSendInvoicePacketEmailService {
 					
 					try {
 						submitReportService.generateReports(preInvoiceAudit, true);	
-						result = submitReportService.checkReportFileExistOrNot(reportDto.getInvoiceNumber(), reportDto.getBatchId(), 
-								reportDto.getInvoiceGroupId(), reportName);
+						
 						if(result == null) {
 							boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(reportDto.getInvoiceGroupId());
 							if(isConsolidatedAdjustment) {
@@ -127,6 +132,7 @@ public class AutomateSendInvoicePacketEmailService {
 						File report = null;
 						reportName = result.get("REPORT_NAME").toString();
 						report = displayReportNew(null, updateUser, reportName);
+						File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
 						sendMail(report, reportDto);
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
 						
@@ -135,7 +141,8 @@ public class AutomateSendInvoicePacketEmailService {
 					}
 				}else {
 					logger.error("OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");
-				}	
+					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
+				}
 			}
 		}
 		
