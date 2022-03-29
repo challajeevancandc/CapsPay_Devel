@@ -35,6 +35,8 @@ import com.capspay.dto.eor.EorEmployeeW4StateParamDto;
 import com.capspay.dto.eor.FMSW4StateParamDto;
 import com.capspay.dto.timecard.AutomationInput;
 import com.capspay.dto.timecard.PayrollInputDto;
+import com.capspay.quartz.schedule.UploadAPIService;
+import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.service.eor.EorEmployeeService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.utils.ApplicationConstants;
@@ -53,6 +55,9 @@ public class FmsController extends ErrorHandlingController {
 	
 	@Autowired
 	AutomationTimecardService automationTimecardService;
+	
+	@Autowired
+	UploadAPIService uploadAPIService;
 		
 	@RequestMapping(value = "/fmsController/saveEorEmployeeDraftData", method = RequestMethod.POST, headers = "Accept=application/json")
     public @ResponseBody
@@ -629,5 +634,13 @@ public class FmsController extends ErrorHandlingController {
 			return payrollInputId>0 ? 1 : 0;
 		}
 	 }
+	 
+	 @RequestMapping(value = "/fmsController/uploadFileScanStatus", method = RequestMethod.POST, headers = "Accept=application/json")
+		public @ResponseBody
+		String uploadFileScanStatus(@RequestBody UploadFileDetailsDto uploadFileDetailsDto) throws Exception {
+			logger.info("InvoiceController -> uploadFileScanStatus");
+			uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
+			return "Success";
+		}
 	 
 }
