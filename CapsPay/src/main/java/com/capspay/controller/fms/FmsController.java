@@ -321,6 +321,16 @@ public class FmsController extends ErrorHandlingController {
 						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 						eorEmployeeDataDto.setLastW9VerifiedDate(format.format(new Date()));
 						eorEmployeeDataDto.setIsW9Received(1);
+						if(eorEmployeeDataDto.getIsLOIReceived() == null) {
+							eorEmployeeDataDto.setIsLOIReceived(1);
+							eorEmployeeDataDto.setIsLOIReceivedDate(format.format(new Date()));
+							Calendar cal = Calendar.getInstance();
+							cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
+							cal.add(Calendar.YEAR, 1);
+							eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
+							eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
+							eorEmployeeDataDto.setLoiUpdateDatetime(new Date());
+						}
 						verifyCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
 							eorEmployeeDataDto.setEorEmployeeId(existingInactiveeorEmployeeId);
