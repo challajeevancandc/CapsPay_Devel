@@ -2,6 +2,6 @@
 
 set -e
 
-mkdir -m 755 /mnt/fsx/capswin
-mkdir -m 755 /mnt/fsx/directdeposit
-mkdir -m 755 /mnt/fsx/positivepay
+[ -d /mnt/fsx/capswin ] || mkdir /mnt/fsx/capswin
+[ -d /mnt/fsx/directdeposit ] || mkdir /mnt/fsx/directdeposit
+[ -d /mnt/fsx/positivepay ] || mkdir /mnt/fsx/positivepay
