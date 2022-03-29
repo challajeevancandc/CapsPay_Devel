@@ -438,8 +438,7 @@ public class UploadAPIService {
 			builder.addBinaryBody("file", file, contentType, file.getName());
 			HttpEntity multipart = builder.build();
 			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-			//String serverEnvironment = resource.getString("serverEnvironment");
-			String serverEnvironment = "TEST";
+			String serverEnvironment = resource.getString("serverEnvironment");
 			String appName = "";
 			switch(serverEnvironment) {
 			  case "DEV":
