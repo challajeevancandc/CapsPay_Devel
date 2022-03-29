@@ -32,7 +32,6 @@ import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.setup.InvoiceDataVO;
 import com.capspay.quartz.schedule.UploadAPIService;
-import com.capspay.quartz.schedule.UploadFileDetailsDto;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoiceBalanceService;
 import com.capspay.service.eor.InvoicePacketService;
@@ -231,14 +230,6 @@ public class InvoiceController extends ErrorHandlingController {
 		invoiceGroupIds = unescapeHtml(invoiceGroupIds);
 		List<InvoiceDataVO> invoiceGroupDto = gtnCalculationService.getInvoiceDataByInvoiceNumber(invoiceGroupIds);
 		return invoiceGroupDto;
-	}
-	
-	@RequestMapping(value = "/invoiceController/uploadFileScanStatus", method = RequestMethod.POST, headers = "Accept=application/json")
-	public @ResponseBody
-	String uploadFileScanStatus(@RequestBody UploadFileDetailsDto uploadFileDetailsDto) throws Exception {
-		logger.info("InvoiceController -> uploadFileScanStatus");
-		uploadAPIService.updateUploadFileScanStaus(uploadFileDetailsDto);
-		return "Success";
 	}
 
 }
