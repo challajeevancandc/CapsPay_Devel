@@ -194,7 +194,10 @@ hooks:
       runas: root
     - location: /symmetry.sh
       timeout: 300
-      runas: root  
+      runas: root 
+    - location: /folders.sh
+      timeout: 300
+      runas: root   
   ValidateService:
     - location: /validate_service.sh
       timeout: 300
