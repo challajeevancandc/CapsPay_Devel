@@ -916,7 +916,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		</band>
 		<band height="230">
 			<subreport>
-				<reportElement uuid="30fcbb40-131f-4f34-b398-e1ecf3f82a98" x="0" y="0" width="572" height="110"/>
+				<reportElement uuid="30fcbb40-131f-4f34-b398-e1ecf3f82a98" x="0" y="1" width="572" height="110"/>
 				<subreportParameter name="pseparate_expense_check_flag">
 					<subreportParameterExpression><![CDATA[$F{separate_expense_check_flag}]]></subreportParameterExpression>
 				</subreportParameter>
@@ -1090,8 +1090,8 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Total Gross]]></text>
 			</staticText>
 		</band>
-		<band/>
-		<band height="36">
+		<band height="10"/>
+		<band height="35">
 			<line>
 				<reportElement uuid="c952bc91-8b7d-4b90-ac75-975e41199c0f" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
