@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -22,9 +23,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.amazonaws.services.s3.Headers;
+import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.dao.gtn.GtnCalculationDao;
+import com.capspay.model.gtn.UploadFileDetails;
 import com.capspay.quartz.schedule.vo.FMSUploadUtilVO;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.quartz.schedule.vo.GeneratePreSignedURLResponseVO;
@@ -36,6 +40,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 @Service
+@Transactional
 public class UploadFileToS3Service {
 	private static final Logger LOGGER = LoggerFactory.getLogger(UploadFileToS3Service.class);
 
@@ -48,6 +53,9 @@ public class UploadFileToS3Service {
 
 	@Autowired
 	FMSAPIRequestUtil fmsapiRequestUtil;
+	
+	@Autowired
+	UploadAPIDao uploadAPIDao;
 
 
 	private  GeneratePreSignedURLResponseVO uploadStep1API(String token, Boolean isInvoice) throws Exception {
@@ -212,7 +220,15 @@ public class UploadFileToS3Service {
 				//TODO need to edit for version id
 				String versionId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
-				
+				UploadFileDetails uploadFileDetails = new UploadFileDetails();
+				uploadFileDetails.setUploadFileId(null);
+				uploadFileDetails.setFileName(fileDataVO.getFileName());
+				uploadFileDetails.setFileReferenceId(refId);
+				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
+				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
+				uploadFileDetails.setFileScanStatus("P");
+				uploadFileDetails.setCreatedOn(new Date());
+				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}
 			

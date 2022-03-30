@@ -2001,7 +2001,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
    		success : function(form, action) {
    			Ext.MessageBox.hide();
    			/*Ext.Msg.alert('Message', 'File uploaded successfully');*/
-            Ext.Msg.alert('Info', 'File uploaded successfully and scanning is in progress. You will be receiving an email for successful file scan');
+            Ext.Msg.alert('Info', 'File uploaded successfully and scanning is in progress.');
    		  },
    		  failure : function(form, action) {
    			Ext.MessageBox.hide();
