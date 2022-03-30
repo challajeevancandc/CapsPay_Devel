@@ -27,12 +27,12 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]@P_Eor_Id                TINYINT,
                                                 @P_Is_Check_Stub         BIT = 0,
                                                 @P_Is_Features_Checks    SMALLINT = 0,
                                                 @P_Is_Bmp                BIT = 0,
-												@P_Is_Gtn				 Bit=0
+												@P_Is_Gtn				 BIT=0
 AS
   BEGIN
       SET NOCOUNT ON;
       SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
-      DECLARE @V_Earnings_Rows_Per_Page INT = 15;
+      DECLARE @V_Earnings_Rows_Per_Page INT = 10;
 
       DECLARE @V_Is_Prod INT = 1;
       DECLARE @V_Deduction_Rows_Per_Page INT = 20;
@@ -3150,7 +3150,7 @@ AS
 									Pay_Year
 									)
 
-                        EXEC CapsPay.rp_print_pr_checks_earnings_bmp
+                        EXEC CapsPay.rp_checks_earnings_bmp
 						  @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
                           @P_Pay_Sheet_Id = NULL,-- bigint
                           @P_Is_Separate_Expense_Check = NULL,-- bit
@@ -3197,7 +3197,7 @@ AS
 									Verbiage1,
 									Verbiage2
 									)
-                    EXEC CapsPay.rp_print_pr_checks_features_earnings
+                    EXEC CapsPay.rp_checks_features_earnings
                         @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
 						@P_Pay_Sheet_Id = NULL,-- bigint
                         @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -3242,7 +3242,7 @@ AS
 									paysheetid,
 									Verbiage1,
 									Verbiage2)
-                    EXEC CapsPay.rp_print_pr_checks_earnings
+                    EXEC CapsPay.rp_checks_earnings
                         @P_Invoice_Group_ID = @P_Invoice_Group_Id_From, --bigint
 						@P_Pay_Sheet_Id = NULL,-- bigint
                         @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -3305,7 +3305,7 @@ AS
 									Pay_Year)
 
 
-                    EXEC CapsPay.rp_print_pr_checks_earnings_bmp
+                    EXEC CapsPay.rp_checks_earnings_bmp
 						@P_Invoice_Group_ID = NULL, --bigint
                         @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                         @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -3352,7 +3352,7 @@ AS
 									paysheetid,
 									Verbiage1,
 									Verbiage2)
-                    EXEC CapsPay.rp_print_pr_checks_features_earnings
+                    EXEC CapsPay.rp_checks_features_earnings
 					    @P_Invoice_Group_ID = NULL, --bigint
                         @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                         @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -3398,7 +3398,7 @@ AS
 									paysheetid,
 									Verbiage1,
 									Verbiage2)
-                    EXEC CapsPay.rp_print_pr_checks_earnings
+                    EXEC CapsPay.rp_checks_earnings
                         @P_Invoice_Group_ID = NULL, --bigint
 						@P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                         @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit

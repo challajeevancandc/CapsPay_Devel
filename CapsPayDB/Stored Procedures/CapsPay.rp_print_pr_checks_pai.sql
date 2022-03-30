@@ -32,7 +32,7 @@ AS
 
   BEGIN
       DECLARE @V_Is_Prod INT = 1;
-      DECLARE @V_Earnings_Rows_Per_Page INT = 15;
+      DECLARE @V_Earnings_Rows_Per_Page INT = 10;
       DECLARE @V_Deduction_Rows_Per_Page INT = 20;
       DECLARE @V_Contribution_Rows_Per_Page INT = 5;
       DECLARE @V_Max_Counter INT;
@@ -2966,7 +2966,7 @@ AS
 									 Verbiage1,
 									 Verbiage2
 									 )
-                        EXEC CapsPay.rp_print_pr_checks_earnings
+                        EXEC CapsPay.rp_checks_earnings
                           @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
 						  @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
@@ -3025,7 +3025,7 @@ AS
 									 Verbiage1,
 									 Verbiage2
 									 )
-                        EXEC CapsPay.rp_print_pr_checks_earnings
+                        EXEC CapsPay.rp_checks_earnings
 						  @P_Invoice_Group_Id = @P_Invoice_Group_Id_From,
                           @P_Pay_Sheet_Id = @earn_pay_sheet_id,-- bigint
                           @P_Is_Separate_Expense_Check = @earn_is_sep_exp_check,-- bit
