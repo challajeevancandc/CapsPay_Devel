@@ -4,6 +4,7 @@ import java.io.File;
 import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.ResourceBundle;
 
 import org.apache.http.Consts;
 import org.apache.http.HttpEntity;
@@ -41,6 +42,28 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String appName = "";
+		switch(serverEnvironment) {
+		  case "DEV":
+			  appName = "capspay-dev";
+		    break;
+		  case "TEST":
+			  appName = "capspay-test";
+		    break ;
+		  case "UAT":
+			  appName = "capspay-uat";
+		    break;
+		  case "STAGE":
+			  appName = "capspay-stage";
+		    break;
+		  case "PROD":
+			  appName = "capspay-prod";
+		    break;
+		  default:
+			  appName = " ";
+		}
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
@@ -51,6 +74,7 @@ public class FMSAPIRequestUtil {
 		.addParameter("fileMetadata", fileDataVO.getMetadata())
 		.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		headers.put("appName", appName);
 		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 		fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
@@ -68,7 +92,28 @@ public class FMSAPIRequestUtil {
 		builder.setCharset(Consts.UTF_8);
 		builder.addBinaryBody("file", file, contentType, file.getName());
 		HttpEntity multipart = builder.build();
-		
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String appName = "";
+		switch(serverEnvironment) {
+		  case "DEV":
+			  appName = "capspay-dev";
+		    break;
+		  case "TEST":
+			  appName = "capspay-test";
+		    break ;
+		  case "UAT":
+			  appName = "capspay-uat";
+		    break;
+		  case "STAGE":
+			  appName = "capspay-stage";
+		    break;
+		  case "PROD":
+			  appName = "capspay-prod";
+		    break;
+		  default:
+			  appName = " ";
+		}
 		URIBuilder uriBuilder = new URIBuilder(environment.getProperty("FMS_BASE_URL") + URLConstants.UPLOAD_FILE_URL);
 		uriBuilder.setParameter("displayName", fileDataVO.getFileName())
 			.setParameter("organizationId", fileDataVO.getProjectOrganizationId() != null ? String.valueOf(fileDataVO.getProjectOrganizationId()) : environment.getProperty("INVOICE_ORGANIZATION_ID"))
@@ -79,6 +124,7 @@ public class FMSAPIRequestUtil {
 			.addParameter("filekey", fileDataVO.getFileRefId());
 		
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
+		headers.put("appName", appName);
 		
 		fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
