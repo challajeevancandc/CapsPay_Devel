@@ -1385,6 +1385,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="45"/>
+		<band height="23"/>
 	</detail>
 </jasperReport>
