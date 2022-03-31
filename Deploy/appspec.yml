@@ -1,7 +1,7 @@
 version: 0.0
 os: linux
 files:
-  - source: /CapsPay/target/CapsPay.war
+  - source: /Job/CapsPay/target/CapsPay.war
     destination: /opt/tomcat/webapps/
 
   - source: /Reports/
