@@ -18,6 +18,8 @@ import javax.sql.DataSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.PropertySource;
 import org.springframework.core.env.Environment;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import com.capspay.dto.combo.ReportComboDto;
 import com.capspay.service.common.ConcurrencyControllServiceUtility;
@@ -30,7 +32,9 @@ import net.sf.jasperreports.engine.JasperPrint;
 
 @PropertySource("file:///var/capspay/login.properties")
 public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility {
-
+	
+	private static final Logger logger = LoggerFactory.getLogger(TimecardReportServiceImpl.class);
+	
 	@Autowired
 	Environment environment;
 
@@ -119,12 +123,16 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 
 		String reportName = report.getReportName();
 		String reportDir = environment.getProperty("FILESERVER_RPTPATH");
+		logger.info(" Report Directory : " + reportDir);
 		Path p = Paths.get(reportName);
 		reportName = p.getFileName().toString();
 		String reportFileName = reportDir + reportName;
+		logger.info(" Report File Name : " + reportFileName);
 		String uniqueFilename = ReportUtil.getUniqueFilename(reportName) + "_" + new SecureRandom().nextInt(1000);
 		String printFile = uniqueFilename + ".jprint";
+		logger.info(" Print File : " + printFile);
 		String destinationFile = environment.getProperty("FILESERVER_TMPPATH") + printFile;
+		logger.info(" Destination File : " + destinationFile);
 
 		Connection connection = null;
 		Map<String, String> results = new HashMap<String, String>();
@@ -140,6 +148,7 @@ public class TimecardReportServiceImpl extends ConcurrencyControllServiceUtility
 			if (!reportFile.exists()) {
 				String message = "File " + reportFileName + " not found. The report design must be compiled first.";
 				results.put("ERROR", message);
+				logger.info(" Results : " + results);
 				return results;
 			}
 			results.put("reportName", printFile);

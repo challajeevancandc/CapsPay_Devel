@@ -3240,6 +3240,7 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	public String getBatchEntryAuditReportName(Integer projectId) {
+		logger.info("SubmitReportServiceImpl -> getBatchEntryAuditReportName" + " Project Id " +projectId);
 		return submitReportDao.getBatchEntryAuditReportName(projectId);
 	}
 	
