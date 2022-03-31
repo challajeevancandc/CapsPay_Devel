@@ -175,6 +175,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 		if(jobs.size() == 0) {
 			for(PrintJobDto job : processedJobs) {
 				if(job.getErrorMessage().length()>0) {
+					gtnCalculationService.saveInvoiceMessage(job.getInvoiceGroupId(), "GTN-CHECK", ApplicationConstants.ERROR, job.getUserId(), job.getErrorMessage());
 					gtnCalculationService.updateInvoiceGroupStatus(job.getInvoiceGroupId(), GtnConstants.ERRORED);
 				}
 			}
