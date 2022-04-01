@@ -227,7 +227,7 @@ public class AutomateSendInvoicePacketEmailService {
 		String subject = reportDto.getAmCustNum()+" - "+reportDto.getInvoiceNumber(); 
 		String message = "If there is an issue opening or reading the attachment or if this invoice has been routed in error and should be sent to another address please reach out to LiveEvents@capspayroll.com for assistance";
 		String toAddresses = reportDto.getOtherInvoiceDelivery();
-		String ccAddresses = environment.getProperty("CAPSPAY_iNVOICE_PACKET_EMAIL");
+		String ccAddresses = environment.getProperty("CAPSPAY_INVOICE_PACKET_EMAIL");
 		List<FileAttachmentDto> fileList = new ArrayList<FileAttachmentDto>();
 		FileAttachmentDto file = new FileAttachmentDto();
 		file.setFile(report);
