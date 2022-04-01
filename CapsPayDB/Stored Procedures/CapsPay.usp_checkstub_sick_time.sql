@@ -873,7 +873,7 @@ BEGIN
         pay_date,
         Is_Covid_Sick_Time
     )
-    SELECT 1,
+    SELECT DISTINCT 1,
            @V_Pay_Sheet_Id,
            ps.Pay_Date,
            0

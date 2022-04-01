@@ -83,6 +83,9 @@
 				</textElement>
 				<textFieldExpression><![CDATA[$F{hours1} != null ? $F{hours1} + " hrs" : ""]]></textFieldExpression>
 			</textField>
+		</band>
+		<band height="10" splitType="Stretch">
+			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="5919acd9-6868-49be-88d3-fd679615e95d" x="0" y="0" width="569" height="10" isRemoveLineWhenBlank="true">
 					<printWhenExpression><![CDATA[$F{pay_date} != null && new Integer($F{pay_date}.getYear()+1900) < 2019]]></printWhenExpression>
@@ -92,9 +95,6 @@
 				</textElement>
 				<text><![CDATA[Sick Time Hours: Up to 40 hours per occurrence, see handbook for more details]]></text>
 			</staticText>
-		</band>
-		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
 		<band height="10" splitType="Stretch">
 			<printWhenExpression><![CDATA[$F{is_accrual} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
