@@ -2,6 +2,7 @@ package com.capspay.service.gtn.impl;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -36,9 +37,17 @@ import com.capspay.service.gtn.GtnEorTaxService;
 import com.capspay.service.symmetry.SymmetryTaxCalculationService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.GtnConstants;
+import com.symmetry.ste.CalcMethod;
+import com.symmetry.ste.FederalFilingStatus;
+import com.symmetry.ste.Hours;
+import com.symmetry.ste.Money;
 import com.symmetry.ste.OptionType;
+import com.symmetry.ste.Rate;
 import com.symmetry.ste.STEObjectPool;
 import com.symmetry.ste.STEPayrollCalculator;
+import com.symmetry.ste.StateRounding;
+import com.symmetry.ste.SurchargeTaxType;
+import com.symmetry.ste.WageType;
 
 @Transactional
 @Service
@@ -639,4 +648,99 @@ public class GtnEorTaxServiceImpl extends GtnServiceHelper implements GtnEorTaxS
 	public void setSymmetryTaxCalculationService(SymmetryTaxCalculationService symmetryTaxCalculationService) {
 		this.symmetryTaxCalculationService = symmetryTaxCalculationService;
 	}
+	
+	public boolean symmetryMockTest(Integer eorId, Long invoiceGroupId, String payDate,
+			Map<Integer, List<GtnDeductionDto>> deductionList, Map<String, MtdLocalTaxLimitData> mtdLocalTaxLimitData,
+			Integer updateUser, int isCalcOnHF) throws Exception {
+		// Do not call this method 
+		// this is for symmetry testing purpose
+		STEPayrollCalculator ste1 = null;
+
+		ste1 = steObjectPool.checkOut();
+		String arch = System.getProperty("os.name", "");
+		if (arch.toLowerCase().contains("win")) {
+			ste1.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
+			ste1.setOption(OptionType.LOGFILE_DIRECTORY, "C:\\SymmetryLogs");
+		} else {
+			ste1.setOption(OptionType.LOGGING_LEVEL, "DEBUG");
+			ste1.setOption(OptionType.LOGFILE_DIRECTORY, environment.getProperty("SYMMETRY_LOGS"));
+		}
+		
+		ste1.setPayrollRunParameters(new Date(), 52, 6);
+		ste1.setWages("00-000-0000", WageType.REGULAR, getHours(new BigDecimal(25)), getMoney(new BigDecimal(1498.35)), Money.zero(), Money.zero(), getMoney(new BigDecimal(7208)));
+		ste1.setNexus("00-000-0000", true);
+		ste1.setCalculationMethod("00-000-0000", CalcMethod.ANNUALIZED, CalcMethod.NONE);
+		ste1.setFederalParameters(false, FederalFilingStatus.SINGLE, 0, false, getMoney(new BigDecimal(0)),
+				getMoney(new BigDecimal(1204.52)), getMoney(new BigDecimal(0)));
+		ste1.setFICAParameters(false, false, getMoney(new BigDecimal(446.89)), getMoney(new BigDecimal(446.89)), false);
+		ste1.setMedicareParameters(false, getMoney(new BigDecimal(104.52)), getMoney(new BigDecimal(0)));
+		ste1.setUnemployment("00-000-0000", new Rate(0.6), false);
+		ste1.setStateMiscellaneousParameters("00-000-0000", "2020_W4", "TRUE");
+		ste1.setStateMiscellaneousParameters("00-000-0000", "OTHER_INCOME", "0.00");
+		ste1.setTaxList("32-003-845094", false, "", "");
+		ste1.setTaxList("06-037-1662328", true, "", "");
+		ste1.setNexus("06-037-1662328", true);
+		ste1.setWages("32-003-845094", WageType.REGULAR, getHours(new BigDecimal(25)), getMoney(new BigDecimal(1498.35)), Money.zero(), Money.zero(), getMoney(new BigDecimal(7208)));
+		ste1.setStateParameters("32-000-0000", false, false, StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
+		ste1.setCalculationMethod("32-000-0000", CalcMethod.ANNUALIZED, CalcMethod.NONE);
+		ste1.setStateParameters("06-000-0000", true, false, StateRounding.DEFAULTROUNDING, Money.zero(), Money.zero(), Money.zero(), false);
+		ste1.setCalculationMethod("06-000-0000", CalcMethod.ANNUALIZED, CalcMethod.NONE);
+		ste1.setStateMiscellaneousParameters("06-000-0000", "ADDITIONALWITHHOLDING", "0.00");
+		ste1.setStateMiscellaneousParameters("06-000-0000", "FILINGSTATUS", "S");
+		ste1.getTaxList();
+		ste1.setUnemploymentSurcharge("32-000-0000", SurchargeTaxType.MAINE_CSSF, new Rate(0.0), false);
+		//ste1.setCountyParameters("24-037-594822", false, false);
+		
+		//ste1.setCustomBenefitType(BenefitType._Custom, "%FIT%");
+		//ste1.setBenefits("00-000-0000", "NQDC", BenefitType._125, WageType.REGULAR, getMoney(new BigDecimal(500)), Money.zero(), Money.zero(), Money.zero(), false, Money.zero(), Money.zero(), Money.zero(), Money.zero());
+		ste1.calculateTaxes();
+		ste1.getTaxCalcList();
+		
+//		ste1.setCityParameters("06-000-0000", false, true, 0, new Money(0.0));
+//
+//		ste1.setPayrollRunParameters(new Date(), 12, 10);
+//		ste1.calculateEmployerTaxes();
+//		
+//		
+//		ste1.setCalculationMethod("06" + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+//		ste1.setCustomWageType(new WageType ("ExcludeSDI",101), "%-000-0000-SDI-000");
+//		ste1.setJurisdictionData("41-000-1120527-CSPT-000", "06" + DEFAULT_TAX_CODE, false, false, Money.zero(), Money.zero(),	Money.zero(), Money.zero(), null, JurisdictionRounding.DEFAULT, false,
+//				false, new Rate(0), Money.zero(), null, Money.zero());
+//		ste1.setSUI("06" + DEFAULT_TAX_CODE, getMoney(BigDecimal.TEN), null, null, false);
+//		
+//		ste1.setJurisdictionMiscellaneousParms(EMPTY_STRING, EMPTY_STRING, false);
+//		
+//
+//		 ste1.getEmployerFICACalc(); 
+//		 ste1.getMedicareCalc();
+//		  
+//		 ste1.setWashingtonPFML(98, new Rate(0), Money.zero(), Money.zero(), Money.zero(), false, false);
+//		 ste1.getWashingtonPFML(); 
+//		 ste1.clearPayrollCalculations(); 
+//		 ste1.setSUI("06" + DEFAULT_TAX_CODE, getMoney(BigDecimal.TEN), null, null, false);
+//		 ste1.setSDIEmployerExt("06" + DEFAULT_TAX_CODE, SDITaxType.NEW_JERSEY_SDI, new Rate(0.005), Money.zero(), getMoney(BigDecimal.TEN), true);
+//		 ste1.setCalculationMethod("06" + DEFAULT_TAX_CODE, CalcMethod.ANNUALIZED, CalcMethod.NONE);
+//		 ste1.setUnemployment("06" + DEFAULT_TAX_CODE, new Rate(0.005), true);
+//		 ste1.setFLI("06" + DEFAULT_TAX_CODE, getMoney(BigDecimal.TEN), null, null, true);
+//		 ste1.setWorkersComp("06" + DEFAULT_TAX_CODE, Money.zero(), Money.zero(), Money.zero(), Money.zero(), false);
+//		 ste1.setFLI("06" + DEFAULT_TAX_CODE, getMoney(BigDecimal.TEN), null, null, true);
+//		 ste1.setTransitTax(GtnServiceHelper.getTransitCodeLocationCode(gtnData, stateCode, transitCode), TransitTaxType.matchEnumVal(Integer.parseInt(transitCode)), false);
+//		 ste1.setKYCountyParameters(fullLocation, CountyTax.KY_MENTAL_HEALTH, false, new Money(ytdTaxAmount));
+		 
+		 
+		return false;
+	}
+
+	private Money getMoney(BigDecimal ten) {
+		// TODO Auto-generated method stub
+		Money money = new Money(ten);
+		return money;
+	}
+
+	private Hours getHours(BigDecimal ten) {
+		// TODO Auto-generated method stub
+		Hours hours = new Hours(ten);
+		return hours;
+	}
+	
 }
