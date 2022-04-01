@@ -307,7 +307,7 @@ BEGIN
            order_by_2             VARCHAR(115) DEFAULT NULL,
            eor_name               VARCHAR(45) DEFAULT NULL,
            logo_path              VARCHAR(8000) DEFAULT '' NOT NULL,
-           username               VARCHAR(50)
+           username               VARCHAR(250)
         --    PRIMARY KEY (pay_sheet_id),
         )
 
