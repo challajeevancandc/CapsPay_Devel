@@ -1,7 +1,7 @@
 version: 0.0
 os: linux
 files:
-  - source: /Job/CapsPay/target/CapsPay.war
+  - source: /CapsPay/target/CapsPay.war
     destination: /opt/tomcat/webapps/
 
   - source: /Reports/
@@ -195,9 +195,9 @@ hooks:
     - location: /symmetry.sh
       timeout: 300
       runas: root 
-    - location: /folders.sh
-      timeout: 300
-      runas: root   
+#    - location: /folders.sh
+#      timeout: 300
+#      runas: root   
   ValidateService:
     - location: /validate_service.sh
       timeout: 300
