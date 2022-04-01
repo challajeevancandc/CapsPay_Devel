@@ -1518,19 +1518,30 @@ AS
 
 
             --Updating temp id null for reuse
-            UPDATE CapsPay.Tc_Timecard_Day
-            SET    Temp_Id = NULL
-            FROM   CapsPay.Tc_Timecard_Day Tcd
-                   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = Tcd.Timecard_Header_Id
-                                                                AND tch.Is_Deleted = 0
-            WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
+			SELECT tch.Timecard_Header_Id
+			INTO #timecardids
+			FROM CapsPay.Tc_Timecard_Header tch 
+            WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id AND tch.Is_Deleted = 0
 
-            UPDATE CapsPay.Tc_Timecard_Gross
+			;WITH tempgrossids
+			AS
+			(SELECT DISTINCT tcg.Timecard_Day_Id
+			FROM   #timecardids tch
+			INNER JOIN CapsPay.Tc_Timecard_Day tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id)
+            UPDATE tcg
+            SET    Temp_Id = NULL
+            FROM   CapsPay.Tc_Timecard_Day tcg
+			JOIN tempgrossids tcgids ON tcgids.Timecard_Day_Id = tcg.Timecard_Day_Id
+
+			;WITH tempgrossids
+			AS
+			(SELECT DISTINCT tcg.Timecard_Gross_Id
+			FROM   #timecardids tch 
+			INNER JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id)
+            UPDATE tcg
             SET    Temp_Id = NULL
             FROM   CapsPay.Tc_Timecard_Gross tcg
-                   INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Timecard_Header_Id = tcg.Timecard_Header_Id
-                                                                AND tch.Is_Deleted = 0
-            WHERE  tch.Temp_Id = @P_Clone_Timecard_Header_Id;
+			JOIN tempgrossids tcgids ON tcgids.Timecard_Gross_Id = tcg.Timecard_Gross_Id
 
             UPDATE CapsPay.Tc_Fringe
             SET    Temp_Id = NULL
