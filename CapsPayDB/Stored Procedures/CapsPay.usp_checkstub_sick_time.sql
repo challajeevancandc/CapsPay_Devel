@@ -933,7 +933,8 @@ BEGIN
                AND a1.row_num = a3.row_num - 2
                AND ISNULL(a3.Is_Covid_Sick_Time, 0) = 0
     WHERE a1.row_num = 1
-          AND a1.Is_Covid_Sick_Time = 0;
+          AND a1.Is_Covid_Sick_Time = 0
+		 AND a1.table_id<=3;
 
     INSERT INTO #tworking1
     (
