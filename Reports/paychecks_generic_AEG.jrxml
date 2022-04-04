@@ -1099,9 +1099,9 @@ $F{check_pay_period_override}]]></textFieldExpression>
 			</staticText>
 		</band>
 		<band/>
-		<band height="38">
+		<band height="36">
 			<line>
-				<reportElement uuid="fb1ae5c6-398d-4a4f-ab68-f4c8f6aaec1f" x="0" y="3" width="572" height="1"/>
+				<reportElement uuid="fb1ae5c6-398d-4a4f-ab68-f4c8f6aaec1f" x="0" y="1" width="572" height="1"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
@@ -1387,6 +1387,6 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="10"/>
+		<band height="20"/>
 	</detail>
 </jasperReport>
