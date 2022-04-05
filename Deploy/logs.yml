@@ -1,6 +1,6 @@
 logs:
-  - name: app_log
+  - name: 
     file: /var/newrelic_log/Logs.log
     attributes:
-      application: app_name_var
-      environment: app_environment
+      application: 
+      environment: 
