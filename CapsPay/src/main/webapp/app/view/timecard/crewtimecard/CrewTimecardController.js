@@ -1465,8 +1465,8 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 											timecardDay.set("workStatusDescription", "SHOOT");
 											timecardDay.set("workZone", records[j].get('workZone'));
 											timecardDay.set("isNdb", records[j].get('isNdbFlag'));
-											timecardDay.set("ndbTimeIn", Helper.isClientUser() ? "" : records[j].get('crewCallTime'));
-											timecardDay.set("ndbTimeOut", Helper.isClientUser() ? "" : records[j].get('crewCallTime'));
+											timecardDay.set("ndbTimeIn", records[j].get('crewCallTime'));
+											timecardDay.set("ndbTimeOut", records[j].get('crewCallTime'));
 											timecardDay.set("isWalkingMeal2", records[j].get('isWalkingMeal'));
 											timecardDay.set("isApplyGracePeriod1", records[j].get('isGraceMeal1'));
 											timecardDay.set("isApplyGracePeriod2", records[j].get('isGraceMeal2'));
