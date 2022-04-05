@@ -75,6 +75,7 @@ public class StudioPlusUserService {
 			//Call authentication API
 			if(token == null) {
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
+				fileDataVO.setStudioPlusToken(token);
 			}
 			RemoveMemberToOrgResponse removeMemberToOrgResponse = null;
 				//Prepare remove user request

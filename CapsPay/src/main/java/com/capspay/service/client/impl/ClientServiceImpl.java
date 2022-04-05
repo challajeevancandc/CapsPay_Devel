@@ -475,14 +475,19 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}	
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
 				AddMemberToOrgResponse addMemberToOrgResponse =  null;
+				int counter = 0;
 				if(userPermisionList.isEmpty() && existUserPermisionList.isEmpty()) {
 					userPermisionList = coordinatorList;
 				}
 				for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
 					for(ProjectDto project : projectList) {
+						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
 						fileDataVO.setProjectName(project.getProjectName());
 						logger.info("Add User Provision to the folder in Studio+");
+						if(counter%30 == 0) {
+							fileDataVO.setStudioPlusToken(null);
+						}
 						addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 						this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 						if(addMemberToOrgResponse == null){
@@ -494,14 +499,19 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		else if (clientDto.getIsOnboardedToStudioPlus() != null && clientDto.getIsOnboardedToStudioPlus()==0) {
 				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
+				int counter = 0;
 				if(userPermisionList.isEmpty()) {
 					userPermisionList = existUserPermisionList;
 				}
 				for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
 					for(ProjectDto project : projectList) {
+						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
 						fileDataVO.setProjectName(project.getProjectName());
 						logger.info("Remove User Provision to the folder in Studio+");
+						if(counter%30 == 0) {
+							fileDataVO.setStudioPlusToken(null);
+						}
 						removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 						this.updateStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 					}
