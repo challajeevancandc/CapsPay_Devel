@@ -302,7 +302,7 @@ public class ConsumerProcessService {
 									   environmentName = " in "+serverEnvironment; 
 									 }
 									String subject = "Auto Ingestion - Batch # " + batchId + environmentName;
-									msg.append("\nAuto Ingestion Batch Created: ");						
+									msg.append("Hi,\n\nAuto Ingestion Batch Created ");						
 									msg.append("\n\nClient: ").append(projectDto.get(0).getClientName());
 									msg.append("\nProject: ").append(projectDto.get(0).getProjectName());
 									msg.append("\nBatch Number: ").append(batchId);
