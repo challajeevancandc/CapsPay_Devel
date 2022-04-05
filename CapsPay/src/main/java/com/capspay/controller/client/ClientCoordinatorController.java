@@ -113,12 +113,16 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 					subject = "Studio+ Folder Access"+environmentName;
 
 					if(clientCoordinatorDto.getDeleted() == 0) {
+						int counter = 0;
 						for (StudioPlusClientCoordinatorDto coordinator: coordinatorList) {
 							for(ProjectDto project : projectList) {
 								fileDataVO.setProjectId(project.getProjectId());
 								fileDataVO.setProjectName(project.getProjectName());
 								AddMemberToOrgResponse addMemberToOrgResponse =  null;
 								logger.info("Add User Provision to the folder in Studio+");
+								if(counter%30 == 0) {
+									fileDataVO.setStudioPlusToken(null);
+								}
 								addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 								if(addMemberToOrgResponse == null) {
 									throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
@@ -129,12 +133,17 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 						message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
 					}
 					if(clientCoordinatorDto.getDeleted() == 1) {
+						int counter = 0;
 						for (StudioPlusClientCoordinatorDto coordinator: coordinatorList) {
 							for(ProjectDto project : projectList) {
+								counter+=1;
 								fileDataVO.setProjectId(project.getProjectId());
 								fileDataVO.setProjectName(project.getProjectName());
 								RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;;
 								logger.info("Remove User Provision to the folder in Studio+");
+								if(counter%30 == 0) {
+									fileDataVO.setStudioPlusToken(null);
+								}
 								removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 								if(removeMemberToOrgResponse == null) {
 									throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
