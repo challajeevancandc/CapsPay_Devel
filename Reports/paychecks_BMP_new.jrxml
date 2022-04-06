@@ -231,7 +231,7 @@
 		<band/>
 	</title>
 	<detail>
-		<band height="10"/>
+		<band height="13"/>
 		<band height="45">
 			<textField>
 				<reportElement uuid="f174ad9c-c419-4b7d-ac38-fe04f8fd6b34" x="0" y="0" width="572" height="11"/>
@@ -1407,16 +1407,16 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="13">
+		<band height="23">
 			<textField>
-				<reportElement uuid="4228c1da-f3c5-4f20-979a-90d0737abf76" key="Default(L0,T0,W419,H13)" x="0" y="0" width="419" height="13"/>
+				<reportElement uuid="4228c1da-f3c5-4f20-979a-90d0737abf76" key="Default(L0,T0,W419,H13)" x="0" y="10" width="419" height="13"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom">
 					<font fontName="MICR E13B Match" size="12"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="20"/>
+		<band height="10"/>
 	</detail>
 	<summary>
 		<band height="20">

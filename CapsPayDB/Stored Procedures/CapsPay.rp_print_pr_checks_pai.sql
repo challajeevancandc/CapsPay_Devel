@@ -3271,7 +3271,7 @@ AS
                 OR note_holiday_paid != 'None';
 
       -- Update check pages
-      SET @V_Earnings_Rows_Per_Page = 15;
+      SET @V_Earnings_Rows_Per_Page = 10;
       SET @V_Deduction_Rows_Per_Page = 20;
       SET @V_Contribution_Rows_Per_Page = 5;
 
