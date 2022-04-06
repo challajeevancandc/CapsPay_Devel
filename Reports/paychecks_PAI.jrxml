@@ -231,7 +231,7 @@
 		<band/>
 	</title>
 	<detail>
-		<band height="10"/>
+		<band height="13"/>
 		<band height="45">
 			<textField>
 				<reportElement uuid="477de24f-642b-4646-a6ff-5309a9467c4e" x="0" y="0" width="572" height="11"/>
@@ -1370,15 +1370,15 @@ $F{check_pay_period_override}]]></textFieldExpression>
 		<band height="9">
 			<printWhenExpression><![CDATA[false]]></printWhenExpression>
 		</band>
-		<band height="13">
+		<band height="23">
 			<textField>
-				<reportElement uuid="db07d1d0-9952-4877-b810-7c0971e8cb6b" key="Default(L0,T0,W419,H13)" x="0" y="0" width="419" height="13"/>
+				<reportElement uuid="db07d1d0-9952-4877-b810-7c0971e8cb6b" key="Default(L0,T0,W419,H13)" x="0" y="10" width="419" height="13"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom">
 					<font fontName="MICR E13B Match" size="12"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{micr_line}]]></textFieldExpression>
 			</textField>
 		</band>
-		<band height="20"/>
+		<band height="10"/>
 	</detail>
 </jasperReport>
