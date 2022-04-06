@@ -220,15 +220,6 @@ public class UploadFileToS3Service {
 				//TODO need to edit for version id
 				String versionId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
-				UploadFileDetails uploadFileDetails = new UploadFileDetails();
-				uploadFileDetails.setUploadFileId(null);
-				uploadFileDetails.setFileName(fileDataVO.getFileName());
-				uploadFileDetails.setFileReferenceId(refId);
-				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
-				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
-				uploadFileDetails.setFileScanStatus("P");
-				uploadFileDetails.setCreatedOn(new Date());
-				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
 				return fileDataVO.isStudioPlusUserRequest() ? refId+"#"+versionId : refId;
 			}
 			
