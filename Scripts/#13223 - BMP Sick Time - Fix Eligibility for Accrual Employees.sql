@@ -71,6 +71,7 @@ AND sp.Eor_Employee_Id NOT IN (1579011,
 1633351,
 1493026,
 1492680)
+--AND sp.Eor_Employee_Id=1492610
 
 DROP TABLE IF EXISTS #grossdetails;
 SELECT tcg.Timecard_Gross_Id
@@ -92,7 +93,8 @@ JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Pr
 LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State AND sr.Is_Deleted=0 AND sr.Is_Active=1
 WHERE tcg.Work_State='CA' AND ig.Is_Sent_To_Accounting=1 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
-AND ig.Pay_Date<='03/27/2022' AND tcg.Work_Start_Date>=sr.Effective_Date AND sr.Rule_Id=1
+AND ig.Pay_Date<='04/03/2022' AND tcg.Work_Start_Date>=sr.Effective_Date
+AND sr.Rule_Id=1
 
 UPDATE tcg SET tcg.is_deleted=1
 FROM #grossdetails tcg
@@ -134,5 +136,106 @@ UPDATE bmp SET bmp.Revised_Eligibility=1
 FROM #bmpsickdata bmp
 WHERE bmp.Worked_Hours>=30 AND Worked_Days>=90
 
-SELECT * FROM #bmpsickdata 
-WHERE Is_Eligible!=Revised_Eligibility
+
+DROP TABLE IF EXISTS #emplwd;
+SELECT d.Eor_Employee_Id,MAX(d.Work_End_Date) AS Last_Work_End_Date
+INTO #emplwd
+FROM (
+SELECT DISTINCT gd.Eor_Employee_Id,Work_Start_Date,Work_End_Date
+FROM #grossdetails gd
+JOIN #bmpsickdata bmp ON bmp.Eor_Employee_Id = gd.Eor_Employee_Id
+WHERE gd.is_deleted=0 AND bmp.Is_Eligible=1) AS d
+GROUP BY d.Eor_Employee_Id
+
+UPDATE bmp SET bmp.Revised_Eligibility=0
+FROM #bmpsickdata bmp
+JOIN #emplwd lwd ON lwd.Eor_Employee_Id = bmp.Eor_Employee_Id
+WHERE DATEDIFF(DAY,lwd.Last_Work_End_Date,GETDATE())>365
+AND bmp.Revised_Eligibility=1
+
+
+--SELECT bmp.*
+----UPDATE bmp SET bmp.Revised_Eligibility=0
+--FROM #bmpsickdata bmp
+--JOIN #emplwd lwd ON lwd.Eor_Employee_Id = bmp.Eor_Employee_Id
+--WHERE  bmp.Revised_Eligibility=1
+--and ((bmp.Current_Year_Sick_Accrued+bmp.PYC)-bmp.Current_Year_Sick_Taken)=0
+--and bmp.Current_Year_Worked_Hours=0
+--AND bmp.Eor_Employee_Id=1835605
+
+UPDATE sp SET sp.Is_Eligible=bmp.Revised_Eligibility,sp.Last_Run_Date= CONVERT(DATE,GETDATE())
+FROM #bmpsickdata bmp
+JOIN capspay.Pool_Sick_Time_Accrual_Processed_Data sp ON sp.Eor_Employee_Id = bmp.Eor_Employee_Id AND sp.is_deleted=0
+WHERE sp.Client_Sick_Time_Pool_Id=5 AND sp.rule_id=1
+
+INSERT INTO CapsPay.Pool_Sick_Time_Accrual_Processed_History_Data
+    (
+        Client_Sick_Time_Pool_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        All_Years_Worked_Hours,
+        First_Worked_Date
+    )
+
+SELECT  Client_Sick_Time_Pool_Id,
+        Eor_Employee_Id,
+        Work_State,
+        City,
+        Total_Worked_Hours,
+        Total_Sick_Time_Availble,
+        Total_Sick_Time_Taken,
+        Last_Worked_Date,
+        Last_Paid_Date,
+        Rehire_Date,
+        Last_Run_Date,
+        Num_Worked_Days,
+        Is_Eligible,
+        prev_year_sick_time_available,
+        partial_hours,
+        rule_id,
+        is_deleted,
+        processed_week_number,
+        All_Years_Worked_Hours,
+        First_Worked_Date
+FROM CapsPay.Pool_Sick_Time_Accrual_Processed_Data sp
+WHERE Client_Sick_Time_Pool_Id=5 AND rule_id=1 AND Last_Run_Date=CONVERT(DATE,GETDATE())
+
+--SELECT * FROM #grossdetails WHERE Eor_Employee_Id=1663761 AND is_deleted=0
+
+
+--SELECT * FROM #emplwd WHERE Eor_Employee_Id=1663761
+
+
+
+--SELECT ps.First_Name,ps.Last_Name,RIGHT(ps.Ssn,4) AS last4SSN,ps.Eor_Employee_Id,MIN(tcg.Work_Start_Date) AS First_Work_Start_Date
+--FROM #bmpsickdata sp
+--JOIN CapsPay.Ps_Pay_Sheet ps ON ps.Eor_Employee_Id = sp.Eor_Employee_Id AND ps.Is_Deleted=0
+--JOIN CapsPay.Tc_Timecard_Header tch ON tch.Pay_Sheet_Id = ps.Pay_Sheet_Id AND tch.Is_Deleted=0
+--JOIN CapsPay.Tc_Timecard_Gross tcg ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id AND tcg.Is_Deleted=0
+--JOIN CapsPay.Pa_Batch pb ON pb.Batch_Id = tch.Batch_Id AND pb.Is_Deleted=0
+--JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id AND proj.Is_Deleted=0
+--JOIN CapsPay.Cl_Client cl ON cl.Client_Sick_Time_Pool_Id=5
+--AND cl.Client_Id = proj.Client_Id AND cl.Is_Deleted=0
+--JOIN CapsPay.Pr_Invoice_Group ig ON ig.Invoice_Group_Id = ps.Invoice_Group_Id AND ig.Is_Deleted=0
+--JOIN CapsPay.Cl_Project_Location projloc ON projloc.Project_Location_Id = tcg.Project_Location_Id AND projloc.Is_Deleted=0
+--LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+--JOIN CapsPay.Sick_Time_Accrual_Rule sr ON sr.State=tcg.Work_State AND sr.Is_Deleted=0 AND sr.Is_Active=1
+--WHERE tcg.Work_State='CA' AND ig.Is_Sent_To_Accounting=1 AND ISNULL(tcha.Is_Negative_Adjustment,0)=0
+--AND ig.Pay_Date<='03/27/2022' --AND tcg.Work_Start_Date>='01/01/2022' 
+--AND sr.Rule_Id=1
+--GROUP BY ps.First_Name,ps.Last_Name,RIGHT(ps.Ssn,4),ps.Eor_Employee_Id
