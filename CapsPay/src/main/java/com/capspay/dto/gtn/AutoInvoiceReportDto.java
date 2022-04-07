@@ -16,6 +16,7 @@ public class AutoInvoiceReportDto implements Serializable{
 	private String reportName;
 	private Integer eorId;
 	private String otherInvoiceDelivery;
+	private Integer updatedBy;
 	
 	
 	public String getInvoiceNumber() {
@@ -90,7 +91,12 @@ public class AutoInvoiceReportDto implements Serializable{
 	public void setOtherInvoiceDelivery(String otherInvoiceDelivery) {
 		this.otherInvoiceDelivery = otherInvoiceDelivery;
 	}
-	
+	public Integer getUpdatedBy() {
+		return updatedBy;
+	}
+	public void setUpdatedBy(Integer updatedBy) {
+		this.updatedBy = updatedBy;
+	}
 	
 	
 }

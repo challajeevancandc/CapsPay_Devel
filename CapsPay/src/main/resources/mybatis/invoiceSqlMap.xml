@@ -452,7 +452,8 @@
 		cl.Auto_Invoice_Report_Group_Id AS autoInvoiceReportGroupId,
 		ISNULL(inv_grp.is_auto_invoice_report_sent, 0) AS isInvoiceReportSent,
 		cl.Am_Customer_Num AS amCustNum, inv_grp.Invoice_Rpt_Name AS reportName,
-		inv_grp.Eor_Id AS eorId, cp.Other_Invoice_Delivery AS otherInvoiceDelivery
+		inv_grp.Eor_Id AS eorId, cp.Other_Invoice_Delivery AS otherInvoiceDelivery,
+		inv_grp.Updated_By AS updatedBy
 		FROM CapsPay.Pr_Invoice_Group inv_grp WITH (NOLOCK)
 		INNER JOIN CapsPay.Pr_Invoice inv WITH (NOLOCK) ON inv.Invoice_Group_Id = inv_grp.Invoice_Group_Id AND inv.Is_Deleted=0
 		INNER JOIN CapsPay.Pa_Batch b WITH (NOLOCK) ON b.Invoice_Id = inv.Invoice_Id AND b.Is_Deleted=0
