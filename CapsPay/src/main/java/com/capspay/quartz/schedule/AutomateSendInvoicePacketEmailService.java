@@ -79,22 +79,6 @@ public class AutomateSendInvoicePacketEmailService {
 		if(isCheckIntervalEnabled == 1) {
 			List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
 			
-			/*Map<String, List<AutoInvoiceReportDto>> resultMap = new HashMap<>();
-			List<AutoInvoiceReportDto> unconsolidatedReports = new ArrayList<AutoInvoiceReportDto>();
-			
-			for(AutoInvoiceReportDto dto : invoiceReports) {
-				if(resultMap.keySet().contains(dto.getBatchId())) {
-					resultMap.get(dto.getBatchId()).add(dto);
-				}else {
-					resultMap.put(dto.getBatchId(), new ArrayList<AutoInvoiceReportDto>());
-					resultMap.get(dto.getBatchId()).add(dto);
-				}	
-			}
-			for(String batchId : resultMap.keySet()) {
-				if(resultMap.get(batchId).size()==1) {
-					unconsolidatedReports.add(resultMap.get(batchId).get(0));
-				}	
-			}*/
 			for(AutoInvoiceReportDto reportDto : invoiceReports) {
 				
 				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
@@ -109,24 +93,18 @@ public class AutomateSendInvoicePacketEmailService {
 					PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
 					preInvoiceAudit.setInvoiceGroupId(reportDto.getInvoiceGroupId().longValue());
 					preInvoiceAudit.setClientId(reportDto.getClientId());
-					preInvoiceAudit.setUserId(updateUser.toString());
+					preInvoiceAudit.setUserId(reportDto.getUpdatedBy()+"");
 					preInvoiceAudit.setEorId(reportDto.getEorId());
 					preInvoiceAudit.setReportGroupId(reportDto.getAutoInvoiceReportGroupId());
 					preInvoiceAudit.setInvoiceGroupStatus(PROCESSED);
 					preInvoiceAudit.setStatus(PROCESSED);
 					
 					try {
-						submitReportService.generateReports(preInvoiceAudit, true);	
+						preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, true);	
 						
 						if(result == null) {
-							boolean isConsolidatedAdjustment = submitReportService.IsAdjustmentsConsolidatedInvoiceData(reportDto.getInvoiceGroupId());
-							if(isConsolidatedAdjustment) {
-								Map<String, Object> map = new HashMap<String, Object>();
-								result= submitReportService.prepareReportNameForConsolidate(reportDto.getInvoiceGroupId());
-							}else {
-								result= submitReportService.getReportAuditIdByFuzzyNameForInvoice(reportDto.getInvoiceNumber(), reportDto.getBatchId(),
-										reportDto.getInvoiceGroupId(), reportName);
-							}
+							result = new HashMap<String, Object>();
+							result.put("REPORT_NAME", preInvoiceAudit.getInvoiceRpName());
 						}
 						
 						File report = null;
@@ -144,9 +122,7 @@ public class AutomateSendInvoicePacketEmailService {
 					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
 				}
 			}
-		}
-		
-		
+		}	
 	}
 	
 	
