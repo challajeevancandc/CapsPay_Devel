@@ -488,11 +488,17 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						if(counter%30 == 0) {
 							fileDataVO.setStudioPlusToken(null);
 						}
-						addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
-						this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-						if(addMemberToOrgResponse == null){
-							throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
+						try {
+							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
+							this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+							if(addMemberToOrgResponse == null){
+								throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
+							}
+						}catch (Exception e) {
+							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+							logger.error(e.getMessage());
 						}
+			
 					}
 					sendEmailToCoordinators(coordinator,clientDto);
 				}		
@@ -512,11 +518,17 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						if(counter%30 == 0) {
 							fileDataVO.setStudioPlusToken(null);
 						}
-						removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
-						this.updateStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-					}
-					if(removeMemberToOrgResponse == null) {
-						throw new Exception("Error while removing coordinators to the folders for client "+clientDto.getClientName());
+						try {
+							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
+							this.updateStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+							if(removeMemberToOrgResponse == null) {
+								throw new Exception("Error while removing coordinators to the folders for client "+clientDto.getClientName());
+							}
+						}catch (Exception e) {
+							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+							logger.error(e.getMessage());
+						}
+						
 					}
 					sendEmailToCoordinators(coordinator,clientDto);
 				}

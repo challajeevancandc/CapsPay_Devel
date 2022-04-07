@@ -123,11 +123,17 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 								if(counter%30 == 0) {
 									fileDataVO.setStudioPlusToken(null);
 								}
-								addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
-								if(addMemberToOrgResponse == null) {
-									throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
+								try {
+									addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
+									if(addMemberToOrgResponse == null) {
+										throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
+									}
+									clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+								}catch (Exception e) {
+									logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+									logger.error(e.getMessage());
 								}
-								clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+								
 							}
 						}
 						message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
@@ -144,11 +150,17 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 								if(counter%30 == 0) {
 									fileDataVO.setStudioPlusToken(null);
 								}
-								removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
-								if(removeMemberToOrgResponse == null) {
-									throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
+								try {
+									removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
+									if(removeMemberToOrgResponse == null) {
+										throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
+									}
+									clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+								}catch (Exception e) {
+									logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
+									logger.error(e.getMessage());
 								}
-								clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+								
 							}
 						}
 						subject = "Studio+ Folder Access Removed"+environmentName;
