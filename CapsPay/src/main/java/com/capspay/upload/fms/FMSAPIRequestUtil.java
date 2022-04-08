@@ -75,6 +75,7 @@ public class FMSAPIRequestUtil {
 		.addParameter("destinationSourceId", fileDataVO.getDestinationSourceId() == null? null: String.valueOf(fileDataVO.getDestinationSourceId()));
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		headers.put("appName", appName);
+		headers.put("metadefender", "bypass");
 		FMSUploadUtilVO fMSUploadUtilVO = new FMSUploadUtilVO();
 		fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
@@ -125,6 +126,7 @@ public class FMSAPIRequestUtil {
 		
 		headers.put("Authorization", "Bearer " + fileDataVO.getToken());
 		headers.put("appName", appName);
+		headers.put("metadefender", "bypass");
 		
 		fMSUploadUtilVO.setBody(multipart);
 		fMSUploadUtilVO.setHeaders(headers);
