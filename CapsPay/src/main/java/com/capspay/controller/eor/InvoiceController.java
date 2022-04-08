@@ -25,12 +25,14 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import com.capspay.dao.eor.UploadAPIDao;
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.eor.InvoiceGroupDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.eor.UnfinalizeInvoiceDto;
 import com.capspay.dto.gtn.PostGtnDto;
 import com.capspay.dto.setup.InvoiceDataVO;
+import com.capspay.model.gtn.UploadFileDetails;
 import com.capspay.quartz.schedule.UploadAPIService;
 import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.eor.InvoiceBalanceService;
@@ -65,6 +67,8 @@ public class InvoiceController extends ErrorHandlingController {
 	@Autowired
 	InvoicePacketService invoicePacketService;
 	
+	@Autowired
+	UploadAPIDao uploadAPIDao;
 	
 	@RequestMapping(value = "/invoiceController/getInvoiceList", method = RequestMethod.GET)
 	@ResponseBody
@@ -199,6 +203,17 @@ public class InvoiceController extends ErrorHandlingController {
 			fileDataVO.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			fileDataVO.setStudioPlusRequest(false);
 			String result = uploadAPIService.uploadCall(fileDataVO, new HashMap<String, Object>());
+			if(result != null) {
+				UploadFileDetails uploadFileDetails = new UploadFileDetails();
+				uploadFileDetails.setUploadFileId(null);
+				uploadFileDetails.setFileName(fileDataVO.getFileName());
+				uploadFileDetails.setFileReferenceId(result);
+				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
+				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
+				uploadFileDetails.setFileScanStatus("P");
+				uploadFileDetails.setCreatedOn(new Date());
+				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
+			}
 		} catch (Exception e) {
 			throw new Exception("Error while uploading file");
 		}
