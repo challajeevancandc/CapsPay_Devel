@@ -134,7 +134,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					
 					// check whether project is configured with check report
 					if (checkReports.isEmpty()) {
-						String errorMessage = "ERROR: No Checks have been cofigured for the Invoice Group: " + invoiceGroupId;
+						String errorMessage = "ERROR: No Checks have been configured for the Invoice Group: " + invoiceGroupId;
 						job.setErrorMessage(errorMessage);
 						processedJobs.add(job);
 						logger.error(errorMessage+"-"+job.getInvoiceGroupId());
