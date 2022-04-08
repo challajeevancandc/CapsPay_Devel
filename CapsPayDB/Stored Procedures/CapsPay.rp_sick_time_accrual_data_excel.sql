@@ -234,7 +234,9 @@ AS
                         sr.client_id ,
                         sr.client_sick_time_pool_id ,
                         sr.eor_employee_id ,
-                        CASE WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
+                        CASE WHEN poolemprule.Pool_Employee_Sick_Time_Accrual_Id IS NOT NULL
+						THEN poolemprule.Available_Balance_Cap
+						WHEN poolclrule.Pool_Sick_Time_Accrual_Rule_Id IS NOT NULL
                              THEN poolclrule.Available_Balance_Cap
                              ELSE srle.Available_Balance_Cap
                         END AS available_balance_cap ,
