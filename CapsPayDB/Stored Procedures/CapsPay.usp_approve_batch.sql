@@ -529,8 +529,9 @@ AS
 	  CapsPay.Eo_Eor_Employee  emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id 
        JOIN CapsPay.Eo_Eor_Employee_Master  empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 	 
-      WHERE       tch.batch_id =@P_Batch_Id AND 
-	              emp.Is_LOI_Received = 1 
+      WHERE       tch.batch_id =@P_Batch_Id  
+	              AND emp.Employee_Type_Id=2
+	              AND emp.Is_LOI_Received = 1 
 				  AND emp.LOI_Expiry_Date < GETDATE()
                   
       IF EXISTS (SELECT 1
