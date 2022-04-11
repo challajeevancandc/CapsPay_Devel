@@ -5,7 +5,7 @@
 	<property name="net.sf.jasperreports.awt.ignore.missing.font" value="true"/>
 	<property name="ireport.zoom" value="1.5"/>
 	<property name="ireport.x" value="0"/>
-	<property name="ireport.y" value="346"/>
+	<property name="ireport.y" value="636"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
 	<import value="net.sf.jasperreports.engine.data.*"/>
@@ -1118,7 +1118,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$V{pay_to}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="d21c3a9c-4e97-43ea-b508-6b2c02dfef6f" mode="Opaque" x="347" y="55" width="90" height="13" backcolor="#CCCCCC"/>
+				<reportElement uuid="d21c3a9c-4e97-43ea-b508-6b2c02dfef6f" mode="Opaque" x="353" y="64" width="90" height="13" backcolor="#CCCCCC"/>
 				<box>
 					<pen lineWidth="0.5"/>
 					<topPen lineWidth="0.5"/>
@@ -1132,7 +1132,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Date]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="b1e4084e-a237-451b-ad5c-4ac0bc3acad5" mode="Opaque" x="437" y="55" width="123" height="13" backcolor="#CCCCCC"/>
+				<reportElement uuid="b1e4084e-a237-451b-ad5c-4ac0bc3acad5" mode="Opaque" x="443" y="64" width="123" height="13" backcolor="#CCCCCC"/>
 				<box>
 					<pen lineWidth="0.5"/>
 					<topPen lineWidth="0.5"/>
@@ -1146,7 +1146,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Amount]]></text>
 			</staticText>
 			<textField pattern="MM/dd/yyyy" isBlankWhenNull="true">
-				<reportElement uuid="d2ae695b-7df5-4ec4-83a0-e0fb741e8695" x="347" y="68" width="90" height="13"/>
+				<reportElement uuid="d2ae695b-7df5-4ec4-83a0-e0fb741e8695" x="353" y="77" width="90" height="13"/>
 				<box>
 					<pen lineWidth="0.5"/>
 					<topPen lineWidth="0.0"/>
@@ -1160,7 +1160,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{print_check_date}]]></textFieldExpression>
 			</textField>
 			<textField pattern="¤ #,##0.00" isBlankWhenNull="true">
-				<reportElement uuid="3423b137-3d9c-4f7e-b327-d6bdd0a54924" x="437" y="68" width="123" height="13"/>
+				<reportElement uuid="3423b137-3d9c-4f7e-b327-d6bdd0a54924" x="443" y="77" width="123" height="13"/>
 				<box>
 					<pen lineWidth="0.0"/>
 					<topPen lineWidth="0.0"/>
@@ -1174,21 +1174,21 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{print_check_amount}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="5b4aa19c-a3e1-403c-a9cf-b215bbe55d18" x="324" y="4" width="127" height="11"/>
+				<reportElement uuid="5b4aa19c-a3e1-403c-a9cf-b215bbe55d18" x="330" y="13" width="127" height="11"/>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_name}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="a7c27e83-eb87-4f10-8873-8f79fc7ffc56" x="445" y="4" width="68" height="11"/>
+				<reportElement uuid="a7c27e83-eb87-4f10-8873-8f79fc7ffc56" x="451" y="13" width="68" height="11"/>
 				<textElement verticalAlignment="Top" markup="none">
 					<font size="8" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{bank_fraction}]]></textFieldExpression>
 			</textField>
 			<textField pattern="" isBlankWhenNull="true">
-				<reportElement uuid="a086c600-5fed-473d-9f14-c604a64b05d4" x="501" y="4" width="75" height="13"/>
+				<reportElement uuid="a086c600-5fed-473d-9f14-c604a64b05d4" x="507" y="13" width="75" height="13"/>
 				<textElement>
 					<font size="10" isBold="true"/>
 					<paragraph leftIndent="2"/>
@@ -1196,7 +1196,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{check_number}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="eb1947fe-0f38-4adb-b266-d25fc8f29575" x="4" y="91" width="28" height="13"/>
+				<reportElement uuid="eb1947fe-0f38-4adb-b266-d25fc8f29575" x="10" y="100" width="28" height="13"/>
 				<box>
 					<pen lineWidth="0.0"/>
 					<topPen lineWidth="0.0"/>
@@ -1210,7 +1210,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[PAY]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="8adceec6-575e-4208-b26a-b01bfe4151ff" key="CNBVersion" x="4" y="110" width="140" height="10">
+				<reportElement uuid="8adceec6-575e-4208-b26a-b01bfe4151ff" key="CNBVersion" x="10" y="119" width="140" height="10">
 					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
 				</reportElement>
 				<box>
@@ -1226,7 +1226,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[PAY TO THE ORDER OF]]></text>
 			</staticText>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="8fd5af28-2b62-4bf3-97f0-22365a111305" x="324" y="15" width="152" height="11">
+				<reportElement uuid="8fd5af28-2b62-4bf3-97f0-22365a111305" x="330" y="24" width="152" height="11">
 					<printWhenExpression><![CDATA[($F{bank_city}).equals(null) && ($F{bank_state}).equals(null)? Boolean.FALSE : Boolean.TRUE]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
@@ -1235,14 +1235,14 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{bank_city} + ", " + $F{bank_state}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="4ce2bc32-fda2-4886-9848-608ff73b8c80" x="4" y="1" width="189" height="16"/>
+				<reportElement uuid="4ce2bc32-fda2-4886-9848-608ff73b8c80" x="10" y="10" width="189" height="16"/>
 				<textElement verticalAlignment="Top">
 					<font size="10" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{employer_name}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="132b8134-9c66-4715-a800-2b0785c7bed5" key="CNBVersion" x="48" y="145" width="323" height="42">
+				<reportElement uuid="132b8134-9c66-4715-a800-2b0785c7bed5" key="CNBVersion" x="54" y="154" width="323" height="42">
 					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -1251,7 +1251,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$V{pay_to_CNB_address}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="e0e6c737-e772-4661-9a48-e224dbde2c21" x="4" y="17" width="189" height="51"/>
+				<reportElement uuid="e0e6c737-e772-4661-9a48-e224dbde2c21" x="10" y="26" width="189" height="51"/>
 				<textElement>
 					<font size="8"/>
 				</textElement>
@@ -1260,12 +1260,12 @@ $F{check_pay_period_override}]]></textFieldExpression>
 "\n" + $F{employer_city} + ", " + $F{employer_state} + " " + $F{employer_zip}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="dd932c2d-fac5-4ba5-9a9c-d2b291e55add" x="32" y="91" width="528" height="13"/>
+				<reportElement uuid="dd932c2d-fac5-4ba5-9a9c-d2b291e55add" x="38" y="100" width="528" height="13"/>
 				<textElement/>
 				<textFieldExpression><![CDATA[$F{check_amount_words}]]></textFieldExpression>
 			</textField>
 			<image>
-				<reportElement uuid="37eb6be5-88e9-427b-b49e-5335adcc69b3" x="373" y="143" width="168" height="29">
+				<reportElement uuid="37eb6be5-88e9-427b-b49e-5335adcc69b3" x="379" y="152" width="168" height="29">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("C")
  && $F{void_status}.equals(0)
 &&( $F{void_watermark_text}== null ||
@@ -1276,14 +1276,14 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<imageExpression><![CDATA["caps_check_signature.gif"]]></imageExpression>
 			</image>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="d13b3eed-1f05-4e94-8ed9-2edba9a5ede1" mode="Transparent" x="146" y="104" width="422" height="82" forecolor="#000000"/>
+				<reportElement uuid="d13b3eed-1f05-4e94-8ed9-2edba9a5ede1" mode="Transparent" x="152" y="113" width="422" height="82" forecolor="#000000"/>
 				<textElement textAlignment="Right" verticalAlignment="Bottom" markup="none">
 					<font size="60" isBold="true"/>
 				</textElement>
 				<textFieldExpression><![CDATA[$F{void_watermark_text}]]></textFieldExpression>
 			</textField>
 			<staticText>
-				<reportElement uuid="140885c4-7aa1-4617-986f-a039baab00c7" x="336" y="187" width="72" height="9">
+				<reportElement uuid="140885c4-7aa1-4617-986f-a039baab00c7" x="336" y="186" width="72" height="9">
 					<printWhenExpression><![CDATA[($F{payment_type}).equals("D") ? Boolean.TRUE : Boolean.FALSE]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Bottom" markup="none">
@@ -1292,19 +1292,19 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[Direct Deposit]]></text>
 			</staticText>
 			<rectangle>
-				<reportElement uuid="1364cd82-f0c1-4afc-851d-a92ef470ecf0" mode="Transparent" x="347" y="68" width="90" height="13"/>
+				<reportElement uuid="1364cd82-f0c1-4afc-851d-a92ef470ecf0" mode="Transparent" x="353" y="77" width="90" height="13"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</rectangle>
 			<rectangle>
-				<reportElement uuid="f2809722-5679-4d3f-91ab-6d46928bf46e" mode="Transparent" x="437" y="68" width="123" height="13"/>
+				<reportElement uuid="f2809722-5679-4d3f-91ab-6d46928bf46e" mode="Transparent" x="443" y="77" width="123" height="13"/>
 				<graphicElement>
 					<pen lineWidth="0.5"/>
 				</graphicElement>
 			</rectangle>
 			<textField>
-				<reportElement uuid="1cf3b775-07c8-487d-a97c-7a9c6d9815eb" x="120" y="176" width="460" height="9">
+				<reportElement uuid="1cf3b775-07c8-487d-a97c-7a9c6d9815eb" x="126" y="185" width="460" height="9">
 					<printWhenExpression><![CDATA[new Boolean(false)]]></printWhenExpression>
 				</reportElement>
 				<textElement verticalAlignment="Top" markup="none">
@@ -1313,7 +1313,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$F{office_memo_line}]]></textFieldExpression>
 			</textField>
 			<textField isBlankWhenNull="true">
-				<reportElement uuid="0bbd218d-9837-4f1b-a858-7d4d384b4a0c" key="CNBVersion" x="48" y="125" width="512" height="16">
+				<reportElement uuid="0bbd218d-9837-4f1b-a858-7d4d384b4a0c" key="CNBVersion" x="54" y="134" width="512" height="16">
 					<printWhenExpression><![CDATA[$F{bank_name}.trim().toUpperCase().equals("CITY NATIONAL BANK") && !$F{is_paperless}]]></printWhenExpression>
 				</reportElement>
 				<textElement>
@@ -1322,13 +1322,13 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<textFieldExpression><![CDATA[$V{pay_to_CNB_name}]]></textFieldExpression>
 			</textField>
 			<line>
-				<reportElement uuid="381ad43b-cbdb-4853-a3cf-7e28f0e253d4" x="10" y="139" width="18" height="1"/>
+				<reportElement uuid="381ad43b-cbdb-4853-a3cf-7e28f0e253d4" x="16" y="148" width="18" height="1"/>
 				<graphicElement>
 					<pen lineWidth="1.5"/>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="2951bfc5-883e-4842-bdeb-dbf01b51851e" x="10" y="146" width="18" height="1">
+				<reportElement uuid="2951bfc5-883e-4842-bdeb-dbf01b51851e" x="16" y="155" width="18" height="1">
 					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -1336,7 +1336,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="12d238dd-ab00-4272-88f4-8809f32ad69c" x="10" y="162" width="18" height="1">
+				<reportElement uuid="12d238dd-ab00-4272-88f4-8809f32ad69c" x="16" y="171" width="18" height="1">
 					<printWhenExpression><![CDATA[$F{is_lastpage}]]></printWhenExpression>
 				</reportElement>
 				<graphicElement>
@@ -1344,7 +1344,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				</graphicElement>
 			</line>
 			<line>
-				<reportElement uuid="780dab96-440d-46c1-aca5-62fe42d9987e" x="10" y="169" width="18" height="1"/>
+				<reportElement uuid="780dab96-440d-46c1-aca5-62fe42d9987e" x="16" y="178" width="18" height="1"/>
 				<graphicElement>
 					<pen lineWidth="1.5"/>
 				</graphicElement>
@@ -1359,7 +1359,7 @@ $F{check_pay_period_override}]]></textFieldExpression>
 				<text><![CDATA[TO THE ORDER OF]]></text>
 			</staticText>
 			<staticText>
-				<reportElement uuid="d8543647-5bfc-455b-a534-ebba037a8a84" key="CheckVoidMessage" x="5" y="71" width="297" height="10">
+				<reportElement uuid="d8543647-5bfc-455b-a534-ebba037a8a84" key="CheckVoidMessage" x="11" y="80" width="297" height="10">
 					<printWhenExpression><![CDATA[!$F{is_paperless}]]></printWhenExpression>
 				</reportElement>
 				<box>
