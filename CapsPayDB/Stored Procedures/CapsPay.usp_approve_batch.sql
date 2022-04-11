@@ -59,7 +59,7 @@ AS
       INSERT INTO @V_Error_Msg
       SELECT error_msg,
              0
-      FROM   (SELECT 'isApproved - Batch is already Approved' AS Error_msg
+      FROM   (SELECT CONCAT('E : ','isApproved - Batch is already Approved') AS Error_msg
               FROM   Capspay.Pa_Batch
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
@@ -421,7 +421,7 @@ AS
         tcg.work_state;
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
+      SELECT CONCAT('W : ','isNegativeSickTime - Employee(s) - ', sick.ssn, ' has Negative Sick Time balance.') AS error_message,
              1
       FROM   (SELECT STUFF((SELECT    CONCAT(',', mstr.ssn)
                             FROM      #tmp_sick_data tmp
@@ -444,7 +444,7 @@ AS
       SELECT DISTINCT
              error_msg,
              0
-      FROM   (SELECT 'Cannot approve batch - there are cards with errors' AS Error_msg
+      FROM   (SELECT CONCAT('E : ','Cannot approve batch - there are cards with errors') AS Error_msg
               FROM   Capspay.Tc_Timecard_Header
               WHERE  batch_id = @P_Batch_Id
                      AND is_deleted = 0
@@ -462,7 +462,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 'Cannot approve batch - there are cards with zero gross',
+                CONCAT('E : ','Cannot approve batch - there are cards with zero gross'),
                  0
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
@@ -483,7 +483,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
-             'Cannot approve batch - there are cards with null Eor Employee. Please Match and try again',
+             CONCAT('E : ','Cannot approve batch - there are cards with null Eor Employee. Please Match and try again'),
              0
       FROM   Capspay.Tc_Timecard_Header
       WHERE  batch_id = @P_Batch_Id
@@ -502,7 +502,7 @@ AS
         END;
 		INSERT INTO @V_Error_Msg
 
-      SELECT DISTINCT CONCAT('xxx-xx-',RIGHT(empm.ssn, 4), ' ', empm.First_Name + ', ' + empm.Last_Name  ,' ','-',' ', 'Employee does not have a Valid Status') ,
+      SELECT DISTINCT CONCAT('E : ','xxx-xx-',RIGHT(empm.ssn, 4), ' ', empm.First_Name + ', ' + empm.Last_Name  ,' ','-',' ', 'Employee does not have a Valid Status') ,
              0
       FROM  CapsPay.Tc_Timecard_Header  tch JOIN
 	  CapsPay.Eo_Eor_Employee  emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
@@ -523,7 +523,7 @@ AS
         END;
 		INSERT INTO @V_Error_Msg
 
-      SELECT DISTINCT CONCAT('xxx-xx-', RIGHT(empm.ssn, 4) ,'-','Employee’s LOI form has Expired') ,
+      SELECT DISTINCT CONCAT('W : ','xxx-xx-', RIGHT(empm.ssn, 4) ,'-','Employee’s LOI form has Expired') ,
              1
       FROM  CapsPay.Tc_Timecard_Header  tch JOIN
 	  CapsPay.Eo_Eor_Employee  emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id 
@@ -549,7 +549,7 @@ AS
       SELECT DISTINCT
              error_msg,
              0
-      FROM   (SELECT 'Cannot approve - Batch has invalid timecards/gross amount' AS Error_msg
+      FROM   (SELECT CONCAT('E : ','Cannot approve - Batch has invalid timecards/gross amount') AS Error_msg
               FROM   (SELECT     COUNT(tch.timecard_header_id) AS tcCount --, SUM(tch.Total_Gross) tgross
                       FROM       Capspay.Tc_Timecard_Header tch
                       INNER JOIN Capspay.Pa_Batch pb ON pb.batch_id = tch.batch_id
@@ -581,8 +581,8 @@ AS
       --  END;
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 'SSN # ' + emp_m.ssn 
-                 + ' - employee''s NRA status has been expired.' AS Compute_Msg,
+                 CONCAT('E : ','SSN # ' + emp_m.ssn 
+                 + ' - employee''s NRA status has been expired.') AS Compute_Msg,
                  0
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
@@ -612,10 +612,10 @@ AS
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
 					  CASE WHEN emp.status = 'D'
-						   THEN 'SSN # ' + emp_m.ssn
-							    + ' - employee does not have a valid status'
-						   ELSE 'SSN # ' + emp_m.ssn
-							    + ' - employee is deleted or does not have a valid status'
+						   THEN CONCAT('E : ','SSN # ' + emp_m.ssn
+							    + ' - employee does not have a valid status')
+						   ELSE CONCAT('E : ','SSN # ' + emp_m.ssn
+							    + ' - employee is deleted or does not have a valid status')
 					  END AS Compute_Msg,
 					  0
       FROM			  Capspay.Tc_Timecard_Header tch
@@ -642,9 +642,9 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
-             ' Timecard # '
+             CONCAT('E : ',' Timecard # '
              + CONVERT(VARCHAR, tch.timecard_header_id)
-             + ' needs to be computed (do a batch compute)' AS Compute_Msg,
+             + ' needs to be computed (do a batch compute)') AS Compute_Msg,
              0
       FROM   Capspay.Tc_Timecard_Header tch
       WHERE  tch.is_deleted = 0
@@ -666,7 +666,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      CONCAT(CASE
+                      CONCAT('E : ',CASE
                                WHEN COALESCE(eo.is_deleted, 0) != 0 THEN
                                  'Timecard Header # '
                                  + CONVERT(VARCHAR, tcg.timecard_header_id)
@@ -698,8 +698,8 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      'SSN # ' + emp_m.ssn
-                      + ' does not have valid Corporation info' AS Compute_Msg,
+                      CONCAT('E : ','SSN # ' + emp_m.ssn
+                      + ' does not have valid Corporation info') AS Compute_Msg,
                       0
       FROM            #tmp_gross_lines tcg
       INNER JOIN      Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tcg.eor_employee_id
@@ -724,7 +724,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT          DISTINCT
-                      CONCAT('Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg,
+                      CONCAT('E : ','Timecard header # ', CONVERT(VARCHAR, tcg.timecard_header_id), ' has a row of pay with an unmapped pay-type on ', tcg.work_start_date) AS Compute_Msg,
                       0
       FROM            #tmp_gross_lines tcg
       INNER JOIN      Capspay.Tc_Timecard_Gross tcg1 ON tcg1.timecard_header_id = tcg.timecard_header_id
@@ -749,9 +749,9 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 'Timecard header # '
+                 CONCAT('E : ','Timecard header # '
                  + CONVERT(VARCHAR, tch.timecard_header_id)
-                 + ' has more than 1 Deduction with the Net Zero option, please remove all but 1' AS Compute_Msg,
+                 + ' has more than 1 Deduction with the Net Zero option, please remove all but 1') AS Compute_Msg,
                  0
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN Capspay.Tc_Timecard_Deduction tc_ded ON tch.timecard_header_id = tc_ded.timecard_header_id
@@ -779,7 +779,7 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has invalid contracts.') AS error_message,
+      SELECT CONCAT('E : ','Cannot approve batch. Timecard(s) - ', a.tcs, ' has invalid contracts.') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT DISTINCT
                                    CONCAT(',', tcg.timecard_header_id)
@@ -825,7 +825,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 CONCAT('SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
+                 CONCAT('E : ','SSN # ', emp_m.ssn, ' being paid as a Corp with an incompatible occupation ', occ.occ_code) AS Compute_Msg,
                  0
       FROM       #tmp_gross_lines tcg
       INNER JOIN Capspay.Hg_Schedule_Occupation occ ON tcg.schedule_occupation_id = occ.schedule_occupation_id
@@ -850,7 +850,7 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has inactive contracts') AS error_message,
+      SELECT CONCAT('E : ','Cannot approve batch. Timecard(s) - ', a.tcs, ' has inactive contracts') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT     DISTINCT
                                        CONCAT(',', tcg.timecard_header_id)
@@ -900,7 +900,7 @@ AS
 
       INSERT INTO @V_Error_Msg
       SELECT DISTINCT
-             CONCAT('Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
+             CONCAT('E : ','Cannot approve batch - SSN# ', (SELECT STUFF((SELECT DISTINCT
                                                                           CONCAT(', ', ssn)
                                                                    FROM   #tmp_employee_id
                                                                    ORDER  BY
@@ -921,7 +921,7 @@ AS
 
       -- Check for Pay Below Scale Rates 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has HOURLY NEGOTIATED RATE LESS THAN SCALE RATE') AS error_message,
+      SELECT CONCAT('E : ','Cannot approve batch. Timecard(s) - ', a.tcs, ' has HOURLY NEGOTIATED RATE LESS THAN SCALE RATE') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT     DISTINCT
                                        CONCAT(',', tch.timecard_header_id)
@@ -975,7 +975,7 @@ AS
 
       -- Check for Pay Below Scale OT Rates 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has NEGOTIATED SCALE OT RATE LESS THAN SCALE OT RATE') AS error_message,
+      SELECT CONCAT('E : ','Cannot approve batch. Timecard(s) - ', a.tcs, ' has NEGOTIATED SCALE OT RATE LESS THAN SCALE OT RATE') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT     DISTINCT
                                        CONCAT(',', tch.timecard_header_id)
@@ -1028,7 +1028,7 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT CONCAT('Cannot approve batch. Timecard(s) - ', a.tcs, ' has Auto scale rate less than Expense Rate') AS error_message,
+      SELECT CONCAT('E : ','Cannot approve batch. Timecard(s) - ', a.tcs, ' has Auto scale rate less than Expense Rate') AS error_message,
              0
       FROM   (SELECT STUFF((SELECT    DISTINCT
                                       CONCAT(',', tch.timecard_header_id)
@@ -1062,7 +1062,7 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT 'Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields' AS error_message,
+      SELECT CONCAT('E : ','Cannot approve batch. Batch cannot be empty for Submitted Date and Time OR Arrival Date and Time fields') AS error_message,
              0
       FROM   CapsPay.Pa_Batch pa
       WHERE  pa.is_deleted = 0
@@ -1081,7 +1081,7 @@ AS
         END;
 
       INSERT INTO @V_Error_Msg
-      SELECT 'Cannot approve batch. Batch cannot be empty for Payroll Source field' AS error_message,
+      SELECT CONCAT('E : ','Cannot approve batch. Batch cannot be empty for Payroll Source field') AS error_message,
              0
       FROM   CapsPay.Pa_Batch pa
       WHERE  pa.is_deleted = 0
@@ -1100,7 +1100,7 @@ AS
 
 		-- Multiple pay-frequencies
 		INSERT INTO @V_Error_Msg
-		SELECT   CONCAT(
+		SELECT   CONCAT('E : ',
 				'Can not approve the batch. SSN - ' ,
 				empm.Ssn + ' ' + empm.First_Name + ', ' + empm.Last_Name
 				+ ' has multiple pay-frequencies.') AS  error_message,
@@ -1139,7 +1139,7 @@ AS
 		
 		-- Inactive expense error 
 			INSERT INTO @V_Error_Msg
-			  SELECT 'Expenses ' + exd.Expense_Name + ' is inactive.' AS error_message,
+			  SELECT CONCAT('E : ','Expenses ' + exd.Expense_Name + ' is inactive.') AS error_message,
 					 0
 			  FROM  CapsPay.Pa_Batch pb
 							INNER JOIN CapsPay.Tc_Timecard_Header tch ON tch.Batch_Id = pb.Batch_Id
@@ -1170,8 +1170,8 @@ AS
 		
 	  INSERT INTO @V_Error_Msg
       SELECT     DISTINCT
-                 'SSN # ' + CONCAT('XXX-XX-', RIGHT(emp_m.ssn,4)) + ', Timecard #' + CONVERT(VARCHAR, tch.Timecard_Header_Id)
-                 + ' - Contract Expired Please Contact System Support.' AS Compute_Msg,
+                 CONCAT('E : ','SSN # ' + CONCAT('XXX-XX-', RIGHT(emp_m.ssn,4)) + ', Timecard #' + CONVERT(VARCHAR, tch.Timecard_Header_Id)
+                 + ' - Contract Expired Please Contact System Support.') AS Compute_Msg,
                  0
       FROM       Capspay.Tc_Timecard_Header tch
       INNER JOIN Capspay.Eo_Eor_Employee emp ON emp.eor_employee_id = tch.eor_employee_id
@@ -1200,7 +1200,7 @@ AS
 		
 		-- Arrival date time validation
 		INSERT INTO @V_Error_Msg
-		SELECT 'Cannot approve batch without an arrival date and time' AS error_message,
+		SELECT CONCAT('E : ','Cannot approve batch without an arrival date and time') AS error_message,
 			   0
 		FROM   CapsPay.Pa_Batch pb
 		WHERE  pb.is_deleted = 0
@@ -1241,7 +1241,7 @@ AS
 
 		-- Arrival date time validation
 		INSERT INTO @V_Error_Msg
-		SELECT 'Employee XXX-XX-'+corp.last4SSN+' has no active Corporation' AS error_message,
+		SELECT CONCAT('E : ','Employee XXX-XX-'+corp.last4SSN+' has no active Corporation') AS error_message,
 			   0
 		FROM   #corpEmployees corp
 		WHERE  corp.isActiveCorp=0
