@@ -64,7 +64,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.hourtimecard.HourTimecardModel
 				"searchBy" : "Corporation Federal ID"
 			}, {
 				"searchType" : "ClientEmployeeID",
-				"searchBy" : "Client Employee ID"
+				"searchBy" : "Client Employee ID (Alt ID, Client ID)"
 			}]
 		},
 

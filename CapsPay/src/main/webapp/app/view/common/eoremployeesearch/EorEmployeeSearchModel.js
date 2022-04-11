@@ -35,7 +35,7 @@ Ext.define('CapsPay.view.common.eoremployeesearch.EorEmployeeSearchModel', {
 				"searchBy" : "Corporation Federal ID"
 			}, {
 				"searchType" : "ClientEmployeeID",
-				"searchBy" : "Client Employee ID"
+				"searchBy" : "Client Employee ID (Alt ID, Client ID)"
 			}]
 		},
 
