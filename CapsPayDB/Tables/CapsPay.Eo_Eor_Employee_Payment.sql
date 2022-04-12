@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 (
-[Eor_Employee_Payment_Id] [int] NOT NULL IDENTITY(64119, 1) NOT FOR REPLICATION,
+[Eor_Employee_Payment_Id] [int] NOT NULL IDENTITY(64119, 1) NOT FOR REPLICATION CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED,
 [Eor_Employee_Id] [int] NULL,
 [Bank_Name] [varchar] (45) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Bank_Route] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -18,10 +18,17 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Payment]
 [Is_Paperless_Check_Stub] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Is_Paperless_Check_Stub] DEFAULT ((0)),
 [Split_By] [varchar] (2) NOT NULL CONSTRAINT [DF_Eo_Eor_Employee_Payment_Split_By]  DEFAULT ('F'),
 [Percent_Amount] [TINYINT] NULL
+[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
+PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Payment])
+)
 GO
-ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED ([Eor_Employee_Payment_Id]) ON [PRIMARY]
-GO
+--ALTER TABLE [CapsPay].[Eo_Eor_Employee_Payment] ADD CONSTRAINT [PK_Eo_Eor_Employee_Payment] PRIMARY KEY CLUSTERED ([Eor_Employee_Payment_Id]) ON [PRIMARY]
+--GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Is_Paperless_Check_Stub]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Payment_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Payment] ([Is_Deleted]) INCLUDE ([Eor_Employee_Id], [Is_Paperless_Check_Stub]) ON [PRIMARY]
