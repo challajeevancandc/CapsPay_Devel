@@ -38,6 +38,7 @@ import com.capspay.dao.projects.ProjectEmployeeDao;
 import com.capspay.dao.projects.ProjectLocationDao;
 import com.capspay.dao.timecard.CrewTimecardDao;
 import com.capspay.dao.timecard.HourTimecardDao;
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
@@ -841,12 +842,21 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 		logger.info("TimecardServiceImpl -> approveBatch");
 		//#10647 To update Payroll source for only ETC batches
 		timecardDao.updatePayrollSourceForETCBatch(batchId);
-		List<String> errors = timecardDao.getBatchErrors(batchId);
-		
-		if (errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
+		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
+		List<String> returnErrorList = new ArrayList<String>();
+		errorList = timecardDao.getBatchErrors(batchId);
+		Integer errorCount =0;
+		for(ApproveBatchDto errors : errorList) {
+			if(errors != null && (errors.getIsWarning()== null || errors.getIsWarning()==0)) {
+				errorCount =1;
+			}
+			String addMessage = errors.getError_message();
+			returnErrorList.add(addMessage);
+		}
+		if (errorList == null || errorList.isEmpty() || errorCount == 0) {
 			timecardDao.approveBatch(batchId, userId);
 		}
-		return errors;
+		return returnErrorList;
 	}
 	
 	@Override
