@@ -1263,7 +1263,7 @@ AS
                  FROM   @V_Error_Msg
                  WHERE  iswarning = 1)
         BEGIN
-            SELECT error_message
+            SELECT *
             FROM   @V_Error_Msg;
         END;
 ----------------------------------------------------------------------------------------------------------------------------
