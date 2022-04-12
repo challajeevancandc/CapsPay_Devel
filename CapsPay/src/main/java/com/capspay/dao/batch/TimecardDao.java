@@ -2,6 +2,7 @@ package com.capspay.dao.batch;
 
 import java.util.List;
 
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
@@ -70,7 +71,7 @@ public interface TimecardDao {
 	
 	ClientUserEmailDto getBatchDetails(Long batchId);
 	
-	List<String> getBatchErrors(Long batchId);
+	List<ApproveBatchDto> getBatchErrors(Long batchId);
 	
 	void updateSubmittedDateInBatch(Long batchId);
 	
