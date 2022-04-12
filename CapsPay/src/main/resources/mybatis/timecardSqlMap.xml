@@ -658,7 +658,7 @@
 		        AND pb.Is_Deleted = 0    
      </select>
      
-     <select id="getBatchErrors" parameterType="java.util.Map" resultType = "java.lang.String">
+     <select id="getBatchErrors" parameterType="java.util.Map" resultType = "com.capspay.dto.batch.ApproveBatchDto">
 	 	EXEC Capspay.usp_approve_batch #{batchId};
 	 </select>
 	 

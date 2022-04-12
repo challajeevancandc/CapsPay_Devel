@@ -23,6 +23,7 @@ import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Repository;
 
 import com.capspay.dao.batch.TimecardDao;
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
@@ -441,12 +442,13 @@ public class TimecardDaoImpl implements TimecardDao {
 	}
 	
 	@Override
-	public List<String> getBatchErrors(Long batchId) {
+	public List<ApproveBatchDto> getBatchErrors(Long batchId) {
 		logger.info("TimecardDaoImpl -> getBatchDetails");
+		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
 		Map<String, Object> params = new HashMap<String, Object>();
 		params.put("batchId", batchId);
-		List<String> errors = sessionTemplate.selectList("timecardSqlMap.getBatchErrors", params);
-		return errors;
+		errorList = sessionTemplate.selectList("timecardSqlMap.getBatchErrors", params);
+		return errorList;
 	}
 	
 	@Override
