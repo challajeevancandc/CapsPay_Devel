@@ -34,7 +34,7 @@ AS
       DECLARE @V_Is_Prod INT = 1;
       DECLARE @V_Earnings_Rows_Per_Page INT = 10;
       DECLARE @V_Deduction_Rows_Per_Page INT = 20;
-      DECLARE @V_Contribution_Rows_Per_Page INT = 5;
+      DECLARE @V_Contribution_Rows_Per_Page INT = 3;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
       DECLARE @V_Host_Name VARCHAR(50);
@@ -3273,7 +3273,7 @@ AS
       -- Update check pages
       SET @V_Earnings_Rows_Per_Page = 10;
       SET @V_Deduction_Rows_Per_Page = 20;
-      SET @V_Contribution_Rows_Per_Page = 5;
+      SET @V_Contribution_Rows_Per_Page = 3;
 
       UPDATE #tworking
       SET    check_page = 1,
