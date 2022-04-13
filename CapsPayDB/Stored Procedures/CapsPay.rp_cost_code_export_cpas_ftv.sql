@@ -1,10 +1,9 @@
-SET Quoted_identifier ON
+SET ANSI_NULLS ON
+GO
 
-Go
+SET QUOTED_IDENTIFIER ON
+GO
 
-SET Ansi_nulls ON
-
-Go
 
 CREATE PROCEDURE [CapsPay].[rp_cost_code_export_cpas_ftv] @P_Invoice_Number_From BIGINT,
                                                           @P_Invoice_Number_To   BIGINT,
@@ -1047,39 +1046,39 @@ AS
              (record_order,
               data_record)
       SELECT 2 AS record_order,
-             concat(LEFT(isnull(#tresult.invoice_number, '')
+             CONCAT(LEFT(ISNULL(#tresult.invoice_number, '')
                          + REPLICATE(' ', 10), 10), @Field_Delimiter, (CASE
                                                                          WHEN #tresult.work_date IS NULL THEN
                                                                            SPACE(8)
                                                                          ELSE
-                                                                           format(#tresult.work_date, 'MMddyyyy')
-                                                                       END), @Field_Delimiter, LEFT(concat(concat('XXX-XX-', RIGHT(RTRIM(isnull(#tresult.formatted_social_security, '')), 4)),
+                                                                           FORMAT(#tresult.work_date, 'MMddyyyy')
+                                                                       END), @Field_Delimiter, LEFT(CONCAT(CONCAT('XXX-XX-', RIGHT(RTRIM(ISNULL(#tresult.formatted_social_security, '')), 4)),
                                                                                                     REPLICATE(' ', 11)),
                                                                                                11), @Field_Delimiter, LEFT(
-             concat((CASE
+             CONCAT((CASE
                        WHEN MAX(#tresult.week_ending_date) IS NULL THEN
                          'WE0000-'
                        ELSE
-                         concat('WE', format(MAX(#tresult.week_ending_date), 'MMdd'), '-')
-                     END), REPLICATE(' ', 7)), 7), Capspay.rpad(isnull(#tresult.fringe_code, ''), 18, ' '), @Field_Delimiter,
-             Capspay.rpad(isnull(CONVERT(VARCHAR, SUM(#tresult.transaction_amount)), ''), 16, ' '),
-             @Field_Delimiter, Capspay.rpad(isnull(#tresult.employee_name, ''), 100, ' '), @Field_Delimiter, LEFT(isnull('F', '') + REPLICATE(' ', 1), 1), @Field_Delimiter, (CASE
+                         CONCAT('WE', FORMAT(MAX(#tresult.week_ending_date), 'MMdd'), '-')
+                     END), REPLICATE(' ', 7)), 7), Capspay.rpad(ISNULL(#tresult.fringe_code, ''), 18, ' '), @Field_Delimiter,
+             Capspay.rpad(ISNULL(CONVERT(VARCHAR, SUM(#tresult.transaction_amount)), ''), 16, ' '),
+             @Field_Delimiter, Capspay.rpad(ISNULL(#tresult.employee_name, ''), 100, ' '), @Field_Delimiter, LEFT(ISNULL('F', '') + REPLICATE(' ', 1), 1), @Field_Delimiter, (CASE
              WHEN CONVERT(VARCHAR, MAX(#tresult.week_ending_date)) IS NULL THEN
                SPACE(8)
              ELSE
-               format(MAX(#tresult.week_ending_date), 'MMddyyyy')
-             END), @Field_Delimiter, LEFT(isnull((#tresult.tk1_val_fringe), '')
-                                          + REPLICATE(' ', 20), 20), @Field_Delimiter, LEFT(isnull(MAX(#tresult.tk4_val), '')
-                                                                                            + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(#tresult.tk3_val), '')
+               FORMAT(MAX(#tresult.week_ending_date), 'MMddyyyy')
+             END), @Field_Delimiter, LEFT(ISNULL((#tresult.tk1_val_fringe), '')
+                                          + REPLICATE(' ', 20), 20), @Field_Delimiter, LEFT(ISNULL(MAX(#tresult.tk4_val), '')
+                                                                                            + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(ISNULL(MAX(#tresult.tk3_val), '')
                                                                                                                                               + REPLICATE(' ', 15), 15), @Field_Delimiter,
-             LEFT(isnull(#tresult.tk2_val, '')
-                  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk5_val))), '')
-                                                                    + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk6_val))), '')
+             LEFT(ISNULL(#tresult.tk2_val, '')
+                  + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(ISNULL(MAX(LTRIM(RTRIM(#tresult.tk5_val))), '')
+                                                                    + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(ISNULL(MAX(LTRIM(RTRIM(#tresult.tk6_val))), '')
                                                                                                                       + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(
-             isnull(MAX(LTRIM(RTRIM(#tresult.tk7_val))), '')
-             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk8_val))), '')
-             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk9_val))), '')
-                                                               + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(isnull(MAX(LTRIM(RTRIM(#tresult.tk10_val))), '')
+             ISNULL(MAX(LTRIM(RTRIM(#tresult.tk7_val))), '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(ISNULL(MAX(LTRIM(RTRIM(#tresult.tk8_val))), '')
+             + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(ISNULL(MAX(LTRIM(RTRIM(#tresult.tk9_val))), '')
+                                                               + REPLICATE(' ', 15), 15), @Field_Delimiter, LEFT(ISNULL(MAX(LTRIM(RTRIM(#tresult.tk10_val))), '')
                                                                                                                  + REPLICATE(' ', 15), 15), @Field_Delimiter, '')
       FROM   #tresult
       WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling')
@@ -1095,7 +1094,7 @@ AS
            WHEN #tresult.work_date IS NULL THEN
              SPACE(8)
            ELSE
-             format(#tresult.work_date, 'MMddyyyy')
+             FORMAT(#tresult.work_date, 'MMddyyyy')
          END),
         #tresult.tk1_val,
         #tresult.tk2_val,
@@ -1113,7 +1112,7 @@ AS
            WHEN #tresult.work_date IS NULL THEN
              SPACE(8)
            ELSE
-             format(#tresult.work_date, 'MMddyyyy')
+             FORMAT(#tresult.work_date, 'MMddyyyy')
          END);
 
       SELECT data_record
@@ -1149,3 +1148,6 @@ AS
       IF OBJECT_ID('tempdb..#tcostcodes') IS NOT NULL
         DROP TABLE #tcostcodes;
   END 
+GO
+
+

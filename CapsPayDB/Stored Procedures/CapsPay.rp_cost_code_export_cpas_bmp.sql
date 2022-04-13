@@ -1,9 +1,9 @@
-SET QUOTED_IDENTIFIER ON
 SET ANSI_NULLS ON
-
+GO
+SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [CapsPay].[rp_cost_code_export_cpas_bmp] @P_Invoice_Number_From BIGINT,
+CREATE  PROCEDURE [CapsPay].[rp_cost_code_export_cpas_bmp] @P_Invoice_Number_From BIGINT,
                                                          @P_Invoice_Number_To   BIGINT,
                                                          @P_Rpt_Format          VARCHAR(50),
                                                          @P_User_Id             BIGINT,
@@ -519,7 +519,9 @@ AS
       CREATE INDEX Idx_t_cost_codes_cat_type_overhead_type
         ON #t_cost_codes (cat_type, overhead_type);
 
-      INSERT INTO #t_cost_codes
+   
+
+	  INSERT INTO #t_cost_codes    
                   (idclient,
                    idcost_group,
                    ideor,
@@ -529,41 +531,20 @@ AS
                    cat_type,
                    idoverhead_type,
                    overhead_type)
-      SELECT     DISTINCT
-                 pr.client_id AS idclient,
-                 cgo.cost_group_id AS idcost_group,
-                 cgo.eor_id AS ideor,
-                 cc.tk1_val,
-                 cgo.tk1_val AS tk1_val_fringe,
-                 cat.cat_type_id AS idcat_type,
-                 cat.cat_type,
-                 coh.overhead_type_id AS idoverhead_type,
-                 coh.overhead_type
-      FROM       CapsPay.Cl_Client cl
-      JOIN       CapsPay.Cl_Project pr ON cl.client_id = pr.client_id
-                                          AND cl.is_deleted = 0
-                                          AND pr.is_deleted = 0
-      JOIN       CapsPay.Cc_Cost_Group cg ON cg.cost_group_id = COALESCE(pr.cost_group_id, cl.cost_group_id)
-                                             AND cg.eor_id = cl.eor_id
-      JOIN       CapsPay.Cc_Cost_Group_Detail cgd ON cg.cost_group_id = cgd.cost_group_id
-                                                     AND cgd.cost_group_id = COALESCE(pr.cost_group_id, cl.cost_group_id)
-                                                     AND cg.is_deleted = 0
-                                                     AND cgd.is_deleted = 0
-      JOIN       CapsPay.Cc_Cat_Type cat ON cgd.cat_type_id = cat.cat_type_id
-                                            AND cg.eor_id = cat.eor_id
-                                            AND cat.is_deleted = 0
-      JOIN       CapsPay.Cc_Cost_Group_Overhead cgo ON cgo.cat_type_id = cat.cat_type_id
-                                                       AND cgo.cost_group_id = COALESCE(pr.cost_group_id, cl.cost_group_id)
-                                                       AND cgo.eor_id = cat.eor_id
-                                                       AND cgo.is_deleted = 0
-      INNER JOIN CapsPay.Cc_Overhead_Type coh ON coh.eor_id = cl.eor_id
-                                                 AND coh.is_deleted = 0
-                                                 AND coh.overhead_type_id = cgo.overhead_type_id
-      INNER JOIN CapsPay.Cc_Cost_Code cc ON cc.cost_code_id = cgd.cost_code_id
-                                            AND cc.is_deleted = 0
-                                            AND cc.eor_id = cg.eor_id
-      JOIN       #t_cost_group ON cl.client_id = #t_Cost_Group.idclient
-                                  AND cgo.cost_group_id = #t_Cost_Group.idcost_group;
+      SELECT     
+                 sb.idclient,
+                 sb.idcost_group,
+                 sb.ideor,
+                 sb.tk1_val,
+                 sb.tk1_val_fringe,
+                 sb.idcat_type,
+                 sb.cat_type,
+                 sb.idoverhead_type,
+                 sb.overhead_type
+      FROM       [CapsPay].[vw_cost_code_export_cpas] sb with(noexpand)
+      JOIN       #t_cost_group ON sb.idclient = #t_Cost_Group.idclient
+                                  AND sb.idcost_group = #t_Cost_Group.idcost_group;
+
 
       DELETE FROM #tworking
       WHERE  transaction_amount = 0;
@@ -1133,4 +1114,6 @@ AS
         DROP TABLE #tcostcodes;
   END
 
-GO 
+GO
+
+
