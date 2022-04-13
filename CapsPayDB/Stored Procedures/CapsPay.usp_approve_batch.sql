@@ -1245,27 +1245,16 @@ AS
 			   0
 		FROM   #corpEmployees corp
 		WHERE  corp.isActiveCorp=0
-
-		IF EXISTS (SELECT 1
-				   FROM   @V_Error_Msg
-				   WHERE  iswarning = 0)
-		  BEGIN
-			  SELECT error_message
-			  FROM   @V_Error_Msg;
-
-			  RETURN;
-		  END; 
+ 
 
 ----------------------------------------------------------------------------------------------------------------------------
 -----------------------Warnings printing should always be last. Any new errors to be added and printed before this----------
 ----------------------------------------------------------------------------------------------------------------------------
-	  IF EXISTS (SELECT 1
-                 FROM   @V_Error_Msg
-                 WHERE  iswarning = 1)
-        BEGIN
+	
+        
             SELECT *
             FROM   @V_Error_Msg;
-        END;
+      
 ----------------------------------------------------------------------------------------------------------------------------
 ----------------------------------------------------------------------------------------------------------------------------
 
