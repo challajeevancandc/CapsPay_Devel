@@ -27,7 +27,7 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks]@P_Eor_Id                TINYINT,
                                                 @P_Is_Check_Stub         BIT = 0,
                                                 @P_Is_Features_Checks    SMALLINT = 0,
                                                 @P_Is_Bmp                BIT = 0,
-												@P_Is_Gtn				 BIT=0
+												@P_Is_Gtn				 Bit=0
 AS
   BEGIN
       SET NOCOUNT ON;
@@ -36,7 +36,7 @@ AS
 
       DECLARE @V_Is_Prod INT = 1;
       DECLARE @V_Deduction_Rows_Per_Page INT = 20;
-      DECLARE @V_Contribution_Rows_Per_Page INT = 5;
+      DECLARE @V_Contribution_Rows_Per_Page INT = 3;
       DECLARE @V_Max_Counter INT;
       DECLARE @V_Counter INT;
       DECLARE @V_Host_Name VARCHAR(50);
@@ -3063,7 +3063,7 @@ AS
 
       CREATE TABLE #nonbmpearnings
         (
-           id                   INT IDENTITY,			
+           id                   INT,			
            work_start_date      DATE,
            work_end_date        DATE,
            union_number         VARCHAR(50),
@@ -3642,7 +3642,7 @@ AS
       -- Update check pages
       SET @V_Earnings_Rows_Per_Page = 10;
       SET @V_Deduction_Rows_Per_Page = 20;
-      SET @V_Contribution_Rows_Per_Page = 5;
+      SET @V_Contribution_Rows_Per_Page = 3;
 
       UPDATE #tworking
       SET    check_page = 1,
