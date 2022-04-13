@@ -131,6 +131,24 @@ Ext.define('CapsPay.model.rules.RestViolationRuleDetail', {
 	}, {
 		name : 'deleted',
 		type : 'int'
+	},{
+		name : 'isInterval1',
+		type : 'int'
+	},{
+		name : 'isInterval2',
+		type : 'int'
+	},{
+		name : 'isInterval3',
+		type : 'int'
+	},{
+		name : 'interval1',
+		type : 'int'
+	},{
+		name : 'interval2',
+		type : 'int'
+	},{
+		name : 'interval3',
+		type : 'int'
 	}
 
 	]

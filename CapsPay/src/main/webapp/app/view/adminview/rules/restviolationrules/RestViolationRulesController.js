@@ -506,6 +506,21 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			return false;
 		}
 		
+		if(me.lookupReference('isInterval1').getValue()==1 && me.lookupReference('interval1').getValue()==0){
+			Helper.showMessage('Error','Interval of Daily Band 1 is required',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		
+		if(me.lookupReference('isInterval2').getValue()==1 && me.lookupReference('interval2').getValue()==0){
+			Helper.showMessage('Error','Interval of Daily Band 2 is required',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		
+		if(me.lookupReference('isInterval3').getValue()==1 && me.lookupReference('interval3').getValue()==0){
+			Helper.showMessage('Error','Interval of Daily Band 3 is required',null,Ext.MessageBox.ERROR);
+			return false;
+		}
+		
 		return true;
 	},
 	
@@ -572,5 +587,24 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesCo
 			}
 		}
 
+	},
+	
+	onMultipleIntervalCheck : function(){
+		var me = this;
+		if(me.lookupReference('isInterval1').getValue()==1){
+			me.lookupReference('interval1').enable();
+		}else{
+			me.lookupReference('interval1').disable();
+		}
+		if(me.lookupReference('isInterval2').getValue()==1){
+			me.lookupReference('interval2').enable();
+		}else {
+			me.lookupReference('interval2').disable();
+		}
+		if(me.lookupReference('isInterval3').getValue()==1){
+			me.lookupReference('interval3').enable();
+		}else {
+			me.lookupReference('interval3').disable();
+		}
 	}
 });

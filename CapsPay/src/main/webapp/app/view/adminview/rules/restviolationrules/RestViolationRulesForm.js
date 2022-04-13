@@ -446,7 +446,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						name : 'rule3DurationDaily'
 					}]
 				}, {
-					columnWidth : .30,
+					columnWidth : .20,
 					xtype : 'container',
 					margin : '0 0 0 10',
 					layout : {
@@ -514,7 +514,7 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 					}]
 				},
 				 {
-					columnWidth : .10,
+					columnWidth : .08,
 					xtype : 'container',
 					margin : '0 0 0 10',
 					layout : {
@@ -552,6 +552,106 @@ Ext.define('CapsPay.view.adminview.rules.restviolationrules.RestViolationRulesFo
 						disabled : true,
 						name : 'flat3',
 						reference : 'flat3'
+					}]
+				},
+				 {
+					columnWidth : .12,
+					xtype : 'container',
+					margin : '0 0 0 10',
+					layout : {
+						type : 'vbox',
+						align : 'stretch'
+					},
+					items : [{
+						xtype : 'displayfield',
+						submitValue : false,
+						fieldLabel : 'Multiple Intervals'
+					}, {xtype : 'fieldcontainer',
+						layout : 'hbox',
+						items : [{
+							xtype : 'checkbox',
+							//margin : '0 0 20 0',
+							reference : 'isInterval1',
+							name : 'isInterval1',
+							inputValue : 1,
+							uncheckedValue : 0,
+							width : '25%',
+							maxWidth : 600,
+							maxLength : 45,
+							listeners : {
+								change : 'onMultipleIntervalCheck'
+							}
+
+						}, {
+							xtype : 'numberfield',
+							//margin : '0 0 20 0',
+							width : '70%',
+							hideTrigger : true,
+							maxLength : 4,
+							//maxValue : 9999.99,
+							minValue : 0,
+							disabled : true,
+							name : 'interval1',
+							reference : 'interval1'
+						}]
+					}, {
+						xtype : 'fieldcontainer',
+						layout : 'hbox',
+						items : [{
+							xtype : 'checkbox',
+							//margin : '0 0 20 0',
+							reference : 'isInterval2',
+							name : 'isInterval2',
+							inputValue : 1,
+							uncheckedValue : 0,
+							width : '25%',
+							maxWidth : 600,
+							maxLength : 45,
+							listeners : {
+								change : 'onMultipleIntervalCheck'
+							}
+
+						}, {
+							xtype : 'numberfield',
+							//margin : '0 0 20 0',
+							width : '70%',
+							hideTrigger : true,
+							maxLength : 4,
+							//maxValue : 9999.99,
+							minValue : 0,
+							disabled : true,
+							name : 'interval2',
+							reference : 'interval2'
+						}]
+					}, {
+						xtype : 'fieldcontainer',
+						layout : 'hbox',
+						items : [{
+							xtype : 'checkbox',
+							//margin : '0 0 20 0',
+							reference : 'isInterval3',
+							name : 'isInterval3',
+							inputValue : 1,
+							uncheckedValue : 0,
+							width : '25%',
+							maxWidth : 600,
+							maxLength : 45,
+							listeners : {
+								change : 'onMultipleIntervalCheck'
+							}
+
+						}, {
+							xtype : 'numberfield',
+							//margin : '0 0 20 0',
+							width : '70%',
+							hideTrigger : true,
+							maxLength : 4,
+							//maxValue : 9999.99,
+							minValue : 0,
+							disabled : true,
+							name : 'interval3',
+							reference : 'interval3'
+						}]
 					}]
 				}]
 			}, {
