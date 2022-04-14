@@ -9,12 +9,12 @@
 		<param name="maxFileSize" value="5MB" />
 		<param name="append" value="false" />
 		<!-- layout has been replaced -->
-		<layout class="com.newrelic.logging.log4j1.NewRelicLayout" />
+		<layout class="com.newrelic.logging.log4j2.NewRelicLayout" />
 	</appender>
 
 	<!-- this appender was added -->
 	<appender name="NewRelicFile"
-		class="com.newrelic.logging.log4j1.NewRelicAsyncAppender">
+		class="com.newrelic.logging.log4j2.NewRelicAsyncAppender">
 		<appender-ref ref="TypicalFile" />
 	</appender>
 

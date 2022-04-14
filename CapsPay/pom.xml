@@ -12,8 +12,8 @@
         <org.springframework-version>4.0.0.RELEASE</org.springframework-version>
         <hibernate.version>4.3.6.Final</hibernate.version>
         <org.aspectj-version>1.7.4</org.aspectj-version>
-        <org.slf4j-version>1.7.5</org.slf4j-version>
-        <jackson.databind-version>2.6.6</jackson.databind-version>
+        <org.slf4j-version>2.0.0-alpha7</org.slf4j-version>
+       <jackson.databind-version>2.7.0</jackson.databind-version> 
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <buildNumber>${build.number}</buildNumber>
         <serverEnvironment>${siteEnv}</serverEnvironment>
@@ -165,12 +165,12 @@
         <dependency>
     		<groupId>org.apache.logging.log4j</groupId>
     		<artifactId>log4j-api</artifactId>
-    		<version>2.17.0</version>
+    		<version>2.17.2</version>
   		</dependency>
   		<dependency>
     		<groupId>org.apache.logging.log4j</groupId>
     		<artifactId>log4j-core</artifactId>
-    		<version>2.17.0</version>
+    		<version>2.17.2</version>
     		<exclusions>
                 <exclusion>
                     <groupId>javax.mail</groupId>
@@ -556,8 +556,8 @@
 				<!-- New relic -->
 	 	<dependency>
 		    <groupId>com.newrelic.logging</groupId>
-		    <artifactId>log4j1</artifactId>
-		    <version>2.3.1</version>
+		    <artifactId>log4j2</artifactId>
+		    <version>2.4.0</version>
 		 </dependency>
     </dependencies>
     
