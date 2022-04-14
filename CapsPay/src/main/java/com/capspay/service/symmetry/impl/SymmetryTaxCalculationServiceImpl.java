@@ -742,16 +742,16 @@ public class SymmetryTaxCalculationServiceImpl implements SymmetryTaxCalculation
 			ste.getMassachusettsPFML();
 		}
 
-		if(gtnData.getResStateCode() == "99") {
-			String messageType = "GTN";
-			String message = "Employee - " + gtnData.getFirstName() + " " + gtnData.getLastName()+ " " + " Symmetry tax calculation error, Non-US Resident location.";
-			try {
-				invoiceService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), gtnData.getUpdateUser(), messageType, message);
-			} catch (Exception e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
-		}
+//		if(gtnData.getResStateCode() == "99") {
+//			String messageType = "GTN";
+//			String message = "Employee - " + gtnData.getFirstName() + " " + gtnData.getLastName()+ " " + " Symmetry tax calculation error, Non-US Resident location.";
+//			try {
+//				invoiceService.saveInvoiceMessage(gtnData.getInvoiceGroupId(), gtnData.getUpdateUser(), messageType, message);
+//			} catch (Exception e) {
+//				// TODO Auto-generated catch block
+//				e.printStackTrace();
+//			}
+//		}
 		
 		ste.setStateParameters(stateCode + DEFAULT_TAX_CODE,
 				stateCode.equals(gtnData.getResLocationCode().substring(0, 2)),   // is Resident
