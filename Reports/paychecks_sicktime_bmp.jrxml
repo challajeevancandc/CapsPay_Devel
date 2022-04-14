@@ -64,10 +64,9 @@
 	<detail>
 		<band splitType="Stretch"/>
 		<band height="10" splitType="Stretch">
-			<printWhenExpression><![CDATA[!$P{pis_reissue_prior_year_check} && !$F{Is_Covid_Sick_Time}]]></printWhenExpression>
 			<staticText>
 				<reportElement uuid="73778dbb-aa26-4567-9397-168976e7c857" x="0" y="0" width="70" height="10" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && new Integer($F{pay_date}.getYear()+1900) > 2018 && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
 				</reportElement>
 				<textElement markup="none">
 					<font fontName="Arial" size="7" isBold="true"/>
@@ -76,7 +75,7 @@
 			</staticText>
 			<textField isBlankWhenNull="true">
 				<reportElement uuid="baa4029d-eec6-4c03-8b05-13d2094ccec6" x="72" y="0" width="118" height="10" isRemoveLineWhenBlank="true">
-					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null && new Integer($F{pay_date}.getYear()+1900) > 2018 && !$P{pis_reissue_prior_year_check}]]></printWhenExpression>
+					<printWhenExpression><![CDATA[$F{is_accrual} && $F{pay_date} == null]]></printWhenExpression>
 				</reportElement>
 				<textElement>
 					<font fontName="Arial" size="7" isBold="true"/>
