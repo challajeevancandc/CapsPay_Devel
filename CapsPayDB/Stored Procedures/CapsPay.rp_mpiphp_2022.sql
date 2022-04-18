@@ -2494,7 +2494,8 @@ SELECT #tmptcunits.pay_sheet_id,
 			 Capspay.rpad(CAST(SUM(iap_amount) AS CHAR), 14, ' '), @Swgv_Field_Delimiter,
              -- Capspay.rpad(CAST(SUM(iap_hours) AS CHAR), 14, ' '), @Swgv_Record_Start_End, 
 			 SUBSTRING(CONCAT(FORMAT(SUM(ISNULL(iap_hours, 0)), '###########.##'), SPACE(14)), 1, 14), 
-			 SPACE(48), CHAR(13), CHAR(10))
+			 SPACE(48) --, CHAR(13), CHAR(10)
+			 )
       FROM   #mpi_data_2 mpi
       --  for CSV, remove the header and footer records  
 --      IF UPPER(@P_Rpt_Fmt) = 'CSV'
