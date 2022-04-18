@@ -1,7 +1,10 @@
 package com.capspay.controller.client;
 
+import static com.capspay.utils.ApplicationConstants.EMPTY_STRING;
+
 import java.util.ArrayList;
 import java.util.List;
+import java.util.ResourceBundle;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -17,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dto.client.ProjectDto;
+import com.capspay.dto.client.StudioPlusClientCoordinatorDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.quartz.schedule.CreateOrgService;
 import com.capspay.service.client.ClientService;
@@ -135,7 +139,6 @@ public class ProjectController extends ErrorHandlingController {
 					return projectDto;
 				}
 			}
-			projectDto = projectService.saveOrUpdateProject(projectDto);
 			Integer isNewProject = 0;
 			if(projectDto.getProjectId() == null) {
 				isNewProject = 1;
@@ -150,6 +153,7 @@ public class ProjectController extends ErrorHandlingController {
 					throw new Exception(msg);
 				}
 			}
+			projectDto = projectService.saveOrUpdateProject(projectDto);
 			return projectDto;
 		} catch (Exception e) {
 			throw e;

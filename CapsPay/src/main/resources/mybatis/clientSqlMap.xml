@@ -288,10 +288,10 @@
     </select>
     
      <select id="getclientCoordinatorList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
-		SELECT DISTINCT su.Security_User_Id AS userId,
-				su.First_Name AS firstName,
+		SELECT su.First_Name AS firstName,
 				su.Last_Name AS lastName,
-				su.Email AS email
+				su.Email AS email,
+				su.Security_User_Id AS userId
 		FROM   CapsPay.Cl_Client cl WITH(NOLOCK)
 				INNER JOIN CapsPay.Cl_Client_Coordinators co WITH(NOLOCK)
 					    ON co.Client_Id = cl.Client_Id
@@ -312,17 +312,17 @@
 			WHERE Client_Id= #{clientId} AND Is_Deleted=0 AND Is_Active=1 AND ISNULL(Is_Studio_Plus_Folder_Created,0)=1
     </select>
     
-    <select id="getStudioPlusUserPermisionList" parameterType="java.util.Map" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
-		SELECT DISTINCT su.Security_User_Id AS userId,
-		        su.First_Name AS firstName,
+    <select id="getStudioPlusUserPermisionList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
+		SELECT su.First_Name AS firstName,
 				su.Last_Name AS lastName,
-				su.Email AS email
+				su.Email AS email,
+				su.Security_User_Id AS userId,
+				up.Project_Id as projectId
 		FROM   CapsPay.Studio_Plus_User_Permissions up WITH(NOLOCK)
 				INNER JOIN CapsPay.Sys_Security_User su WITH(NOLOCK)
 					    ON su.Security_User_Id = up.Security_User_Id
 					    AND su.Is_Deleted = 0
-		WHERE  (up.Client_Id = #{clientId} OR #{clientId} IS NULL)
-		        AND (up.Project_Id = #{projectId} OR #{projectId} IS NULL)
+		WHERE  up.Client_Id = #{clientId}
 				AND Isnull(su.First_Name, '') != ''
 				AND Isnull(su.Last_Name, '') != ''
 				AND Isnull(su.Email, '') != ''

@@ -54,7 +54,7 @@ public interface ClientDao {
 	
 	List<ProjectDto> getOnboardedToStudioPlusProjectsForClient(Integer clientId) throws Exception;
 
-	List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId, Integer projectId) throws Exception;
+	List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception;
 
 	void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
 			Integer updateUser, Integer permisionValue) throws Exception;
