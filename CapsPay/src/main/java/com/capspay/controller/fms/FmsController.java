@@ -274,15 +274,23 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
 									eorEmployeeDataDto.setDeleted(0);
 									eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
-									eorEmployeeDataDto.setCitizenStatus(eorEmployeeData.getCitizenStatus());
 									eorEmployeeDataDto.setEmployeeStatus("I");
 									eorEmployeeDataDto.setEorEmployeeCorporationId(corporationDtoList.get(0).getEorEmployeeCorporationId());
 									eorEmployeeDataDto.setInactiveEmployeeLOCorpId(corporationDtoList.get(0).getEorEmployeeCorporationId());
 									eorEmployeeDataDto.setEorEmployeeCorporationDto(corporationDtoList.get(0));
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
+									eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 									eorEmployeeDataDto.setDeleted(0);
 									eorEmployeeDataDto.setLastW9VerifiedDate(eorEmployeeData.getLastW9VerifiedDate());
+									//inactivate corp employee
+									/*
+									 * logger.
+									 * info("Printing eorEmployeeDataDto obeject values Before Inactivating Existing Corp"
+									 * ); objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+									 * logger.info(objectMapper.writeValueAsString(eorEmployeeDataDto));
+									 */
+									
 									eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 									eorEmployeeDataDto.setEmployeeStatus("A");
 									if(corporationDto == null) {
@@ -337,12 +345,11 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 							eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
 						}
-						eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 					}
 					if(createW2Draft == 1 ||((eorEmployeeDataDetails== null || eorEmployeeDataDetails.isEmpty()) && (eorEmployeeDataDto.getIsEmployeeNewRegistration() == 1 || eorEmployeeDataDto.getIsEmployeeExistInETC() == 1)
 							&& eorEmployeeDataDto.getIsW9VerificationSuccess() == 0)) {
-						//save draft employee
+						//save draft employee if createW2Draft = 0
 						eorEmployeeDataDto = encodeClass(EorEmployeeDataDto.class, eorEmployeeDataDto);
 						eorEmployeeDataDto.setEmployeeType("W2");
 						eorEmployeeDataDto.setEmployeeTypeId(1);
@@ -351,6 +358,15 @@ public class FmsController extends ErrorHandlingController {
 						eorEmployeeDataDto.setEorEmployeeCorporationDto(null);
 						eorEmployeeDataDto.setEorEmployeeCorporationId(null);
 						eorEmployeeDataDto.setDeleted(0);
+						eorEmployeeService.validateEorEmployeeData(eorEmployeeDataDto);
+						
+						/*
+						 * logger.
+						 * info("Printing eorEmployeeDataDto obeject values Before Creating W2(Draft) Profile"
+						 * ); objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+						 * logger.info(objectMapper.writeValueAsString(eorEmployeeDataDto));
+						 */
+						
 						eorEmployeeDataDto = this.eorEmployeeService.saveOrUpdateEorEmployeeData(eorEmployeeDataDto);
 						eorEmployeeDataDto.setW2EmployeeId(eorEmployeeDataDto.getEorEmployeeId());
 					}
