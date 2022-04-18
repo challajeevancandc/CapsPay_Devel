@@ -612,7 +612,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 			}
 		}
-		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1 && projectDto.getDeleted() == 0) {
+		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {
 			AddMemberToOrgResponse addMemberToOrgResponse =  null;
 			if(userPermisionList.isEmpty() && existUserPermisionList.isEmpty()) {
 				userPermisionList = coordinatorList;
@@ -626,7 +626,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 				}
 				sendEmailToCoordinators(coordinator,projectDto);
 			}
-		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && (projectDto.getIsOnboardedToStudioPlus() == 0 || (projectDto.getIsOnboardedToStudioPlus()==1 && projectDto.getDeleted() == 1))) {
+		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0 ) {
 			RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 			if(userPermisionList.isEmpty()) {
 				userPermisionList = existUserPermisionList;
@@ -657,9 +657,9 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		}
 		String subject = "Studio+ Folder Access"+environmentName;
 		StringBuilder message = new StringBuilder();
-		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1 && projectDto.getDeleted() == 0) {
+		if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==1) {
 			message.append("Hi,\n\nYou have granted access to the below project folder under below client folder" );
-		}else if (projectDto.getIsOnboardedToStudioPlus()!=null && (projectDto.getIsOnboardedToStudioPlus() == 0 || (projectDto.getIsOnboardedToStudioPlus()==1 && projectDto.getDeleted() == 1))) {
+		}else if(projectDto.getIsOnboardedToStudioPlus()!=null && projectDto.getIsOnboardedToStudioPlus()==0) {
 			subject = "Studio+ Folder Access Removed"+environmentName;
 			message.append("Hi,\n\nStudio+ Folder Access Removed for below project folder under below client folder" );
 		}

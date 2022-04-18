@@ -140,7 +140,7 @@ public class ProjectController extends ErrorHandlingController {
 			if(projectDto.getProjectId() == null) {
 				isNewProject = 1;
 			}
-			if((!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) && (projectDto.getMessage().isEmpty())) {
+			if(!(projectDto.getIsOnboardedToStudioPlus() == 0 && isNewProject == 1)) {
 				try {
 					projectDto = projectService.createFolderOnStusioPlus(projectDto);
 					projectDto=projectService.addUserProvisionToFolders(projectDto);
