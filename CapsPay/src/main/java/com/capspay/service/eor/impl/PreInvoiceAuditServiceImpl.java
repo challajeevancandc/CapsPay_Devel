@@ -332,11 +332,13 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 2400)
 	public void runAfterGtnProcessFromConsumer(GtnBatchInfoDto batchInfo,
 			PreInvoiceAuditDto result, Integer updateUser)throws Exception {
+		logger.info("GTN process from consumer has started with invoice group ID :" + result.getInvoiceGroupId());
 		int isFinalized = 0;
 		String payDate = result.getPayDate();
 		Long invoiceGroupId = result.getInvoiceGroupId();
 		Long batchId = batchInfo.getBatchId();
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, RUNNING, 0);
+		logger.info("Invoice Group Status :" + invoiceGroupId);
 		if ("Reissue-Checks".equalsIgnoreCase(batchInfo.getBatchType())) {
 			String status = gtnService.reIssueChecks(invoiceGroupId, payDate, updateUser);
 			if (PROCESSED.equalsIgnoreCase(status)) {

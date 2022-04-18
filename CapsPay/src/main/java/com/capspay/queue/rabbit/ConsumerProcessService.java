@@ -205,7 +205,9 @@ public class ConsumerProcessService {
 				PreInvoiceBatchDataVO preInvoiceBatchDataVO = mapper.readValue(messageData, PreInvoiceBatchDataVO.class);
 				invoiceGroupId = preInvoiceBatchDataVO.getResult().getInvoiceGroupId();
 				gtnCalculationService.updateInvoiceProcesStatus(invoiceGroupId, ProcessTypeEnum.getPrcessTypeStatusByType(ApplicationConstants.QUEUE_TYPE_GTN));
+				logger.info("Completed Update Invoice Process Status :" + invoiceGroupId);
 				int isPensionAdjustment = preInvoiceBatchDataVO.getIsPensionAdjustment();
+				logger.info("Invoice group with pension adjustment flag :" + isPensionAdjustment);
 				preInvoiceAuditService.runAfterGtnProcessFromConsumer(preInvoiceBatchDataVO.getBatchInfo(), preInvoiceBatchDataVO.getResult(), preInvoiceBatchDataVO.getUpdatedUser());
 				this.runInvoice(preInvoiceBatchDataVO.getBatchInfo().getBatchId(), preInvoiceBatchDataVO.getResult(), isPensionAdjustment);
 			} else if(type.equals(ApplicationConstants.QUEUE_TYPE_INVOICE)) {
