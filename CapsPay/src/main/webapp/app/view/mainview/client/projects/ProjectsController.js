@@ -399,10 +399,8 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 		var me = this;
 		me.currentForm = me.lookupReference('projectsForm');
 		me.currentGrid = me.lookupReference('projectsGrid');
-		var clientName = Ext.ComponentQuery.query('#headerClientComboItemId')[0].getSelectedRecord().get('clientName');
 		var selectedRecord = me.currentGrid.getSelectionModel().getSelection()[0].data;
 		selectedRecord.updateDatetime = null;
-		selectedRecord.clientName = clientName;
 		if (selectedRecord.isActive == 'Active') {
 			selectedRecord.isActive = 1;
 		} else {
