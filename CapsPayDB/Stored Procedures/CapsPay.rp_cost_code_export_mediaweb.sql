@@ -17,27 +17,11 @@ CREATE PROCEDURE [CapsPay].[rp_cost_code_export_mediaweb] (
 AS
 BEGIN
   /*
-  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001063464, 1001063464, 'TXT', 707, 1
-  
+  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001063464, 1001063464, 'MED', 707, 1
+  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001017459, 1001017459, 'MED', 707, 1  -- job
+  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001068306, 1001068306, 'MED', 707, 1  -- overhead
+  EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001070529, 1001070529, 'MED', 707, 1  -- staff
   EXEC [CapsPay].[rp_cost_code_export_mediaweb] 1001015289, 1001015289, 'TXT', 707, 1
-
-  select ig.eor_id, ig.pay_date, ig.invoice_group_id, inv.invoice_num, proj.project_id, proj.job_number, cli.[External_Client_Id], cli.client_id, ba.batch_id, cli.client_name, cli.am_customer_num, cli.is_active,
-  ig.check_count, ig.invoice_amount
-  from capspay.pr_invoice_group ig 
-  join capspay.pr_invoice inv
-  on ig.invoice_group_id = inv.invoice_group_id
-  and ig.is_deleted = 0
-  and inv.is_deleted = 0
-  AND ig.pay_date >= '2021-06-30'
-  -- and inv.invoice_num = 1001063464
-  join capspay.pa_batch ba
-  on inv.invoice_id = ba.invoice_id
-  and ba.is_deleted = 0
-  join capspay.cl_project proj
-  on ba.project_id = proj.project_id
-  join capspay.cl_client cli
-  on proj.client_id = cli.client_id
-  and cli.am_customer_num = 'RSAU01'
 
   */
       SET Nocount ON;
@@ -681,8 +665,6 @@ BEGIN
 
 
 
--- select top 5 * from capspay.cl_project_location where is_deleted = 0
-
 UPDATE w
 set w.work_state = ploc.State
 FROM #tworking w
@@ -736,8 +718,6 @@ where LEN(ISNULL(w.job_number, ''))=0
 
 
 
-select * from #tworking
---ALTER TABLE #tworking ADD CONSTRAINT pk_#tworking PRIMARY KEY (recid)
 
       CREATE INDEX Idx_tworking_idpay_sheet
         ON #tworking (idpay_sheet)
@@ -1135,7 +1115,6 @@ select * from #tworking
       FROM   #tresult
       WHERE  record_type = 'Earnings';
 
-	  select * from #tresultfinal
 	  SELECT @Invoice_Total = SUM(transaction_amount) FROM #tresultfinal;
 
       IF @Earnings_Record_Count < 1
@@ -1165,21 +1144,13 @@ select * from #tworking
                    holiday = NULL,
                    vacation = NULL
         END
-		/*
-		select FORMAT(1234567891.34, '0##########.#0')
-		select FORMAT(1234567891.31, '0##########.#0')
-		select FORMAT(1234567891.36, '0##########.#0')
-		select FORMAT(1234567891.3, '0##########.#0')
-		select FORMAT(1234567891.03, '0##########.#0')
-		select REPLACE(FORMAT(1234567891.03, '0##########.#0'), '.', '')
-		*/
       INSERT #texport
              (record_order,
               data_record)
       SELECT TOP (1) 1 AS record_order,
 			CONCAT('0000000000000', SPACE(3), 'P/R_OFFSET MPF      W/E', FORMAT(tResult.check_week_ending_date, 'MM/dd/yy'), -- '11/23/19',
 			FORMAT(tResult.check_date, 'MMddyy'),
-			REPLACE(FORMAT(@Invoice_Total, '0#######.#0'), '.', ''), 
+			REPLACE(FORMAT(@Invoice_Total, '0#######.#0;-0######.#0'), '.', ''), 
 			'C',
 		    --SUBSTRING(CONCAT('0', FORMAT(ISNULL(tResult.invoice_number, 0), '0#########')), 4, 10),
 			-- tResult.invoice_number,
@@ -1228,7 +1199,7 @@ select * from #tworking
 				SUBSTRING(CONCAT('FRINGE-', ISNULL(tResult.employee_name, ''), SPACE(35)), 1, 31)
 			END,
 			ISNULL(FORMAT(tResult.check_date, 'MMddyy'), SPACE(6)),
-			REPLACE(FORMAT(ISNULL(tResult.transaction_amount, 0), '0#######.#0'), '.', ''),
+			REPLACE(FORMAT(ISNULL(tResult.transaction_amount, 0), '0#######.#0;-0######.#0'), '.', ''),
 			'D',
 			--SUBSTRING(CONCAT('0', FORMAT(ISNULL(tResult.invoice_number, 0), '0#########')), 4, 10),
 			-- SUBSTRING(ISNULL(tresult.invoice_number, SPACE(10)), 4, 10),
@@ -1242,24 +1213,24 @@ select * from #tworking
 			END, -- C=COMMERCIAL, R = RESIDUAL, BLANK
 			SUBSTRING(CONCAT(ISNULL(tResult.social_security, ''), SPACE(10)), 1, 9),
 			ISNULL(SUBSTRING(CONCAT(FORMAT(tResult.check_week_ending_date, 'MMddyy'), SPACE(6)), 1, 6), SPACE(6)),
-			REPLACE(FORMAT(ISNULL(tResult.total_hours, 0), '0#######.#0'), '.', ''), -- total hours
-			REPLACE(FORMAT(ISNULL(tResult.overtime_hours, 0), '0#######.#0'), '.', ''), -- OT hours
-			REPLACE(FORMAT(ISNULL(tResult.regular_hours, 0), '0#######.#0'), '.', ''), -- regular hours
-			RIGHT(REPLACE(FORMAT(ISNULL(tResult.days_worked, 0), '0####.#0'), '.', ''), 3), -- days worked
-			RIGHT(REPLACE(FORMAT(ISNULL(tResult.rate, 0), '0#######.#0'), '.', ''), 9), -- rate
-			REPLACE(FORMAT(ISNULL(tResult.overtime_amount, 0), '0#######.#0'), '.', ''), -- OT pay
-			REPLACE(FORMAT(ISNULL(tResult.regular_amount, 0), '0#######.#0'), '.', ''), -- regular pay
-			REPLACE(FORMAT(ISNULL(tResult.miscellanous_pay, 0), '0#######.#0'), '.', ''), -- misc pay does not include non-tax
-			REPLACE(FORMAT(ISNULL(tResult.nontaxable_amount, 0), '0#######.#0'), '.', ''), -- non-tax pay
-			REPLACE(FORMAT(ISNULL(tResult.fica, 0), '0#######.#0'), '.', ''), -- ER FICA
-			REPLACE(FORMAT(ISNULL(tResult.fui, 0), '0#######.#0'), '.', ''), -- ER FUI
-			REPLACE(FORMAT(ISNULL(tResult.sui, 0), '0#######.#0'), '.', ''), -- ER SUI
-			REPLACE(FORMAT(ISNULL(tResult.wc, 0), '0#######.#0'), '.', ''), -- ER WC
-			REPLACE(FORMAT(ISNULL(tResult.handling_fee, 0), '0#######.#0'), '.', ''), -- ER HF
-			REPLACE(FORMAT(ISNULL(tResult.vacation, 0), '0#######.#0'), '.', ''), -- vacation pay
-			REPLACE(FORMAT(ISNULL(tResult.holiday, 0), '0#######.#0'), '.', ''), -- holiday pay
-			REPLACE(FORMAT(ISNULL(tResult.phw, 0), '0#######.#0'), '.', ''), -- phw
-			RIGHT(REPLACE(FORMAT(ISNULL(tResult.check_number, 0), '0#######.#0'), '.', ''),6), --
+			REPLACE(FORMAT(ISNULL(tResult.total_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- total hours
+			REPLACE(FORMAT(ISNULL(tResult.overtime_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- OT hours
+			REPLACE(FORMAT(ISNULL(tResult.regular_hours, 0), '0#######.#0;-0######.#0'), '.', ''), -- regular hours
+			RIGHT(REPLACE(FORMAT(ISNULL(tResult.days_worked, 0), '0####.#0;-0###.#0'), '.', ''), 3), -- days worked
+			RIGHT(REPLACE(FORMAT(ISNULL(tResult.rate, 0), '0#######.#0;-0######.#0'), '.', ''), 9), -- rate
+			REPLACE(FORMAT(ISNULL(tResult.overtime_amount, 0), '0#######.#0;-0######.#0'), '.', ''), -- OT pay
+			REPLACE(FORMAT(ISNULL(tResult.regular_amount, 0), '0#######.#0;-0######.#0'), '.', ''), -- regular pay
+			REPLACE(FORMAT(ISNULL(tResult.miscellanous_pay, 0), '0#######.#0;-0######.#0'), '.', ''), -- misc pay does not include non-tax
+			REPLACE(FORMAT(ISNULL(tResult.nontaxable_amount, 0), '0#######.#0;-0######.#0'), '.', ''), -- non-tax pay
+			REPLACE(FORMAT(ISNULL(tResult.fica, 0), '0#######.#0;-0######.#0'), '.', ''), -- ER FICA
+			REPLACE(FORMAT(ISNULL(tResult.fui, 0), '0#######.#0;-0######.#0'), '.', ''), -- ER FUI
+			REPLACE(FORMAT(ISNULL(tResult.sui, 0), '0#######.#0;-0######.#0'), '.', ''), -- ER SUI
+			REPLACE(FORMAT(ISNULL(tResult.wc, 0), '0#######.#0;-0######.#0'), '.', ''), -- ER WC
+			REPLACE(FORMAT(ISNULL(tResult.handling_fee, 0), '0#######.#0;-0######.#0'), '.', ''), -- ER HF
+			REPLACE(FORMAT(ISNULL(tResult.vacation, 0), '0#######.#0;-0######.#0'), '.', ''), -- vacation pay
+			REPLACE(FORMAT(ISNULL(tResult.holiday, 0), '0#######.#0;-0######.#0'), '.', ''), -- holiday pay
+			REPLACE(FORMAT(ISNULL(tResult.phw, 0), '0#######.#0;-0######.#0'), '.', ''), -- phw
+			RIGHT(REPLACE(FORMAT(ISNULL(tResult.check_number, 0), '0#######.#0;-0######.#0'), '.', ''),6), --
 			' ',
 			SPACE(6),
 			SUBSTRING(CONCAT(ISNULL(tResult.corp_code, ''), SPACE(30)), 1, 3),
@@ -1270,128 +1241,20 @@ select * from #tworking
 			)
       FROM   #tresultfinal tResult
 	  WHERE isnull(tresult.transaction_amount, 0) != 0
-   --   WHERE  ((isnull(tresult.vacation, 0))
-			--+ (isnull(tresult.holiday, 0))
-			--+ (isnull(tresult.overtime_amount, 0))
-			--  + (isnull(tresult.earnings_amount, 0)
-   --            + isnull(tResult.rate, 0)
-   --            + isnull(tResult.earnings_units, 0)) <> 0)
       ORDER  BY
         tResult.invoice_number,
         tResult.social_security,
         tResult.original_work_date,
         tResult.tk1_val
 
+/*
       INSERT #texport
              (record_order,
               data_record)
       SELECT 3 AS record_order, ''
+*/
 
 
-
-		/*
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.invoice_number), ''), 10, ' ')
-             + @Field_Delimiter + (CASE
-                                     WHEN tResult.original_work_date IS NULL THEN
-                                       SPACE(8)
-                                     ELSE
-                                       REPLACE(CONVERT(VARCHAR, tResult.original_work_date, 101), '/', '')
-                                   END) + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.pono), ''), 10, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.cattype), ''), 10, ' ') +
-             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.tk1_val), ''), 6, ' ') + 
-			 @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.formatted_social_security), ''), 11, ' ')
-             +
-             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.employee_name), ''), 25, ' ') + @Field_Delimiter + 
-			 CapsPay.rpad('0', 6, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.earnings_units), ''), 6, ' ') + @Field_Delimiter + 
-			 CapsPay.rpad(isnull(CONVERT(VARCHAR, CONVERT(NUMERIC(9, 2), ROUND(tResult.rate, 2))), ''), 9, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.overtime_amount), ''), 9, ' ') + @Field_Delimiter + 
-			 CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.earnings_amount), ''), 9, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.check_number), ''), 10, ' ') + @Field_Delimiter + (CASE
-                                                                                                           WHEN tResult.check_date IS NULL THEN
-                                                                                                             SPACE(10)
-                                                                                                           ELSE
-                                                                                                             REPLACE(CONVERT(VARCHAR(10), tResult.check_date, 101), '/', '')
-                                                                                                         END) + @Field_Delimiter + CapsPay.rpad(isnull(tResult.employee_address1, ''), 50, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(isnull(tResult.employee_address2, ''), 50, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.employee_city), ''), 50, ' ') + @Field_Delimiter + CapsPay.rpad(
-             isnull(CONVERT(VARCHAR, tResult.employee_state), ''), 2, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, tResult.employee_zip), ''), 16, ' ') + @Field_Delimiter + SPACE(20) +
-             @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.fica, 0.00)
-                                                          + isnull(tResult.medicare, 0)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.fui, 0.00)), 10, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(
-             CONVERT(VARCHAR, isnull(tResult.sui, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.wc, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR,
-             isnull(tResult.handling_fee, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.phw, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR,
-                                                                                                                                                                             isnull(tResult.phw,
-                                                                                                                                                                             0.00)), 10, ' ') +
-             @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.phw, 0.00)), 10, ' ') + @Field_Delimiter + CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.holiday, 0.00)), 10, ' ') +
-             @Field_Delimiter
-             +
-             CapsPay.rpad(CONVERT(VARCHAR, isnull(tResult.vacation, 0.00)), 10, ' ') + @Field_Delimiter +
-             --	'\n\r'
-             --	'\r'
-             ''
-      FROM   #tresultfinal tResult
-      WHERE  ((isnull(tresult.vacation, 0))
-			+ (isnull(tresult.holiday, 0))
-			+ (isnull(tresult.overtime_amount, 0))
-			  + (isnull(tresult.earnings_amount, 0)
-               + isnull(tResult.rate, 0)
-               + isnull(tResult.earnings_units, 0)) <> 0)
-      ORDER  BY
-        tResult.invoice_number,
-        tResult.social_security,
-        tResult.original_work_date,
-        tResult.tk1_val
-		*/
-		/*
-      INSERT #texport
-             (record_order,
-              data_record)
-      SELECT 2 AS record_order,
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.invoice_number), ''), 10, ' ')
-             + @Field_Delimiter + (CASE
-                                     WHEN #tresult.invoice_date IS NULL THEN
-                                       SPACE(8)
-                                     ELSE
-                                       REPLACE(CONVERT(VARCHAR, MAX(#tresult.invoice_date), 101), '/', '')
-                                   END) + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.pono), ''), 10, ' ') + @Field_Delimiter +
-             CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.cattype), ''), 10, ' ') +
-             @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, #tresult.tk1_val_fringe), ''), 6, ' ') + @Field_Delimiter + CapsPay.rpad(LEFT(isnull(#tresult.deduction_aggregate, ''), 11), 11, ' ') +
-             @Field_Delimiter
-             + CapsPay.rpad(LEFT(isnull(#tresult.deduction_aggregate_name, ''), 25), 25, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter + CapsPay.rpad('0', 6, ' ') + @Field_Delimiter +
-             CapsPay.rpad('0', 9, ' ') + @Field_Delimiter + CapsPay.rpad('0', 9, ' ') + @Field_Delimiter + CapsPay.rpad(isnull(CONVERT(VARCHAR, SUM(isnull(#tresult.transaction_amount, 0))), ''), 9, ' ') +
-             @Field_Delimiter +
-             '0000000000' + @Field_Delimiter + (CASE
-                                                  WHEN #tresult.invoice_date IS NULL THEN
-                                                    SPACE (8)
-                                                  ELSE
-                                                    REPLACE(CONVERT(VARCHAR, #tresult.invoice_date, 101), '/', '')
-                                                END) + @Field_Delimiter + ''
-      FROM   #tresult
-      WHERE  #tresult.record_type IN('Billing', 'Fringe', 'BatchBilling')
-      GROUP  BY
-        #tresult.invoice_number,
-        #tresult.pono,
-        #tresult.cattype,
-        #tresult.tk1_val_fringe,
-        #tresult.invoice_date,
-        #tresult.fringe_section_category,
-        #tresult.deduction_aggregate,
-        #tresult.deduction_aggregate_name
-      ORDER  BY
-        #tresult.invoice_number,
-        #tresult.fringe_section_category,
-        MAX(#tresult.fringe_code),
-        #tresult.cattype,
-        MAX(#tresult.tk1_val),
-        #tresult.tk1_val_fringe,
-        MAX(#tresult.work_date);
-		*/
       SELECT data_record
       FROM   #texport
       ORDER  BY
