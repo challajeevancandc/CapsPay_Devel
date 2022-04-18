@@ -28,7 +28,6 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
 import com.capspay.service.client.ClientCoordinatorService;
 import com.capspay.service.client.ClientService;
 import com.capspay.service.client.ProjectService;
-import com.capspay.upload.studioplus.StudioPlusPermisionEnum;
 import com.capspay.upload.studioplus.StudioPlusUserService;
 import com.capspay.upload.studioplus.vo.AddMemberToOrgResponse;
 import com.capspay.upload.studioplus.vo.RemoveMemberToOrgResponse;
@@ -122,7 +121,6 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 							if(addMemberToOrgResponse == null) {
 								throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
 							}
-							clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 						}
 					}
 					message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
@@ -138,10 +136,9 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 							if(removeMemberToOrgResponse == null) {
 								throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
 							}
-							clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
+							subject = "Studio+ Folder Access Removed"+environmentName;
 						}
 					}
-					subject = "Studio+ Folder Access Removed"+environmentName;
 					message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 				}
 				if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
