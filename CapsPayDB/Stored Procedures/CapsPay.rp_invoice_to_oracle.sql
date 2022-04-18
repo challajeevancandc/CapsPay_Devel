@@ -2,8 +2,9 @@ SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER OFF
 GO
-CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle] (
-													@P_Office_Id_From        INT,
+CREATE PROCEDURE [CapsPay].[rp_invoice_to_oracle]
+(
+  												   @P_Office_Id_From        INT,
                                                    @P_Client_Name_From      VARCHAR(100),
                                                    @P_Client_Name_To        VARCHAR(100),
                                                    @P_Proj_Name_From        VARCHAR(100),
@@ -31,7 +32,6 @@ BEGIN
       SET Nocount ON;
       SET TRANSACTION Isolation Level READ Uncommitted;
 	  DECLARE @RC int
-	  
       -- Temp tables
       IF OBJECT_ID('tempdb..#rp_invoice_to_am') IS NOT NULL
         DROP TABLE #rp_invoice_to_am
@@ -93,7 +93,15 @@ BEGIN
 	  IF OBJECT_ID('tempdb..#t_wc_rebate_gross') IS NOT NULL
         DROP TABLE #t_wc_rebate_gross
 
+/* SELECT MAX(PAY_DATE) FROM [CapsPay].[Pr_AR_Invoice]
+2022-03-07
+select eor_id, pay_date, count(*)
+from capspay.pr_invoice_group
+where is_deleted = 0  and year(pay_date) = year(getdate())
+group by eor_id, pay_date
+order by pay_date desc
 
+*/
       CREATE TABLE #rp_invoice_to_am
         (
            [is_virtual_office]         [INT] NULL,
@@ -2686,6 +2694,10 @@ BEGIN
 		;
 		-- select * from  #t_hf_rebate_gross order by pay_card_id, sequence_id
 
+	  UPDATE g
+	  SET corp_discount = CASE WHEN billed_on < 0 THEN -1 ELSE 1 END * corp_discount
+	  FROM #t_hf_rebate_gross g;
+
 	  update #t_hf_rebate_gross
 	  set #t_hf_rebate_gross.sequence_id = new_id.new_id
 	  FROM
@@ -2718,8 +2730,8 @@ BEGIN
 	  
 	  /* all others */
 	  UPDATE f
-	  -- SET rebate_amount = CASE WHEN calc_rate = 0 THEN 0 ELSE ROUND(((( rebate_rate / calc_rate))) * item_amount, 2) END
-	  SET rebate_amount = CASE WHEN calc_rate = 0 THEN 0 ELSE (((( rebate_rate / calc_rate))) * item_amount) END
+	  -- SET rebate_amount = CASE WHEN calc_rate = 0 THEN 0 ELSE (((( rebate_rate / calc_rate))) * item_amount) END
+	  SET rebate_amount = CASE WHEN calc_rate = 0 THEN 0 ELSE ROUND((rebate_rate * billed_on / 100.0), 18, 2) END
 	  from #t_hf_rebate_gross f
 
 
@@ -2729,8 +2741,8 @@ BEGIN
 	  SET rebate_amount = CASE 
 				WHEN calc_rate = 0 THEN 0 
 				ELSE
-					-- ROUND(((( rebate_rate / calc_rate))) * item_amount, 2) 
-					(((( rebate_rate / calc_rate))) * item_amount) 
+					-- (((( rebate_rate / calc_rate))) * item_amount) 
+					ROUND((rebate_rate * billed_on / 100.0), 18, 2)
 				END
 	  from #t_hf_rebate_gross f
 	  WHERE customer_number in ('ANON01', 'SERI01','SERI03','ANON04','PROG01') AND employee_type != 'CORP'
@@ -2748,11 +2760,12 @@ BEGIN
 	  UPDATE f
 	  SET rebate_amount = CASE 
 		WHEN calc_rate = 0 THEN 0
-		ELSE ((rebate_rate / calc_rate) * item_amount)
-		-- ROUND((rebate_rate / calc_rate) * item_amount, 2)
+		ELSE ROUND((rebate_rate * billed_on / 100.0), 18, 2)
+		-- ((rebate_rate / calc_rate) * item_amount)
 	  END
 	  from #t_hf_rebate_gross f
 	  WHERE (Client_Billing_Pool_Id = 94 or customer_number in ('RUNW01','PALL01','CRAN05'))
+
 
 	  -- select * from #tmptx where type like '%rebate%';
 	  /* debit */
