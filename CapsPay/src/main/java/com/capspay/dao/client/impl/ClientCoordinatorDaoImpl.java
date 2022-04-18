@@ -115,7 +115,7 @@ public class ClientCoordinatorDaoImpl implements ClientCoordinatorDao {
 	}
 
 	@Override
-	public List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(final Integer securityUserId)
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusClientCoordinatorList(Integer securityUserId)
 			throws Exception {
 		logger.info("ClientDaoImpl -> getStudioPlusClientCoordinatorList");
 		return sessionTemplate.selectList("clientCoordinatorSqlMap.getStudioPlusClientCoordinatorList", securityUserId);

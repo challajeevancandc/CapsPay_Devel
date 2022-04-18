@@ -330,34 +330,29 @@
     </select>
     
      <insert id="insertStudioPlusUserPermision" parameterType="java.util.Map">
-			INSERT INTO CapsPay.Studio_Plus_User_Permissions
-			(
-			Client_Id,
-			Project_Id,
-			Security_User_Id,
-			Studio_Permission_Id,
-			Is_Deleted,
-			Created_On,
-			Created_By,
-			Updated_On,
-			Updated_By
-			)
-			Select DISTINCT #{clientId}, -- Client_Id - int
-			#{projectId}, -- Project_Id - int
-			#{securityUserId}, -- Security_User_Id - int
-			#{permisionValue}, -- Studio_Permission_Id - tinyint
-			0, -- Is_Deleted - bit
-			GETDATE(), -- Created_On - datetime
-			#{createdBy}, -- Created_By - int
-			NULL, -- Updated_On - datetime
-			NULL -- Updated_By - int
-			WHERE NOT EXISTS(SELECT 1
-			FROM CapsPay.Studio_Plus_User_Permissions sp
-			WHERE sp.Client_Id=#{clientId}
-			AND sp.Project_Id=#{projectId}
-			AND sp.Security_User_Id=#{securityUserId}
-			AND sp.Studio_Permission_Id=#{permisionValue}
-			AND sp.Is_Deleted=0)
+     INSERT INTO CapsPay.Studio_Plus_User_Permissions
+		(
+		    Client_Id,
+		    Project_Id,
+		    Security_User_Id,
+		    Studio_Permission_Id,
+		    Is_Deleted,
+		    Created_On,
+		    Created_By,
+		    Updated_On,
+		    Updated_By
+		)
+		VALUES
+		(   #{clientId}, -- Client_Id - int
+		    #{projectId}, -- Project_Id - int
+		    #{securityUserId}, -- Security_User_Id - int
+		    #{permisionValue}, -- Studio_Permission_Id - tinyint
+		    0, -- Is_Deleted - bit
+		    GETDATE(), -- Created_On - datetime
+		    #{createdBy}, -- Created_By - int
+		    NULL, -- Updated_On - datetime
+		    NULL  -- Updated_By - int
+		)
     </insert>
     
      <update id="updateStudioPlusUserPermision" parameterType="java.util.Map">
