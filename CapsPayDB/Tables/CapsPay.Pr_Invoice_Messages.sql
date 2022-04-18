@@ -3,7 +3,7 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Messages]
 [Invoice_Messages_Id] [int] NOT NULL IDENTITY(1, 1) NOT FOR REPLICATION,
 [Invoice_Id] [bigint] NULL,
 [Invoice_Sheet_Id] [int] NULL,
-[Message_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Message_Type] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Message] [varchar] (255) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Deleted] [bit] NULL CONSTRAINT [DF_Pr_Invoice_Messages_Is_Deleted] DEFAULT ((0)),
 [Created_On] [datetime] NULL CONSTRAINT [DF_Pr_Invoice_Messages_Created_On] DEFAULT ((0)),
