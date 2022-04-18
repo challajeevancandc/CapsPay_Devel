@@ -80,6 +80,9 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Is_Tax_Incentive_Project] [bit] NULL CONSTRAINT [DF_Cl_Project_Is_Tax_Incentive_Project] DEFAULT ((0)),
 [Is_Studio_Plus_Folder_Created] [bit] NULL,
 [Is_Exclude_From_WComp_Validation] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Exclude_From_WComp_Validation] DEFAULT ((0)),
+[Has_Pay_Period] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Has_Pay_Period] DEFAULT ((0)),
+[Pay_Period] [varchar] (2)COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Is_Pay_Period_Validation] [bit] NOT NULL CONSTRAINT [DF__Cl_Client__Has_Pay_Period] DEFAULT ((0)),
 [Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
 [Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
 PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
