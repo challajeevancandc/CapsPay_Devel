@@ -320,11 +320,11 @@
 		          expns.expense_taxable AS expenseTaxable,
 		          expns.occupation_id AS expenseOccupationId,
 		          tce.project_employee_expense_id
-		FROM      CapsPay.Em_Project_Employee_Expense expns
-		LEFT JOIN CapsPay.Tc_Expense tce ON expns.project_employee_expense_id = tce.project_employee_expense_id
+		FROM      CapsPay.Em_Project_Employee_Expense expns  WITH (NOLOCK)
+		LEFT JOIN CapsPay.Tc_Expense tce  WITH (NOLOCK) ON expns.project_employee_expense_id = tce.project_employee_expense_id
 		                                    AND tce.timecard_header_id = #{timecardHeaderId}
 		                                    AND tce.is_deleted = 0
-		INNER JOIN CapsPay.As_Expense_Definition expd ON expd.expense_definition_id = expns.expense_definition_id
+		INNER JOIN CapsPay.As_Expense_Definition expd  WITH (NOLOCK) ON expd.expense_definition_id = expns.expense_definition_id
 														 AND expd.is_deleted = 0
 														 AND expd.is_active = 1
 		WHERE     expns.project_employee_id = #{projectEmployeeId}
@@ -335,15 +335,13 @@
 	</select>
 	<select id="getMaxWorkEndDateByTimecardId" parameterType="java.lang.Long" resultType="java.lang.String">
 		SELECT MAX(work_end_date)
-		FROM   CapsPay.Tc_Timecard_Gross
+		FROM   CapsPay.Tc_Timecard_Gross WITH (NOLOCK)
 		WHERE  timecard_header_id = #{timecardHeaderId}
 		       AND is_deleted = 0
-		GROUP  BY
-		  timecard_header_id 
     </select>
     <select id="getExpenseDefIds" parameterType="java.util.Map" resultType="java.lang.Integer">
 		SELECT DISTINCT Expense_Definition_Id
-		FROM   CapsPay.Tc_Expense 
+		FROM   CapsPay.Tc_Expense WITH (NOLOCK)
 		WHERE  Timecard_Header_Id = #{timecardHeaderId}
 		       AND Is_Deleted = 0 
 	</select>
