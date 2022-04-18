@@ -3,6 +3,8 @@ package com.capspay.upload.studioplus;
 
 import static com.capspay.utils.ApplicationConstants.STUDIO_PLUS_CLIENT_PREFIX_RAW;
 
+import java.util.List;
+
 import org.apache.http.HttpEntity;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -33,7 +35,7 @@ public class StudioPlusUserService {
 	StudioPlusAuthenticateService studioPlusAuthenticateService;
 
 
-	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator) {
+	public AddMemberToOrgResponse addUserToOrgProcess(FileDataVO fileDataVO, List<StudioPlusClientCoordinatorDto> coordinatorList) {
 		try {
 			String token = null;
 			if(fileDataVO != null) {
@@ -45,8 +47,9 @@ public class StudioPlusUserService {
 				fileDataVO.setStudioPlusToken(token);
 			}
 			AddMemberToOrgResponse addMemberToOrgResponse = null;
+			for(StudioPlusClientCoordinatorDto clientCoordinatorDto : coordinatorList){
 				//Prepare add user request
-				Request addUserRequest = this.prepareAddUserRequest(fileDataVO,coordinator);
+				Request addUserRequest = this.prepareAddUserRequest(fileDataVO,clientCoordinatorDto);
 				String varString = CommonUtil.convertObjectToStr(addUserRequest);
 				//Call create organization API
 				HttpEntity entity = GraphQLUtil.callPostAPI(environment.getProperty("STUDIO_PLUS_ADD_MEMBER_TO_ORG_SCHEMA"), 
@@ -57,6 +60,7 @@ public class StudioPlusUserService {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					addMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), AddMemberToOrgResponse.class);
 				}
+			} 
 			return addMemberToOrgResponse;
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -66,7 +70,7 @@ public class StudioPlusUserService {
 
 
 
-	public RemoveMemberToOrgResponse removeUserToOrgProcess(FileDataVO fileDataVO,StudioPlusClientCoordinatorDto coordinator) {
+	public RemoveMemberToOrgResponse removeUserToOrgProcess(FileDataVO fileDataVO,List<StudioPlusClientCoordinatorDto> coordinatorList) {
 		try {
 			String token = null;
 			if(fileDataVO != null) {
@@ -77,8 +81,9 @@ public class StudioPlusUserService {
 				token   = studioPlusAuthenticateService.authenticate(environment.getProperty("STUDIO_CLIENT"), environment.getProperty("STUDIO_SECRET"));
 			}
 			RemoveMemberToOrgResponse removeMemberToOrgResponse = null;
+			for(StudioPlusClientCoordinatorDto clientCoordinatorDto : coordinatorList){
 				//Prepare remove user request
-				Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,coordinator);
+				Request removeUserRequest = this.prepareRemoveUserRequest(fileDataVO,clientCoordinatorDto);
 
 				String varString = CommonUtil.convertObjectToStr(removeUserRequest);
 				logger.info("RemoveUserRequest:"+varString);
@@ -90,6 +95,7 @@ public class StudioPlusUserService {
 					objectMapper.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
 					removeMemberToOrgResponse   = objectMapper.readValue(entity.getContent(), RemoveMemberToOrgResponse.class);
 				}
+			}
 			return removeMemberToOrgResponse;
 		} catch (Exception e) {
 			// TODO Auto-generated catch block

@@ -111,33 +111,29 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 				subject = "Studio+ Folder Access"+environmentName;
 
 				if(clientCoordinatorDto.getDeleted() == 0) {
-					for (StudioPlusClientCoordinatorDto coordinator: coordinatorList) {
-						for(ProjectDto project : projectList) {
-							fileDataVO.setProjectId(project.getProjectId());
-							fileDataVO.setProjectName(project.getProjectName());
-							AddMemberToOrgResponse addMemberToOrgResponse =  null;
-							logger.info("Add User Provision to the folder in Studio+");
-							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
-							if(addMemberToOrgResponse == null) {
-								throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
-							}
+					for(ProjectDto project : projectList) {
+						fileDataVO.setProjectId(project.getProjectId());
+						fileDataVO.setProjectName(project.getProjectName());
+						AddMemberToOrgResponse addMemberToOrgResponse =  null;
+						logger.info("Add User Provision to the folder in Studio+");
+						addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
+						if(addMemberToOrgResponse == null) {
+							throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
 						}
 					}
 					message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
 				}
 				if(clientCoordinatorDto.getDeleted() == 1) {
-					for (StudioPlusClientCoordinatorDto coordinator: coordinatorList) {
-						for(ProjectDto project : projectList) {
-							fileDataVO.setProjectId(project.getProjectId());
-							fileDataVO.setProjectName(project.getProjectName());
-							RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;;
-							logger.info("Remove User Provision to the folder in Studio+");
-							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
-							if(removeMemberToOrgResponse == null) {
-								throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
-							}
-							subject = "Studio+ Folder Access Removed"+environmentName;
+					for(ProjectDto project : projectList) {
+						fileDataVO.setProjectId(project.getProjectId());
+						fileDataVO.setProjectName(project.getProjectName());
+						RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;;
+						logger.info("Remove User Provision to the folder in Studio+");
+						removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
+						if(removeMemberToOrgResponse == null) {
+							throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
 						}
+						subject = "Studio+ Folder Access Removed"+environmentName;
 					}
 					message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 				}

@@ -9,9 +9,7 @@ public class StudioPlusClientCoordinatorDto implements Serializable {
 	private String firstName;
 	private String lastName;
 	private String email;
-	private Integer userId;
-	private Integer projectId;
-
+	
 	public String getFirstName() {
 		return firstName;
 	}
@@ -30,16 +28,5 @@ public class StudioPlusClientCoordinatorDto implements Serializable {
 	public void setEmail(String email) {
 		this.email = email;
 	}
-	public Integer getUserId() {
-		return userId;
+
 	}
-	public void setUserId(Integer userId) {
-		this.userId = userId;
-	}
-	public Integer getProjectId() {
-		return projectId;
-	}
-	public void setProjectId(Integer projectId) {
-		this.projectId = projectId;
-	}
-}

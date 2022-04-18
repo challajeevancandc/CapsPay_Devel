@@ -13,8 +13,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import com.capspay.dao.client.ClientDao;
 import com.capspay.dto.client.ClientDto;
@@ -26,7 +24,6 @@ import com.capspay.dto.combo.ClientProdCoHierarchyDto;
 import com.capspay.dto.combo.ClientTKComboDto;
 import com.capspay.model.client.Client;
 import com.capspay.model.client.ClientTrainingTrustLimitMet;
-import com.capspay.quartz.schedule.vo.FileDataVO;
 
 /**
  * DB layer for cl_client(Clients) table
@@ -35,7 +32,6 @@ import com.capspay.quartz.schedule.vo.FileDataVO;
  * 
  */
 @Repository
-@Transactional
 public class ClientDaoImpl implements ClientDao {
 
 	private static final Logger logger = LoggerFactory.getLogger(ClientDaoImpl.class);
@@ -216,35 +212,4 @@ public class ClientDaoImpl implements ClientDao {
 		return sessionTemplate.selectList("clientSqlMap.getOnboardedToStudioPlusProjectsForClient", clientId);
 	}
 
-	@Override
-	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception {
-		logger.info("ClientDaoImpl -> getStudioPlusUserPermisionList");
-		return sessionTemplate.selectList("clientSqlMap.getStudioPlusUserPermisionList", clientId);
-	}
-
-	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
-			Integer updateUser, Integer permisionValue) throws Exception {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", fileDataVO.getClientId());
-		params.put("projectId", fileDataVO.getProjectId());
-		params.put("securityUserId", coordinator.getUserId());
-		params.put("createdBy", updateUser);
-		params.put("permisionValue", permisionValue);
-		sessionTemplate.insert("clientSqlMap.insertStudioPlusUserPermision", params);
-	}
-
-	@Override
-	@Transactional (propagation = Propagation.REQUIRES_NEW)
-	public void updateStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
-			Integer updateUser, Integer permisionValue) throws Exception {
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("clientId", fileDataVO.getClientId());
-		params.put("projectId", fileDataVO.getProjectId());
-		params.put("securityUserId", coordinator.getUserId());
-		params.put("updatedBy", updateUser);
-		params.put("permisionValue", permisionValue);
-		sessionTemplate.update("clientSqlMap.updateStudioPlusUserPermision", params);
-	}
 }
