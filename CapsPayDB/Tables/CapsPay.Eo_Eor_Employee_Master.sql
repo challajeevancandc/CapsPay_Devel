@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 (
-[Eor_Employee_Master_Id] [int] NOT NULL IDENTITY(1526263, 1) NOT FOR REPLICATION  CONSTRAINT  PK__Eo_Eor_E__99FEC4EBBC07177A PRIMARY KEY CLUSTERED,
+[Eor_Employee_Master_Id] [int] NOT NULL IDENTITY(1526263, 1) NOT FOR REPLICATION,
 [Last_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [First_Name] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Middle_Initial] [varchar] (2) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -22,17 +22,11 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Alternate_Employee_Id] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Alternate_Employee_Id] DEFAULT (NULL),
-[Paystub_Notification_Opt_In] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Paystub_Notification_Opt_In] DEFAULT ((0)),
-[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
-PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
+[Paystub_Notification_Opt_In] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Paystub_Notification_Opt_In] DEFAULT ((0))
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Master])
-)
---ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id]) ON [PRIMARY]
---GO
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id]) ON [PRIMARY]
+GO
 SET ANSI_NULLS ON
 GO
 
