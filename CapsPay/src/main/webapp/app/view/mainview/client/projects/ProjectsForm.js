@@ -777,6 +777,18 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'costGroupCmb',
 				name : 'costGroupId'
+			}, {
+				xtype : 'checkbox',
+				margin : '0 0 0 10',
+				fieldLabel : 'Has Pay Period',
+				labelWidth : 120,
+				inputValue : 1,
+				uncheckedValue : 0,
+				name : 'hasPayPeriod',
+				reference : 'hasPayPeriod',
+				listeners : {
+					change : 'onHasPayPeriodChecked'
+				}
 			}]
 		}, {
 			xtype : 'fieldcontainer',
@@ -838,6 +850,26 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'projectSpecialRuleCb',
 				name : 'projectSpecialRuleId'
+			},{
+				xtype : 'combo',
+				selectOnFocus : true,
+				fieldLabel : 'Pay Period',
+				maxWidth : 250,
+				labelWidth : 120,
+				margin : '0 0 0 10',
+				bind : {
+					store : '{payPeriodList}',
+					disabled : '{!hasPayPeriod.checked}'
+				},
+				valueField : 'payPeriodId',
+				displayField : 'payPeriodName',
+				queryMode : 'local',
+				//allowBlank : false,
+				reference : 'cmbPayPeriod',
+				name : 'payPeriod',
+				listeners : {
+					select : 'onPayPeriodComboSelect'
+				}
 			}]
 		}, {
 			xtype : 'fieldcontainer',
@@ -893,6 +925,19 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsForm', {
 				},
 				reference : 'diskFormatIdCmb',
 				name : 'diskFormatId'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'Pay Period Validation',
+				inputValue : 1,
+				uncheckedValue : 0,
+				/*bind : {
+					disabled : '{!hasPayPeriod.checked}'
+				},*/
+				flex : 1,
+				margin : '0 0 0 10',
+				labelWidth : 120,
+				name : 'isPayPeriodValidation',
+				reference : 'isPayPeriodValidation'					
 			}]
 		}, {
 			xtype : 'fieldcontainer',

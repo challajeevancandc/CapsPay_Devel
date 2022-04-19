@@ -379,5 +379,13 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsModel', {
 			// ...
 			]
 		},
+		// For Pay Period Combo List
+		payPeriodList : {
+			fields : ['payPeriodId', 'payPeriodName'],
+			data : [{
+				"payPeriodId" : "SM",
+				"payPeriodName" : "Semi-Monthly"
+			}]
+		}
 	}
 });

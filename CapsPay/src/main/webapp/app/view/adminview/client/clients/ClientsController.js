@@ -59,7 +59,16 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			me.lookupReference('isAutoSendInvoice').hide();
 			me.lookupReference('autoInvoiceReportGroupId').hide();
 		}
-
+		
+		var isPayPeriod = me.lookupReference('cmbPayPeriod').getValue();
+		var hasPayPeriod = me.lookupReference('hasPayPeriod').getValue();
+		var isPeriodValidation = me.lookupReference('isPayPeriodValidation');
+		
+		if(hasPayPeriod == true && isPayPeriod != null && isPayPeriod != ''){
+			isPeriodValidation.enable();
+		}else{
+			isPeriodValidation.disable();
+		}
 	},
 
 	onClientGridSelected : function() {
@@ -470,5 +479,32 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 			}
 		}
 		
+	},
+	
+	onHasPayPeriodChecked : function(newValue, oldValue, eOpts){
+		var me = this;
+		var hasPayPeriod = me.lookupReference('hasPayPeriod').getValue()? 1 : 0;
+		var payPeriodCmb = me.lookupReference('cmbPayPeriod');
+		var payPeriodValidation = me.lookupReference('isPayPeriodValidation');
+		if (hasPayPeriod == 1){
+			payPeriodCmb.enable();
+			payPeriodValidation.enable();
+		}
+		else{
+			payPeriodCmb.disable();
+			payPeriodValidation.disable();
+			payPeriodValidation.uncheck();
+		}
+	},
+	
+	onPayPeriodComboSelect : function(combo, record, eOpts){
+		var me = this;
+		var isPayPeriod = me.lookupReference('cmbPayPeriod').getValue();
+		var isValidate = me.lookupReference('isPayPeriodValidation');
+		if(isPayPeriod == null || isPayPeriod == ""){
+			isValidate.disable();
+		}else{
+			isValidate.enable();
+		}
 	}
 });

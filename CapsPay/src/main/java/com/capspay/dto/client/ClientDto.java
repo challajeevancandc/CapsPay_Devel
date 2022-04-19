@@ -91,6 +91,8 @@ public class ClientDto implements Serializable {
 	private Integer isVolumeBasedRebate;
 	private Integer isAutoSendInvoice;
 	private Integer autoInvoiceReportGroupId;
+	private Integer payPeriod;
+	private Integer isPayPeriodValidation;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -749,4 +751,20 @@ public class ClientDto implements Serializable {
 		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
 
+	public Integer getPayPeriod() {
+		return payPeriod;
+	}
+
+	public void setPayPeriod(Integer payPeriod) {
+		this.payPeriod = payPeriod;
+	}
+
+	public Integer getIsPayPeriodValidation() {
+		return isPayPeriodValidation;
+	}
+
+	public void setIsPayPeriodValidation(Integer isPayPeriodValidation) {
+		this.isPayPeriodValidation = isPayPeriodValidation;
+	}
+	
 }
