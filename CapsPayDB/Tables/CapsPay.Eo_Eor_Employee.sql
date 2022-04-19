@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 (
-[Eor_Employee_Id] [int] NOT NULL IDENTITY(1526263, 1) NOT FOR REPLICATION CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED,
+[Eor_Employee_Id] [int] NOT NULL IDENTITY(1526263, 1) NOT FOR REPLICATION,
 [Eor_Id] [tinyint] NULL,
 [Employee_Type_Id] [smallint] NULL,
 [Eor_Loan_Out_Corp_Id] [int] NULL,
@@ -31,17 +31,11 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [LOI_Expiry_Date] [date] NULL,
 [LOI_Updated_By] [int] NULL,
 [LOI_Updated_On] [datetime] NULL,
-[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
-PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
+[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Eo_Eor_Employee])
-)
---ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED  ([Eor_Employee_Id]) ON [PRIMARY]
---GO
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED  ([Eor_Employee_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Created_On] ON [CapsPay].[Eo_Eor_Employee] ([Created_On]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Employee_Type_Id_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee] ([Employee_Type_Id], [Is_Deleted]) INCLUDE ([Agent_Commission], [Agent_Id], [Check_Memo], [Created_On], [Eor_Employee_Id], [Eor_Employee_Master_Id], [Eor_Hire_Date], [Eor_Id], [Eor_Loan_Out_Corp_Id], [Is_Direct_Deposit], [Is_Expense_On_Sep_Check], [Is_Pay_To_Agent], [Pay_Frequency], [Source], [Status], [Term_Date], [Update_Count], [Updated_By], [Updated_On], [Warning_Message]) ON [PRIMARY]

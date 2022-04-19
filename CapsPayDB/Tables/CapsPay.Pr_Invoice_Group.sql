@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 (
-[Invoice_Group_Id] [bigint] NOT NULL IDENTITY(153450, 1) NOT FOR REPLICATION CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED,
+[Invoice_Group_Id] [bigint] NOT NULL IDENTITY(153450, 1) NOT FOR REPLICATION,
 [Eor_Id] [tinyint] NULL,
 [Client_Id] [int] NULL,
 [Project_Id] [int] NULL,
@@ -72,22 +72,15 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Is_Ready_To_Print] BIT null,
 [Std_Pls_Inv_Fl_Id] VARCHAR(200) DEFAULT NULL,
 [Std_Pls_Cbea_Fl_Id] VARCHAR(200) DEFAULT NULL,
-[Is_Auto_Invoice_Report_Sent] [BIT] NULL,
-[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
-PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
+[Is_Auto_Invoice_Report_Sent] [BIT] NULL
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Pr_Invoice_Group])
-)
 GO
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
---ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED  ([Invoice_Group_Id]) ON [PRIMARY]
---GO
+ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED  ([Invoice_Group_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Finalized_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Finalized], [Is_Deleted]) INCLUDE ([Eor_Id], [Is_Executive_Pay], [Pay_Date], [Project_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Office_Id], [Pay_Date]) ON [PRIMARY]
