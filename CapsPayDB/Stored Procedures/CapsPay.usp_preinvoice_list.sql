@@ -46,7 +46,11 @@ AS
             DROP TABLE #tmp_ig_errors
 
           IF Object_id('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
-            DROP TABLE #tmp_ig_batch_invoice
+            DROP TABLE #tmp_ig_batch_invoice;
+
+			DROP TABLE IF EXISTS #tmp_ACH_ig_notes;
+			DROP TABLE IF EXISTS #tmp_ig_warnings;
+			DROP TABLE IF EXISTS #tmp_report_grp_id;
 
           --------------------------------------------------
           DECLARE @V_Total_Ig_Count INT;
@@ -394,7 +398,7 @@ AS
           WHERE           Ig.is_deleted = 0
        
            ORDER  BY
-		  ig.Client_Id,
+		  clientname,
           Projectname,
           Paydate DESC,
           Batchlisttype DESC
