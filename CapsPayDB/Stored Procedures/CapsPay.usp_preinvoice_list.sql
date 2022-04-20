@@ -46,7 +46,11 @@ AS
             DROP TABLE #tmp_ig_errors
 
           IF Object_id('tempdb..#tmp_ig_batch_invoice') IS NOT NULL
-            DROP TABLE #tmp_ig_batch_invoice
+            DROP TABLE #tmp_ig_batch_invoice;
+
+			DROP TABLE IF EXISTS #tmp_ACH_ig_notes;
+			DROP TABLE IF EXISTS #tmp_ig_warnings;
+			DROP TABLE IF EXISTS #tmp_report_grp_id;
 
           --------------------------------------------------
           DECLARE @V_Total_Ig_Count INT;
@@ -394,12 +398,12 @@ AS
 		LEFT OUTER JOIN #tmp_ACH_ig_notes igachnotes ON igachnotes.invoice_group_id = ig.Invoice_Group_Id
 		LEFT OUTER JOIN #tmp_report_grp_id rgi ON rgi.invoice_group_id = ig.Invoice_Group_Id
           WHERE           Ig.is_deleted = 0
-          ORDER           BY
-            Cl.client_name,
-            Proj.proj_name,
-            Ig.pay_date DESC,
-            Pb.batch_id DESC,
-			Batchlisttype DESC
+       
+           ORDER  BY
+		  clientname,
+          Projectname,
+          Paydate DESC,
+          Batchlisttype DESC
 
           --Drop Temp tables 
           IF Object_id('tempdb..#tmp_Ig_List') IS NOT NULL
