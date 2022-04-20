@@ -7,10 +7,10 @@ set -e
 #sleep 5
 #/opt/ansible/bin/ansible-playbook playbooks/cups-config.yml
 
-rm -f /opt/tomcat/webapps/CapsPay/WEB-INF/lib/log4j-1.2.17.jar
-
 systemctl start tomcat
 
 systemctl restart httpd
+
+rm -f /opt/tomcat/webapps/CapsPay/WEB-INF/lib/log4j-1.2.17.jar
 
 #
