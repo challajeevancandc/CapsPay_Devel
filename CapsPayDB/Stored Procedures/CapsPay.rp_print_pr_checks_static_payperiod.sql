@@ -25,6 +25,9 @@ CREATE PROCEDURE [CapsPay].[rp_print_pr_checks_static_payperiod] @P_Eor_Id      
 /*
 @P_Report_Id             INT = 1 Payroll Check Generic - Static Pay Period
 @P_Report_Id             INT = 2 Payroll Check Generic -Semi-monthly
+@P_Report_Id             INT = 3 Payroll Check Generic - Biweekly
+@P_Report_Id             INT = 4 Payroll Check Generic - Weekly (Mon-Sun)
+
 */
  AS
  BEGIN
@@ -212,6 +215,14 @@ SET pay_period_start = CASE
                          ELSE
                              EOMONTH(pay_period_end)
                      END;
+					 
+IF (@P_Report_Id = 4)
+BEGIN
+    UPDATE #tworking_pp
+    SET pay_period_start = DATEADD(DAY,2 - IIF(DATEPART(WEEKDAY, pay_period_start)=1,DATEPART(WEEKDAY, pay_period_start)+7,DATEPART(WEEKDAY, pay_period_start)),pay_period_start),
+        pay_period_end = DATEADD(DAY,8 - IIF(DATEPART(WEEKDAY, pay_period_end)=1,DATEPART(WEEKDAY, pay_period_end)-7*-1,DATEPART(WEEKDAY, pay_period_end)),pay_period_end)
+END;                     
+
 END
 SELECT *
 FROM #tworking_pp
