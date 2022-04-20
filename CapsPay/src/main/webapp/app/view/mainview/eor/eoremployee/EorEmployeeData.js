@@ -551,7 +551,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							fieldLabel : 'Corporation Type',
 							margin : '0 0 0 10',
 							hidden : true,
-							forceSelection : true,
+							//forceSelection : true,
 							width : 295,
 							bind : {
 								store : '{corporationTypeComboList}'
