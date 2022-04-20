@@ -155,28 +155,25 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			fileDetailsVo.setStudioPlusRequest(true);
 			
 			//Create Org structure on Studio+
-			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
-
-					CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
-					if(createOrgResponse.getErrors() == null) {
-						projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
-						fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
-					}else {
-						errorMsg = errorMsg+"Error contacting Studio+";
-						logger.error(errorMsg);
-						for(int i=0;i<createOrgResponse.getErrors().length;i++) {
-							logger.error(createOrgResponse.getErrors()[i].getMessage());
-						}
-						throw new Exception(errorMsg);
-					}
+			if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
+				
+				CreateOrgResponse createOrgResponse = studioPlusOrganizationService.createOrgProcess(fileDetailsVo);
+				if(createOrgResponse.getErrors() == null) {
+					projectDao.updateStudioPlusOrgStatus(fileDetailsVo.getProjectId(), 1);
+					fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 				}else {
-					logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
-					errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
+					errorMsg = errorMsg+"Error contacting Studio+";
+					logger.error(errorMsg);
+					for(int i=0;i<createOrgResponse.getErrors().length;i++) {
+						logger.error(createOrgResponse.getErrors()[i].getMessage());
+					}
+					throw new Exception(errorMsg);
 				}
 			}else {
-					logger.info("Studio Plus Properties are not configured");
+				logger.error("Client not onboarded on studio Plus. Reports upload not initiated");
+				errorMsg = errorMsg+"Client not onboarded on studio Plus. Reports upload not initiated";
 			}
+			
 			//Create Org structure on FMS
 			if(fileDetailsVo.getProjectOrganizationId() == null) {
 				fileDetailsVo = createOrgServiceV2.createOrg(fileDetailsVo,authResponse);

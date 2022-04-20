@@ -90,74 +90,63 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 		logger.info("ClientCoordinatorController -> saveOrUpdateClientCoordinator");
 		try {
 			clientCoordinatorDto = encodeClass(ClientCoordinatorDto.class, clientCoordinatorDto);
-			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
-				Integer isClientOnboardedToStudioPlus = 0;
-				isClientOnboardedToStudioPlus = clientCoordinatorService.checkIsClientOnboardedToStudioPlus(clientCoordinatorDto.getClientId());
-				if(isClientOnboardedToStudioPlus != null && isClientOnboardedToStudioPlus.intValue() == 1) {
-					List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientCoordinatorDto.getClientId());
-					List<StudioPlusClientCoordinatorDto> coordinatorList = clientCoordinatorService.getStudioPlusClientCoordinatorList(clientCoordinatorDto.getSecurityUserId());
-					FileDataVO fileDataVO = new FileDataVO();
-					fileDataVO.setClientId(clientCoordinatorDto.getClientId());
-					fileDataVO.setClientName(clientCoordinatorDto.getClientName());
-					String toAddress = EMPTY_STRING;
-					String subject = EMPTY_STRING;
-					StringBuilder message = new StringBuilder();
-					String ccAddress = EMPTY_STRING;
-					ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-					String serverEnvironment = resource.getString("serverEnvironment");
-					String environmentName = "";
-					if (!"PROD".equals(serverEnvironment)) {
-						environmentName = " in "+serverEnvironment;
-					}
-					subject = "Studio+ Folder Access"+environmentName;
+			Integer isClientOnboardedToStudioPlus = 0;
+			isClientOnboardedToStudioPlus = clientCoordinatorService.checkIsClientOnboardedToStudioPlus(clientCoordinatorDto.getClientId());
+			if(isClientOnboardedToStudioPlus != null && isClientOnboardedToStudioPlus.intValue() == 1) {
+				List<ProjectDto> projectList = clientService.getOnboardedToStudioPlusProjectsForClient(clientCoordinatorDto.getClientId());
+				List<StudioPlusClientCoordinatorDto> coordinatorList = clientCoordinatorService.getStudioPlusClientCoordinatorList(clientCoordinatorDto.getSecurityUserId());
+				FileDataVO fileDataVO = new FileDataVO();
+				fileDataVO.setClientId(clientCoordinatorDto.getClientId());
+				fileDataVO.setClientName(clientCoordinatorDto.getClientName());
+				String toAddress = EMPTY_STRING;
+				String subject = EMPTY_STRING;
+				StringBuilder message = new StringBuilder();
+				String ccAddress = EMPTY_STRING;
+				ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+				String serverEnvironment = resource.getString("serverEnvironment");
+				String environmentName = "";
+				if (!"PROD".equals(serverEnvironment)) {
+					environmentName = " in "+serverEnvironment;
+				}
+				subject = "Studio+ Folder Access"+environmentName;
 
-					if(clientCoordinatorDto.getDeleted() == 0) {
-						for (StudioPlusClientCoordinatorDto coordinator: coordinatorList) {
-							for(ProjectDto project : projectList) {
-								fileDataVO.setProjectId(project.getProjectId());
-								fileDataVO.setProjectName(project.getProjectName());
-								AddMemberToOrgResponse addMemberToOrgResponse =  null;
-								logger.info("Add User Provision to the folder in Studio+");
-								addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
-								if(addMemberToOrgResponse == null) {
-									throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
-								}
-								clientService.insertStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-							}
+				if(clientCoordinatorDto.getDeleted() == 0) {
+					for(ProjectDto project : projectList) {
+						fileDataVO.setProjectId(project.getProjectId());
+						fileDataVO.setProjectName(project.getProjectName());
+						AddMemberToOrgResponse addMemberToOrgResponse =  null;
+						logger.info("Add User Provision to the folder in Studio+");
+						addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinatorList);
+						if(addMemberToOrgResponse == null) {
+							throw new Exception("Error while giving access to the folders for client "+clientCoordinatorDto.getClientName());
 						}
-						message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
 					}
-
-					if(clientCoordinatorDto.getDeleted() == 1) {
-						for (StudioPlusClientCoordinatorDto coordinator: coordinatorList) {
-							for(ProjectDto project : projectList) {
-								fileDataVO.setProjectId(project.getProjectId());
-								fileDataVO.setProjectName(project.getProjectName());
-								RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;;
-								logger.info("Remove User Provision to the folder in Studio+");
-								removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
-								if(removeMemberToOrgResponse == null) {
-									throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
-								}
-								clientService.updateStudioPlusUserPermision(fileDataVO,coordinator,clientCoordinatorDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-							}
+					message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
+				}
+				if(clientCoordinatorDto.getDeleted() == 1) {
+					for(ProjectDto project : projectList) {
+						fileDataVO.setProjectId(project.getProjectId());
+						fileDataVO.setProjectName(project.getProjectName());
+						RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;;
+						logger.info("Remove User Provision to the folder in Studio+");
+						removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinatorList);
+						if(removeMemberToOrgResponse == null) {
+							throw new Exception("Error while removing access to the folders for client "+clientCoordinatorDto.getClientName());
 						}
 						subject = "Studio+ Folder Access Removed"+environmentName;
-						message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 					}
-					if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
-							&& environment.getProperty("NON_PROD_EMAILS") != null
-							&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
-						toAddress = environment.getProperty("NON_PROD_EMAILS");
-					}else {
-						toAddress=coordinatorList.get(0).getEmail();
-					}
-					message.append("\nClient: ").append(fileDataVO.getClientName());
-					message.append("\n\nThanks\nCapsPay Team");
-					emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
+					message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
 				}
-			}else {
-				logger.info("Studio Plus Properties are not configured");
+				if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
+						&& environment.getProperty("NON_PROD_EMAILS") != null
+						&& environment.getProperty("SKIP_NONPROD_EMAIL").equalsIgnoreCase("Y")) {
+					toAddress = environment.getProperty("NON_PROD_EMAILS");
+				}else {
+					toAddress=coordinatorList.get(0).getEmail();
+				}
+				message.append("\nClient: ").append(fileDataVO.getClientName());
+				message.append("\n\nThanks\nCapsPay Team");
+				emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
 			}
 			clientCoordinatorDto = this.clientCoordinatorService.saveOrUpdateClientCoordinator(clientCoordinatorDto);
 			return clientCoordinatorDto;
