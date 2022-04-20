@@ -613,6 +613,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			parameters.put("pReportId", "1");
 		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
 			parameters.put("pReportId","2");
+		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+			parameters.put("pReportId","3");
+		}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+			parameters.put("pReportId","4");
 		}
 
 		// Default fileExt is PDF
@@ -2087,6 +2091,10 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 											parameters.put("pReportId", "1");
 										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
 											parameters.put("pReportId","2");
+										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+											parameters.put("pReportId","3");
+										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+											parameters.put("pReportId","4");
 										}
 										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
 										finalReports.put(reportOrder + fileName, invoiceGroupReport);
