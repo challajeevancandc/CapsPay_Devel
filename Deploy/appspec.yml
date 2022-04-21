@@ -209,9 +209,9 @@ hooks:
     - location: /folders.sh
       timeout: 300
       runas: root
-    - location: /log4j.sh
-      timeout: 300
-      runas: root     
+    #- location: /log4j.sh
+    #  timeout: 300
+    #  runas: root     
   ValidateService:
     - location: /validate_service.sh
       timeout: 300
