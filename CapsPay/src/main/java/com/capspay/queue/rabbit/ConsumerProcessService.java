@@ -171,6 +171,7 @@ public class ConsumerProcessService {
 		} catch(Exception e) {
 			if(invoiceGroupId != null) {
 				Map<String,String> map = this.prepareInvoiceMessage(invoiceGroupId, type);
+				logger.info("Message Id before acknowledging in processconsumer exception" + message.getJMSMessageID());
 				message.acknowledge();
 				invoiceMessageDao.saveInvoiceMessage(map);
 				gtnCalculationService.updateInvoiceGroupStatus(Long.parseLong(invoiceGroupId), GtnConstants.ERRORED);
@@ -333,10 +334,12 @@ public class ConsumerProcessService {
 				
 			} 
 			if(message != null) {
+				logger.info("Message Id before acknowledging in processconsumer by type" + message.getJMSMessageID());
 				message.acknowledge();
 			}
 		} catch (Exception e) {
 			if(message != null) {
+				logger.info("Message Id before acknowledging in processconsumer by type exception" + message.getJMSMessageID());
 				message.acknowledge();
 			}
 			if(e.getMessage() != null && !e.getMessage().isEmpty() && type.equalsIgnoreCase("TIMECARD")) {

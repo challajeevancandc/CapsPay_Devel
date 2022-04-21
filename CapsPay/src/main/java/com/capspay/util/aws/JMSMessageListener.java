@@ -87,6 +87,7 @@ public class JMSMessageListener implements MessageListener {
 						logger.info("Message Id after consuming process" + message.getJMSMessageID());
 						//message.acknowledge();
 	        		}else {
+	        			logger.info("Message Id before acknowledging" + message.getJMSMessageID());
 	        			message.acknowledge();
 	        		}
 					
@@ -117,11 +118,13 @@ public class JMSMessageListener implements MessageListener {
 				consumerProcessService.processConsumer(queueAttribute, messageVO.getMessage(), message, invoiceGroupId, 0);	
 				logger.info("Message Id after consuming process" + message.getJMSMessageID());
 			} else {
+				logger.info("Message Id before acknowledging in processonmessage" + message.getJMSMessageID());
 				message.acknowledge();
 			}
 			
 		} catch (Exception e) {
 			e.printStackTrace();
+			logger.info("Message Id before acknowledging in processonmessage exception" + message.getJMSMessageID());
 			message.acknowledge();
 		}
 
