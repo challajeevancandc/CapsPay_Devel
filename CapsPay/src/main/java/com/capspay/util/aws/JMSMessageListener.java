@@ -55,6 +55,7 @@ public class JMSMessageListener implements MessageListener {
 	public void onMessage(Message message) {
 		if (message instanceof TextMessage) {// we set the converter targetType to text
 	        try {
+	        	logger.info("Entry into onMessage " +message.getJMSMessageID());
 	            String json = ((TextMessage) message).getText(); 
 	            ObjectMapper mapper = new ObjectMapper();// here you have your event object as json string
 	            MessageVO messageVO = mapper.readValue(json, MessageVO.class); // convert back to event object
