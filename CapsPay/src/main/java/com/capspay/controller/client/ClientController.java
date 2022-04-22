@@ -103,7 +103,7 @@ public class ClientController extends ErrorHandlingController {
 		if(clientDto.getClientId() == null) {
 			isNewClient = 1;
 		}
-		if(environment.getProperty("STUDIO_CLIENT")== null && environment.getProperty("STUDIO_CLIENT").isEmpty()) {
+		if(environment.getProperty("STUDIO_CLIENT") != null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 			if(!(clientDto.getIsOnboardedToStudioPlus() == 0 && isNewClient == 1)) {
 				try {
 					studioClientDto=clientService.createFoldersForProjectsOnStudioPlus(clientDto);
@@ -115,8 +115,6 @@ public class ClientController extends ErrorHandlingController {
 					throw new Exception(msg);
 				}
 			}
-
-			//sendEmailToCoordinators(clientDto);
 		}else {
 			logger.info("Studio Plus Properties are not configured");
 		}
