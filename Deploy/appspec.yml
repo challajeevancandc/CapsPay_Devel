@@ -36,6 +36,9 @@ files:
   
   - source: /ansible
     destination: /tmp/ansible/
+  
+  - source: /logs.yml
+    destination: /etc/newrelic-infra/logging.d/
 
 file_exists_behavior: OVERWRITE
 
@@ -168,6 +171,14 @@ permissions:
     type:
       - file
   
+  - object: /etc/newrelic-infra/logging.d/
+    pattern: "logs.yml"
+    owner: tomcat
+    group: deploy
+    mode: 644
+    type:
+      - file
+  
   - object: /opt/docs/
     pattern: "*.*"
     owner: tomcat
@@ -187,14 +198,20 @@ hooks:
   ApplicationStop:
     - location: /stop_service.sh
       timeout: 300
-      runas: root
-    - location: /symmetry.sh
-      timeout: 300
       runas: root    
   ApplicationStart:
     - location: /start_service.sh
       timeout: 300
       runas: root
+    - location: /symmetry.sh
+      timeout: 300
+      runas: root 
+    - location: /folders.sh
+      timeout: 300
+      runas: root
+    #- location: /log4j.sh
+    #  timeout: 300
+    #  runas: root     
   ValidateService:
     - location: /validate_service.sh
       timeout: 300
