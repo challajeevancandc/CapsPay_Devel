@@ -473,15 +473,15 @@ public class UploadAPIService {
 				String refId = String.valueOf(responseVO.getResult());
 				LOGGER.info("File Ref Id: " + refId);
 				LOGGER.info(httpResponse.getStatusLine().getStatusCode() + " ");
-				UploadFileDetails uploadFileDetails = new UploadFileDetails();
-				uploadFileDetails.setUploadFileId(null);
-				uploadFileDetails.setFileName(fileDataVO.getFileName());
-				uploadFileDetails.setFileReferenceId(refId);
-				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
-				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
-				uploadFileDetails.setFileScanStatus("P");
-				uploadFileDetails.setCreatedOn(new Date());
-				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
+//				UploadFileDetails uploadFileDetails = new UploadFileDetails();
+//				uploadFileDetails.setUploadFileId(null);
+//				uploadFileDetails.setFileName(fileDataVO.getFileName());
+//				uploadFileDetails.setFileReferenceId(refId);
+//				uploadFileDetails.setInvoiceGroupId(fileDataVO.getInvoiceGroupId().intValue());
+//				uploadFileDetails.setCreatedBy(fileDataVO.getCreatedBy());
+//				uploadFileDetails.setFileScanStatus("P");
+//				uploadFileDetails.setCreatedOn(new Date());
+//				uploadAPIDao.saveUploadFileDetails(uploadFileDetails);
 				return refId;
 			} else {
 				throw new Exception("Upload failed from FMS");
