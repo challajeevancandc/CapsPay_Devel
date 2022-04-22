@@ -217,16 +217,69 @@ SET pay_period_start = CASE
                      END;
 
 END;
+IF (@P_Report_Id = 3)
+BEGIN
+    DECLARE @biweek_start_date DATE = '12/26/2021';
+    DECLARE @start_date DATE = @biweek_start_date;
+    DECLARE @end_date DATE = DATEADD(DAY, 13, @biweek_start_date);
+
+    DROP TABLE IF EXISTS #biweekly_dates;
+
+    CREATE TABLE #biweekly_dates
+    (
+        id INT IDENTITY(1, 1) PRIMARY KEY,
+        bi_weekly_start_date DATE,
+        bi_weekly_end_date DATE
+    );
+    WHILE (YEAR(@end_date) <= 2025)
+    BEGIN
+        INSERT INTO #biweekly_dates
+        (
+            bi_weekly_start_date,
+            bi_weekly_end_date
+        )
+        VALUES
+        (   @start_date, -- bi_weekly_start_date - date
+            @end_date    -- bi_weekly_end_date - date
+            );
+
+        SET @start_date = DATEADD(DAY, 14, @start_date);
+        SET @end_date = DATEADD(DAY, 14, @end_date);
+
+    END;
+ UPDATE WP SET 
+  pay_period_start= WD.bi_weekly_start_date,
+  pay_period_end = WD.bi_weekly_end_date
+   FROM #biweekly_dates WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE pay_period_start
+    BETWEEN bi_weekly_start_date AND bi_weekly_end_date;
+END;
 IF (@P_Report_Id = 4)
 BEGIN
     UPDATE #tworking_pp
-    SET pay_period_start = DATEADD(DAY,2 - IIF(DATEPART(WEEKDAY, pay_period_start)=1,DATEPART(WEEKDAY, pay_period_start)+7,DATEPART(WEEKDAY, pay_period_start)),pay_period_start),
-        pay_period_end = DATEADD(DAY,8 - IIF(DATEPART(WEEKDAY, pay_period_end)=1,DATEPART(WEEKDAY, pay_period_end)-7*-1,DATEPART(WEEKDAY, pay_period_end)),pay_period_end)
-END; 
+    SET pay_period_start = DATEADD(
+                                      DAY,
+                                      2
+                                      - IIF(DATEPART(WEEKDAY, pay_period_start) = 1,
+                                            DATEPART(WEEKDAY, pay_period_start) + 7,
+                                            DATEPART(WEEKDAY, pay_period_start)),
+                                      pay_period_start
+                                  ),
+        pay_period_end = DATEADD(
+                                    DAY,
+                                    8
+                                    - IIF(DATEPART(WEEKDAY, pay_period_end) = 1,
+                                          DATEPART(WEEKDAY, pay_period_end) - 7 * -1,
+                                          DATEPART(WEEKDAY, pay_period_end)),
+                                    pay_period_end
+                                );
+END;
 SELECT *
 FROM #tworking_pp
 ORDER BY id;
 
 IF OBJECT_ID('tempdb..#tworking_pp') IS NOT NULL
 DROP TABLE #tworking_pp;
-END
+END;
