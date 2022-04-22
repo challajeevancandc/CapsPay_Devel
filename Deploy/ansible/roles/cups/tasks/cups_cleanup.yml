@@ -1,0 +1,9 @@
+---
+- block:
+    - name: Delete {{ cups_tmp_location }}
+      file:
+        path: "{{cups_tmp_location}}"
+        state: absent
+
+
+  ignore_errors: True

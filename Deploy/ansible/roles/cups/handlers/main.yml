@@ -1,0 +1,18 @@
+# handlers for cups
+- name: stop-cups
+  service:
+    name: "{{ cups_daemon_name }}"
+    state: stopped
+  become: yes
+
+- name: restart-cups
+  service:
+    name: "{{ cups_daemon_name }}"
+    state: restarted
+  become: yes
+
+- name: start-cups
+  service:
+    name: "{{ cups_daemon_name }}"
+    state: started
+  become: yes

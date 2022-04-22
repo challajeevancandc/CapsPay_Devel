@@ -1,0 +1,23 @@
+---
+- block:
+
+   - name: include Red Hat / CentOS vars
+     include_vars: redhat.yml
+
+   - name: Include - Pre-Install steps
+     include: cups_pre_install_redhat.yml
+       
+   - name: Include - Install CUPS
+     include: cups_install.yml
+
+   - name: Include - Configure CUPS
+     include: cups_configure.yml
+
+   - name: Include - Uninstall any defined printers and install any printers and classes defined.
+     include: printer_and_class_install.yml
+     tags:
+       - install_printers
+
+  always:
+    - name: Include - CUPS Cleanup
+      include: cups_cleanup.yml

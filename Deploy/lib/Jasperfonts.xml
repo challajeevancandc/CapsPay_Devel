@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fontFamilies>
+        <fontFamily name="MICRE13B">
+                <normal><![CDATA[/var/reports_pay/fonts/MICRE13BMatch.ttf]]></normal>
+                <bold><![CDATA[/var/reports_pay/fonts/MICRE13BMatch.ttf]]></bold>
+                <italic><![CDATA[/var/reports_pay/fonts/MICRE13BMatch.ttf]]></italic>
+                <boldItalic><![CDATA[/var/reports_pay/fonts/MICRE13BMatch.ttf]]></boldItalic>
+                <pdfEmbedded><![CDATA[true]]></pdfEmbedded>
+        </fontFamily>
+        <fontFamily name="GNUMICR">
+                <normal><![CDATA[/var/reports_pay/fonts/GnuMICR.ttf]]></normal>
+                <bold><![CDATA[/var/reports_pay/fonts/GnuMICR.ttf]]></bold>
+                <italic><![CDATA[/var/reports_pay/fonts/GnuMICR.ttf]]></italic>
+                <boldItalic><![CDATA[/var/reports_pay/fonts/GnuMICR.ttf]]></boldItalic>
+                <pdfEmbedded><![CDATA[true]]></pdfEmbedded>
+        </fontFamily>
+</fontFamilies>
