@@ -288,6 +288,7 @@ public class FmsController extends ErrorHandlingController {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
+									eorEmployeeData.setLoiUserId(eorEmployeeData.getLoiUpdatedBy().toString());
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
 									inActiveEorEmployeeDataDto.setDeleted(0);
