@@ -145,7 +145,8 @@ BEGIN
            Emp.Corporation_Type_Id AS corpType,
            Emp.LOI_Received_Date AS isLOIReceivedDate,
            Emp.LOI_Expiry_Date AS isLOIExpiryDate,
-           SecUsr.Security_User_Id AS loiUserId,
+           SecUsr.user_id AS loiUserId,
+		   SecUsr.Security_User_Id AS loiUpdatedBy,
            Emp.LOI_Updated_On AS loiUpdateDatetime,
            ISNULL(Emp.Is_LOI_Received, 0) AS isLOIReceived
     FROM CapsPay.Eo_Eor_Employee_Master Emp_m
