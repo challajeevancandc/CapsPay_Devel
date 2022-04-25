@@ -414,7 +414,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 								throw new Exception("Client not onboarded on Studio+");
 							}
 						}
-						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project - "+project.getProjectName()+"</br>";
+						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+project.getProjectName()+"</br>";
 						logger.error(errorMsg);	
 					}	
 				}
