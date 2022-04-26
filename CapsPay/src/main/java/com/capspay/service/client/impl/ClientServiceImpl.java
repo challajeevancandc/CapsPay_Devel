@@ -392,7 +392,6 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		checkConcurrencyControl(client.getUpdateCount(), clientDto.getUpdateCount());
 		
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
-			updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 			if(projectList.size()>0) {
 				for(ProjectDto project : projectList) {
 					counter+=1;
@@ -411,13 +410,16 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 					}else {
 						for(Error er : createOrgResponse.getErrors()) {
 							logger.error(er.getMessage());
-							if(er.getMessage().equalsIgnoreCase("Cannot find organization for given PAY00|"+clientDto.getClientId()+" id") && counter==1) {
+							if(er.getMessage().contains("Cannot find organization for given PAY00|") && counter==1) {
 								throw new Exception("Client not onboarded on Studio+");
 							}
 						}
-						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project ID "+project.getProjectId();
+						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project - "+project.getProjectName()+"</br>";
 						logger.error(errorMsg);	
 					}	
+				}
+				if(projectIds.length()>0) {
+					updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 				}
 			}
 			
