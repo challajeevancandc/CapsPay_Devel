@@ -1039,6 +1039,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							errorList.push(result[i]);
 						}
 						me.errorList = errorList;
+						me.updateBatchHeader();
 						me.showErrors(errorList);
 						me.enableOrDisableAllButtons(false);
 					} else {
@@ -3315,6 +3316,7 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 								errorList.push(result[i]);
 							}
 							me.errorList = errorList;
+							me.updateBatchHeader();
 							me.showErrors(errorList);
 							me.enableOrDisableAllButtons(false);
 						} else {
