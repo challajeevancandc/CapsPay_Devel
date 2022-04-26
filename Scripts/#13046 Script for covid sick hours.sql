@@ -1,3 +1,16 @@
+/*
+FT - full time employee - works 5 days(40hours or above) a week, criteria to be validated in last one month
+PT - similar to full time but work hours less than 40 and works consistently every week, criteria to be validated in last one month
+
+-------------------
+Variable(employees who are not FT and PT)
+-------------------
+
+PTVS - working more than six months
+PTVLS - working less than six months and more than seven days
+PTVLW - wroking less than seven days
+
+*/
 
 SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -488,11 +501,6 @@ cl.Client_Id,
 		  WHERE employeeType ='PTVLW'
 		  AND workedHours!=0
 		  ORDER BY workedHours DESC;
-
-		  SELECT DISTINCT employeeType FROM #vcovidSickTime
-
-
-
 /*
 		UPDATE sp
 		SET sp.Total_Worked_Hours=ISNULL(t.workedHours,0),
