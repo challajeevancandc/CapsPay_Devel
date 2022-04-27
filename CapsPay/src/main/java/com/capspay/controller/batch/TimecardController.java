@@ -25,6 +25,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.ComputeBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
@@ -588,7 +589,7 @@ public class TimecardController extends ErrorHandlingController {
 	
 	@RequestMapping(value = "/timecardController/approveBatch", method = RequestMethod.GET)
 	@ResponseBody
-	public List<String> approveBatch(Long batchId, String action, Integer userId) throws Exception {
+	public List<ApproveBatchDto> approveBatch(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveBatch");
 		return timecardService.approveBatch(batchId, userId);
 	}

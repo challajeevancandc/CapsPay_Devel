@@ -5,6 +5,7 @@ import java.text.ParseException;
 import java.util.List;
 import java.util.Map;
 
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.batch.LookupEmployeeData;
 import com.capspay.dto.batch.OccupationcodeComboDto;
 import com.capspay.dto.batch.TimecardDto;
@@ -62,7 +63,7 @@ public interface TimecardService {
 	
 	public Map<String, String> generateBatchEntryAuditReport(Map<String, Object> parameters) throws Exception;
 	
-	List<String> approveBatch(Long batchId, Integer userId);
+	List<ApproveBatchDto> approveBatch(Long batchId, Integer userId);
 	
 	List<EorEmployeeCloneSSNListDto> ssnCloneTimecardSearch(Integer eorId, String ssn) throws Exception;
 		

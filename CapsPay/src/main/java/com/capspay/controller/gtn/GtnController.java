@@ -50,6 +50,7 @@ import com.capspay.controller.ErrorHandlingController;
 import com.capspay.dao.eor.InvoiceDao;
 import com.capspay.dao.eor.PreInvoiceAuditDao;
 import com.capspay.dao.security.UserDao;
+import com.capspay.dto.batch.ApproveBatchDto;
 import com.capspay.dto.eor.PreInvoiceAuditDto;
 import com.capspay.dto.gtn.PrintJobDto;
 import com.capspay.quartz.schedule.UploadAPIService;
@@ -663,14 +664,27 @@ public class GtnController  extends ErrorHandlingController {
 	public PreInvoiceAuditDto approveOrPreinvoiceBatchTimecards(Long batchId, String action, Integer userId) throws Exception {
 		logger.info("TimecardController -> approveOrPreinvoice");
 		String batchStatus = timecardService.getBatchStatus(batchId); // batchdto
-		List<String> errors = null;
-		if(batchStatus != null && batchStatus.equals("Approved")) {
-			logger.info("Batch already approved skipping Approve process");
-		} else {
-			errors = timecardService.approveBatch(batchId, userId);
+		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
+		List<String> returnErrorList = new ArrayList<String>();
+
+		if(batchStatus!=null && batchStatus.equals("Approved")) {
+			logger.info("Batch already approved skipping approve process");
+		}else {
+			errorList = timecardService.approveBatch(batchId, userId);
 		}
 		PreInvoiceAuditDto preInvoice = null;
-		if(errors == null || errors.isEmpty() || (errors.size() == 1 && errors.get(0).contains("isNegativeSickTime"))) {
+		Integer errorCount =0;
+		String errorMessage;
+		preInvoice = new PreInvoiceAuditDto();
+		
+		for(ApproveBatchDto errors : errorList) {
+			if(errors != null && (errors.getIsWarning()== null || errors.getIsWarning()==0)) {
+				errorCount =1;
+				errorMessage = errors.getError_message();
+				returnErrorList.add(errorMessage);
+			}			
+		}
+		if(errorList == null || errorList.isEmpty() || errorCount == 0) {
 			int isPensionAdjustment = 0;
 			isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId); // list for flag
 			
@@ -690,7 +704,7 @@ public class GtnController  extends ErrorHandlingController {
 			}
 		} else {
 			preInvoice = new PreInvoiceAuditDto();
-			preInvoice.setErrorList(errors);
+			preInvoice.setErrorList(returnErrorList);
 		}
 		
 		return preInvoice;

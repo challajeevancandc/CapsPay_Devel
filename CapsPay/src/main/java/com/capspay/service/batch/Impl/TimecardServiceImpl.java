@@ -838,25 +838,22 @@ public class TimecardServiceImpl extends TimecardReportServiceImpl implements Ti
 	}
 
 	@Override
-	public List<String> approveBatch(Long batchId, Integer userId) {
+	public List<ApproveBatchDto> approveBatch(Long batchId, Integer userId) {
 		logger.info("TimecardServiceImpl -> approveBatch");
 		//#10647 To update Payroll source for only ETC batches
 		timecardDao.updatePayrollSourceForETCBatch(batchId);
 		List<ApproveBatchDto> errorList = new ArrayList<ApproveBatchDto>();
-		List<String> returnErrorList = new ArrayList<String>();
 		errorList = timecardDao.getBatchErrors(batchId);
 		Integer errorCount =0;
 		for(ApproveBatchDto errors : errorList) {
 			if(errors != null && (errors.getIsWarning()== null || errors.getIsWarning()==0)) {
 				errorCount =1;
 			}
-			String addMessage = errors.getError_message();
-			returnErrorList.add(addMessage);
 		}
 		if (errorList == null || errorList.isEmpty() || errorCount == 0) {
 			timecardDao.approveBatch(batchId, userId);
 		}
-		return returnErrorList;
+		return errorList;
 	}
 	
 	@Override
