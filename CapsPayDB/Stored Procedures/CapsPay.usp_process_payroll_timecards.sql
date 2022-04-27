@@ -1230,7 +1230,8 @@
 							   tc.taxId IS NOT NULL
 							   AND clemp.Is_Corp_Ind = 1
 						   )
-						   OR tc.taxId IS NULL
+						   OR ( tc.taxId IS NULL
+						   AND clemp.Is_Corp_Ind = 0)
 					   )
 					   AND clemp.Is_Deleted = 0
 				JOIN CapsPay.Em_Project_Employee projemp
@@ -1310,6 +1311,7 @@
                        (
                            tc.taxId IS NULL
                            OR ISNULL(tc.taxId, '') = 'N/A'
+						   AND clemp.Is_Corp_Ind = 0
                        )
                    )
                    AND clemp.Is_Deleted = 0
