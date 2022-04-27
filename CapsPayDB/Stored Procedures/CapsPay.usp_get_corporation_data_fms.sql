@@ -17,8 +17,8 @@ Select empm.SSN,
 	   corp.country as countryCode,
 	   corp.zip as zipCode,
 	   emp.Last_W9_Verified_Date as w9ReceivedDate,
-	   IIF(empm.citizen_status='C','S','F') as corpType,
-	   IIF(emp.status = 'A','A','I') as corpStatus
+	   ISNULL(emp.Corporation_Type_Id,'') as corpType,
+	   IIF(emp.status = 'A','A',IIF(emp.Status='P','P','I')) as corpStatus
 From capspay.eo_eor_employee_master empm
 join capspay.Eo_Eor_Employee emp on empm.eor_employee_master_id = emp.eor_employee_master_id and emp.is_deleted=0
 join capspay.Eo_Eor_Loan_Out_Corp corp on corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id and corp.is_deleted=0
