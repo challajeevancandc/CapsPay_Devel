@@ -1,8 +1,8 @@
 CREATE TABLE [CapsPay].[Rp_Report_Group]
 (
 [Report_Group_Id] [smallint] NOT NULL IDENTITY(80, 1) NOT FOR REPLICATION,
-[Report_Group_Code] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
-[Description] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Report_Group_Code] [varchar] (30) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Description] [varchar] (60) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Is_Edit_Copies] [bit] NULL CONSTRAINT [DF_Rp_Report_Group_Is_Edit_Copies] DEFAULT ((0)),
 [Invoice_Copies] [smallint] NULL CONSTRAINT [DF_Rp_Report_Group_Invoice_Copies] DEFAULT ((0)),
 [Is_Break_On_Cpjn] [bit] NULL CONSTRAINT [DF_Rp_Report_Group_Is_Break_On_Cpjn] DEFAULT ((0)),
