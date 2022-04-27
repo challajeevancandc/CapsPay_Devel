@@ -199,7 +199,7 @@ public class FmsController extends ErrorHandlingController {
 				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
 					eorEmployeeDataDto.setCitizenStatus("N");
 				}
-				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("L") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("P")) {
+				if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 					eorEmployeeDataDto.setEmployeeStatus("P");
 				}
 				if(eorEmployeeDataDto.getIsLOIReceivedDate() != null) {
