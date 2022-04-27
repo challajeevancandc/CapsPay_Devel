@@ -177,6 +177,7 @@ public class PreInvoicePacketServiceImpl implements PreInvoicePacketService {
 			fileDetailsVo.setStudioPlusUserRequest(true);
 			
 			// Start of reports upload
+			logger.info("isClientOnboarded - "+projectInfoVO.getIsStudioPlusClientFolderCreated());
 			if(environment.getProperty("STUDIO_CLIENT")!= null && !(environment.getProperty("STUDIO_CLIENT").isEmpty())) {
 				if(projectInfoVO.getIsStudioPlusClientFolderCreated() != null && projectInfoVO.getIsStudioPlusClientFolderCreated() > 0) {
 					logger.info(preInvoiceAuditDto.getClientId()+" - > Client onboarded");
