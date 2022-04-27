@@ -193,13 +193,13 @@ public class FmsController extends ErrorHandlingController {
 				eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 				eorEmployeeDataDto.setDeleted(0);
 				eorEmployeeDataDto.setPayFrequency("W");
-				if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("S") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("C")) {
+				if(eorEmployeeDataDto.getCorpType()!= null && !eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
 					eorEmployeeDataDto.setCitizenStatus("C");
 				}
 				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
 					eorEmployeeDataDto.setCitizenStatus("N");
 				}
-				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("L") || eorEmployeeDataDto.getCorpType().equalsIgnoreCase("P")) {
+				if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
 					eorEmployeeDataDto.setEmployeeStatus("P");
 				}
 				if(eorEmployeeDataDto.getIsLOIReceivedDate() != null) {
