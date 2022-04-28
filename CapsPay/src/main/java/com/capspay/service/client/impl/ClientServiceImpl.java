@@ -502,7 +502,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						}
 			
 					}
-					sendEmailToCoordinators(coordinator,clientDto);
+					//sendEmailToCoordinators(coordinator,clientDto);
 				}		
 		}
 		else if (clientDto.getIsOnboardedToStudioPlus() != null && clientDto.getIsOnboardedToStudioPlus()==0) {
@@ -532,7 +532,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						}
 						
 					}
-					sendEmailToCoordinators(coordinator,clientDto);
+					//sendEmailToCoordinators(coordinator,clientDto);
 				}
 		}
 		return clientDto;
