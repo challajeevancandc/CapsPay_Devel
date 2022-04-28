@@ -1010,13 +1010,13 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					var errorList = [];
 					me.errorList = null;
 					var result = Ext.decode(response.responseText);
-					if (result != null && result.length == 1 && (result[0].startsWith("isNegativeSickTime") || result[0].startsWith("isApproved"))) {
-						var msg = '';
-						if (result[0].startsWith("isNegativeSickTime")) {
+					if (result != null && result.length == 1 && result[0].isWarning == 1) {
+						var msg = result[0].error_message;
+						/*if (result[0].startsWith("isNegativeSickTime")) {
 							msg = result[0].replace("isNegativeSickTime - ", "");
 						} else if (result[0].startsWith("isApproved")) {
 							msg = result[0].replace("isApproved - ", "");
-						}
+						}*/
 						Ext.Msg.show({
 							title : 'Warning',
 							msg : msg,
@@ -1033,20 +1033,19 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					} else if (result != null && result.length > 0) {
 						Ext.MessageBox.hide();
 						for (var i = 0; i < result.length; i++ ) {
-							if (result[i].startsWith("isNegativeSickTime")) {
+							/*if (result[i].startsWith("isNegativeSickTime")) {
 								result[i] = result[i].replace("isNegativeSickTime - ", "[W] ");
-							}
+							}*/
 							errorList.push(result[i]);
 						}
 						me.errorList = errorList;
-						me.updateBatchHeader();
 						me.showErrors(errorList);
 						me.enableOrDisableAllButtons(false);
-					} else {
+					}/* else {
 						me.enableOrDisableAllButtons(false);
 						me.updateBatchHeader();
 						me.setButtonsDisabled();
-					}
+					}*/
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -3287,13 +3286,21 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 					if(result != null && result.errorList != null && result.errorList.length > 0) {
 						me.lookupReference('titleInfo').setText(textTitle.replace('/ RUNNING', ''));
 						result = result.errorList;
-						if (result != null && result.length == 1 && (result[0].startsWith("isNegativeSickTime") || result[0].startsWith("isApproved"))) {
+						/*if (result != null) {
+							for (var i = 0; i < result.length; i++ ) {
+								errorList.push(result[i]);
+							}*/
+							//me.errorList = errorList;
+							
+							if (result != null && result.length == 1 && (result[0].match("LOI form") || result[0].startsWith("isNegativeSickTime") || result[0].startsWith("isApproved"))) {
 							var msg = '';
 							if (result[0].startsWith("isNegativeSickTime")) {
 								msg = result[0].replace("isNegativeSickTime - ", "");
 							} else if (result[0].startsWith("isApproved")) {
 								msg = result[0].replace("isApproved - ", "");
 							}
+							
+							var msg = result[0];
 							Ext.Msg.show({
 								title : 'Warning',
 								msg : msg,
@@ -3310,21 +3317,20 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 						} else if (result != null && result.length > 0) {
 							Ext.MessageBox.hide();
 							for (var i = 0; i < result.length; i++ ) {
-								if (result[i].startsWith("isNegativeSickTime")) {
+								/*if (result[i].startsWith("isNegativeSickTime")) {
 									result[i] = result[i].replace("isNegativeSickTime - ", "[W] ");
-								}
+								}*/
 								errorList.push(result[i]);
 							}
 							me.errorList = errorList;
-							me.updateBatchHeader();
 							me.showErrors(errorList);
 							me.enableOrDisableAllButtons(false);
-						} else {
+						} /*else {
 							Ext.MessageBox.hide();
 							me.enableOrDisableAllButtons(false);
 							me.updateBatchHeader();
 							me.setButtonsDisabled();
-						}
+						}*/
 					} else {
 						try {
 							var result = Ext.decode(response.responseText);
