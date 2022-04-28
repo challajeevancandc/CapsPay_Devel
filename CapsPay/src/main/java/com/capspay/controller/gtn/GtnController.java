@@ -679,11 +679,12 @@ public class GtnController  extends ErrorHandlingController {
 		
 		for(ApproveBatchDto errors : errorList) {
 			if(errors != null && (errors.getIsWarning()== null || errors.getIsWarning()==0)) {
-				errorCount =1;
-				errorMessage = errors.getError_message();
-				returnErrorList.add(errorMessage);
-			}			
+				errorCount =1;		
+			}	
+			errorMessage = errors.getError_message();
+			returnErrorList.add(errorMessage);
 		}
+		
 		if(errorList == null || errorList.isEmpty() || errorCount == 0) {
 			int isPensionAdjustment = 0;
 			isPensionAdjustment = preInvoiceAuditService.getPositiveTimecardsByBatch(batchId); // list for flag
@@ -692,6 +693,7 @@ public class GtnController  extends ErrorHandlingController {
 			if (queueStatus != null && queueStatus.equals("true")) {
 				try {
 					 preInvoice = preInvoiceAuditService.performGtnProcessToQueue(batchId, userId, isPensionAdjustment);
+					 preInvoice.setErrorList(returnErrorList);
 					 if(isPensionAdjustment == 1) {
 						 preInvoice.setPensionAdjustment(true);
 						 this.doPreInvoiceForAdjustments(preInvoice, userId, queueStatus);
@@ -703,7 +705,7 @@ public class GtnController  extends ErrorHandlingController {
 				preInvoice = this.preInvoice(batchId, userId, isPensionAdjustment, queueStatus);
 			}
 		} else {
-			preInvoice = new PreInvoiceAuditDto();
+			//preInvoice = new PreInvoiceAuditDto();
 			preInvoice.setErrorList(returnErrorList);
 		}
 		
