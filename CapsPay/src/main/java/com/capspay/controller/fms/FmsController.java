@@ -199,9 +199,9 @@ public class FmsController extends ErrorHandlingController {
 				else if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getCorpType().equalsIgnoreCase("F")) {
 					eorEmployeeDataDto.setCitizenStatus("N");
 				}
-				if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
-					eorEmployeeDataDto.setEmployeeStatus("P");
-				}
+//				if(eorEmployeeDataDto.getCorpType()!= null && eorEmployeeDataDto.getEmployeeType().equalsIgnoreCase("CORP")) {
+//					eorEmployeeDataDto.setEmployeeStatus("P");
+//				}
 				if(eorEmployeeDataDto.getIsLOIReceivedDate() != null) {
 					Calendar cal = Calendar.getInstance();
 					cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
@@ -263,7 +263,6 @@ public class FmsController extends ErrorHandlingController {
 								eorEmployeeDataDto.setW2EmployeeId(eorEmployeeDto.getEorEmployeeId());
 								List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 								EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-								eorEmployeeData.setLoiUserId(eorEmployeeData.getLoiUpdatedBy().toString());
 								eorEmployeeDataDto.setEorEmployeeMasterId(eorEmployeeData.getEorEmployeeMasterId());
 								eorEmployeeDataDto.getEorEmployeeCorporationDto().setDeleted(0);
 								eorEmployeeDataDto.setDeleted(0);
