@@ -248,13 +248,20 @@ BEGIN
 
     END;
  UPDATE WP SET 
-  pay_period_start= WD.bi_weekly_start_date,
-  pay_period_end = WD.bi_weekly_end_date
+  pay_period_start= CASE WHEN wp.pay_period_start BETWEEN wd.bi_weekly_start_date AND wd.bi_weekly_end_date then WD.bi_weekly_start_date ELSE wp.pay_period_start END
    FROM #biweekly_dates WD
         JOIN #tworking_pp WP
             ON 1 = 1
-    WHERE pay_period_start
-    BETWEEN bi_weekly_start_date AND bi_weekly_end_date;
+    WHERE (wp.pay_period_start
+    BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
+
+ UPDATE WP SET 
+  pay_period_end = CASE WHEN wp.pay_period_end BETWEEN wd.bi_weekly_start_date AND wd.bi_weekly_end_date then WD.bi_weekly_end_date ELSE wp.pay_period_end END
+   FROM #biweekly_dates WD
+        JOIN #tworking_pp WP
+            ON 1 = 1
+    WHERE (wp.pay_period_end
+    BETWEEN bi_weekly_start_date AND bi_weekly_end_date);
 END;
 IF (@P_Report_Id = 4)
 BEGIN
