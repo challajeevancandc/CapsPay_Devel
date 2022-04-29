@@ -175,7 +175,7 @@ public class ClientCoordinatorController extends ErrorHandlingController {
 					}
 					message.append("\nClient: ").append(fileDataVO.getClientName());
 					message.append("\n\nThanks\nCapsPay Team");
-					emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
+					//emailService.sendEmail(toAddress, ccAddress, subject, message.toString());
 				}
 			}else {
 				logger.info("Studio Plus Properties are not configured");
