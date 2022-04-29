@@ -10,6 +10,8 @@ public class StudioPlusClientCoordinatorDto implements Serializable {
 	private String lastName;
 	private String email;
 	private Integer userId;
+	private Integer isAdd;
+	private Integer isRemove;
 
 	public String getFirstName() {
 		return firstName;
@@ -35,4 +37,17 @@ public class StudioPlusClientCoordinatorDto implements Serializable {
 	public void setUserId(Integer userId) {
 		this.userId = userId;
 	}
+	public Integer getIsAdd() {
+		return isAdd;
+	}
+	public void setIsAdd(Integer isAdd) {
+		this.isAdd = isAdd;
+	}
+	public Integer getIsRemove() {
+		return isRemove;
+	}
+	public void setIsRemove(Integer isRemove) {
+		this.isRemove = isRemove;
+	}
+	
 }

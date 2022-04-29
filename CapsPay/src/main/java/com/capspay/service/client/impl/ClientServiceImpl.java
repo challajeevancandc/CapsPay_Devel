@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
@@ -464,24 +465,17 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(clientDto.getClientId());
 		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getclientCoordinatorList(fileDataVO.getClientId());
-		List<StudioPlusClientCoordinatorDto> existUserPermisionList = this.getStudioPlusUserPermisionList(fileDataVO.getClientId(),null);
-		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
-		if(coordinatorList.size() != existUserPermisionList.size()) {
-			for(StudioPlusClientCoordinatorDto one : coordinatorList) {
-				for(StudioPlusClientCoordinatorDto two : existUserPermisionList) {
-					if(!(one.getUserId().equals(two.getUserId()))) {
-						userPermisionList.add(one);
-					}
-				}
-			}
-		}	
+		List<StudioPlusClientCoordinatorDto> addcoordinatorList = coordinatorList.stream().filter(e -> e.getIsAdd()==1)
+																		.collect(Collectors.toList());
+		List<StudioPlusClientCoordinatorDto> removecoordinatorList = coordinatorList.stream().filter(e -> e.getIsRemove()==1)
+																		.collect(Collectors.toList());
+		
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
 				AddMemberToOrgResponse addMemberToOrgResponse =  null;
+				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
 				int counter = 0;
-				if(userPermisionList.isEmpty() && existUserPermisionList.isEmpty()) {
-					userPermisionList = coordinatorList;
-				}
-				for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
+				
+				for(StudioPlusClientCoordinatorDto coordinator : addcoordinatorList) {
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -492,26 +486,23 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						}
 						try {
 							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
-							this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-							if(addMemberToOrgResponse == null){
+							if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
 								throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
+							}else {
+								this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 							}
 						}catch (Exception e) {
 							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
 							logger.error(e.getMessage());
+							throw new Exception("Error while adding coordinators to the folders of client "+clientDto.getClientName());
 						}
 			
 					}
 					sendEmailToCoordinators(coordinator,clientDto);
-				}		
-		}
-		else if (clientDto.getIsOnboardedToStudioPlus() != null && clientDto.getIsOnboardedToStudioPlus()==0) {
-				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
-				int counter = 0;
-				if(userPermisionList.isEmpty()) {
-					userPermisionList = existUserPermisionList;
 				}
-				for(StudioPlusClientCoordinatorDto coordinator : userPermisionList) {
+				
+				counter=0;
+				for(StudioPlusClientCoordinatorDto coordinator : removecoordinatorList) {
 					for(ProjectDto project : projectList) {
 						counter+=1;
 						fileDataVO.setProjectId(project.getProjectId());
@@ -522,13 +513,15 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						}
 						try {
 							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
-							this.updateStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
-							if(removeMemberToOrgResponse == null) {
+							if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
 								throw new Exception("Error while removing coordinators to the folders for client "+clientDto.getClientName());
+							}else {
+								this.updateStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 							}
 						}catch (Exception e) {
 							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
 							logger.error(e.getMessage());
+							throw new Exception("Error while removing coordinators for the folders of client "+clientDto.getClientName());
 						}
 						
 					}
@@ -554,11 +547,13 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		}
 		String subject = "Studio+ Folder Access"+environmentName;
 		StringBuilder message = new StringBuilder();
-		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
+		if(coordinator.getIsAdd()!=null && coordinator.getIsAdd()==1) {
 			message.append("Hi,\n\nYou have granted access to the below client folder and all project folders under this client" );
-		}else if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
+			//message.append("\n"+coordinator.getEmail());
+		}else if(coordinator.getIsRemove()!=null && coordinator.getIsRemove()==1) {
 			subject = "Studio+ Folder Access Removed"+environmentName;
 			message.append("Hi,\n\nStudio+ Folder Access Removed for below client folder and all project folders under this client" );
+			//message.append("\n"+coordinator.getEmail());
 		}
 		if (environment.getProperty("SKIP_NONPROD_EMAIL") != null
 				&& environment.getProperty("NON_PROD_EMAILS") != null

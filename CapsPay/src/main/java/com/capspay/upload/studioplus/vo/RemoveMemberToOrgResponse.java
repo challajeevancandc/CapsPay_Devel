@@ -13,6 +13,10 @@ public class RemoveMemberToOrgResponse {
 	
 	@JsonProperty("API_removeUser")
 	private APIRemoveUser apiRemoveUser;
+	
+	@JsonProperty("errors")
+	private Error errors[];
+	
 
 	public APIRemoveUser getApiRemoveUser() {
 		return apiRemoveUser;
@@ -21,6 +25,16 @@ public class RemoveMemberToOrgResponse {
 	public void setApiRemoveUser(APIRemoveUser apiRemoveUser) {
 		this.apiRemoveUser = apiRemoveUser;
 	}
+
+	public Error[] getErrors() {
+		return errors;
+	}
+
+	public void setErrors(Error[] errors) {
+		this.errors = errors;
+	}
+	
+	
 }
 
 class APIRemoveUser{

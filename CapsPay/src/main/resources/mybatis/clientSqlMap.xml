@@ -292,22 +292,7 @@
     </select>
     
      <select id="getclientCoordinatorList" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.StudioPlusClientCoordinatorDto">
-		SELECT DISTINCT su.Security_User_Id AS userId,
-				su.First_Name AS firstName,
-				su.Last_Name AS lastName,
-				su.Email AS email
-		FROM   CapsPay.Cl_Client cl WITH(NOLOCK)
-				INNER JOIN CapsPay.Cl_Client_Coordinators co WITH(NOLOCK)
-					    ON co.Client_Id = cl.Client_Id
-					    AND co.Is_Deleted = 0
-				INNER JOIN CapsPay.Sys_Security_User su WITH(NOLOCK)
-					    ON su.Security_User_Id = co.Coordinator_User_Id
-					    AND su.Is_Deleted = 0
-		WHERE  cl.Client_Id = #{clientId}
-				AND Isnull(su.First_Name, '') != ''
-				AND Isnull(su.Last_Name, '') != ''
-				AND Isnull(su.Email, '') != ''
-				AND cl.Is_Deleted = 0
+		EXEC CapsPay.usp_studio_plus_co_permission_list #{clientId}
     </select>
     
    	<select id="getOnboardedToStudioPlusProjectsForClient" parameterType="java.lang.Integer" resultType="com.capspay.dto.client.ProjectDto">

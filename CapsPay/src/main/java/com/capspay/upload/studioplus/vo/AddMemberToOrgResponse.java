@@ -13,6 +13,9 @@ public class AddMemberToOrgResponse {
 	
 	@JsonProperty("API_addCapsUser")
 	private APIAddCapsUser apiAddCapsUser;
+	
+	@JsonProperty("errors")
+	private Error errors[];
 
 	public APIAddCapsUser getApiAddCapsUser() {
 		return apiAddCapsUser;
@@ -20,6 +23,15 @@ public class AddMemberToOrgResponse {
 
 	public void setApiAddCapsUser(APIAddCapsUser apiAddCapsUser) {
 		this.apiAddCapsUser = apiAddCapsUser;
+	}
+	
+	@JsonProperty("errors")
+	public Error[] getErrors() {
+		return errors;
+	}
+
+	public void setErrors(Error[] errors) {
+		this.errors = errors;
 	}
 	
 	
