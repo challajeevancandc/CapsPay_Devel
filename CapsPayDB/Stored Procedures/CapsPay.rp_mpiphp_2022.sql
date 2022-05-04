@@ -41,8 +41,8 @@ DECLARE @P_Invoice_Num_From bigint
 DECLARE @P_Invoice_Num_To bigint
 DECLARE @P_Batch_Id_From bigint
 DECLARE @P_Batch_Id_To bigint
-DECLARE @P_Invoice_Date_From date='2022-02-27'
-DECLARE @P_Invoice_Date_To date='2022-03-05'
+DECLARE @P_Invoice_Date_From date='2022-03-20' -- 2022-03-20
+DECLARE @P_Invoice_Date_To date='2022-03-26' -- 2022-03-26   unicode
 DECLARE @P_Check_Date_From date
 DECLARE @P_Check_Date_To date
 DECLARE @P_Transmission_Date varchar(10)
@@ -70,6 +70,24 @@ EXECUTE @RC = capspay.rp_mpiphp_2022
   ,@P_User_Id
   ,@P_Eor
 GO
+“GO/GET 2022”
+“”
+select ig.pay_date, count(*) as ig_count
+FROM capspay.pr_invoice_group ig (NOLOCK)
+where is_deleted = 0 and ig.is_sent_to_accounting = 1 and ig.pay_date >= '2022-01-01'
+group by ig.pay_date
+order by ig.pay_date
+use caps_pay_payroll_stage
+USE TEMPDB
+SELECT * FROM information_schema.tables where table_name = 'mpi_data_2'
+SELECT * FROM information_schema.columns where table_name = 'mpi_data_2' order by column_name
+select sum(iap_hours)
+from
+(
+SELECT iap_hours, cast(iap_hours as decimal(18, 1)) as new_iap_hours FROM tempdb.dbo.mpi_data_2
+) list
+
+
 
 */
 
@@ -2081,13 +2099,14 @@ SELECT #tmptcunits.pay_sheet_id,
                                     AND #mpi_Data.qual_period = #mpip_Keys_Agg.qual_period;
 
 	  UPDATE #mpi_data
-      SET    contract_name = REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), 'Æ', ''''),
-             corp_name = REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), 'Æ', ''''),
-             client_name = REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), 'Æ', ''''),
-             proj_name = REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), 'Æ', ''''),
-             address_1 = REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), 'Æ', ''''),
-             address_2 = REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), 'Æ', ''''),
-             city = REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), 'Æ', '''');
+      SET    contract_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(contract_name, ',', ''), ',', ''), 'Æ', ''''), '“', ''), '”', ''),
+             corp_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(corp_name, ',', ''), ',', ''), 'Æ', ''''), '“', ''), '”', ''),
+             client_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(client_name, ',', ''), ',', ''), 'Æ', ''''), '“', ''), '”', ''),
+             proj_name = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(proj_name, ',', ''), ',', ''), 'Æ', ''''), '“', ''), '”', ''),
+             address_1 = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(address_1, ',', ''), ',', ''), 'Æ', ''''), '“', ''), '”', ''),
+             address_2 = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(address_2, ',', ''), ',', ''), 'Æ', ''''), '“', ''), '”', ''),
+             city = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(city, ',', ''), ',', ''), 'Æ', ''''), '“', ''), '”', '');
+
 
       IF OBJECT_ID('tempdb..mpi_data') IS NOT NULL
         DROP TABLE Tempdb..Mpi_Data;
@@ -2293,7 +2312,7 @@ SELECT #tmptcunits.pay_sheet_id,
              period_begin_date AS period_begin_date,
              period_end_date AS period_end_date,
              effective_scale_rate,
-			 ROUND(SUM(ISNULL(iap_hours, 0)), 1) AS iap_hours,
+			 CAST(ROUND(SUM(ISNULL(iap_hours, 0)), 1) AS decimal(18,1)) AS iap_hours,
              SUM(iap_amount) AS iap_amount,
              union_code,
              rate_group,
@@ -2358,8 +2377,9 @@ SELECT #tmptcunits.pay_sheet_id,
       --  ---------------------------------
       --  header record
 
-	  PRINT @Swgv_Field_Delimiter
-
+	  DROP TABLE IF EXISTS tempdb.dbo.mpi_data_2
+	  SELECT * INTO tempdb.dbo.mpi_data_2 FROM #mpi_data_2;
+	  
 
      INSERT #mpi_export
              (record_order,
