@@ -26,6 +26,8 @@ DECLARE @lastSevenMonth DATE=DATEADD(MONTH,-7,@today);
 
 PRINT @today;
 PRINT @lastOneMonth;
+PRINT @lastSevenMonth;
+PRINT DATEADD(MONTH,1,@lastSevenMonth);
 
 DROP TABLE IF EXISTS #tmp;
 
@@ -403,7 +405,6 @@ cl.Client_Id,
 		  FROM #covidSickTime c
 		  WHERE c.Client_Id=cl.Client_Id
 		  AND c.Eor_Employee_Id=ps.Eor_Employee_Id)
-		  --AND ps.Eor_Employee_Id=1579011
 
 		  --weekly average hours if it is greater than or equals to 40hrs then 'FT','PT'
 		  --if then no change in total hours
@@ -417,14 +418,14 @@ cl.Client_Id,
 		  FROM #vworkDetails vwd
 		  JOIN #vwdminworkstartdate vwdmn ON vwdmn.Client_Id = vwd.Client_Id
 		  AND vwdmn.Eor_Employee_Id = vwd.Eor_Employee_Id
-		  WHERE vwdmn.Work_Start_Date<=DATEADD(MONTH,-1,@lastSevenMonth)
+		  WHERE vwdmn.Work_Start_Date<=DATEADD(MONTH,1,@lastSevenMonth)
 		  AND employeeType IS NULL;
 
 		  UPDATE vwd SET vwd.employeeType='PTVLS'
           FROM #vworkDetails vwd
 		  JOIN #vwdminworkstartdate vwdmn ON vwdmn.Client_Id = vwd.Client_Id
 		  AND vwdmn.Eor_Employee_Id = vwd.Eor_Employee_Id
-		  WHERE vwdmn.Work_Start_Date>DATEADD(MONTH,-1,@lastSevenMonth)
+		  WHERE vwdmn.Work_Start_Date>DATEADD(MONTH,1,@lastSevenMonth)
 		  AND vwdmn.Work_Start_Date<=DATEADD(DAY,7,@today)
 		  AND employeeType IS NULL;
 
@@ -486,6 +487,10 @@ cl.Client_Id,
 		  JOIN #vmaxdates md ON md.Client_Id = wh.Client_Id AND md.Eor_Employee_Id = wh.Eor_Employee_Id
 		  WHERE wh.employeeType IS NOT NULL
 
+		  UPDATE #vcovidSickTime SET employeeType='PTVLW'
+		  FROM #vcovidSickTime
+		  WHERE employeeType !='PTVLW'
+		  AND workDays<7
 
 		  SELECT @lastSevenMonth AS ScriptStartDate,@today AS ScriptEndDate
 		  SELECT Client_Id,Am_Customer_Num,Client_Name,last4SSN,First_Name,Last_Name,Eor_Employee_Id,workedHours,
