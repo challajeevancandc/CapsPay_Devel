@@ -70,24 +70,6 @@ EXECUTE @RC = capspay.rp_mpiphp_2022
   ,@P_User_Id
   ,@P_Eor
 GO
-“GO/GET 2022”
-“”
-select ig.pay_date, count(*) as ig_count
-FROM capspay.pr_invoice_group ig (NOLOCK)
-where is_deleted = 0 and ig.is_sent_to_accounting = 1 and ig.pay_date >= '2022-01-01'
-group by ig.pay_date
-order by ig.pay_date
-use caps_pay_payroll_stage
-USE TEMPDB
-SELECT * FROM information_schema.tables where table_name = 'mpi_data_2'
-SELECT * FROM information_schema.columns where table_name = 'mpi_data_2' order by column_name
-select sum(iap_hours)
-from
-(
-SELECT iap_hours, cast(iap_hours as decimal(18, 1)) as new_iap_hours FROM tempdb.dbo.mpi_data_2
-) list
-
-
 
 */
 
@@ -2377,9 +2359,6 @@ SELECT #tmptcunits.pay_sheet_id,
       --  ---------------------------------
       --  header record
 
-	  DROP TABLE IF EXISTS tempdb.dbo.mpi_data_2
-	  SELECT * INTO tempdb.dbo.mpi_data_2 FROM #mpi_data_2;
-	  
 
      INSERT #mpi_export
              (record_order,
