@@ -356,7 +356,7 @@ Ext.define('CapsPay.view.adminview.client.clients.ClientsController', {
 		// Ext.Ajax.setTimeout(360000);
 		Ext.Ajax.request({
 			url : currentForm.url,
-			timeout : 360000, // 120 seconds
+			timeout : 1500000, // 25 mins
 			method : 'POST',
 			jsonData : formValues,
 			success : function(response) {
