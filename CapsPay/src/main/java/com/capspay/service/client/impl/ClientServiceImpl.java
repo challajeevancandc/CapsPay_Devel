@@ -464,7 +464,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		List<ProjectDto> projectList = clientDao.getOnboardedToStudioPlusProjectsForClient(clientDto.getClientId());
 		FileDataVO fileDataVO = new FileDataVO();
 		fileDataVO.setClientId(clientDto.getClientId());
-		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getclientCoordinatorList(fileDataVO.getClientId());
+		List<StudioPlusClientCoordinatorDto> coordinatorList = this.getStudioPlusUserPermisionList(fileDataVO.getClientId());
 		List<StudioPlusClientCoordinatorDto> addcoordinatorList = coordinatorList.stream().filter(e -> e.getIsAdd()==1)
 																		.collect(Collectors.toList());
 		List<StudioPlusClientCoordinatorDto> removecoordinatorList = coordinatorList.stream().filter(e -> e.getIsRemove()==1)
@@ -572,8 +572,9 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		clientDao.insertStudioPlusUserPermision(fileDataVO,coordinator,updateUser, permisionValue);
 	}
 
-	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId, Integer projectId) throws Exception {
-		return clientDao.getStudioPlusUserPermisionList(clientId, projectId);
+	@Override
+	public List<StudioPlusClientCoordinatorDto> getStudioPlusUserPermisionList(Integer clientId) throws Exception {
+		return clientDao.getStudioPlusUserPermisionList(clientId);
 	}
 
 	@Override
