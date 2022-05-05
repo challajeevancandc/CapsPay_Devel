@@ -601,7 +601,7 @@ public class ProjectServiceImpl extends ConcurrencyControllServiceUtility implem
 		fileDataVO.setProjectId(projectDto.getProjectId());
 		fileDataVO.setProjectName(projectDto.getProjectName());
 		List<StudioPlusClientCoordinatorDto> coordinatorList = clientService.getclientCoordinatorList(fileDataVO.getClientId());
-		List<StudioPlusClientCoordinatorDto> existUserPermisionList = clientService.getStudioPlusUserPermisionList(fileDataVO.getClientId(),fileDataVO.getProjectId());
+		List<StudioPlusClientCoordinatorDto> existUserPermisionList = clientService.getStudioPlusUserPermisionList(fileDataVO.getClientId());//,fileDataVO.getProjectId()
 		List<StudioPlusClientCoordinatorDto> userPermisionList = new ArrayList<StudioPlusClientCoordinatorDto>();
 		if(coordinatorList.size() != existUserPermisionList.size()) {
 			for(StudioPlusClientCoordinatorDto one : coordinatorList) {
