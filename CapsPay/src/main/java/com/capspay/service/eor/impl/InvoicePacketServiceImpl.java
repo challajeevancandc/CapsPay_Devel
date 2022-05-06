@@ -1,5 +1,6 @@
 package com.capspay.service.eor.impl;
 
+
 import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -47,7 +48,6 @@ import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.UploadTypeEnum;
 import com.capspay.utils.CommonUtil;
-import com.capspay.utils.FileUploadDestinationEnum;
 import com.capspay.utils.reports.ReportUtil;
 import com.jcraft.jsch.ChannelSftp;
 
@@ -207,10 +207,10 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			
 			preInvoiceAuditDto.setBatchEntryRpName(batchEntryAuditFileName);
 			preInvoiceAuditDto.setCostCodeRpName(costCodeFileName);
+			
 			if (prodJobServer != null && prodJobServer.equals("Y") && sftpChannel != null) {
 				CommonUtil.checkFileExist(sftpChannel, preInvoiceAuditDto.getBatchEntryRpName() + ".pdf", environment.getProperty("FILESERVER_OUTPATH"));
 			}
-			fileDetailsVo.setDestinationSourceId(FileUploadDestinationEnum.STUDIO_PLUS.ordinal());
 			File batchEntryResultFile = new File(environment.getProperty("FILESERVER_OUTPATH"),
 					preInvoiceAuditDto.getBatchEntryRpName() + ".pdf");
 			
@@ -442,7 +442,7 @@ public class InvoicePacketServiceImpl implements InvoicePacketService {
 			if(!map.containsKey(String.valueOf(preInvoiceAuditDto.getClientId()))) {
 				clientIds.add(preInvoiceAuditDto.getClientId());
 				map.put(String.valueOf(preInvoiceAuditDto.getClientId()), preInvoiceAuditDto.getClientName());
-				////System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
+				//System.out.println(" data debug :: " +String.valueOf(preInvoiceAuditDto.getClientId()) + "         " +  preInvoiceAuditDto.getClientName());
 			}
 		}
 		Collections.sort(clientIds);
