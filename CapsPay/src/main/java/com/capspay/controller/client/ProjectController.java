@@ -3,6 +3,7 @@ package com.capspay.controller.client;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.apache.commons.beanutils.BeanUtils;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.capspay.controller.ErrorHandlingController;
+import com.capspay.dto.client.ClientDto;
 import com.capspay.dto.client.ProjectDto;
 import com.capspay.dto.combo.ProjectHeaderComboDto;
 import com.capspay.quartz.schedule.CreateOrgService;
@@ -149,7 +151,10 @@ public class ProjectController extends ErrorHandlingController {
 						if(projectDto.getDeleted() == 0) {
 							projectDto = projectService.createFolderOnStusioPlus(projectDto);
 						}
-						projectDto=projectService.addUserProvisionToFolders(projectDto);
+						ClientDto clientDto = new ClientDto();
+						BeanUtils.copyProperties(clientDto, projectDto);
+						//projectDto=projectService.addUserProvisionToFolders(projectDto);
+						clientService.addUserProvisionToFolders(clientDto);
 					}catch (Exception e) {
 						String msg = null;
 						if(StringUtils.isNotBlank(e.getMessage())) {
