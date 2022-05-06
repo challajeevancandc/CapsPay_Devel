@@ -502,7 +502,7 @@ AS
         END;
 		INSERT INTO @V_Error_Msg
 
-      SELECT DISTINCT CONCAT('xxx-xx-',RIGHT(empm.ssn, 4), ' ', empm.First_Name + ' ' + empm.Last_Name  ,' ','-',' ', 'Employee does not have a Valid Status') ,
+      SELECT DISTINCT CONCAT('SSN # xxx-xx-',RIGHT(empm.ssn, 4), ' ', empm.First_Name + ' ' + empm.Last_Name  ,' ','-',' ', 'Employee does not have a Valid Status') ,
              0
       FROM  CapsPay.Tc_Timecard_Header  tch JOIN
 	  CapsPay.Eo_Eor_Employee  emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
@@ -523,7 +523,7 @@ AS
         END;
 		INSERT INTO @V_Error_Msg
 
-      SELECT DISTINCT CONCAT('xxx-xx-', RIGHT(empm.ssn, 4) ,'-','Employee’s LOI form has Expired') ,
+      SELECT DISTINCT CONCAT('SSN # xxx-xx-', RIGHT(empm.ssn, 4) ,'-','Employee’s LOI form has Expired') ,
              1
       FROM  CapsPay.Tc_Timecard_Header  tch JOIN
 	  CapsPay.Eo_Eor_Employee  emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id 
