@@ -341,7 +341,7 @@ public class ConsumerProcessService {
 				if (!"PROD".equals(serverEnvironment)) {
 					environmentName = " in "+serverEnvironment;
 				}
-				String subject = "Consumer1 Batch " + batchId + " Errored "+environmentName;
+				String subject = "Batch " + batchId + " Errored "+environmentName;
 				msg.append("Hi,\n\nBatch " ).append( batchId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
 				msg.append(e.getMessage()).append(" \n");
 				msg.append("\n\nThanks\nCapsPay Team");
@@ -356,7 +356,7 @@ public class ConsumerProcessService {
 					if (!"PROD".equals(serverEnvironment)) {
 						environmentName = " in "+serverEnvironment;
 					}
-					String subject = "Consumer2 Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
+					String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
 					msg.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in ").append( type ).append(" Process" ).append("\n" );
 					msg.append(e.getMessage()).append(" \n");
 					msg.append("\n\nThanks\nCapsPay Team");
