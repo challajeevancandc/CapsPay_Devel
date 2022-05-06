@@ -297,7 +297,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 					if (!"PROD".equals(serverEnvironment)) {
 						environmentName = " in "+serverEnvironment;
 					}
-					String subject = "Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
+					String subject = "GTN Check1 Invoice Group Id " + invoiceGroupId + " Errored "+environmentName;
 					message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Checks Print Process \n" );
 					message.append(e.getMessage()).append(" \n");
 					message.append("\n\nThanks\nCapsPay Team");
@@ -320,7 +320,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 				else {
 					toAddresses = environment.getProperty("AUTO_CHECKS_PRINT_EMAIL");
 				}
-				subject = "Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
+				subject = "GTN Check2 Invoice Group Id" + invoiceGroupId + " Errored "+environmentName;
 				message.append("Hi,\n\nInvoice Group Id " ).append( invoiceGroupId ) .append(" is Errored in Checks Print Process" );
 				message.append("\n\nThanks\nCapsPay Team");
 				emailService.sendEmail(toAddresses, ccAddresses, subject, message.toString());
