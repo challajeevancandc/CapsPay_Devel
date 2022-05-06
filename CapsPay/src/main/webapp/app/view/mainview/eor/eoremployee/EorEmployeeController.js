@@ -6726,6 +6726,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var loiReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
 		var loiReceivedDate = me.lookupReference('loiReceivedDate');
 		var loiReceivedDateValue =loiReceivedDate.getValue();
+		var loiExpiryDate = me.lookupReference('loiExpiryDate');
+		var loiExpiryDateValue = loiExpiryDate.getValue();
 		if (loiReceived==1 && loiReceivedDateValue==null){
 				loiReceivedDate.setValue(new Date());
 				loiReceivedDate.enable();
@@ -6733,6 +6735,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if(loiReceived==0){
 			loiReceivedDate.setValue(''); 
 			loiReceivedDate.disable();
+			loiExpiryDate.setValue('');
+			loiExpiryDate.disable();
 		}
 	},
 	
@@ -6741,6 +6745,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		var loiReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
 		var loiExpiryDate = me.lookupReference('loiExpiryDate');
 		var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
+		if (loiReceivedDate == "" || loiReceivedDate!=undefined || loiReceivedDate == null){
+			loiExpiryDate.setValue('');
+		}
 		if(loiReceived==1){
 			var loiExpiryDate = me.lookupReference('loiExpiryDate');
 			var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();

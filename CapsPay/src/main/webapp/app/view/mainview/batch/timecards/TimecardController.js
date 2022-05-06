@@ -1036,16 +1036,16 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							/*if (result[i].startsWith("isNegativeSickTime")) {
 								result[i] = result[i].replace("isNegativeSickTime - ", "[W] ");
 							}*/
-							errorList.push(result[i]);
+							errorList.push(result[i].error_message);
 						}
 						me.errorList = errorList;
 						me.showErrors(errorList);
 						me.enableOrDisableAllButtons(false);
-					}/* else {
+					} else {
 						me.enableOrDisableAllButtons(false);
 						me.updateBatchHeader();
 						me.setButtonsDisabled();
-					}*/
+					}
 				} catch (ex) {
 					Ext.MessageBox.hide();
 					if (ex.Message) {
@@ -3318,12 +3318,12 @@ Ext.define('CapsPay.view.mainview.batch.timecards.TimecardController', {
 							me.errorList = errorList;
 							me.showErrors(errorList);
 							me.enableOrDisableAllButtons(false);
-						} /*else {
+						} else {
 							Ext.MessageBox.hide();
 							me.enableOrDisableAllButtons(false);
 							me.updateBatchHeader();
 							me.setButtonsDisabled();
-						}*/
+						}
 					} else {
 						try {
 							var result = Ext.decode(response.responseText);
