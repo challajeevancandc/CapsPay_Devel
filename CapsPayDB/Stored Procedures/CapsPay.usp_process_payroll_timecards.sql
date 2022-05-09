@@ -1189,7 +1189,8 @@
 			SET tc.employeeId = clemp.Employee_Id,
 				tc.firstName = clemp.First_Name,
 				tc.lastName = clemp.Last_Name,
-				tc.projectEmployeeId = projemp.Project_Employee_Id
+				tc.projectEmployeeId = projemp.Project_Employee_Id,
+				tc.eorEmployeeId = clemp.Eor_Employee_Id
 			FROM #timecard_details tc
 				JOIN CapsPay.Em_Employee clemp
 					ON tc.clientId = clemp.Client_Id
