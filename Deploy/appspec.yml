@@ -206,9 +206,9 @@ hooks:
     - location: /symmetry.sh
       timeout: 300
       runas: root 
-    #- location: /folders.sh
-    #  timeout: 300
-    #  runas: root
+    - location: /folders.sh
+      timeout: 300
+      runas: root
     #- location: /log4j.sh
     #  timeout: 300
     #  runas: root     
