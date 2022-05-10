@@ -1,12 +1,10 @@
+
 INSERT INTO CapsPay.Sick_Time_Data
 SELECT Cl.Client_Id,
-       proj.Project_Id,
        ps.Eor_Employee_Id,
-       invg.Invoice_Group_Id,
-       ps.Pay_Sheet_Id,
-       pb.Batch_Id,
        tch.Timecard_Header_Id,
        tch.Timecard_Header_Adjusted_From_Id,
+	   tcg.Timecard_Gross_Id,
        siczip.sick_rule_id,
        tcg.Work_Start_Date,
        tcg.Work_End_Date,
@@ -21,9 +19,10 @@ SELECT Cl.Client_Id,
        tch.Is_Sick_Time_Accrual,
        tcg.Work_State,
        projloc.Zip,
+	   ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
        ps.Pay_Date,
        ps.Pay_Year,
-       GETDATE() AS Last_Run_Date
+       GETDATE() AS Last_Run_Date	   
 FROM CapsPay.Pa_Batch AS pb
     JOIN CapsPay.Tc_Timecard_Header tch
         ON pb.Batch_Id = tch.Batch_Id
@@ -43,6 +42,7 @@ FROM CapsPay.Pa_Batch AS pb
            AND tcg.Work_Start_Date >= siczip.effective_date
     JOIN CapsPay.Pr_Invoice_Group AS invg
         ON invg.Invoice_Group_Id = ps.Invoice_Group_Id
+	LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 WHERE invg.Is_Sent_To_Accounting = 1
       AND Cl.Is_Sick_Time_Accrual = 1
       --AND ps.Pay_Date >= CONVERT(DATE, GETDATE() - 30) 
