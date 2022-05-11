@@ -463,6 +463,7 @@
 		WHERE inv_grp.is_auto_invoice_report_sent=0 AND ISNULL(inv_grp.Is_Sent_To_Accounting, 0)=1
 		AND ISNULL(cl.Is_Auto_Send_Invoice,0)=1 AND ISNULL(cl.Auto_Invoice_Report_Group_Id,0)!=0
 		AND CONVERT(DATE, inv_grp.Hold_Release_On)>=DATEADD(DAY, -1, CONVERT(DATE, GETDATE()))
+		ORDER BY invoiceGroupId OFFSET 0 ROWS FETCH NEXT 30 ROWS ONLY
 	</select>
 	
 	<update id="updateAutoInvoiceReportSent" parameterType="java.util.Map">

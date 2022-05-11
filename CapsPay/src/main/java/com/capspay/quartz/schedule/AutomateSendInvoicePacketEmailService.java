@@ -80,14 +80,15 @@ public class AutomateSendInvoicePacketEmailService {
 			List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
 			
 			for(AutoInvoiceReportDto reportDto : invoiceReports) {
-				
+				File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
 				if(StringUtils.isNotEmpty(reportDto.getOtherInvoiceDelivery())) {
 					String reportName ="Invoice Report";
 					Map<String, Object> result = null;
-					File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportDto.getReportName());
+					
 					if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
 						result = new HashMap<String, Object>();
 						result.put("REPORT_NAME", reportDto.getReportName());
+						resultFile.delete();
 					}
 					
 					PreInvoiceAuditDto preInvoiceAudit = new PreInvoiceAuditDto();
@@ -121,6 +122,7 @@ public class AutomateSendInvoicePacketEmailService {
 					logger.error("OtherInvoiceDelivery for client - "+reportDto.getAmCustNum()+" is empty");
 					invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
 				}
+				resultFile.delete();
 			}
 		}	
 	}
