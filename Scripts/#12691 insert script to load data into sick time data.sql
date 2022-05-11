@@ -1,5 +1,6 @@
+TRUNCATE TABLE CapsPay.Sick_Time_Data;
 INSERT INTO CapsPay.Sick_Time_Data
-SELECT Cl.Client_Id,
+SELECT DISTINCT Cl.Client_Id,
        ps.Eor_Employee_Id,
        tch.Timecard_Header_Id,
        tch.Timecard_Header_Adjusted_From_Id,
@@ -20,9 +21,11 @@ SELECT Cl.Client_Id,
        projloc.Zip,
 	   ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
 	   DATEDIFF(DAY,tcg.Work_End_Date,ISNULL(LEAD(tcg.Work_Start_Date)OVER(PARTITION BY Cl.Client_Id,ps.Eor_Employee_Id ORDER BY tcg.Timecard_Gross_Id),tcg.Work_End_Date)) AS Days_Gap,
-       ps.Pay_Date,
+       0 AS Is_Expired,
+	   ps.Pay_Date,
        ps.Pay_Year,
-       GETDATE() AS Last_Run_Date	   
+       GETDATE() AS Last_Run_Date,
+	   0 AS Is_deleted
 FROM CapsPay.Pa_Batch AS pb
     JOIN CapsPay.Tc_Timecard_Header tch
         ON pb.Batch_Id = tch.Batch_Id
@@ -46,3 +49,9 @@ FROM CapsPay.Pa_Batch AS pb
 WHERE invg.Is_Sent_To_Accounting = 1
       AND Cl.Is_Sick_Time_Accrual = 1
       AND ps.Pay_Date >= '2022-01-01';
+
+UPDATE sp SET sp.is_expired=1
+FROM CapsPay.Sick_Time_Data sp
+JOIN #tmprehiredgrossline rcg ON rcg.Client_Id = sp.Client_Id
+AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
+AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
