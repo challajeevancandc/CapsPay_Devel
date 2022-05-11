@@ -16,6 +16,7 @@ CREATE TABLE [CapsPay].[Sick_Time_Data]
 [Work_State] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Zip] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 Is_Negative_Adjustment bit null,
+[Days_Gap] INT,
 [Pay_Date] [date] NULL,
 [Pay_Year] [int] NULL,
 [Last_Run_Date] [date] NULL
