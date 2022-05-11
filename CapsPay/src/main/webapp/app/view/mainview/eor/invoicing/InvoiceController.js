@@ -1697,7 +1697,7 @@ Ext.define('CapsPay.view.mainview.eor.invoicing.InvoiceController', {
 		var paramsObject = {
 			invoiceGroupId : selectedRecord.invoiceGroupId,
 			invoiceNumber :  selectedRecord.invoiceList,
-			batchNumber : selectedRecord.batchList,
+			batchNumber : selectedRecord.batchList.replaceAll("*",""),
 			isFinalized : 1,
 			reportName : reportNameValue
 		};
