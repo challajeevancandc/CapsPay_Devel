@@ -1,4 +1,3 @@
-
 INSERT INTO CapsPay.Sick_Time_Data
 SELECT Cl.Client_Id,
        ps.Eor_Employee_Id,
@@ -20,6 +19,7 @@ SELECT Cl.Client_Id,
        tcg.Work_State,
        projloc.Zip,
 	   ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
+	   DATEDIFF(DAY,tcg.Work_End_Date,ISNULL(LEAD(tcg.Work_Start_Date)OVER(PARTITION BY Cl.Client_Id,ps.Eor_Employee_Id ORDER BY tcg.Timecard_Gross_Id),tcg.Work_End_Date)) AS Days_Gap,
        ps.Pay_Date,
        ps.Pay_Year,
        GETDATE() AS Last_Run_Date	   
@@ -45,6 +45,4 @@ FROM CapsPay.Pa_Batch AS pb
 	LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
 WHERE invg.Is_Sent_To_Accounting = 1
       AND Cl.Is_Sick_Time_Accrual = 1
-      --AND ps.Pay_Date >= CONVERT(DATE, GETDATE() - 30) 
       AND ps.Pay_Date >= '2022-01-01';
-
