@@ -75,7 +75,6 @@ public class AutomateSendInvoicePacketEmailService {
 				logger.info("Auto Invoice reports Job Schedule is not enabled for the Interval : " + interval);
 			}
 		}
-
 		if(isCheckIntervalEnabled == 1) {
 			List<AutoInvoiceReportDto> invoiceReports = invoiceDao.getInvoiceReportDto();
 			
@@ -100,7 +99,7 @@ public class AutomateSendInvoicePacketEmailService {
 					preInvoiceAudit.setStatus(PROCESSED);
 					
 					try {
-						preInvoiceAudit = submitReportService.generateReports(preInvoiceAudit, true);	
+						preInvoiceAudit = submitReportService.generateInvoicePacketReports(preInvoiceAudit, true);	
 						
 						if(result == null) {
 							result = new HashMap<String, Object>();
@@ -110,7 +109,7 @@ public class AutomateSendInvoicePacketEmailService {
 						File report = null;
 						reportName = result.get("REPORT_NAME").toString();
 						report = displayReportNew(null, updateUser, reportName);
-						File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
+						//File finalRep = new File(environment.getProperty("FILESERVER_OUTPATH"), "Auto_"+reportName);
 						sendMail(report, reportDto);
 						invoiceDao.updateAutoInvoiceReportSent(reportDto.getInvoiceGroupId(), 1);
 						
