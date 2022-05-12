@@ -2229,6 +2229,437 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 	}
 	
 	@Override
+@Transactional (propagation = Propagation.REQUIRES_NEW, timeout = 1200)
+public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInvoiceAudit, boolean isAutomated) throws Exception {		
+		
+		Long invoiceGroupId = preInvoiceAudit.getInvoiceGroupId();
+//		if (invoiceGroupId == null && preInvoiceAudit.getInvoiceNumber() != null) {
+//			invoiceGroupId = invoiceDao.getInvoiceGroupIdByInvoiceNum(preInvoiceAudit.getInvoiceNumber());
+//		}
+//		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "StartInvoiceReports");
+		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
+		if (invoiceGroup == null) {
+			preInvoiceAudit.setErrorMessage("You must input valid Invoice Group");
+			return preInvoiceAudit;
+		}
+		Integer eorId = preInvoiceAudit.getEorId();
+//		int isFinalize = 0;
+//		boolean isEdit = invoiceGroup.getIsFinalized()==1?false:true;
+//		// update invoice group status if it is generate report from the application
+//		
+//		if (!isAutomated) {
+//			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
+//		}
+	
+		eorId = eorId != null && eorId != 0 ? eorId : invoiceGroup.getEorId();
+//		String invoiceGroupStatus = invoiceGroup.getStatus();
+//		invoiceGroupStatus = isAutomated ? InvoiceGroupStatusEnum.Processed.name() : invoiceGroupStatus;
+		Integer projectId = preInvoiceAudit.getProjectId();
+		projectId = projectId != null ?  projectId : invoiceGroup.getProjectId();
+		Integer reportGroupId = null;
+		Map<String, String> parameters;
+//		ArrayDeque<ReportEvent> reportEvents;
+//		ReportAuditDto collatedAuditRow;
+		String collatedName;
+		boolean splitReportsByCPJN = false;
+		List<String> cpjnList = null;
+//		if (invoiceGroupStatus != null && !invoiceGroupStatus.isEmpty() && (InvoiceGroupStatusEnum.Running.name().equals(invoiceGroupStatus))) {
+//			preInvoiceAudit.setErrorMessage("ERROR: Invoice group " + invoiceGroupId + " is " + invoiceGroupStatus + " and cannot be re-run.");
+//			preInvoiceAudit.setInvoiceGroupStatus(invoiceGroupStatus);
+//		} else {
+//			preInvoiceAudit.setInvoiceGroupStatus(InvoiceGroupStatusEnum.Running.name());
+			if (projectId != null) {
+				// Fetch report group
+				if (preInvoiceAudit.getReportGroupId() == null || preInvoiceAudit.getReportGroupId() == 0) {
+					reportGroupId = gtnCalculationService.getReportGroupByProjectId(projectId);
+				} else {
+					reportGroupId = preInvoiceAudit.getReportGroupId();
+				}
+				
+				if (reportGroupId == null) {
+					// No report group
+					preInvoiceAudit.setErrorMessage("Print reports on invoice group " + invoiceGroupId + " has failed.  No Report Group found!");
+				} else {
+					// Invoice has report group set up. Execute reports based on order.
+					logger.info("reportGroupId :: " + reportGroupId + " projectId : " +  projectId);
+					List<ReportGroupAutomationDetailDto> automationDetail = gtnCalculationService.getReportGroupAutomationDetailList(projectId, reportGroupId);
+					
+					if (automationDetail.size() == 0) {
+						// If not reports set up under report group
+						String errorMessage = "No reports are configured for idProject " + projectId + " - idReportGroup " + reportGroupId;
+						preInvoiceAudit.setErrorMessage(errorMessage);
+						logger.error(errorMessage);
+					} else {
+						
+						parameters = new HashMap<String, String>();
+						parameters.put("reportGroupId", reportGroupId + EMPTY_STRING);
+						parameters.put("idProject", projectId + EMPTY_STRING);
+						parameters.put("idInvoiceGroup", invoiceGroupId + EMPTY_STRING);
+						parameters.put("pInvoiceGroup_to", invoiceGroupId + EMPTY_STRING);
+						parameters.put("pInvoiceGroup_from", invoiceGroupId + EMPTY_STRING);
+						parameters.put("peor", invoiceGroup.getEorId() + EMPTY_STRING);
+						parameters.put("pUserId", preInvoiceAudit.getUserId() + EMPTY_STRING);
+						parameters.put("pPrintParams", "false");
+						parameters.put("pdfOnly", "1");
+						parameters.put("userViewable", "0"); // default for the reports to be built to collated
+						parameters.put("reportSubmitType", "Automatic");
+
+						String exportDirectory = preInvoiceAudit.getExportDirectory();
+						
+						if (StringUtils.isBlank(exportDirectory)) {
+							exportDirectory = eorDao.getExportDirectoryForEor(eorId);
+						}
+						parameters.put("eorExportDir", exportDirectory);
+						List<Object[]> consolidatedReports = submitReportDao.adjestmentConsolidatedReportInfo(invoiceGroupId);
+						boolean isConsolidatedAndAdjustmentInvoice = false;
+						if(consolidatedReports == null || consolidatedReports.isEmpty()) {
+							List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
+							String clientName = this.prepareClientName(dataFromDbForReports);
+							String projectName = this.prepareProjectName(dataFromDbForReports);
+							PreInvoiceAuditDto dataFromDbForReport  = null;
+							if(!dataFromDbForReports.isEmpty()) {
+								dataFromDbForReport  = dataFromDbForReports.get(0);
+								if(dataFromDbForReports.size() > 1) {
+									dataFromDbForReport.setBatchList(",");
+								}
+							}
+							
+							
+							collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
+						} else {
+							isConsolidatedAndAdjustmentInvoice = true;
+							collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
+						}
+						if(collatedName.length() > 200) {
+							collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
+						}
+						//Updating Invoice report
+						collatedName = "Auto_"+collatedName;
+						preInvoiceAudit.setInvoiceRpName(collatedName);
+						
+						//System.out.println("collatedName :: " + collatedName);
+						// The unique name for Collated Automatic report type is the collated name
+						parameters.put("uniqFilename", collatedName);
+						parameters.put("fileExt", "pdf");
+						parameters.put("reportName", collatedName);
+						parameters.put("idProject", projectId + EMPTY_STRING);
+						parameters.put("isCrystal", "0");
+
+						// use the first report to build collate filename to begin the ReportEvents
+//						reportEvents = new ArrayDeque<ReportEvent>();
+//						ReportEvent buildStartEvent = new ReportEvent("'" + collatedName + "' Build Start");
+//						reportEvents.add(buildStartEvent);
+//						collatedAuditRow = AuditReportUtil.buildParametersToAuditRow(parameters);
+//						collatedAuditRow.setCreatedOn(buildStartEvent.getStartTime().toDate());
+//						collatedAuditRow.setUserViewable(true); // default for the collated report
+
+						for (ReportGroupAutomationDetailDto report : automationDetail) {
+							if (report.getIsRunByCPJN() == 1) {
+								splitReportsByCPJN = true;
+								break;
+							}
+						}
+						
+						// Get CPJN list
+						if (splitReportsByCPJN) {
+							cpjnList = gtnCalculationService.fetchCpjnRowsForInvoiceGroup(invoiceGroupId);
+						}
+						
+						List<ReportGroupAutomationDetailDto> invoiceGroupReports = new LinkedList<ReportGroupAutomationDetailDto>();
+//						List<ReportGroupAutomationDetailDto> batchEntryAuditReports  = new LinkedList<ReportGroupAutomationDetailDto>();
+						
+						int groupCopies = automationDetail.get(0).getIsGroupInvoiceCopies();
+						
+//						String clientDiskFromat= null;
+
+						// Iterate through all reports
+						for (ReportGroupAutomationDetailDto report : automationDetail) {
+//							if (StringUtils.isNotBlank(report.getDiskFormat())) {
+//								clientDiskFromat = report.getDiskFormat();
+//							}
+							
+//							if (invoiceGroup.getIsFinalized() == 0  && report.getReportName().contains("Batch Entry")) {
+//								batchEntryAuditReports.add(report);
+//							}
+							
+							// If report is not for EDIT & IG status is pre-invoiced
+							// IF report is not for INVOICE & IT status is INVOICE 
+							// IF report is for CHECK PRINTING and checks are not assigned
+							if ((invoiceGroup.getIsFinalized() == 0 && report.getIsEditCopies() == 1) 
+									|| (invoiceGroup.getIsFinalized() == 1 && report.getIsInvoiceCopies() == 1)
+									|| (report.getIsCheck() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1)) {
+								invoiceGroupReports.add(report);
+							} 						
+							
+						}
+						
+//						if (batchEntryAuditReports.size() > 0) {
+//							ReportGroupAutomationDetailDto report = batchEntryAuditReports.get(0);
+//							String clientBatchEntryAuditName = "Client Batch Entry Audit";
+//							
+//							if (report.getReportName().contains("Features")) {
+//								clientBatchEntryAuditName = "Client Batch Entry Audit Features";
+//							}
+//							
+//							if (report.getReportName().contains("Alternate ID")) {
+//								clientBatchEntryAuditName = "Client Batch Entry Audit Alternate ID";
+//							}
+//							
+//							ReportGroupAutomationDetailDto clientBatchEntryAuditReport = gtnCalculationService.getAutomatedReportByName(clientBatchEntryAuditName);
+//							clientBatchEntryAuditReport.setIsBatchCopies(report.getIsBatchCopies());
+//							clientBatchEntryAuditReport.setIsEditCopies(report.getIsEditCopies());
+//							clientBatchEntryAuditReport.setIsGroupEditCopies(report.getIsGroupEditCopies());
+//							clientBatchEntryAuditReport.setIsGroupInvoiceCopies(report.getIsGroupInvoiceCopies());
+//							clientBatchEntryAuditReport.setIsInvoiceCopies(report.getIsInvoiceCopies());
+//							clientBatchEntryAuditReport.setProjectId(report.getProjectId());
+//							clientBatchEntryAuditReport.setProjectName(report.getProjectName());
+//							clientBatchEntryAuditReport.setIsRunByCPJN(report.getIsRunByCPJN());
+//							clientBatchEntryAuditReport.setIsRunByInvoice(report.getIsRunByInvoice());
+//							clientBatchEntryAuditReport.setReportOrder(report.getReportOrder());
+//							batchEntryAuditReports.add(clientBatchEntryAuditReport);
+//						}
+						
+						// Sanity check
+						if (invoiceGroupReports.size() == 0) {
+							String msg = "No Edit copies are configured for idProject " + projectId + " - reportGroupId " + reportGroupId;
+							throw new RuntimeException(msg);
+						}
+						ReportEvent buildReportsEvent = new ReportEvent("'" + collatedName + "' Building Individual Reports");
+//						reportEvents.add(buildReportsEvent);
+						Map<String, ReportGroupAutomationDetailDto> finalReports = new LinkedHashMap<String, ReportGroupAutomationDetailDto>();
+						int reportOrder = 5000;
+
+						// Used to track and try/catch report problems only
+						ReportGroupAutomationDetailDto report = new ReportGroupAutomationDetailDto();
+
+						try {
+
+							// Then do InvoiceGrp reports, but if group is run-by-cpjn, skip the run-by-cpjn reports
+							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
+								String fileName = "";
+								if ((invoiceGroupReport.getIsCheck() == 0) && (!splitReportsByCPJN || (invoiceGroupReport.getIsRunByCPJN() == 0))) {
+
+									// if(report.getIsCrystal()==1){
+									// fileName =
+									// buildCrystalPDF(report,params,null,null);
+									// }
+									try	{
+										if (invoiceGroupReport.getIsCrystal() == 1) {
+											if (invoiceGroupReport.getReportName().equalsIgnoreCase("Alpha Deduction Register Report (AEG)")) {
+												parameters.put("pAggregateBy", "Invoice");
+											}
+											fileName = buildCrystalPDF(invoiceGroupReport, parameters, null, isAutomated);
+										} else {
+											fileName = buildJasperPDF(invoiceGroupReport, parameters, null, isAutomated, false);
+										}
+										finalReports.put(reportOrder + fileName, invoiceGroupReport);
+									} catch (Exception e) {
+										e.printStackTrace();
+										logger.info(e.getLocalizedMessage());
+										continue;
+									}
+									
+									reportOrder++;
+
+								}
+							}
+							
+//							for (ReportGroupAutomationDetailDto batchEntryAuditReport : batchEntryAuditReports) {
+//								try {
+//									String rpName = buildJasperPDF(batchEntryAuditReport, parameters, null, isAutomated, isConsolidatedAndAdjustmentInvoice);
+//									String ext = ".pdf";
+//									if(rpName != null && rpName.endsWith(ext)) {
+//										rpName = rpName.substring(0,rpName.length() - ext.length());
+//									}
+//									if(batchEntryAuditReport.getFileName() != null && batchEntryAuditReport.getFileName().toLowerCase().contains("client")) {
+//										//Updating Invoice report
+//										preInvoiceAudit.setClientBatchEntryRpName(rpName);
+//									} else {
+//										preInvoiceAudit.setBatchEntryRpName(rpName);
+//									}
+//								} catch (Exception e) {
+//									e.printStackTrace();
+//									logger.info(e.getLocalizedMessage());
+//									continue;
+//								}
+//							}
+
+							/* If the report group is run-by-CPJN, and there is a list of CPJNs from the gross, then do the run-by-CPJN reports. 
+							 * Copy params for same reason as by-invoice.  
+							 */
+							
+							Map<String, String> cpjnParams = ReportUtil.cloneParams(parameters);
+							if (splitReportsByCPJN && cpjnList != null && cpjnList.size() > 0) {
+								for (String cpjn : cpjnList) {
+									for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
+										report = invoiceGroupReport;
+										String fileName = "";
+
+										// for run-by-cpjn, loop around the reports, setting the cpjn param for each.
+										if (report.getIsCheck() == 0 && report.getIsRunByCPJN() == 1) {
+											try {
+												fileName = buildJasperPDF(report, cpjnParams, cpjn, isAutomated, false);
+												finalReports.put(reportOrder + fileName, invoiceGroupReport);
+											} catch (Exception e) {
+												e.printStackTrace();
+												logger.info(e.getLocalizedMessage());
+												continue;
+											}
+											reportOrder++;
+										}
+									}
+
+								}
+							}
+
+							// Do check reports last
+							for (ReportGroupAutomationDetailDto invoiceGroupReport : invoiceGroupReports) {
+								report = invoiceGroupReport;
+								String fileName = "";
+
+								if (report.getIsCheck() == 1) {
+									try {
+										if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
+											parameters.put("pReportId", "1");
+										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic -Semi-monthly")) {
+											parameters.put("pReportId","2");
+										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Biweekly")) {
+											parameters.put("pReportId","3");
+										}else if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Weekly (Mon-Sun)")) {
+											parameters.put("pReportId","4");
+										}
+										fileName = buildJasperPDF(report, parameters, null, isAutomated, false);
+										finalReports.put(reportOrder + fileName, invoiceGroupReport);
+									} catch (Exception e) {
+										e.printStackTrace();
+										logger.info(e.getLocalizedMessage());
+										continue;
+									}
+									reportOrder++;
+								}
+							}
+						} catch (Exception e) {
+							String msg = e.getMessage().isEmpty() ? e.toString() : e.getMessage();
+							// All or nothing successful completion of all reports
+							logger.error(msg, e);
+							throw new RuntimeException(msg);
+						} finally {
+							buildReportsEvent.setEndTime();
+						}
+
+						// Build the collated PDF document.
+						ReportEvent buildCollated = new ReportEvent("'" + collatedName + "' Building Collated Report");
+//						reportEvents.add(buildCollated);
+						
+						//logger.info(collatedName+ "    *************** " + environment.getProperty("FILESERVER_OUTPATH"));
+						File collatedFile = new File(environment.getProperty("FILESERVER_OUTPATH"), collatedName + ".pdf");
+						FileOutputStream fos = null;
+						FileInputStream fis = null;
+						try {
+							fos = new FileOutputStream(collatedFile);
+							BufferedOutputStream bos = new BufferedOutputStream(fos);
+							Document collatedPDF = new Document();
+							PdfCopy pdfCopy = new PdfCopy(collatedPDF, bos);
+							collatedPDF.open();
+							for (int gc = 0; gc < groupCopies; gc++) {
+								for (String keyName : finalReports.keySet()) {
+									ReportGroupAutomationDetailDto autoRpt = finalReports.get(keyName);
+									String rptFileName = keyName.substring(4);
+									fis = new FileInputStream(environment.getProperty("FILESERVER_TMPPATH") + rptFileName);
+									PdfReader pdfReader = new PdfReader(new BufferedInputStream(fis));
+									int copies = autoRpt.getIsInvoiceCopies();
+									boolean isCheck = autoRpt.getIsCheck() == 1;
+									for (int copy = 0; copy < copies; copy++) {
+										int numPages = pdfReader.getNumberOfPages();
+										for (int page = 0; page < numPages;) {
+											if (isCheck && page == 0) {
+												PdfDictionary dict = pdfReader.getPageN(page + 1);
+												dict.put(PdfName.NAME, new PdfString("ISCHECK"));
+												PdfNumber pdfPages = new PdfNumber(numPages);
+												dict.put(PdfName.PAGES, pdfPages);
+											}
+											pdfCopy.addPage(pdfCopy.getImportedPage(pdfReader, ++page));
+										}
+									}
+								}
+							}
+							collatedPDF.close();
+						} catch (IOException ioe) {
+							preInvoiceAudit.setErrorMessage(ioe.getLocalizedMessage());
+							logger.error(ioe.toString(), ioe);
+							return preInvoiceAudit;
+						} catch (DocumentException e) {
+							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
+							logger.error(e.toString(), e);
+							return preInvoiceAudit;
+						} catch (Exception e) {
+							preInvoiceAudit.setErrorMessage(e.getLocalizedMessage());
+							logger.error(e.toString(), e);
+							return preInvoiceAudit;
+						} finally {
+							IOUtils.closeQuietly(fos);
+							IOUtils.closeQuietly(fis);
+							buildCollated.setEndTime();
+//							reportEvents.peekFirst().setEndTime();
+						}
+						
+						// Filling the parameters
+//						collatedAuditRow.setReportAuditId(null);
+//						collatedAuditRow.setReportCompleteDatetime(reportEvents.peekFirst().getEndTime().toDate());
+//						collatedAuditRow.setBuildElapTime(new Time(reportEvents.peekFirst().elapsedMilliSeconds()));
+//						collatedAuditRow.setRemoveDatetime(null);
+						// gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.RUNNING);
+						
+						logger.info("invoiceGroupId : " + invoiceGroupId);
+//						if (preInvoiceAudit.getIsSubmitReport() == 0) {
+//							collatedAuditRow = gtnCalculationService.saveReportAuditRow(collatedAuditRow);
+//						} else {
+//							//#9586 Invoice Packet report - save submit audit report to get audit id
+//							SubmitReportAuditDto reportAudit = new SubmitReportAuditDto();
+//							BeanUtils.copyProperties(reportAudit, collatedAuditRow);
+//							reportAudit = gtnCalculationService.saveSubmitReportAuditRow(reportAudit);
+//							collatedAuditRow.setReportAuditId(reportAudit.getReportAuditId());
+//						}
+						
+						//submitReportDao.setInvoiceStatus(invoiceGroupId, preInvoiceAudit.getStatus());
+//						preInvoiceAudit.setReportAuditId(collatedAuditRow.getReportAuditId());
+						
+//						if (preInvoiceAudit.getIsSubmitReport() == 0) {
+//							gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, GtnConstants.PROCESSED);
+//						}
+					
+//						try {
+//							// Client disk export 
+////							if (StringUtils.isNotBlank(clientDiskFromat) && invoiceGroup.getIsFinalized() == 1 && invoiceGroup.getIsCheckNumbersAssigned() == 1) {
+////								List<String> invoiceList  = submitReportDao.getInvoiceNumberByIg(invoiceGroup.getInvoiceGroupId());
+////								ReportComboDto clientDiskReport = submitReportDao.getReportByDiskFormat(clientDiskFromat);
+////								File eorExportDir = new File(exportDirectory);
+////								File baseDir;
+////								baseDir = new File(eorExportDir,clientDiskReport.getExportDirectory());
+////								clientDiskReport.setDiskExport(true);
+////								for (String invoiceNumber : invoiceList) {
+////									parameters.put("pInvoice_from", invoiceNumber);
+////									parameters.put("pInvoice_to", invoiceNumber);
+////									parameters.put("reportFormat", clientDiskReport.getReportFormats());
+////									parameters.put("pRptFmt", clientDiskReport.getReportFormats());
+////									
+////									buildStoredProcedureReport(parameters, clientDiskReport, baseDir, exportDirectory, true);
+////								}
+////							}
+//						} catch (Exception e) {
+//							e.printStackTrace();
+//						}
+					}
+				}
+			}
+//		}
+//		gtnCalculationService.saveInvoiceLog(invoiceGroupId, preInvoiceAudit.getUpdateUser(), "EndInvoiceReports");
+//		
+//		preInvoiceAudit.setIsFinalized(isFinalize);
+//		this.updateInvoiceReportName(preInvoiceAudit);
+		return preInvoiceAudit;
+	}
+	@Override
 	public void updateInvoiceStatusAsRunning(Long invoiceGroupId, boolean isAutomated, Integer updatedUser, ProcessTypeEnum processTypeEnum) throws Exception {
 		InvoiceGroupDto invoiceGroup = gtnCalculationService.getInvoiceGroupById(invoiceGroupId);
 		if(invoiceGroup.getStatus().equals(GtnConstants.QUEUE) || invoiceGroup.getStatus().equals(GtnConstants.RUNNING)) {
