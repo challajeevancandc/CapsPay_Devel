@@ -50,6 +50,20 @@ WHERE invg.Is_Sent_To_Accounting = 1
       AND Cl.Is_Sick_Time_Accrual = 1
       AND ps.Pay_Date >= '2022-01-01';
 
+DECLARE @generalsickruleid INT;
+
+SELECT @generalsickruleid=Rule_Id
+FROM CapsPay.Sick_Time_Accrual_Rule
+WHERE Rule_Name='GENERAL SICK TIME' AND Is_Deleted=0 AND Is_Active=1
+
+DROP TABLE IF EXISTS #tmprehiredgrossline;
+SELECT sp.Client_Id,sp.Eor_Employee_Id,MAX(sp.Timecard_Gross_Id) AS Timecard_Gross_Id
+INTO #tmprehiredgrossline
+FROM CapsPay.Sick_Time_Data sp
+JOIN CapsPay.Sick_Time_Accrual_Rule sr ON 1=1 AND sr.Rule_Id=@generalsickruleid
+WHERE sp.Days_Gap>sr.Rehired_Days
+GROUP BY sp.Client_Id,sp.Eor_Employee_Id
+
 UPDATE sp SET sp.is_expired=1
 FROM CapsPay.Sick_Time_Data sp
 JOIN #tmprehiredgrossline rcg ON rcg.Client_Id = sp.Client_Id
