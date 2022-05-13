@@ -49,8 +49,6 @@ public interface CrewTimecardDao {
 	void updatePayrollInputProcessed(Long payrollInputId, Integer status);
 	
 	String getPayrollInput(Long payrollInputId);
-	
-	AutomationProjectEmployeeDto getAutomationProjectEmpDetails(AutomationProjectEmployeeDto projectEmpDto);
 
 	void updatePayrollInputErrored(Long payrollInputId, Integer status);
 	

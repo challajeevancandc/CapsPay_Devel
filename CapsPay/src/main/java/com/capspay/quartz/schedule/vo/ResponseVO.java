@@ -34,7 +34,6 @@ public class ResponseVO implements Serializable {
 	public void setSuccess(Boolean success) {
 		this.success = success;
 	}
-	
 	public Error getError() {
 		return error;
 	}

@@ -69,13 +69,6 @@
         </property>
         <property name="durability" value="true" />
     </bean>
-
-     <!-- Schedule Job For sending Invoice Packet email -->
-    <bean name="AutoSendInvoicePacketEmail"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
-        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleAutoSendInvoicePacketEmail" />
-        <property name="jobDataMap">
-            <map>
-                <entry key="automateSendInvoicePacketEmailService" value-ref="automateSendInvoicePacketEmailService" />
     
      <!-- Schedule Job For Time Card Creation -->
     <bean name="AutoTimeCardCreationJobDetails"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
@@ -83,6 +76,17 @@
         <property name="jobDataMap">
             <map>
                 <entry key="automateTimecardCreationService" value-ref="automateTimecardCreationService" />
+            </map>
+        </property>
+        <property name="durability" value="true" />
+    </bean>
+    
+     <!-- Schedule Job For sending Invoice Packet email -->
+    <bean name="AutoSendInvoicePacketEmail"    class="org.springframework.scheduling.quartz.JobDetailFactoryBean" >
+        <property name="jobClass" value="com.capspay.quartz.schedule.ScheduleAutoSendInvoicePacketEmail" />
+        <property name="jobDataMap">
+            <map>
+                <entry key="automateSendInvoicePacketEmailService" value-ref="automateSendInvoicePacketEmailService" />
             </map>
         </property>
         <property name="durability" value="true" />
@@ -153,14 +157,16 @@
         <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
     </bean>
     
-    <!-- Run at 12 AM M-F every 30 mins -->
-     <bean id="cronTriggerAutoSendInvoiceEmail"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
-        <property name="jobDetail" ref="AutoSendInvoicePacketEmail" />
-        <property name="cronExpression" value="0 0/30 * 1/1 * ? *" />
     <!-- Runs every 5 minutes -->
      <bean id="cronTriggerAutoTcCreation"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
         <property name="jobDetail" ref="AutoTimeCardCreationJobDetails" />
         <property name="cronExpression" value="0 0/5 * 1/1 * ? *" />
+    </bean>
+    
+    <!-- Run at 12 AM M-F every 30 mins -->
+     <bean id="cronTriggerAutoSendInvoiceEmail"  class="org.springframework.scheduling.quartz.CronTriggerFactoryBean">
+        <property name="jobDetail" ref="AutoSendInvoicePacketEmail" />
+        <property name="cronExpression" value="0 0/15 * 1/1 * ? *" />
     </bean>
     
     
@@ -174,8 +180,8 @@
                  <ref bean="invoicePacketJobDetails" />
                  <ref bean="fundsReceiveJobDetails" />
                  <ref bean="AutoChecksPrintJobDetails"/>  
-                 <ref bean="AutoSendInvoicePacketEmail"/>
                  <ref bean="AutoTimeCardCreationJobDetails"/>
+                 <ref bean="AutoSendInvoicePacketEmail"/>
             </list>
         </property>
  
@@ -191,9 +197,9 @@
                 <ref bean="cronTriggerInvoiceUpload" />
                 <ref bean="cronTriggerFundsReceived" /> 
                 <ref bean="cronTriggerAutoChecksPrint" />
+                <ref bean="cronTriggerAutoTcCreation" />
                 <ref bean="cronTriggerAutoSendInvoiceEmail"/>
 
-                <ref bean="cronTriggerAutoTcCreation" />
             </list>
         </property>
         <property name="quartzProperties">

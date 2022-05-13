@@ -201,27 +201,6 @@ public class CrewTimecardDaoImpl implements CrewTimecardDao {
 		return sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", payrollInputId); 
 	}
 	
-	
-	@Override
-	public AutomationProjectEmployeeDto getAutomationProjectEmpDetails(AutomationProjectEmployeeDto projectEmpDto) {
-		logger.info("TimecardDaoImpl -> getAutomationProjectEmpDetails");
-		Map<String, Object> params = new HashMap<String, Object>();
-		params.put("firstName", projectEmpDto.getFirstName());
-		params.put("lastName", projectEmpDto.getLastName());
-		params.put("ssn", projectEmpDto.getSsn());
-		params.put("clientId", projectEmpDto.getClientId());
-		params.put("projectId", projectEmpDto.getProjectId());
-		params.put("zip", projectEmpDto.getZip());
-		params.put("union", projectEmpDto.getUnion());
-		
-		AutomationProjectEmployeeDto projDto = sessionTemplate.selectOne("crewTimecardSqlMap.getPayrollInput", params);
-		projectEmpDto.setContractId(projDto.getContractId());
-		projectEmpDto.setClientEmpId(projDto.getClientEmpId());
-		projectEmpDto.setProjectEmpId(projDto.getProjectEmpId());
-		
-		return projectEmpDto;
-	}
-	
 	public void setEntityManager(EntityManager entityManager) {
 		this.entityManager = entityManager;
 	}
