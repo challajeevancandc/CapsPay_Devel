@@ -21,6 +21,7 @@ CREATE TABLE [CapsPay].[Sick_Time_Data]
         [Zip]                              [VARCHAR](10)   NULL,
         [Is_Negative_Adjustment]           BIT             NULL,
         [Days_Gap]                         INT             NULL,
+		[Day_Work_Start]                   DATE            NULL,
         [Is_Expired]                       BIT             NOT NULL
             DEFAULT ((0)),
         [Pay_Date]                         [DATE]          NULL,

@@ -1,4 +1,3 @@
-TRUNCATE TABLE CapsPay.Sick_Time_Data;
 INSERT INTO CapsPay.Sick_Time_Data
 SELECT DISTINCT Cl.Client_Id,
        ps.Eor_Employee_Id,
@@ -21,6 +20,7 @@ SELECT DISTINCT Cl.Client_Id,
        projloc.Zip,
 	   ISNULL(tcha.Is_Negative_Adjustment,0) AS Is_Negative_Adjustment,
 	   DATEDIFF(DAY,tcg.Work_End_Date,ISNULL(LEAD(tcg.Work_Start_Date)OVER(PARTITION BY Cl.Client_Id,ps.Eor_Employee_Id ORDER BY tcg.Timecard_Gross_Id),tcg.Work_End_Date)) AS Days_Gap,
+	   NULL AS Day_Work_Start,
        0 AS Is_Expired,
 	   ps.Pay_Date,
        ps.Pay_Year,
@@ -69,3 +69,42 @@ FROM CapsPay.Sick_Time_Data sp
 JOIN #tmprehiredgrossline rcg ON rcg.Client_Id = sp.Client_Id
 AND rcg.Eor_Employee_Id = sp.Eor_Employee_Id
 AND rcg.Timecard_Gross_Id >= sp.Timecard_Gross_Id;
+
+DROP TABLE IF EXISTS #Dayworkstart
+SELECT 
+sp.Client_Id,
+sp.Eor_Employee_Id,
+MIN(sp.Work_Start_Date) AS Day_Work_start
+INTO #Dayworkstart 
+FROM CapsPay.Pa_Batch AS pb
+    JOIN CapsPay.Tc_Timecard_Header tch
+        ON pb.Batch_Id = tch.Batch_Id
+    JOIN CapsPay.Tc_Timecard_Gross tcg
+        ON tcg.Timecard_Header_Id = tch.Timecard_Header_Id
+    JOIN CapsPay.Cl_Project proj
+        ON proj.Project_Id = pb.Project_Id
+    JOIN CapsPay.Cl_Client AS Cl
+        ON Cl.Client_Id = proj.Client_Id
+    JOIN CapsPay.Cl_Project_Location projloc
+        ON projloc.Project_Location_Id = tcg.Project_Location_Id
+    JOIN CapsPay.Ps_Pay_Sheet AS ps
+        ON ps.Pay_Sheet_Id = tch.Pay_Sheet_Id
+    LEFT JOIN CapsPay.Sick_Time_City_Zip_Code_Mapping AS siczip
+        ON siczip.State = projloc.State
+           AND projloc.Zip IN ( siczip.zip_from, siczip.zip_to )
+           AND tcg.Work_Start_Date >= siczip.effective_date
+    JOIN CapsPay.Pr_Invoice_Group AS invg
+        ON invg.Invoice_Group_Id = ps.Invoice_Group_Id
+	LEFT JOIN CapsPay.Tc_Timecard_Header_Adjustment tcha ON tcha.Timecard_Header_Id = tch.Timecard_Header_Id AND tcha.Is_Deleted=0
+	JOIN CapsPay.Sick_Time_Data sp ON sp.Client_Id = cl.Client_Id AND sp.Eor_Employee_Id = ps.Eor_Employee_Id 
+	WHERE sp.is_expired=0 AND
+	tcg.Timecard_Gross_Id >=sp.Timecard_Gross_Id
+	GROUP BY sp.Client_Id,sp.Eor_Employee_Id
+
+
+	UPDATE sp SET
+    sp.Day_work_start=dws.Day_Work_start
+	FROM CapsPay.Sick_Time_Data sp
+	JOIN #Dayworkstart dws ON dws.Client_Id = sp.Client_Id
+	AND dws.Eor_Employee_Id=sp.Eor_Employee_Id
+	WHERE sp.Day_work_start IS null
