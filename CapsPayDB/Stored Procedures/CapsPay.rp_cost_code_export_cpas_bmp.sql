@@ -541,7 +541,7 @@ AS
                  sb.cat_type,
                  sb.idoverhead_type,
                  sb.overhead_type
-      FROM       [CapsPay].[vw_cost_code_export_cpas] sb with(noexpand)
+      FROM       [CapsPay].[vw_cost_code_export_cpas] sb
       JOIN       #t_cost_group ON sb.idclient = #t_Cost_Group.idclient
                                   AND sb.idcost_group = #t_Cost_Group.idcost_group;
 
