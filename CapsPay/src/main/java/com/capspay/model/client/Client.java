@@ -242,11 +242,6 @@ public class Client implements Serializable {
 	@Column(name = "Auto_Invoice_Report_Group_Id")
 	private Integer autoInvoiceReportGroupId;
 	
-	@Column(name = "Pay_Period")
-	private Integer payPeriod;
-	
-	@Column(name = "Is_Pay_Period_Validation")
-	private Integer isPayPeriodValidation;
 	
 	public Integer getClientId() {
 		return clientId;
@@ -816,22 +811,8 @@ public class Client implements Serializable {
 	public void setAutoInvoiceReportGroupId(Integer autoInvoiceReportGroupId) {
 		this.autoInvoiceReportGroupId = autoInvoiceReportGroupId;
 	}
-
-	public Integer getPayPeriod() {
-		return payPeriod;
-	}
-
-	public void setPayPeriod(Integer payPeriod) {
-		this.payPeriod = payPeriod;
-	}
-
-	public Integer getIsPayPeriodValidation() {
-		return isPayPeriodValidation;
-	}
-
-	public void setIsPayPeriodValidation(Integer isPayPeriodValidation) {
-		this.isPayPeriodValidation = isPayPeriodValidation;
-	}
+	
+	
 	
 	/*
 	 * public Integer getProjectCount() { return projectCount; }

@@ -421,14 +421,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsModel', {
 				"extrasProjectType" : "Other"
 			}
 			]
-		},
-		// For Pay Period Combo List
-		payPeriodList : {
-			fields : ['payPeriodId', 'payPeriodName'],
-			data : [{
-				"payPeriodId" : "SM",
-				"payPeriodName" : "Semi-Monthly"
-			}]
 		}
 	}
 

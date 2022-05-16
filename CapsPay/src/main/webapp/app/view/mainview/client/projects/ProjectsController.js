@@ -151,16 +151,6 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			});
 			costGroupStore.load();
 		}
-		
-		var isPayPeriod = me.lookupReference('cmbPayPeriod').getValue();
-		var hasPayPeriod = me.lookupReference('hasPayPeriod').getValue();
-		var isPeriodValidation = me.lookupReference('isPayPeriodValidation');
-		
-		if(hasPayPeriod == true && isPayPeriod != null && isPayPeriod != ''){
-			isPeriodValidation.enable();
-		}else{
-			isPeriodValidation.disable();
-		}
 	},
 
 	onProjectLocation1Select : function(cmb, record, eOpts) {
@@ -1144,31 +1134,5 @@ Ext.define('CapsPay.view.mainview.client.projects.ProjectsController', {
 			}
 		});
 
-	},
-	
-	onHasPayPeriodChecked : function(newValue, oldValue, eOpts){
-		var me = this;
-		var hasPayPeriod = me.lookupReference('hasPayPeriod').getValue()? 1 : 0;
-		var payPeriodCmb = me.lookupReference('cmbPayPeriod');
-		var payPeriodValidation = me.lookupReference('isPayPeriodValidation');
-		if (hasPayPeriod == 1){
-			payPeriodCmb.enable();
-			payPeriodValidation.enable();
-		}else{
-			payPeriodCmb.disable();
-			payPeriodValidation.disable();
-			payPeriodValidation.uncheck();
-		}
-	},
-	
-	onPayPeriodComboSelect : function(combo, record, eOpts){
-		var me = this;
-		var payPeriodCmb = me.lookupReference('cmbPayPeriod').getValue();
-		var isValidate = me.lookupReference('isPayPeriodValidation');
-		if(payPeriodCmb == null || payPeriodCmb == ""){
-			isValidate.disable();
-		}else{
-			isValidate.enable();
-		}
 	}
 });

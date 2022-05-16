@@ -346,14 +346,5 @@ Ext.define('CapsPay.model.client.Projects', {
 	}, {
 		name : 'isOnboardedToStudioPlus',
 		type : 'int'
-	}, {
-		name : 'hasPayPeriod',
-		type : 'int'
-	}, {
-		name : 'payPeriod',
-		type : 'int'
-	},{
-		name : 'isPayPeriodValidation',
-		type : 'int'
 	}]
 });

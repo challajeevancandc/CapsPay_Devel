@@ -244,20 +244,12 @@ public class Project implements Serializable {
 	@Column(name = "Extras_Project_Type_Id")
 	private Integer extrasProjectTypeId;
 	
+	
 	@Column(name = "Is_Tax_Incentive_Project")
 	private Integer isTaxIncentiveProject;
 	
 	@Column(name = "Is_Exclude_From_WComp_Validation")
 	private Integer isExcludeFromWCompValidation;
-	
-	@Column(name = "Has_Pay_Period")
-	private Integer hasPayPeriod;
-	
-	@Column(name = "Pay_Period")
-	private Integer payPeriod;
-	
-	@Column(name = "Is_Pay_Period_Validation")
-	private Integer isPayPeriodValidation;
 	
 	public Integer getExtrasProjectTypeId() {
 		return extrasProjectTypeId;
@@ -875,29 +867,4 @@ public class Project implements Serializable {
 	public void setIsExcludeFromWCompValidation(Integer isExcludeFromWCompValidation) {
 		this.isExcludeFromWCompValidation = isExcludeFromWCompValidation;
 	}
-
-	public Integer getHasPayPeriod() {
-		return hasPayPeriod;
-	}
-
-	public void setHasPayPeriod(Integer hasPayPeriod) {
-		this.hasPayPeriod = hasPayPeriod;
-	}
-
-	public Integer getPayPeriod() {
-		return payPeriod;
-	}
-
-	public void setPayPeriod(Integer payPeriod) {
-		this.payPeriod = payPeriod;
-	}
-
-	public Integer getIsPayPeriodValidation() {
-		return isPayPeriodValidation;
-	}
-
-	public void setIsPayPeriodValidation(Integer isPayPeriodValidation) {
-		this.isPayPeriodValidation = isPayPeriodValidation;
-	}
-
 }

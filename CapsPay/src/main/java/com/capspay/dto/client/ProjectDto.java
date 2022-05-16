@@ -155,10 +155,7 @@ public class ProjectDto implements Serializable {
 	private Integer isTaxIncentiveProject;
 	private Integer isExcludeFromWCompValidation;
 	private Integer isOnboardedToStudioPlus;
-	private Integer hasPayPeriod;
-	private Integer payPeriod;
-	private Integer isPayPeriodValidation;
-	
+
 	public Integer getProjectId() {
 		return projectId;
 	}
@@ -1229,30 +1226,6 @@ public class ProjectDto implements Serializable {
 
 	public void setIsOnboardedToStudioPlus(Integer isOnboardedToStudioPlus) {
 		this.isOnboardedToStudioPlus = isOnboardedToStudioPlus;
-	}
-
-	public Integer getHasPayPeriod() {
-		return hasPayPeriod;
-	}
-
-	public void setHasPayPeriod(Integer hasPayPeriod) {
-		this.hasPayPeriod = hasPayPeriod;
-	}
-
-	public Integer getPayPeriod() {
-		return payPeriod;
-	}
-
-	public void setPayPeriod(Integer payPeriod) {
-		this.payPeriod = payPeriod;
-	}
-
-	public Integer getIsPayPeriodValidation() {
-		return isPayPeriodValidation;
-	}
-
-	public void setIsPayPeriodValidation(Integer isPayPeriodValidation) {
-		this.isPayPeriodValidation = isPayPeriodValidation;
 	}
 	
 }

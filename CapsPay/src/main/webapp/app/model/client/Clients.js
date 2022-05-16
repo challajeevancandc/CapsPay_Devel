@@ -258,11 +258,5 @@ Ext.define('CapsPay.model.client.Clients', {
 	},{
 		name : 'isAutoSendInvoice',
 		type : 'int'
-	},{
-		name : 'payPeriod',
-		type : 'int'
-	},{
-		name : 'isPayPeriodValidation',
-		type : 'int'
 	}]
 });
