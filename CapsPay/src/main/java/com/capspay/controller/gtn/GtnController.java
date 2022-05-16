@@ -383,12 +383,15 @@ public class GtnController  extends ErrorHandlingController {
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		for (PrintJobDto printJobDto : printJobs) {
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
+			logger.info("The Queue Status For Invoice Group Id is : " + printJobDto.getInvoiceGroupId());
 		}
 		if (queueStatus != null && queueStatus.equals("true") && !(invoiceGroupIds.isEmpty())) {
 			submitReportService.updateInvoiceStatusAsRunning(invoiceGroupIds, false, printJobs.get(0).getUserId(), ProcessTypeEnum.CHKPRINT);
+			logger.info("The Invoice Status As Running : " + invoiceGroupIds);
 			for(PrintJobDto PrintJobDto : printJobs) {
 				List<PrintJobDto> updatedPrintJobs = Arrays.asList(PrintJobDto);
 				boolean status = gtnProducer.sendToQueue(CommonUtil.convertObjectToStr(updatedPrintJobs), ApplicationConstants.QUEUE_TYPE_CHKPRINT, Priority.VERYHIGH, PrintJobDto.getInvoiceGroupId()+"");
+				logger.info("The Status is : " + status);
 				if (!status) {
 					return this.printChecksWhenQueueFail(updatedPrintJobs, queueStatus);
 				}
