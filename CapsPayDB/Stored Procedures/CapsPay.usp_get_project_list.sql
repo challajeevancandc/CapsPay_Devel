@@ -185,11 +185,7 @@ AS
 					  t1.Is_Tax_Incentive_Project AS isTaxIncentiveProject,
 					  t1.Is_Exclude_From_WComp_Validation AS isExcludeFromWCompValidation,
 					  t1.Is_Studio_Plus_Folder_Created AS isOnboardedToStudioPlus,
-					  t2.Client_Name AS clientname,
-					  t1.Has_Pay_Period AS haspayperiod,
-					  t1.pay_period AS payperiod,
-					  t1.Is_Pay_Period_Validation AS isPayPeriodValidation
-
+					  t2.Client_Name AS clientname
       INTO            #project_list
       FROM            Capspay.Cl_Project t1 WITH ( Nolock )
       LEFT JOIN       Capspay.Cl_Project_Special_Rule psr WITH ( Nolock ) ON t1.project_special_rule_id = psr.project_special_rule_id
@@ -567,10 +563,7 @@ AS
 			 0 AS isTaxIncentiveProject,
 			 0 AS isExcludeFromWCompValidation,
 			 0 AS isOnboardedToStudioPlus,
-			'' AS clientname,
-			 0 AS haspayperiod,
-	        '' AS payperiod,
-			 0 AS isPayPeriodValidation
+			 '' AS clientname
       FROM   #tmp_pre_results;
 
       SELECT *
