@@ -41,7 +41,7 @@ ON schedjob.Schedule_Job_Id = schedintervmap.Schedule_Job_Id where Schedule_Job=
 
 DECLARE @interv TIME='00:00:00.0000000'
 --PRINT CONCAT(FORMAT(@interv,'hh'),':',FORMAT(@interv,'mm'))
-SET @interv = DATEADD(MINUTE,5,@interv)
+SET @interv = DATEADD(MINUTE,15,@interv)
 WHILE(CONCAT(FORMAT(@interv,'hh'),':',FORMAT(@interv,'mm'))!='00:00')
 BEGIN
 PRINT CONCAT(FORMAT(@interv,'hh'),':',FORMAT(@interv,'mm'))
@@ -63,10 +63,14 @@ SELECT DISTINCT CONCAT(FORMAT(@interv,'hh'),':',FORMAT(@interv,'mm')),   -- Sche
  WHERE NOT EXISTS
  (SELECT 1 FROM CapsPay.Schedule_Intervals AS schedinterv
  WHERE schedinterv.Schedule_Interval=CONCAT(FORMAT(@interv,'hh'),':',FORMAT(@interv,'mm')))
-SET @interv = DATEADD(MINUTE,5,@interv)
+SET @interv = DATEADD(MINUTE,15,@interv)
 END
 
 ----------------------------------------additional script
+
+DECLARE @Schedule_Job_Id INT
+SELECT @Schedule_Job_Id=Schedule_Job_Id FROM CapsPay.Schedule_Jobs WHERE Schedule_Job='Auto_Send_Invoice_Report_Mail'
+
 INSERT INTO CapsPay.Schedule_Interval_Mapping
 (
     Schedule_Job_Id,
@@ -91,15 +95,14 @@ SELECT DISTINCT 5 AS Schedule_Job_Id,
 FROM CapsPay.Schedule_Intervals interv
 JOIN CapsPay.Schedule_Interval_Mapping im ON 1=1 
 WHERE (RIGHT(interv.Schedule_Interval,2)=15 OR RIGHT(interv.Schedule_Interval,2)=45)
-AND im.Schedule_Job_Id=(SELECT Schedule_Job_Id FROM CapsPay.Schedule_Jobs WHERE Schedule_Job='Auto_Send_Invoice_Report_Mail')
+AND im.Schedule_Job_Id=@Schedule_Job_Id
 
-UPDATE CapsPay.Schedule_Interval_Mapping SET Is_Enabled=0 WHERE Schedule_Job_Id=5
-
+UPDATE CapsPay.Schedule_Interval_Mapping SET Is_Enabled=0 WHERE Schedule_Job_Id=@Schedule_Job_Id
 --SELECT DISTINCT interv.Schedule_Interval
 UPDATE im SET Is_Enabled=1 
 FROM CapsPay.Schedule_Interval_Mapping im
 JOIN CapsPay.Schedule_Intervals interv ON interv.Schedule_Interval_Id = im.Schedule_Interval_Id
-WHERE im.Schedule_Job_Id=5 AND (RIGHT(interv.Schedule_Interval,2)=15 OR RIGHT(interv.Schedule_Interval,2)=45)
+WHERE im.Schedule_Job_Id=@Schedule_Job_Id AND (RIGHT(interv.Schedule_Interval,2)=15 OR RIGHT(interv.Schedule_Interval,2)=45)
 AND interv.Schedule_Interval!='00:15'
 
 
