@@ -78,10 +78,7 @@ AKA_Name VARCHAR(100) NULL,
 [Original_Setup_Date] [date] NULL,
 [Is_Volume_Based_Rebate] [bit] NULL,
 [Is_Auto_Send_Invoice] [bit] NOT NULL DEFAULT ((0)),
-[Auto_Invoice_Report_Group_Id] [INT],
-[Pay_Period] [varchar] (2),
-[Is_Pay_Period_Validation] [bit] NOT NULL DEFAULT ((0))
-
+[Auto_Invoice_Report_Group_Id] [INT]
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
