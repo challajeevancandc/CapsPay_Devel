@@ -1,3 +1,4 @@
+
 INSERT INTO CapsPay.Schedule_Jobs
 (
     Schedule_Job,
@@ -16,6 +17,11 @@ VALUES
     0 -- Is_Deleted - bit
     )
 
+DECLARE @Schedule_Job_Id INT;
+SELECT @Schedule_Job_Id = Schedule_Job_Id
+FROM CapsPay.Schedule_Jobs
+WHERE Schedule_Job = 'Auto_Send_Invoice_Report_Mail';
+
 	INSERT INTO CapsPay.Schedule_Interval_Mapping
 	   ( Schedule_Job_Id,
 	    ScheduleDay_Id,
@@ -26,7 +32,7 @@ VALUES
 	    Updated_On,
 	    Updated_By,
 	    Is_Deleted)
-SELECT (SELECT Schedule_Job_Id FROM CapsPay.Schedule_Jobs WHERE Schedule_Job='Auto_Send_Invoice_Report_Mail'),    -- Schedule_Job_Id - bigint
+SELECT @Schedule_Job_Id,    -- Schedule_Job_Id - bigint
 	    ScheduleDay_Id,    -- ScheduleDay_Id - bigint
 	    Schedule_Interval_Id,    -- Schedule_Interval_Id - bigint
 	    Is_Enabled, -- Is_Enabled - bit
@@ -66,10 +72,7 @@ SELECT DISTINCT CONCAT(FORMAT(@interv,'hh'),':',FORMAT(@interv,'mm')),   -- Sche
 SET @interv = DATEADD(MINUTE,15,@interv)
 END
 
-----------------------------------------additional script
-
-DECLARE @Schedule_Job_Id INT
-SELECT @Schedule_Job_Id=Schedule_Job_Id FROM CapsPay.Schedule_Jobs WHERE Schedule_Job='Auto_Send_Invoice_Report_Mail'
+----------------------------------------additional script-----------------------------
 
 INSERT INTO CapsPay.Schedule_Interval_Mapping
 (
@@ -83,7 +86,7 @@ INSERT INTO CapsPay.Schedule_Interval_Mapping
     Updated_By,
     Is_Deleted
 )
-SELECT DISTINCT 5 AS Schedule_Job_Id,
+SELECT DISTINCT @Schedule_Job_Id AS Schedule_Job_Id,
     im.ScheduleDay_Id AS ScheduleDay_Id,
     interv.Schedule_Interval_Id,
     1 AS Is_Enabled,
