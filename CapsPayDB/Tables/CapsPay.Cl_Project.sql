@@ -82,7 +82,7 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Is_Exclude_From_WComp_Validation] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Exclude_From_WComp_Validation] DEFAULT ((0)),
 [Has_Pay_Period] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Has_Pay_Period] DEFAULT ((0)),
 [Pay_Period] [varchar] (2),
-[Is_Pay_Period_Validation] [bit] NULL,
+[Is_Pay_Period_Validation] [bit] NOT NULL DEFAULT ((0)),
 ) ON [PRIMARY]
 GO
 SET QUOTED_IDENTIFIER ON
