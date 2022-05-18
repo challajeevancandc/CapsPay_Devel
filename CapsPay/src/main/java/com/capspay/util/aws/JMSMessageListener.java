@@ -13,7 +13,9 @@ import javax.jms.JMSException;
 import javax.jms.Message;
 import javax.jms.MessageListener;
 import javax.jms.TextMessage;
+import javax.mail.Authenticator;
 import javax.mail.MessagingException;
+import javax.mail.PasswordAuthentication;
 import javax.mail.Session;
 import javax.mail.Transport;
 import javax.mail.internet.AddressException;
@@ -71,7 +73,7 @@ public class JMSMessageListener implements MessageListener {
 	        		prop = new Properties();
 	        		prop.load(input);
 	        		mailProp = new Properties();
-	        		mailProp.put("mail.smtp.auth", false);
+	        		mailProp.put("mail.smtp.auth", true);
 	        		mailProp.put("mail.smtp.starttls.enable", "true");
 	        		mailProp.put("mail.smtp.host", prop.getProperty("SMTP_SERVER"));
 	        		mailProp.put("mail.smtp.port", prop.getProperty("SMTP_PORT"));
@@ -132,7 +134,12 @@ public class JMSMessageListener implements MessageListener {
 	}
 	
 	private void sendEmail(String errorMsg, Message message) {
-		Session session=Session.getInstance(mailProp,null);
+		Authenticator auth = new Authenticator() {
+			protected PasswordAuthentication getPasswordAuthentication() {  
+			    return new PasswordAuthentication(prop.getProperty("EMAIL_SVR_USER"), prop.getProperty("EMAIL_SVR_PWD"));  
+			      }  
+		};
+		Session session=Session.getInstance(mailProp, auth);
 		MimeMessage jMessage = new MimeMessage(session);
 		try {
 			jMessage.setFrom(new InternetAddress(prop.getProperty("EMAIL_FROM_ADDR")));
