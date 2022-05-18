@@ -834,4 +834,10 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			throw new Exception(duplicateCheckNumberErrorMessage.toString());
 		}
 	}
+	
+	public String getLockNotificationEmail(int bankId) {
+		String message = checkPrintDao.getLockNotificationEmail(bankId);
+		return message;
+	}
+	
 }

@@ -71,7 +71,6 @@ public class ConsumerProcessService {
 	@Autowired
 	GtnCheckPrintService gtnCheckPrintService;
 
-
 	@Autowired
 	private GtnCheckPrintService checkPrintService;
 	
@@ -407,6 +406,32 @@ public class ConsumerProcessService {
 		logger.info("Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
+		
+		String errorMessage = checkPrintService.getLockNotificationEmail(printJobs.get(0).getBankId());
+		if(errorMessage!=null) {
+			StringBuilder message = new StringBuilder();
+			String subject = EMPTY_STRING;
+			String toAddress = EMPTY_STRING;
+			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+			String serverEnvironment = resource.getString("serverEnvironment");
+			if (!"PROD".equals(serverEnvironment)) {
+				toAddress = environment.getProperty("NON_PROD_EMAILS");
+			}else {
+				toAddress = environment.getProperty("CAPSPAY_DEV_EMAIL");
+			}
+			String ccAddresses = EMPTY_STRING;
+			//long invoiceGroupId = job.getInvoiceGroupId();
+			
+			String environmentName = "";
+			if (!"PROD".equals(serverEnvironment)) {
+				environmentName = " in "+serverEnvironment;
+				}
+			subject = "Bank Check Sequence Locked" +environmentName;
+			message.append("Hi,\n\n" ).append(errorMessage);
+			message.append("\n\nThanks\nCapsPay Team");
+			emailService.sendEmail(toAddress, ccAddresses, subject, message.toString());
+			throw new Exception(errorMessage);
+		}
         
 		for (PrintJobDto printJobDto : printJobs) {
 			gtnCalculationService.updateInvoiceGroupStatus(printJobDto.getInvoiceGroupId(), GtnConstants.RUNNING);

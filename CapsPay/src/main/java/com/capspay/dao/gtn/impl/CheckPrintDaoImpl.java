@@ -182,4 +182,11 @@ public class CheckPrintDaoImpl implements CheckPrintDao {
 		params.put("status", status);
 		sessionTemplate.update("checkPrintSqlMap.updateFlagForAutoChecksPrint", params);
 	}
+	
+	@Override
+	public String getLockNotificationEmail(int bankId) {
+		logger.info("CheckPrintDaoImpl -> getLockNotificationEmail");
+		return sessionTemplate.selectOne("checkPrintSqlMap.getLockNotificationEmail", bankId);
+	}
+	
 }
