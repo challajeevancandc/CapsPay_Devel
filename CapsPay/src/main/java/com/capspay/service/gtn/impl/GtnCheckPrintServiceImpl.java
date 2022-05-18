@@ -96,7 +96,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRED, timeout = 1200)
 	public List<PrintJobDto> printChecks(List<PrintJobDto> jobs) throws Exception {
-		logger.info("printChecks - Started");
+		logger.info("GtnCheckPrintServiceImpl: printChecks - Started");
 		Map<Long, GtnCheckPrintingDto>  checkPrintingMaps = new HashMap<Long, GtnCheckPrintingDto>();
 		List<GtnCheckPrintingDto> checkPrintingDtos = new ArrayList<GtnCheckPrintingDto>();
 		
@@ -402,7 +402,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 			
 			logger.info("fileServerOutPath  " + fileServerOutPath);
 			try {
-				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()))) {
+				if (job.getIsAutoMode().equalsIgnoreCase("Y") || (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && (!checkNumberDto.isNoNewChecksInBatch()) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString()))) {
 					logger.info("build check report started");
 					checkPrintParams.put("pPrintCheck", "true");
 					if(report.getReportName().equalsIgnoreCase("Payroll Check Generic - Static Pay Period")) {
@@ -594,7 +594,7 @@ public class GtnCheckPrintServiceImpl extends ConcurrencyControllServiceUtility 
 	
 		logger.info("printCheckReport - Started");
 		try {
-			if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT"))) {
+			if (!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(job.getPrinter().getPrinterName().toString())) {
 				printerService.printJob(job, reportFile);
 			} 
 			
