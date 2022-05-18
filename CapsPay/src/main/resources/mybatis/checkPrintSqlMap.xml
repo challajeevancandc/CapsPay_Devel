@@ -333,4 +333,12 @@
 			WHERE Invoice_Group_Id = #{invoiceGroupId}
 	</update>
 	 
+	 <select id="getLockNotificationEmail" parameterType="java.lang.Integer" resultType="java.lang.String">
+	  SELECT CONCAT('For bank ',bnk.Bank_No,' - ',bnk.Bank_Name,' has been locked from last ',CONVERT(VARCHAR(5),DATEDIFF(MINUTE,bnkchknum.Lock_Datetime,GETDATE())),' minutes while generating the next check sequence. Please try after some time') AS Message
+		FROM CapsPay.Aa_Bank_Check_Num bnkchknum
+				JOIN CapsPay.Aa_Bank bnk ON bnk.Bank_Id = bnkchknum.Bank_Id AND bnk.Is_Deleted=0
+		WHERE bnk.Bank_Id=#{bankId} AND ISNULL(bnkchknum.Lock_Number,0)!=0
+				AND DATEDIFF(MINUTE,bnkchknum.Lock_Datetime,GETDATE())>5
+	</select>
+	
 </mapper>

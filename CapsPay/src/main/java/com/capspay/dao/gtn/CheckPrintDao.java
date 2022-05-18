@@ -56,4 +56,6 @@ public interface CheckPrintDao {
 	List<ReportGroupAutomationDetailDto> getReportGroupDetailsByInvGrp(long invoiceGroupId)throws Exception;
 	
 	void updateFlagForAutoChecksPrint(Long invoiceGroupId, boolean status);
+	
+	String getLockNotificationEmail(int bankId);
 }
