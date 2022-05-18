@@ -422,7 +422,7 @@ public class GtnController  extends ErrorHandlingController {
 		logger.info("gtnController -> AutoPrintChecks");
 		printJobs = encodeClassList(new TypeReference<List<PrintJobDto>>(){}, printJobs);
 		
-		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT"))) {
+		if(!"Y".equalsIgnoreCase(environment.getProperty("SKIP_CHECK_PRINT")) && !"NULLPRINTER".equalsIgnoreCase(printJobs.get(0).getPrinter().getPrinterName().toString())) {
 			for(PrintJobDto printJob : printJobs) {
 				printJob.setPrintType(PrintType.CHECK);
 				printJob = gtnCheckPrintService.printAutochecks(printJob);
