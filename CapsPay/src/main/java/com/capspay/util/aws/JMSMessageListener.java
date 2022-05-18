@@ -71,6 +71,7 @@ public class JMSMessageListener implements MessageListener {
 	        		mailProp.put("mail.smtp.auth", false);
 	        		mailProp.put("mail.smtp.starttls.enable", "true");
 	        		mailProp.put("mail.smtp.host", prop.getProperty("SMTP_SERVER"));
+	        		mailProp.put("mail.smtp.port", prop.getProperty("SMTP_PORT"));
 	        		sendEmail(ex.getMessage(), message);
 	        		
 	        		String messageData = ((TextMessage) message).getText();
