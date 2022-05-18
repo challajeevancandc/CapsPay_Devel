@@ -285,13 +285,14 @@ public class FmsController extends ErrorHandlingController {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
 									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-									if (eorEmployeeData.getLoiUpdatedBy()!=null) {
-									eorEmployeeData.setLoiUserId(eorEmployeeData.getLoiUpdatedBy().toString());
+									if (eorEmployeeData.getLoiUserId()==null || eorEmployeeData.getLoiUserId()!=null) {
+										eorEmployeeData.setLoiUserId(eorEmployeeData.getUpdateUser().toString());
 									}
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
 									inActiveEorEmployeeDataDto.setDeleted(0);
 									inActiveEorEmployeeDataDto.setEmployeeStatus("I");
+									inActiveEorEmployeeDataDto.setIsW9Received(eorEmployeeDataDto.getIsW9Received());
 									this.eorEmployeeService.saveOrUpdateEorEmployeeData(inActiveEorEmployeeDataDto);
 									if(corporationDto == null) {
 										eorEmployeeDataDto.setEorEmployeeCorporationDto(eorCorporationDto);
@@ -319,6 +320,9 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 									eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
+									if (eorEmployeeDataDto.getLoiUserId()==null) {
+										eorEmployeeDataDto.setLoiUserId(eorEmployeeData.getUpdateUser().toString());
+									}
 									eorEmployeeDataDto.setDeleted(0);
 								}
 
@@ -331,7 +335,7 @@ public class FmsController extends ErrorHandlingController {
 					if(eorEmployeeDataDto.getIsW9VerificationSuccess() == 1) {
 						SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd");
 						eorEmployeeDataDto.setLastW9VerifiedDate(format.format(new Date()));
-						eorEmployeeDataDto.setIsW9Received(1);
+						//eorEmployeeDataDto.setIsW9Received(1);
 						if(eorEmployeeDataDto.getIsLOIReceived() == null) {
 							eorEmployeeDataDto.setIsLOIReceived(1);
 							eorEmployeeDataDto.setIsLOIReceivedDate(format.format(new Date()));
@@ -339,8 +343,8 @@ public class FmsController extends ErrorHandlingController {
 							cal.setTime(DateUtil.parseDate(eorEmployeeDataDto.getIsLOIReceivedDate()));
 							cal.add(Calendar.YEAR, 1);
 							eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
-							if (eorEmployeeDataDto.getLoiUpdatedBy()!=null) {
-							eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getLoiUpdatedBy().toString());
+							if (eorEmployeeDataDto.getLoiUserId()==null) {
+							eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
 							}
 							eorEmployeeDataDto.setLoiUpdateDatetime(new Date());
 						}
