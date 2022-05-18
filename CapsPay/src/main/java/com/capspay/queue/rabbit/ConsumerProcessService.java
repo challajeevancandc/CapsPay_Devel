@@ -415,7 +415,7 @@ public class ConsumerProcessService {
 
 	
 	private void printChecks(List<PrintJobDto> printJobs) throws Exception {
-
+		logger.info("Entered into checks prting into method " + printJobs.get(0).getInvoiceGroupId());
 		List<Long> invoiceGroupIds = new ArrayList<Long>();
 		StringBuilder duplicateCheckNumberErrorMessage = new StringBuilder();
 		
@@ -427,6 +427,7 @@ public class ConsumerProcessService {
         
 		for (PrintJobDto printJobDto : printJobs) {
 			gtnCalculationService.updateInvoiceGroupStatus(printJobDto.getInvoiceGroupId(), GtnConstants.RUNNING);
+			logger.info("Updated Running Status for " + printJobDto.getInvoiceGroupId());
 			printJobDto.setPrintType(PrintType.CHECK);
 			invoiceGroupIds.add(printJobDto.getInvoiceGroupId());
 		}
