@@ -347,7 +347,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('hireLocationCombo').show();
 			me.lookupReference('jobTitleCombo').setReadOnly(true);// .hide();
 		}
-
+		
 		// navigation buttons start
 		if (Helper.isInternalUser() || Helper.getClientType() == "VENUE") {
 			if (!Helper.isInternalUser()) {
@@ -372,8 +372,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 			me.lookupReference('lastButton').hide();
 			me.lookupReference('saveTKButton').hide();
 			me.lookupReference('allocationPrintButton').hide();
+			me.lookupReference('timecardEntryButton').hide();
 			me.lookupReference('arrowNext').hide();
-			me.lookupReference('arrowPrev').hide();
+			me.lookupReference('arrowPrev').hide(); 
 			me.lookupReference('crewTimecardGrid').setHeight(395);
 		}
 		// navigation buttons end
@@ -2862,9 +2863,9 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					createdByInfoLbl.setValue("Created By: " + createdId + " On  : " + createdOn);
 					me.lookupReference('createdTabSeperator').show();
 				}
-				if (timecardHeaderRecord.get('timecardHeaderId') > 0) {
+				/*if (timecardHeaderRecord.get('timecardHeaderId') > 0) {
 					me.lookupReference('timecardEntryButton').show();
-				}
+				}*/
 			}
 
 			// show/hide holidaycolumns
