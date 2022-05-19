@@ -50,15 +50,12 @@ public class SNSSendMessage extends CommonProducer {
 			messageAttributeValueInvGrp.setStringValue(invoiceGroupId);
 			
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE, messageAttributeValue);
-			logger.info("The Message Attribute Value :" + messageAttributeValue);
 			messageAttributes.put(ApplicationConstants.QUEUE_MESSAGE_ATTRIBUTE_INVGRP, messageAttributeValueInvGrp);
-			logger.info("The Message Attribute Value InvGrp :" + messageAttributeValueInvGrp);
+
 			Regions regions = Regions.fromName(region);
-			logger.info("Region :" + regions);
 			AmazonSNS awsSNS = AmazonSNSClientBuilder.standard().withCredentials(new DefaultAWSCredentialsProviderChain())
 					.withRegion(regions)
 					.build();
-			logger.info("AWS SNS topic list :" + awsSNS.listTopics().getTopics());
 			if(awsSNS.listTopics().getTopics() == null || awsSNS.listTopics().getTopics().isEmpty()) {
 				return false;
 			}
