@@ -46,6 +46,7 @@ import com.capspay.service.projects.BatchService;
 import com.capspay.service.reports.SubmitReportService;
 import com.capspay.service.timecard.AutomationTimecardService;
 import com.capspay.service.timecard.CrewTimecardService;
+import com.capspay.service.eor.InvoiceService;
 import com.capspay.utils.ApplicationConstants;
 import com.capspay.utils.EmailService;
 import com.capspay.utils.GtnConstants;
@@ -73,6 +74,9 @@ public class ConsumerProcessService {
 
 	@Autowired
 	private GtnCheckPrintService checkPrintService;
+	
+	@Autowired
+	InvoiceService invoiceService;
 	
 	@Autowired
 	EmailService emailService;
@@ -409,27 +413,7 @@ public class ConsumerProcessService {
 		
 		String errorMessage = checkPrintService.getLockNotificationEmail(printJobs.get(0).getBankId());
 		if(errorMessage!=null) {
-			StringBuilder message = new StringBuilder();
-			String subject = EMPTY_STRING;
-			String toAddress = EMPTY_STRING;
-			ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
-			String serverEnvironment = resource.getString("serverEnvironment");
-			if (!"PROD".equals(serverEnvironment)) {
-				toAddress = environment.getProperty("NON_PROD_EMAILS");
-			}else {
-				toAddress = environment.getProperty("CAPSPAY_DEV_EMAIL");
-			}
-			String ccAddresses = EMPTY_STRING;
-			//long invoiceGroupId = job.getInvoiceGroupId();
-			
-			String environmentName = "";
-			if (!"PROD".equals(serverEnvironment)) {
-				environmentName = " in "+serverEnvironment;
-				}
-			subject = "Bank Check Sequence Locked" +environmentName;
-			message.append("Hi,\n\n" ).append(errorMessage);
-			message.append("\n\nThanks\nCapsPay Team");
-			emailService.sendEmail(toAddress, ccAddresses, subject, message.toString());
+			invoiceService.saveInvoiceMessage(printJobs.get(0).getInvoiceGroupId(), printJobs.get(0).getUserId(), "GTN-CHECK", errorMessage);
 			throw new Exception(errorMessage);
 		}
         
