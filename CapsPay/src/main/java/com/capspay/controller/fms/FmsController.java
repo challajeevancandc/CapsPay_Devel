@@ -273,10 +273,8 @@ public class FmsController extends ErrorHandlingController {
 								if(inactivateExistCorp == 1 && eorEmployeeDto.getEorLoanOutCorpId() != null) {
 									// if existing corp has to be inactivated, call save or update here
 									List<EorEmployeeDataDto> eorEmployeeDataDtos = eorEmployeeService.getEorEmployeeDataDetails(eorEmployeeDataDto.getEorId(), eorEmployeeDto.getEorEmployeeId());
-									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);
-									if (eorEmployeeData.getLoiUserId()==null || eorEmployeeData.getLoiUserId()!=null) {
-										eorEmployeeData.setLoiUserId(eorEmployeeData.getUpdateUser().toString());
-									}
+									EorEmployeeDataDto eorEmployeeData = eorEmployeeDataDtos.get(0);									
+									eorEmployeeData.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
 									EorEmployeeDataDto inActiveEorEmployeeDataDto = new EorEmployeeDataDto();
 									BeanUtils.copyProperties(eorEmployeeData, inActiveEorEmployeeDataDto);
 									inActiveEorEmployeeDataDto.setDeleted(0);
@@ -309,9 +307,7 @@ public class FmsController extends ErrorHandlingController {
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setIsActive(1);
 									eorEmployeeDataDto.getEorEmployeeCorporationDto().setUpdateCount(1);
 									eorEmployeeDataDto.setUpdateCount(eorEmployeeData.getUpdateCount());
-									if (eorEmployeeDataDto.getLoiUserId()==null) {
-										eorEmployeeDataDto.setLoiUserId(eorEmployeeData.getUpdateUser().toString());
-									}
+										eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
 									eorEmployeeDataDto.setDeleted(0);
 								}
 
