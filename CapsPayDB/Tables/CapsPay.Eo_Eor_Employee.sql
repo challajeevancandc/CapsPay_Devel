@@ -31,9 +31,15 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee]
 [LOI_Expiry_Date] [date] NULL,
 [LOI_Updated_By] [int] NULL,
 [LOI_Updated_On] [datetime] NULL,
-[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL
+[Corporation_Type_Id] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
+[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
+PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
 ) ON [PRIMARY]
-GO
+WITH
+(
+SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Eo_Eor_Employee])
+)
 ALTER TABLE [CapsPay].[Eo_Eor_Employee] ADD CONSTRAINT [PK_Eo_Eor_Employee] PRIMARY KEY CLUSTERED  ([Eor_Employee_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Created_On] ON [CapsPay].[Eo_Eor_Employee] ([Created_On]) ON [PRIMARY]

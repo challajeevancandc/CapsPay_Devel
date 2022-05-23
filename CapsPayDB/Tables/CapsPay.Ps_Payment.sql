@@ -28,9 +28,15 @@ CREATE TABLE [CapsPay].[Ps_Payment]
 [Dd_Batch_Num] [int] NULL,
 [Stop_Payment_Status_Id] [int] NULL,
 [Payment_Status_Id] [int] NULL,
-[Sent_To_Bank_On] [datetime] NULL
+[Sent_To_Bank_On] [datetime] NULL,
+[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
+PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
 ) ON [PRIMARY]
-GO
+WITH
+(
+SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Ps_Payment])
+)
 ALTER TABLE [CapsPay].[Ps_Payment] ADD CONSTRAINT [PK_Ps_Payment] PRIMARY KEY CLUSTERED  ([Ps_Payment_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Payment_Check_Number_Is_Deleted] ON [CapsPay].[Ps_Payment] ([Check_Number], [Is_Deleted]) INCLUDE ([Pay_Sheet_Id], [Ps_Payment_Reissue_From_Id]) ON [PRIMARY]
