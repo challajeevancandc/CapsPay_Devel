@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Cl_Client]
 (
-[Client_Id] [int] NOT NULL IDENTITY(10912, 1) NOT FOR REPLICATION,
+[Client_Id] [int] NOT NULL IDENTITY(10912, 1) NOT FOR REPLICATION CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED,
 [Client_Name] [varchar] (100) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Tracking_Key_Set_Id] [smallint] NULL,
 [Wcomp_Type_Code] [varchar] (15) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -78,11 +78,18 @@ AKA_Name VARCHAR(100) NULL,
 [Original_Setup_Date] [date] NULL,
 [Is_Volume_Based_Rebate] [bit] NULL,
 [Is_Auto_Send_Invoice] [bit] NOT NULL DEFAULT ((0)),
-[Auto_Invoice_Report_Group_Id] [INT]
+[Auto_Invoice_Report_Group_Id] [INT],
+[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
+PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Cl_Client])
+)
 GO
-ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
-GO
+--ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED  ([Client_Id]) ON [PRIMARY]
+--GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Am_Customer_Num] ON [CapsPay].[Cl_Client] ([Am_Customer_Num]) INCLUDE ([Client_Id], [Client_Name], [Client_Parent_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Client_Billing_Pool_Id] ON [CapsPay].[Cl_Client] ([Client_Billing_Pool_Id]) INCLUDE ([Client_Id], [Update_Count], [Updated_By], [Updated_On]) ON [PRIMARY]
