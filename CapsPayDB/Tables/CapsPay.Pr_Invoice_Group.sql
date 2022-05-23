@@ -72,15 +72,8 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Is_Ready_To_Print] BIT null,
 [Std_Pls_Inv_Fl_Id] VARCHAR(200) DEFAULT NULL,
 [Std_Pls_Cbea_Fl_Id] VARCHAR(200) DEFAULT NULL,
-[Is_Auto_Invoice_Report_Sent] [BIT] NULL,
-[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
-PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
+[Is_Auto_Invoice_Report_Sent] [BIT] NULL
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Pr_Invoice_Group])
-)
 GO
 SET QUOTED_IDENTIFIER ON
 GO
