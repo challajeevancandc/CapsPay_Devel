@@ -39,10 +39,13 @@ Ext.define('CapsPay.store.RestViolationPenaltyPayment', {
 		}, {
 			"penalty" : "DAY 0.5X",
 			"penaltyDesc" : "DAY 0.5X - 1/2 Day's Pay"
+		},{
+			"penalty" : "DAY 0.125X",
+			"penaltyDesc" : "DAY 0.125X - 1/8 Day's Pay"
 		}, {
 			"penalty" : "DAY 1X",
 			"penaltyDesc" : "DAY 1X - Day's Pay"
-		}, {
+		},{
 			"penalty" : "NEG 15%",
 			"penaltyDesc" : "NEG 15% - 15 percent of Negotiated Rate"
 		}, {

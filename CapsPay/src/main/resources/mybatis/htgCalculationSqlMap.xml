@@ -931,7 +931,13 @@
             rvd.Weekly_7Day_Payment AS weekly7DayBandPayment,
             rvd.Weekly_7Day_Duration AS weekly7DayBandDuration,
             rvd.Weekly_7Day_Weekend_Len AS weekly7DayBandLength,
-            rvd.Weekly_Flat4 AS weeklyflat4
+            rvd.Weekly_Flat4 AS weeklyflat4,
+            ISNULL(rvd.is_interval1, 0) AS isInterval1,
+			ISNULL(rvd.is_interval2, 0) AS isInterval2,
+			ISNULL(rvd.is_interval3, 0) AS isInterval3,
+			rvd.Interval1 AS interval1,
+			rvd.Interval2 AS interval2,
+			rvd.Interval3 AS interval3
 			
 			
 		FROM       Capspay.Hg_Rest_Violation_Rule_assignment rva WITH (NOLOCK) 

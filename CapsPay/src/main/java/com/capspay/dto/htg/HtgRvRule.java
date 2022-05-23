@@ -22,6 +22,7 @@ public class HtgRvRule implements Serializable {
 
 	private String paymentDaily1;
 	private String durationDaily1;
+	
 
 	private String paymentDaily2;
 	private String durationDaily2;
@@ -80,6 +81,14 @@ public class HtgRvRule implements Serializable {
 	private String weekly7DayBandPayment;
 	private BigDecimal weekly7DayBandLength;
 	private BigDecimal weeklyflat4;
+	
+	private Integer isInterval1;
+	private Integer isInterval2;
+	private Integer isInterval3;
+	private Integer interval1;
+	private Integer interval2;
+	private Integer interval3;
+	
 	public Integer getRvRuleId() {
 		return rvRuleId;
 	}
@@ -337,5 +346,41 @@ public class HtgRvRule implements Serializable {
 	}
 	public void setWeeklyflat4(BigDecimal weeklyflat4) {
 		this.weeklyflat4 = weeklyflat4;
+	}
+	public Integer getIsInterval1() {
+		return isInterval1;
+	}
+	public void setIsInterval1(Integer isInterval1) {
+		this.isInterval1 = isInterval1;
+	}
+	public Integer getIsInterval2() {
+		return isInterval2;
+	}
+	public void setIsInterval2(Integer isInterval2) {
+		this.isInterval2 = isInterval2;
+	}
+	public Integer getIsInterval3() {
+		return isInterval3;
+	}
+	public void setIsInterval3(Integer isInterval3) {
+		this.isInterval3 = isInterval3;
+	}
+	public Integer getInterval1() {
+		return interval1;
+	}
+	public void setInterval1(Integer interval1) {
+		this.interval1 = interval1;
+	}
+	public Integer getInterval2() {
+		return interval2;
+	}
+	public void setInterval2(Integer interval2) {
+		this.interval2 = interval2;
+	}
+	public Integer getInterval3() {
+		return interval3;
+	}
+	public void setInterval3(Integer interval3) {
+		this.interval3 = interval3;
 	}
 }
