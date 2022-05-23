@@ -22,17 +22,39 @@ CREATE TABLE [CapsPay].[Eo_Eor_Employee_Master]
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
 [Alternate_Employee_Id] [varchar] (20) COLLATE SQL_Latin1_General_CP1_CI_AS NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Alternate_Employee_Id] DEFAULT (NULL),
-[Paystub_Notification_Opt_In] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Paystub_Notification_Opt_In] DEFAULT ((0)),
-[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
-PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
+[Paystub_Notification_Opt_In] [bit] NULL CONSTRAINT [DF_Eo_Eor_Employee_Master_Paystub_Notification_Opt_In] DEFAULT ((0))
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Eo_Eor_Employee_Master])
-)
-ALter table [capspay].[eo_eor_employee_master] add constraint [pk__eo_eor_e__99fec4ebbc07177a] primary key clustered  ([eor_employee_master_id]) on [primary]
-go
+GO
+ALTER TABLE [CapsPay].[Eo_Eor_Employee_Master] ADD CONSTRAINT [PK__Eo_Eor_E__99FEC4EBBC07177A] PRIMARY KEY CLUSTERED  ([Eor_Employee_Master_Id]) ON [PRIMARY]
+GO
+SET ANSI_NULLS ON
+GO
+
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE TRIGGER [CapsPay].[utrig_Eo_Eor_Employee_Master_History]
+ON [CapsPay].[Eo_Eor_Employee_Master]
+AFTER UPDATE
+AS
+  BEGIN
+      INSERT INTO CapsPay.Eo_Eor_Employee_Master_History
+                  (Eor_Employee_Master_Id,
+                   SSN,
+				   Is_Deleted,
+				   Updated_On, 
+				   Updated_By)
+      SELECT     dd.Eor_Employee_Master_Id,
+				 dd.SSN,
+				 dd.Is_Deleted,
+				 dd.Updated_On, 
+				 dd.Updated_By
+      FROM       Inserted id
+      INNER JOIN Deleted dd ON id.Eor_Employee_Master_Id = dd.Eor_Employee_Master_Id
+	  WHERE     (ISNULL(dd.SSN,'')!=ISNULL(id.SSN,''))
+  END 
+
+GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_Email_Is_Deleted] ON [CapsPay].[Eo_Eor_Employee_Master] ([Email], [Is_Deleted]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Eo_Eor_Employee_Master_First_Name] ON [CapsPay].[Eo_Eor_Employee_Master] ([First_Name]) INCLUDE ([Eor_Employee_Master_Id], [Last_Name], [Phone1], [Phone2], [SSN]) ON [PRIMARY]
