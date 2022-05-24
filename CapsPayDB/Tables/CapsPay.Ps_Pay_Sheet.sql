@@ -44,22 +44,11 @@ CREATE TABLE [CapsPay].[Ps_Pay_Sheet]
 [ECAD] [DATE] NULL,
 [File_Reference_Id] VARCHAR(200) DEFAULT NULL,
 [Fms_File_Uploaded_On] [datetime] NULL ,
-[Is_Override] [bit] NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Override] DEFAULT ((0)),
-[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
-[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
- CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED 
-(
-	[Pay_Sheet_Id] ASC
-)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
-	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
+[Is_Override] [bit] NULL CONSTRAINT [DF_Ps_Pay_Sheet_Is_Override] DEFAULT ((0))
 ) ON [PRIMARY]
-WITH
-(
-SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Ps_Pay_Sheet] )
-)
 GO
---ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
---GO
+ALTER TABLE [CapsPay].[Ps_Pay_Sheet] ADD CONSTRAINT [PK_Ps_Pay_Sheet] PRIMARY KEY CLUSTERED  ([Pay_Sheet_Id]) ON [PRIMARY]
+GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Check_Number_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Check_Number], [Is_Deleted]) INCLUDE ([Eor_Employee_Id], [State_W4_Effective_Date], [Invoice_Group_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Ps_Pay_Sheet_Eor_Employee_Id_Is_Deleted] ON [CapsPay].[Ps_Pay_Sheet] ([Eor_Employee_Id], [Is_Deleted]) INCLUDE ([Agent_Id], [Check_Number], [Invoice_Group_Id], [Net_Amount], [Pay_Date], [Pay_Period_Bw], [Pay_Period_M], [Pay_Period_Sa], [Pay_Period_Sm], [Pay_Period_W], [Pay_Sheet_Id], [Pay_Year], [Pay_Year_Month]) ON [PRIMARY]
