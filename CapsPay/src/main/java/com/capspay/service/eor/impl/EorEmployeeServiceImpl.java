@@ -222,12 +222,16 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 			}
 			
 			Integer existingFedId = 0;
+			//int isLoiChanged=0;
 			// Integer eorEmployeeId = eorEmployeeDataDto.getEorEmployeeId();
 			// check for Concurrency Control
 			if (eorEmployeeDataDto.getEorEmployeeMasterId() != null && eorEmployeeDataDto.getEorEmployeeMasterId() > 0) {
 				eorEmployeeMaster = getEntityById(EorEmployeeMaster.class, eorEmployeeDataDto.getEorEmployeeMasterId());
 				checkConcurrencyControl(eorEmployeeMaster.getUpdateCount(), eorEmployeeDataDto.getUpdateCount());
 			}
+			//if (eorEmployeeDataDto.getEorEmployeeId() != null && eorEmployeeDataDto.getEorEmployeeId()>0) {
+			//	eorEmployeeData= getEntityById(EorEmployeeData.class, eorEmployeeDataDto.getEorEmployeeId());
+			//}
 			if (eorEmployeeDataDto.getEorEmployeeCorporationDto() != null) {
 				existingFedId = this.eorEmployeeDao.selectCorporationFed(
 						eorEmployeeDataDto.getEorEmployeeCorporationDto().getFedId(), eorEmployeeDataDto.getEorId(),
@@ -353,6 +357,15 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setEorEmployeeId(null);
 					eorEmployeeData.setUpdateCount(0);
+					
+//					if(!(eorEmployeeData.getLoiUpdateDatetime()==null) && !(eorEmployeeDataDto.getLoiUpdateDatetime()==null)) {
+//						if(eorEmployeeData.getLoiUpdateDatetime()!=eorEmployeeDataDto.getLoiUpdateDatetime()) {
+//							eorEmployeeDataDto.setLoiUpdateDatetime(new Date());
+//						}
+//						else {
+//							eorEmployeeDataDto.setLoiUpdateDatetime(eorEmployeeData.getLoiUpdateDatetime());
+//						}
+//					}
 					if (eorEmployeeData.getSource() == null || eorEmployeeData.getSource() == "") {
 						eorEmployeeData.setSource("CapsPay");
 					}					
@@ -364,11 +377,27 @@ public class EorEmployeeServiceImpl extends ConcurrencyControllServiceUtility im
 					eorEmployeeMaster.setUpdateDatetime(new Date());
 					eorEmployeeMaster.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
 					eorEmployeeMaster = this.eorEmployeeDao.saveOrUpdateEorEmployeeMaster(eorEmployeeMaster);
-
+					
+//					if(!(eorEmployeeData.getLoiUpdateDatetime()==null || eorEmployeeDataDto.getLoiUpdateDatetime()==null) 
+//							&& !eorEmployeeData.getLoiUpdateDatetime().equals(eorEmployeeDataDto.getLoiUpdateDatetime())) {
+//						System.out.println("loi updated date time is :" + eorEmployeeDataDto.getLoiUpdateDatetime());
+//						eorEmployeeDataDto.setLoiUpdateDatetime(new Date());
+//						isLoiChanged=1;
+//						System.out.println("loi updated date time is :" + eorEmployeeDataDto.getLoiUpdateDatetime());
+//					}
+//					else {
+//						eorEmployeeDataDto.setLoiUpdateDatetime(eorEmployeeData.getLoiUpdateDatetime());
+//					}
 					// update and delete Eor Employee Data
 					BeanUtils.copyProperties(eorEmployeeDataDto, eorEmployeeData);
 					eorEmployeeData.setUpdateCount(eorEmployeeDataDto.getUpdateCount() + 1);
 					eorEmployeeData.setUpdateDatetime(new Date());
+//					System.out.println("updated date time is "+eorEmployeeData.getUpdateDatetime());
+//					System.out.println("loi updated date time is "+eorEmployeeData.getLoiUpdateDatetime());
+//					if (isLoiChanged==1) {
+//						eorEmployeeData.setLoiUpdateDatetime(new Date());						
+//					}
+//					System.out.println("loi updated date time is "+eorEmployeeData.getLoiUpdateDatetime());
 					eorEmployeeData = this.eorEmployeeDao.saveOrUpdateEorEmployeeData(eorEmployeeData);
 					BeanUtils.copyProperties(eorEmployeeData, eorEmployeeDataDto);
 					

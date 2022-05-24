@@ -1031,7 +1031,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						result[0].termDate = result[0].termDate.substring(0, 10);
 					}
 					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
-					result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());
+					result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());					
+					result[0].loiUpdateDatetime = Ext.util.Format.date(new Date(result[0].loiUpdateDatetime), Helper.getDefaultDateTimeFormat());
 					if (result[0].mailingUpdateDatetime != null) {
 						result[0].mailingUpdateDatetime = Ext.util.Format.date(new Date(result[0].mailingUpdateDatetime), Helper.getDefaultDateTimeFormat());
 					}
@@ -2236,8 +2237,10 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			delete currentForm.unlockSSN;
 			delete currentForm.lockSSN;
 			
-			// check whether LOI Fields are modified or not			
 			var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
+			// check whether LOI Fields are modified or not			
+			if(me.lookupReference('cmbEorDataEmployeeType').getValue()==2){
+			//var currentLOIList = me.lookupReference('eorEmployeeDataLOIForm').getValues();
 			currentLOIList.isLOIReceived = me.lookupReference('loiReceived').getValue()? 1 : 0;
 			currentLOIList.isLOIReceivedDate = me.lookupReference('loiReceivedDate').getRawValue();
 			currentLOIList.isLOIExpiryDate = me.lookupReference('loiExpiryDate').getRawValue();
@@ -2252,12 +2255,22 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			}
 			if(me.prevLOIData != null){
 				if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
+					
 				me.lookupReference('loiUpdateUserId').setValue(Helper.getLoginUserId());
 				me.lookupReference('loiUpdateDate').setValue(Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat()));
 				}
-				currentForm.loiUserId = Helper.getLoginUserId();
-				currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
-			}			
+				debugger;
+				currentForm.loiUserId = me.lookupReference('loiUpdateUserId').getValue();
+				currentForm.loiUpdateDatetime = Ext.util.Format.date(me.lookupReference('loiUpdateDate').getValue(), Helper.getDefaultDateTimeFormat());
+				//currentForm.loiUpdateDatetime = new Date(currentForm.loiUpdateDatetime);
+			}
+		}else{
+			currentLOIList.isLOIReceived = 0;
+			currentLOIList.isLOIReceivedDate = null;
+			currentLOIList.isLOIExpiryDate = null;
+			currentForm.loiUserId = null;
+			currentForm.loiUpdateDatetime=null;
+		}			
 			// Corporation Tab data
 			if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
 				w4FederalIsLatest = false;
