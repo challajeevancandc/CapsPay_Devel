@@ -80,11 +80,12 @@ CREATE TABLE [CapsPay].[Cl_Client]
 [Is_Auto_Send_Invoice] [bit] NOT NULL DEFAULT ((0)),
 [Auto_Invoice_Report_Group_Id] [INT] NULL,
 [Valid_From] [DATETIME2] NOT NULL,
-[Valid_To] [DATETIME2] NOT NULL,
-CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED ([Client_Id]) ON [PRIMARY]
+[Valid_To] [DATETIME2] NOT NULL
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
+GO
+ALTER TABLE [CapsPay].[Cl_Client] ADD CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED ([Client_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Am_Customer_Num] ON [CapsPay].[Cl_Client] ([Am_Customer_Num]) INCLUDE ([Client_Id], [Client_Name], [Client_Parent_Id]) ON [PRIMARY]
 GO
