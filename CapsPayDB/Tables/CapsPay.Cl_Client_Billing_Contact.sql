@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Cl_Client_Billing_Contact]
 (
-[Client_Billing_Contact_Id] [int] NOT NULL IDENTITY(10037, 1) NOT FOR REPLICATION,
+[Client_Billing_Contact_Id] [int] NOT NULL IDENTITY(10037, 1) NOT FOR REPLICATION CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED,
 [Client_Id] [int] NULL,
 [Addr_Type] [varchar] (10) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
 [Addr_Line_1] [varchar] (50) COLLATE SQL_Latin1_General_CP1_CI_AS NULL,
@@ -41,11 +41,18 @@ Is_Finance BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Finance DEFAU
 Is_Film_Commissioners_Office BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Film_Commissioners_Office DEFAULT ((0)),
 Is_Production_Accountants BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Production_Accountants DEFAULT ((0)),
 Is_Sales BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Sales DEFAULT ((0)),
-Is_Receive_AR_Communications BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Receive_AR_Communications DEFAULT ((0))
+Is_Receive_AR_Communications BIT NOT NULL CONSTRAINT DF_Cl_Client_Billing_Contact_Is_Receive_AR_Communications DEFAULT ((0)),
+[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
+PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Cl_Client_Billing_Contact])
+)
 GO
-ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] ADD CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED  ([Client_Billing_Contact_Id]) ON [PRIMARY]
-GO
+--ALTER TABLE [CapsPay].[Cl_Client_Billing_Contact] ADD CONSTRAINT [PK_Cl_Client_Billing_Contact] PRIMARY KEY CLUSTERED  ([Client_Billing_Contact_Id]) ON [PRIMARY]
+--GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Addr_Type_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Addr_Type], [Is_Deleted]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Client_Id], [Production_Company], [State], [Zip]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Client_Billing_Contact_Client_Id_Is_Deleted] ON [CapsPay].[Cl_Client_Billing_Contact] ([Client_Id], [Is_Deleted]) INCLUDE ([Addr_Line_1], [Addr_Line_2], [City], [Contact_First_Name], [Contact_Last_Name], [Country], [Production_Company], [State], [Zip], [Addr_Type]) ON [PRIMARY]
