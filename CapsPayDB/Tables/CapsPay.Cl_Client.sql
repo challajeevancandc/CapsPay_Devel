@@ -156,7 +156,7 @@ ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Trac
 GO
 ALTER TABLE [CapsPay].[Cl_Client] WITH NOCHECK ADD CONSTRAINT [FK_Cl_Client_Wc_Group_Id_Cf_Wc_Group] FOREIGN KEY ([Wc_Group_Id]) REFERENCES [CapsPay].[Cf_Wc_Group] ([Wc_Group_Id])
 GO
-/*
+
 CREATE TRIGGER [CapsPay].[utrig_Client_History]
 ON [CapsPay].[Cl_Client]
 AFTER UPDATE
@@ -384,7 +384,7 @@ AS
 				ISNULL(dd.Pay_Period_SOW,'')!=ISNULL(id.Pay_Period_SOW,'') OR
                 ISNULL(dd.Pay_Period_Start_Date,'')!=ISNULL(id.Pay_Period_Start_Date,'') OR 
 				ISNULL(dd.Is_AICP_Member,'')!=ISNULL(id.Is_AICP_Member,'') 
-				)*/
+				)
 	END  
 
 
