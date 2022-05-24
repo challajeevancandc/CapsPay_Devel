@@ -72,15 +72,26 @@ CREATE TABLE [CapsPay].[Pr_Invoice_Group]
 [Is_Ready_To_Print] BIT null,
 [Std_Pls_Inv_Fl_Id] VARCHAR(200) DEFAULT NULL,
 [Std_Pls_Cbea_Fl_Id] VARCHAR(200) DEFAULT NULL,
-[Is_Auto_Invoice_Report_Sent] [BIT] NULL
+[Is_Auto_Invoice_Report_Sent] [BIT] NULL,
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+ CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED 
+(
+	[Invoice_Group_Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Pr_Invoice_Group] )
+)
 GO
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
-ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED  ([Invoice_Group_Id]) ON [PRIMARY]
-GO
+--ALTER TABLE [CapsPay].[Pr_Invoice_Group] ADD CONSTRAINT [PK_Pr_Invoice_Group] PRIMARY KEY CLUSTERED  ([Invoice_Group_Id]) ON [PRIMARY]
+--GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Finalized_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Finalized], [Is_Deleted]) INCLUDE ([Eor_Id], [Is_Executive_Pay], [Pay_Date], [Project_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Pr_Invoice_Group_Client_Id_Is_Sent_To_Accounting_Is_Deleted] ON [CapsPay].[Pr_Invoice_Group] ([Client_Id], [Is_Sent_To_Accounting], [Is_Deleted]) INCLUDE ([Invoice_Office_Id], [Pay_Date]) ON [PRIMARY]
