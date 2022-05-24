@@ -1,5 +1,0 @@
-
-CREATE SCHEMA Hist
-GO
-
-
