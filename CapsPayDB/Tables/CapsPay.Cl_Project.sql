@@ -1,6 +1,6 @@
 CREATE TABLE [CapsPay].[Cl_Project]
 (
-[Project_Id] [int] NOT NULL IDENTITY(35945, 1) NOT FOR REPLICATION,
+[Project_Id] [int] IDENTITY(35945, 1) NOT FOR REPLICATION NOT NULL,
 [Client_Id] [int] NULL,
 [Tracking_Key_Set_Id] [smallint] NULL,
 [Report_Group_Id] [smallint] NULL,
@@ -81,8 +81,19 @@ CREATE TABLE [CapsPay].[Cl_Project]
 [Project_Org_Invoices_Id] [INT] NULL CONSTRAINT [DF_Cl_Project_Project_Org_Invoices_Id] DEFAULT (NULL),
 [Is_Tax_Incentive_Project] [bit] NULL CONSTRAINT [DF_Cl_Project_Is_Tax_Incentive_Project] DEFAULT ((0)),
 [Is_Studio_Plus_Folder_Created] [bit] NULL,
-[Is_Exclude_From_WComp_Validation] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Exclude_From_WComp_Validation] DEFAULT ((0))
+[Is_Exclude_From_WComp_Validation] [bit] NOT NULL CONSTRAINT [DF_Cl_Project_Is_Exclude_From_WComp_Validation] DEFAULT ((0)),
+[Valid_From] [datetime2](7) GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [datetime2](7) GENERATED ALWAYS AS ROW END NOT NULL,
+ CONSTRAINT [PK_Cl_Project] PRIMARY KEY CLUSTERED 
+(
+	[Project_Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, FILLFACTOR = 70, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY],
+	PERIOD FOR SYSTEM_TIME ([Valid_From], [Valid_To])
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON ( HISTORY_TABLE = [HIST].[Cl_Project] )
+)
 GO
 SET QUOTED_IDENTIFIER ON
 GO
@@ -116,8 +127,6 @@ AS
       WHERE  proj.is_deleted = 0
              AND isnull(proj.cc_project, 0) = 0
   END 
-GO
-ALTER TABLE [CapsPay].[Cl_Project] ADD CONSTRAINT [PK_Cl_Project] PRIMARY KEY CLUSTERED  ([Project_Id]) ON [PRIMARY]
 GO
 CREATE NONCLUSTERED INDEX [IX_Cl_Project_Client_Id_Is_Active_Is_Deleted] ON [CapsPay].[Cl_Project] ([Client_Id], [Is_Active], [Is_Deleted]) INCLUDE ([Proj_Name], [Project_Id]) ON [PRIMARY]
 GO
