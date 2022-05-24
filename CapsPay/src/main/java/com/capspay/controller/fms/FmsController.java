@@ -330,8 +330,8 @@ public class FmsController extends ErrorHandlingController {
 							eorEmployeeDataDto.setIsLOIExpiryDate(new SimpleDateFormat("yyyy-MM-dd").format(cal.getTime()));
 							if (eorEmployeeDataDto.getLoiUserId()==null) {
 							eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
-							}
-							eorEmployeeDataDto.setLoiUpdateDatetime(new Date());
+							}							
+							eorEmployeeDataDto.setLoiUpdateDatetime(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()).toString());
 						}
 						verifyCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
