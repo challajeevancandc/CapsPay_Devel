@@ -7,8 +7,15 @@ CREATE TABLE [CapsPay].[Cl_Client_Contract]
 [Update_Count] [int] NULL,
 [Updated_On] [datetime] NULL,
 [Updated_By] [int] NULL,
-[Is_Non_AICP] [bit] NOT NULL CONSTRAINT [DF__Cl_Client_Contract_Is_Non_AICP] DEFAULT ((0))
+[Is_Non_AICP] [bit] NOT NULL CONSTRAINT [DF__Cl_Client_Contract_Is_Non_AICP] DEFAULT ((0)),
+[Valid_From] [DATETIME2] GENERATED ALWAYS AS ROW START NOT NULL,
+[Valid_To] [DATETIME2] GENERATED ALWAYS AS ROW END NOT NULL,
+PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
 ) ON [PRIMARY]
+WITH
+(
+SYSTEM_VERSIONING = ON (HISTORY_TABLE = [HIST].[Cl_Client_Contract])
+)
 GO
 ALTER TABLE [CapsPay].[Cl_Client_Contract] ADD CONSTRAINT [PK_Cl_Client_Contract] PRIMARY KEY CLUSTERED  ([Client_Contract_Id]) ON [PRIMARY]
 GO
