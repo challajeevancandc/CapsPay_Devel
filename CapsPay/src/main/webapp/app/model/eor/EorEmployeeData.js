@@ -415,6 +415,9 @@ Ext.define('CapsPay.model.eor.EorEmployeeData', {
 		type : 'string'
 	}, {
 		name : 'loiUpdateDatetime',
-		type : 'string'
+		type : 'date',
+		convert : function(v, record) {
+			return Ext.util.Format.date(new Date(record.data.loiUpdateDatetime), Helper.getDefaultDateTimeFormat());
+		}
 	}]
 });

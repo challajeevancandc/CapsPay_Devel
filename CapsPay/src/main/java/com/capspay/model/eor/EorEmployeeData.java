@@ -113,7 +113,7 @@ public class EorEmployeeData implements Serializable {
 	private String loiUserId;
 	
 	@Column(name = "LOI_Updated_On")
-	private String loiUpdateDatetime;
+	private Date loiUpdateDatetime;
 
 	public Integer getEorEmployeeId() {
 		return eorEmployeeId;
@@ -363,11 +363,11 @@ public class EorEmployeeData implements Serializable {
 		this.loiUserId = loiUserId;
 	}
 
-	public String getLoiUpdateDatetime() {
+	public Date getLoiUpdateDatetime() {
 		return loiUpdateDatetime;
 	}
 
-	public void setLoiUpdateDatetime(String loiUpdateDatetime) {
+	public void setLoiUpdateDatetime(Date loiUpdateDatetime) {
 		this.loiUpdateDatetime = loiUpdateDatetime;
 	}
 

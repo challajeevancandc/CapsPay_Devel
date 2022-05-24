@@ -342,7 +342,7 @@ public class FmsController extends ErrorHandlingController {
 							if (eorEmployeeDataDto.getLoiUserId()==null) {
 							eorEmployeeDataDto.setLoiUserId(eorEmployeeDataDto.getUpdateUser().toString());
 							}
-							eorEmployeeDataDto.setLoiUpdateDatetime(new Date().toString());
+							eorEmployeeDataDto.setLoiUpdateDatetime(new Date());
 						}
 						verifyCorpStateDetails(eorEmployeeDataDto);	
 						if(existingInactiveeorEmployeeId != null) {
