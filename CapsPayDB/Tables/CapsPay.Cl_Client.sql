@@ -81,7 +81,7 @@ CREATE TABLE [CapsPay].[Cl_Client]
 [Auto_Invoice_Report_Group_Id] [INT] NULL,
 [Valid_From] [DATETIME2] NOT NULL,
 [Valid_To] [DATETIME2] NOT NULL,
-PRIMARY KEY CLUSTERED ([Client_Id]) ON [PRIMARY]
+CONSTRAINT [PK_Cl_Client] PRIMARY KEY CLUSTERED ([Client_Id]) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Cl_Client] ADD PERIOD FOR SYSTEM_TIME (Valid_From, Valid_To)
