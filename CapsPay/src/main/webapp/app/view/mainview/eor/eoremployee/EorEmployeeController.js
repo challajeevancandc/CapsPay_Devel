@@ -1037,9 +1037,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						w9Received.enable();
 						lastW9VerifiedDate.enable();	
 					}
-					var isLOIReceived = me.lookupReference('isLOIReceived');
+					var isLOIReceived = result[0].isLOIReceived;
 					if(isLOIReceived==null || isLOIReceived==0){
 						me.lookupReference('loiReceivedDate').disable();
+						me.lookupReference('loiExpiryDate').disable();
+						loiExpiryDate.setValue('');
+					} else if (Permission.getIsMasterAdmin() || (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null))) {
+						me.lookupReference('loiReceivedDate').enable();
+						me.lookupReference('loiExpiryDate').enable();
+					} else{
 						me.lookupReference('loiExpiryDate').disable();
 					}
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
