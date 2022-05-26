@@ -731,7 +731,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							listeners : {
 								change : 'onChangeLOIReceivedDate'
 							},
-							tabIndex : 12
+							tabIndex : 11
 						}]
 					}, {
 						xtype : 'container',
@@ -751,7 +751,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							hidden : false,
 							reference : 'loiExpiryDate',
 							name : 'isLOIExpiryDate',
-							tabIndex : 13
+							tabIndex : 11
 						}]
 					}]
 				},{
@@ -771,6 +771,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 					width : 300,
 					name : 'loiUserId',
 					reference : 'loiUpdateUserId'
+				},{
+					xtype : 'displayfield',
+					fieldLabel : 'Update UserId',
+					margin : '5 0 0 5',
+					width : 300,
+					hidden : true,
+					name : 'loiUpdatedBy',
+					reference : 'loiUpdatedBy'
 				}, {
 					xtype : 'displayfield',
 					fieldLabel : 'Update Date',
