@@ -188,14 +188,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							change : 'onBirthDateSelect',
 							specialkey : 'onBirthDateEnterKeyPressed'
 						},
-						tabIndex : 4
+						tabIndex : 5
 					}, {
 						xtype : 'textfield',
 						fieldLabel : 'Email',
 						width : 275,
 						vtype : 'email',
 						name : 'email',
-						tabIndex : 5
+						tabIndex : 6
 					}, {
 						xtype : 'container',
 						layout : 'hbox',
@@ -211,7 +211,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							uncheckedValue : 0,
 							reference : 'cbPayToAgent',
 							name : 'isPayToAgent',
-							tabIndex : 6
+							tabIndex : 7
 						}, {
 							xtype : 'hiddenfield',
 							fieldLabel : 'Agent Id',
@@ -233,7 +233,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 								change : 'onAgentNumberChange',
 								specialkey : 'onAgentNumberEnterClick'
 							},
-							tabIndex : 6
+							tabIndex : 7
 						}, {
 							xtype : 'button',
 							iconCls : 'magnifier-icon',
@@ -245,7 +245,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							listeners : {
 								click : 'onFindAgentBtnClick'
 							},
-							tabIndex : 6
+							tabIndex : 7
 						}]
 					}, {
 						xtype : 'combo',
@@ -263,14 +263,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							store : '{payFrequencyList}'
 						},
 						name : 'payFrequency',
-						tabIndex : 7
+						tabIndex : 8
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Home Venue',
 						margin : '5 0 0 0',
 						width : 275,
 						name : 'homeVenue',
-						tabIndex : 8
+						tabIndex : 9
 					}, {
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -292,7 +292,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						listeners : {
 							select : 'onClientRehireSelect'
 						},
-						tabIndex : 9
+						tabIndex : 10
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Completed I9 Received',
@@ -301,7 +301,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						labelWidth : 130,
-						tabIndex : 10
+						tabIndex : 11
 					}, {
 						xtype : 'displayfield',
 						margin : '5 0 0 0',
@@ -370,7 +370,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						listeners : {
 							change : 'doBirthDateHireDateCheck'
 						},
-						tabIndex : 4
+						tabIndex : 5
 					}, {
 						xtype : 'textfield',
 						fieldLabel : 'Phone 1',
@@ -378,14 +378,14 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						maskType : 'phone',
 						maskRe : /[+0-9]/,
 						name : 'phone1',
-						tabIndex : 5
+						tabIndex : 6
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Agent Name',
 						reference : 'nfAgentName',
 						name : 'agentName',
 						margin : '5 0 0 0',
-						tabIndex : 6
+						tabIndex : 7
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'Expenses on Separate Check',
@@ -394,13 +394,13 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						inputValue : 1,
 						uncheckedValue : 0,
 						name : 'isExpenseOnSepCheck',
-						tabIndex : 7
+						tabIndex : 8
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Home Division',
 						width : 275,
 						name : 'homeDivision',
-						tabIndex : 8
+						tabIndex : 9
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Client Hire Date',
@@ -408,7 +408,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						format : Helper.getDefaultDateFormat(),
 						reference : 'dfClientHireDate',
 						name : 'clientHireDate',
-						tabIndex : 9
+						tabIndex : 10
 					}, {
 						xtype : 'datefield',
 						fieldLabel : 'Term Date 1',
@@ -416,7 +416,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						format : Helper.getDefaultDateFormat(),
 						reference : 'dfClientTermDate1',
 						name : 'clientTermDate1',
-						tabIndex : 10
+						tabIndex : 11
 					}, {
 						xtype : 'displayfield',
 						fieldLabel : 'Update Date',
@@ -430,7 +430,12 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 					defaults : {
 						labelWidth : 120,
 						labelSeparator : ''
-					},
+					},items : [ {
+						xtype : 'container',
+						layout : 'hbox',
+						defaults : {
+							labelSeparator : ''
+						},
 					items : [{
 						xtype : 'combo',
 						selectOnFocus : true,
@@ -452,6 +457,25 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						},
 						tabIndex : 1
 					}, {
+							xtype: 'checkbox',
+							fieldLabel: 'W9 Received',
+							labelWidth : 75,
+							width : 100,
+							margin : '0 0 0 120',
+							inputValue : 1,
+							uncheckedValue : 0,
+							hidden : true,
+							reference : 'w9Received',
+							listeners : {
+								change : 'onW9ReceivedChange'
+							},
+							name : 'isW9Received',
+							tabIndex : 4
+						}]
+						}
+						
+						
+						, {
 						xtype : 'container',
 						layout : 'hbox',
 						defaults : {
@@ -460,6 +484,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						items : [{
 							xtype : 'datefield',
 							fieldLabel : 'Term Date',
+							margin : '5 0 0 0',
 							labelWidth : 120,
 							disabled : true,
 							width : 230,
@@ -472,36 +497,21 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							fieldLabel : 'MI',
 							labelWidth : 20,
 							width : 55,
-							margin : '0 0 0 10',
+							margin : '5 0 0 10',
 							maxLength : 2,
 							name : 'middleInitial',
 							tabIndex : 2
 						}, {
-							xtype: 'checkbox',
-							fieldLabel: 'W9 Received',
-							labelWidth : 70,
-							width : 90,
-							margin : '0 0 0 10',
-							inputValue : 1,
-							uncheckedValue : 0,
-							hidden : true,
-							reference : 'w9Received',
-							listeners : {
-								change : 'onW9ReceivedChange'
-							},
-							name : 'isW9Received',
-							tabIndex : 2
-						}, {
 							xtype : 'datefield',
 							fieldLabel : 'Last W9 Verified Date',
-							margin : '0 0 0 10',
+							margin : '5 0 0 10',
 							labelWidth : 120,
 							width : 230,
 							format : Helper.getDefaultDateFormat(),
 							hidden : true,
 							reference : 'lastW9VerifiedDate',
 							name : 'lastW9VerifiedDate',
-							tabIndex : 2
+							tabIndex : 4
 						}]
 					}, {
 						xtype : 'container',
@@ -552,6 +562,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							margin : '0 0 0 10',
 							hidden : true,
 							//forceSelection : true,
+							labelWidth: 120,
 							width : 295,
 							bind : {
 								store : '{corporationTypeComboList}'
@@ -561,7 +572,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							queryMode : 'local',
 							reference : 'corpType',
 							name : 'corpType',
-							tabIndex : 3
+							tabIndex : 4
 						}]
 					}, {
 					xtype : 'container',
@@ -585,7 +596,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							displayField : 'valueEthnicity',
 							queryMode : 'local',
 							name : 'ethnicity',
-							tabIndex : 4
+							tabIndex : 5
 						}]
 					}, {
 						xtype : 'textfield',
@@ -595,28 +606,28 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						maskType : 'phone',
 						maskRe : /[+0-9]/,
 						name : 'phone2',
-						tabIndex : 5
+						tabIndex : 6
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Warning',
 						margin : '5 0 0 0',
 						width : 295,
 						name : 'warningMessage',
-						tabIndex : 6
+						tabIndex : 7
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Check Memo',
 						margin : '5 0 0 0',
 						width : 295,
 						name : 'checkMemo',
-						tabIndex : 7
+						tabIndex : 8
 					}, {
 						xtype : 'customtextfield',
 						fieldLabel : 'Home Department',
 						margin : '5 0 0 0',
 						width : 295,
 						name : 'homeDepartment',
-						tabIndex : 8
+						tabIndex : 9
 					}, {
 						xtype : 'container',
 						layout : 'hbox',
@@ -633,7 +644,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							labelWidth : 120,
 							reference : 'dtRehireDate',
 							name : 'rehireDate',
-							tabIndex : 9
+							tabIndex : 10
 						}, {
 							xtype : 'textfield',
 							fieldLabel : 'Alternate ID',
@@ -646,7 +657,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 							maxLength : 6,
 							reference : 'tfClientEmployeeAlternateID',
 							name : 'clientEmployeeAlternateID',
-							tabIndex : 9
+							tabIndex : 10
 						}]
 					}, {
 						xtype : 'datefield',
@@ -656,7 +667,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeData', {
 						width : 230,
 						reference : 'dtClientTermDate2',
 						name : 'clientTermDate2',
-						tabIndex : 10
+						tabIndex : 11
 					}, {
 						xtype : 'checkbox',
 						fieldLabel : 'My CNC Paystub Notification',
