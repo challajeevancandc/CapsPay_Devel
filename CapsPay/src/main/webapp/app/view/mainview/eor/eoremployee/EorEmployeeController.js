@@ -539,7 +539,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null)) {
 			loiFields.enable();
 		} else if(!Permission.getIsMasterAdmin()){
-			loiFields.disable();
+			me.lookupReference('loiExpiryDate').disable();
 		}
 	},
 
@@ -1032,7 +1032,9 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 					result[0].updateDatetime = Ext.util.Format.date(new Date(result[0].updateDatetime), Helper.getDefaultDateTimeFormat());
 					result[0].pUpdateDatetime = Ext.util.Format.date(new Date(result[0].pUpdateDatetime), Helper.getDefaultDateTimeFormat());
-					result[0].loiUpdateDatetime = Ext.util.Format.date(new Date(result[0].loiUpdateDatetime), Helper.getDefaultDateTimeFormat());
+					if(result[0].loiUpdateDatetime!=null && result[0].loiUpdateDatetime!=""){
+						result[0].loiUpdateDatetime = Ext.util.Format.date(new Date(result[0].loiUpdateDatetime), Helper.getDefaultDateTimeFormat());
+					}					
 					if (result[0].mailingUpdateDatetime != null) {
 						result[0].mailingUpdateDatetime = Ext.util.Format.date(new Date(result[0].mailingUpdateDatetime), Helper.getDefaultDateTimeFormat());
 					}
@@ -1072,6 +1074,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}else {
 						w9Received.enable();
 						lastW9VerifiedDate.enable();	
+					}
+					var isLOIReceived = me.lookupReference('isLOIReceived');
+					if(isLOIReceived==null || isLOIReceived==0){
+						me.lookupReference('loiReceivedDate').disable();
+						me.lookupReference('loiExpiryDate').disable();
 					}
 					if (eorEmployeeDataRecord.get('alternateEmployeeID') == null || eorEmployeeDataRecord.get('alternateEmployeeID') == "") {
 						txtAlternateID.setDisabled(false);
@@ -2263,7 +2270,7 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						me.lookupReference('loiUpdateUserId').setValue(Helper.getLoginUserId());
 						me.lookupReference('loiUpdateDate').setValue(Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat()));
 						}
-						currentForm.loiUserId = Helper.getLoginUserId();
+						currentForm.loiUserId = me.lookupReference('loiUpdatedBy').getValue();
 						currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
 					}		
 				}	
@@ -6830,7 +6837,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 			var loiExpiryDate = me.lookupReference('loiExpiryDate');
 			var loiReceivedDate = me.lookupReference('loiReceivedDate').getValue();
 			loiExpiryDate.setValue(Ext.Date.add(loiReceivedDate, Ext.Date.YEAR, 1));
+		if (Permission.getIsMasterAdmin() || (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeLOI', null))) {
 			loiExpiryDate.enable();
+		} else if(!Permission.getIsMasterAdmin()){
+			me.lookupReference('loiExpiryDate').disable();
+		}
 		}else if(loiReceived==0 && loiReceivedDate == null){
 			loiExpiryDate.setValue('');
 			loiExpiryDate.disable();
