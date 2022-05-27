@@ -260,7 +260,7 @@ fringe_PF As
                       pb.pay_date,
                       pb.work_start_date,
                       pb.am_transaction_num,
-					  concat((isnull(concat(cl_emp.last_name, ', '), '')), isnull(cl_emp.first_name, '')) AS EmployeeName,
+					  CONCAT((ISNULL(CONCAT(cl_emp.last_name, ', '), '')), ISNULL(cl_emp.first_name, ''),IIF(corp.Eor_Loan_Out_Corp_Id IS NOT NULL,CONCAT(CHAR(10),corp.Corp_Name,' - ',corp.Fed_Id),' ')) AS EmployeeName,
                       concat('xxx-xx-', SUBSTRING(cl_emp.ssn, 6, 4)) AS SSN,
                       cl_emp.is_corp_ind,
                       proj_emp.wcomp_type_code AS wcomp_type_code,
