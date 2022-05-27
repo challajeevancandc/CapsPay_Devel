@@ -180,6 +180,12 @@ public class NonSymmetryTax implements Serializable {
 	
 	@Column(name = "Tax_Relief_Effective_Date")
 	private String taxReliefEffectiveDate;
+	
+	@Column(name = "Is_Calc_On_HF")
+	private Integer isCalcOnHandlingFee;
+	
+	@Column(name = "Is_Tax_Incentive_Only")
+	private Integer isTaxIncentiveOnly;
 
 	public Integer getNonSymmetryTaxId() {
 		return nonSymmetryTaxId;
@@ -615,4 +621,20 @@ public class NonSymmetryTax implements Serializable {
 		this.taxReliefEffectiveDate = taxReliefEffectiveDate;
 	}
 
+	public Integer getIsCalcOnHandlingFee() {
+		return isCalcOnHandlingFee;
+	}
+
+	public void setIsCalcOnHandlingFee(Integer isCalcOnHandlingFee) {
+		this.isCalcOnHandlingFee = isCalcOnHandlingFee;
+	}
+
+	public Integer getIsTaxIncentiveOnly() {
+		return isTaxIncentiveOnly;
+	}
+
+	public void setIsTaxIncentiveOnly(Integer isTaxIncentiveOnly) {
+		this.isTaxIncentiveOnly = isTaxIncentiveOnly;
+	}
+	
 }
