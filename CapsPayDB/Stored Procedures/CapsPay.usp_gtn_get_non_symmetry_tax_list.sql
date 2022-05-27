@@ -108,7 +108,9 @@ AS
                                                                AND emp_type.is_deleted = 0
           INNER JOIN      Capspay.Pr_Invoice_Group ig ON ig.invoice_group_id = @P_Invoice_Group_Id
                                                          AND ig.is_deleted = 0
-          LEFT OUTER JOIN Capspay.Pr_Tax_States st ON tax.[state] = st.state_code
+          INNER JOIN CapsPay.cl_project proj on ig.project_id=proj.project_id and proj.is_deleted=0
+		  and (ISNULL(tax.Is_Tax_Incentive_Only,0)=0 OR (ISNULL(tax.Is_Tax_Incentive_Only,0)=1 and ISNULL(proj.Is_Tax_Incentive_Project,0)=1))		  
+		  LEFT OUTER JOIN Capspay.Pr_Tax_States st ON tax.[state] = st.state_code
           LEFT OUTER JOIN Capspay.Pr_Tax_Non_Symmetry_Location non_sym_loc ON tax.tax_non_symmetry_id = non_sym_loc.tax_non_symmetry_id
                                                                               AND tax.is_based_on_location = 1
                                                                               AND non_sym_loc.is_deleted = 0
