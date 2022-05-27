@@ -1135,10 +1135,11 @@ and record_type = 'EARNINGS';
 		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(handling_fee) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(handling_fee) !=0
 		union all
 		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(phw) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(phw) !=0
-		union all
-		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(holiday) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(holiday) !=0
-		union all
-		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(vacation) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(vacation) !=0
+-- removing since they are included in taxable and nontaxable columns
+--		union all
+--		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(holiday) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(holiday) !=0
+--		union all
+--		select pono as Project, cattype as [Project Task], 'FRG' AS [Cost Code], employee_name AS [Transaction Description],  sum(vacation) as [Debit Amount], CONVERT(DECIMAL(18, 2), 0) as [Credit Amount], '5001' AS [Account] from #tresultfinal group by employee_name, pono , cattype, tk1_val having sum(vacation) !=0
 		) agg
 
 
@@ -1169,6 +1170,7 @@ and record_type = 'EARNINGS';
       FROM  #tout ORDER BY [Project Task], [Transaction Description], [Cost Code]
 
 	  SELECT data_record FROM #texport ORDER BY record_order;
+
 
 	IF OBJECT_ID('tempdb..#texport') IS NOT NULL
         DROP TABLE #texport
