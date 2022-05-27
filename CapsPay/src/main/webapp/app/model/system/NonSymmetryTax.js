@@ -205,5 +205,8 @@ Ext.define('CapsPay.model.system.NonSymmetryTax', {
 	}, {
 		name : 'taxReliefEffectiveDate',
 		type : 'string'
+	}, {
+		name : 'isTaxIncentiveOnly',
+		type : 'int'
 	}]
 });

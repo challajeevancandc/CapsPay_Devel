@@ -114,21 +114,37 @@ Ext.define('CapsPay.view.adminview.system.nonsymmetrytax.NonSymmetryTaxForm', {
 						name : 'effectiveDate'
 					}]
 				}, {
-					xtype : 'combo',
-					selectOnFocus : true,
-					fieldLabel : 'EOR',
-					maxWidth : 215,
-					valueField : 'eorId',
-					displayField : 'corpCode',
-					queryMode : 'local',
-					bind : {
-						store : '{eorList}'
+					xtype : 'container',
+					margin : '5 0 5  0',
+					layout : {
+						type : 'hbox',
+						align : 'stretch'
 					},
-					reference : 'eorCmb',
-					name : 'eorId',
-					listeners : {
-						change : 'onEorSelect'
-					}
+					items : [{
+						xtype : 'combo',
+						selectOnFocus : true,
+						fieldLabel : 'EOR',
+						maxWidth : 215,
+						valueField : 'eorId',
+						displayField : 'corpCode',
+						queryMode : 'local',
+						bind : {
+							store : '{eorList}'
+						},
+						reference : 'eorCmb',
+						name : 'eorId',
+						listeners : {
+							change : 'onEorSelect'
+						}
+					}, {
+						xtype : 'checkbox',
+						fieldLabel : 'Tax Incentive Only',
+						name : 'isTaxIncentiveOnly',
+						labelWidth : 150,
+						inputValue : 1,
+						uncheckedValue : 0,
+						margin : '5 0 0 20'						
+					}]
 				}, {
 					xtype : 'container',
 					margin : '5 0 5  0',
