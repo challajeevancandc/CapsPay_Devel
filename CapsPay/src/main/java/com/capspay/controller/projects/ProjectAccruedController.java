@@ -105,7 +105,7 @@ public class ProjectAccruedController extends ErrorHandlingController {
 			HSSFFont font = workbook.createFont();
 			font.setFontHeightInPoints((short) 30);
 			font.setFontName("IMPACT");
-			font.setColor(HSSFColor.BRIGHT_GREEN.index);
+			font.setColor(HSSFColor.HSSFColorPredefined.BRIGHT_GREEN.getIndex());
 
 			//Set font into style
 			HSSFCellStyle style = workbook.createCellStyle();
