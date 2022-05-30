@@ -389,6 +389,10 @@ fringe_PF As
                                               AND CH.is_deleted = 0
       LEFT JOIN       Capspay.Ax_Office NY ON NY.office_id = 3 --office_abrev='NY'
                                               AND NY.is_deleted = 0
+      LEFT JOIN CapsPay.Eo_Eor_Employee emp ON emp.Eor_Employee_Id = tch.Eor_Employee_Id
+												AND emp.Is_Deleted=0
+	    LEFT JOIN  CapsPay.Eo_Eor_Loan_Out_Corp corp ON  corp.Eor_Loan_Out_Corp_Id = emp.Eor_Loan_Out_Corp_Id
+												AND corp.Is_Deleted=0                                        
       WHERE           (pb.batch_id = @P_Batch_Id)
                       AND (@P_Timecard_Header_Id IS NULL
                             OR tch.timecard_header_id = @P_Timecard_Header_Id)
