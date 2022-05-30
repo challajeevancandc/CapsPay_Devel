@@ -157,6 +157,16 @@ Ext.define('CapsPay.view.adminview.rules.fringerulelines.FringeRuleLinesForm', {
 				margin : '0 0 0 10',
 				reference : 'payTypeCodeField',
 				name : 'payTypeCode'
+			}, {
+				xtype : 'checkbox',
+				fieldLabel : 'HNW Do Not Calculate',
+				inputValue : 1,
+				uncheckedValue : 0,
+				margin : '0 0 0 10',
+				width : '30%',
+				maxWidth : 130,
+				reference : 'hnwDoNotCalculate',
+				name : 'isHNWDoNotCalculate'
 			}]
 		},
 		/* 3rd row */
