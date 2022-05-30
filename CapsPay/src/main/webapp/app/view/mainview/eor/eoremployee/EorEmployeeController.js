@@ -2224,8 +2224,8 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 					}
 					if(me.prevLOIData != null){
 						if (!Ext.Object.equals(me.prevLOIData, currentLOIList)) {
-						currentForm.loiUserId = me.lookupReference('loiUpdatedBy').setValue(Helper.getLoginUserId());
-						currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').setValue(Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat()));
+						currentForm.loiUserId = Helper.getLoginUserId();
+						currentForm.loiUpdateDatetime = Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat());
 						}else {
 							currentForm.loiUserId = me.lookupReference('loiUpdatedBy').getValue();
 							currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
