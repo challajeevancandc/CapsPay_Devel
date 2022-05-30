@@ -1,1 +1,1 @@
-DELETE FROM CapsPay.Sys_Iso_Country WHERE Country LIKE '%Puerto Rico%'
+DELETE FROM CapsPay.Sys_Iso_Country WHERE Country ='Puerto Rico'
