@@ -19,6 +19,8 @@ BEGIN
       DECLARE @Earnings_Record_Count INT; 
       DECLARE @Invoicedate DATE; 
 
+
+
       IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
 
@@ -690,8 +692,9 @@ JOIN capspay.Pr_Pay_Type pt
 on t.idpay_type = pt.Pay_Type_Id
 and t.idpay_type IS NOT NULL
 AND (pt.Is_Taxable = 1
-and t.employee_type != 'CORP')
-AND pt.Is_Misc = 1
+-- and t.employee_type != 'CORP'
+)
+AND (pt.Is_Misc = 1 or pt.Is_Expense = 1 or pt.Is_Other_Pay = 1)
 and record_type = 'EARNINGS';
 
 UPDATE t
@@ -702,8 +705,9 @@ JOIN capspay.Pr_Pay_Type pt
 on t.idpay_type = pt.Pay_Type_Id
 and t.idpay_type IS NOT NULL
 AND (pt.Is_Taxable = 0
-OR t.employee_type = 'CORP')
-AND pt.Is_Misc = 1
+-- OR t.employee_type = 'CORP'
+)
+AND (pt.Is_Misc = 1 or pt.Is_Expense = 1 or pt.Is_Other_Pay = 1)
 and record_type = 'EARNINGS';
 
 UPDATE t
@@ -898,8 +902,10 @@ and t.pay_type_description is null;
              employee_last_name,
 			 CASE WHEN is_standard_earnings_flag = 1 then occupation else pay_type_description end,
 			 idbatch,
-			 ISNULL(other_amount, 0) as taxable_amount,
-			 ISNULL(reimbursable_amount, 0) as nontaxable_amount,
+--			 ISNULL(other_amount, 0) as taxable_amount,
+--			 ISNULL(reimbursable_amount, 0) as nontaxable_amount,
+			 ISNULL(taxable_amount, 0) as taxable_amount,
+			 ISNULL(nontaxable_amount, 0) as nontaxable_amount,
 			 -- CASE WHEN is_standard_earnings_flag = 1 then occupation else pay_type_description end
 			 CASE WHEN record_type = 'Billing' then occupation else pay_type_description end
       FROM   #tworking
@@ -1188,6 +1194,27 @@ and t.pay_type_description is null;
       ORDER  BY
         record_order,
         rec_id
+
+		/*
+		select * from capspay.pr_pay_type where pay_type_id = 1817;
+		select tce.* 
+		from capspay.pa_batch ba (nolock)
+		join capspay.pr_invoice inv (nolock)
+		on ba.invoice_id = inv.invoice_id
+		and ba.is_deleted = 0
+		and inv.is_deleted = 0
+		and inv.Invoice_Num = @P_Invoice_Number_From
+		join capspay.tc_timecard_header tch (nolock)
+		on ba.batch_id = tch.batch_id
+		and tch.is_deleted = 0
+		join capspay.tc_expense tce (nolock)
+		on tch.timecard_header_id = tce.timecard_header_id
+		and tce.is_deleted = 0;
+
+		select * from #tworking;
+		select * from #tresultfinal;
+		*/
+
 
 		IF OBJECT_ID('tempdb..#tResult') IS NOT NULL
         DROP TABLE #tresult
