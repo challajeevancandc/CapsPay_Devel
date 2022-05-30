@@ -17,7 +17,6 @@ import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hssf.util.HSSFColor;
-import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.util.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -228,11 +227,11 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HSSFFont font = workbook.createFont();
 			font.setFontHeightInPoints((short) 30);
 			font.setFontName("IMPACT");
-			font.setColor(HSSFColor.HSSFColorPredefined.BRIGHT_GREEN.getIndex());
+			font.setColor(HSSFColor.BRIGHT_GREEN.index);
 
 			//Set font into style
 			HSSFCellStyle style = workbook.createCellStyle();
-			style.setFont(font);style.setBorderBottom(BorderStyle.THIN);
+			style.setFont(font);style.setBorderBottom((short)5);
 
 			rowhead.setRowStyle(style);
 
@@ -390,12 +389,12 @@ public class CostGroupDetailController extends ErrorHandlingController {
 			HSSFFont font = workbook.createFont();
 			font.setFontHeightInPoints((short) 30);
 			font.setFontName("IMPACT");
-			font.setColor(HSSFColor.HSSFColorPredefined.BRIGHT_GREEN.getIndex());
+			font.setColor(HSSFColor.BRIGHT_GREEN.index);
 
 			//Set font into style
 			HSSFCellStyle style = workbook.createCellStyle();
 			style.setFont(font);
-			style.setBorderBottom(BorderStyle.THIN);
+			style.setBorderBottom((short)5);
 
 			rowhead.setRowStyle(style);
 

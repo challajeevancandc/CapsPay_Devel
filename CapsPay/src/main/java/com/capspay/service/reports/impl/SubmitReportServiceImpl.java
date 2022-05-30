@@ -136,23 +136,20 @@ import com.lowagie.text.pdf.PdfReader;
 import com.lowagie.text.pdf.PdfString;
 
 import net.sf.jasperreports.engine.JRException;
+import net.sf.jasperreports.engine.JRExporterParameter;
 import net.sf.jasperreports.engine.JRParameter;
 import net.sf.jasperreports.engine.JasperExportManager;
 import net.sf.jasperreports.engine.JasperFillManager;
 import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.export.JRCsvExporter;
+import net.sf.jasperreports.engine.export.JRCsvExporterParameter;
 import net.sf.jasperreports.engine.export.JRPdfExporter;
 import net.sf.jasperreports.engine.export.JRXlsExporter;
+import net.sf.jasperreports.engine.export.JRXlsExporterParameter;
 import net.sf.jasperreports.engine.export.ooxml.JRDocxExporter;
 import net.sf.jasperreports.engine.fill.JRFileVirtualizer;
 import net.sf.jasperreports.engine.util.JRLoader;
-import net.sf.jasperreports.export.SimpleCsvReportConfiguration;
-import net.sf.jasperreports.export.SimpleExporterInput;
-import net.sf.jasperreports.export.SimpleOutputStreamExporterOutput;
-import net.sf.jasperreports.export.SimpleWriterExporterOutput;
-import net.sf.jasperreports.export.SimpleXlsReportConfiguration;
-import net.sf.jasperreports.export.WriterExporterOutput;
 
 
 @Service(value = "submitReportService")
@@ -751,30 +748,21 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			if (reportFormatParameter.equalsIgnoreCase("XLS")) {
 				JasperPrint jPrintFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + printFile);
 				JRXlsExporter exporter = new JRXlsExporter();
-				File fl = new File(environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".xls");
-				exporter.setExporterInput(new SimpleExporterInput(jPrintFile));
-				exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(fl));
-				SimpleXlsReportConfiguration  XlsReportConfiguration =  new SimpleXlsReportConfiguration();
-				
-//				XlsReportConfiguration.setOnePagePerSheet(false);
-				XlsReportConfiguration.setDetectCellType(true);
-				XlsReportConfiguration.setCollapseRowSpan(false);
-				XlsReportConfiguration.setSheetNames( new String[] { reportName });
-				XlsReportConfiguration.setRemoveEmptySpaceBetweenColumns(true);
-				XlsReportConfiguration.setRemoveEmptySpaceBetweenRows(true);
-				XlsReportConfiguration.setWhitePageBackground(false);
-				XlsReportConfiguration.setDetectCellType(true);
-				XlsReportConfiguration.setIgnoreCellBorder(false);
-//				XlsReportConfiguration.setOffsetX(0);
-				XlsReportConfiguration.setIgnorePageMargins(true);
+				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_ROWS, Boolean.TRUE);
+				exporter.setParameter(JRXlsExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRXlsExporterParameter.OUTPUT_FILE_NAME, environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".xls");
+				exporter.setParameter(JRXlsExporterParameter.SHEET_NAMES, new String[] { reportName });
+				exporter.setParameter(JRXlsExporterParameter.IGNORE_PAGE_MARGINS, Boolean.TRUE);
+				exporter.setParameter(JRXlsExporterParameter.OFFSET_X, 0);
+				exporter.setParameter(JRXlsExporterParameter.IS_IGNORE_CELL_BORDER, Boolean.FALSE);
+				exporter.setParameter(JRXlsExporterParameter.IS_DETECT_CELL_TYPE, true);
+				exporter.setParameter(JRXlsExporterParameter.IS_WHITE_PAGE_BACKGROUND, false);
+				exporter.setParameter(JRXlsExporterParameter.IS_COLLAPSE_ROW_SPAN, true);
+				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_COLUMNS, true);
+				exporter.setParameter(JRXlsExporterParameter.IS_REMOVE_EMPTY_SPACE_BETWEEN_ROWS, true);
 				jPrintFile.setProperty("net.sf.jasperreports.export.xls.ignore.graphics", "true");
-				
-				// Debug
-//				 Map<String,String> props =
-//				 exporter.getJasperReportsContext().getProperties();
-//				 for(String propName : props.keySet()){
-//				 logger.info(propName.toString()+" - "+props.get(propName).toString());
-//				 }
+				// new params
+				exporter.setParameter(JRXlsExporterParameter.IS_ONE_PAGE_PER_SHEET, Boolean.FALSE);
 
 				exporter.exportReport();
 
@@ -786,26 +774,19 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else if (reportFormatParameter.equalsIgnoreCase("CSV")) {
 				JasperPrint jPrintFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + printFile);
 				JRCsvExporter exporter = new JRCsvExporter();
-				File fl = new File(environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".csv");
-				
-//				SimpleWriterExporterOutput we = new SimpleWriterExporterOutput(environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".csv");
-				exporter.setExporterInput(new SimpleExporterInput(jPrintFile));
-//				exporter.setExporterOutput(we);
-				exporter.setExporterOutput(new SimpleWriterExporterOutput(fl));
-				SimpleCsvReportConfiguration  CsvReportConfiguration =  new SimpleCsvReportConfiguration();
-				
-				//CsvReportConfiguration.setPageIndex(1);
-				
-				exporter.setConfiguration(CsvReportConfiguration);
+				exporter.setParameter(JRExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRExporterParameter.OUTPUT_FILE_NAME, environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".csv");
+
+				exporter.setParameter(JRCsvExporterParameter.IGNORE_PAGE_MARGINS, Boolean.TRUE);
+
 				// Debug
-//				 Map<String,String> props =
-//				 exporter.getJasperReportsContext().getProperties();
-//				 for(String propName : props.keySet()){
-//				 logger.info(propName.toString()+" - "+props.get(propName).toString());
-//				 }
+				// Map<String,String> props =
+				// exporter.getJasperReportsContext().getProperties();
+				// for(String propName : props.keySet()){
+				// logger.info(propName.toString()+" - "+props.get(propName).toString());
+				// }
 
 				exporter.exportReport();
-				logger.info("CSV creation time: {} ms", (System.currentTimeMillis() +"- start"));
 
 				parameters.put("fileExt", "csv");
 				if (auditRow != null) {
@@ -815,9 +796,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			} else if (reportFormatParameter.equalsIgnoreCase("DOCX")) {
 				JasperPrint jPrintFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + printFile);
 				JRDocxExporter exporter = new JRDocxExporter();
-
-				exporter.setExporterInput(new SimpleExporterInput(jPrintFile));
-				exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".docx"));
+				exporter.setParameter(JRExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRExporterParameter.OUTPUT_FILE_NAME, environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".docx");
+				exporter.setParameter(JRCsvExporterParameter.IGNORE_PAGE_MARGINS, Boolean.TRUE);
 				exporter.exportReport();
 
 				parameters.put("fileExt", "docx");
@@ -828,9 +809,9 @@ public class SubmitReportServiceImpl extends ConcurrencyControllServiceUtility i
 			}else if (reportFormatParameter.equalsIgnoreCase("PDF")) {
 				JasperPrint jPrintFile = (JasperPrint) JRLoader.loadObjectFromFile(environment.getProperty("FILESERVER_TMPPATH") + printFile);
 				JRPdfExporter exporter = new JRPdfExporter();
-				
-				exporter.setExporterInput(new SimpleExporterInput(jPrintFile));
-				exporter.setExporterOutput(new SimpleOutputStreamExporterOutput(environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".pdf"));
+				exporter.setParameter(JRExporterParameter.JASPER_PRINT, jPrintFile);
+				exporter.setParameter(JRExporterParameter.OUTPUT_FILE_NAME, environment.getProperty("FILESERVER_OUTPATH") + uniqueFilename + ".pdf");
+				exporter.setParameter(JRCsvExporterParameter.IGNORE_PAGE_MARGINS, Boolean.TRUE);
 				exporter.exportReport();
 
 				parameters.put("fileExt", "pdf");
@@ -2319,7 +2300,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 						}
 						parameters.put("eorExportDir", exportDirectory);
 						List<Object[]> consolidatedReports = submitReportDao.adjestmentConsolidatedReportInfo(invoiceGroupId);
-						//boolean isConsolidatedAndAdjustmentInvoice = false;
+						boolean isConsolidatedAndAdjustmentInvoice = false;
 						if(consolidatedReports == null || consolidatedReports.isEmpty()) {
 							List<PreInvoiceAuditDto> dataFromDbForReports = preInvoiceAuditDao.getInvoiceDataForReport(invoiceGroupId);
 							String clientName = this.prepareClientName(dataFromDbForReports);
@@ -2335,7 +2316,7 @@ public PreInvoiceAuditDto generateInvoicePacketReports(PreInvoiceAuditDto preInv
 							
 							collatedName = ReportUtil.getCollatedNameNew(clientName, projectName, dataFromDbForReport.getInvoiceList(), false, dataFromDbForReport.getBatchList(), invoiceGroupId);
 						} else {
-//							isConsolidatedAndAdjustmentInvoice = true;
+							isConsolidatedAndAdjustmentInvoice = true;
 							collatedName = ReportUtil.getCollatedName(automationDetail.get(0).getProjectName(), invoiceGroupId, true);
 						}
 						if(collatedName.length() > 200) {
