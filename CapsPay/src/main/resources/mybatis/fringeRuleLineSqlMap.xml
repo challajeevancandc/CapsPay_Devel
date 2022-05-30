@@ -110,7 +110,8 @@
 		        Is_Deleted AS deleted,
 		        Update_Count AS updateCount,
 		        Updated_On AS updateDatetime,
-		        Updated_By AS updateUser
+		        Updated_By AS updateUser,
+		        Is_HNW_Do_Not_Calculate AS isHNWDoNotCalculate
 		FROM    CapsPay.Fr_Fringe_Line
 		WHERE   Is_Deleted = 0
 		        AND Fr_Fringe_Rule_Id = #{fringeRuleId};   

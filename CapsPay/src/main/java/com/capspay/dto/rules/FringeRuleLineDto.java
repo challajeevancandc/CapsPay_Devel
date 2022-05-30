@@ -52,6 +52,7 @@ public class FringeRuleLineDto implements Serializable {
 	private BigDecimal capAnnual;
 	private BigDecimal capAnnualPerClient;
 	private Integer inUse;
+	private Integer isHNWDoNotCalculate;
 		
 	private List<FringeRuleLineDetailDto> fringeRuleLineDetailDto;
 	
@@ -409,5 +410,12 @@ public class FringeRuleLineDto implements Serializable {
 	public void setMinAmtDaily(BigDecimal minAmtDaily) {
 		this.minAmtDaily = minAmtDaily;
 	}
-	
+
+	public Integer getIsHNWDoNotCalculate() {
+		return isHNWDoNotCalculate;
+	}
+
+	public void setIsHNWDoNotCalculate(Integer isHNWDoNotCalculate) {
+		this.isHNWDoNotCalculate = isHNWDoNotCalculate;
+	}
 }
