@@ -1,4 +1,4 @@
-alter PROCEDURE CapsPay.usp_get_payroll_input_timecard_details
+CREATE PROCEDURE CapsPay.usp_get_payroll_input_timecard_details
 (@P_Payroll_Input_Id BIGINT,
  @P_Batch_Id BIGINT)
 AS
