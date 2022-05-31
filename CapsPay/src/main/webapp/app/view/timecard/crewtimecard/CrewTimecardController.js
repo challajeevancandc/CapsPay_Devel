@@ -7290,7 +7290,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 					}
 				}
 				
-				if (workStatus.toUpperCase() == "TRVD") {
+				if (workStatus.toUpperCase() == "TRVD" && !(me.lookupReference('unionLocalCombo').getRawValue() == "NON")){
 					if (Helper.getClientType() == "COMMERCIAL") {
 						if (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
 								|| me.getFloatValue(record.get('travelFromArrive')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromIn')) != 0
