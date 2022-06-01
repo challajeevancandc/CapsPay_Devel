@@ -81,7 +81,7 @@
       	LEFT JOIN capspay.sys_security_user usr WITH (NOLOCK) on usr.security_user_id=#{userId} and usr.is_deleted=0
       	INNER JOIN capspay.cl_project proj WITH (NOLOCK) on proj.project_id=t1.project_id and proj.is_deleted=0
       	INNER JOIN capspay.cl_client cl WITH (NOLOCK) on cl.client_id = proj.client_id and cl.is_deleted=0
-      	WHERE  is_deleted = 0
+      	WHERE  t1.is_deleted = 0
                AND project_id = #{projectId}
                AND batch_status = 'Open'
                AND batch_type = #{batchType}
