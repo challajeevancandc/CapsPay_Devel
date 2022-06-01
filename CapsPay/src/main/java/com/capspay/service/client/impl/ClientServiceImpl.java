@@ -415,13 +415,15 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 								throw new Exception("Client not onboarded on Studio+");
 							}
 						}
-						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project - "+project.getProjectName()+"</br>";
+						errorMsg = errorMsg+"Error contacting Studio+ for folder creation for project - "+project.getProjectId()+" - "+project.getProjectName()+"</br>";
 						logger.error(errorMsg);	
 					}	
 				}
 				if(projectIds.length()>0) {
 					updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 				}
+			}else {
+				updateCount=updateClientStudioPlusOnboarededFlag(clientDto.getClientId(), 1);
 			}
 			
 		}else if (clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==0) {
@@ -473,6 +475,7 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 		if(clientDto.getIsOnboardedToStudioPlus()!=null && clientDto.getIsOnboardedToStudioPlus()==1) {
 				AddMemberToOrgResponse addMemberToOrgResponse =  null;
 				RemoveMemberToOrgResponse removeMemberToOrgResponse =  null;
+				StringBuilder message = new StringBuilder();
 				int counter = 0;
 				
 				for(StudioPlusClientCoordinatorDto coordinator : addcoordinatorList) {
@@ -487,14 +490,20 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						try {
 							addMemberToOrgResponse = studioPlusUserService.addUserToOrgProcess(fileDataVO,coordinator);
 							if(addMemberToOrgResponse == null || addMemberToOrgResponse.getErrors() != null){
+								message.setLength(0);
+								message.append("Error while adding coordinators to folders of the client "+clientDto.getClientName()+" for below reason/n");
+								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
+									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
+									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+								}
 								throw new Exception("Error while adding coordinators to the folders for client "+clientDto.getClientName());
 							}else {
 								this.insertStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 							}
 						}catch (Exception e) {
 							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
-							logger.error(e.getMessage());
-							throw new Exception("Error while adding coordinators to the folders of client "+clientDto.getClientName());
+							sendErrorEmail("Error adding coordinators to Studio+ folder", message.toString());
+							throw new Exception("Error while adding coordinators - '"+coordinator.getEmail()+", to folders of the client '"+clientDto.getClientName()+"'.");
 						}
 			
 					}
@@ -514,14 +523,20 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 						try {
 							removeMemberToOrgResponse = studioPlusUserService.removeUserToOrgProcess(fileDataVO,coordinator);
 							if(removeMemberToOrgResponse == null || removeMemberToOrgResponse.getErrors()!=null) {
-								throw new Exception("Error while removing coordinators to the folders for client "+clientDto.getClientName());
+								message.setLength(0);
+								message.append("Error while removing coordinators from folders of the client "+clientDto.getClientName()+" for below reason \n");
+								for(int i=0; i<removeMemberToOrgResponse.getErrors().length; i++) {
+									message.append("-  "+removeMemberToOrgResponse.getErrors()[i].getMessage()+"\n");
+									logger.error(removeMemberToOrgResponse.getErrors()[i].getMessage());
+								}
+								throw new Exception("Error while removing coordinators from the folders for client "+clientDto.getClientName());
 							}else {
 								this.updateStudioPlusUserPermision(fileDataVO,coordinator,clientDto.getUpdateUser(),StudioPlusPermisionEnum.CAPS_SUPERVISOR.getValue());
 							}
 						}catch (Exception e) {
 							logger.error("total projs - "+projectList.size()+" | Counter - "+counter);
-							logger.error(e.getMessage());
-							throw new Exception("Error while removing coordinators for the folders of client "+clientDto.getClientName());
+							sendErrorEmail("Error removing coordinators from Studio+ folder", message.toString());
+							throw new Exception("Error while removing coordinator - '"+coordinator.getEmail()+"', from folders of the client - '"+clientDto.getClientName()+"'.");
 						}
 						
 					}
@@ -566,6 +581,23 @@ public class ClientServiceImpl extends ConcurrencyControllServiceUtility impleme
 	
 		
 	}
+	
+	private void sendErrorEmail(String sub, String message) {
+		String toAddresses = environment.getProperty("CAPSPAY_DEV_EMAIL");
+		String ccAddresses = EMPTY_STRING;
+		StringBuilder msg = new StringBuilder();
+		ResourceBundle resource = ResourceBundle.getBundle("buildInfo");
+		String serverEnvironment = resource.getString("serverEnvironment");
+		String environmentName = "";
+		if (!"PROD".equals(serverEnvironment)) {
+			environmentName = " in "+serverEnvironment;
+		}
+		String subject = sub+environmentName;
+		msg.append("Hi,\n\n" ).append(message);
+		msg.append("\n\nThanks\nCapsPay Team");
+		emailService.sendEmail(toAddresses, ccAddresses, subject, msg.toString());
+	}
+
 
 	public void insertStudioPlusUserPermision(FileDataVO fileDataVO, StudioPlusClientCoordinatorDto coordinator,
 			Integer updateUser, Integer permisionValue) throws Exception {
