@@ -628,7 +628,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
 		String autoMode = preInvoiceAuditDto.getIsAutoMode();
 		int isFinalized  = 1;
-		gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, RUNNING);
+		gtnService.updateInvoiceGroupStatus(invoiceGroupId, preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), "RUNNING", 1);
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
@@ -678,11 +678,11 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setStatus(PROCESSED);
 		}
 		
-		if (StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) {
+		if ((StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) && (autoMode.equalsIgnoreCase("N") || approveStatus.equalsIgnoreCase("3"))) {
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
 		
-		gtnService.updateInvoiceGroupStatus(invoiceGroupId, updateUser, payDate, result.getStatus(), PROCESSED.equalsIgnoreCase(result.getStatus()) ? 1 : 0);
+		gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
 		
 		if(StringUtils.isNotEmpty(result.getStatus()) && result.getStatus().equalsIgnoreCase(PROCESSED) 
 				//&& result.getIsFinalized()==1 
