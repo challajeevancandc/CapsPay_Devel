@@ -2229,9 +2229,11 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						}else {
 							currentForm.loiUserId = me.lookupReference('loiUpdatedBy').getValue();
 							currentForm.loiUpdateDatetime = me.lookupReference('loiUpdateDate').getValue();
-						}
-						
-					}		
+						}						
+					}else if(me.prevLOIDATA == null && currentForm.eorEmployeeId == "" && (currentLOIList.isLOIReceived == 1 || currentLOIList.isLOIReceivedDate != null || currentLOIList.isLOIExpiryDate != null)){
+							currentForm.loiUserId = Helper.getLoginUserId();
+							currentForm.loiUpdateDatetime = Ext.util.Format.date(new Date(), Helper.getDefaultDateTimeFormat());
+					}
 				}	
 			// Corporation Tab data
 			if (me.lookupReference('cmbEorDataEmployeeType').getValue() == 2) {
