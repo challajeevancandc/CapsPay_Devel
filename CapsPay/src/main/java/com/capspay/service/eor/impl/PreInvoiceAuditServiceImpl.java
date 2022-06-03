@@ -7,6 +7,7 @@ import static com.capspay.utils.GtnConstants.INVOICED;
 import static com.capspay.utils.GtnConstants.PROCESSED;
 import static com.capspay.utils.GtnConstants.RUNNING;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -628,6 +629,20 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
 		String autoMode = preInvoiceAuditDto.getIsAutoMode();
 		int isFinalized  = 1;
+		if(preInvoiceAuditDto.getInvoiceRpName() != null) {
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), preInvoiceAuditDto.getInvoiceRpName());
+			if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+				resultFile.delete();
+			}
+		}else {
+			String reportNameFromDB = invoiceDao.getReportNameByInvoiceGrpId(preInvoiceAuditDto.getInvoiceGroupId(), ApplicationConstants.INVOICE);
+			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), reportNameFromDB+".pdf");
+			if (resultFile.exists() && resultFile.canRead() && resultFile.length() != 0) {
+				resultFile.delete();
+			}
+		}
+		
+		
 		gtnService.updateInvoiceGroupStatus(invoiceGroupId, preInvoiceAuditDto.getUpdateUser(), preInvoiceAuditDto.getPayDate(), "RUNNING", 1);
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
@@ -682,7 +697,12 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
 		
-		gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
+		if(!result.getStatus().equalsIgnoreCase(ERRORED)) {
+			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
+		}else {
+			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
+		}
+			
 		
 		if(StringUtils.isNotEmpty(result.getStatus()) && result.getStatus().equalsIgnoreCase(PROCESSED) 
 				//&& result.getIsFinalized()==1 
