@@ -7310,8 +7310,7 @@ Ext.define('CapsPay.view.timecard.crewtimecard.CrewTimecardController', {
 						isTimecardDayValid = false;
 						errorList.push("You must not enter any times on Travel days " + dayOfWeek + " " + gridDate);
 					}
-				} 
-				 if (workStatus.toUpperCase() == "CANC") {
+				} else if (workStatus.toUpperCase() == "CANC") {
 					if (me.getFloatValue(timeOutVal) != 0 || me.getFloatValue(record.get('travelToLeave')) != 0 || me.getFloatValue(record.get('travelToArrive')) != 0 || me.getFloatValue(record.get('travelFromLeave')) != 0
 							|| me.getFloatValue(record.get('travelFromArrive')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToIn')) != 0 || me.getFloatValue(record.get('sagMakeUpWardToOut')) != 0 || me.getFloatValue(record.get('sagMakeUpWardFromIn')) != 0
 							|| me.getFloatValue(record.get('sagMakeUpWardFromOut')) != 0 || me.getFloatValue(record.get('meal1TimeIn')) != 0 || me.getFloatValue(record.get('meal1TimeOut')) != 0 || me.getFloatValue(record.get('meal2TimeIn')) != 0
