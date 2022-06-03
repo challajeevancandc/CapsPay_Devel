@@ -111,6 +111,11 @@ public class CrewTimecardController extends ErrorHandlingController  {
 				hourTimecardService.deleteTimecardMessages(params);	
 			}
 			crewTimecardHeaderDto = crewTimecardService.saveOrUpdateCrewTimecard(crewTimecardHeaderDto);
+			if(!crewTimecardHeaderDto.getMessageList().isEmpty()) {
+				if(crewTimecardHeaderDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
+					return crewTimecardHeaderDto;
+				}
+			}
 			isMinWageError = crewTimecardHeaderDto.getIsMinWageError();
 			
 			Integer result = -1;
