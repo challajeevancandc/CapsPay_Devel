@@ -502,6 +502,11 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 		}
 		
 		CrewTimeCardHtgDetails crewTimeCardHtgDetails = computeTimecard(crewTimecardDto);
+		if(!crewTimecardDto.getMessageList().isEmpty()) {
+			if(crewTimecardDto.getMessageList().get(0).getMessage().equals("PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES")) {
+				return crewTimecardDto;
+			}
+		}
 		String isAdjustmentBatch = timecardDao.checkBatchIsAdjustment(crewTimecardDto.getBatchId()); 
 		String inActiveExpenses = null;
 		if(isAdjustmentBatch == null) {
@@ -1459,7 +1464,17 @@ public class CrewTimecardServiceImpl extends ConcurrencyControllServiceUtility i
 			
 			crewTimeCardHtgDetails.setOtPremiumMultiplierList(htgCalculationDao.getOtPremiumMultipliers(tch.getClientId(), otPremiumBasedOn));
 		}
-		
+
+		for (CrewTimecardDayDto tcd : timecardDayList) {
+			if (crewTimeCardHtgDetails.getIsExemptIndicator() == 0 && crewTimeCardHtgDetails.getIsOnCallIndicator() == 0 ) {
+				if(StringUtils.isNotBlank(tcd.getWorkStatus()) && tcd.getTimeIn().compareTo(BigDecimal.ZERO)==0 && tcd.getTimeOut().compareTo(BigDecimal.ZERO)== 0) {				
+					crewTimecardDto.setIsCalcError(1);
+					//crewTimecardDto.getMessageList().add(new MessageDto(0, "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"));
+					tch.getMessageList().add(new MessageDto(0, "PLEASE ENTER IN/OUT TIMES FOR NON EXEMPT EMPLOYEES"));
+					return crewTimeCardHtgDetails;
+				}
+			}
+		}
 		if (crewTimeCardHtgDetails.getIsExemptIndicator() == 1) {
 			timecardComputeService.processExemptTimecard(tch, crewTimeCardHtgDetails);
 		} else {
