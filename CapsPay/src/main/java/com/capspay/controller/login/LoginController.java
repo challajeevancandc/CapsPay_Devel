@@ -71,8 +71,10 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public UserDto login(@RequestBody LoginCredentialsDto loginDetails, HttpServletRequest request, HttpServletResponse response) throws Exception {
 		logger.info("LoginController -> login");
 		UserDto userDto = new UserDto();
-		loginDetails.setPwrd(CommonUtil.Decrypt(loginDetails.getPwrd()));
-		userDto = loginService.verifyUserCredentials(loginDetails.getUserId(), loginDetails.getPwrd());
+		LoginCredentialsDto ld = new LoginCredentialsDto();
+		ld = encodeClass(LoginCredentialsDto.class, loginDetails);
+		ld.setPwrd(CommonUtil.Decrypt(ld.getPwrd()));
+		userDto = loginService.verifyUserCredentials(ld.getUserId(), ld.getPwrd());
 		HttpSession session= request.getSession(false);
 		if(session != null) {
 			session.invalidate();
@@ -106,7 +108,9 @@ public class LoginController extends ErrorHandlingController implements Serializ
 	public List<UserDto> oktaValidate(@RequestBody OktaValidateRequest oktaValidateRequest, HttpServletRequest request) throws Exception {
 		logger.info("LoginController -> oktaValidate");
 		List<UserDto> userDto = new ArrayList<UserDto>();
-		String accessToken = oktaValidateRequest.getAccessToken();
+		OktaValidateRequest oktaReq = new OktaValidateRequest();
+		oktaReq = encodeClass(OktaValidateRequest.class, oktaValidateRequest);
+		String accessToken = oktaReq.getAccessToken();
 		userDto = loginService.verifyUserOktaCredentials(accessToken);
 		HttpSession session= request.getSession(false);
 		if(session != null) {
