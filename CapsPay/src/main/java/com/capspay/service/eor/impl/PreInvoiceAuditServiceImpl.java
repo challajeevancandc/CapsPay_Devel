@@ -644,6 +644,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
+			logger.info("Finalize: Run gtn completed with status "+ result.getStatus() +"for invoice group id "+ invoiceGroupId);
 				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
 					String subject = EMPTY_STRING;
 					String toAddresses = EMPTY_STRING;
@@ -685,18 +686,21 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		} else {
 			// undelete recoup Deductions
 			if (adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
+				logger.info("Finalize: Starting Recoup Deduction creation for invoice group id "+ invoiceGroupId);
 				preInvoiceAuditDao.createRecoupDeduction(invoiceGroupId, updateUser);
 			}
 			result.setStatus(PROCESSED);
 		}
 		
 		if ((StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) && (autoMode.equalsIgnoreCase("N") || approveStatus.equalsIgnoreCase("3"))) {
+			logger.info("Finalize: Run reports started for invoice group id "+ invoiceGroupId);
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
 		
 		if(!result.getStatus().equalsIgnoreCase(ERRORED)) {
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, PROCESSED);
 		}else {
+			logger.info("Finalize: invoice group id "+ invoiceGroupId+" after run reports");
 			gtnCalculationService.updateInvoiceGroupStatus(invoiceGroupId, ERRORED);
 		}
 			
