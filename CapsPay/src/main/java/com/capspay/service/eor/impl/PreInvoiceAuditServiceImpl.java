@@ -623,8 +623,8 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		
 		PreInvoiceAuditDto result = new PreInvoiceAuditDto();
 		String adjustmentType = gtnService.getAdjustmentType(invoiceGroupId);
-		String approveStatus = preInvoiceAuditDto.getApprovalStatus();
-		String autoMode = preInvoiceAuditDto.getIsAutoMode();
+		String approveStatus = preInvoiceAuditDto.getApprovalStatus() == null ? "0" : preInvoiceAuditDto.getApprovalStatus();
+		String autoMode = preInvoiceAuditDto.getIsAutoMode() == null ? "N" : preInvoiceAuditDto.getIsAutoMode();
 		int isFinalized  = 1;
 		if(preInvoiceAuditDto.getInvoiceRpName() != null) {
 			File resultFile = new File(environment.getProperty("FILESERVER_OUTPATH"), preInvoiceAuditDto.getInvoiceRpName());
@@ -644,7 +644,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 		if (StringUtils.isBlank(adjustmentType) || !adjustmentType.equalsIgnoreCase("CUSTOMER_VOID")) {
 			try {
 			result.setStatus(runGtn(clientId, invoiceGroupId, eorId, updateUser, payDate, isFinalized));
-			logger.info("Finalize: Run gtn completed with status "+ result.getStatus() +"for invoice group id "+ invoiceGroupId);
+			logger.info("Finalize: Run gtn completed with status "+ result.getStatus() +" for invoice group id "+ invoiceGroupId);
 				if(autoMode != null && autoMode.equalsIgnoreCase("Y") && result.getStatus() != null && result.getStatus().equalsIgnoreCase(ERRORED)) {
 					String subject = EMPTY_STRING;
 					String toAddresses = EMPTY_STRING;
@@ -692,7 +692,7 @@ public class PreInvoiceAuditServiceImpl extends ConcurrencyControllServiceUtilit
 			result.setStatus(PROCESSED);
 		}
 		
-		if ((StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) && (autoMode.equalsIgnoreCase("N") || approveStatus.equalsIgnoreCase("3"))) {
+		if ((StringUtils.isBlank(result.getStatus()) || !result.getStatus().equalsIgnoreCase(ERRORED)) && (autoMode == null || autoMode.equalsIgnoreCase("N") || approveStatus.equalsIgnoreCase("3"))) {
 			logger.info("Finalize: Run reports started for invoice group id "+ invoiceGroupId);
 			runReports(clientId, invoiceGroupId, eorId, updateUser, payDate, 1);
 		}
