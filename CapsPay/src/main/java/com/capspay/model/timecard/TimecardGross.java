@@ -602,7 +602,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setHourlyScaleRate(BigDecimal hourlyScaleRate) {
-		this.hourlyScaleRate = hourlyScaleRate;
+		this.hourlyScaleRate = hourlyScaleRate == null ? BigDecimal.ZERO : hourlyScaleRate;
 	}
 
 	public BigDecimal getBenefitHourlyScaleRate() {
@@ -610,7 +610,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setBenefitHourlyScaleRate(BigDecimal benefitHourlyScaleRate) {
-		this.benefitHourlyScaleRate = benefitHourlyScaleRate;
+		this.benefitHourlyScaleRate = benefitHourlyScaleRate == null ? BigDecimal.ZERO : benefitHourlyScaleRate;
 	}
 
 	public Integer getPayTypeId() {
@@ -666,7 +666,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setIsHideRate(Integer isHideRate) {
-		this.isHideRate = isHideRate;
+		this.isHideRate = isHideRate == null ? 0 : isHideRate;
 	}
 
 	public Integer getIsOverrideSickTimeHours() {
@@ -674,7 +674,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setIsOverrideSickTimeHours(Integer isOverrideSickTimeHours) {
-		this.isOverrideSickTimeHours = isOverrideSickTimeHours;
+		this.isOverrideSickTimeHours = isOverrideSickTimeHours == null ? 0 : isOverrideSickTimeHours;
 	}
 
 	public BigDecimal getSickTimeHours() {
@@ -682,7 +682,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setSickTimeHours(BigDecimal sickTimeHours) {
-		this.sickTimeHours = sickTimeHours;
+		this.sickTimeHours = sickTimeHours == null ? BigDecimal.ZERO : sickTimeHours;
 	}
 
 	public Integer getIsOverridePayAmount() {
@@ -714,7 +714,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setSortOrder(Integer sortOrder) {
-		this.sortOrder = sortOrder;
+		this.sortOrder = sortOrder == null ? 0 : sortOrder;
 	}
 
 	public Integer getIsMultiple() {
@@ -722,7 +722,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setIsMultiple(Integer isMultiple) {
-		this.isMultiple = isMultiple;
+		this.isMultiple = isMultiple == null ? 0 : isMultiple;
 	}
 
 	public Integer getIsUsage() {
@@ -730,7 +730,7 @@ public class TimecardGross implements Serializable {
 	}
 
 	public void setIsUsage(Integer isUsage) {
-		this.isUsage = isUsage;
+		this.isUsage = isUsage == null ? 0 : isUsage;
 	}
 
 	public String getExpMask() {

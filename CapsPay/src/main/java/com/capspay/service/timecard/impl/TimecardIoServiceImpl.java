@@ -633,7 +633,10 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 						} else {
 							tcg.setWorkState(crewTimecardDto.getWorkState());
 						}
-						tcg.setPayTypeId(tcg.getPayTypeId() < 1 ? null : tcg.getPayTypeId());
+						if (tcg.getPayTypeId()!=null) {
+							tcg.setPayTypeId(tcg.getPayTypeId() < 1 ? null : tcg.getPayTypeId());
+						}
+						
 						tcg.setBenefitHourlyScaleRate(BigDecimal.ZERO);
 						
 						tcg.setGross(tcg.getGross().setScale(2, RoundingMode.HALF_UP));
@@ -682,6 +685,42 @@ public class TimecardIoServiceImpl extends ConcurrencyControllServiceUtility imp
 				    		tcg.setLocationId(crewTimecardDto.getHomeStateLocationId());
 							tcg.setProjectLocationId(crewTimecardDto.getHomeStateProjectLocationId());
 						}
+				    	
+				    	if(tcg.getIsHideRate() == null) {
+				    		tcg.setIsHideRate(0);
+				    	}
+				    	
+				    	if(tcg.getIsMultiple() == null) {
+				    		tcg.setIsMultiple(0);
+				    	}
+				    	
+				    	if(tcg.getActualWorkHours() ==  null) {
+				    		tcg.setActualWorkHours(BigDecimal.ZERO);
+				    	}
+				    	
+				    	if(tcg.getHourlyScaleRate() == null) {
+				    		tcg.setHourlyScaleRate(BigDecimal.ZERO);
+				    	}
+				    	
+				    	if(tcg.getBenefitHourlyScaleRate() == null) {
+				    		tcg.setBenefitHourlyScaleRate(BigDecimal.ZERO);
+				    	}
+				    	
+				    	if(tcg.getIsOverrideSickTimeHours() == null) {
+				    		tcg.setIsOverrideSickTimeHours(0);
+				    	}
+				    	
+				    	if(tcg.getSickTimeHours() == null) {
+				    		tcg.setSickTimeHours(BigDecimal.ZERO);
+				    	}
+				    	
+				    	if(tcg.getSortOrder() == null) {
+				    		tcg.setSortOrder(0);
+				    	}
+				    	
+				    	if(tcg.getIsUsage() == null) {
+				    		tcg.setIsUsage(0);
+				    	}
 						
 				    	if (tcg.getMultiplier() != null && tcg.getMultiplier().compareTo(BigDecimal.ZERO) != 0) {
 				    		tcg = timecardDao.saveOrUpdateTimecardGross(tcg);
