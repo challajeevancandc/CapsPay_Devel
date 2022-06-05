@@ -3,18 +3,19 @@ package com.capspay.utils;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.List;
 
 import javax.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang.StringUtils;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.BorderStyle;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.CreationHelper;
+import org.apache.poi.ss.usermodel.FillPatternType;
 import org.apache.poi.ss.usermodel.Font;
+import org.apache.poi.ss.usermodel.HorizontalAlignment;
 import org.apache.poi.ss.usermodel.IndexedColors;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
@@ -29,6 +30,7 @@ import org.springframework.stereotype.Service;
 import com.capspay.utils.reports.ExcelColumnData;
 import com.capspay.utils.reports.ExcelColumnHeader;
 import com.capspay.utils.reports.ExcelRowData;
+import com.crystaldecisions.sdk.occa.report.definition.Alignment;
 
 @Service(value = "excelExportService")
 @PropertySource("file:///var/capspay/login.properties")
@@ -145,15 +147,15 @@ public class ExcelExportService {
 	private static CellStyle getTextCellStyle(Workbook wb, CreationHelper createHelper){
 		CellStyle textStyle = wb.createCellStyle();
 		Font csDefaultFont = wb.createFont();
-		csDefaultFont.setBoldweight(Font.BOLDWEIGHT_NORMAL);
+		csDefaultFont.setBold(false);
 				
 	    textStyle.setFont(csDefaultFont);
 	    textStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
-	    textStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
-	    textStyle.setBorderBottom(CellStyle.BORDER_THIN);
-	    textStyle.setBorderLeft(CellStyle.BORDER_THIN);
-	    textStyle.setBorderTop(CellStyle.BORDER_THIN);
-	    textStyle.setBorderRight(CellStyle.BORDER_THIN);
+	    textStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+	    textStyle.setBorderBottom(BorderStyle.THIN);
+	    textStyle.setBorderLeft(BorderStyle.THIN);
+	    textStyle.setBorderTop(BorderStyle.THIN);
+	    textStyle.setBorderRight(BorderStyle.THIN);
 		
 		return textStyle;
 	}
@@ -162,17 +164,17 @@ public class ExcelExportService {
 	private static CellStyle getDateCellStyle(Workbook wb, CreationHelper createHelper){
 		CellStyle dateStyle = wb.createCellStyle();
 		Font csDefaultFont = wb.createFont();
-		csDefaultFont.setBoldweight(Font.BOLDWEIGHT_NORMAL);
+		csDefaultFont.setBold(false);
 				
 	    dateStyle.setFont(csDefaultFont);
 		dateStyle.setDataFormat(createHelper.createDataFormat().getFormat("yyyy-mm-dd"));
 		dateStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
-	    dateStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
-	    dateStyle.setBorderBottom(CellStyle.BORDER_THIN);
-	    dateStyle.setBorderLeft(CellStyle.BORDER_THIN);
-	    dateStyle.setBorderTop(CellStyle.BORDER_THIN);
-	    dateStyle.setBorderRight(CellStyle.BORDER_THIN);
-	    dateStyle.setAlignment(CellStyle.ALIGN_LEFT);
+	    dateStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+	    dateStyle.setBorderBottom(BorderStyle.THIN);
+	    dateStyle.setBorderLeft(BorderStyle.THIN);
+	    dateStyle.setBorderTop(BorderStyle.THIN);
+	    dateStyle.setBorderRight(BorderStyle.THIN);
+	    dateStyle.setAlignment(HorizontalAlignment.LEFT);
 		
 		return dateStyle;
 	}
@@ -180,16 +182,16 @@ public class ExcelExportService {
 	private static CellStyle getRatePt4CellStyle(Workbook wb, CreationHelper createHelper){
 		CellStyle rateStyle = wb.createCellStyle();
 		Font csDefaultFont = wb.createFont();
-		csDefaultFont.setBoldweight(Font.BOLDWEIGHT_NORMAL);
+		csDefaultFont.setBold(false);
 				
 	    rateStyle.setFont(csDefaultFont);
 		rateStyle.setDataFormat(createHelper.createDataFormat().getFormat("#0.0000"));
 		rateStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
-	    rateStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
-	    rateStyle.setBorderBottom(CellStyle.BORDER_THIN);
-	    rateStyle.setBorderLeft(CellStyle.BORDER_THIN);
-	    rateStyle.setBorderTop(CellStyle.BORDER_THIN);
-	    rateStyle.setBorderRight(CellStyle.BORDER_THIN);
+	    rateStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+	    rateStyle.setBorderBottom(BorderStyle.THIN);
+	    rateStyle.setBorderLeft(BorderStyle.THIN);
+	    rateStyle.setBorderTop(BorderStyle.THIN);
+	    rateStyle.setBorderRight(BorderStyle.THIN);
 
 		return rateStyle;
 	}
@@ -197,16 +199,16 @@ public class ExcelExportService {
 	private static CellStyle getRatePt6CellStyle(Workbook wb, CreationHelper createHelper){
 		CellStyle rateStyle = wb.createCellStyle();
 		Font csDefaultFont = wb.createFont();
-		csDefaultFont.setBoldweight(Font.BOLDWEIGHT_NORMAL);
+		csDefaultFont.setBold(false);
 				
 	    rateStyle.setFont(csDefaultFont);
 		rateStyle.setDataFormat(createHelper.createDataFormat().getFormat("#0.000000"));
 		rateStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
-	    rateStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
-	    rateStyle.setBorderBottom(CellStyle.BORDER_THIN);
-	    rateStyle.setBorderLeft(CellStyle.BORDER_THIN);
-	    rateStyle.setBorderTop(CellStyle.BORDER_THIN);
-	    rateStyle.setBorderRight(CellStyle.BORDER_THIN);
+	    rateStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+	    rateStyle.setBorderBottom(BorderStyle.THIN);
+	    rateStyle.setBorderLeft(BorderStyle.THIN);
+	    rateStyle.setBorderTop(BorderStyle.THIN);
+	    rateStyle.setBorderRight(BorderStyle.THIN);
 
 		return rateStyle;
 	}
@@ -214,17 +216,17 @@ public class ExcelExportService {
 	private static CellStyle getIntCellStyle(Workbook wb, CreationHelper createHelper){
 		CellStyle intStyle = wb.createCellStyle();
 		Font csDefaultFont = wb.createFont();
-		csDefaultFont.setBoldweight(Font.BOLDWEIGHT_NORMAL);
+		csDefaultFont.setBold(false);
 				
 		intStyle.setDataFormat(createHelper.createDataFormat().getFormat("#0"));
 		intStyle.setFont(csDefaultFont);
 		intStyle.setFillForegroundColor(IndexedColors.WHITE.getIndex());
-		intStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
+		intStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 		intStyle.setWrapText(true);
-		intStyle.setBorderBottom(CellStyle.BORDER_THIN);
-		intStyle.setBorderLeft(CellStyle.BORDER_THIN);
-		intStyle.setBorderTop(CellStyle.BORDER_THIN);
-		intStyle.setBorderRight(CellStyle.BORDER_THIN);
+		intStyle.setBorderBottom(BorderStyle.THIN);
+		intStyle.setBorderLeft(BorderStyle.THIN);
+		intStyle.setBorderTop(BorderStyle.THIN);
+		intStyle.setBorderRight(BorderStyle.THIN);
 				
 		intStyle.setDataFormat(createHelper.createDataFormat().getFormat("#0"));
 
@@ -234,18 +236,18 @@ public class ExcelExportService {
 	private static CellStyle getIdCellStyle(Workbook wb, CreationHelper createHelper){
 		CellStyle idStyle = wb.createCellStyle();
 		Font csIdFont = wb.createFont();
-		csIdFont.setBoldweight(Font.BOLDWEIGHT_BOLD);
+		csIdFont.setBold(true);
 				
 		idStyle.setDataFormat(createHelper.createDataFormat().getFormat("#0"));
 		idStyle.setFont(csIdFont);
 		idStyle.setFillForegroundColor(IndexedColors.PALE_BLUE.getIndex());
-		idStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
-		idStyle.setAlignment(CellStyle.ALIGN_CENTER);
+		idStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+		idStyle.setAlignment(HorizontalAlignment.CENTER);
 		idStyle.setWrapText(true);
-		idStyle.setBorderBottom(CellStyle.BORDER_THIN);
-		idStyle.setBorderLeft(CellStyle.BORDER_THIN);
-		idStyle.setBorderTop(CellStyle.BORDER_THIN);
-		idStyle.setBorderRight(CellStyle.BORDER_THIN);
+		idStyle.setBorderBottom(BorderStyle.THIN);
+		idStyle.setBorderLeft(BorderStyle.THIN);
+		idStyle.setBorderTop(BorderStyle.THIN);
+		idStyle.setBorderRight(BorderStyle.THIN);
 		
 		return idStyle;
 	}
@@ -253,17 +255,17 @@ public class ExcelExportService {
 	private static CellStyle getTitleCellStyle(Workbook wb, CreationHelper createHelper){
 		CellStyle titleStyle = wb.createCellStyle();
 		Font csTitleFont = wb.createFont();
-		csTitleFont.setBoldweight(Font.BOLDWEIGHT_BOLD);
+		csTitleFont.setBold(true);;
 				
 		titleStyle.setFont(csTitleFont);
 		titleStyle.setFillForegroundColor(IndexedColors.PALE_BLUE.getIndex());
-		titleStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
-		titleStyle.setAlignment(CellStyle.ALIGN_CENTER);
+		titleStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+		titleStyle.setAlignment(HorizontalAlignment.CENTER);
 		titleStyle.setWrapText(true);
-		titleStyle.setBorderBottom(CellStyle.BORDER_THIN);
-		titleStyle.setBorderLeft(CellStyle.BORDER_THIN);
-		titleStyle.setBorderTop(CellStyle.BORDER_THIN);
-		titleStyle.setBorderRight(CellStyle.BORDER_THIN);
+		titleStyle.setBorderBottom(BorderStyle.THIN);
+		titleStyle.setBorderLeft(BorderStyle.THIN);
+		titleStyle.setBorderTop(BorderStyle.THIN);
+		titleStyle.setBorderRight(BorderStyle.THIN);
 		
 		return titleStyle;
 	}
@@ -272,12 +274,12 @@ public class ExcelExportService {
 		CellStyle keyStyle = wb.createCellStyle();
 
 		keyStyle.setFillForegroundColor(IndexedColors.LIGHT_TURQUOISE.getIndex());
-		keyStyle.setFillPattern(CellStyle.SOLID_FOREGROUND);
+		keyStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 		keyStyle.setLocked(true);
-		keyStyle.setBorderBottom(CellStyle.BORDER_THIN);
-		keyStyle.setBorderLeft(CellStyle.BORDER_THIN);
-		keyStyle.setBorderTop(CellStyle.BORDER_THIN);
-		keyStyle.setBorderRight(CellStyle.BORDER_THIN);
+		keyStyle.setBorderBottom(BorderStyle.THIN);
+		keyStyle.setBorderLeft(BorderStyle.THIN);
+		keyStyle.setBorderTop(BorderStyle.THIN);
+		keyStyle.setBorderRight(BorderStyle.THIN);
 		
 		return keyStyle;
 	}
