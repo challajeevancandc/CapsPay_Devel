@@ -582,7 +582,7 @@ $F{remit_Country} + "<br>" +
 					<text><![CDATA[Credit Terms:]]></text>
 				</staticText>
 				<textField isStretchWithOverflow="true">
-					<reportElement uuid="6cfd9fcc-c2cd-4f46-aacb-93e5aa57b084" x="335" y="12" width="93" height="12"/>
+					<reportElement uuid="6cfd9fcc-c2cd-4f46-aacb-93e5aa57b084" x="336" y="13" width="93" height="13"/>
 					<textElement verticalAlignment="Middle">
 						<font fontName="Arial" size="7"/>
 					</textElement>
