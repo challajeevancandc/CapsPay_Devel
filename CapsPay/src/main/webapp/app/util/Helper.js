@@ -921,17 +921,19 @@ Ext.define('CapsPay.util.Helper', {
 checkTimeBefore5pm : function(dt) {
 	
 	var now = new Date();
-    var psthours = now.toLocaleTimeString("en-US", {timeZone: "America/Los_Angeles"});
+	var psthours = now.toLocaleString('en-US', {
+			  timeZone: 'America/Los_Angeles',
+			  hour: '2-digit',
+			  minute: '2-digit',
+			  second: '2-digit',
+			});
     var selectedDate = new Date(dt);
 	var abc =  psthours.substring(psthours.length-2,psthours.length);
-    var psthour = parseInt(psthours.substring(0,2));
-           if(selectedDate.getDate() == now.getDate() && psthour >= 5 && psthour<12 && abc == 'PM'){  // today date && today time
-            return true;
-       
-        }
-       
+    var pstHour = psthours.substring(0,5);
+     if(selectedDate.getDate() == now.getDate() && pstHour >= "05:30" && pstHour< "12:00" && abc == 'PM'){  // today date && today time
+           return true;
+     }
         return false;
-	
 	},	
 getInvoiceStatus : function(invoiceGroupId) {
 		var status = '';
