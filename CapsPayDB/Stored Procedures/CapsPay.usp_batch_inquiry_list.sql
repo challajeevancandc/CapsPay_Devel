@@ -347,7 +347,7 @@ AS
        --Bill Amount
           ;WITH billinginfo
 		  AS
-          (		  SELECT  TOP 10000 Ttc.Batch_id AS Batch_id,
+          (		  SELECT Ttc.Batch_id AS Batch_id,
                      Tcb.Amount AS Bill_amount
           FROM       #tmp_tc_list ttc
           INNER JOIN Capspay.Vw_timecard_billing tcb ON Tcb.Timecard_header_id = Ttc.Timecard_header_id
