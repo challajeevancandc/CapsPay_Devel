@@ -258,16 +258,20 @@ public class LoginController extends ErrorHandlingController implements Serializ
 		Object secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN);
 		UserDto dto = new UserDto();
 		if(secureToken == null) {
+			logger.info("LoginController -> checkSession: token is null in the reqest");
 			secureToken = request.getSession().getAttribute(ApplicationConstants.SECURED_TOKEN.toLowerCase());
 		}
 		if(secureToken == null) {
+			logger.info("LoginController -> checkSession: token is null in the reqest");
 			map.put("securedToken", null);
 		} else {
+			logger.info("LoginController -> checkSession: token exist");
 			Long tokenTime = (Long) request.getSession().getAttribute(ApplicationConstants.TOKEN_TIME);
 			Long currentTime = new Date().getTime();
 			Long timeLogin =((currentTime - (tokenTime == null?0:tokenTime)) / (1000*60));
 			
 			if ( timeLogin.intValue() <= 120) {//120
+				logger.info("LoginController -> checkSession: token is valid");
 				//request.getSession().setAttribute(ApplicationConstants.TOKEN_TIME, currentTime);
 				dto = (UserDto) request.getSession().getAttribute(ApplicationConstants.USER_INFO);
 				dto.setSalt("");
@@ -278,6 +282,7 @@ public class LoginController extends ErrorHandlingController implements Serializ
 				dto.setSecurityAnswer3("");
 				return dto;
 			} else {
+				logger.info("LoginController -> checkSession: token is expired");
 				request.getSession().removeAttribute(ApplicationConstants.SECURED_TOKEN);
 				request.getSession().removeAttribute(ApplicationConstants.TOKEN_TIME);
 				request.getSession().removeAttribute(ApplicationConstants.USER_INFO);
