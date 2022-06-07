@@ -509,7 +509,7 @@ AS
 	  JOIN CapsPay.Eo_Eor_Employee_Master  empm ON empm.Eor_Employee_Master_Id = emp.Eor_Employee_Master_Id
 	 
       WHERE tch.batch_id =@P_Batch_Id
-             AND emp.status IN ('P','E','X','M')
+             AND emp.status in ('P','E','X','M')
 			 AND tch.Is_Deleted=0;
                   
       IF EXISTS (SELECT 1
