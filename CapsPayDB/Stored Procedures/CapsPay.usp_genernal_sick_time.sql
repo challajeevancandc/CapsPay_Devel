@@ -1,15 +1,14 @@
-
 SET QUOTED_IDENTIFIER ON
 GO
 SET ANSI_NULLS ON
 GO
---CREATE PROCEDURE CapsPay.usp_genernal_sick_time
-DECLARE 
-@P_Start_Date DATE='01-01-2020',
-@P_End_Date DATE ='04-04-2022'
---AS
+
+CREATE PROCEDURE CapsPay.usp_genernal_sick_time
+(@P_Start_Date DATE,
+@P_End_Date DATE )
+AS
   BEGIN
-      SET NOCOUNT ON;
+      SET Nocount ON;
       SET TRANSACTION Isolation Level READ UNCOMMITTED;
 
  INSERT INTO CapsPay.Sick_Time_Data
@@ -99,7 +98,6 @@ DECLARE
                     ig.Is_Sent_To_Accounting    = 1
                     AND cl.Is_Sick_Time_Accrual = 1
                     AND ps.Pay_Date             >= @P_Start_Date  
-					AND ps.Pay_Date             <= @P_End_Date   
                     AND NOT EXISTS
                 (
                     SELECT
@@ -108,33 +106,21 @@ DECLARE
                         CapsPay.Sick_Time_Data std
                     WHERE
                         std.Client_Id             = cl.Client_Id
-                        AND std.Client_Id   = ps.Eor_Employee_Id
+                        AND std.Eor_Employee_Id   = ps.Eor_Employee_Id
                         AND std.Timecard_Gross_Id = tcg.Timecard_Gross_Id
                 ); 
---DROP INDEX IF EXISTS IX_Sick_Time_Data_Client_Id_Timecard_Gross_Id_Work_Start_Date_Work_End_Date ON CapsPay.Sick_Time_Data
--- CREATE INDEX IX_Sick_Time_Data_Client_Id_Timecard_Gross_Id_Work_Start_Date_Work_End_Date
---ON CapsPay.Sick_Time_Data (
---                              Client_Id,
---                              Timecard_Gross_Id,
---                              Work_Start_Date,
---                              Work_End_Date
---                          )
---INCLUDE (
---            Is_Expired,
---            Is_Deleted
---        );
-		
+   
+
     DROP TABLE IF EXISTS #Sick_Time_Data;
-    SELECT std.*
+    SELECT *
     INTO #Sick_Time_Data
-    FROM CapsPay.Sick_Time_Data  std JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp ON 
-	sp.Client_Id = std.Client_Id AND sp.Eor_Employee_Id = std.Eor_Employee_Id
+    FROM CapsPay.Sick_Time_Data  std
              WHERE std.Is_Expired = 0
           AND std.Is_Deleted = 0
-		  AND sp.Is_Eligible=1
 		  AND std.Work_Start_Date >=@P_Start_Date  
 		  AND std.Work_End_Date <=@P_End_Date
- 
+
+		  
     DROP TABLE IF EXISTS #tmp_sick_rules;
     SELECT sr.*
     INTO #tmp_sick_rules
@@ -223,24 +209,22 @@ DECLARE
            std.Client_Id,
            std.Eor_Employee_Id,
 		   SUM(IIF(YEAR(std.Work_Start_Date)>=YEAR (GETDATE()),std.Total_Worked_Hours,0)) AS Total_Worked_Hours,
-		   --sp.Total_Sick_Time_Availble,
            SUM(std.Sick_Taken_Hours) AS Sick_Taken_Hours,
            MAX(std.Work_End_Date) AS lastworkdate,
            MAX(std.Pay_Date) AS lastpaydate,
 		   SUM(IIF(YEAR(std.Work_Start_Date)<YEAR (GETDATE()),std.Total_Worked_Hours,0))AS previous_year_Worked_Hours
-		   --sp.prev_year_sick_time_available		   
     INTO #sick_hours
-    FROM #Sick_Time_Data  std 
-	   WHERE std.Is_Expired = 0
+    FROM #Sick_Time_Data  std
+    WHERE std.Is_Expired = 0
           AND std.Is_Deleted = 0
     GROUP BY std.Client_Id,
              std.Eor_Employee_Id;
 
-	    DROP TABLE IF EXISTS #eligile_list;
+    DROP TABLE IF EXISTS #eligile_list;
     SELECT DISTINCT
            a.Client_Id,
            a.Eor_Employee_Id
-    --INTO #eligile_list
+    INTO #eligile_list
     FROM
     (
         SELECT DISTINCT
@@ -281,28 +265,6 @@ DECLARE
     );
 
 
-	UPDATE sp SET sp.Total_Sick_Time_Availble = IIF(ISNULL(sh.Total_Worked_Hours,0)=0,sh.Total_Worked_Hours,
-IIF(((sh.Total_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours) <= sr.Max_Accrual_Per_Year,
-               ((sh.Total_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours),
-               sr.Max_Accrual_Per_Year))
-			   FROM CapsPay.Sick_Time_Accrual_Processed_Data sp JOIN #sick_hours sh
-			   ON sp.Client_Id = sh.Client_Id AND sp.Eor_Employee_Id = sh.Eor_Employee_Id
-			   JOIN #tmp_sick_rules sr ON 1=1
-
-
-
-	UPDATE sp SET sp.prev_year_sick_time_available = IIF(ISNULL(sh.previous_year_Worked_Hours,0)=0,sh.previous_year_Worked_Hours,
-IIF(((sh.previous_year_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours) <= sr.Max_Accrual_Per_Year,
-               ((sh.previous_year_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours),
-               sr.Max_Accrual_Per_Year))
-			   FROM CapsPay.Sick_Time_Accrual_Processed_Data sp JOIN #sick_hours sh
-			   ON sp.Client_Id = sh.Client_Id AND sp.Eor_Employee_Id = sh.Eor_Employee_Id
-			   JOIN #tmp_sick_rules sr ON 1=1
-			   
-
-
-
-
 	--INSERT INTO CapsPay.Sick_Time_Accrual_Processed_Data
 	--(
 	--    Client_Id,
@@ -337,13 +299,17 @@ IIF(((sh.previous_year_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours) <
            '' AS Work_State,
            '' AS City,
            sh.Total_Worked_Hours,
-		   --sp.Total_Sick_Time_Availble,
+           IIF(((sh.Total_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours) <= sr.Max_Accrual_Per_Year,
+               ((sh.Total_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours),
+               sr.Max_Accrual_Per_Year) AS Total_Sick_Time_Available,
            sh.Sick_Taken_Hours AS Total_Sick_Time_Taken,
            sh.lastworkdate,
            sh.lastpaydate,
            NULL AS Num_Worked_Days,
            IIF(elig.Eor_Employee_Id IS NOT NULL, 1, 0) AS Is_Eligible,
-          -- sp.prev_year_sick_time_available,
+          IIF(((sh.previous_year_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours) <= sr.Max_Accrual_Per_Year,
+          ((sh.previous_year_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours),
+          sr.Max_Accrual_Per_Year) AS prev_year_sick_time_available,
            0 AS Partial_Hours,
            sr.Rule_Id,
            0 AS Is_Deleted,
@@ -361,30 +327,5 @@ IIF(((sh.previous_year_Worked_Hours * sr.Accrual_Rate) / sr.Accrual_Min_Hours) <
             ON 1 = 1
         LEFT JOIN #eligile_list elig
             ON elig.Client_Id = sh.Client_Id
-               AND elig.Eor_Employee_Id = sh.Eor_Employee_Id
-        LEFT JOIN CapsPay.Sick_Time_Accrual_Processed_Data sp
-		ON sp.Client_Id = elig.Client_Id AND sp.Client_Id = elig.Client_Id
-
+               AND elig.Eor_Employee_Id = sh.Eor_Employee_Id;
 END;
-
-
-
---	UPDATE sp
---SET sp.Total_Worked_Hours = ISNULL(sh.workedHours, 0),
---  sp.Total_Sick_Time_Availble = ISNULL(sh.workedHours, 0),
---    sp.Total_Sick_Time_Taken = ISNULL(sh.sickTimeHours, 0),
---    sp.rule_id = sr.Rule_Id,
---    sp.Is_Eligible = 1,
---    sp.Last_Worked_Date = sh.lastworkdate,
---    sp.Last_Paid_Date = sh.lastPaidDate,
---    sp.Last_Run_Date = GETDATE()
-  
---FROM CapsPay.Sick_Time_Data sp
---    JOIN #sick_hours sh
---        ON sh.Eor_Employee_Id = sp.Eor_Employee_Id
---           AND sh.Client_Id = sp.Client_Id
---    JOIN #tmp_sick_rules sr
---        ON 1 = 1
---    LEFT JOIN #eligile_list elig
---        ON elig.Client_Id = sh.Client_Id
-           --AND elig.Eor_Employee_Id = sh.Eor_Employee_Id;
