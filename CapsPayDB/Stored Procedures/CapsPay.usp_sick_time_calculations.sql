@@ -3,10 +3,10 @@ SET ANSI_NULLS ON
 
 GO
 
-CREATE PROCEDURE [CapsPay].[usp_sick_time_calculations] @P_Invoice_Group_Ids VARCHAR(MAX),
-                                                       @P_Rerun_Start_Date  VARCHAR(100),
-                                                       @P_Rerun_End_Date    VARCHAR(100)
-AS
+DECLARE  @P_Invoice_Group_Ids VARCHAR(MAX)='931374',
+                                                       @P_Rerun_Start_Date  VARCHAR(100)='01-01-2022',
+                                                       @P_Rerun_End_Date    VARCHAR(100)='30-05-2022'
+--AS
     SET NOCOUNT ON;
     SET TRANSACTION ISOLATION LEVEL READ UNCOMMITTED;
 
@@ -155,7 +155,7 @@ AS
               rg.rule_id
 
             UPDATE Prg
-            SET    dg = isnull(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
+            SET    dg = ISNULL(DATEDIFF(DAY, last_worked_date, first_start_date), 1)
             FROM   #tmp_for_rehiregapcheck_pool prg
             WHERE  Prg.is_new = 1
         END;
