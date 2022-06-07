@@ -9,3 +9,5 @@ set -e
 [ -d /mnt/fsx/capswin/pai/CLIENTDISK ] || mkdir /mnt/fsx/capswin/pai/CLIENTDISK
 [ -d /mnt/fsx/directdeposit ] || mkdir /mnt/fsx/directdeposit
 [ -d /mnt/fsx/positivepay ] || mkdir /mnt/fsx/positivepay
+[ -d /opt/docs/SymmetryAddressLogs ] || mkdir /opt/docs/SymmetryAddressLogs
+[ -d /opt/docs/SymmetryLogs ] || mkdir /opt/docs/SymmetryLogs
