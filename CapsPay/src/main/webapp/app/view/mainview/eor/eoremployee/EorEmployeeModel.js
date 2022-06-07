@@ -240,6 +240,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeModel', {
 			}, {
 				"statusId" : "P",
 				"statusDescription" : "Pending"
+			}, {
+				"statusId" : "E",
+				"statusDescription" : "Deceased"
+			}, {
+				"statusId" : "X",
+				"statusDescription" : "SSN Invalid"
+			}, {
+				"statusId" : "M",
+				"statusDescription" : "SSN Mismatch"
 			}]
 		},
 		// For Filing Status Combo List
