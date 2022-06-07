@@ -108,6 +108,11 @@ public class BatchController extends ErrorHandlingController {
 		logger.info("BatchController -> saveOrUpdateBatch");
 		try {
 			batchDto = encodeClass(BatchDto.class, batchDto);
+			Integer isClientActive = batchService.getClientStatus(batchDto.getProjectId());
+			if(isClientActive == 0) {
+				batchDto.setMessage("Client is Inactive.");
+				return batchDto;
+			}
 			batchDto = batchService.saveOrUpdateBatch(batchDto);
 			return batchDto;
 		} catch (Exception e) {
