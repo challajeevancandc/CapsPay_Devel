@@ -1117,6 +1117,10 @@ Ext.define('CapsPay.view.mainview.project.batches.BatchesController', {
 			success : function(response) {
 				try {
 					var record = Ext.decode(response.responseText);
+					if(record.message != null){
+						Helper.showMessage('Error', record.message, null, Ext.MessageBox.ERROR);
+						return;
+					}
 					if (record != undefined) {
 						// me.showPageSpecificMessageBasedUponUpdateCount(record);
 						if (me.showPageSpecificMessageBasedUponUpdateCount(record)) {

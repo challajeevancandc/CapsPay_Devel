@@ -385,5 +385,9 @@ public class BatchServiceImpl extends ConcurrencyControllServiceUtility implemen
 		
 		return batchDto.getBatchId();
 	}
-
+	
+	@Override
+	public Integer getClientStatus(int projectId) {
+		return batchDao.getClientStatus(projectId);
+	}
 }

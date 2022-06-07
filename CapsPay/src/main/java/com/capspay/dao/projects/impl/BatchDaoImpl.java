@@ -289,5 +289,10 @@ public class BatchDaoImpl implements BatchDao {
 		}
 		return batchDto;
 	}
-
+	
+	@Override
+	public Integer getClientStatus(int projectId) {
+		logger.info("BatchDaoImpl -> getClientStatus");
+		return sessionTemplate.selectOne("batchSqlMap.getClientStatus", projectId);
+	}
 }

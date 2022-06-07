@@ -32,4 +32,6 @@ public interface BatchService {
 	List<BatchLastUpdatedByDto> getBatchesLastUpdatedByComboList(String updatedBy) throws Exception;
 	
 	Long automateSaveOrUpdateBatch(Long payrollId, Integer userId) throws Exception;
+	
+	Integer getClientStatus(int projectId);
 }

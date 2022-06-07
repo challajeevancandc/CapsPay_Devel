@@ -54,4 +54,5 @@ public interface BatchDao {
 	BatchDto getProjectLocationForBatch(Integer projectId);
 	
 	//Long getOpenBatchForProjectId(Integer projectId);
+	Integer getClientStatus(int projectId);
 }
