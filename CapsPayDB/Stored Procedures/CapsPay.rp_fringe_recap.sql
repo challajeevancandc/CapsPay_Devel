@@ -18,7 +18,9 @@ CREATE PROCEDURE [CapsPay].[rp_fringe_recap] @P_Office_Id                 VARCHA
                                             @P_Res_State              VARCHAR(50),
                                             @P_Aggregate_By           VARCHAR(50),
                                             @P_Eor                    BIGINT,
-                                            @P_User_Id                BIGINT
+                                            @P_User_Id                BIGINT,
+											@p_Report_id              INT --1 for Fringe Recap Report (Fringe Totals by Employee)
+																		  --0 for Fringe Recap Report														
 AS
 
     SET NOCOUNT ON;
@@ -1653,7 +1655,14 @@ AS
                  #fragg.am_customer_num,
                  #fragg.client_name,
                  #fragg.client_type,
-                 #fragg.proj_name,
+                 CASE WHEN @p_Report_id=1
+				 THEN 
+				 #fragg.proj_name
+				 ELSE
+                 IIF((SELECT DISTINCT COUNT(proj_name) FROM #fragg) =1,#fragg.proj_name,
+				 stuff((SELECT ','+ #fragg.proj_name FROM #fragg
+				 FOR XML PATH ('')), 1, 1, '' )) 
+				 END  AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
@@ -1852,7 +1861,14 @@ AS
                  #fragg.am_customer_num,
                  #fragg.client_name,
                  #fragg.client_type,
-                 #fragg.proj_name,
+                 CASE WHEN @p_Report_id=1
+				 THEN
+                 #fragg.proj_name
+				 ELSE
+                 IIF((SELECT DISTINCT COUNT(proj_name) FROM #fragg) =1,#fragg.proj_name,
+				 stuff((SELECT ','+ #fragg.proj_name FROM #fragg
+				 FOR XML PATH ('')), 1, 1, '' )) 
+				 END  AS proj_name,
                  #fragg.job_number,
                  MIN(#fragg.min_work_date) AS inv_min_work_date,
                  MAX(#fragg.max_work_date) AS inv_max_work_date,
