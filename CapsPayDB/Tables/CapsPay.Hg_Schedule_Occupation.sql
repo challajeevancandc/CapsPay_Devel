@@ -22,7 +22,8 @@ CREATE TABLE [CapsPay].[Hg_Schedule_Occupation]
 [Updated_By] [int] NULL,
 [Is_Executive] [bit] NULL CONSTRAINT [DF_Hg_Schedule_Occupation_Is_Executive] DEFAULT ((0)),
 [Is_Nymtf] [bit] NULL CONSTRAINT [DF_Hg_Schedule_Occupation_Is_Nymtf] DEFAULT ((0)),
-[EEO1_Code] [varchar] (20) NULL
+[EEO1_Code] [varchar] (20) NULL,
+[MDR_Rate] [decimal] (16, 2) NULL CONSTRAINT [DF_Hg_Union_Contract_MDR_Rate] DEFAULT ((00.00))
 ) ON [PRIMARY]
 GO
 ALTER TABLE [CapsPay].[Hg_Schedule_Occupation] ADD CONSTRAINT [PK_Hg_Schedule_Occupation] PRIMARY KEY CLUSTERED  ([Schedule_Occupation_Id]) ON [PRIMARY]
