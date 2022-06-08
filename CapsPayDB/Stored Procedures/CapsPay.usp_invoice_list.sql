@@ -131,17 +131,17 @@ AS
                     AND ( @P_Invoice_Group_Id IS NULL
                           OR Ig.Invoice_group_id = @P_Invoice_Group_Id
                         )
-                    AND ( Isnull(@P_Client_Id,0) = 0
+                    AND ( ISNULL(@P_Client_Id,0) = 0
                           OR Cl.Client_id = @P_Client_Id
                         )
-                    AND ( Isnull(@P_Project_Id,0) = 0
+                    AND ( ISNULL(@P_Project_Id,0) = 0
                           OR Proj.Project_id = @P_Project_Id
                         )
                     AND Ig.Is_sent_to_accounting <> @P_Show_Active
                     AND ( @P_Office_Id IS NULL
-                          OR Isnull(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
+                          OR ISNULL(Ig.Invoice_office_id, Ig.Office_id) = @P_Office_Id
                         )
-                    AND ( Isnull(@P_User_Id, 0) = 0
+                    AND ( ISNULL(@P_User_Id, 0) = 0
                           OR Ig.Updated_by = @P_User_Id
                         )
                     AND ( @P_Pay_Date_From IS NULL
@@ -151,8 +151,8 @@ AS
                     AND ( @P_Ig_Status IS NULL
                           OR ( @P_Show_Active = 1
                                AND Ig.Is_sent_to_accounting = 0
-                               AND Iif(Ig.Is_checks_printed = 1  and ig.Status='Processed', Iif(Ig.Is_on_hold = 1, Ig.[status]
-                               + '-cp(H)', Ig.[status] + '-cp'), iif(ig.Is_Ready_To_Print=1 and ig.Status='Processed','READY TO PRINT',Ig.[status])) = @P_Ig_Status
+                               AND IIF(Ig.Is_checks_printed = 1  AND ig.Status='Processed', IIF(Ig.Is_on_hold = 1, Ig.[status]
+                               + '-cp(H)', Ig.[status] + '-cp'), IIF(ig.Is_Ready_To_Print=1 AND ig.Status='Processed','READY TO PRINT',Ig.[status])) = @P_Ig_Status
                              )
                         )
                     AND ( @P_Batch_Type IS NULL
@@ -387,18 +387,26 @@ AS
                                                     AND ps.Is_Deleted = 0
             GROUP BY ig.Invoice_group_id;
 
-		 ;with coordinator
+		 ;WITH coordinator
 		  AS(
-		  Select keys.Invoice_Group_Id, CONCAT(sysuser.last_name, ' ', sysuser.first_name) AS clientCoordinatorName
-		  From #tmp_ig_list keys
-		  INNER JOIN CapsPay.pr_Invoice_group ig on keys.invoice_group_id = ig.invoice_group_id and ig.is_deleted=0
-		  INNER JOIN CapsPay.Cl_Client cl   ON cl.Client_Id = ig.Client_Id
+		  SELECT keys.Invoice_Group_Id, STRING_AGG(CONCAT(sysuser.last_name, ' ', sysuser.first_name),', ') AS clientCoordinatorName
+		  FROM #tmp_ig_list keys
+		  INNER JOIN CapsPay.pr_Invoice_group ig ON keys.invoice_group_id = ig.invoice_group_id AND ig.is_deleted=0
+		   JOIN CapsPay.Pr_Invoice inv ON  inv.Invoice_Group_Id = ig.Invoice_Group_Id
+		   AND inv.Is_Deleted=0 
+		   JOIN CapsPay.Pa_Batch pb ON pb.Invoice_Id = inv.Invoice_Id 
+		   AND pb.Is_Deleted=0
+		   JOIN CapsPay.Cl_Project proj ON proj.Project_Id = pb.Project_Id 
+		   AND proj.Is_Deleted=0
+
+		  INNER JOIN CapsPay.Cl_Client cl   ON cl.Client_Id = proj.Client_Id
 				                                AND cl.Is_Deleted = 0
 		  INNER JOIN CapsPay.Cl_Client_Coordinators co  ON co.Client_Id = cl.Client_Id
-				                                AND co.Is_Deleted = 0 and co.coordinator_type = 'M'
+				                                AND co.Is_Deleted = 0 AND co.coordinator_type = 'M'
 		  INNER JOIN CapsPay.Sys_Security_User sysuser ON sysuser.Security_User_Id = co.Coordinator_User_Id
 		  AND sysuser.office_id = ig.office_id
-			                                AND sysuser.Is_Deleted = 0)
+			                                AND sysuser.Is_Deleted = 0
+		  GROUP BY keys.Invoice_Group_Id)
 
           --Result
             SELECT          DISTINCT
