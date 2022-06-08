@@ -8,8 +8,8 @@ INSERT INTO CapsPay.Sys_Security_Securable
 		Updated_By
 	)
 	VALUES
-	(   'Automation Ingestion',
-		'IS_Automation_Ingestion',
+	(   'Cl_Project_Automation_Ingestion',
+		'Enables Automation Ingestion selection in the Projects Screen',
 		0,
 		0,
 		GETDATE(),
