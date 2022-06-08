@@ -541,6 +541,15 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 		} else if(!Permission.getIsMasterAdmin()){
 			me.lookupReference('loiExpiryDate').disable();
 		}
+		var w9Received = me.lookupReference('w9Received');
+		var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
+		if (!Permission.getIsMasterAdmin() && Permission.isUserAuthorized('EorEmployeeIsW9Fields', null)) {
+			w9Received.enable();
+			lastW9VerifiedDate.enable();
+		} else if(!Permission.getIsMasterAdmin()){
+			w9Received.disable();
+			lastW9VerifiedDate.disable();
+		}
 	},
 
 	checkIsUserAuthorizedEorEmployeeData : function() {
@@ -1066,15 +1075,6 @@ Ext.define('CapsPay.view.mainview.eor.eoremployee.EorEmployeeController', {
 						stateMailingStore.filter('iso', eorEmployeeDataRecord.get('mailingCountry'));
 					}
 					eorEmployeeDataForm.loadRecord(eorEmployeeDataRecord);
-					var w9Received = me.lookupReference('w9Received');
-					var lastW9VerifiedDate = me.lookupReference('lastW9VerifiedDate');
-					if (!Permission.getIsMasterAdmin()){
-						w9Received.disable();
-						lastW9VerifiedDate.disable();
-					}else {
-						w9Received.enable();
-						lastW9VerifiedDate.enable();	
-					}
 					var isLOIReceived = result[0].isLOIReceived;
 					if(isLOIReceived==null || isLOIReceived==0){
 						me.lookupReference('loiReceivedDate').disable();
