@@ -3,7 +3,7 @@
 	<property name="ireport.scriptlethandling" value="0"/>
 	<property name="ireport.encoding" value="UTF-8"/>
 	<property name="ireport.zoom" value="3.3000000000000003"/>
-	<property name="ireport.x" value="202"/>
+	<property name="ireport.x" value="0"/>
 	<property name="ireport.y" value="0"/>
 	<import value="net.sf.jasperreports.engine.*"/>
 	<import value="java.util.*"/>
@@ -123,7 +123,8 @@ $P{pWorkState},
 $P{pResState},
 $P{pAggregateBy},
 $P{peor},
-$P{pUserId}]]>
+$P{pUserId},
+1]]>
 	</queryString>
 	<field name="aggregate_by" class="java.lang.String"/>
 	<field name="aggregate_by_value" class="java.lang.String"/>
